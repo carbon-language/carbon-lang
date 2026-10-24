@@ -676,7 +676,8 @@ the caller's arguments, and will be valid when those initializations are all
 valid.
 
 A data class has an [unformed state](/docs/design/values.md#unformed-state) if
-all its members do.
+all its members do and, for a nominal data class, it is `final`, has no vtable,
+and declares no custom `destroy`.
 
 Destruction is performed field-wise in reverse order.
 
@@ -1607,8 +1608,11 @@ The partial class type for a base class type like `MyBaseType` is written
     The type `partial MyBaseClass` specifically means "exactly this and no
     more." This means we don't need to look at the hidden vptr slot, and we can
     instantiate it even if it doesn't have a virtual [destructor](#destructors).
--   The keyword `partial` is only valid for a `base` or `abstract` class. For
-    final classes, there is no need for a second type.
+-   Per leads issue
+    [#6161](https://github.com/carbon-language/carbon-lang/issues/6161),
+    `partial C` is also valid when `C` is `final`, so that destructors can take
+    `partial Self` uniformly. It is still a distinct type, but is implicitly
+    convertible to and from `C`.
 
 ##### Usage
 
@@ -1770,9 +1774,10 @@ details.
 
 Casting a value between compatible types with `as` is safe without any dynamic
 checks or danger of
-[object slicing](https://en.wikipedia.org/wiki/Object_slicing). When the
-compatibility relationship crosses an [`unsafe adapt`](#unsafe-adapters)
-declaration, `as` is not permitted unless explicitly implemented, and
+[object slicing](https://en.wikipedia.org/wiki/Object_slicing). When the chain
+of adapters between two types crosses at least one
+[`unsafe adapt`](#unsafe-adapters) declaration, the types are instead
+_unsafe-compatible_: `as` is not permitted unless explicitly implemented, and
 [`unsafe as`](/docs/design/expressions/as_expressions.md#unsafe-as-expressions)
 is required instead.
 
@@ -1860,26 +1865,33 @@ the most popular compiler provides it as
 ##### Unsafe adapters
 
 An adapter is sometimes used when converting between the adapter and the adapted
-type has safety preconditions that the compiler cannot verify, such as
-[`Core.MaybeUnformed(T)`](/docs/design/values.md#using-an-object-that-might-be-unformed)
-or exposing the raw storage underneath an object. Casting freely between the two
-types with `as` would bypass those safety invariants, so such an adapter is
-declared with `unsafe adapt`:
+type has memory-safety preconditions that the compiler cannot verify, such as
+exposing the raw storage underneath an object (similar to the unsafe-adapter
+semantics of
+[`Core.MaybeUnformed(T)`](/docs/design/values.md#using-an-object-that-might-be-unformed)).
+Casting freely between the two types with `as` would bypass those safety
+invariants, so such an adapter is declared with `unsafe adapt`:
 
 ```carbon
-package Core;
-
-class MaybeUnformed(T: UnformedInit) {
+class RawStorage(T: type) {
   unsafe adapt T;
 }
 ```
 
 An unsafe adapter has all the same properties as a normal adapter, except that
-any conversion between compatible types that crosses an `unsafe adapt` is only
-available with
+two types connected by an adapter chain that crosses at least one `unsafe adapt`
+declaration are _unsafe-compatible_ rather than _compatible_, and any built-in
+conversion between them is only available with
 [`unsafe as`](/docs/design/expressions/as_expressions.md#unsafe-as-expressions).
-An unsafe adapter can then explicitly implement `As` or `ImplicitAs` to mark a
-conversion safe, potentially in only one direction or only under a condition.
+An unsafe adapter can then explicitly implement `As` or `ImplicitAs` by
+[incorporating its `UnsafeAs` implementation](/docs/design/generics/details.md#incorporating-an-existing-impl)
+with `extend unsafe impl`, marking a conversion safe in one direction or under a
+specific condition. While a normal adapter (`adapt T;` or `extend adapt T;`)
+that is `final`, has no vtable, and declares no custom `destroy` inherits `T`'s
+exact [unformed state](/docs/design/values.md#unformed-state) and cannot
+customize it differently from `T`, a safe adapter with a custom `destroy` does
+not inherit `T`'s unformed state, and an unsafe adapter does not automatically
+inherit `T`'s unformed state and may define its own.
 
 ### Destructors
 
@@ -2537,6 +2549,8 @@ the type of `U.x`."
     -   [Completely non-destructive move (C++)](/proposals/p000257-initialization-of-memory-and-variables.md#completely-non-destructive-move-c)
     -   [Named return variable in place of a return type](/proposals/p000257-initialization-of-memory-and-variables.md#named-return-variable-in-place-of-a-return-type)
     -   [Allow unformed members](/proposals/p000257-initialization-of-memory-and-variables.md#allow-unformed-members)
+        (revisited in
+        [#7640](/proposals/p007640-reworking-unformed-state.md#switching-to-one-of-the-simpler-alternatives-discussed-in-257))
 
 -   [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/pull/561)
 

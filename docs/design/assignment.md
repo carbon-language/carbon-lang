@@ -87,7 +87,8 @@ A simple assignment statement to an unformed variable is intended to mirror the
 semantics of initialization. When `T` does not implement `Core.Default` (so that
 `var v: T;` leaves `v` in an
 [unformed state](/docs/design/values.md#unformed-state)), the following two code
-snippets have the same meaning if they are both valid:
+snippets are intended to have the same meaning when they are both valid and
+assignment is equivalent to initialization:
 
 ```
 // Declare and initialize.
@@ -101,26 +102,81 @@ var v: T;
 v = init;
 ```
 
-When a type implements `Core.UnformedInit`, its implementation of `AssignWith`
-may declare its `self` parameter as
-[`Core.MaybeUnformed(Self)`](/docs/design/values.md#using-an-object-that-might-be-unformed),
-in which case it is called whether or not the object is unformed and is
-responsible for handling both cases, leaving the object initialized on return.
+When a type implements `Core.UnformedInit`, `Core.AssignWith(U)` always takes a
+formed target with fixed signature `fn Op(ref self: Self, other: U);`, while
+uniform assignment that works on both unformed and formed targets (such as for
+`Int(N)`, composites, assignable C++ types with a synthesized unformed state,
+and custom `Core.UnformedNoop` types with custom assignment logic) is expressed
+by implementing safe `Core.AssignUnformedWith(U)` (which takes
+`ref self: Core.MaybeUnformed(Self)` and leaves `self` initialized; an `impl`
+whose `Self` is or can be instantiated to `Core.MaybeUnformed(...)` is rejected
+at its declaration).
+Non-`final` `match_first` blankets in `Core` supply `T as Core.AssignWith(U)`
+from `Core.AssignUnformedWith` (for exact `U` or `U: Core.ImplicitAs(T)`; any
+specialized formed `Core.AssignWith(U)` must have equivalent observable behavior
+on formed targets to whichever `Core.AssignUnformedWith` path applies). Two
+compiler-sealed interfaces in `Core` -- `Core.AssignToUnformedWith(U)` and
+`Core.AssignDefaultOrUnformedWith(U)` -- dispatch initializing assignment to
+unformed, maybe-unformed, or `Core.MaybeUnformed(T)` targets (leaving
+`Core.AssignWith` on `Core.MaybeUnformed(T)` with no special role, and omitting
+unformed-to-unformed assignment).
 
-When the implementation does not opt in this way, and the object might be in an
-[unformed state](/docs/design/values.md#unformed-state):
+Simple assignment `lhs = rhs;` (with `rhs: U`) resolves its witnesses statically
+during type checking and uses two cases in flow-sensitive checking:
 
--   If the type implements `Core.IsUnformed`, the language tests
-    `Core.IsUnformed` first and, when the object is unformed, directly
-    initializes it from the right-hand side instead of running the assignment
-    function.
--   Otherwise (for a `Core.UnformedNoop` or direct `Core.UnformedInit` type),
-    running the assignment function is _optional_, just like running the
-    destructor is: the object may either be assigned using `AssignWith` or
-    directly initialized from the right-hand side.
+-   When `lhs` has static type `T` and is _definitely initialized_: assignment
+    calls `lhs.(T.impl(Core.AssignWith(U).Op))(rhs)`.
+-   Otherwise -- when `lhs` has static type `T` and is _definitely unformed_,
+    _maybe unformed_, or static-only _uninitialized_, or when `lhs` has static
+    type `Core.MaybeUnformed(T)`:
+    -   The right-hand side `rhs` is evaluated and materialized strictly before
+        inspecting `lhs`, and assignment dispatches through the compiler-sealed
+        `T as Core.AssignToUnformedWith(U)` witness (or, when `lhs` is in the
+        static-only _uninitialized_ state, executes per specific through
+        `Core.AssignDefaultOrUnformedWith(U)`, using `Core.AssignWith(U)` when
+        concrete `T` selects `Core.Default` and `Core.AssignToUnformedWith(U)`
+        otherwise):
+        -   If `T` implements `Core.AssignUnformedWith(U)`, it calls
+            `Core.AssignUnformedWith(U).Op` uniformly.
+        -   Otherwise, if `T` implements `Core.AssignUnformed` and
+            `U impls Core.ImplicitAs(T)`, it converts `rhs` to `T` and calls
+            `Core.AssignUnformedWith(T).Op`.
+        -   Otherwise, if `T` implements `Core.IsUnformed` and
+            `Core.AssignWith(U)` and `U impls Core.ImplicitAs(T)` (including
+            `U == T` when `T: Core.Copy`), it tests `Core.IsUnformed` and
+            directly initializes `lhs` from `rhs as T` when unformed, calling
+            `T.impl(Core.AssignWith(U).Op)` otherwise.
+        -   Otherwise, if `T` implements `Core.UnformedNoop` and
+            `Core.AssignWith(U)` and `U impls Core.ImplicitAs(T)`, it destroys
+            `lhs` (a no-op when unformed) and initializes `lhs` from the
+            materialized `rhs as T` (a type whose formed `Core.AssignWith(U)` is
+            not observably equivalent to destroy-then-initialize from `rhs as T`
+            must implement `Core.AssignUnformedWith(U)` instead).
+        -   Otherwise, the assignment is invalid.
+    -   A successful assignment leaves a tracked target place _definitely
+        initialized_. On a concrete place that is _definitely unformed_ (and did
+        not select `Core.Default` through `Core.DefaultOrUnformed`), skipping
+        `Core.IsUnformed` or no-op destruction, or replacing a
+        compiler-synthesized `Core.AssignUnformedWith` call (not a user-defined
+        one), and directly initializing `lhs` from `rhs` (skipping temporary
+        copy/destruction or constructing a returned object in place) is a
+        permitted elision; it is unspecified whether this elision occurs.
 
-In all cases, the type is still required to implement `AssignWith` for the
-assignment to be valid.
+In generic code constrained to `T: Core.UnformedInit`, assigning to an unformed
+or maybe-unformed target requires `T impls Core.AssignToUnformedWith(U)` (and
+for `T: Core.DefaultOrUnformed`, requires
+`T impls Core.AssignDefaultOrUnformedWith(U)`). Concrete `T`'s selected
+`Core.DefaultOrUnformed` arm determines the variable's initial run-time flow
+state (_definitely initialized_ when `Core.Default` is selected, after which
+normal flow transitions still apply).
+
+> **Future work:** Move-only assignment (including consuming `var` parameters
+> and moving assignments such as `*p = ~x;`) and unformed-to-unformed assignment
+> will be specified alongside move semantics; see
+> [#7640: Reworking unformed state](/proposals/p007640-reworking-unformed-state.md#assignment-and-destruction).
+
+For example, when direct initialization applies, a returned variable can be
+constructed directly in the target variable's storage:
 
 ```
 class C { ... }
@@ -188,17 +244,116 @@ provided for built-in types as necessary to give the semantics described above.
 
 ### Simple assignment
 
-```
-// Simple `=`.
+```carbon
+package Core;
+
+// Simple `=` for formed targets.
 interface AssignWith(U: type) {
-  fn Op(ref self, other: U);
+  fn Op(ref self: Self, other: U);
 }
-constraint Assign { extend AssignWith(Self); }
+constraint Assign { extend require impls AssignWith(Self); }
+
+// Uniform `=` valid for both unformed and formed targets, leaving `self`
+// definitely initialized (using placeholder effect syntax). An `impl` whose
+// `Self` is or can be instantiated to `Core.MaybeUnformed(...)` is rejected at
+// its declaration.
+interface AssignUnformedWith(U: type) {
+  require impls UnformedInit;
+  fn Op(ref self: MaybeUnformed(Self), other: U) [[init(^self)]];
+}
+constraint AssignUnformed { extend require impls AssignUnformedWith(Self); }
+
+// One-way non-`final` blankets supplying `T as AssignWith(U)` from
+// `AssignUnformedWith`.
+match_first {
+  impl forall [U: type, T: AssignUnformedWith(U)] T as AssignWith(U) {
+    fn Op(ref self: Self, other: U) {
+      (self as MaybeUnformed(Self))
+          .(Self.impl(AssignUnformedWith(U).Op))(other);
+    }
+  }
+
+  impl forall [T: AssignUnformed, U: ImplicitAs(T)] T as AssignWith(U) {
+    fn Op(ref self: Self, other: U) {
+      (self as MaybeUnformed(Self))
+          .(Self.impl(AssignUnformedWith(Self).Op))(other as Self);
+    }
+  }
+}
+
+// Compiler-sealed interface (no implementations outside the `final match_first`
+// block below) for assigning a `U` to an unformed or maybe-unformed `Self` (or
+// a place of static type `Core.MaybeUnformed(Self)`).
+interface AssignToUnformedWith(U: type) {
+  require impls UnformedInit & AssignWith(U);
+  fn Op(ref self: MaybeUnformed(Self), other: U) [[init(^self)]];
+}
+
+final match_first {
+  impl forall [U: type, T: AssignUnformedWith(U)]
+      T as AssignToUnformedWith(U) {
+    fn Op(ref self: MaybeUnformed(T), other: U) [[init(^self)]] {
+      self.(T.impl(AssignUnformedWith(U).Op))(other);
+    }
+  }
+
+  impl forall [T: AssignUnformed, U: ImplicitAs(T)]
+      T as AssignToUnformedWith(U) {
+    fn Op(ref self: MaybeUnformed(T), other: U) [[init(^self)]] {
+      self.(T.impl(AssignUnformedWith(T).Op))(other as T);
+    }
+  }
+
+  impl forall [U: type, T: IsUnformed & AssignWith(U)
+               where U impls ImplicitAs(.Self)]
+      T as AssignToUnformedWith(U) {
+    fn Op(ref self: MaybeUnformed(T), other: U) [[init(^self)]] {
+      if (self.(T.impl(IsUnformed.Op))()) {
+        // Directly initialize `self`'s storage from `other as T`.
+        ...
+      } else {
+        (self unsafe as T).(T.impl(AssignWith(U).Op))(other);
+      }
+    }
+  }
+
+  impl forall [U: type, T: UnformedNoop & AssignWith(U)
+               where U impls ImplicitAs(.Self)]
+      T as AssignToUnformedWith(U) {
+    fn Op(ref self: MaybeUnformed(T), other: U) [[init(^self)]] {
+      // Materialize `new_val: T = other as T;`, destroy `self` (a no-op when
+      // unformed), and initialize `self`'s storage from `new_val`.
+      ...
+    }
+  }
+}
+
+// Compiler-sealed interface (no implementations outside the `final match_first`
+// block below) for assigning a `U` to an uninitialized `var x: T;` in generics
+// constrained only to `Core.DefaultOrUnformed`.
+interface AssignDefaultOrUnformedWith(U: type) {
+  require impls DefaultOrUnformed & AssignWith(U);
+}
+
+final match_first {
+  impl forall [U: type, T: Default & AssignWith(U)]
+      T as AssignDefaultOrUnformedWith(U) {}
+
+  impl forall [U: type, T: AssignToUnformedWith(U)]
+      T as AssignDefaultOrUnformedWith(U) {}
+}
 ```
 
 Given `var x: T` and `y: U`:
 
--   The statement `x = y;` is rewritten to `x.(AssignWith(U).Op)(y);`.
+-   When `x` has static type `T` and is _definitely initialized_, the statement
+    `x = y;` is rewritten to `x.(T.impl(Core.AssignWith(U).Op))(y);`.
+-   When `x` is _definitely unformed_, _maybe unformed_, or static-only
+    _uninitialized_ (or has static type `Core.MaybeUnformed(T)`), `x = y;`
+    dispatches through the compiler-sealed `T as Core.AssignToUnformedWith(U)`
+    (or `T as Core.AssignDefaultOrUnformedWith(U)` in `Core.DefaultOrUnformed`
+    generics) as described in
+    [Simple assignment semantics](#simple-assignment-semantics).
 
 ### Arithmetic
 
@@ -356,6 +511,8 @@ impl MyString as AddAssignWith(like MyString) {
 -   [Do not allow overloading the behavior of `=`](/proposals/p002511-assignment-statements.md#do-not-allow-overloading-the-behavior-of-)
 -   [Treat the left hand side of `=` as a pattern](/proposals/p002511-assignment-statements.md#treat-the-left-hand-side-of--as-a-pattern)
 -   [Different names for interfaces](/proposals/p002511-assignment-statements.md#different-names-for-interfaces)
+-   [Opting into `Core.MaybeUnformed(Self)` on `Core.AssignWith`](/proposals/p007640-reworking-unformed-state.md#opting-into-coremaybeunformedself-on-coreassignwith)
+-   [Implementing `Core.AssignWith` on `Core.MaybeUnformed(T)`](/proposals/p007640-reworking-unformed-state.md#implementing-coreassignwith-on-coremaybeunformedt)
 
 ## References
 

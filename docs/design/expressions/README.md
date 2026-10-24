@@ -95,8 +95,9 @@ graph BT
 
     unary((" "))
 
-    as["x as T"]
-    click as "https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/expressions/implicit_conversions.md"
+    as["x as T
+        x unsafe as T"]
+    click as "https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/expressions/as_expressions.md"
 
     multiplication>"x * y
                     x / y"]
@@ -345,6 +346,7 @@ Most expressions are modeled as operators:
 | Bitwise    | [`<<`](bitwise.md)                  | `x << y`  | `x` bit-shifted left `y` places.                                      |
 | Bitwise    | [`>>`](bitwise.md)                  | `x >> y`  | `x` bit-shifted right `y` places.                                     |
 | Conversion | [`as`](as_expressions.md)           | `x as T`  | Converts the value `x` to the type `T`.                               |
+| Conversion | [`unsafe as`](as_expressions.md#unsafe-as-expressions) | `x unsafe as T` | Unsafely converts `x` to the type `T`.                       |
 | Comparison | [`==`](comparison_operators.md)     | `x == y`  | Equality: `true` if `x` is equal to `y`.                              |
 | Comparison | [`!=`](comparison_operators.md)     | `x != y`  | Inequality: `true` if `x` is not equal to `y`.                        |
 | Comparison | [`<`](comparison_operators.md)      | `x < y`   | Less than: `true` if `x` is less than `y`.                            |
@@ -385,7 +387,8 @@ type is expected, [implicit conversions](implicit_conversions.md) are applied to
 convert the expression to the target type.
 
 Expressions can also be converted to a specific type using an
-[`as` expression](as_expressions.md).
+[`as` expression](as_expressions.md), or unsafely converted using an
+[`unsafe as` expression](as_expressions.md#unsafe-as-expressions).
 
 ```
 fn Bar(n: i32);

@@ -157,9 +157,11 @@ The following conversion is supported by `as`:
 -   `T` -> `U` if `T` is
     [compatible](/docs/design/classes.md#compatible-types) with `U`.
 
-An [unsafe adapter](/docs/design/classes.md#unsafe-adapters) restricts this: any
-conversion between compatible types that crosses an `unsafe adapt` is only
-available with [`unsafe as`](#unsafe-as-expressions).
+An [unsafe adapter](/docs/design/classes.md#unsafe-adapters) produces
+_unsafe-compatible_ types instead: any built-in adapter conversion that crosses
+at least one `unsafe adapt` declaration is only available with
+[`unsafe as`](#unsafe-as-expressions) (unless `As` or `ImplicitAs` is explicitly
+implemented).
 
 ## `unsafe as` expressions
 
@@ -179,29 +181,41 @@ qualifiers `const`,
 [`partial`](/docs/design/classes.md#partial-class-type), and
 [`MaybeUnformed`](/docs/design/values.md#using-an-object-that-might-be-unformed).
 Adding `const` or `partial` is always a safe conversion, and adding
-`MaybeUnformed` (when `T` implements `Core.UnformedInit`) is safe for value
-expressions, `const` references and pointers, and tracked `ref` bindings.
-Removing a qualifier (or adding `MaybeUnformed` to an untracked mutable pointer
-`T*` -> `Core.MaybeUnformed(T)*`) requires `unsafe as` unless one of the
-following exceptions applies:
+`MaybeUnformed` (when `T` implements `Core.UnformedInit`) is safe for
+initializing expressions, `const` references and pointers, mutable references to
+tracked places (demoting the place to _maybe unformed_), and value expressions
+that are copyable (`T: Core.Copy`) or have a bit-preserving value
+representation. Removing a qualifier (or adding `MaybeUnformed` to an untracked
+mutable reference such as `*p` or an untracked mutable pointer `T*` ->
+`Core.MaybeUnformed(T)*`) requires `unsafe as` unless one of the following
+exceptions applies:
 
 -   Removing `const` requires `unsafe as` when the result is still a reference
     expression. When the conversion produces a value or initializing expression,
-    removing `const` is safe because the result does not refer to the original
-    object.
+    removing `const` is safe because the result does not allow modification of
+    the original object.
 -   Removing `partial` requires `unsafe as` for a non-initializing expression
-    when the class is not `final`. It is safe when the class is `final` or for
-    an initializing expression, because the vtable pointer is initialized as
-    part of that conversion.
+    when the class is not `final`. It is safe when the class is `final` (per
+    leads issue
+    [#6161](https://github.com/carbon-language/carbon-lang/issues/6161)) or for
+    an initializing expression of a non-abstract class, because the vtable
+    pointer is initialized as part of that conversion.
 -   Removing `MaybeUnformed` from an expression of static type
-    `Core.MaybeUnformed(T)` always requires `unsafe as`, and is only available
-    for a value or reference expression; see
-    [Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed)
-    for how a declared variable of type `T` is checked.
+    `Core.MaybeUnformed(T)` is only available for a value or reference
+    expression. `Core.MaybeUnformed(T)` provides built-in `unsafe as T` (and
+    implements `Core.UnsafeAs(T)` for copyable `T`) and does not implement
+    `Core.As(T)`; built-in `as T` is permitted if and only if the operand is a
+    tracked place that flow-sensitive checking proves is _definitely
+    initialized_ (compile-time error otherwise, without changing its static
+    type, deduction, or overload selection), and any other conversion to `T`
+    requires `unsafe as T`; see
+    [Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed).
 
 The same rule applies through a pointer: converting `T*` to `U*` requires
 `unsafe as` whenever the qualifiers on `T` and `U` do not permit a safe
-reference conversion from `T` to `U`.
+reference conversion from `T` to `U`. Because pointers are untracked, removing
+`MaybeUnformed` through a pointer (`Core.MaybeUnformed(T)*` -> `T*`) always
+requires `unsafe as`.
 
 ## Extensibility
 
@@ -220,10 +234,13 @@ interface As(Dest: type) {
 ```
 
 The expression `x as U` is rewritten to `x.(As(U).Convert)()`, and
-`x unsafe as U` to `x.(UnsafeAs(U).Convert)()`. Because `As` extends `UnsafeAs`,
-implementing `As` also makes the conversion available with `unsafe as`. Built-in
-conversions between compatible types and qualifier conversions preserve the
-operand's expression category and continue to refer to the same storage.
+`x unsafe as U` to `x.(UnsafeAs(U).Convert)()`. Until `unsafe` functions are
+introduced, naming or calling `Core.UnsafeAs(...).Convert` directly outside the
+`unsafe as` rewrite and `extend unsafe impl` is a compile-time error. Because
+`As` extends `UnsafeAs`, implementing `As` also makes the conversion available
+with `unsafe as`. Built-in conversions between compatible or unsafe-compatible
+types and qualifier conversions preserve the operand's expression category and
+continue to refer to the same storage.
 
 **Note:** This rewrite causes the expression `U` to be implicitly converted to
 type `type`. The program is invalid if this conversion is not possible.

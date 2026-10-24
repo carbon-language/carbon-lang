@@ -1193,9 +1193,8 @@ var x: i64 = 42;
 x = 7;
 ```
 
-A variable declaration may omit its initializer. If the type has
-[a default value](values.md#declaring-a-variable-with-no-initializer), the
-variable is initialized to it; otherwise, if the type has
+A variable declaration may omit its initializer. If the type has a default
+value, the variable is initialized to it; otherwise, if the type has
 [an unformed state](#unformed-state), the variable is left unformed and needs to
 be assigned or initialized before it is used. See
 [declaring a variable with no initializer](values.md#declaring-a-variable-with-no-initializer).
@@ -2123,13 +2122,17 @@ initialized when they are declared.
 
 A type's unformed state is either an invalid value representation that can be
 tested at run time (`Core.IsUnformed`), in which case destruction skips unformed
-objects and assignment initializes them rather than overwriting an existing
-value, or a valid value representation whose destruction and assignment are
-optional no-ops (`Core.UnformedNoop`).
+objects and assignment initializes their storage directly rather than calling
+`Core.AssignWith` to replace an existing value, or a representation whose
+destructor is a no-op (and therefore optional, `Core.UnformedNoop`), with
+uniform assignment on unformed and formed targets provided through
+`Core.AssignUnformedWith`.
 
 Apart from assignment and destruction, the only operations available on an
 object that might be unformed are those provided by the type
-`Core.MaybeUnformed(T)`.
+`Core.MaybeUnformed(T)`, unless the type implements `Core.IsUnformed` (in which
+case formed uses of a maybe-unformed object are guarded by an implicit run-time
+check) or the use is explicitly marked with `unsafe as`.
 
 > References:
 >

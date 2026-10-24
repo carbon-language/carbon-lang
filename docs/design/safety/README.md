@@ -86,10 +86,10 @@ type conversion shouldn't also allow unsafe out-of-lifetime access. This is
 separate from the _soundness_ implications of an unsafe operation, which may not
 be as easily narrowed.
 
-For example, the [`unsafe as` operator][unsafe as] applies to a single
-conversion expression, and each built-in `unsafe as` conversion has a narrow
-semantic capability, such as removing `const` or `Core.MaybeUnformed` without
-also permitting out-of-lifetime access.
+In particular, the [`unsafe as` operator][unsafe as] scopes unsafety to a single
+conversion whose semantic capability is fixed by its source and target types:
+`const T* unsafe as T*` only removes `const`, without also permitting pointer
+reinterpretation or out-of-lifetime access.
 
 [unsafe as]:
     /docs/design/expressions/as_expressions.md#unsafe-as-expressions
@@ -306,3 +306,5 @@ they are robust.
     [#196: Language-level safety strategy](https://github.com/carbon-language/carbon-lang/pull/196).
 -   Proposal
     [#5914: Updating Carbon's safety strategy](https://github.com/carbon-language/carbon-lang/pull/5914).
+-   Proposal
+    [#7640: Reworking unformed state](https://github.com/carbon-language/carbon-lang/pull/7640).
