@@ -179,10 +179,11 @@ qualifiers `const`,
 [`partial`](/docs/design/classes.md#partial-class-type), and
 [`MaybeUnformed`](/docs/design/values.md#using-an-object-that-might-be-unformed).
 Adding `const` or `partial` is always a safe conversion, and adding
-`MaybeUnformed` is safe for value expressions, `const` references and pointers,
-and tracked `ref` bindings. Removing a qualifier (or adding `MaybeUnformed` to
-an untracked mutable pointer `T*` -> `Core.MaybeUnformed(T)*`) requires
-`unsafe as` unless one of the following exceptions applies:
+`MaybeUnformed` (when `T` implements `Core.UnformedInit`) is safe for value
+expressions, `const` references and pointers, and tracked `ref` bindings.
+Removing a qualifier (or adding `MaybeUnformed` to an untracked mutable pointer
+`T*` -> `Core.MaybeUnformed(T)*`) requires `unsafe as` unless one of the
+following exceptions applies:
 
 -   Removing `const` requires `unsafe as` when the result is still a reference
     expression. When the conversion produces a value or initializing expression,

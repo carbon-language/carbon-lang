@@ -844,6 +844,9 @@ A type declares an unformed state by implementing `Core.UnformedInit`:
 ```carbon
 package Core;
 
+interface UnformedInit;
+class MaybeUnformed(T: UnformedInit);
+
 interface UnformedInit {
   private default let StructT: type = {};
   default fn Op() -> MaybeUnformed(Self) {
@@ -894,6 +897,7 @@ A type whose unformed state is an invalid representation implements
 package Core;
 
 interface IsUnformed {
+  require impls UnformedInit;
   fn Op(self: MaybeUnformed(Self)) -> bool;
 }
 ```
@@ -917,12 +921,12 @@ When destroying a maybe-unformed object:
     both the test and the destructor can be elided).
 -   If the type uses `Core.UnformedNoop` (or implements `Core.UnformedInit`
     directly without `Core.IsUnformed`), its destructor is a no-op on unformed
-    representations and may either run or be skipped.
--   For an object of static type `Core.MaybeUnformed(T)`, destruction follows
-    the same rule when `T` implements `Core.UnformedInit`. When `T` has no
-    unformed state, automatic destruction of `Core.MaybeUnformed(T)` is a no-op
-    and the owner of the storage is responsible for destroying the `T` when
-    present.
+    representations and may run unconditionally, or be skipped when known to be
+    unformed.
+-   For an object of static type `Core.MaybeUnformed(T)` (which requires
+    `T: Core.UnformedInit`), destruction always follows the same rule above, as
+    long as the object holds either a formed `T` or a representation in `T`'s
+    unformed representation set.
 
 ### Hardening an unformed state
 
@@ -976,21 +980,25 @@ to implement `Core.Default` or `Core.UnformedInit`.
 ### Using an object that might be unformed
 
 `Core.MaybeUnformed(T)` is the type of an object of type `T` that might be in an
-unformed state. It is a built-in type qualifier spelled as an
+unformed state, and is only valid when `T` implements `Core.UnformedInit`
+(uninitialized backing memory for arbitrary types uses raw storage instead). It
+is a built-in type qualifier spelled as an
 [unsafe adapter](/docs/design/classes.md#unsafe-adapters) of `T`, so it has the
 same object representation as `T`, while using a bit-preserving value
 representation (such as a pointer value representation when `T`'s value
 representation does not preserve all object bits). Like `const` and `partial`,
 `Core.MaybeUnformed` is idempotent (`Core.MaybeUnformed(Core.MaybeUnformed(T))`
 is `Core.MaybeUnformed(T)`), and `Core.MaybeUnformed(T)` itself implements
-`Core.UnformedInit` for every `T`.
+`Core.UnformedInit` (and `Core.UnformedHardenInit` when `T` does) by delegating
+to `T`.
 
 `Core.MaybeUnformed(T)` exposes only the fields that participate in the unformed
 state (with their types from `StructT`) and member functions that opt in by
 declaring `self` with type `Core.MaybeUnformed(Self)`, matching the opt-in model
 of the [partial class type](/docs/design/classes.md#partial-class-type).
 
-`T` converts implicitly to `Core.MaybeUnformed(T)`. A variable declared with
+When `T` implements `Core.UnformedInit`, `T` converts implicitly to
+`Core.MaybeUnformed(T)`. A variable declared with
 type `T` has static type `T` throughout its scope: when it is known to be
 initialized it may be used directly as a `T`, and while it might be unformed it
 may only be assigned to, destroyed, initialized member-by-member, converted to

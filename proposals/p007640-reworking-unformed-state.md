@@ -46,6 +46,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Folding the hardened value into `UnformedInvalid` and `UnformedNoop`](#folding-the-hardened-value-into-unformedinvalid-and-unformednoop)
     -   [Deriving the hardened value from the build configuration](#deriving-the-hardened-value-from-the-build-configuration)
     -   [Using `private adapt` instead of `unsafe adapt`](#using-private-adapt-instead-of-unsafe-adapt)
+    -   [Defining `Core.MaybeUnformed(T)` for all types](#defining-coremaybeunformedt-for-all-types)
     -   [Spelling `MaybeUnformed` as a keyword qualifier](#spelling-maybeunformed-as-a-keyword-qualifier)
     -   [Spelling unsafe conversions as `unsafe_as`](#spelling-unsafe-conversions-as-unsafe_as)
 
@@ -61,9 +62,10 @@ types. This includes:
 -   Adding `unsafe adapt` for adapters where converting to or from the adapted
     type is unsafe, along with `extend impl` within an `impl` so an adapter can
     expose safe conversions in specific directions or under specific conditions.
--   Defining `Core.MaybeUnformed(T)`, the type of an object that might be
-    unformed, and restricting its API to the fields initialized in the unformed
-    state and member functions that take `Core.MaybeUnformed(Self)`.
+-   Defining `Core.MaybeUnformed(T)` for types `T` with an unformed state, the
+    type of an object that might be unformed, and restricting its API to the
+    fields initialized in the unformed state and member functions that take
+    `Core.MaybeUnformed(Self)`.
 -   Defining the semantics of a `var` declaration with no initializer.
 -   Defining the members of `Core.UnformedInit` and adding
     `Core.UnformedInvalid`, `Core.UnformedNoop`, `Core.IsUnformed`,
@@ -321,9 +323,9 @@ underlying storage.
 Beyond what it inherits from `As`, `unsafe as` can perform pointer
 reinterpretation (`T* unsafe as U*`) and can remove type qualifiers that `as`
 cannot (`const`, `partial`, and [`MaybeUnformed`](#coremaybeunformedt)). Adding
-`const` or `partial` is always a safe conversion, and adding `MaybeUnformed` is
-safe for value expressions, `const` references and pointers, and mutable `ref`
-bindings tracked by
+`const` or `partial` is always a safe conversion, and adding `MaybeUnformed`
+(when `T` implements `Core.UnformedInit`) is safe for value expressions, `const`
+references and pointers, and mutable `ref` bindings tracked by
 [flow-sensitive checking](#flow-sensitive-restrictions-on-objects-that-might-be-unformed).
 Removing a qualifier (or adding `MaybeUnformed` to an untracked mutable pointer
 `T*` -> `Core.MaybeUnformed(T)*`, which would allow writing an unformed state
@@ -437,13 +439,16 @@ storage.
 ### `Core.MaybeUnformed(T)`
 
 `Core.MaybeUnformed(T)` is the type of an object of type `T` that might be in an
-unformed state. It is a built-in type qualifier spelled as an unsafe adapter
-class in the prelude:
+unformed state. It is only defined for types `T` that have an unformed state
+(`T: Core.UnformedInit`), and is a built-in type qualifier spelled as an unsafe
+adapter class in the prelude:
 
 ```carbon
 package Core;
 
-class MaybeUnformed(T: type) {
+interface UnformedInit;
+
+class MaybeUnformed(T: UnformedInit) {
   unsafe adapt T;
 }
 ```
@@ -454,10 +459,14 @@ no-op at run time. Its value representation must preserve all bits of the object
 representation (including bit patterns that are invalid for `T`, such as a
 non-0/1 byte in `bool`, or uninitialized bytes), so when `T`'s value
 representation does not preserve all object bits, `Core.MaybeUnformed(T)` uses a
-pointer value representation instead.
+pointer value representation instead. Types without an unformed state cannot
+form `Core.MaybeUnformed(T)`; uninitialized backing memory for arbitrary types
+(such as in containers) is represented using raw storage instead (see
+[alternatives](#defining-coremaybeunformedt-for-all-types)).
 
-> **Note:** Until `unsafe adapt` is implemented, the prelude defines
-> `Core.MaybeUnformed(T)` using `adapt` on a compiler builtin type.
+> **Note:** Until `unsafe adapt` and raw storage are implemented, the prelude
+> defines `Core.MaybeUnformed(T)` with `T: Destroy` using `adapt` on a compiler
+> builtin type.
 
 `Core.MaybeUnformed(T)` exposes only:
 
@@ -482,13 +491,13 @@ construction. As with `const` and `partial`, `Core.MaybeUnformed` is idempotent:
 > fallback can be added later without breaking existing code.
 
 A formed `T` is valid wherever `Core.MaybeUnformed(T)` is expected, so `T`
-converts implicitly to `Core.MaybeUnformed(T)` (when `T` is not already
-`Core.MaybeUnformed`):
+converts implicitly to `Core.MaybeUnformed(T)` (when `T` implements
+`Core.UnformedInit` and is not already `Core.MaybeUnformed`):
 
 ```carbon
 package Core;
 
-impl forall [T: type] T as ImplicitAs(MaybeUnformed(T));
+impl forall [T: UnformedInit] T as ImplicitAs(MaybeUnformed(T));
 ```
 
 > **Note:** The toolchain currently provides this conversion as a built-in
@@ -562,6 +571,8 @@ interface UnformedInit {
     return {} unsafe as MaybeUnformed(Self);
   }
 }
+
+interface IsUnformed;
 
 // Specifies a constant unformed representation that is not a valid value of
 // `Self` and can be detected by `IsUnformed`.
@@ -668,6 +679,7 @@ package Core;
 
 // Tests whether `self` is in an unformed representation of `Self`.
 interface IsUnformed {
+  require impls UnformedInit;
   fn Op(self: MaybeUnformed(Self)) -> bool;
 }
 
@@ -756,24 +768,23 @@ maybe-unformed objects based on the type's unformed-state interfaces:
     destroying a maybe-unformed object destroys each member according to its own
     rule.
 
-Destroying an object of static type `Core.MaybeUnformed(T)` (which is not
-stripped as a qualifier before this check) follows the same rule when `T`
-implements `Core.UnformedInit`, so a field of type `Core.MaybeUnformed(T)` is
-destroyed automatically by field-wise destruction as long as it holds either a
-formed `T` or a representation in `T`'s unformed representation set. When `T`
-does not implement `Core.UnformedInit` (for example, when
-`Core.MaybeUnformed(T)` is used as storage alongside an external discriminant,
-as in `Core.Optional(T)`), automatic destruction of `Core.MaybeUnformed(T)` does
-nothing and the owner of the storage is responsible for destroying the `T` when
-present. `Core.MaybeUnformed(T)` itself implements `Core.UnformedInit` for every
-`T` (delegating to `T`'s `UnformedInit` when `T` implements it).
+Because `Core.MaybeUnformed(T)` requires `T: Core.UnformedInit`, destroying an
+object of static type `Core.MaybeUnformed(T)` (which is not stripped as a
+qualifier before this check) always follows the same rule, so a variable or
+field of type `Core.MaybeUnformed(T)` is destroyed automatically as long as it
+holds either a formed `T` or a representation in `T`'s unformed representation
+set. `Core.MaybeUnformed(T)` itself implements `Core.UnformedInit` (and
+`Core.UnformedHardenInit` when `T` does) by delegating to `T`. Containers that
+manage element lifetimes externally (such as `Core.Optional(T)` for arbitrary
+`T`, or growable buffers) use raw storage rather than `Core.MaybeUnformed(T)`.
 
-For assignment, an implementation of `AssignWith` can opt in to handling
-maybe-unformed targets directly by declaring its object parameter as
-`ref self: Core.MaybeUnformed(Self)` (narrowing the receiver requirement in the
-same way an implementation can narrow `partial Self`), in which case it is
-called whether or not the target is unformed and leaves the target definitely
-initialized. When `AssignWith` does not take `Core.MaybeUnformed(Self)`:
+For assignment on a type implementing `UnformedInit`, an implementation of
+`AssignWith` can opt in to handling maybe-unformed targets directly by declaring
+its object parameter as `ref self: Core.MaybeUnformed(Self)` (narrowing the
+receiver requirement in the same way an implementation can narrow
+`partial Self`), in which case it is called whether or not the target is
+unformed and leaves the target definitely initialized. When `AssignWith` does
+not take `Core.MaybeUnformed(Self)`:
 
 -   If the type implements `IsUnformed` and the target is not statically known
     to be initialized, the language tests `IsUnformed` first and initializes the
@@ -1316,7 +1327,8 @@ declares the initialization effect on the argument's place:
 package Core;
 
 // Asserts that the callee initializes the place `x` refers to.
-unsafe fn Escape[T: type](ref x: MaybeUnformed(T)) -> ref T [[init(^x)]];
+unsafe fn Escape[T: UnformedInit](ref x: MaybeUnformed(T)) -> ref T
+    [[init(^x)]];
 ```
 
 Callers can then write:
@@ -1351,24 +1363,43 @@ implement `IsUnformed`, so that types built on them can reuse it.
 
 ### Comparison to `MaybeUninit` from Rust
 
-Carbon's `Core.MaybeUnformed(T)` and Rust's `MaybeUninit<T>` serve overlapping
-but distinct roles:
+Carbon's `Core.MaybeUnformed(T)` and Rust's `MaybeUninit<T>` have several
+similarities:
 
--   **Deferred initialization in safe code**: Unformed state lets a type
-    designate an invalid or no-op representation so the language can support
-    `var x: T;`, assignment, and destruction in safe code. When `T` implements
-    `Core.UnformedInit`, `UnformedInit.Op()` initializes the participating
-    fields (such as setting a pointer to null), `IsUnformed` can query that
-    state at run time, and `Core.MaybeUnformed(T)`'s destructor automatically
-    destroys formed values and skips unformed ones. By contrast, Rust's
-    `MaybeUninit<T>::uninit()` writes nothing, cannot be inspected in safe code,
-    and never runs `T`'s destructor automatically.
--   **Uninitialized storage in containers**: When `T` does not implement
-    `Core.UnformedInit` (or when a container manages element lifetimes with an
-    external discriminant or length), `Core.MaybeUnformed(T)` has a no-op
-    destructor and requires `unsafe as` to access the `T`, matching the role of
-    `MaybeUninit<T>` in Rust. Once Carbon's raw storage design is finalized,
-    containers may also use raw storage directly.
+-   Both have the same size, alignment, and object representation as `T`, while
+    preserving bit patterns (including uninitialized bytes or invalid niche
+    values) that would be invalid for a formed `T`.
+-   Both allow a formed `T` to convert safely into the wrapper, while converting
+    an arbitrary `Core.MaybeUnformed(T)` or `MaybeUninit<T>` to a formed `T` is
+    an `unsafe` operation (`unsafe as T` versus `assume_init`) requiring the
+    caller to uphold initialization invariants.
+-   When `T` has a trivial destructor and leaves all bytes uninitialized in its
+    unformed state (`StructT = {}`), `Core.MaybeUnformed(T)` has the same
+    representation and zero-overhead initialization and destruction as
+    `MaybeUninit<T>`.
+
+They also differ in important ways:
+
+-   **Constrained to types with an unformed state**: `Core.MaybeUnformed(T)` is
+    only defined when `T` implements `Core.UnformedInit`, whereas
+    `MaybeUninit<T>` is defined for every `Sized` type `T`. Uninitialized
+    backing memory for arbitrary types (such as in `Core.Optional(T)` or
+    growable buffers) uses Carbon's raw storage mechanism rather than
+    `Core.MaybeUnformed(T)`.
+-   **Initialized fields and runtime queries**: Producing an unformed `T` calls
+    `UnformedInit.Op()` to initialize the fields in `StructT` (such as setting a
+    pointer to null) and may apply hardening, and types implementing
+    `IsUnformed` allow testing whether a `Core.MaybeUnformed(T)` is unformed in
+    safe code. Rust's `MaybeUninit<T>::uninit()` writes nothing and cannot be
+    inspected in safe code.
+-   **Automatic destruction**: Destroying a `Core.MaybeUnformed(T)`
+    automatically destroys a formed value and skips (or safely no-ops on) an
+    unformed one, whereas `MaybeUninit<T>` never runs `T`'s destructor
+    automatically and requires manual `assume_init_drop`.
+-   **Safe API subset and flow tracking**: `Core.MaybeUnformed(T)` exposes the
+    fields in `StructT` and methods opting into `Core.MaybeUnformed(Self)`, and
+    integrates with flow-sensitive initialization checking to support
+    `var x: T;`, assignment, and C++ partially formed idioms in safe code.
 
 ## Rationale
 
@@ -1593,6 +1624,60 @@ Disadvantages:
 
 Access control and safety are orthogonal, and a type may combine both as
 `private unsafe adapt`.
+
+### Defining `Core.MaybeUnformed(T)` for all types
+
+Rather than constraining `Core.MaybeUnformed(T)` to `T: Core.UnformedInit`, we
+could allow `Core.MaybeUnformed(T)` for every `T: type`. There are two main
+ways to specify its behavior when `T` does not implement `Core.UnformedInit`:
+
+1.  `Core.MaybeUnformed(T)` implements `Core.UnformedInit` for every `T`
+    (leaving storage uninitialized when `T` has no `Core.UnformedInit`), with a
+    no-op destructor when `T` does not implement `Core.UnformedInit`.
+2.  `Core.MaybeUnformed(T)` is a valid type for every `T`, but only implements
+    `Core.UnformedInit` when `T` does.
+
+Advantages:
+
+-   Generic code can mention `Core.MaybeUnformed(T)` without constraining `T` to
+    `Core.UnformedInit`.
+-   Under option (1), a single type could serve both for unformed state and for
+    uninitialized container storage (matching Rust's `MaybeUninit<T>`), or let a
+    container such as a growable buffer store elements of type
+    `Core.MaybeUnformed(T)` to get unformed or hardened initialization for
+    unused capacity.
+
+Disadvantages:
+
+-   Under option (1), destruction for a type `T` with a non-trivial destructor
+    and no `Core.UnformedInit` implementation cannot be made sound and uniform.
+    Running `T`'s destructor unconditionally would execute it on uninitialized
+    bytes when an object was created with `Core.MaybeUnformed(T)`'s
+    `UnformedInit`. Skipping `T`'s destructor instead means safe code can
+    implicitly convert a formed `T` to `Core.MaybeUnformed(T)` and let it go out
+    of scope without running `T`'s destructor, violating the guarantee that
+    non-leaked values are destroyed and giving `Core.MaybeUnformed(T)`
+    different destruction semantics in generic code depending on whether `T`
+    implements `Core.UnformedInit`.
+-   Even for types that implement `Core.UnformedInit`, a growable buffer does
+    not want allocation or growth to initialize spare capacity with
+    `UnformedInit` or `UnformedHardenInit`, because writing to the unused tail
+    of an allocation faults in physical pages and increases resident memory when
+    callers rely on unused capacity remaining untouched virtual address space.
+    Containers instead want raw uninitialized storage on growth, and only want
+    to write an unformed or hardened representation when shrinking (such as
+    `PopBack`), which can be expressed on raw storage using a helper specialized
+    on whether `T` has an unformed or hardened state.
+-   Under option (2), when `T` does not implement `Core.UnformedInit`, safe code
+    can only construct `Core.MaybeUnformed(T)` from a formed `T`, so the type
+    provides nothing beyond permitting `unsafe as T` while obscuring whether `T`
+    actually supports an unformed state.
+
+Constraining `Core.MaybeUnformed(T)` to `T: Core.UnformedInit` keeps its
+initialization and destruction semantics uniform and separates unformed state
+from raw uninitialized storage. Starting with the constrained definition is also
+forward-compatible: relaxing the constraint later if generic use cases motivate
+it is non-breaking, whereas adding a constraint later would break existing code.
 
 ### Spelling `MaybeUnformed` as a keyword qualifier
 

@@ -1867,7 +1867,9 @@ types with `as` would bypass those safety invariants, so such an adapter is
 declared with `unsafe adapt`:
 
 ```carbon
-class MaybeUnformed(T: type) {
+package Core;
+
+class MaybeUnformed(T: UnformedInit) {
   unsafe adapt T;
 }
 ```
