@@ -227,7 +227,7 @@ C++'s `std::unique_ptr`:
 
 ```carbon
 // Original type, prior to adding support for unformed state.
-class OwningPtr(T: type) {
+class Box(T: type) {
   var ptr: T*;
 
   // Per #6161, user-defined destruction logic runs before member destruction
@@ -244,9 +244,8 @@ illustrate _re-using_ unformed state of a member to implement a containing
 type's unformed state.
 
 And lastly, for category (3), we consider both the primitive type `i32` with a
-trivial destructor for all states, and something like an
-`Optional(OwningPtr(T))` (ignoring niche optimizations) with an interesting
-destructor in some states.
+trivial destructor for all states, and something like an `Optional(Box(T))`
+(ignoring niche optimizations) with an interesting destructor in some states.
 
 ## Proposal
 
@@ -291,6 +290,8 @@ Unsafe conversions are written `<expr> unsafe as T`. They add a third and
 least restrictive layer to the conversion model:
 
 ```carbon
+package Core;
+
 interface UnsafeAs(Dest: type) {
   fn Convert(self) -> Dest;
 }
@@ -440,6 +441,8 @@ unformed state. It is a built-in type qualifier spelled as an unsafe adapter
 class in the prelude:
 
 ```carbon
+package Core;
+
 class MaybeUnformed(T: type) {
   unsafe adapt T;
 }
@@ -483,7 +486,9 @@ converts implicitly to `Core.MaybeUnformed(T)` (when `T` is not already
 `Core.MaybeUnformed`):
 
 ```carbon
-impl forall [T: type] T as ImplicitAs(Core.MaybeUnformed(T));
+package Core;
+
+impl forall [T: type] T as ImplicitAs(MaybeUnformed(T));
 ```
 
 > **Note:** The toolchain currently provides this conversion as a built-in
@@ -518,6 +523,8 @@ variable `var x: T;` is declared without an initializer:
 -   Otherwise, the declaration is invalid.
 
 ```carbon
+package Core;
+
 interface Default {
   fn Op() -> Self;
 }
@@ -545,19 +552,27 @@ We give `UnformedInit` two members: the subset of the object that participates
 in the unformed state, and a way of producing that state.
 
 ```carbon
+package Core;
+
+// Produces an unformed representation of `Self`, initializing the fields in
+// `StructT`.
 interface UnformedInit {
   private default let StructT: type = {};
-  default fn Op() -> Core.MaybeUnformed(Self) {
-    return {} unsafe as Core.MaybeUnformed(Self);
+  default fn Op() -> MaybeUnformed(Self) {
+    return {} unsafe as MaybeUnformed(Self);
   }
 }
 
+// Specifies a constant unformed representation that is not a valid value of
+// `Self` and can be detected by `IsUnformed`.
 interface UnformedInvalid {
   require impls IsUnformed;
   private default let StructT: type = {};
   private default let Value: StructT = {};
 }
 
+// Specifies a constant unformed representation that has a no-op destructor and
+// supports normal assignment.
 interface UnformedNoop {
   private default let StructT: type = {};
   private default let Value: StructT = {};
@@ -567,15 +582,15 @@ interface UnformedNoop {
 final match_first {
   impl forall [T: UnformedInvalid] T as UnformedInit {
     where StructT = T.impl(UnformedInvalid.StructT);
-    fn Op() -> Core.MaybeUnformed(Self) {
-      return T.impl(UnformedInvalid.Value) unsafe as Core.MaybeUnformed(Self);
+    fn Op() -> MaybeUnformed(Self) {
+      return T.impl(UnformedInvalid.Value) unsafe as MaybeUnformed(Self);
     }
   }
 
   impl forall [T: UnformedNoop] T as UnformedInit {
     where StructT = T.impl(UnformedNoop.StructT);
-    fn Op() -> Core.MaybeUnformed(Self) {
-      return T.impl(UnformedNoop.Value) unsafe as Core.MaybeUnformed(Self);
+    fn Op() -> MaybeUnformed(Self) {
+      return T.impl(UnformedNoop.Value) unsafe as MaybeUnformed(Self);
     }
   }
 }
@@ -649,8 +664,11 @@ A type whose unformed state is an invalid representation implements `IsUnformed`
 to test whether an object is currently in an unformed state:
 
 ```carbon
+package Core;
+
+// Tests whether `self` is in an unformed representation of `Self`.
 interface IsUnformed {
-  fn Op(self: Core.MaybeUnformed(Self)) -> bool;
+  fn Op(self: MaybeUnformed(Self)) -> bool;
 }
 
 match_first {
@@ -659,7 +677,7 @@ match_first {
       where T.impl(UnformedInvalid.StructT) impls Eq
       and T.impl(UnformedHarden.StructT) impls Eq]
       T as IsUnformed {
-    fn Op(self: Core.MaybeUnformed(Self)) -> bool {
+    fn Op(self: MaybeUnformed(Self)) -> bool {
       return (self unsafe as T.impl(UnformedInvalid.StructT))
                  == T.impl(UnformedInvalid.Value) or
              (self unsafe as T.impl(UnformedHarden.StructT))
@@ -671,7 +689,7 @@ match_first {
       T: UnformedInvalid
       where T.impl(UnformedInvalid.StructT) impls Eq]
       T as IsUnformed {
-    fn Op(self: Core.MaybeUnformed(Self)) -> bool {
+    fn Op(self: MaybeUnformed(Self)) -> bool {
       return (self unsafe as T.impl(UnformedInvalid.StructT))
                  == T.impl(UnformedInvalid.Value);
     }
@@ -701,10 +719,12 @@ unformed representation set, not only the representation written by
 `Core.MaybeUnformed(T)` also provides a forwarding `impl`:
 
 ```carbon
-final impl forall [T: IsUnformed] Core.MaybeUnformed(T) as IsUnformed {
+package Core;
+
+final impl forall [T: IsUnformed] MaybeUnformed(T) as IsUnformed {
   fn Op(self) -> bool {
     // `T`'s implementation already takes its object parameter as
-    // `Core.MaybeUnformed(T)`, which is our `Self`.
+    // `MaybeUnformed(T)`, which is our `Self`.
     return self.(T.impl(IsUnformed.Op))();
   }
 }
@@ -794,24 +814,29 @@ function), `IsUnformed` must recognize both values regardless of the build mode
 of the code performing the check.
 
 ```carbon
+package Core;
+
+// Produces a hardened unformed representation of `Self`, initializing the
+// fields in `StructT`.
 interface UnformedHardenInit {
   require impls UnformedInit;
   private default let StructT: type = {};
-  default fn Op() -> Core.MaybeUnformed(Self) {
-    return {} unsafe as Core.MaybeUnformed(Self);
+  default fn Op() -> MaybeUnformed(Self) {
+    return {} unsafe as MaybeUnformed(Self);
   }
 }
 
+// Specifies a constant hardened unformed representation of `Self`.
 interface UnformedHarden {
   require impls UnformedInit;
   private default let StructT: type = {};
   private default let Value: StructT = {};
 }
 
-final impl forall [T: UnformedHarden] T as UnformedHardenInit
-    where .StructT = T.impl(UnformedHarden.StructT) {
-  fn Op() -> Core.MaybeUnformed(Self) {
-    return T.impl(UnformedHarden.Value) unsafe as Core.MaybeUnformed(Self);
+final impl forall [T: UnformedHarden] T as UnformedHardenInit {
+  where StructT = T.impl(UnformedHarden.StructT);
+  fn Op() -> MaybeUnformed(Self) {
+    return T.impl(UnformedHarden.Value) unsafe as MaybeUnformed(Self);
   }
 }
 ```
@@ -918,10 +943,8 @@ in overload resolution or `impl` selection:
     field, parameter, or dereferenced `Core.MaybeUnformed(T)*` pointer) always
     requires `unsafe as T` to be converted to `T`.
 
-A function's effect on the initialization state of its arguments is declared in
-its signature. A function
-that initializes an argument or leaves a formed argument unformed declares that
-effect in its signature. Passing a place of type `T` as a mutable
+A function that initializes an argument or leaves a formed argument unformed
+declares that effect in its signature. Passing a place of type `T` as a mutable
 `ref Core.MaybeUnformed(T)` leaves the place definitely initialized if the
 callee declares an initialization effect on it, and maybe unformed otherwise
 (since a callee accepting `ref Core.MaybeUnformed(T)` is otherwise permitted to
@@ -1012,42 +1035,47 @@ class Bool {
 
   private var value: i8;
 
-  impl as Core.UnformedInvalid
-      where .StructT = {.value: i8}
-      and   .Value   = {.value = -1} {}
+  impl as Core.UnformedInvalid {
+    where StructT = {.value: i8};
+    where Value = {.value = -1};
+  }
 }
 
 // Imagined pseudo-implementation of `T*` for illustration.
 class Ptr(T: type) {
   private var value: u64;
 
-  impl as Core.UnformedInvalid
-      where .StructT = {.value: u64}
-      and   .Value   = {.value = 0} {}
+  impl as Core.UnformedInvalid {
+    where StructT = {.value: u64};
+    where Value = {.value = 0};
+  }
 
   // For illustration, we also give pointers a hardened constant, using the
   // `0xAAAA_AAAA_AAAA_AAAA` pattern from LLVM's pattern initialization.
-  impl as Core.UnformedHarden
-      where .StructT = {.value: u64}
-      and   .Value   = {.value = 0xAAAA_AAAA_AAAA_AAAA} {}
+  impl as Core.UnformedHarden {
+    where StructT = {.value: u64};
+    where Value = {.value = 0xAAAA_AAAA_AAAA_AAAA};
+  }
 }
 ```
 
-`OwningPtr(T)` builds on `Ptr(T)` above, adding a non-trivial destructor:
+`Box(T)` builds on `Ptr(T)` above, adding a non-trivial destructor:
 
 ```carbon
-class OwningPtr(T: type) {
+class Box(T: type) {
   private var ptr: Ptr(T);
 
   // With reflection, we could potentially provide an automatic
   // way of delegating to a member, but spelling it out for now.
-  impl as Core.UnformedInvalid
-      where .StructT = {.ptr: Core.MaybeUnformed(Ptr(T))}
-      and .Value = {.ptr = Ptr(T).impl(Core.UnformedInit.Op)()} {}
+  impl as Core.UnformedInvalid {
+    where StructT = {.ptr: Core.MaybeUnformed(Ptr(T))};
+    where Value = {.ptr = Ptr(T).impl(Core.UnformedInit.Op)()};
+  }
 
-  impl as Core.UnformedHarden
-      where .StructT = {.ptr: Core.MaybeUnformed(Ptr(T))}
-      and .Value = {.ptr = Ptr(T).impl(Core.UnformedHardenInit.Op)()} {}
+  impl as Core.UnformedHarden {
+    where StructT = {.ptr: Core.MaybeUnformed(Ptr(T))};
+    where Value = {.ptr = Ptr(T).impl(Core.UnformedHardenInit.Op)()};
+  }
 
   // The blanket `impl` does not apply here, because it requires `StructT`
   // to implement `Eq` and `Core.MaybeUnformed(Ptr(T))` has no `==`.
@@ -1060,7 +1088,7 @@ class OwningPtr(T: type) {
     }
   }
 
-  fn Reset(ref self: Core.MaybeUnformed(Self), var rhs: OwningPtr(T))
+  fn Reset(ref self: Core.MaybeUnformed(Self), var rhs: Box(T))
       [[init(^self)]] {
     if (not self.(Core.IsUnformed.Op)()) {
       // This is a fully formed object, so it has to be destroyed before its
@@ -1097,8 +1125,10 @@ class Int(N: IntLiteral) {
   impl as Core.UnformedNoop {}
 
   // But we might harden the integer to zero.
-  impl as Core.UnformedHarden where .StructT = {.value: MakeInt(N)}
-                              and   .Value   = {.value = (0 as Int(N)).value} {}
+  impl as Core.UnformedHarden {
+    where StructT = {.value: MakeInt(N)};
+    where Value = {.value = (0 as Int(N)).value};
+  }
 
   // Taking `Core.MaybeUnformed(Self)` opts in to being called on an unformed
   // object, so this is called either way. Nothing needs destroying first, as
@@ -1114,32 +1144,33 @@ class Int(N: IntLiteral) {
 }
 ```
 
-`OptionalOwningPtr(T)` uses the unformed state of `OwningPtr(T)` to represent
-its empty state. Because that bit pattern is a valid value of
-`OptionalOwningPtr(T)`, `OptionalOwningPtr(T)` cannot implement
-`Core.UnformedInvalid`, and instead implements `Core.UnformedNoop`:
+`OptionalBox(T)` uses the unformed state of `Box(T)` to represent its empty
+state. Because that bit pattern is a valid value of `OptionalBox(T)`,
+`OptionalBox(T)` cannot implement `Core.UnformedInvalid`, and instead implements
+`Core.UnformedNoop`:
 
 ```carbon
-class OptionalOwningPtr(T: type) {
-  fn Make(var ptr: OwningPtr(T)) -> Self {
+class OptionalBox(T: type) {
+  fn Make(var ptr: Box(T)) -> Self {
     return {.ptr = ~ptr};
   }
   fn MakeEmpty() -> Self {
-    // Works for any type with an unformed state, not just `OwningPtr(T)`.
-    return {.ptr = OwningPtr(T).impl(Core.UnformedInit.Op)()};
+    // Works for any type with an unformed state, not just `Box(T)`.
+    return {.ptr = Box(T).impl(Core.UnformedInit.Op)()};
   }
 
-  let PtrT: type = Core.MaybeUnformed(OwningPtr(T));
+  let PtrT: type = Core.MaybeUnformed(Box(T));
 
   private var ptr: PtrT;
 
   // Note that this isn't invalid, just a noop.
-  impl as Core.UnformedNoop
-      where .StructT = {.ptr: PtrT}
-      and   .Value   = {.ptr = OwningPtr(T).impl(Core.UnformedInit.Op)()} {}
+  impl as Core.UnformedNoop {
+    where StructT = {.ptr: PtrT};
+    where Value = {.ptr = Box(T).impl(Core.UnformedInit.Op)()};
+  }
 
   // No destructor is needed. The `ptr` member has type
-  // `Core.MaybeUnformed(OwningPtr(T))`, so destroying it already tests
+  // `Core.MaybeUnformed(Box(T))`, so destroying it already tests
   // whether it holds a formed pointer.
 }
 ```
@@ -1178,21 +1209,22 @@ Once `T*` implements `UnformedInvalid` with null as its unformed value,
 pointer-specific builtins:
 
 ```carbon
-final impl forall [T: type] T* as OptionalStorage
-    where .Type = Core.MaybeUnformed(T*) {
-  fn None() -> Core.MaybeUnformed(T*) {
-    return (T*).impl(Core.UnformedInit.Op)();
+package Core library "prelude/types/optional";
+
+final impl forall [T: type] T* as OptionalStorage {
+  where Type = MaybeUnformed(T*);
+  fn None() -> MaybeUnformed(T*) {
+    return (T*).impl(UnformedInit.Op)();
   }
   // Relies on the implicit conversion from `T*`.
-  fn Some(self) -> Core.MaybeUnformed(T*) { return self; }
-  fn Has(value: Core.MaybeUnformed(T*)) -> bool {
-    return not value.(Core.IsUnformed.Op)();
+  fn Some(self) -> MaybeUnformed(T*) { return self; }
+  fn Has(value: MaybeUnformed(T*)) -> bool {
+    return not value.(IsUnformed.Op)();
   }
-  fn Get(value: Core.MaybeUnformed(T*)) -> T* {
+  fn Get(value: MaybeUnformed(T*)) -> T* {
     return value unsafe as T*;
   }
-  fn Copy(value: Core.MaybeUnformed(T*)) -> Core.MaybeUnformed(T*)
-      = "primitive_copy";
+  fn Copy(value: MaybeUnformed(T*)) -> MaybeUnformed(T*) = "primitive_copy";
 }
 ```
 
@@ -1211,7 +1243,7 @@ in separate proposals:
 
 ### C++ types and unformed state
 
-Providing an unformed state for C++ types where safe allows them to be used in
+Providing an unformed state for C++ types, where safe, allows them to be used in
 uninitialized variable declarations and composite unformed states. Because the
 compiler cannot automatically identify an unused bit pattern for an arbitrary
 C++ type, default synthesis for C++ types never implements `IsUnformed`.
@@ -1281,9 +1313,15 @@ We propose providing a library function that performs this conversion and
 declares the initialization effect on the argument's place:
 
 ```carbon
-// Asserts that the callee initializes the place `x` refers to.
-unsafe fn Escape[T: type](ref x: Core.MaybeUnformed(T)) -> ref T [[init(^x)]];
+package Core;
 
+// Asserts that the callee initializes the place `x` refers to.
+unsafe fn Escape[T: type](ref x: MaybeUnformed(T)) -> ref T [[init(^x)]];
+```
+
+Callers can then write:
+
+```carbon
 var t: Cpp.T;
 Cpp.T.Init(ref Core.Escape(ref t));
 ```

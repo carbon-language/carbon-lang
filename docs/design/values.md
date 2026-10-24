@@ -821,9 +821,9 @@ of two semantic categories:
 -   _No-op_ (`Core.UnformedNoop`, or implementing `Core.UnformedInit` directly
     without `Core.IsUnformed`): every representation whose participating fields
     match the nominated unformed value (with any remaining bytes arbitrary) has
-    a no-op destructor and supports normal assignment. Destruction and normal
-    assignment may run or be skipped without changing program behavior or
-    leaking resources.
+    a no-op destructor and supports normal assignment. Destruction may run or
+    be skipped, and normal assignment may run or be replaced by initialization,
+    without changing program behavior or leaking resources.
 
 A type may have more than one in-memory representation for an unformed object,
 and those representations may also be valid values of the type. For example,
@@ -842,10 +842,12 @@ by `Core.UnformedHardenInit` when hardening is enabled.
 A type declares an unformed state by implementing `Core.UnformedInit`:
 
 ```carbon
+package Core;
+
 interface UnformedInit {
   private default let StructT: type = {};
-  default fn Op() -> Core.MaybeUnformed(Self) {
-    return {} unsafe as Core.MaybeUnformed(Self);
+  default fn Op() -> MaybeUnformed(Self) {
+    return {} unsafe as MaybeUnformed(Self);
   }
 }
 ```
@@ -889,8 +891,10 @@ A type whose unformed state is an invalid representation implements
 `Core.IsUnformed` to test whether an object is currently unformed:
 
 ```carbon
+package Core;
+
 interface IsUnformed {
-  fn Op(self: Core.MaybeUnformed(Self)) -> bool;
+  fn Op(self: MaybeUnformed(Self)) -> bool;
 }
 ```
 
@@ -930,12 +934,13 @@ also customize the representation used when hardening by implementing
 `Core.UnformedInvalid` and `Core.UnformedInit`.
 
 The hardened `StructT` must be a superset of `UnformedInit.StructT`, since
-hardening may initialize additional fields of the object, but can never initialize fewer. Any automatic fill
-performed by the compiler is applied before (or only to bytes outside) the
-`StructT` fields written by `UnformedInit.Op` or `UnformedHardenInit.Op`, so
-that `Core.IsUnformed` continues to recognize the object. Hardening applies only
-when the language leaves an object unformed or uninitialized, not to fully
-formed objects or to explicit calls to `Core.UnformedInit.Op`.
+hardening may initialize additional fields of the object, but can never
+initialize fewer. Any automatic fill performed by the compiler is applied before
+(or only to bytes outside) the `StructT` fields written by `UnformedInit.Op` or
+`UnformedHardenInit.Op`, so that `Core.IsUnformed` continues to recognize the
+object. Hardening applies only when the language leaves an object unformed or
+uninitialized, not to fully formed objects or to explicit calls to
+`Core.UnformedInit.Op`.
 
 The hardened value must belong to the same semantic category as the unformed
 value:

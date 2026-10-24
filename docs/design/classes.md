@@ -1770,9 +1770,11 @@ details.
 
 Casting a value between compatible types with `as` is safe without any dynamic
 checks or danger of
-[object slicing](https://en.wikipedia.org/wiki/Object_slicing), unless the
+[object slicing](https://en.wikipedia.org/wiki/Object_slicing). When the
 compatibility relationship crosses an [`unsafe adapt`](#unsafe-adapters)
-declaration.
+declaration, `as` is not permitted unless explicitly implemented, and
+[`unsafe as`](/docs/design/expressions/as_expressions.md#unsafe-as-expressions)
+is required instead.
 
 #### Adapters
 

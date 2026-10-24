@@ -2117,9 +2117,9 @@ p->x += 2;
 An object is _unformed_ when it has been given storage but not a value. Types
 indicate that they support this state by
 [implementing particular interfaces](#interfaces-and-implementations), or by
-being composed of members that all have an unformed state; otherwise, variables
-of that type must be explicitly initialized when they are declared, unless the
-type has a default value.
+being composed of members that all have an unformed state. Variables of a type
+with neither a default value nor an unformed state must be explicitly
+initialized when they are declared.
 
 A type's unformed state is either an invalid value representation that can be
 tested at run time (`Core.IsUnformed`), in which case destruction skips unformed
