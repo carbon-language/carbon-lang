@@ -221,12 +221,12 @@ impl () as Z where .Z1 = {} and .Z2 = .Self.(Y.Y1) {}
 fn F() {
   // TODO: This requires the impl to have determined that .Z2 = {}.
   //
-  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_where.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_where.carbon:[[@LINE+8]]:6
   // CHECK:STDERR: ->     │   () as (Z where .Z1 = {} and .Z2 = {});
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `()` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = {}`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `()` into type implementing
+  // CHECK:STDERR:        ·         ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = {}`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as (Z where .Z1 = {} and .Z2 = {});
@@ -255,12 +255,12 @@ impl {} as Z where .Z2 = () and .Z1 = () {}
 impl () as Z where .Z1 = {} and .Z2 = .Self.(Y.Y1) {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_where_with_constant_id_ordering.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_where_with_constant_id_ordering.carbon:[[@LINE+8]]:6
   // CHECK:STDERR: ->     │   () as (Z where .Z1 = {} and .Z2 = {});
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `()` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = {}`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `()` into type implementing
+  // CHECK:STDERR:        ·         ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = {}`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as (Z where .Z1 = {} and .Z2 = {});
@@ -282,12 +282,12 @@ impl forall [T: Z] T as Y where .Y1 = T.Z2 {}
 impl () as Z where .Z1 = .Self.(Y.Y1) and .Z2 = {} {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_where_out_of_order.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_where_out_of_order.carbon:[[@LINE+8]]:6
   // CHECK:STDERR: ->     │   () as (Z where .Z1 = {} and .Z2 = {});
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `()` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = {}`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `()` into type implementing
+  // CHECK:STDERR:        ·         ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = {}`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as (Z where .Z1 = {} and .Z2 = {});
@@ -312,12 +312,12 @@ fn F() {
   // when `.Self` is being converted to `Y`. We end up with a symbolic
   // witness for `() as Y` in the witness table for `.Z2` but a  final
   // witness from the `T as Y` impl above in the facet type here.
-  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_in_deduce.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_in_deduce.carbon:[[@LINE+8]]:6
   // CHECK:STDERR: ->     │   () as (Z where .Z1 = {} and .Z2 = C(.Self));
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `()` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = C(.Self as Y)`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `()` into type implementing
+  // CHECK:STDERR:        ·         ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = C(.Self as Y)`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as (Z where .Z1 = {} and .Z2 = C(.Self));

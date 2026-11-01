@@ -21,12 +21,13 @@ class D {}
 
 var c: C;
 var d: D;
-// CHECK:STDERR:        ╭─┤ fail_element_type_mismatch.carbon:[[@LINE+8]]:19
+// CHECK:STDERR:        ╭─┤ fail_element_type_mismatch.carbon:[[@LINE+9]]:20
 // CHECK:STDERR: ->     │ var x: (C*, C*) = (c, d);
-// CHECK:STDERR:        ·                   ┳━━━━━
-// CHECK:STDERR:        ·                   ┗━━┫ error: cannot implicitly convert expression of type `C`
-// CHECK:STDERR:        ·                      ┃        to `C*`
-// CHECK:STDERR:        ·                      ┃        [ConversionFailure]
+// CHECK:STDERR:        · ───────┬───────    ┳
+// CHECK:STDERR:        ·        │           ┗━━┫ error: cannot implicitly convert expression of type `C`
+// CHECK:STDERR:        ·        │              ┃        to `C*`
+// CHECK:STDERR:        ·        │              ┃        [ConversionFailure]
+// CHECK:STDERR:        ·        ╰────────────────┤ initializing this variable [InPatternInit]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var x: (C*, C*) = (c, d);
@@ -58,12 +59,13 @@ library "[[@TEST_NAME]]";
 
 class C {}
 
-// CHECK:STDERR:        ╭─┤ fail_type_assign.carbon:[[@LINE+8]]:16
+// CHECK:STDERR:        ╭─┤ fail_type_assign.carbon:[[@LINE+9]]:17
 // CHECK:STDERR: ->     │ var x: (C, ) = (C, );
-// CHECK:STDERR:        ·                ┳━━━━
-// CHECK:STDERR:        ·                ┗━━┫ error: cannot implicitly convert expression of type `type`
-// CHECK:STDERR:        ·                   ┃        to `C`
-// CHECK:STDERR:        ·                   ┃        [ConversionFailure]
+// CHECK:STDERR:        · ──────┬─────    ┳
+// CHECK:STDERR:        ·       │         ┗━━┫ error: cannot implicitly convert expression of type `type`
+// CHECK:STDERR:        ·       │            ┃        to `C`
+// CHECK:STDERR:        ·       │            ┃        [ConversionFailure]
+// CHECK:STDERR:        ·       ╰──────────────┤ initializing this variable [InPatternInit]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var x: (C, ) = (C, );

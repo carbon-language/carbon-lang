@@ -55,12 +55,12 @@ class Adapter {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_class_adapter.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_class_adapter.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   Adapter as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Adapter` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Adapter` into type implementing
+  // CHECK:STDERR:        ·              ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Adapter as Core.TrivialDestroy;
@@ -80,12 +80,12 @@ class Adapter {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_trivial_destroy_adapter_with_destroy_impl.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_trivial_destroy_adapter_with_destroy_impl.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   Adapter as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Adapter` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Adapter` into type implementing
+  // CHECK:STDERR:        ·              ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Adapter as Core.TrivialDestroy;
@@ -125,12 +125,12 @@ class Adapter {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_struct_adapter.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_struct_adapter.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   Adapter as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Adapter` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Adapter` into type implementing
+  // CHECK:STDERR:        ·              ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Adapter as Core.TrivialDestroy;
@@ -170,12 +170,12 @@ class Adapter {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_tuple_adapter.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_tuple_adapter.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   Adapter as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Adapter` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Adapter` into type implementing
+  // CHECK:STDERR:        ·              ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Adapter as Core.TrivialDestroy;

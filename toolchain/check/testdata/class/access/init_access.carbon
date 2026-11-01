@@ -30,10 +30,14 @@ base class Secret {
 }
 
 fn ReturnSecret() -> Secret {
-  // CHECK:STDERR:        ╭─┤ fail_private_return.carbon:[[@LINE+11]]:10
+  // CHECK:STDERR:        ╭─┤ fail_private_return.carbon:[[@LINE+15]]:10
   // CHECK:STDERR:        │   private var x: i32;
   // CHECK:STDERR:        ·               ┬
   // CHECK:STDERR:        ·               ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn ReturnSecret() -> Secret {
+  // CHECK:STDERR:        ·                      ───┬──
+  // CHECK:STDERR:        ·                         ╰──┤ return type declared here [ReturnTypeDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return {.x = 1};
   // CHECK:STDERR:        ·          ━━━━┳━━━
@@ -52,10 +56,15 @@ base class Secret {
 }
 
 fn ReturnPartialSecret() -> partial Secret {
-  // CHECK:STDERR:        ╭─┤ fail_private_return_partial.carbon:[[@LINE+11]]:10
+  // CHECK:STDERR:        ╭─┤ fail_private_return_partial.carbon:[[@LINE+16]]:10
   // CHECK:STDERR:        │   private var x: i32;
   // CHECK:STDERR:        ·               ┬
   // CHECK:STDERR:        ·               ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn ReturnPartialSecret() -> partial Secret {
+  // CHECK:STDERR:        ·                             ───────┬──────
+  // CHECK:STDERR:        ·                                    ╰──┤ return type declared here
+  // CHECK:STDERR:        ·                                       │ [ReturnTypeDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return {.x = 1};
   // CHECK:STDERR:        ·          ━━━━┳━━━
@@ -74,16 +83,17 @@ base class Secret {
 }
 
 fn Run() {
-  // CHECK:STDERR:        ╭─┤ fail_private_var_init.carbon:[[@LINE+12]]:27
+  // CHECK:STDERR:        ╭─┤ fail_private_var_init.carbon:[[@LINE+13]]:27
   // CHECK:STDERR:        │   private var x: i32;
   // CHECK:STDERR:        ·               ┬
   // CHECK:STDERR:        ·               ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   var unused c1: Secret = {.x = 1};
-  // CHECK:STDERR:        ·                           ┳━━━━━━━
-  // CHECK:STDERR:        ·                           ┗━━┫ error: cannot access private member `x` of type
-  // CHECK:STDERR:        ·                              ┃        `Secret`
-  // CHECK:STDERR:        ·                              ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·   ──────────┬──────────   ┳━━━━━━━
+  // CHECK:STDERR:        ·             │             ┗━━┫ error: cannot access private member `x` of type
+  // CHECK:STDERR:        ·             │                ┃        `Secret`
+  // CHECK:STDERR:        ·             │                ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·             ╰──────────────────┤ initializing this variable [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused c1: Secret = {.x = 1};
@@ -120,16 +130,17 @@ base class Secret {
 
 fn Run() {
   let s: {.x: i32} = {.x = 1};
-  // CHECK:STDERR:        ╭─┤ fail_private_named_struct.carbon:[[@LINE+12]]:27
+  // CHECK:STDERR:        ╭─┤ fail_private_named_struct.carbon:[[@LINE+13]]:27
   // CHECK:STDERR:        │   private var x: i32;
   // CHECK:STDERR:        ·               ┬
   // CHECK:STDERR:        ·               ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   var unused c2: Secret = s;
-  // CHECK:STDERR:        ·                           ┳
-  // CHECK:STDERR:        ·                           ┗━━┫ error: cannot access private member `x` of type
-  // CHECK:STDERR:        ·                              ┃        `Secret`
-  // CHECK:STDERR:        ·                              ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·   ──────────┬──────────   ┳
+  // CHECK:STDERR:        ·             │             ┗━━┫ error: cannot access private member `x` of type
+  // CHECK:STDERR:        ·             │                ┃        `Secret`
+  // CHECK:STDERR:        ·             │                ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·             ╰──────────────────┤ initializing this variable [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused c2: Secret = s;
@@ -196,16 +207,17 @@ base class Secret {
 }
 
 fn Run() {
-  // CHECK:STDERR:        ╭─┤ fail_private_const.carbon:[[@LINE+12]]:32
+  // CHECK:STDERR:        ╭─┤ fail_private_const.carbon:[[@LINE+13]]:32
   // CHECK:STDERR:        │   private var x: i32;
   // CHECK:STDERR:        ·               ┬
   // CHECK:STDERR:        ·               ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   let unused k: const Secret = {.x = 1};
-  // CHECK:STDERR:        ·                                ┳━━━━━━━
-  // CHECK:STDERR:        ·                                ┗━━┫ error: cannot access private member `x` of
-  // CHECK:STDERR:        ·                                   ┃        type `Secret`
-  // CHECK:STDERR:        ·                                   ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·              ───────┬───────   ┳━━━━━━━
+  // CHECK:STDERR:        ·                     │          ┗━━┫ error: cannot access private member `x` of
+  // CHECK:STDERR:        ·                     │             ┃        type `Secret`
+  // CHECK:STDERR:        ·                     │             ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·                     ╰───────────────┤ initializing this binding [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused k: const Secret = {.x = 1};
@@ -233,16 +245,17 @@ class WithDefault {
 }
 
 fn Run() {
-  // CHECK:STDERR:        ╭─┤ fail_private_default_explicit.carbon:[[@LINE+12]]:32
+  // CHECK:STDERR:        ╭─┤ fail_private_default_explicit.carbon:[[@LINE+13]]:32
   // CHECK:STDERR:        │   private var priv: i32 = 1;
   // CHECK:STDERR:        ·               ──┬─
   // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   var unused d2: WithDefault = {.pub = 2, .priv = 3};
-  // CHECK:STDERR:        ·                                ┳━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                                ┗━━┫ error: cannot access private member `priv`
-  // CHECK:STDERR:        ·                                   ┃        of type `WithDefault`
-  // CHECK:STDERR:        ·                                   ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·   ─────────────┬────────────   ┳━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                │               ┗━━┫ error: cannot access private member `priv`
+  // CHECK:STDERR:        ·                │                  ┃        of type `WithDefault`
+  // CHECK:STDERR:        ·                │                  ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·                ╰────────────────────┤ initializing this variable [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused d2: WithDefault = {.pub = 2, .priv = 3};
@@ -256,16 +269,17 @@ base class Base {
 }
 
 fn Run() {
-  // CHECK:STDERR:        ╭─┤ fail_protected_base_field_init.carbon:[[@LINE+12]]:24
+  // CHECK:STDERR:        ╭─┤ fail_protected_base_field_init.carbon:[[@LINE+13]]:24
   // CHECK:STDERR:        │   protected var x: i32;
   // CHECK:STDERR:        ·                 ┬
   // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   var unused b: Base = {.x = 1};
-  // CHECK:STDERR:        ·                        ┳━━━━━━━
-  // CHECK:STDERR:        ·                        ┗━━┫ error: cannot access protected member `x` of type
-  // CHECK:STDERR:        ·                           ┃        `Base`
-  // CHECK:STDERR:        ·                           ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·   ─────────┬────────   ┳━━━━━━━
+  // CHECK:STDERR:        ·            │           ┗━━┫ error: cannot access protected member `x` of type
+  // CHECK:STDERR:        ·            │              ┃        `Base`
+  // CHECK:STDERR:        ·            │              ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·            ╰────────────────┤ initializing this variable [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused b: Base = {.x = 1};
@@ -284,16 +298,18 @@ class Derived {
 }
 
 fn Run() {
-  // CHECK:STDERR:        ╭─┤ fail_protected_derived_field_init.carbon:[[@LINE+12]]:37
+  // CHECK:STDERR:        ╭─┤ fail_protected_derived_field_init.carbon:[[@LINE+14]]:37
   // CHECK:STDERR:        │   protected var x: i32;
   // CHECK:STDERR:        ·                 ┬
   // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   var unused d1: Derived = {.base = {.x = 1}, .y = 2};
-  // CHECK:STDERR:        ·                                     ┳━━━━━━━
-  // CHECK:STDERR:        ·                                     ┗━━┫ error: cannot access protected member
-  // CHECK:STDERR:        ·                                        ┃        `x` of type `Base`
-  // CHECK:STDERR:        ·                                        ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·   ───────────┬──────────            ┳━━━━━━━
+  // CHECK:STDERR:        ·              │                      ┗━━┫ error: cannot access protected member
+  // CHECK:STDERR:        ·              │                         ┃        `x` of type `Base`
+  // CHECK:STDERR:        ·              │                         ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·              ╰───────────────────────────┤ initializing this variable
+  // CHECK:STDERR:        ·                                          │ [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused d1: Derived = {.base = {.x = 1}, .y = 2};
@@ -325,10 +341,14 @@ base class Base {
 class Derived {
   extend base: Base;
   fn Make() -> Self {
-    // CHECK:STDERR:        ╭─┤ fail_derived_private_base_field_init.carbon:[[@LINE+11]]:21
+    // CHECK:STDERR:        ╭─┤ fail_derived_private_base_field_init.carbon:[[@LINE+15]]:21
     // CHECK:STDERR:        │   private var x: i32;
     // CHECK:STDERR:        ·               ┬
     // CHECK:STDERR:        ·               ╰──┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR:        │   fn Make() -> Self {
+    // CHECK:STDERR:        ·                ──┬─
+    // CHECK:STDERR:        ·                  ╰──┤ return type declared here [ReturnTypeDeclaredHere]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     return {.base = {.x = 1}};
     // CHECK:STDERR:        ·                     ━┳━━━━━━
@@ -348,16 +368,17 @@ class Box(T: type) {
 }
 
 fn Run() {
-  // CHECK:STDERR:        ╭─┤ fail_generic_private_field_init.carbon:[[@LINE+12]]:28
+  // CHECK:STDERR:        ╭─┤ fail_generic_private_field_init.carbon:[[@LINE+13]]:28
   // CHECK:STDERR:        │   private var x: T;
   // CHECK:STDERR:        ·               ┬
   // CHECK:STDERR:        ·               ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   var unused b: Box(i32) = {.x = 1};
-  // CHECK:STDERR:        ·                            ┳━━━━━━━
-  // CHECK:STDERR:        ·                            ┗━━┫ error: cannot access private member `x` of type
-  // CHECK:STDERR:        ·                               ┃        `Box(i32)`
-  // CHECK:STDERR:        ·                               ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·   ───────────┬──────────   ┳━━━━━━━
+  // CHECK:STDERR:        ·              │             ┗━━┫ error: cannot access private member `x` of type
+  // CHECK:STDERR:        ·              │                ┃        `Box(i32)`
+  // CHECK:STDERR:        ·              │                ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·              ╰──────────────────┤ initializing this variable [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused b: Box(i32) = {.x = 1};
@@ -368,12 +389,14 @@ library "[[@TEST_NAME]]";
 import library "exported_private";
 
 fn Run() {
-  // CHECK:STDERR:        ╭─┤ fail_import_private_field_init.carbon:[[@LINE+13]]:35
+  // CHECK:STDERR:        ╭─┤ fail_import_private_field_init.carbon:[[@LINE+15]]:35
   // CHECK:STDERR: ->     │   var unused s1: ExportedSecret = {.x = 1};
-  // CHECK:STDERR:        ·                                   ┳━━━━━━━
-  // CHECK:STDERR:        ·                                   ┗━━┫ error: cannot access private member `x`
-  // CHECK:STDERR:        ·                                      ┃        of type `ExportedSecret`
-  // CHECK:STDERR:        ·                                      ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·   ──────────────┬──────────────   ┳━━━━━━━
+  // CHECK:STDERR:        ·                 │                 ┗━━┫ error: cannot access private member `x`
+  // CHECK:STDERR:        ·                 │                    ┃        of type `ExportedSecret`
+  // CHECK:STDERR:        ·                 │                    ┃        [ClassInvalidMemberAccess]
+  // CHECK:STDERR:        ·                 ╰──────────────────────┤ initializing this variable
+  // CHECK:STDERR:        ·                                        │ [InPatternInit]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ exported_private.carbon
   // CHECK:STDERR:        │   private var x: i32;

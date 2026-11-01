@@ -182,12 +182,13 @@ fn G(generic U: I(.Self) where .Self impls J(.Self)) {
 
   // TODO: This step should work.
   //
-  // CHECK:STDERR:        ╭─┤ fail_todo_return_of_period_self_impls_interface.carbon:[[@LINE+8]]:14
+  // CHECK:STDERR:        ╭─┤ fail_todo_return_of_period_self_impls_interface.carbon:[[@LINE+9]]:14
   // CHECK:STDERR: ->     │   let u: U = U.I1();
-  // CHECK:STDERR:        ·              ┳━━━━━
-  // CHECK:STDERR:        ·              ┗━━┫ error: cannot implicitly convert expression of type `.Self` to
-  // CHECK:STDERR:        ·                 ┃        `U`
-  // CHECK:STDERR:        ·                 ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·       ──┬─   ┳━━━━━
+  // CHECK:STDERR:        ·         │    ┗━━┫ error: cannot implicitly convert expression of type `.Self` to
+  // CHECK:STDERR:        ·         │       ┃        `U`
+  // CHECK:STDERR:        ·         │       ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·         ╰─────────┤ initializing this binding [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let u: U = U.I1();
@@ -225,12 +226,13 @@ interface I(T: type) {
 }
 
 fn F(generic U: I(.Self)) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_return_of_type_period_self_has_type_u.carbon:[[@LINE+8]]:21
+  // CHECK:STDERR:        ╭─┤ fail_todo_return_of_type_period_self_has_type_u.carbon:[[@LINE+9]]:21
   // CHECK:STDERR: ->     │   let unused a: U = U.G();
-  // CHECK:STDERR:        ·                     ┳━━━━
-  // CHECK:STDERR:        ·                     ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·                        ┃        `.Self` to `U`
-  // CHECK:STDERR:        ·                        ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·              ──┬─   ┳━━━━
+  // CHECK:STDERR:        ·                │    ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·                │       ┃        `.Self` to `U`
+  // CHECK:STDERR:        ·                │       ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                ╰─────────┤ initializing this binding [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused a: U = U.G();
@@ -337,16 +339,15 @@ interface Z {}
 // This is missing `.Self impls M` so the `final impl` is not used, through
 // deduction is attempted.
 //
-// CHECK:STDERR:        ╭─┤ fail_infinite_cycle_identifying_associated_constant_as_impls_type_missing_impls_m.carbon:[[@LINE+12]]:53
+// CHECK:STDERR:        ╭─┤ fail_infinite_cycle_identifying_associated_constant_as_impls_type_missing_impls_m.carbon:[[@LINE+11]]:60
 // CHECK:STDERR: ->     │ fn F(generic T: L where .W impls Z, a: T.W) -> {} { return a; }
-// CHECK:STDERR:        ·                                                     ┳━━━━━━━━
-// CHECK:STDERR:        ·                                                     ┗━━┫ error: cannot
-// CHECK:STDERR:        ·                                                        ┃        implicitly
-// CHECK:STDERR:        ·                                                        ┃        convert
-// CHECK:STDERR:        ·                                                        ┃        expression of
-// CHECK:STDERR:        ·                                                        ┃        type `T.(L.W)`
-// CHECK:STDERR:        ·                                                        ┃        to `{}`
-// CHECK:STDERR:        ·                                                        ┃        [ConversionFailure]
+// CHECK:STDERR:        ·                                                ─┬          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot implicitly convert expression of type `T.(L.W)` to `{}`
+// CHECK:STDERR:        · ┃        [ConversionFailure]
+// CHECK:STDERR:        ·                                                 ╰─────────────┤ return type
+// CHECK:STDERR:        ·                                                               │ declared here
+// CHECK:STDERR:        ·                                                               │ [ReturnTypeDeclaredHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(generic T: L where .W impls Z, a: T.W) -> {} { return a; }
@@ -386,12 +387,17 @@ interface Z(T: type) {}
 // This is missing `.Self impls M` so the `final impl` is not used, through
 // deduction is attempted.
 //
-// CHECK:STDERR:        ╭─┤ fail_infinite_cycle_identifying_associated_constant_in_impls_interface_as_type_missing_m.carbon:[[@LINE+8]]:60
+// CHECK:STDERR:        ╭─┤ fail_infinite_cycle_identifying_associated_constant_in_impls_interface_as_type_missing_m.carbon:[[@LINE+13]]:67
 // CHECK:STDERR: ->     │ fn F(generic T: L where .Self impls Z(.W), a: T.W) -> () { return a; }
-// CHECK:STDERR:        ·                                                            ━━━━┳━━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        ·                                                       ─┬          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot implicitly convert expression of type `T.(L.W)` to `()`
 // CHECK:STDERR:        · ┃        [ConversionFailure]
+// CHECK:STDERR:        ·                                                        ╰─────────────┤ return
+// CHECK:STDERR:        ·                                                                      │ type
+// CHECK:STDERR:        ·                                                                      │ declared
+// CHECK:STDERR:        ·                                                                      │ here
+// CHECK:STDERR:        ·                                                                      │ [ReturnTypeDeclaredHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(generic T: L where .Self impls Z(.W), a: T.W) -> () { return a; }
@@ -409,12 +415,14 @@ interface Z(T: L) {}
 // This is missing `.Self impls M` so the `final impl` is not used, through
 // deduction is attempted.
 //
-// CHECK:STDERR:        ╭─┤ fail_infinite_cycle_identifying_period_self_in_impls_interface_as_type_missing_m.carbon:[[@LINE+8]]:63
+// CHECK:STDERR:        ╭─┤ fail_infinite_cycle_identifying_period_self_in_impls_interface_as_type_missing_m.carbon:[[@LINE+10]]:70
 // CHECK:STDERR: ->     │ fn F(generic T: L where .Self impls Z(.Self), a: T.W) -> () { return a; }
-// CHECK:STDERR:        ·                                                               ━━━━┳━━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        ·                                                          ─┬          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot implicitly convert expression of type `T.(L.W)` to `()`
 // CHECK:STDERR:        · ┃        [ConversionFailure]
+// CHECK:STDERR:        · ╭─────────────────────────────────────────────────────────╯
+// CHECK:STDERR:        · │ return type declared here [ReturnTypeDeclaredHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(generic T: L where .Self impls Z(.Self), a: T.W) -> () { return a; }
@@ -455,12 +463,14 @@ interface Z(T: Y) {}
 // This is missing `.Self impls M` so the `final impl` is not used, through
 // deduction is attempted.
 //
-// CHECK:STDERR:        ╭─┤ fail_infinite_cycle_identifying_associated_constant_in_impls_interface_as_facet_type_missing_m.carbon:[[@LINE+8]]:75
+// CHECK:STDERR:        ╭─┤ fail_infinite_cycle_identifying_associated_constant_in_impls_interface_as_facet_type_missing_m.carbon:[[@LINE+10]]:82
 // CHECK:STDERR: ->     │ ...c T: L where .W impls Y and .Self impls Z(.W), a: T.W) -> () { return a; }
-// CHECK:STDERR:        ·                                                                   ━━━━┳━━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        ·                                                              ─┬          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot implicitly convert expression of type `T.(L.W)` to `()`
 // CHECK:STDERR:        · ┃        [ConversionFailure]
+// CHECK:STDERR:        · ╭─────────────────────────────────────────────────────────────╯
+// CHECK:STDERR:        · │ return type declared here [ReturnTypeDeclaredHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(generic T: L where .W impls Y and .Self impls Z(.W), a: T.W) -> () { return a; }
@@ -522,12 +532,20 @@ class C(U: Y, v: U.Y1.L1) {
 // This creates a bug in the toolchain since the specific is now wrong and we're
 // unable to get the concrete value of `C(T, ()).C1`.
 fn F(generic T: Y where .Y1 impls M and C(.Self, ()) impls M) -> C(T, ()).C1 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_specific_resolves_final_impl_while_collecting_witnesses.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_specific_resolves_final_impl_while_collecting_witnesses.carbon:[[@LINE+16]]:10
+  // CHECK:STDERR:        │ fn F(generic T: Y where .Y1 impls M and C(.Self, ()) impls M) -> C(T, ()).C1 {
+  // CHECK:STDERR:        ·                                                                  ┬──────────
+  // CHECK:STDERR:        ·                                                                  ╰──┤ return
+  // CHECK:STDERR:        ·                                                                     │ type
+  // CHECK:STDERR:        ·                                                                     │ declared
+  // CHECK:STDERR:        ·                                                                     │ here
+  // CHECK:STDERR:        ·                                                                     │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return ();
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `()` to
-  // CHECK:STDERR:        ·      ┃        `T.(Y.Y1).(L.L1)`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `()` to
+  // CHECK:STDERR:        ·             ┃        `T.(Y.Y1).(L.L1)`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return ();
@@ -743,11 +761,11 @@ class C(C1: type);
 // witness for `M(.Self: L(.Self: type))` instead, so we don't use the impl.
 // The test passes if we write `.W` as `.Self.(L(.Self).W)` instead.
 fn H(generic T: (L(.Self) where .Self impls M(.Self)) where C(.W) impls Z(.Self)) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_concrete_access_witness_generic_m_in_impls_interface.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_concrete_access_witness_generic_m_in_impls_interface.carbon:[[@LINE+7]]:9
   // CHECK:STDERR: ->     │   C(()) as Z(T);
-  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━
-  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `C(())` into type implementing `Z(T)`
-  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ━━━┳━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot convert type `C(())` into type implementing `Z(T)`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   C(()) as Z(T);
@@ -776,11 +794,11 @@ class C(C1: type);
 // witness for `M(.Self: L(.Self: type))` instead, so we don't use the impl.
 // The test passes if we write `.W` as `.Self.(L(.Self).W)` instead.
 fn H(generic T: (L(.Self) where .Self impls GivesM(.Self)) where C(.W) impls Z(.Self)) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_concrete_access_witness_generic_m_in_impls_constraint.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_concrete_access_witness_generic_m_in_impls_constraint.carbon:[[@LINE+7]]:9
   // CHECK:STDERR: ->     │   C(()) as Z(T);
-  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━
-  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `C(())` into type implementing `Z(T)`
-  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ━━━┳━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot convert type `C(())` into type implementing `Z(T)`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   C(()) as Z(T);
@@ -849,11 +867,11 @@ class C(C1: type);
 // witness for `M(.Self: L(.Self: type))` instead, so we don't use the impl.
 // The test passes if we write `.W` as `.Self.(L(.Self).W)` instead.
 fn H(generic T: L(.Self) where .Self impls M(.Self) and C(.W) impls Z(.Self)) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_concrete_access_witness_generic_m_in_earlier_requirement.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_concrete_access_witness_generic_m_in_earlier_requirement.carbon:[[@LINE+7]]:9
   // CHECK:STDERR: ->     │   C(()) as Z(T);
-  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━
-  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `C(())` into type implementing `Z(T)`
-  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ━━━┳━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot convert type `C(())` into type implementing `Z(T)`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   C(()) as Z(T);
@@ -880,11 +898,11 @@ class C(C1: type);
 // cycle that identifies `T`, which deduces `T: M` for the `impl`, which
 // identifies `T`. See TODO in CollectFacetWitnessSources for ideas.
 fn F(generic T: L where C(.W) impls Z(.Self) and .Self impls M) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_concrete_access_witness.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_concrete_access_witness.carbon:[[@LINE+7]]:9
   // CHECK:STDERR: ->     │   C(()) as Z(T);
-  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━
-  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `C(())` into type implementing `Z(T)`
-  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ━━━┳━━━
+  // CHECK:STDERR:        ·            ┗━━┫ error: cannot convert type `C(())` into type implementing `Z(T)`
+  // CHECK:STDERR:        ·               ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   C(()) as Z(T);

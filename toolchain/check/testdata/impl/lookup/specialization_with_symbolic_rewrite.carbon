@@ -45,12 +45,13 @@ impl forall [T: type, S: type] T as Z(S) where .X = () {}
 impl forall [T: type] T as Z(C) where .X = T {}
 
 fn F(generic T: Z(C), t: T) {
-  // CHECK:STDERR:        ╭─┤ fail_nonfinal_specialized_symbolic_rewrite.carbon:[[@LINE+8]]:23
+  // CHECK:STDERR:        ╭─┤ fail_nonfinal_specialized_symbolic_rewrite.carbon:[[@LINE+9]]:23
   // CHECK:STDERR: ->     │   let unused a: T.X = t;
-  // CHECK:STDERR:        ·                       ┳
-  // CHECK:STDERR:        ·                       ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·                          ┃        `T` to `T.(Z(C).X)`
-  // CHECK:STDERR:        ·                          ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·              ───┬──   ┳
+  // CHECK:STDERR:        ·                 │     ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·                 │        ┃        `T` to `T.(Z(C).X)`
+  // CHECK:STDERR:        ·                 │        ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                 ╰──────────┤ initializing this binding [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused a: T.X = t;
@@ -816,33 +817,33 @@ fn F[T: Ptr](var t: T) -> T.(Ptr.Type) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc14: <witness> = require_complete_type %T.as_type.loc14_26.1 [symbolic = %require_complete.loc14 (constants.%require_complete.810)]
 // CHECK:STDOUT:   %Z.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc14_15.1, @Z, @Z(constants.%C) [symbolic = %Z.lookup_impl_witness (constants.%Z.lookup_impl_witness)]
-// CHECK:STDOUT:   %impl.elem0.loc23_18.2: type = impl_witness_access %Z.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc23_18.2 (constants.%impl.elem0.357)]
-// CHECK:STDOUT:   %require_complete.loc23_18: <witness> = require_complete_type %impl.elem0.loc23_18.2 [symbolic = %require_complete.loc23_18 (constants.%require_complete.4ac)]
-// CHECK:STDOUT:   %pattern_type.loc23: type = pattern_type %impl.elem0.loc23_18.2 [symbolic = %pattern_type.loc23 (constants.%pattern_type.af1)]
-// CHECK:STDOUT:   %a.patt.loc23_15.2: @F.%pattern_type.loc23 (%pattern_type.af1) = value_binding_pattern a [symbolic = %a.patt.loc23_15.2 (constants.%a.patt)]
-// CHECK:STDOUT:   %ImplicitAs.type.loc23_23.2: type = facet_type <@ImplicitAs, @ImplicitAs(%impl.elem0.loc23_18.2)> [symbolic = %ImplicitAs.type.loc23_23.2 (constants.%ImplicitAs.type.863)]
-// CHECK:STDOUT:   %require_complete.loc23_23: <witness> = require_complete_type %ImplicitAs.type.loc23_23.2 [symbolic = %require_complete.loc23_23 (constants.%require_complete.21b)]
-// CHECK:STDOUT:   %ImplicitAs.assoc_type: type = assoc_entity_type @ImplicitAs, @ImplicitAs(%impl.elem0.loc23_18.2) [symbolic = %ImplicitAs.assoc_type (constants.%ImplicitAs.assoc_type.58a)]
+// CHECK:STDOUT:   %impl.elem0.loc24_18.2: type = impl_witness_access %Z.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc24_18.2 (constants.%impl.elem0.357)]
+// CHECK:STDOUT:   %require_complete.loc24_18: <witness> = require_complete_type %impl.elem0.loc24_18.2 [symbolic = %require_complete.loc24_18 (constants.%require_complete.4ac)]
+// CHECK:STDOUT:   %pattern_type.loc24: type = pattern_type %impl.elem0.loc24_18.2 [symbolic = %pattern_type.loc24 (constants.%pattern_type.af1)]
+// CHECK:STDOUT:   %a.patt.loc24_15.2: @F.%pattern_type.loc24 (%pattern_type.af1) = value_binding_pattern a [symbolic = %a.patt.loc24_15.2 (constants.%a.patt)]
+// CHECK:STDOUT:   %ImplicitAs.type.loc24_23.2: type = facet_type <@ImplicitAs, @ImplicitAs(%impl.elem0.loc24_18.2)> [symbolic = %ImplicitAs.type.loc24_23.2 (constants.%ImplicitAs.type.863)]
+// CHECK:STDOUT:   %require_complete.loc24_23: <witness> = require_complete_type %ImplicitAs.type.loc24_23.2 [symbolic = %require_complete.loc24_23 (constants.%require_complete.21b)]
+// CHECK:STDOUT:   %ImplicitAs.assoc_type: type = assoc_entity_type @ImplicitAs, @ImplicitAs(%impl.elem0.loc24_18.2) [symbolic = %ImplicitAs.assoc_type (constants.%ImplicitAs.assoc_type.58a)]
 // CHECK:STDOUT:   %assoc0: @F.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.58a) = assoc_entity element0, imports.%Core.import_ref.089 [symbolic = %assoc0 (constants.%assoc0.d21)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: @F.%T.as_type.loc14_26.1 (%T.as_type)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %t.ref: @F.%T.as_type.loc14_26.1 (%T.as_type) = name_ref t, %t
-// CHECK:STDOUT:     %ImplicitAs.type.loc23_23.1: type = facet_type <@ImplicitAs, @ImplicitAs(constants.%impl.elem0.357)> [symbolic = %ImplicitAs.type.loc23_23.2 (constants.%ImplicitAs.type.863)]
-// CHECK:STDOUT:     %.loc23_23.1: @F.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.58a) = specific_constant imports.%Core.import_ref.3c3, @ImplicitAs.WithSelf(constants.%impl.elem0.357, constants.%Self.ccc) [symbolic = %assoc0 (constants.%assoc0.d21)]
-// CHECK:STDOUT:     %Convert.ref: @F.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.58a) = name_ref Convert, %.loc23_23.1 [symbolic = %assoc0 (constants.%assoc0.d21)]
-// CHECK:STDOUT:     %.loc23_23.2: @F.%impl.elem0.loc23_18.2 (%impl.elem0.357) = converted %t.ref, <error> [concrete = <error>]
-// CHECK:STDOUT:     %.loc23_18.1: type = splice_block %impl.elem0.loc23_18.1 [symbolic = %impl.elem0.loc23_18.2 (constants.%impl.elem0.357)] {
-// CHECK:STDOUT:       %T.ref.loc23: %Z.type.55c = name_ref T, %T.loc14_15.2 [symbolic = %T.loc14_15.1 (constants.%T.4c7)]
-// CHECK:STDOUT:       %T.as_type.loc23: type = facet_access_type %T.ref.loc23 [symbolic = %T.as_type.loc14_26.1 (constants.%T.as_type)]
-// CHECK:STDOUT:       %.loc23_18.2: type = converted %T.ref.loc23, %T.as_type.loc23 [symbolic = %T.as_type.loc14_26.1 (constants.%T.as_type)]
-// CHECK:STDOUT:       %.loc23_18.3: %Z.assoc_type.714 = specific_constant @X.%assoc0, @Z.WithSelf(constants.%C, constants.%T.4c7) [concrete = constants.%assoc0.fd2]
-// CHECK:STDOUT:       %X.ref: %Z.assoc_type.714 = name_ref X, %.loc23_18.3 [concrete = constants.%assoc0.fd2]
-// CHECK:STDOUT:       %impl.elem0.loc23_18.1: type = impl_witness_access constants.%Z.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc23_18.2 (constants.%impl.elem0.357)]
+// CHECK:STDOUT:     %ImplicitAs.type.loc24_23.1: type = facet_type <@ImplicitAs, @ImplicitAs(constants.%impl.elem0.357)> [symbolic = %ImplicitAs.type.loc24_23.2 (constants.%ImplicitAs.type.863)]
+// CHECK:STDOUT:     %.loc24_23.1: @F.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.58a) = specific_constant imports.%Core.import_ref.3c3, @ImplicitAs.WithSelf(constants.%impl.elem0.357, constants.%Self.ccc) [symbolic = %assoc0 (constants.%assoc0.d21)]
+// CHECK:STDOUT:     %Convert.ref: @F.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.58a) = name_ref Convert, %.loc24_23.1 [symbolic = %assoc0 (constants.%assoc0.d21)]
+// CHECK:STDOUT:     %.loc24_23.2: @F.%impl.elem0.loc24_18.2 (%impl.elem0.357) = converted %t.ref, <error> [concrete = <error>]
+// CHECK:STDOUT:     %.loc24_18.1: type = splice_block %impl.elem0.loc24_18.1 [symbolic = %impl.elem0.loc24_18.2 (constants.%impl.elem0.357)] {
+// CHECK:STDOUT:       %T.ref.loc24: %Z.type.55c = name_ref T, %T.loc14_15.2 [symbolic = %T.loc14_15.1 (constants.%T.4c7)]
+// CHECK:STDOUT:       %T.as_type.loc24: type = facet_access_type %T.ref.loc24 [symbolic = %T.as_type.loc14_26.1 (constants.%T.as_type)]
+// CHECK:STDOUT:       %.loc24_18.2: type = converted %T.ref.loc24, %T.as_type.loc24 [symbolic = %T.as_type.loc14_26.1 (constants.%T.as_type)]
+// CHECK:STDOUT:       %.loc24_18.3: %Z.assoc_type.714 = specific_constant @X.%assoc0, @Z.WithSelf(constants.%C, constants.%T.4c7) [concrete = constants.%assoc0.fd2]
+// CHECK:STDOUT:       %X.ref: %Z.assoc_type.714 = name_ref X, %.loc24_18.3 [concrete = constants.%assoc0.fd2]
+// CHECK:STDOUT:       %impl.elem0.loc24_18.1: type = impl_witness_access constants.%Z.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc24_18.2 (constants.%impl.elem0.357)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a: @F.%impl.elem0.loc23_18.2 (%impl.elem0.357) = wrapper_binding a, <error> [concrete = <error>]
+// CHECK:STDOUT:     %a: @F.%impl.elem0.loc24_18.2 (%impl.elem0.357) = wrapper_binding a, <error> [concrete = <error>]
 // CHECK:STDOUT:     name_binding_decl {
-// CHECK:STDOUT:       %a.patt.loc23_15.1: @F.%pattern_type.loc23 (%pattern_type.af1) = value_binding_pattern a [symbolic = %a.patt.loc23_15.2 (constants.%a.patt)]
+// CHECK:STDOUT:       %a.patt.loc24_15.1: @F.%pattern_type.loc24 (%pattern_type.af1) = value_binding_pattern a [symbolic = %a.patt.loc24_15.2 (constants.%a.patt)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }

@@ -419,12 +419,12 @@ fn F(generic T: type) {
   // The type `C(T)` is generic so that the resulting impl witness will not be
   // effectively final.
   //
-  // CHECK:STDERR:        ╭─┤ fail_non_final_impl_explicit.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_non_final_impl_explicit.carbon:[[@LINE+8]]:8
   // CHECK:STDERR: ->     │   C(T) as (I where .X = ());
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `C(T)` into type implementing
-  // CHECK:STDERR:        ·      ┃        `I where .(I.X) = ()`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·        ┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·        ┗━━┫ error: cannot convert type `C(T)` into type implementing
+  // CHECK:STDERR:        ·           ┃        `I where .(I.X) = ()`
+  // CHECK:STDERR:        ·           ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   C(T) as (I where .X = ());
@@ -674,13 +674,15 @@ fn F(generic AA: A where .X = (), generic BB: B where .Y = {}) {
   // The types match but there may be a specialization that specifies different
   // types and would be prefered for a specific `AA` or `BB`.
   //
-  // CHECK:STDERR:        ╭─┤ fail_facet_type_concrete_types_match_blanket_impl_concrete_types.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_facet_type_concrete_types_match_blanket_impl_concrete_types.carbon:[[@LINE+11]]:6
   // CHECK:STDERR: ->     │   AA as (C(BB) where .AX = () and .BY = {});
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `AA` that implements `A where .(A.X) = ()`
-  // CHECK:STDERR:        ·      ┃        into type implementing
-  // CHECK:STDERR:        ·      ┃        `C(BB as B) where .(C(BB as B).AX) = () and .(C(BB as B).BY) = {}`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·   ─┬ ━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot convert type `AA` into type implementing
+  // CHECK:STDERR:        · ┃        `C(BB as B) where .(C(BB as B).AX) = () and .(C(BB as B).BY) = {}`
+  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·    ╰───────────────────────┤ expression has type `A where .(A.X) = ()`
+  // CHECK:STDERR:        ·                            │ [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   AA as (C(BB) where .AX = () and .BY = {});
@@ -700,13 +702,15 @@ fn F(generic AA: A where .X = (), generic BB: B where .Y = {}) {
   // The types match but there may be a specialization that specifies different
   // types and would be prefered for a specific `AA` or `BB`.
   //
-  // CHECK:STDERR:        ╭─┤ fail_facet_type_concrete_types_become_blank_impl_types.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_facet_type_concrete_types_become_blank_impl_types.carbon:[[@LINE+11]]:6
   // CHECK:STDERR: ->     │   AA as (C(BB) where .AX = () and .BY = {});
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `AA` that implements `A where .(A.X) = ()`
-  // CHECK:STDERR:        ·      ┃        into type implementing
-  // CHECK:STDERR:        ·      ┃        `C(BB as B) where .(C(BB as B).AX) = () and .(C(BB as B).BY) = {}`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·   ─┬ ━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot convert type `AA` into type implementing
+  // CHECK:STDERR:        · ┃        `C(BB as B) where .(C(BB as B).AX) = () and .(C(BB as B).BY) = {}`
+  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·    ╰───────────────────────┤ expression has type `A where .(A.X) = ()`
+  // CHECK:STDERR:        ·                            │ [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   AA as (C(BB) where .AX = () and .BY = {});
@@ -751,13 +755,15 @@ interface C(BB: B) { let AX: type; let BY: type; }
 final impl forall [AA: A, BB: B] AA as C(BB) where .AX = AA.X and .BY = BB.Y {}
 
 fn F(generic AA: A where .X = (), generic BB: B where .Y = {}) {
-  // CHECK:STDERR:        ╭─┤ fail_facet_type_concrete_types_become_final_blanket_impl_types_wrong_types.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_facet_type_concrete_types_become_final_blanket_impl_types_wrong_types.carbon:[[@LINE+11]]:6
   // CHECK:STDERR: ->     │   AA as (C(BB) where .AX = {} and .BY = ());
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `AA` that implements `A where .(A.X) = ()`
-  // CHECK:STDERR:        ·      ┃        into type implementing
-  // CHECK:STDERR:        ·      ┃        `C(BB as B) where .(C(BB as B).AX) = {} and .(C(BB as B).BY) = ()`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·   ─┬ ━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot convert type `AA` into type implementing
+  // CHECK:STDERR:        · ┃        `C(BB as B) where .(C(BB as B).AX) = {} and .(C(BB as B).BY) = ()`
+  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·    ╰───────────────────────┤ expression has type `A where .(A.X) = ()`
+  // CHECK:STDERR:        ·                            │ [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   AA as (C(BB) where .AX = {} and .BY = ());

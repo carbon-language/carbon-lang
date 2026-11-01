@@ -97,12 +97,12 @@ import library "types";
 alias Struct = {.a: HasNonTrivialDestruction, .b: HasTrivialDestruction};
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_struct_nontrivial_field_first.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_struct_nontrivial_field_first.carbon:[[@LINE+8]]:10
   // CHECK:STDERR: ->     │   Struct as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Struct` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `Struct` into type implementing
+  // CHECK:STDERR:        ·             ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Struct as Core.TrivialDestroy;
@@ -116,12 +116,12 @@ import library "types";
 alias Struct = {.a: HasTrivialDestruction, .b: HasNonTrivialDestruction};
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_struct_nontrivial_field_second.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_struct_nontrivial_field_second.carbon:[[@LINE+8]]:10
   // CHECK:STDERR: ->     │   Struct as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Struct` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `Struct` into type implementing
+  // CHECK:STDERR:        ·             ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Struct as Core.TrivialDestroy;
@@ -135,12 +135,12 @@ import library "types";
 alias Struct = {.a: {.b: HasNonTrivialDestruction}};
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_struct_nontrivial_field_nested.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_struct_nontrivial_field_nested.carbon:[[@LINE+8]]:10
   // CHECK:STDERR: ->     │   Struct as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Struct` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `Struct` into type implementing
+  // CHECK:STDERR:        ·             ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Struct as Core.TrivialDestroy;

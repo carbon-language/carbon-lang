@@ -18,12 +18,12 @@ class A {};
 class B {};
 
 fn Convert(a: A) -> B {
-  // CHECK:STDERR:        ╭─┤ fail_no_conversion.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR:        ╭─┤ fail_no_conversion.carbon:[[@LINE+8]]:12
   // CHECK:STDERR: ->     │   return a unsafe as B;
-  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert expression of type `A` to `B` with
-  // CHECK:STDERR:        ·             ┃        `unsafe as`
-  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┬ ━━━━━┳━━━━━
+  // CHECK:STDERR:        ·          │      ┗━━┫ error: cannot convert expression to `B` with `unsafe as`
+  // CHECK:STDERR:        ·          │         ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·          ╰───────────┤ expression has type `A` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return a unsafe as B;
@@ -37,5 +37,12 @@ interface I {}
 class A {}
 
 fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_no_facet_conversion.carbon:[[@LINE+7]]:5
+  // CHECK:STDERR: ->     │   A unsafe as I;
+  // CHECK:STDERR:        ·     ━━━━━┳━━━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `A` into type implementing `I`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   A unsafe as I;
 }

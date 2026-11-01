@@ -148,12 +148,14 @@ fn F(generic U: Core.Destroy & I where .X = .Self) {
   // member lookup, but can't call methods without `self`. See the
   // `compound_access_through_call_with_self_param.carbon` test for the former.
   //
-  // CHECK:STDERR:        ╭─┤ fail_compound_access_through_call.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_compound_access_through_call.carbon:[[@LINE+10]]:3
   // CHECK:STDERR: ->     │   u.(I.G)();
-  // CHECK:STDERR:        ·   ┳━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert non-type value of type `U` into type
-  // CHECK:STDERR:        ·      ┃        implementing `I`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·   ┳ ┬────
+  // CHECK:STDERR:        ·   ┗━━━━┫ error: cannot implicitly convert non-type value of type `U` into type
+  // CHECK:STDERR:        ·     │  ┃        implementing `I`
+  // CHECK:STDERR:        ·     │  ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·     ╰────┤ in order to access the member of its impl of `I`
+  // CHECK:STDERR:        ·          │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   u.(I.G)();
@@ -161,12 +163,14 @@ fn F(generic U: Core.Destroy & I where .X = .Self) {
   // This is the same as the above, since G() returns a non-type value of type
   // `U`.
   //
-  // CHECK:STDERR:        ╭─┤ fail_compound_access_through_call.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_compound_access_through_call.carbon:[[@LINE+10]]:3
   // CHECK:STDERR: ->     │   U.(I.G)().(I.G)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert non-type value of type `U` into type
-  // CHECK:STDERR:        ·      ┃        implementing `I`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·   ━━━━┳━━━━ ┬────
+  // CHECK:STDERR:        ·       ┗━━━━━━━━┫ error: cannot implicitly convert non-type value of type `U`
+  // CHECK:STDERR:        ·             │  ┃        into type implementing `I`
+  // CHECK:STDERR:        ·             │  ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·             ╰────┤ in order to access the member of its impl of `I`
+  // CHECK:STDERR:        ·                  │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   U.(I.G)().(I.G)();
@@ -402,12 +406,13 @@ fn F(generic V: Z(.Self)) {
   //
   // TODO: The identified facet type `NX` includes `X` and should provide a
   // same-type constraint `X.X1 == {}` which would allow this conversion.
-  // CHECK:STDERR:        ╭─┤ fail_todo_find_access_value_in_second_nested_access.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_find_access_value_in_second_nested_access.carbon:[[@LINE+9]]:6
   // CHECK:STDERR: ->     │   {} as V.(Z(V).Z1).(Y(V).Y1).(X.X1);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert expression of type `{}` to
-  // CHECK:STDERR:        ·      ┃        `V.(Z(V).Z1).(Y(V).Y1).(X.X1)` with `as`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ─┬ ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    │ ┗━━┫ error: cannot convert expression to `V.(Z(V).Z1).(Y(V).Y1).(X.X1)`
+  // CHECK:STDERR:        ·    │    ┃        with `as`
+  // CHECK:STDERR:        ·    │    ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·    ╰──────┤ expression has type `{}` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   {} as V.(Z(V).Z1).(Y(V).Y1).(X.X1);
@@ -508,11 +513,17 @@ constraint NY(PeriodSelf: type) {
 // `(C as Y(T)).Y1` but we currently only look in `C`. See the TODO in
 // `TryFindValueInRewriteConstraints()`.
 fn F(generic T: Z where C impls NY(.Self)) -> C.(Y(T).Y1) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_find_access_value_in_facet_from_specific_interface.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_find_access_value_in_facet_from_specific_interface.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │ fn F(generic T: Z where C impls NY(.Self)) -> C.(Y(T).Y1) {
+  // CHECK:STDERR:        ·                                               ────┬──────
+  // CHECK:STDERR:        ·                                                   ╰──┤ return type declared here
+  // CHECK:STDERR:        ·                                                      │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return {};
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `{}` to `C.(Y(T).Y1)`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `{}` to
+  // CHECK:STDERR:        ·             ┃        `C.(Y(T).Y1)`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return {};

@@ -192,12 +192,18 @@ abstract class Abstract {
 }
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_abstract_let_temporary_struct_literal.carbon:[[@LINE+22]]:28
+  // CHECK:STDERR:        ╭─┤ fail_abstract_let_temporary_struct_literal.carbon:[[@LINE+28]]:28
+  // CHECK:STDERR:        │ abstract class Abstract {
+  // CHECK:STDERR:        ·                ────┬───
+  // CHECK:STDERR:        ·                    ╰──┤ class was declared abstract here
+  // CHECK:STDERR:        ·                       │ [ClassDeclaredAbstractHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   let unused l: Abstract = {};
-  // CHECK:STDERR:        ·                            ┳━
-  // CHECK:STDERR:        ·                            ┗━━┫ error: initialization of abstract class
-  // CHECK:STDERR:        ·                               ┃        `Abstract`
-  // CHECK:STDERR:        ·                               ┃        [AbstractTypeInInit]
+  // CHECK:STDERR:        ·              ─────┬─────   ┳━
+  // CHECK:STDERR:        ·                   │        ┗━━┫ error: initialization of abstract class
+  // CHECK:STDERR:        ·                   │           ┃        `Abstract`
+  // CHECK:STDERR:        ·                   │           ┃        [AbstractTypeInInit]
+  // CHECK:STDERR:        ·                   ╰─────────────┤ initializing this binding [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_abstract_let_temporary_struct_literal.carbon:[[@LINE+14]]:28
@@ -1004,14 +1010,14 @@ fn Assign(ref a: Abstract) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc29_29.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc29_29.2: ref %Abstract = temporary_storage
-// CHECK:STDOUT:   %.loc29_29.3: init %Abstract to %.loc29_29.2 = class_init () [concrete = constants.%Abstract.val]
-// CHECK:STDOUT:   %.loc29_29.4: init %Abstract = converted %.loc29_29.1, %.loc29_29.3 [concrete = constants.%Abstract.val]
-// CHECK:STDOUT:   %.loc29_29.5: ref %Abstract = temporary %.loc29_29.2, %.loc29_29.4 [concrete = constants.%.69a]
-// CHECK:STDOUT:   %.loc29_29.6: %Abstract = acquire_value %.loc29_29.5 [concrete = constants.%Abstract.val]
+// CHECK:STDOUT:   %.loc35_29.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc35_29.2: ref %Abstract = temporary_storage
+// CHECK:STDOUT:   %.loc35_29.3: init %Abstract to %.loc35_29.2 = class_init () [concrete = constants.%Abstract.val]
+// CHECK:STDOUT:   %.loc35_29.4: init %Abstract = converted %.loc35_29.1, %.loc35_29.3 [concrete = constants.%Abstract.val]
+// CHECK:STDOUT:   %.loc35_29.5: ref %Abstract = temporary %.loc35_29.2, %.loc35_29.4 [concrete = constants.%.69a]
+// CHECK:STDOUT:   %.loc35_29.6: %Abstract = acquire_value %.loc35_29.5 [concrete = constants.%Abstract.val]
 // CHECK:STDOUT:   %Abstract.ref: type = name_ref Abstract, file.%Abstract.decl [concrete = constants.%Abstract]
-// CHECK:STDOUT:   %l: %Abstract = wrapper_binding l, %.loc29_29.6
+// CHECK:STDOUT:   %l: %Abstract = wrapper_binding l, %.loc35_29.6
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %l.patt: %pattern_type.169 = value_binding_pattern l [concrete = constants.%l.patt]
 // CHECK:STDOUT:   }

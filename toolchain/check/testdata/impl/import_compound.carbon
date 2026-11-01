@@ -46,12 +46,14 @@ library "[[@TEST_NAME]]";
 import library "lib";
 
 fn NonInstanceCallImportFail(n: {.i: ()}) {
-  // CHECK:STDERR:        ╭─┤ fail_import_non-instance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_import_non-instance.carbon:[[@LINE+10]]:3
   // CHECK:STDERR: ->     │   n.(NonInstance.F)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert non-type value of type `{.i: ()}` into
-  // CHECK:STDERR:        ·      ┃        type implementing `NonInstance`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·   ┳ ┬──────────────
+  // CHECK:STDERR:        ·   ┗━━━━┫ error: cannot implicitly convert non-type value of type `{.i: ()}` into
+  // CHECK:STDERR:        ·     │  ┃        type implementing `NonInstance`
+  // CHECK:STDERR:        ·     │  ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·     ╰────┤ in order to access the member of its impl of `NonInstance`
+  // CHECK:STDERR:        ·          │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   n.(NonInstance.F)();
@@ -503,7 +505,7 @@ fn InstanceCallImportFail() {
 // CHECK:STDOUT:   %n.ref: %struct_type.i = name_ref n, %n
 // CHECK:STDOUT:   %NonInstance.ref: type = name_ref NonInstance, imports.%Main.NonInstance [concrete = constants.%NonInstance.type]
 // CHECK:STDOUT:   %F.ref: %NonInstance.assoc_type = name_ref F, imports.%Main.import_ref.0b3 [concrete = constants.%assoc0.67e]
-// CHECK:STDOUT:   %.loc14: %NonInstance.type = converted %n.ref, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc16: %NonInstance.type = converted %n.ref, <error> [concrete = <error>]
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

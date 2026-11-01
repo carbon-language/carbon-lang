@@ -41,12 +41,13 @@ library "[[@TEST_NAME]]";
 
 import Cpp library "templates.h";
 
-// CHECK:STDERR:        ╭─┤ fail_int_param_mismatch.carbon:[[@LINE+8]]:1
+// CHECK:STDERR:        ╭─┤ fail_int_param_mismatch.carbon:[[@LINE+9]]:26
 // CHECK:STDERR: ->     │ var s: Cpp.Simple(456) = Cpp.MakeSimple123();
-// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: cannot implicitly convert expression of type `Cpp.Simple` to
-// CHECK:STDERR:        ·    ┃        `Cpp.Simple`
-// CHECK:STDERR:        ·    ┃        [ConversionFailure]
+// CHECK:STDERR:        · ───────────┬──────────   ┳━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·            │             ┗━━┫ error: cannot implicitly convert expression of
+// CHECK:STDERR:        ·            │                ┃        type `Cpp.Simple` to `Cpp.Simple`
+// CHECK:STDERR:        ·            │                ┃        [ConversionFailure]
+// CHECK:STDERR:        ·            ╰──────────────────┤ initializing this variable [InPatternInit]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var s: Cpp.Simple(456) = Cpp.MakeSimple123();

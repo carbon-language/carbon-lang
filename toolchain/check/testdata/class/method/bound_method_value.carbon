@@ -18,12 +18,13 @@ class C {
 }
 
 fn F(c: C) {
-  // CHECK:STDERR:        ╭─┤ fail_implicit_conversion.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_implicit_conversion.carbon:[[@LINE+9]]:16
   // CHECK:STDERR: ->     │   var _: i32 = c.Get;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `<bound method>` to
-  // CHECK:STDERR:        ·      ┃        `i32`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ─────┬────   ┳━━━━
+  // CHECK:STDERR:        ·        │       ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·        │          ┃        `<bound method>` to `i32`
+  // CHECK:STDERR:        ·        │          ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·        ╰────────────┤ initializing this variable [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var _: i32 = c.Get;
@@ -37,12 +38,12 @@ class C {
 }
 
 fn F(c: C) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_as.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR:        ╭─┤ fail_as.carbon:[[@LINE+8]]:16
   // CHECK:STDERR: ->     │   return c.Get as i32;
-  // CHECK:STDERR:        ·          ┳━━━━━━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert expression of type `<bound method>` to `i32`
-  // CHECK:STDERR:        ·             ┃        with `as`
-  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ──┬── ━━━┳━━
+  // CHECK:STDERR:        ·            │      ┗━━┫ error: cannot convert expression to `i32` with `as`
+  // CHECK:STDERR:        ·            │         ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·            ╰───────────┤ expression has type `<bound method>` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return c.Get as i32;
@@ -79,11 +80,12 @@ class C {
 }
 
 fn F(c: C) {
-  // CHECK:STDERR:        ╭─┤ fail_copy.carbon:[[@LINE+7]]:26
+  // CHECK:STDERR:        ╭─┤ fail_copy.carbon:[[@LINE+8]]:26
   // CHECK:STDERR: ->     │   var _: typeof(c.Get) = c.Get;
-  // CHECK:STDERR:        ·                          ━┳━━━
-  // CHECK:STDERR:        ·                           ┗━━┫ error: cannot copy value of type `<bound method>`
-  // CHECK:STDERR:        ·                              ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·   ──────────┬─────────   ━┳━━━
+  // CHECK:STDERR:        ·             │             ┗━━┫ error: cannot copy value of type `<bound method>`
+  // CHECK:STDERR:        ·             │                ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·             ╰──────────────────┤ initializing this variable [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var _: typeof(c.Get) = c.Get;

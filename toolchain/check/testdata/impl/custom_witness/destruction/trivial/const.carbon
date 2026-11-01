@@ -75,12 +75,12 @@ fn Test() {
   // CHECK:STDERR:        ·      ┃        [TupleIndexOnANonTupleType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_tuple.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_tuple.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Tuple as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Tuple` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Tuple` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Tuple as Core.TrivialDestroy;
@@ -115,12 +115,12 @@ import library "types";
 alias Tuple = (const HasNonTrivialDestruction,);
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_tuple_with_const_element.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_tuple_with_const_element.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Tuple as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `(const HasNonTrivialDestruction,)` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `(const HasNonTrivialDestruction,)` into
+  // CHECK:STDERR:        ·            ┃        type implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Tuple as Core.TrivialDestroy;
@@ -138,12 +138,12 @@ class Adapter {
 alias Const = const Adapter;
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_adapter.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_adapter.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Const as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Const` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Const` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Const as Core.TrivialDestroy;
@@ -183,12 +183,12 @@ alias Const = const HasNonTrivialDestruction;
 fn MakeConst() -> Const;
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_class.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_class.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Const as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Const` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Const` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Const as Core.TrivialDestroy;
@@ -226,12 +226,12 @@ base class Base {
 alias Const = const (partial Base);
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_partial.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_partial.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Const as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Const` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Const` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Const as Core.TrivialDestroy;
@@ -264,12 +264,12 @@ base class NonTrivialDynamic {
 alias Class = const NonTrivialDynamic;
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_dynamic_class.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_dynamic_class.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Class as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Class` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Class` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Class as Core.TrivialDestroy;
@@ -287,31 +287,32 @@ fn Make() -> Const;
 
 fn Test() {
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_const_abstract_class.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_const_abstract_class.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Const as Core.SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Const` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.SubobjectDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Const` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.SubobjectDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Const as Core.SubobjectDestroy;
   //@dump-sem-ir-end
 
-  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_const_abstract_class.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_const_abstract_class.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Const as Core.Destroy;
-  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·    ┗━━┫ error: cannot convert type `Const` into type implementing `Core.Destroy`
-  // CHECK:STDERR:        ·       ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Const` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Const as Core.Destroy;
-  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_const_abstract_class.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_const_abstract_class.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Const as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Const` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Const` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Const as Core.TrivialDestroy;
@@ -363,12 +364,12 @@ abstract class NonTrivialAbstract {
 alias Const = const NonTrivialAbstract;
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_abstract_class.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_abstract_class.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Const as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Const` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Const` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Const as Core.TrivialDestroy;
@@ -390,12 +391,12 @@ class Derived {
 alias Class = const Derived;
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_class_derived_from_nontrivial_abstract.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_class_derived_from_nontrivial_abstract.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Class as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Class` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Class` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Class as Core.TrivialDestroy;
@@ -773,7 +774,7 @@ fn Test() {
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
 // CHECK:STDOUT:   %Make.call: init <error> = call %Make.ref()
 // CHECK:STDOUT:   assign %x.var, <error>
-// CHECK:STDOUT:   %Const.ref.loc72: type = name_ref Const, file.%Const [concrete = constants.%const]
+// CHECK:STDOUT:   %Const.ref.loc73: type = name_ref Const, file.%Const [concrete = constants.%const]
 // CHECK:STDOUT:   %x: <error> = wrapper_binding x, <error> [concrete = <error>]
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: <error> = ref_binding_pattern x [concrete = <error>]

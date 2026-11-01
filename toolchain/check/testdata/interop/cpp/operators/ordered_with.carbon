@@ -118,7 +118,7 @@ library "[[@TEST_NAME]]";
 
 import Cpp inline '''c++
 struct LessReturnsBoolish {
-  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+18]]:8
+  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+21]]:8
   // CHECK:STDERR: ->     │   auto operator<(LessReturnsBoolish) const -> int;
   // CHECK:STDERR:        ·        ┳
   // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type `i32` to `bool`
@@ -131,9 +131,12 @@ struct LessReturnsBoolish {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/operators/comparison.carbon
   // CHECK:STDERR:        │   fn Less(self, other: Other) -> bool;
-  // CHECK:STDERR:        ·   ─────────────┬──────────────────────
-  // CHECK:STDERR:        ·                ╰──┤ while building thunk to match the signature of this function
-  // CHECK:STDERR:        ·                   │ [ThunkSignature]
+  // CHECK:STDERR:        ·   ──────────────────┬────────────┬────
+  // CHECK:STDERR:        ·                     ╰───────────────┤ while building thunk to match the
+  // CHECK:STDERR:        ·                                  │  │ signature of this function
+  // CHECK:STDERR:        ·                                  │  │ [ThunkSignature]
+  // CHECK:STDERR:        ·                                  ╰────┤ return type declared here
+  // CHECK:STDERR:        ·                                       │ [ReturnTypeDeclaredHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   auto operator<(LessReturnsBoolish) const -> int;
@@ -144,7 +147,7 @@ struct LessReturnsBoolish {
 
 struct LessEqualReturnsBoolish {
   auto operator<(LessEqualReturnsBoolish) const -> bool;
-  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+19]]:8
+  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+22]]:8
   // CHECK:STDERR: ->     │   auto operator<=(LessEqualReturnsBoolish) const -> int*;
   // CHECK:STDERR:        ·        ┳
   // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type
@@ -158,9 +161,12 @@ struct LessEqualReturnsBoolish {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/operators/comparison.carbon
   // CHECK:STDERR:        │   fn LessOrEquivalent(self, other: Other) -> bool;
-  // CHECK:STDERR:        ·   ─────────────┬──────────────────────────────────
-  // CHECK:STDERR:        ·                ╰──┤ while building thunk to match the signature of this function
-  // CHECK:STDERR:        ·                   │ [ThunkSignature]
+  // CHECK:STDERR:        ·   ────────────────────────┬──────────────────┬────
+  // CHECK:STDERR:        ·                           ╰─────────────────────┤ while building thunk to match
+  // CHECK:STDERR:        ·                                              │  │ the signature of this function
+  // CHECK:STDERR:        ·                                              │  │ [ThunkSignature]
+  // CHECK:STDERR:        ·                                              ╰────┤ return type declared here
+  // CHECK:STDERR:        ·                                                   │ [ReturnTypeDeclaredHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   auto operator<=(LessEqualReturnsBoolish) const -> int*;
@@ -173,7 +179,7 @@ struct GreaterEqualReturnsBoolish {
   auto operator<(GreaterEqualReturnsBoolish) const -> bool;
   auto operator<=(GreaterEqualReturnsBoolish) const -> bool;
   auto operator>(GreaterEqualReturnsBoolish) const -> bool;
-  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+19]]:8
+  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+23]]:8
   // CHECK:STDERR: ->     │   auto operator>=(GreaterEqualReturnsBoolish) const -> Result;
   // CHECK:STDERR:        ·        ┳
   // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type `Cpp.Result` to
@@ -187,9 +193,13 @@ struct GreaterEqualReturnsBoolish {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/operators/comparison.carbon
   // CHECK:STDERR:        │   fn GreaterOrEquivalent(self, other: Other) -> bool;
-  // CHECK:STDERR:        ·   ─────────────┬─────────────────────────────────────
-  // CHECK:STDERR:        ·                ╰──┤ while building thunk to match the signature of this function
-  // CHECK:STDERR:        ·                   │ [ThunkSignature]
+  // CHECK:STDERR:        ·   ─────────────────────────┬────────────────────┬────
+  // CHECK:STDERR:        ·                            ╰───────────────────────┤ while building thunk to
+  // CHECK:STDERR:        ·                                                 │  │ match the signature of this
+  // CHECK:STDERR:        ·                                                 │  │ function
+  // CHECK:STDERR:        ·                                                 │  │ [ThunkSignature]
+  // CHECK:STDERR:        ·                                                 ╰────┤ return type declared here
+  // CHECK:STDERR:        ·                                                      │ [ReturnTypeDeclaredHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   auto operator>=(GreaterEqualReturnsBoolish) const -> Result;
@@ -207,7 +217,7 @@ struct GreaterReturnsBoolish {
 };
 
 struct AllReturnBoolish {
-  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+18]]:8
+  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+21]]:8
   // CHECK:STDERR: ->     │   auto operator<(AllReturnBoolish) const -> double;
   // CHECK:STDERR:        ·        ┳
   // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type `f64` to `bool`
@@ -220,13 +230,16 @@ struct AllReturnBoolish {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/operators/comparison.carbon
   // CHECK:STDERR:        │   fn Less(self, other: Other) -> bool;
-  // CHECK:STDERR:        ·   ─────────────┬──────────────────────
-  // CHECK:STDERR:        ·                ╰──┤ while building thunk to match the signature of this function
-  // CHECK:STDERR:        ·                   │ [ThunkSignature]
+  // CHECK:STDERR:        ·   ──────────────────┬────────────┬────
+  // CHECK:STDERR:        ·                     ╰───────────────┤ while building thunk to match the
+  // CHECK:STDERR:        ·                                  │  │ signature of this function
+  // CHECK:STDERR:        ·                                  │  │ [ThunkSignature]
+  // CHECK:STDERR:        ·                                  ╰────┤ return type declared here
+  // CHECK:STDERR:        ·                                       │ [ReturnTypeDeclaredHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   auto operator<(AllReturnBoolish) const -> double;
-  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+18]]:8
+  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+21]]:8
   // CHECK:STDERR: ->     │   auto operator<=(AllReturnBoolish) const -> double;
   // CHECK:STDERR:        ·        ┳
   // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type `f64` to `bool`
@@ -239,13 +252,16 @@ struct AllReturnBoolish {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/operators/comparison.carbon
   // CHECK:STDERR:        │   fn LessOrEquivalent(self, other: Other) -> bool;
-  // CHECK:STDERR:        ·   ─────────────┬──────────────────────────────────
-  // CHECK:STDERR:        ·                ╰──┤ while building thunk to match the signature of this function
-  // CHECK:STDERR:        ·                   │ [ThunkSignature]
+  // CHECK:STDERR:        ·   ────────────────────────┬──────────────────┬────
+  // CHECK:STDERR:        ·                           ╰─────────────────────┤ while building thunk to match
+  // CHECK:STDERR:        ·                                              │  │ the signature of this function
+  // CHECK:STDERR:        ·                                              │  │ [ThunkSignature]
+  // CHECK:STDERR:        ·                                              ╰────┤ return type declared here
+  // CHECK:STDERR:        ·                                                   │ [ReturnTypeDeclaredHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   auto operator<=(AllReturnBoolish) const -> double;
-  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+18]]:8
+  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+21]]:8
   // CHECK:STDERR: ->     │   auto operator>(AllReturnBoolish) const -> double;
   // CHECK:STDERR:        ·        ┳
   // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type `f64` to `bool`
@@ -258,13 +274,16 @@ struct AllReturnBoolish {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/operators/comparison.carbon
   // CHECK:STDERR:        │   fn Greater(self, other: Other) -> bool;
-  // CHECK:STDERR:        ·   ─────────────┬─────────────────────────
-  // CHECK:STDERR:        ·                ╰──┤ while building thunk to match the signature of this function
-  // CHECK:STDERR:        ·                   │ [ThunkSignature]
+  // CHECK:STDERR:        ·   ───────────────────┬──────────────┬────
+  // CHECK:STDERR:        ·                      ╰─────────────────┤ while building thunk to match the
+  // CHECK:STDERR:        ·                                     │  │ signature of this function
+  // CHECK:STDERR:        ·                                     │  │ [ThunkSignature]
+  // CHECK:STDERR:        ·                                     ╰────┤ return type declared here
+  // CHECK:STDERR:        ·                                          │ [ReturnTypeDeclaredHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   auto operator>(AllReturnBoolish) const -> double;
-  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+18]]:8
+  // CHECK:STDERR:        ╭─┤ fail_todo_returns_boolish.carbon:[[@LINE+22]]:8
   // CHECK:STDERR: ->     │   auto operator>=(AllReturnBoolish) const -> double;
   // CHECK:STDERR:        ·        ┳
   // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type `f64` to `bool`
@@ -277,9 +296,13 @@ struct AllReturnBoolish {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ {{.*}}/prelude/operators/comparison.carbon
   // CHECK:STDERR:        │   fn GreaterOrEquivalent(self, other: Other) -> bool;
-  // CHECK:STDERR:        ·   ─────────────┬─────────────────────────────────────
-  // CHECK:STDERR:        ·                ╰──┤ while building thunk to match the signature of this function
-  // CHECK:STDERR:        ·                   │ [ThunkSignature]
+  // CHECK:STDERR:        ·   ─────────────────────────┬────────────────────┬────
+  // CHECK:STDERR:        ·                            ╰───────────────────────┤ while building thunk to
+  // CHECK:STDERR:        ·                                                 │  │ match the signature of this
+  // CHECK:STDERR:        ·                                                 │  │ function
+  // CHECK:STDERR:        ·                                                 │  │ [ThunkSignature]
+  // CHECK:STDERR:        ·                                                 ╰────┤ return type declared here
+  // CHECK:STDERR:        ·                                                      │ [ReturnTypeDeclaredHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   auto operator>=(AllReturnBoolish) const -> double;

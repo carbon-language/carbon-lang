@@ -95,12 +95,12 @@ import library "types";
 alias Array = array(HasNonTrivialDestruction, 1);
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_populated.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_populated.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Array as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Array` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Array` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Array as Core.TrivialDestroy;
@@ -156,12 +156,12 @@ import library "types";
 alias Array = array(array(HasNonTrivialDestruction, 1), 1);
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_array_of_array_populated.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_array_of_array_populated.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Array as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Array` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Array` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Array as Core.TrivialDestroy;
@@ -203,12 +203,12 @@ class Adapter {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_array_adapter.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_array_adapter.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   Adapter as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Adapter` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Adapter` into type implementing
+  // CHECK:STDERR:        ·              ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Adapter as Core.TrivialDestroy;
@@ -273,12 +273,12 @@ import library "types";
 alias Array = const array(HasNonTrivialDestruction, 1);
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_array.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_array.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Array as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Array` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Array` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Array as Core.TrivialDestroy;
@@ -318,12 +318,12 @@ import library "types";
 alias Array = array(const HasNonTrivialDestruction, 1);
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_array_of_const.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_array_of_const.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Array as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Array` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Array` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Array as Core.TrivialDestroy;

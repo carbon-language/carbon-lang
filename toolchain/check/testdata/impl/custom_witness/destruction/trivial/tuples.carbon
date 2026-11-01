@@ -73,13 +73,13 @@ import library "types";
 alias Tuple = (HasNonTrivialDestruction, HasTrivialDestruction);
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_element_first.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_element_first.carbon:[[@LINE+9]]:9
   // CHECK:STDERR: ->     │   Tuple as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type
-  // CHECK:STDERR:        ·      ┃        `(HasNonTrivialDestruction, HasTrivialDestruction)` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type
+  // CHECK:STDERR:        ·            ┃        `(HasNonTrivialDestruction, HasTrivialDestruction)` into
+  // CHECK:STDERR:        ·            ┃        type implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Tuple as Core.TrivialDestroy;
@@ -93,13 +93,13 @@ import library "types";
 alias Tuple = (HasTrivialDestruction, HasNonTrivialDestruction);
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_element_second.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_element_second.carbon:[[@LINE+9]]:9
   // CHECK:STDERR: ->     │   Tuple as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type
-  // CHECK:STDERR:        ·      ┃        `(HasTrivialDestruction, HasNonTrivialDestruction)` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type
+  // CHECK:STDERR:        ·            ┃        `(HasTrivialDestruction, HasNonTrivialDestruction)` into
+  // CHECK:STDERR:        ·            ┃        type implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Tuple as Core.TrivialDestroy;
@@ -134,12 +134,12 @@ import library "types";
 alias Tuple = ((HasNonTrivialDestruction,),);
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_nested.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_nested.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Tuple as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `((HasNonTrivialDestruction,),)` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `((HasNonTrivialDestruction,),)` into
+  // CHECK:STDERR:        ·            ┃        type implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Tuple as Core.TrivialDestroy;

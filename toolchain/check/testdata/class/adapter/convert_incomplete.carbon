@@ -52,12 +52,12 @@ class Adapter(T: type);
 class X {}
 
 fn F(p: Adapter(X)*) {
-  // CHECK:STDERR:        ╭─┤ fail_incomplete.carbon:[[@LINE+8]]:22
+  // CHECK:STDERR:        ╭─┤ fail_incomplete.carbon:[[@LINE+8]]:25
   // CHECK:STDERR: ->     │   let unused x: X* = *p as X*;
-  // CHECK:STDERR:        ·                      ┳━━━━━━━
-  // CHECK:STDERR:        ·                      ┗━━┫ error: cannot convert expression of type `Adapter(X)`
-  // CHECK:STDERR:        ·                         ┃        to `X*` with `as`
-  // CHECK:STDERR:        ·                         ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                      ─┬ ━┳━━━
+  // CHECK:STDERR:        ·                       │  ┗━━┫ error: cannot convert expression to `X*` with `as`
+  // CHECK:STDERR:        ·                       │     ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·                       ╰───────┤ expression has type `Adapter(X)` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused x: X* = *p as X*;

@@ -57,12 +57,14 @@ fn Simple3(generic T: K2, x: T) {
 // Compound member access does not. It tries to convert `y` to `K2`, but only
 // its type `V` can.
 fn Compound3(generic V: K2, y: V) {
-  // CHECK:STDERR:        ╭─┤ fail_caller_instance_interface_not.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_caller_instance_interface_not.carbon:[[@LINE+10]]:3
   // CHECK:STDERR: ->     │   y.(K2.Q2)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert non-type value of type `V` into type
-  // CHECK:STDERR:        ·      ┃        implementing `K2`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·   ┳ ┬──────
+  // CHECK:STDERR:        ·   ┗━━━━┫ error: cannot implicitly convert non-type value of type `V` into type
+  // CHECK:STDERR:        ·     │  ┃        implementing `K2`
+  // CHECK:STDERR:        ·     │  ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·     ╰────┤ in order to access the member of its impl of `K2`
+  // CHECK:STDERR:        ·          │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   y.(K2.Q2)();
@@ -162,30 +164,40 @@ impl C as A {
 // Since `A.G` is a non-instance method, compound member access may only be
 // used with a type, not an instance.
 fn Fails() {
-  // CHECK:STDERR:        ╭─┤ fail_combine_non_instance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_combine_non_instance.carbon:[[@LINE+10]]:4
   // CHECK:STDERR: ->     │   ({} as C).((A & A).G)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert non-type value of type `C` into type
-  // CHECK:STDERR:        ·      ┃        implementing `A`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·    ━━━┳━━━  ┬──────────
+  // CHECK:STDERR:        ·       ┗━━━━━━━━┫ error: cannot implicitly convert non-type value of type `C`
+  // CHECK:STDERR:        ·             │  ┃        into type implementing `A`
+  // CHECK:STDERR:        ·             │  ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·             ╰────┤ in order to access the member of its impl of `A`
+  // CHECK:STDERR:        ·                  │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ({} as C).((A & A).G)();
-  // CHECK:STDERR:        ╭─┤ fail_combine_non_instance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_combine_non_instance.carbon:[[@LINE+12]]:5
   // CHECK:STDERR: ->     │   (({} as C) as (C as (A & A))).((A & A).G)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert non-type value of type `C` into type
-  // CHECK:STDERR:        ·      ┃        implementing `A`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·     ━━━┳━━━                     ┬──────────
+  // CHECK:STDERR:        ·        ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━┫ error: cannot implicitly convert non-type
+  // CHECK:STDERR:        ·                                 │  ┃        value of type `C` into type
+  // CHECK:STDERR:        ·                                 │  ┃        implementing `A`
+  // CHECK:STDERR:        ·                                 │  ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·                                 ╰────┤ in order to access the member of its impl
+  // CHECK:STDERR:        ·                                      │ of `A`
+  // CHECK:STDERR:        ·                                      │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   (({} as C) as (C as (A & A))).((A & A).G)();
-  // CHECK:STDERR:        ╭─┤ fail_combine_non_instance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_combine_non_instance.carbon:[[@LINE+12]]:5
   // CHECK:STDERR: ->     │   (({} as C) as (C as (A & A))).(A.G)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert non-type value of type `C` into type
-  // CHECK:STDERR:        ·      ┃        implementing `A`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·     ━━━┳━━━                     ┬────
+  // CHECK:STDERR:        ·        ┗━━━━━━━━━━━━━━━━━━━━━━━━━━━┫ error: cannot implicitly convert non-type
+  // CHECK:STDERR:        ·                                 │  ┃        value of type `C` into type
+  // CHECK:STDERR:        ·                                 │  ┃        implementing `A`
+  // CHECK:STDERR:        ·                                 │  ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·                                 ╰────┤ in order to access the member of its impl
+  // CHECK:STDERR:        ·                                      │ of `A`
+  // CHECK:STDERR:        ·                                      │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   (({} as C) as (C as (A & A))).(A.G)();
@@ -716,9 +728,9 @@ fn Works() {
 // CHECK:STDOUT:   fn(%y.param: @Compound3.%V.as_type.loc14_32.1 (%V.as_type)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %y.ref: @Compound3.%V.as_type.loc14_32.1 (%V.as_type) = name_ref y, %y
-// CHECK:STDOUT:     %K2.ref.loc23: type = name_ref K2, file.%K2.decl [concrete = constants.%K2.type]
+// CHECK:STDOUT:     %K2.ref.loc25: type = name_ref K2, file.%K2.decl [concrete = constants.%K2.type]
 // CHECK:STDOUT:     %Q2.ref: %K2.assoc_type = name_ref Q2, @K2.WithSelf.%assoc0 [concrete = constants.%assoc0.905]
-// CHECK:STDOUT:     %.loc23: %K2.type = converted %y.ref, <error> [concrete = <error>]
+// CHECK:STDOUT:     %.loc25: %K2.type = converted %y.ref, <error> [concrete = <error>]
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1524,62 +1536,62 @@ fn Works() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Fails() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc23_5.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %C.ref.loc23: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %.loc23_5.2: ref %C = temporary_storage
-// CHECK:STDOUT:   %.loc23_5.3: init %C to %.loc23_5.2 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc23_7: init %C = converted %.loc23_5.1, %.loc23_5.3 [concrete = constants.%C.val]
-// CHECK:STDOUT:   %A.ref.loc23_15: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
-// CHECK:STDOUT:   %A.ref.loc23_19: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
-// CHECK:STDOUT:   %impl.elem0.loc23: %.c76 = impl_witness_access constants.%BitAndWith.impl_witness, element0 [concrete = constants.%type.as.BitAndWith.impl.Op]
-// CHECK:STDOUT:   %bound_method.loc23: <bound method> = bound_method %A.ref.loc23_15, %impl.elem0.loc23 [concrete = constants.%type.as.BitAndWith.impl.Op.bound]
-// CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.call.loc23: init type = call %bound_method.loc23(%A.ref.loc23_15, %A.ref.loc23_19) [concrete = constants.%A.type]
-// CHECK:STDOUT:   %G.ref.loc23: %A.assoc_type = name_ref G, @A.WithSelf.%assoc0 [concrete = constants.%assoc0.98a]
-// CHECK:STDOUT:   %.loc23_12: %A.type = converted %.loc23_7, <error> [concrete = <error>]
-// CHECK:STDOUT:   %.loc32_6.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %C.ref.loc32_11: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %.loc32_6.2: ref %C = temporary_storage
-// CHECK:STDOUT:   %.loc32_6.3: init %C to %.loc32_6.2 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc32_8: init %C = converted %.loc32_6.1, %.loc32_6.3 [concrete = constants.%C.val]
-// CHECK:STDOUT:   %C.ref.loc32_18: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %A.ref.loc32_24: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
-// CHECK:STDOUT:   %A.ref.loc32_28: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
-// CHECK:STDOUT:   %impl.elem0.loc32_26: %.c76 = impl_witness_access constants.%BitAndWith.impl_witness, element0 [concrete = constants.%type.as.BitAndWith.impl.Op]
-// CHECK:STDOUT:   %bound_method.loc32_26: <bound method> = bound_method %A.ref.loc32_24, %impl.elem0.loc32_26 [concrete = constants.%type.as.BitAndWith.impl.Op.bound]
-// CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.call.loc32_26: init type = call %bound_method.loc32_26(%A.ref.loc32_24, %A.ref.loc32_28) [concrete = constants.%A.type]
-// CHECK:STDOUT:   %.loc32_29.1: type = value_of_initializer %type.as.BitAndWith.impl.Op.call.loc32_26 [concrete = constants.%A.type]
-// CHECK:STDOUT:   %.loc32_29.2: type = converted %type.as.BitAndWith.impl.Op.call.loc32_26, %.loc32_29.1 [concrete = constants.%A.type]
-// CHECK:STDOUT:   %A.facet.loc32: %A.type = facet_value %C.ref.loc32_18, (constants.%A.impl_witness) [concrete = constants.%A.facet]
-// CHECK:STDOUT:   %.loc32_20: %A.type = converted %C.ref.loc32_18, %A.facet.loc32 [concrete = constants.%A.facet]
-// CHECK:STDOUT:   %as_type.loc32: type = facet_access_type %.loc32_20 [concrete = constants.%C]
-// CHECK:STDOUT:   %.loc32_30: type = converted %.loc32_20, %as_type.loc32 [concrete = constants.%C]
-// CHECK:STDOUT:   %A.ref.loc32_35: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
-// CHECK:STDOUT:   %A.ref.loc32_39: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
-// CHECK:STDOUT:   %impl.elem0.loc32_37: %.c76 = impl_witness_access constants.%BitAndWith.impl_witness, element0 [concrete = constants.%type.as.BitAndWith.impl.Op]
-// CHECK:STDOUT:   %bound_method.loc32_37: <bound method> = bound_method %A.ref.loc32_35, %impl.elem0.loc32_37 [concrete = constants.%type.as.BitAndWith.impl.Op.bound]
-// CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.call.loc32_37: init type = call %bound_method.loc32_37(%A.ref.loc32_35, %A.ref.loc32_39) [concrete = constants.%A.type]
-// CHECK:STDOUT:   %G.ref.loc32: %A.assoc_type = name_ref G, @A.WithSelf.%assoc0 [concrete = constants.%assoc0.98a]
-// CHECK:STDOUT:   %.loc32_32: %A.type = converted %.loc32_8, <error> [concrete = <error>]
-// CHECK:STDOUT:   %.loc41_6.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %C.ref.loc41_11: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %.loc41_6.2: ref %C = temporary_storage
-// CHECK:STDOUT:   %.loc41_6.3: init %C to %.loc41_6.2 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc41_8: init %C = converted %.loc41_6.1, %.loc41_6.3 [concrete = constants.%C.val]
-// CHECK:STDOUT:   %C.ref.loc41_18: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %A.ref.loc41_24: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
-// CHECK:STDOUT:   %A.ref.loc41_28: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
-// CHECK:STDOUT:   %impl.elem0.loc41: %.c76 = impl_witness_access constants.%BitAndWith.impl_witness, element0 [concrete = constants.%type.as.BitAndWith.impl.Op]
-// CHECK:STDOUT:   %bound_method.loc41: <bound method> = bound_method %A.ref.loc41_24, %impl.elem0.loc41 [concrete = constants.%type.as.BitAndWith.impl.Op.bound]
-// CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.call.loc41: init type = call %bound_method.loc41(%A.ref.loc41_24, %A.ref.loc41_28) [concrete = constants.%A.type]
-// CHECK:STDOUT:   %.loc41_29.1: type = value_of_initializer %type.as.BitAndWith.impl.Op.call.loc41 [concrete = constants.%A.type]
-// CHECK:STDOUT:   %.loc41_29.2: type = converted %type.as.BitAndWith.impl.Op.call.loc41, %.loc41_29.1 [concrete = constants.%A.type]
-// CHECK:STDOUT:   %A.facet.loc41: %A.type = facet_value %C.ref.loc41_18, (constants.%A.impl_witness) [concrete = constants.%A.facet]
-// CHECK:STDOUT:   %.loc41_20: %A.type = converted %C.ref.loc41_18, %A.facet.loc41 [concrete = constants.%A.facet]
-// CHECK:STDOUT:   %as_type.loc41: type = facet_access_type %.loc41_20 [concrete = constants.%C]
-// CHECK:STDOUT:   %.loc41_30: type = converted %.loc41_20, %as_type.loc41 [concrete = constants.%C]
-// CHECK:STDOUT:   %A.ref.loc41_34: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
-// CHECK:STDOUT:   %G.ref.loc41: %A.assoc_type = name_ref G, @A.WithSelf.%assoc0 [concrete = constants.%assoc0.98a]
-// CHECK:STDOUT:   %.loc41_32: %A.type = converted %.loc41_8, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc25_5.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %C.ref.loc25: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:   %.loc25_5.2: ref %C = temporary_storage
+// CHECK:STDOUT:   %.loc25_5.3: init %C to %.loc25_5.2 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc25_7: init %C = converted %.loc25_5.1, %.loc25_5.3 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %A.ref.loc25_15: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
+// CHECK:STDOUT:   %A.ref.loc25_19: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
+// CHECK:STDOUT:   %impl.elem0.loc25: %.c76 = impl_witness_access constants.%BitAndWith.impl_witness, element0 [concrete = constants.%type.as.BitAndWith.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc25: <bound method> = bound_method %A.ref.loc25_15, %impl.elem0.loc25 [concrete = constants.%type.as.BitAndWith.impl.Op.bound]
+// CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.call.loc25: init type = call %bound_method.loc25(%A.ref.loc25_15, %A.ref.loc25_19) [concrete = constants.%A.type]
+// CHECK:STDOUT:   %G.ref.loc25: %A.assoc_type = name_ref G, @A.WithSelf.%assoc0 [concrete = constants.%assoc0.98a]
+// CHECK:STDOUT:   %.loc25_12: %A.type = converted %.loc25_7, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc38_6.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %C.ref.loc38_11: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:   %.loc38_6.2: ref %C = temporary_storage
+// CHECK:STDOUT:   %.loc38_6.3: init %C to %.loc38_6.2 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc38_8: init %C = converted %.loc38_6.1, %.loc38_6.3 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %C.ref.loc38_18: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:   %A.ref.loc38_24: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
+// CHECK:STDOUT:   %A.ref.loc38_28: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
+// CHECK:STDOUT:   %impl.elem0.loc38_26: %.c76 = impl_witness_access constants.%BitAndWith.impl_witness, element0 [concrete = constants.%type.as.BitAndWith.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc38_26: <bound method> = bound_method %A.ref.loc38_24, %impl.elem0.loc38_26 [concrete = constants.%type.as.BitAndWith.impl.Op.bound]
+// CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.call.loc38_26: init type = call %bound_method.loc38_26(%A.ref.loc38_24, %A.ref.loc38_28) [concrete = constants.%A.type]
+// CHECK:STDOUT:   %.loc38_29.1: type = value_of_initializer %type.as.BitAndWith.impl.Op.call.loc38_26 [concrete = constants.%A.type]
+// CHECK:STDOUT:   %.loc38_29.2: type = converted %type.as.BitAndWith.impl.Op.call.loc38_26, %.loc38_29.1 [concrete = constants.%A.type]
+// CHECK:STDOUT:   %A.facet.loc38: %A.type = facet_value %C.ref.loc38_18, (constants.%A.impl_witness) [concrete = constants.%A.facet]
+// CHECK:STDOUT:   %.loc38_20: %A.type = converted %C.ref.loc38_18, %A.facet.loc38 [concrete = constants.%A.facet]
+// CHECK:STDOUT:   %as_type.loc38: type = facet_access_type %.loc38_20 [concrete = constants.%C]
+// CHECK:STDOUT:   %.loc38_30: type = converted %.loc38_20, %as_type.loc38 [concrete = constants.%C]
+// CHECK:STDOUT:   %A.ref.loc38_35: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
+// CHECK:STDOUT:   %A.ref.loc38_39: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
+// CHECK:STDOUT:   %impl.elem0.loc38_37: %.c76 = impl_witness_access constants.%BitAndWith.impl_witness, element0 [concrete = constants.%type.as.BitAndWith.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc38_37: <bound method> = bound_method %A.ref.loc38_35, %impl.elem0.loc38_37 [concrete = constants.%type.as.BitAndWith.impl.Op.bound]
+// CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.call.loc38_37: init type = call %bound_method.loc38_37(%A.ref.loc38_35, %A.ref.loc38_39) [concrete = constants.%A.type]
+// CHECK:STDOUT:   %G.ref.loc38: %A.assoc_type = name_ref G, @A.WithSelf.%assoc0 [concrete = constants.%assoc0.98a]
+// CHECK:STDOUT:   %.loc38_32: %A.type = converted %.loc38_8, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc51_6.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %C.ref.loc51_11: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:   %.loc51_6.2: ref %C = temporary_storage
+// CHECK:STDOUT:   %.loc51_6.3: init %C to %.loc51_6.2 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc51_8: init %C = converted %.loc51_6.1, %.loc51_6.3 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %C.ref.loc51_18: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:   %A.ref.loc51_24: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
+// CHECK:STDOUT:   %A.ref.loc51_28: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
+// CHECK:STDOUT:   %impl.elem0.loc51: %.c76 = impl_witness_access constants.%BitAndWith.impl_witness, element0 [concrete = constants.%type.as.BitAndWith.impl.Op]
+// CHECK:STDOUT:   %bound_method.loc51: <bound method> = bound_method %A.ref.loc51_24, %impl.elem0.loc51 [concrete = constants.%type.as.BitAndWith.impl.Op.bound]
+// CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.call.loc51: init type = call %bound_method.loc51(%A.ref.loc51_24, %A.ref.loc51_28) [concrete = constants.%A.type]
+// CHECK:STDOUT:   %.loc51_29.1: type = value_of_initializer %type.as.BitAndWith.impl.Op.call.loc51 [concrete = constants.%A.type]
+// CHECK:STDOUT:   %.loc51_29.2: type = converted %type.as.BitAndWith.impl.Op.call.loc51, %.loc51_29.1 [concrete = constants.%A.type]
+// CHECK:STDOUT:   %A.facet.loc51: %A.type = facet_value %C.ref.loc51_18, (constants.%A.impl_witness) [concrete = constants.%A.facet]
+// CHECK:STDOUT:   %.loc51_20: %A.type = converted %C.ref.loc51_18, %A.facet.loc51 [concrete = constants.%A.facet]
+// CHECK:STDOUT:   %as_type.loc51: type = facet_access_type %.loc51_20 [concrete = constants.%C]
+// CHECK:STDOUT:   %.loc51_30: type = converted %.loc51_20, %as_type.loc51 [concrete = constants.%C]
+// CHECK:STDOUT:   %A.ref.loc51_34: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
+// CHECK:STDOUT:   %G.ref.loc51: %A.assoc_type = name_ref G, @A.WithSelf.%assoc0 [concrete = constants.%assoc0.98a]
+// CHECK:STDOUT:   %.loc51_32: %A.type = converted %.loc51_8, <error> [concrete = <error>]
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

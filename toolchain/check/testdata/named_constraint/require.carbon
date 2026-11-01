@@ -102,7 +102,11 @@ constraint Z {
 fn F(generic T: Z) {
   // This should fail name lookup since Z does not extend Y.
   //
-  // CHECK:STDERR:        ╭─┤ fail_implicit_self_no_extend_name_lookup_fails.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_implicit_self_no_extend_name_lookup_fails.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │ constraint Z {
+  // CHECK:STDERR:        ·            ┬
+  // CHECK:STDERR:        ·            ╰──┤ `Z` defined here [MemberNameNotFoundSpecificScope]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   T.YY();
   // CHECK:STDERR:        ·   ━━┳━
   // CHECK:STDERR:        ·     ┗━━┫ error: member name `YY` not found in `Z`
@@ -126,7 +130,11 @@ constraint Z {
 fn F(generic T: Z) {
   // This should fail name lookup since Z does not extend Y.
   //
-  // CHECK:STDERR:        ╭─┤ fail_explicit_self_no_extend_name_lookup_fails.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_explicit_self_no_extend_name_lookup_fails.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │ constraint Z {
+  // CHECK:STDERR:        ·            ┬
+  // CHECK:STDERR:        ·            ╰──┤ `Z` defined here [MemberNameNotFoundSpecificScope]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   T.YY();
   // CHECK:STDERR:        ·   ━━┳━
   // CHECK:STDERR:        ·     ┗━━┫ error: member name `YY` not found in `Z`
@@ -494,11 +502,11 @@ fn F() {
   // N requires () impls Z(Self) which is Z(()) for this query, but it impls
   // Z({}).
   //
-  // CHECK:STDERR:        ╭─┤ fail_require_different_self.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_require_different_self.carbon:[[@LINE+7]]:6
   // CHECK:STDERR: ->     │   () as N;
-  // CHECK:STDERR:        ·   ━━━┳━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `()` into type implementing `N`
-  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·      ━━┳━
+  // CHECK:STDERR:        ·        ┗━━┫ error: cannot convert type `()` into type implementing `N`
+  // CHECK:STDERR:        ·           ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as N;
@@ -518,11 +526,11 @@ impl () as Z(()) {}
 fn F() {
   // N requires () impls Z({}) but it impls Z(()).
   //
-  // CHECK:STDERR:        ╭─┤ fail_require_different_parameter.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_require_different_parameter.carbon:[[@LINE+7]]:6
   // CHECK:STDERR: ->     │   () as N;
-  // CHECK:STDERR:        ·   ━━━┳━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `()` into type implementing `N`
-  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·      ━━┳━
+  // CHECK:STDERR:        ·        ┗━━┫ error: cannot convert type `()` into type implementing `N`
+  // CHECK:STDERR:        ·           ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as N;
@@ -623,11 +631,11 @@ fn F() {
   // N requires {} impls Z(Self) which is Z(()) for this query, but it impls
   // Z({}).
   //
-  // CHECK:STDERR:        ╭─┤ fail_require_different_type_impls_different_parameter.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_require_different_type_impls_different_parameter.carbon:[[@LINE+7]]:6
   // CHECK:STDERR: ->     │   () as N;
-  // CHECK:STDERR:        ·   ━━━┳━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `()` into type implementing `N`
-  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·      ━━┳━
+  // CHECK:STDERR:        ·        ┗━━┫ error: cannot convert type `()` into type implementing `N`
+  // CHECK:STDERR:        ·           ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as N;
@@ -684,11 +692,11 @@ constraint N {
 impl {} as Z(()) where .X = {} {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_require_with_mismatching_rewrite_constraint.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_require_with_mismatching_rewrite_constraint.carbon:[[@LINE+7]]:6
   // CHECK:STDERR: ->     │   () as N;
-  // CHECK:STDERR:        ·   ━━━┳━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `()` into type implementing `N`
-  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·      ━━┳━
+  // CHECK:STDERR:        ·        ┗━━┫ error: cannot convert type `()` into type implementing `N`
+  // CHECK:STDERR:        ·           ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as N;
@@ -709,11 +717,11 @@ constraint N(T: type) {
 impl {} as Z(()) where .X = () {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_require_with_mismatching_rewrite_constraint_period_self.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_require_with_mismatching_rewrite_constraint_period_self.carbon:[[@LINE+7]]:6
   // CHECK:STDERR: ->     │   () as N({});
-  // CHECK:STDERR:        ·   ━━━━━┳━━━━━
-  // CHECK:STDERR:        ·        ┗━━┫ error: cannot convert type `()` into type implementing `N({})`
-  // CHECK:STDERR:        ·           ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·      ━━━━┳━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `()` into type implementing `N({})`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as N({});
@@ -734,12 +742,12 @@ constraint N {
 fn F(generic _: N) {}
 
 fn G(generic T: Z) {
-  // CHECK:STDERR:        ╭─┤ fail_require_with_period_self_impls_not_satisfied.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_require_with_period_self_impls_not_satisfied.carbon:[[@LINE+8]]:5
   // CHECK:STDERR: ->     │   T as N;
-  // CHECK:STDERR:        ·   ┳━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `Z` into type implementing
-  // CHECK:STDERR:        ·      ┃        `N`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·   ┬ ━━┳━
+  // CHECK:STDERR:        ·   │   ┗━━┫ error: cannot convert type `T` into type implementing `N`
+  // CHECK:STDERR:        ·   │      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·   ╰────────┤ expression has type `Z` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   T as N;
@@ -780,12 +788,12 @@ constraint N {
 fn F(generic _: N) {}
 
 fn G(generic T: Z) {
-  // CHECK:STDERR:        ╭─┤ fail_require_with_specific_period_self_not_satisfied.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_require_with_specific_period_self_not_satisfied.carbon:[[@LINE+8]]:5
   // CHECK:STDERR: ->     │   T as N;
-  // CHECK:STDERR:        ·   ┳━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `Z` into type implementing
-  // CHECK:STDERR:        ·      ┃        `N`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·   ┬ ━━┳━
+  // CHECK:STDERR:        ·   │   ┗━━┫ error: cannot convert type `T` into type implementing `N`
+  // CHECK:STDERR:        ·   │      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·   ╰────────┤ expression has type `Z` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   T as N;

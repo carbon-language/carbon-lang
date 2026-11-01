@@ -52,7 +52,12 @@ constraint N { extend require impls L where .W = {}; }
 
 // TODO: L is named in the facet type and in the named constraint, which
 // makes it incorrectly ambiguous.
-// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_into_interface_named_twice.carbon:[[@LINE+8]]:36
+// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_into_interface_named_twice.carbon:[[@LINE+13]]:36
+// CHECK:STDERR:        │ interface L { let W: type; }
+// CHECK:STDERR:        ·                   ───┬───
+// CHECK:STDERR:        ·                      ╰──┤ candidate `W` declared here [NameAmbiguousCandidate]
+// CHECK:STDERR:        ·                      ╰────┤ candidate `W` declared here [NameAmbiguousCandidate]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn F(unused generic T: L & N where .W = {}) {}
 // CHECK:STDERR:        ·                                    ┳━
 // CHECK:STDERR:        ·                                    ┗━━┫ error: ambiguous use of name `W` found

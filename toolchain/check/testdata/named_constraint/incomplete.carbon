@@ -19,12 +19,12 @@ interface Z {}
 // not able to provide any witness for an impl lookup on that facet.
 constraint N;
 fn F(generic T: N) {
-  // CHECK:STDERR:        ╭─┤ fail_incomplete_constraint_in_impl_lookup.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_constraint_in_impl_lookup.carbon:[[@LINE+8]]:5
   // CHECK:STDERR: ->     │   T as Z;
-  // CHECK:STDERR:        ·   ┳━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `N` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Z`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·   ┬ ━━┳━
+  // CHECK:STDERR:        ·   │   ┗━━┫ error: cannot convert type `T` into type implementing `Z`
+  // CHECK:STDERR:        ·   │      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·   ╰────────┤ expression has type `N` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   T as Z;
@@ -44,11 +44,11 @@ impl forall [T: N] T as Z {}
 class C;
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_does_not_diagnose_identify_failure_in_deduce.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_does_not_diagnose_identify_failure_in_deduce.carbon:[[@LINE+7]]:5
   // CHECK:STDERR: ->     │   C as Z;
-  // CHECK:STDERR:        ·   ━━━┳━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `C` into type implementing `Z`
-  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·     ━━┳━
+  // CHECK:STDERR:        ·       ┗━━┫ error: cannot convert type `C` into type implementing `Z`
+  // CHECK:STDERR:        ·          ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   C as Z;

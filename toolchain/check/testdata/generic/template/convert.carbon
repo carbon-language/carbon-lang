@@ -180,11 +180,12 @@ fn Test2(c: C) {
 library "[[@TEST_NAME]]";
 
 fn AsI32[template T: type](x: T) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_cannot_as.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        ╭─┤ fail_cannot_as.carbon:[[@LINE+13]]:12
   // CHECK:STDERR: ->     │   return x as i32;
-  // CHECK:STDERR:        ·          ━━━┳━━━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: cannot convert expression of type `D` to `i32` with `as`
-  // CHECK:STDERR:        ·                ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┬ ━━━┳━━
+  // CHECK:STDERR:        ·          │    ┗━━┫ error: cannot convert expression to `i32` with `as`
+  // CHECK:STDERR:        ·          │       ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·          ╰─────────┤ expression has type `D` [AsOperandType]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   let _: i32 = AsI32(d);
   // CHECK:STDERR:        ·                ──┬──
@@ -231,12 +232,12 @@ fn Test2(c: C) {
 library "[[@TEST_NAME]]";
 
 fn AsType[template T: type](x: T, template U: type) {
-  // CHECK:STDERR:        ╭─┤ fail_cannot_as_type.carbon:[[@LINE+12]]:14
+  // CHECK:STDERR:        ╭─┤ fail_cannot_as_type.carbon:[[@LINE+12]]:16
   // CHECK:STDERR: ->     │   let _: U = x as U;
-  // CHECK:STDERR:        ·              ┳━━━━━
-  // CHECK:STDERR:        ·              ┗━━┫ error: cannot convert expression of type `D` to `i32` with
-  // CHECK:STDERR:        ·                 ┃        `as`
-  // CHECK:STDERR:        ·                 ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·              ┬ ━━┳━
+  // CHECK:STDERR:        ·              │   ┗━━┫ error: cannot convert expression to `i32` with `as`
+  // CHECK:STDERR:        ·              │      ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·              ╰────────┤ expression has type `D` [AsOperandType]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   AsType(d, i32);
   // CHECK:STDERR:        ·   ───┬──

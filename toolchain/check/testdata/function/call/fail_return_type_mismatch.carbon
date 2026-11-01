@@ -15,11 +15,13 @@
 fn Foo() -> f64 { return 1.0; }
 
 fn Run() {
-  // CHECK:STDERR:        ╭─┤ fail_return_type_mismatch.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_return_type_mismatch.carbon:[[@LINE+9]]:23
   // CHECK:STDERR: ->     │   var unused x: i32 = Foo();
-  // CHECK:STDERR:        ·   ━━━━━━━┳━━━━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `f64` to `i32`
-  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ────────┬────────   ┳━━━━
+  // CHECK:STDERR:        ·           │           ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·           │              ┃        `f64` to `i32`
+  // CHECK:STDERR:        ·           │              ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·           ╰────────────────┤ initializing this variable [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused x: i32 = Foo();
@@ -128,7 +130,7 @@ fn Run() {
 // CHECK:STDOUT:   %x.var: ref %i32 = var_storage %x.var_patt
 // CHECK:STDOUT:   %Foo.ref: %Foo.type = name_ref Foo, file.%Foo.decl [concrete = constants.%Foo]
 // CHECK:STDOUT:   %Foo.call: init %f64.761 = call %Foo.ref()
-// CHECK:STDOUT:   %.loc25: %i32 = converted %Foo.call, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc27: %i32 = converted %Foo.call, <error> [concrete = <error>]
 // CHECK:STDOUT:   assign %x.var, <error>
 // CHECK:STDOUT:   %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   %x: ref %i32 = wrapper_binding x, %x.var
@@ -139,7 +141,7 @@ fn Run() {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_3.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc27_3.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_3.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc27_3.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:

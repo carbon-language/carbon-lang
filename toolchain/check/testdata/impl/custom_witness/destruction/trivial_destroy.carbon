@@ -15,20 +15,22 @@ package Core library "[[@TEST_NAME]]";
 
 interface TrivialDestroyImpl {}
 
-// CHECK:STDERR:        ╭─┤ fail_missing_subobject_destroy.carbon:[[@LINE+16]]:29
+// CHECK:STDERR:        ╭─┤ fail_missing_subobject_destroy.carbon:[[@LINE+18]]:29
 // CHECK:STDERR: ->     │ let X: TrivialDestroyImpl = {};
-// CHECK:STDERR:        ·                             ┳━
-// CHECK:STDERR:        ·                             ┗━━┫ error: name `Core.SubobjectDestroy` implicitly
-// CHECK:STDERR:        ·                                ┃        referenced here, but not found
-// CHECK:STDERR:        ·                                ┃        [CoreNameNotFound]
+// CHECK:STDERR:        ·     ──────────┬──────────   ┳━
+// CHECK:STDERR:        ·               │             ┗━━┫ error: name `Core.SubobjectDestroy` implicitly
+// CHECK:STDERR:        ·               │                ┃        referenced here, but not found
+// CHECK:STDERR:        ·               │                ┃        [CoreNameNotFound]
+// CHECK:STDERR:        ·               ╰──────────────────┤ initializing this binding [InPatternInit]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_missing_subobject_destroy.carbon:[[@LINE+8]]:29
+// CHECK:STDERR:        ╭─┤ fail_missing_subobject_destroy.carbon:[[@LINE+9]]:29
 // CHECK:STDERR: ->     │ let X: TrivialDestroyImpl = {};
-// CHECK:STDERR:        ·                             ┳━
-// CHECK:STDERR:        ·                             ┗━━┫ error: cannot convert type `{}` into type
-// CHECK:STDERR:        ·                                ┃        implementing `TrivialDestroyImpl`
-// CHECK:STDERR:        ·                                ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·     ──────────┬──────────   ┳━
+// CHECK:STDERR:        ·               │             ┗━━┫ error: cannot convert type `{}` into type
+// CHECK:STDERR:        ·               │                ┃        implementing `TrivialDestroyImpl`
+// CHECK:STDERR:        ·               │                ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·               ╰──────────────────┤ initializing this binding [InPatternInit]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let X: TrivialDestroyImpl = {};

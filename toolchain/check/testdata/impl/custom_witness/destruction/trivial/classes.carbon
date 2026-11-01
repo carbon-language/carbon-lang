@@ -61,12 +61,13 @@ library "[[@TEST_NAME]]";
 import library "types";
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_empty_class_impls_destroy.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_empty_class_impls_destroy.carbon:[[@LINE+9]]:28
   // CHECK:STDERR: ->     │   HasNonTrivialDestruction as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `HasNonTrivialDestruction` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                            ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                            ┗━━┫ error: cannot convert type
+  // CHECK:STDERR:        ·                               ┃        `HasNonTrivialDestruction` into type
+  // CHECK:STDERR:        ·                               ┃        implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·                               ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   HasNonTrivialDestruction as Core.TrivialDestroy;
@@ -109,12 +110,12 @@ class NonTrivialFieldFirst {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_field_first.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_field_first.carbon:[[@LINE+8]]:24
   // CHECK:STDERR: ->     │   NonTrivialFieldFirst as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `NonTrivialFieldFirst` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                        ┗━━┫ error: cannot convert type `NonTrivialFieldFirst`
+  // CHECK:STDERR:        ·                           ┃        into type implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·                           ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   NonTrivialFieldFirst as Core.TrivialDestroy;
@@ -131,12 +132,12 @@ class NonTrivialFieldSecond {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_field_second.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_field_second.carbon:[[@LINE+8]]:25
   // CHECK:STDERR: ->     │   NonTrivialFieldSecond as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `NonTrivialFieldSecond` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                         ┗━━┫ error: cannot convert type `NonTrivialFieldSecond`
+  // CHECK:STDERR:        ·                            ┃        into type implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·                            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   NonTrivialFieldSecond as Core.TrivialDestroy;
@@ -186,12 +187,13 @@ class NestedNonTrivialMember {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_nested_nontrivial_member.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_nested_nontrivial_member.carbon:[[@LINE+9]]:26
   // CHECK:STDERR: ->     │   NestedNonTrivialMember as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `NestedNonTrivialMember` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                          ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                          ┗━━┫ error: cannot convert type
+  // CHECK:STDERR:        ·                             ┃        `NestedNonTrivialMember` into type
+  // CHECK:STDERR:        ·                             ┃        implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·                             ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   NestedNonTrivialMember as Core.TrivialDestroy;
@@ -239,12 +241,13 @@ base class DerivedFromNonTrivialBase {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_derived_from_nontrivial_base.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_derived_from_nontrivial_base.carbon:[[@LINE+9]]:29
   // CHECK:STDERR: ->     │   DerivedFromNonTrivialBase as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `DerivedFromNonTrivialBase` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                             ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                             ┗━━┫ error: cannot convert type
+  // CHECK:STDERR:        ·                                ┃        `DerivedFromNonTrivialBase` into type
+  // CHECK:STDERR:        ·                                ┃        implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·                                ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   DerivedFromNonTrivialBase as Core.TrivialDestroy;
@@ -271,12 +274,12 @@ class NonTrivialGrandparent {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_grandparent.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_grandparent.carbon:[[@LINE+8]]:25
   // CHECK:STDERR: ->     │   NonTrivialGrandparent as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `NonTrivialGrandparent` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                         ┗━━┫ error: cannot convert type `NonTrivialGrandparent`
+  // CHECK:STDERR:        ·                            ┃        into type implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·                            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   NonTrivialGrandparent as Core.TrivialDestroy;
@@ -296,12 +299,12 @@ class Derived {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_derived_has_trivial_base_and_impls_destroy.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_derived_has_trivial_base_and_impls_destroy.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   Derived as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Derived` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Derived` into type implementing
+  // CHECK:STDERR:        ·              ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Derived as Core.TrivialDestroy;
@@ -341,13 +344,14 @@ class GenericClass(T: Core.Destroy) {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_generic_class.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_generic_class.carbon:[[@LINE+10]]:42
   // CHECK:STDERR: ->     │   GenericClass(HasNonTrivialDestruction) as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type
-  // CHECK:STDERR:        ·      ┃        `GenericClass(HasNonTrivialDestruction as Core.Destroy)` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                                          ━━━━━━━━━━━┳━━━━━━━━━━
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: cannot convert type
+  // CHECK:STDERR:        · ┃        `GenericClass(HasNonTrivialDestruction as Core.Destroy)` into type
+  // CHECK:STDERR:        · ┃        implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   GenericClass(HasNonTrivialDestruction) as Core.TrivialDestroy;
@@ -374,12 +378,12 @@ class Derived {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_base_and_trivial_field.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_base_and_trivial_field.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   Derived as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Derived` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Derived` into type implementing
+  // CHECK:STDERR:        ·              ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Derived as Core.TrivialDestroy;
@@ -396,12 +400,12 @@ class Derived {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_field_and_trivial_base.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_field_and_trivial_base.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   Derived as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Derived` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Derived` into type implementing
+  // CHECK:STDERR:        ·              ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Derived as Core.TrivialDestroy;
@@ -457,12 +461,13 @@ library "[[@TEST_NAME]]";
 import library "types";
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_dynamic_class.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_dynamic_class.carbon:[[@LINE+9]]:26
   // CHECK:STDERR: ->     │   NonTrivialDynamicClass as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `NonTrivialDynamicClass` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                          ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                          ┗━━┫ error: cannot convert type
+  // CHECK:STDERR:        ·                             ┃        `NonTrivialDynamicClass` into type
+  // CHECK:STDERR:        ·                             ┃        implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·                             ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   NonTrivialDynamicClass as Core.TrivialDestroy;
@@ -478,12 +483,12 @@ class Derived {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_dynamic_base.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_dynamic_base.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   Derived as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Derived` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Derived` into type implementing
+  // CHECK:STDERR:        ·              ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Derived as Core.TrivialDestroy;
@@ -504,32 +509,32 @@ fn MakeDerived() -> Derived;
 
 fn Test() {
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_class_derived_from_abstract.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_class_derived_from_abstract.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   Derived as Core.SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Derived` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.SubobjectDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Derived` into type implementing
+  // CHECK:STDERR:        ·              ┃        `Core.SubobjectDestroy`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Derived as Core.SubobjectDestroy;
   //@dump-sem-ir-end
 
-  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_class_derived_from_abstract.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_class_derived_from_abstract.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   Derived as Core.Destroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Derived` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Derived` into type implementing
+  // CHECK:STDERR:        ·              ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Derived as Core.Destroy;
-  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_class_derived_from_abstract.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_trivial_class_derived_from_abstract.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   Derived as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Derived` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Derived` into type implementing
+  // CHECK:STDERR:        ·              ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Derived as Core.TrivialDestroy;
@@ -567,12 +572,12 @@ class Derived {
 }
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_class_derived_from_nontrivial_abstract.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_class_derived_from_nontrivial_abstract.carbon:[[@LINE+8]]:11
   // CHECK:STDERR: ->     │   Derived as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Derived` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Derived` into type implementing
+  // CHECK:STDERR:        ·              ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Derived as Core.TrivialDestroy;

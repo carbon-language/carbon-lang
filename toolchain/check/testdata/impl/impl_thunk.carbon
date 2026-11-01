@@ -154,11 +154,12 @@ interface X {
 
 impl A as X {
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_inheritance_value_conversion_copy_return.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        ╭─┤ fail_inheritance_value_conversion_copy_return.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │   fn F() -> Self;
-  // CHECK:STDERR:        ·   ───────┬───────
-  // CHECK:STDERR:        ·          ╰──┤ while building thunk to match the signature of this function
-  // CHECK:STDERR:        ·             │ [ThunkSignature]
+  // CHECK:STDERR:        ·   ───────┬────┬──
+  // CHECK:STDERR:        ·          ╰───────┤ while building thunk to match the signature of this function
+  // CHECK:STDERR:        ·               │  │ [ThunkSignature]
+  // CHECK:STDERR:        ·               ╰────┤ return type declared here [ReturnTypeDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   fn F() -> B;
   // CHECK:STDERR:        ·   ━━━━━━┳━━━━━
@@ -209,11 +210,12 @@ class A {}
 class B {}
 
 impl A as I {
-  // CHECK:STDERR:        ╭─┤ fail_return_mismatch.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        ╭─┤ fail_return_mismatch.carbon:[[@LINE+13]]:3
   // CHECK:STDERR:        │   fn F() -> Self;
-  // CHECK:STDERR:        ·   ───────┬───────
-  // CHECK:STDERR:        ·          ╰──┤ while building thunk to match the signature of this function
-  // CHECK:STDERR:        ·             │ [ThunkSignature]
+  // CHECK:STDERR:        ·   ───────┬────┬──
+  // CHECK:STDERR:        ·          ╰───────┤ while building thunk to match the signature of this function
+  // CHECK:STDERR:        ·               │  │ [ThunkSignature]
+  // CHECK:STDERR:        ·               ╰────┤ return type declared here [ReturnTypeDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   fn F() -> B;
   // CHECK:STDERR:        ·   ━━━━━━┳━━━━━
@@ -255,16 +257,17 @@ interface I {
 
 impl () as I {
   // TODO: The proposal says to reject this. But should we really do so?
-  // CHECK:STDERR:        ╭─┤ fail_return_empty_tuple_mismatch.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        ╭─┤ fail_return_empty_tuple_mismatch.carbon:[[@LINE+13]]:20
   // CHECK:STDERR:        │   fn NoReturn();
   // CHECK:STDERR:        ·   ───────┬──────
   // CHECK:STDERR:        ·          ╰──┤ previously declared with no return type
   // CHECK:STDERR:        ·             │ [FunctionRedeclReturnTypePreviousNoReturn]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   fn NoReturn() -> ();
-  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━━━━━
-  // CHECK:STDERR:        ·           ┗━━┫ error: function redeclaration differs because return type is `()`
-  // CHECK:STDERR:        ·              ┃        [FunctionRedeclReturnTypeDiffers]
+  // CHECK:STDERR:        ·                    ┳━
+  // CHECK:STDERR:        ·                    ┗━━┫ error: function redeclaration differs because return
+  // CHECK:STDERR:        ·                       ┃        type is `()`
+  // CHECK:STDERR:        ·                       ┃        [FunctionRedeclReturnTypeDiffers]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn NoReturn() -> ();
@@ -273,16 +276,17 @@ impl () as I {
 class C {}
 
 impl C as I {
-  // CHECK:STDERR:        ╭─┤ fail_return_empty_tuple_mismatch.carbon:[[@LINE+25]]:3
+  // CHECK:STDERR:        ╭─┤ fail_return_empty_tuple_mismatch.carbon:[[@LINE+26]]:20
   // CHECK:STDERR:        │   fn NoReturn();
   // CHECK:STDERR:        ·   ───────┬──────
   // CHECK:STDERR:        ·          ╰──┤ previously declared with no return type
   // CHECK:STDERR:        ·             │ [FunctionRedeclReturnTypePreviousNoReturn]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   fn NoReturn() -> C;
-  // CHECK:STDERR:        ·   ━━━━━━━━━┳━━━━━━━━━
-  // CHECK:STDERR:        ·            ┗━━┫ error: function redeclaration differs because return type is `C`
-  // CHECK:STDERR:        ·               ┃        [FunctionRedeclReturnTypeDiffers]
+  // CHECK:STDERR:        ·                    ┳
+  // CHECK:STDERR:        ·                    ┗━━┫ error: function redeclaration differs because return
+  // CHECK:STDERR:        ·                       ┃        type is `C`
+  // CHECK:STDERR:        ·                       ┃        [FunctionRedeclReturnTypeDiffers]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   // CHECK:STDERR: ->     ╭─┤ fail_param_type_incomplete.carbon
@@ -1037,25 +1041,25 @@ impl () as I({}) {
 // CHECK:STDOUT:   %pattern_type.e39: type = pattern_type %B [concrete]
 // CHECK:STDOUT:   %return.param_patt.934: %pattern_type.e39 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.911: %pattern_type.e39 = return_slot_pattern %return.param_patt.934, %B [concrete]
-// CHECK:STDOUT:   %A.as.X.impl.F.type.48cdab.1: type = fn_type @A.as.X.impl.F.loc24_14.1 [concrete]
+// CHECK:STDOUT:   %A.as.X.impl.F.type.48cdab.1: type = fn_type @A.as.X.impl.F.loc25_14.1 [concrete]
 // CHECK:STDOUT:   %A.as.X.impl.F.bd5be1.1: %A.as.X.impl.F.type.48cdab.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %X.facet: %X.type = facet_value %A, (%X.impl_witness) [concrete]
-// CHECK:STDOUT:   %A.as.X.impl.F.type.48cdab.2: type = fn_type @A.as.X.impl.F.loc24_14.2 [concrete]
+// CHECK:STDOUT:   %A.as.X.impl.F.type.48cdab.2: type = fn_type @A.as.X.impl.F.loc25_14.2 [concrete]
 // CHECK:STDOUT:   %A.as.X.impl.F.bd5be1.2: %A.as.X.impl.F.type.48cdab.2 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: impl @A.as.X.impl: %A.ref as %X.ref {
-// CHECK:STDOUT:   %A.as.X.impl.F.decl.loc24_14.1: %A.as.X.impl.F.type.48cdab.1 = fn_decl @A.as.X.impl.F.loc24_14.1 [concrete = constants.%A.as.X.impl.F.bd5be1.1] {
+// CHECK:STDOUT:   %A.as.X.impl.F.decl.loc25_14.1: %A.as.X.impl.F.type.48cdab.1 = fn_decl @A.as.X.impl.F.loc25_14.1 [concrete = constants.%A.as.X.impl.F.bd5be1.1] {
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.e39 = out_param_pattern [concrete = constants.%return.param_patt.934]
 // CHECK:STDOUT:     %return.patt: %pattern_type.e39 = return_slot_pattern %return.param_patt, %B.ref [concrete = constants.%return.patt.911]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %B.ref: type = name_ref B, file.%B.decl [concrete = constants.%B]
-// CHECK:STDOUT:     %.loc24: Core.Form = init_form %B.ref [concrete = constants.%.d83]
+// CHECK:STDOUT:     %.loc25: Core.Form = init_form %B.ref [concrete = constants.%.d83]
 // CHECK:STDOUT:     %return.param: ref %B = out_param call_param0
 // CHECK:STDOUT:     %return: ref %B = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %A.as.X.impl.F.decl.loc24_14.2: %A.as.X.impl.F.type.48cdab.2 = fn_decl @A.as.X.impl.F.loc24_14.2 [concrete = constants.%A.as.X.impl.F.bd5be1.2] {
+// CHECK:STDOUT:   %A.as.X.impl.F.decl.loc25_14.2: %A.as.X.impl.F.type.48cdab.2 = fn_decl @A.as.X.impl.F.loc25_14.2 [concrete = constants.%A.as.X.impl.F.bd5be1.2] {
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     <elided>
@@ -1064,32 +1068,32 @@ impl () as I({}) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .B = <poisoned>
-// CHECK:STDOUT:   .F = %A.as.X.impl.F.decl.loc24_14.1
+// CHECK:STDOUT:   .F = %A.as.X.impl.F.decl.loc25_14.1
 // CHECK:STDOUT:   extend %X.ref
 // CHECK:STDOUT:   witness = %X.impl_witness
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @A.as.X.impl.F.loc24_14.1() -> out %return.param: %B;
+// CHECK:STDOUT: fn @A.as.X.impl.F.loc25_14.1() -> out %return.param: %B;
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @A.as.X.impl.F.loc24_14.2() -> out %return.param: %A [thunk @A.as.X.impl.%A.as.X.impl.F.decl.loc24_14.1 for @X.WithSelf.%X.WithSelf.F.decl, @X.WithSelf.F(constants.%X.facet)] {
+// CHECK:STDOUT: fn @A.as.X.impl.F.loc25_14.2() -> out %return.param: %A [thunk @A.as.X.impl.%A.as.X.impl.F.decl.loc25_14.1 for @X.WithSelf.%X.WithSelf.F.decl, @X.WithSelf.F(constants.%X.facet)] {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %F.ref: %A.as.X.impl.F.type.48cdab.1 = name_ref F, @A.as.X.impl.%A.as.X.impl.F.decl.loc24_14.1 [concrete = constants.%A.as.X.impl.F.bd5be1.1]
-// CHECK:STDOUT:   %.loc24_14.1: ref %B = temporary_storage
-// CHECK:STDOUT:   %A.as.X.impl.F.call: init %B to %.loc24_14.1 = call %F.ref()
-// CHECK:STDOUT:   %.loc24_14.2: ref %B = temporary %.loc24_14.1, %A.as.X.impl.F.call
-// CHECK:STDOUT:   %.loc24_14.3: ref %A = class_element_access %.loc24_14.2, element0
-// CHECK:STDOUT:   %.loc24_14.4: ref %A = converted %A.as.X.impl.F.call, %.loc24_14.3
-// CHECK:STDOUT:   %.loc24_14.5: %A = acquire_value %.loc24_14.4
+// CHECK:STDOUT:   %F.ref: %A.as.X.impl.F.type.48cdab.1 = name_ref F, @A.as.X.impl.%A.as.X.impl.F.decl.loc25_14.1 [concrete = constants.%A.as.X.impl.F.bd5be1.1]
+// CHECK:STDOUT:   %.loc25_14.1: ref %B = temporary_storage
+// CHECK:STDOUT:   %A.as.X.impl.F.call: init %B to %.loc25_14.1 = call %F.ref()
+// CHECK:STDOUT:   %.loc25_14.2: ref %B = temporary %.loc25_14.1, %A.as.X.impl.F.call
+// CHECK:STDOUT:   %.loc25_14.3: ref %A = class_element_access %.loc25_14.2, element0
+// CHECK:STDOUT:   %.loc25_14.4: ref %A = converted %A.as.X.impl.F.call, %.loc25_14.3
+// CHECK:STDOUT:   %.loc25_14.5: %A = acquire_value %.loc25_14.4
 // CHECK:STDOUT:   return <error> to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_14.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_14.1(%self.param: ref %empty_struct_type) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_14.2(%self.param: ref %A) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_14.2(%self.param: ref %A) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_14.3(%self.param: ref %struct_type.base.cb7) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_14.3(%self.param: ref %struct_type.base.cb7) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24_14.4(%self.param: ref %B) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc25_14.4(%self.param: ref %B) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- generic_function.carbon = $generic_function
 // CHECK:STDOUT:
