@@ -28,3 +28,14 @@ fn Convert(a: A) -> B {
   // CHECK:STDERR:
   return a unsafe as B;
 }
+
+// --- fail_no_facet_conversion.carbon
+
+library "[[@TEST_NAME]]";
+
+interface I {}
+class A {}
+
+fn F() {
+  A unsafe as I;
+}

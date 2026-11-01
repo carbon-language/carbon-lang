@@ -45,14 +45,18 @@
 // - `missing`: the message placed under its own range with nothing else on
 //   the line, which is the common case. The warning below it has the same
 //   shape on the binding it initializes.
-// - `count * flag`: the message placed under the whole expression it reports,
-//   which is a binary operator and both its operands. The other two errors on
-//   this line are separate diagnostics, so each is drawn in its own frame,
-//   which shows the line again.
-// - `cell[n]`: the same shape for an index, with the message under the object
-//   and the index together.
-// - `-flag`: the same shape for a prefix operator, with the message under the
-//   operator and its operand.
+// - `count * flag`: the message is placed under the operator, which connects
+//   the syntax to the interface the message reports missing. The operands are
+//   labeled with the types they contributed, which the source can't show.
+//   Their underlines, on either side of the message's, take successive colors
+//   from the label theme, and their labels appear top to bottom in operand
+//   order, each starting right of the text above it and of every label line,
+//   so the right operand's label line runs beside the message.
+// - `cell[n]`: the same shape for a different syntax, with the message placed
+//   under the index, the operand the object failed to accept, so the index
+//   gets no label of its own.
+// - `-flag`: the message alone under a prefix operator, whose one column
+//   touches its operand, so its label line replaces its underline.
 
 library "demo";
 

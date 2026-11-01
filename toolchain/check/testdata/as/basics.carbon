@@ -116,6 +116,28 @@ library "[[@TEST_NAME]]";
 // CHECK:STDERR:
 let a: {} = 1 as {};
 
+// --- fail_non_type_to_facet.carbon
+
+library "[[@TEST_NAME]]";
+
+interface I {}
+
+fn F(x: ()) {
+  x as I;
+}
+
+// --- fail_facet_to_facet.carbon
+
+library "[[@TEST_NAME]]";
+
+interface I {}
+interface J {}
+
+fn F(generic T: I) {
+  T as J;
+  (T as type) as J;
+}
+
 // --- fail_not_type.carbon
 
 library "[[@TEST_NAME]]";

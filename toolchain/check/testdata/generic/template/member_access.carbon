@@ -113,6 +113,24 @@ fn G(d: D) -> i32 {
     return F(d);
 }
 
+// --- fail_compound_member_access_wrong_class.carbon
+
+library "[[@TEST_NAME]]";
+
+class C {
+  var n: i32;
+}
+
+fn F[template T: type](x: T) -> i32 {
+  return x.(C.n);
+}
+
+class D {}
+
+fn G(d: D) -> i32 {
+  return F(d);
+}
+
 // --- protected_member_access.carbon
 
 library "[[@TEST_NAME]]";

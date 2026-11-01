@@ -40,8 +40,21 @@ static auto PerformIndexOperator(Context& context, Parse::NodeId node_id,
   Operator op{.interface_name = interface_name,
               .interface_args_ref = args,
               .op_name = op_name};
+  // Locate the message at the index, which is what the object failed to
+  // accept; the parse node is only the closing bracket. The interface the
+  // message names takes the index's type as its argument, so only the object
+  // gets a label with its type.
+  auto diagnose_missing_impl = [&](SemIR::TypeId interface_type_id) {
+    CARBON_DIAGNOSTIC_LABEL(IndexedObjectType,
+                            "indexing an object with type {0}", TypeOfInstId);
+    auto builder =
+        StartDiagnoseMissingImplForType(context, SemIR::LocId(index_inst_id),
+                                        interface_type_id, operand_inst_id);
+    AttachOperandType(context, builder, operand_inst_id, IndexedObjectType);
+    return builder;
+  };
   return BuildBinaryOperator(context, node_id, op, operand_inst_id,
-                             index_inst_id, diagnose);
+                             index_inst_id, diagnose, diagnose_missing_impl);
 }
 
 auto HandleParseNode(Context& context, Parse::IndexExprId node_id) -> bool {

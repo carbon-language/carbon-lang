@@ -4,10 +4,13 @@
 
 #include "toolchain/check/return.h"
 
+#include <optional>
+
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/function.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/sem_ir/expr_info.h"
@@ -381,6 +384,21 @@ auto BuildReturnWithExpr(Context& context, SemIR::LocId loc_id,
     NoteReturnedVar(diag, returned_var_id);
     diag.Emit();
   } else {
+    // A failed conversion of an expression is about the declared return type,
+    // so attach a label to it on every diagnostic from the conversion. The
+    // diagnostic names the conversion's target type, so the label only locates
+    // it. Using something that isn't an expression fails regardless of the
+    // return type.
+    auto note_return_type = [&](DiagnosticBuilder& diag) {
+      CARBON_DIAGNOSTIC_LABEL(ReturnTypeDeclaredHere,
+                              "return type declared here");
+      diag.Attach(function.return_type_inst_id, ReturnTypeDeclaredHere);
+    };
+    std::optional<DiagnosticContextScope> diagnostic_context;
+    if (SemIR::GetExprCategory(context.sem_ir(), expr_id) !=
+        SemIR::ExprCategory::NotExpr) {
+      diagnostic_context.emplace(&context.emitter(), note_return_type);
+    }
     converted = ConvertReturnExpr(context, loc_id, function, expr_id);
   }
   AddReturnInstWithCleanups(
@@ -396,7 +414,15 @@ auto BuildReturnVar(Context& context, Parse::ReturnStatementId node_id)
   if (!returned_var_id.has_value()) {
     CARBON_DIAGNOSTIC(ReturnVarWithNoReturnedVar, Error,
                       "`return var;` with no `returned var` in scope");
-    context.emitter().Emit(node_id, ReturnVarWithNoReturnedVar);
+    auto diag = context.emitter().Build(node_id, ReturnVarWithNoReturnedVar);
+    if (function.has_pending_deduced_return_type()) {
+      NoteReturnTypeIsDeduced(diag, function);
+    } else if (function.return_type_inst_id.has_value()) {
+      NoteReturnType(diag, function);
+    } else {
+      NoteNoReturnTypeProvided(diag, function);
+    }
+    diag.Emit();
     returned_var_id = SemIR::ErrorInst::InstId;
   }
 
