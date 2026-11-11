@@ -8,13 +8,17 @@
 #include <gtest/gtest.h>
 
 #include <filesystem>
+#include <memory>
 #include <string>
 #include <utility>
 
+#include "clang/Frontend/CompilerInstance.h"
+#include "clang/Frontend/FrontendAction.h"
 #include "common/error_test_helpers.h"
 #include "common/ostream.h"
 #include "common/raw_string_ostream.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/Twine.h"
 #include "llvm/Object/Binary.h"
 #include "llvm/Object/ObjectFile.h"
@@ -33,6 +37,7 @@ namespace {
 
 using ::testing::_;
 using ::testing::Contains;
+using ::testing::ElementsAre;
 using ::testing::HasSubstr;
 using ::testing::IsEmpty;
 using Testing::IsError;
@@ -163,6 +168,45 @@ TEST_F(ClangRunnerTest, CompileMultipleFiles) {
   compile("test1.cpp", "int test1() { return 0; }");
   compile("test2.cpp", "int test2() { return 0; }");
   compile("test3.cpp", "int test3() { return 0; }");
+}
+
+TEST_F(ClangRunnerTest, CC1ActionWrapper) {
+  std::filesystem::path test1 =
+      *Testing::WriteTestFile("wrap1.cpp", "int test1() { return 0; }");
+  std::filesystem::path test2 =
+      *Testing::WriteTestFile("wrap2.cpp", "int test2() { return 0; }");
+
+  RawStringOstream verbose_out;
+  ClangRunner runner(&install_paths_, vfs_, &verbose_out);
+  llvm::SmallVector<std::string> wrapped_inputs;
+  runner.set_cc1_action_wrapper(
+      [&](clang::CompilerInstance& clang_instance,
+          std::unique_ptr<clang::FrontendAction> action)
+          -> std::unique_ptr<clang::FrontendAction> {
+        for (const auto& input : clang_instance.getFrontendOpts().Inputs) {
+          wrapped_inputs.push_back(input.getFile().str());
+        }
+        return action;
+      });
+
+  // Compiling two files produces two `-cc1` jobs. Both should be run in-process
+  // so that the wrapper is applied to them.
+  std::string out;
+  std::string err;
+  EXPECT_THAT(Testing::CallWithCapturedOutput(
+                  out, err,
+                  [&] {
+                    return runner.RunWithNoRuntimes(
+                        {"-fsyntax-only", test1.string(), test2.string()});
+                  }),
+              IsSuccess(true))
+      << "Verbose output from runner:\n"
+      << verbose_out.TakeStr() << "\n";
+  verbose_out.clear();
+  EXPECT_THAT(out, StrEq(""));
+  EXPECT_THAT(err, StrEq(""));
+  EXPECT_THAT(wrapped_inputs,
+              ElementsAre(StrEq(test1.string()), StrEq(test2.string())));
 }
 
 // It's hard to write a portable and reliable unittest for all the layers of the

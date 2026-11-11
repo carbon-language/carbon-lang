@@ -79,6 +79,7 @@ cc_test(
         "//toolchain/base:install_paths",
         "//toolchain/diagnostics:null_diagnostics",
         "@googletest//:gtest",
+        "@llvm-project//clang:frontend",
         "@llvm-project//llvm:Object",
         "@llvm-project//llvm:Support",
         "@llvm-project//llvm:TargetParser",

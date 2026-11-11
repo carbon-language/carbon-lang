@@ -21,7 +21,9 @@
 #include "clang/CodeGen/ObjectFilePCHContainerWriter.h"
 #include "clang/Driver/Compilation.h"
 #include "clang/Driver/Driver.h"
+#include "clang/Frontend/CompilerInstance.h"
 #include "clang/Frontend/CompilerInvocation.h"
+#include "clang/Frontend/FrontendAction.h"
 #include "clang/Frontend/TextDiagnosticBuffer.h"
 #include "clang/Frontend/TextDiagnosticPrinter.h"
 #include "clang/Frontend/Utils.h"
@@ -233,19 +235,26 @@ auto ClangRunner::Run(llvm::ArrayRef<llvm::StringRef> args,
   // requires a temporary directory as well as the destination directory for
   // the build. The temporary directory should only be used during the build,
   // not once we are running Clang with the built runtime.
-  CARBON_VLOG("Building target resource dir...\n");
-  ClangResourceDirBuilder builder(this, &runtimes_build_thread_pool, &runtimes,
-                                  features);
-  ClangArchiveRuntimesBuilder<Runtimes::LibUnwind> lib_unwind_builder(
-      this, &runtimes_build_thread_pool, &runtimes, features);
-  ClangArchiveRuntimesBuilder<Runtimes::Libcxx> libcxx_builder(
-      this, &runtimes_build_thread_pool, &runtimes, features);
-  CARBON_ASSIGN_OR_RETURN(std::filesystem::path resource_dir_path,
-                          std::move(builder).Wait());
-  CARBON_ASSIGN_OR_RETURN(std::filesystem::path libunwind_path,
-                          std::move(lib_unwind_builder).Wait());
-  CARBON_ASSIGN_OR_RETURN(std::filesystem::path libcxx_path,
-                          std::move(libcxx_builder).Wait());
+  //
+  // The runtimes are not part of the requested compilation, so build them with
+  // a separate runner that doesn't wrap their frontend actions.
+  std::filesystem::path resource_dir_path;
+  std::filesystem::path libunwind_path;
+  std::filesystem::path libcxx_path;
+  {
+    ClangRunner runtimes_runner(installation_, fs_, vlog_stream_, clang_path_);
+    CARBON_VLOG("Building target resource dir...\n");
+    ClangResourceDirBuilder builder(
+        &runtimes_runner, &runtimes_build_thread_pool, &runtimes, features);
+    ClangArchiveRuntimesBuilder<Runtimes::LibUnwind> lib_unwind_builder(
+        &runtimes_runner, &runtimes_build_thread_pool, &runtimes, features);
+    ClangArchiveRuntimesBuilder<Runtimes::Libcxx> libcxx_builder(
+        &runtimes_runner, &runtimes_build_thread_pool, &runtimes, features);
+    CARBON_ASSIGN_OR_RETURN(resource_dir_path, std::move(builder).Wait());
+    CARBON_ASSIGN_OR_RETURN(libunwind_path,
+                            std::move(lib_unwind_builder).Wait());
+    CARBON_ASSIGN_OR_RETURN(libcxx_path, std::move(libcxx_builder).Wait());
+  }
 
   // Note that this function always successfully runs `clang` and returns a bool
   // to indicate whether `clang` itself succeeded, not whether the runner was
@@ -265,12 +274,52 @@ auto ClangRunner::RunWithNoRuntimes(llvm::ArrayRef<llvm::StringRef> args,
                      enable_leaking);
 }
 
+// Executes the compiler instance, wrapping the frontend action with
+// `wrap_action`. This follows `clang::ExecuteCompilerInvocation`, but doesn't
+// support modes that it handles without running the requested frontend action,
+// such as listing the static analyzer's checkers, and doesn't handle `-mmlir`
+// options. Help and version requests are forwarded to
+// `clang::ExecuteCompilerInvocation`.
+//
+// This should be kept in sync with `clang::ExecuteCompilerInvocation`.
+static auto ExecuteWithWrappedAction(
+    clang::CompilerInstance& clang_instance,
+    const ClangRunner::CC1ActionWrapper& wrap_action) -> bool {
+  if (clang_instance.getFrontendOpts().ShowHelp ||
+      clang_instance.getFrontendOpts().ShowVersion) {
+    return clang::ExecuteCompilerInvocation(&clang_instance);
+  }
+
+  unsigned num_errors_before = clang_instance.getDiagnostics().getNumErrors();
+  clang_instance.LoadRequestedPlugins();
+  clang_instance.parseLLVMArgs();
+  if (clang_instance.getDiagnostics().getNumErrors() != num_errors_before) {
+    return false;
+  }
+
+  std::unique_ptr<clang::FrontendAction> action =
+      clang::CreateFrontendAction(clang_instance);
+  if (!action) {
+    return false;
+  }
+  action = wrap_action(clang_instance, std::move(action));
+  bool success = clang_instance.ExecuteAction(*action);
+  if (clang_instance.getFrontendOpts().DisableFree) {
+    llvm::BuryPointer(std::move(action));
+  }
+  return success;
+}
+
 auto ClangRunner::RunClangCC1(llvm::SmallVectorImpl<const char*>& cstr_args,
                               bool enable_leaking) -> int {
   if (cstr_args[1] == llvm::StringRef("-cc1")) {
     CARBON_VLOG("Dispatching `-cc1` command line in-process...");
-    int exit_code =
-        RunClangCC1Main(*installation_, fs_, cstr_args, enable_leaking);
+    auto execute = [&](clang::CompilerInstance& clang_instance) {
+      return ExecuteWithWrappedAction(clang_instance, cc1_action_wrapper_);
+    };
+    int exit_code = RunClangCC1Main(
+        *installation_, fs_, cstr_args, enable_leaking,
+        cc1_action_wrapper_ ? ClangCC1Executor(execute) : nullptr);
     return exit_code;
   }
 
@@ -428,7 +477,8 @@ auto ClangRunner::RunInternal(
 
   // When there's only one command being run, this will run it in-process.
   // However, a `clang` invocation may cause multiple `cc1` invocations, which
-  // still subprocess. See `InProcess` comment at:
+  // still subprocess unless a `cc1` action wrapper is set (see below). See
+  // `InProcess` comment at:
   // https://github.com/llvm/llvm-project/blob/86ce8e4504c06ecc3cc42f002ad4eb05cac10925/clang/lib/Driver/Job.cpp#L411-L413
   //
   // Note the subprocessing will effectively call `clang -cc1`, which turns
@@ -458,6 +508,22 @@ auto ClangRunner::RunInternal(
                "Mismatch between the expected target '{0}' and the one "
                "computed by Clang '{1}'",
                target, driver.getTargetTriple());
+
+  // Frontend actions can only be wrapped in `-cc1` jobs that run in-process.
+  // Clang runs `-cc1` jobs in a subprocess if there is more than one job, for
+  // example when compiling and linking, so ask for them to run in-process.
+  // This has no effect on jobs that don't support in-process execution.
+  //
+  // Note that Clang doesn't produce `-fproc-stat-report` output for in-process
+  // jobs. Running several jobs in this process also means that memory used by
+  // each job, and process-wide state such as LLVM statistics counters,
+  // accumulates across them. Other jobs that support in-process execution,
+  // such as `-cc1as`, are run through `clang_main` by `RunClangCC1`.
+  if (cc1_action_wrapper_) {
+    for (auto& job : compilation->getJobs()) {
+      job.InProcess = true;
+    }
+  }
 
   CARBON_VLOG("Running Clang driver...\n");
 

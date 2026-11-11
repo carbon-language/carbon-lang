@@ -6,7 +6,10 @@
 #define CARBON_TOOLCHAIN_DRIVER_CLANG_RUNNER_H_
 
 #include <filesystem>
+#include <functional>
+#include <memory>
 #include <optional>
+#include <utility>
 
 #include "common/error.h"
 #include "common/ostream.h"
@@ -23,6 +26,11 @@
 #include "toolchain/driver/codegen_options.h"
 #include "toolchain/driver/runtimes_cache.h"
 #include "toolchain/driver/tool_runner_base.h"
+
+namespace clang {
+class CompilerInstance;
+class FrontendAction;
+}  // namespace clang
 
 namespace Carbon {
 
@@ -114,6 +122,21 @@ class ClangRunner : ToolRunnerBase {
                                Diagnostics::Consumer& consumer)
       -> ErrorOr<Runtimes::Cache::Features>;
 
+  // A callback to wrap the frontend action of a `-cc1` invocation.
+  using CC1ActionWrapper =
+      std::function<auto(clang::CompilerInstance& clang_instance,
+                         std::unique_ptr<clang::FrontendAction> action)
+                        ->std::unique_ptr<clang::FrontendAction>>;
+
+  // Sets a callback that wraps the frontend action of each `-cc1` job in the
+  // requested compilation. Must be called before running Clang. When this is
+  // set, all `-cc1` jobs are run in-process. The callback is not used when
+  // building runtimes on demand. If the runner is shared across threads, the
+  // callback must be thread-safe.
+  auto set_cc1_action_wrapper(CC1ActionWrapper wrapper) -> void {
+    cc1_action_wrapper_ = std::move(wrapper);
+  }
+
  private:
   friend class ClangRuntimesBuilderBase;
 
@@ -142,6 +165,8 @@ class ClangRunner : ToolRunnerBase {
   llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs_;
 
   std::filesystem::path clang_path_;
+
+  CC1ActionWrapper cc1_action_wrapper_;
 };
 
 }  // namespace Carbon

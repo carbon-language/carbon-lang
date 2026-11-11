@@ -38,7 +38,7 @@ namespace Carbon {
 auto RunClangCC1Main(const InstallPaths& installation,
                      llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
                      llvm::SmallVectorImpl<const char*>& cc1_args,
-                     bool enable_leaking) -> int {
+                     bool enable_leaking, ClangCC1Executor execute) -> int {
   llvm::BumpPtrAllocator allocator;
   llvm::cl::ExpansionContext expansion_context(
       allocator, llvm::cl::TokenizeGNUCommandLine);
@@ -133,7 +133,8 @@ auto RunClangCC1Main(const InstallPaths& installation,
     }
     llvm::TimeRegion timer(time_passes ? &clang_instance->getFrontendTimer()
                                        : nullptr);
-    success = clang::ExecuteCompilerInvocation(clang_instance.get());
+    success = execute ? execute(*clang_instance)
+                      : clang::ExecuteCompilerInvocation(clang_instance.get());
   }
 
   // If any timers were active but haven't been destroyed yet, print their
