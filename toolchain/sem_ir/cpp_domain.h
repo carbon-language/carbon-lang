@@ -89,6 +89,15 @@ class CppDomain {
     return semantic_namespaces_;
   }
 
+  // Associates a Clang code generator with the given CheckIRId. The CheckIRId
+  // must not already have a code generator.
+  auto AddCodeGenerator(CheckIRId check_ir_id,
+                        clang::CodeGenerator* code_generator) -> void {
+    auto res = code_generators_.Insert(check_ir_id, code_generator);
+    CARBON_CHECK(res.is_inserted(), "Duplicate CheckIRId {0} in CppDomain",
+                 check_ir_id);
+  }
+
  private:
   std::shared_ptr<clang::CompilerInstance> clang_instance_;
   std::unique_ptr<clang::Parser> parser_;

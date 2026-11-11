@@ -649,17 +649,25 @@ static auto ParseTopLevelDecls(clang::Parser& parser,
 
   // Parse top-level declarations until we see EOF. Do not parse EOF, as that
   // will cause the parser to end the translation unit prematurely.
+  bool pass_to_consumer = true;
   while (parser.getCurToken().isNot(clang::tok::eof)) {
     clang::Parser::DeclGroupPtrTy decl_group;
     bool eof = parser.ParseTopLevelDecl(decl_group, module_import_state);
     CARBON_CHECK(!eof, "Should not parse decls at EOF");
-    if (decl_group && !consumer.HandleTopLevelDecl(decl_group.get())) {
-      // If the consumer rejects the declaration, bail out of parsing.
+    // If we got a null return and something *was* parsed, ignore it. This is
+    // due to a top-level semicolon, an action override, or a parse error
+    // skipping something.
+    if (pass_to_consumer && decl_group &&
+        !consumer.HandleTopLevelDecl(decl_group.get())) {
+      // If the consumer rejects the declaration, stop passing declarations to
+      // it. We still parse up to the EOF so that callers can rely on reaching
+      // it.
       //
-      // TODO: In this case, we shouldn't parse any more declarations even in
-      // separate inline C++ fragments. But our current AST consumer only ever
-      // returns true.
-      break;
+      // TODO: `clang::ParseAST` stops the entire compilation in this case,
+      // including skipping `HandleTranslationUnit`. We should do the same, and
+      // also not pass declarations from later inline C++ fragments to the
+      // consumer.
+      pass_to_consumer = false;
     }
   }
 }
@@ -972,6 +980,29 @@ class GenerateASTAction : public clang::ASTFrontendAction {
 
 }  // namespace
 
+// Installs a `MultiplexExternalSemaSource` as the external source of the given
+// AST context, wrapping any existing source.
+//
+// We always build a multiplex source, even if there's only one child source.
+// During lowering, the `CarbonExternalASTSource` can no longer be used (because
+// it uses `Check::Context`), so a `ReadOnlyASTSource` is installed instead.
+// However, clang internally keeps pointers to the top-level `ExternalASTSource`
+// installed via `setExternalSource`, and those pointers aren't updated if
+// `setExternalSource` is called again. By using `MultiplexExternalSemaSource`,
+// we can keep the top-level `ExternalASTSource` pointer the same, and only
+// update its children.
+static auto InstallMultiplexSource(clang::ASTContext& ast) -> void {
+  auto multiplex_source_ref_cnt_ptr =
+      llvm::makeIntrusiveRefCnt<clang::MultiplexExternalSemaSource>();
+  auto* multiplex_source = cast<clang::MultiplexExternalSemaSource>(
+      multiplex_source_ref_cnt_ptr.get());
+  if (auto* existing_source = llvm::cast_or_null<clang::ExternalSemaSource>(
+          ast.getExternalSource())) {
+    multiplex_source->AddSource(existing_source);
+  }
+  ast.setExternalSource(std::move(multiplex_source_ref_cnt_ptr));
+}
+
 // Initializes the Clang state by building a new compiler invocation,
 // creating a diagnostics engine, and parsing a dummy main file containing a
 // semicolon. Returns the initialized state, or null on failure.
@@ -1042,23 +1073,7 @@ auto InitializeCppDomain(
   // source with its own when it does so.
   clang_instance->createASTReader();
 
-  // Always build a multiplex source, even if there's only one child
-  // source. During lowering, the `CarbonExternalASTSource` can no longer be
-  // used (because it uses `Check::Context`), so a `ReadOnlyASTSource` is
-  // installed instead. However, clang internally keeps pointers to the
-  // top-level `ExternalASTSource` installed via `setExternalSource`, and
-  // those pointers aren't updated if `setExternalSource` is called again. By
-  // using `MultiplexExternalSemaSource`, we can keep the top-level
-  // `ExternalASTSource` pointer the same, and only update its children.
-  auto multiplex_source_ref_cnt_ptr =
-      llvm::makeIntrusiveRefCnt<clang::MultiplexExternalSemaSource>();
-  auto* multiplex_source = cast<clang::MultiplexExternalSemaSource>(
-      multiplex_source_ref_cnt_ptr.get());
-  if (auto* existing_source = llvm::cast_or_null<clang::ExternalSemaSource>(
-          ast.getExternalSource())) {
-    multiplex_source->AddSource(existing_source);
-  }
-  ast.setExternalSource(std::move(multiplex_source_ref_cnt_ptr));
+  InstallMultiplexSource(ast);
 
   if (llvm::Error error = action.Execute()) {
     // `Execute` currently never fails, but its contract allows it to.

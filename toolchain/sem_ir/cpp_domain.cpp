@@ -18,10 +18,7 @@ CppDomain::CppDomain(std::shared_ptr<clang::CompilerInstance> clang_instance,
       llvm_context_(llvm_context) {
   CARBON_CHECK(inputs.size() == code_generators.size());
   for (size_t i = 0; i < inputs.size(); ++i) {
-    auto res =
-        code_generators_.Insert(inputs[i].check_ir_id, code_generators[i]);
-    CARBON_CHECK(res.is_inserted(), "Duplicate CheckIRId {0} in CppDomain",
-                 inputs[i].check_ir_id);
+    AddCodeGenerator(inputs[i].check_ir_id, code_generators[i]);
   }
 }
 
