@@ -43,6 +43,23 @@ struct LowerToLLVMOptions {
 
   // Whether to generate names for LLVM instructions.
   bool generate_inst_names = false;
+
+  // Whether lowering owns the finalization of the file's Clang code generator,
+  // if it has one. When true, lowering finishes the Clang translation unit's
+  // code generation and takes ownership of the resulting `llvm::Module`. When
+  // false, Carbon code is lowered into the code generator's module, but the
+  // code generator is left unfinished and retains ownership of its module.
+  // This is used when Clang is driving the compilation, and will itself finish
+  // code generation and emit the module.
+  //
+  // When false, the caller takes on several obligations that lowering would
+  // otherwise handle:
+  // - `LowerToLLVM` returns null, and doesn't run the verifier or vlog the
+  //   module; the caller is responsible for any of these.
+  // - Module flags (such as the debug info version) are left to Clang, so
+  //   `want_debug_info` should only be set if Clang is also emitting debug
+  //   info.
+  bool finalize_cpp_code_generator = true;
 };
 
 }  // namespace Carbon::Lower

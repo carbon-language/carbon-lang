@@ -15,7 +15,8 @@
 
 namespace Carbon::Lower {
 
-// Lowers SemIR to LLVM IR.
+// Lowers SemIR to LLVM IR. Returns null if `finalize_cpp_code_generator` is
+// false and the IR was lowered into a Clang code generator's module.
 auto LowerToLLVM(
     llvm::LLVMContext& llvm_context,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,

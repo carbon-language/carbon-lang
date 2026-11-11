@@ -36,9 +36,11 @@ Context::Context(
     const Parse::GetTreeAndSubtreesStore* tree_and_subtrees_getters,
     clang::CodeGenerator* cpp_code_generator, llvm::StringRef module_name,
     int total_ir_count, Lower::OptimizationLevel opt_level,
-    bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream)
+    bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream,
+    bool finalize_cpp_code_generator)
     : llvm_context_(llvm_context),
       cpp_code_generator_(cpp_code_generator),
+      finalize_cpp_code_generator_(finalize_cpp_code_generator),
       llvm_module_owner_(cpp_code_generator_ ? nullptr
                                              : std::make_unique<llvm::Module>(
                                                    module_name, *llvm_context)),
@@ -88,15 +90,23 @@ auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
     }
   }
 
-  if (di_compile_unit_) {
+  if (di_compile_unit_ &&
+      (!cpp_code_generator_ || finalize_cpp_code_generator_)) {
+    // When Clang will finish generating code for the module, it's responsible
+    // for adding these flags, and will do so if it's also emitting debug
+    // information.
     CheckOrAddModuleFlag(*llvm_module_, llvm::Module::Max, "Dwarf Version", 5);
     CheckOrAddModuleFlag(*llvm_module_, llvm::Module::Warning,
                          "Debug Info Version", llvm::DEBUG_METADATA_VERSION);
   }
 
-  return cpp_code_generator_ ? std::unique_ptr<llvm::Module>(
-                                   cpp_code_generator_->ReleaseModule())
-                             : std::move(llvm_module_owner_);
+  if (!cpp_code_generator_) {
+    return std::move(llvm_module_owner_);
+  }
+  if (!finalize_cpp_code_generator_) {
+    return nullptr;
+  }
+  return std::unique_ptr<llvm::Module>(cpp_code_generator_->ReleaseModule());
 }
 
 auto Context::BuildDICompileUnit(llvm::StringRef module_name,

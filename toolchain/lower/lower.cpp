@@ -26,7 +26,8 @@ auto LowerToLLVM(
       &tree_and_subtrees_getters,
       sem_ir.cpp_file() ? sem_ir.cpp_file()->code_generator() : nullptr,
       sem_ir.filename(), total_ir_count, options.opt_level,
-      options.mangle_string_fingerprint, options.vlog_stream);
+      options.mangle_string_fingerprint, options.vlog_stream,
+      options.finalize_cpp_code_generator);
 
   const SemIR::InstNamer* inst_namer = nullptr;
   if (options.generate_inst_names) {
@@ -35,6 +36,11 @@ auto LowerToLLVM(
   context.GetFileContext(&sem_ir, inst_namer).LowerDefinitions();
 
   std::unique_ptr<llvm::Module> module = std::move(context).Finalize();
+  if (!module) {
+    // The module is owned by a Clang code generator that is still in progress,
+    // so it's not ready to be printed or verified yet.
+    return nullptr;
+  }
 
   if (options.vlog_stream) {
     CARBON_VLOG_TO(options.vlog_stream, "*** llvm::Module ***\n");

@@ -9,7 +9,16 @@
 #include <string>
 #include <utility>
 
+#include "clang/AST/ASTContext.h"
+#include "clang/AST/Attr.h"
 #include "clang/AST/BaseSubobject.h"
+#include "clang/AST/Decl.h"
+#include "clang/AST/DeclGroup.h"
+#include "clang/AST/Expr.h"
+#include "clang/AST/NestedNameSpecifier.h"
+#include "clang/AST/Stmt.h"
+#include "clang/Basic/SourceManager.h"
+#include "clang/Basic/TargetInfo.h"
 #include "clang/CodeGen/ModuleBuilder.h"
 #include "common/check.h"
 #include "common/pretty_stack_trace_function.h"
@@ -18,6 +27,7 @@
 #include "llvm/ADT/Sequence.h"
 #include "llvm/IR/Instructions.h"
 #include "llvm/Linker/Linker.h"
+#include "llvm/Support/MemoryBuffer.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
 #include "llvm/Transforms/Utils/ModuleUtils.h"
 #include "toolchain/base/kind_switch.h"
@@ -140,8 +150,8 @@ auto FileContext::LowerDefinitions() -> void {
     }
   }
 
-  // Append `__global_init` to `llvm::global_ctors` to initialize global
-  // variables.
+  // Lower `__global_init` to initialize global variables, and register it in
+  // `@llvm.global_ctors`.
   if (auto global_ctor_id = sem_ir().global_ctor_id();
       global_ctor_id.has_value()) {
     // This is basically an inlined and specialized version of
@@ -159,14 +169,19 @@ auto FileContext::LowerDefinitions() -> void {
       mangled_name += package_id.AsSpecialName();
     }
 
-    auto* llvm_function = llvm_module().getFunction(mangled_name);
-
-    if (!llvm_function) {
-      llvm_function = llvm::Function::Create(function_type_info.type,
-                                             llvm::Function::InternalLinkage,
-                                             mangled_name, llvm_module());
-      CARBON_CHECK(llvm_function->getName() == mangled_name,
-                   "Mangled name collision: {0}", mangled_name);
+    llvm::Function* llvm_function = nullptr;
+    if (context().cpp_code_generator() &&
+        !context().finalize_cpp_code_generator()) {
+      llvm_function = CreateGlobalCtorForCppCodeGenerator(mangled_name);
+    } else {
+      llvm_function = llvm_module().getFunction(mangled_name);
+      if (!llvm_function) {
+        llvm_function = llvm::Function::Create(function_type_info.type,
+                                               llvm::Function::InternalLinkage,
+                                               mangled_name, llvm_module());
+        CARBON_CHECK(llvm_function->getName() == mangled_name,
+                     "Mangled name collision: {0}", mangled_name);
+      }
     }
     FunctionInfo function_info = {
         .type = function_type_info.type,
@@ -183,21 +198,109 @@ auto FileContext::LowerDefinitions() -> void {
     const auto& global_ctor = sem_ir().functions().Get(global_ctor_id);
     BuildFunctionBody(global_ctor_id, SemIR::SpecificId::None, global_ctor,
                       *this, global_ctor);
-    llvm::appendToGlobalCtors(llvm_module(), llvm_function,
-                              /*Priority=*/0);
+    // When lowering into a Clang code generator that we finalize, `Finalize`
+    // appends `__global_init` after Clang emits its own `@llvm.global_ctors`.
+    if (!context().cpp_code_generator()) {
+      llvm::appendToGlobalCtors(llvm_module(), llvm_function,
+                                /*Priority=*/0);
+    }
   }
+}
+
+auto FileContext::CreateGlobalCtorForCppCodeGenerator(
+    llvm::StringRef mangled_name) -> llvm::Function* {
+  CARBON_CHECK(cpp_file() &&
+               cpp_file()->code_generator() == context().cpp_code_generator());
+  auto& ast_context = const_cast<clang::ASTContext&>(cpp_file()->ast_context());
+  auto* code_generator = context().cpp_code_generator();
+  auto& source_manager = ast_context.getSourceManager();
+  auto loc = source_manager.getLocForStartOfFile(source_manager.createFileID(
+      llvm::MemoryBuffer::getMemBuffer("", "<carbon global init>"),
+      clang::SrcMgr::C_System));
+
+  // Declare the Carbon global constructor in the C++ AST and ask Clang for its
+  // LLVM function, so any target symbol prefix handling matches Clang's call.
+  clang::FunctionProtoType::ExtProtoInfo ext_proto_info;
+  ext_proto_info.ExceptionSpec.Type = clang::EST_BasicNoexcept;
+  clang::QualType fn_type =
+      ast_context.getFunctionType(ast_context.VoidTy, {}, ext_proto_info);
+  auto* callee_decl = clang::FunctionDecl::Create(
+      ast_context, ast_context.getTranslationUnitDecl(), loc, loc,
+      &ast_context.Idents.get("__carbon_global_init"), fn_type,
+      /*TInfo=*/nullptr, clang::SC_Static);
+  callee_decl->setImplicit();
+  llvm::StringRef user_label_prefix =
+      ast_context.getTargetInfo().getUserLabelPrefix();
+  std::string asm_label = (user_label_prefix + mangled_name).str();
+  callee_decl->addAttr(
+      clang::AsmLabelAttr::CreateImplicit(ast_context, asm_label));
+  auto* llvm_function = llvm::cast<llvm::Function>(
+      code_generator->GetAddrOfGlobal(CreateGlobalDecl(callee_decl),
+                                      /*isForDefinition=*/false));
+  CARBON_CHECK(llvm_function->isDeclaration(), "Mangled name collision: {0}",
+               mangled_name);
+
+  // Emit a `constructor(0)` wrapper through Clang's code generator so Clang
+  // includes it in the single `@llvm.global_ctors` variable it emits when
+  // finalizing the translation unit.
+  // TODO: Upstream support in Clang's `CodeGenModule::EmitCtorList` to append
+  // to an existing `@llvm.global_ctors` (for example, via
+  // `llvm::appendToGlobalCtors`), then remove this wrapper and the deferred
+  // append in `Finalize` and call `llvm::appendToGlobalCtors` directly.
+  auto* ctor_decl = clang::FunctionDecl::Create(
+      ast_context, ast_context.getTranslationUnitDecl(), loc, loc,
+      &ast_context.Idents.get("__carbon_register_global_init"), fn_type,
+      /*TInfo=*/nullptr, clang::SC_Static);
+  ctor_decl->setImplicit();
+  std::string ctor_asm_label =
+      (user_label_prefix + "__carbon_register." + mangled_name).str();
+  ctor_decl->addAttr(
+      clang::AsmLabelAttr::CreateImplicit(ast_context, ctor_asm_label));
+  llvm::APInt zero_priority(ast_context.getIntWidth(ast_context.IntTy), 0);
+  auto* priority = clang::IntegerLiteral::Create(ast_context, zero_priority,
+                                                 ast_context.IntTy, loc);
+  ctor_decl->addAttr(
+      clang::ConstructorAttr::CreateImplicit(ast_context, priority));
+  ctor_decl->addAttr(clang::NoDebugAttr::CreateImplicit(ast_context));
+  auto* callee_ref = clang::DeclRefExpr::Create(
+      ast_context, clang::NestedNameSpecifierLoc(), loc, callee_decl,
+      /*RefersToEnclosingVariableOrCapture=*/false, loc, fn_type,
+      clang::VK_LValue);
+  auto* callee_ptr = clang::ImplicitCastExpr::Create(
+      ast_context, ast_context.getPointerType(fn_type),
+      clang::CK_FunctionToPointerDecay, callee_ref, /*BasePath=*/nullptr,
+      clang::VK_PRValue, clang::FPOptionsOverride());
+  auto* call = clang::CallExpr::Create(ast_context, callee_ptr, {},
+                                       ast_context.VoidTy, clang::VK_PRValue,
+                                       loc, clang::FPOptionsOverride());
+  clang::Stmt* call_stmt = call;
+  ctor_decl->setBody(clang::CompoundStmt::Create(
+      ast_context, call_stmt, clang::FPOptionsOverride(), loc, loc));
+  code_generator->HandleTopLevelDecl(clang::DeclGroupRef(ctor_decl));
+  return llvm_function;
 }
 
 auto FileContext::Finalize() -> void {
   // TODO: This is an ugly way to check if we're supposed to finalize this code
   // generator. Context::Finalize should finalize its own code generator, but
   // doesn't have a reference to its `ASTContext`.
-  if (cpp_file() &&
+  if (cpp_file() && context().cpp_code_generator() &&
+      context().finalize_cpp_code_generator() &&
       cpp_file()->code_generator() == context().cpp_code_generator()) {
     // Clang code generation should not actually modify the AST, but isn't
     // const-correct.
     cpp_file()->code_generator()->HandleTranslationUnit(
         const_cast<clang::ASTContext&>(cpp_file()->ast_context()));
+    if (auto global_ctor_id = sem_ir().global_ctor_id();
+        global_ctor_id.has_value()) {
+      // Append `__global_init` after Clang finishes emitting its own
+      // `@llvm.global_ctors`, because Clang's `EmitCtorList` creates a new
+      // global variable rather than merging into an existing one.
+      auto* global_ctor = GetFunction(global_ctor_id);
+      CARBON_CHECK(global_ctor);
+      llvm::appendToGlobalCtors(llvm_module(), global_ctor,
+                                /*Priority=*/0);
+    }
   }
 
   // Find equivalent specifics (from the same generic), replace all uses and

@@ -212,6 +212,12 @@ class FileContext {
   // Lower global variables defined in `inst_block_id`.
   auto LowerGlobalVariables(SemIR::InstBlockId inst_block_id) -> void;
 
+  // Creates the LLVM function for this file's global constructor and registers
+  // a `constructor` function that calls it with Clang's code generator. Used
+  // when Clang will finalize the code generator itself.
+  auto CreateGlobalCtorForCppCodeGenerator(llvm::StringRef mangled_name)
+      -> llvm::Function*;
+
   // Notes that a C++ function has been referenced for the first time, so we
   // should ask Clang to generate a definition for it if possible.
   auto HandleReferencedCppFunction(clang::FunctionDecl* cpp_decl)

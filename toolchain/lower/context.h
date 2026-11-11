@@ -48,14 +48,17 @@ class Context {
   };
 
   // `llvm_context` and `tree_and_subtrees_getters` must be non-null.
-  // `vlog_stream` is optional.
+  // `vlog_stream` is optional. If `finalize_cpp_code_generator` is false, a
+  // provided `code_generator` is not finished by `Finalize`, and retains
+  // ownership of its module.
   explicit Context(
       llvm::LLVMContext* llvm_context,
       llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs, bool want_debug_info,
       const Parse::GetTreeAndSubtreesStore* tree_and_subtrees_getters,
       clang::CodeGenerator* code_generator, llvm::StringRef module_name,
       int total_ir_count, Lower::OptimizationLevel opt_level,
-      bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream);
+      bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream,
+      bool finalize_cpp_code_generator);
 
   // Gets or creates the `FileContext` for a given SemIR file. If an
   // `inst_namer` is specified the first time this is called for a file, it will
@@ -72,7 +75,8 @@ class Context {
   }
 
   // Finishes lowering and takes ownership of the LLVM module. The context
-  // cannot be used further after calling this.
+  // cannot be used further after calling this. Returns null if the module is
+  // owned by a Clang code generator that this context doesn't finalize.
   auto Finalize() && -> std::unique_ptr<llvm::Module>;
 
   // Returns location information for use with DebugInfo.
@@ -124,6 +128,10 @@ class Context {
   auto cpp_code_generator() -> clang::CodeGenerator* {
     return cpp_code_generator_;
   }
+  // Whether this context is responsible for finishing `cpp_code_generator()`.
+  auto finalize_cpp_code_generator() const -> bool {
+    return finalize_cpp_code_generator_;
+  }
   auto opt_level() -> Lower::OptimizationLevel { return opt_level_; }
   auto di_builder() -> llvm::DIBuilder& { return di_builder_; }
   auto di_compile_unit() -> llvm::DICompileUnit* { return di_compile_unit_; }
@@ -157,6 +165,7 @@ class Context {
   // State for building the LLVM IR.
   llvm::LLVMContext* llvm_context_;
   clang::CodeGenerator* cpp_code_generator_;
+  bool finalize_cpp_code_generator_;
   std::unique_ptr<llvm::Module> llvm_module_owner_;
   llvm::Module* llvm_module_;
 
