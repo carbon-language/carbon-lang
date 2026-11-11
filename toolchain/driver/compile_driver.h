@@ -6,7 +6,9 @@
 #define CARBON_TOOLCHAIN_DRIVER_COMPILE_DRIVER_H_
 
 #include <memory>
+#include <string>
 
+#include "common/check.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/diagnostics/sorting_consumer.h"
 #include "toolchain/driver/compile_options.h"
@@ -18,6 +20,14 @@ class LLVMContext;
 class Module;
 class TargetMachine;
 }  // namespace llvm
+
+namespace clang {
+class CodeGenerator;
+}  // namespace clang
+
+namespace Carbon::SemIR {
+class CppDomain;
+}  // namespace Carbon::SemIR
 
 namespace Carbon {
 
@@ -77,7 +87,14 @@ class CompilationUnit {
 
   auto input_filename() -> llvm::StringRef { return input_filename_; }
   auto output_filename() -> llvm::StringRef { return output_filename_; }
-  auto is_lowered() -> bool { return !output_filename_.empty(); }
+  auto is_lowered() -> bool {
+    return !output_filename_.empty() || lower_into_cpp_host_;
+  }
+
+  // Marks this unit as the host for a C++ translation unit being compiled by
+  // Clang. The unit is lowered into Clang's code generator, rather than
+  // producing its own output.
+  auto set_lower_into_cpp_host() -> void { lower_into_cpp_host_ = true; }
   auto has_include_in_dumps() -> bool {
     return tokens_ && tokens_->has_include_in_dumps();
   }
@@ -142,6 +159,13 @@ class CompilationUnit {
   // argument.
   std::string input_filename_;
   std::string output_filename_;
+
+  // Whether this unit is lowered into a Clang-hosted code generator.
+  bool lower_into_cpp_host_ = false;
+
+  // Whether `RunLower` has been called. When lowering into a C++ host, this
+  // can't be determined from `module_`, which remains null.
+  bool ran_lower_ = false;
 
   // Copied from driver_ for CARBON_VLOG.
   llvm::raw_pwrite_stream* vlog_stream_;
@@ -301,12 +325,37 @@ class MultiUnitCache {
   std::optional<InstNamerGetterStore> inst_namer_getters_;
 };
 
-// Helper class to compile C++ and Carbon input files. Used by the `build` and
-// `compile` subcommands.
+// Helper class to compile C++ and Carbon input files. Used by the `build`,
+// `compile`, and `clang` subcommands.
 class CompileDriver {
  public:
+  // Configuration for compiling Carbon on behalf of a C++ translation unit that
+  // is being compiled by Clang. In this mode, an additional synthetic Carbon
+  // unit, the host, is compiled after the input files. The host implicitly
+  // imports the libraries of all input files, and its C++ code is the C++ main
+  // file being compiled by Clang. The host is lowered into Clang's code
+  // generator, and no other output is produced.
+  struct CppHost {
+    // The name of the synthetic host Carbon file. Its contents are read from
+    // the driver's filesystem.
+    std::string filename;
+    // The hosted C++ domain.
+    SemIR::CppDomain* cpp_domain = nullptr;
+    // Clang's code generator, or null if Clang is not generating code.
+    clang::CodeGenerator* code_generator = nullptr;
+    // The LLVM context used by Clang.
+    llvm::LLVMContext* llvm_context = nullptr;
+  };
+
   explicit CompileDriver(CompileOptions* options);
   ~CompileDriver();
+
+  // Configures the driver to compile on behalf of a Clang compilation. Must be
+  // called before `Initialize`. `cpp_host` must outlive the driver.
+  auto SetCppHost(const CppHost* cpp_host) -> void {
+    CARBON_CHECK(units_.empty(), "Must be called before `Initialize`");
+    cpp_host_ = cpp_host;
+  }
 
   // Configure the toolchain to compile all input files and dependencies.
   // The `map_input` function maps an input file name to an output file name.
@@ -332,6 +381,7 @@ class CompileDriver {
 
  private:
   CompileOptions* options_;
+  const CppHost* cpp_host_ = nullptr;
   size_t input_filenames_index_ = 0;
   std::unique_ptr<llvm::LLVMContext> llvm_context_;
   llvm::SmallVector<std::unique_ptr<CompilationUnit>, 256> units_;

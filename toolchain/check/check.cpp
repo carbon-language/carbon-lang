@@ -240,11 +240,19 @@ static auto TrackImport(Map<ImportKey, UnitAndImports*>& api_map,
 // Builds a map of `api` files which might be imported. Also diagnoses issues
 // related to the packaging because the strings are loaded as part of getting
 // the ImportKey (which we then do for `impl` files too).
+//
+// `hosted_domain` is the hosted C++ domain for a C++ translation unit, if any.
+// Its host unit isn't an `api` file and has no packaging to diagnose, so it's
+// skipped.
 static auto BuildApiMapAndDiagnosePackaging(
-    llvm::MutableArrayRef<UnitAndImports> unit_infos)
-    -> Map<ImportKey, UnitAndImports*> {
+    llvm::MutableArrayRef<UnitAndImports> unit_infos,
+    const SemIR::CppDomain* hosted_domain) -> Map<ImportKey, UnitAndImports*> {
   Map<ImportKey, UnitAndImports*> api_map;
   for (auto& unit_info : unit_infos) {
+    if (hosted_domain &&
+        hosted_domain->IsHostUnit(unit_info.unit->sem_ir->check_ir_id())) {
+      continue;
+    }
     const auto& packaging = unit_info.parse_tree().packaging_decl();
     // An import key formed from the `package` or `library` declaration. Or, for
     // Main//default, a placeholder key.
@@ -326,6 +334,77 @@ static auto BuildApiMapAndDiagnosePackaging(
     }
   }
   return api_map;
+}
+
+// Tracks the implicit imports of a Clang-hosted unit, which imports the library
+// of each unit listed in `cpp_host.imports`.
+static auto TrackCppHostImports(
+    Map<ImportKey, UnitAndImports*>& api_map,
+    Map<ImportKey, Parse::NodeId>& explicit_import_map,
+    UnitAndImports& host_info, llvm::MutableArrayRef<UnitAndImports> unit_infos,
+    const CheckParseTreesOptions::CppHost& cpp_host, bool fuzzing) -> void {
+  Map<SemIR::CheckIRId, UnitAndImports*> units_by_id;
+  units_by_id.GrowForInsertCount(unit_infos.size());
+  for (auto& info : unit_infos) {
+    auto insert_result =
+        units_by_id.Insert(info.unit->sem_ir->check_ir_id(), &info);
+    CARBON_CHECK(insert_result.is_inserted(), "Duplicate CheckIRId {0}",
+                 info.unit->sem_ir->check_ir_id());
+  }
+
+  auto* host_stores = host_info.unit->value_stores;
+  for (auto import_ir_id : cpp_host.imports) {
+    auto lookup_unit = units_by_id.Lookup(import_ir_id);
+    // The driver doesn't check a host unless all of its inputs were loaded.
+    CARBON_CHECK(lookup_unit, "Missing unit for C++ host import");
+    auto* import_info = lookup_unit.value();
+
+    const auto& packaging = import_info->parse_tree().packaging_decl();
+    if (packaging && packaging->is_impl) {
+      // Implementation files are compiled, but there's nothing to import.
+      continue;
+    }
+
+    // Libraries in the `Main` package aren't exposed in a package namespace
+    // under `Carbon`, and the default `Main` library can't be imported at all.
+    // TODO: Decide whether and how to expose `Main` libraries to C++.
+    if (!packaging || !packaging->names.package_id.has_value()) {
+      CARBON_DIAGNOSTIC(CppHostImportFromMainPackage, Error,
+                        "library in `Main` package used from C++; add a "
+                        "`package` declaration");
+      import_info->emitter.Emit(
+          packaging ? packaging->names.node_id : Parse::NodeId::None,
+          CppHostImportFromMainPackage);
+      continue;
+    }
+
+    // Only import the library if this unit provides its API. Otherwise, the
+    // problem has already been diagnosed; for example, the library may be
+    // provided by more than one unit, or use a reserved package name.
+    auto lookup = api_map.Lookup(
+        GetImportKey(*import_info, PackageNameId::None, packaging->names));
+    if (!lookup || lookup.value() != &*import_info) {
+      continue;
+    }
+
+    // Form the import using the host's value stores.
+    auto* import_stores = import_info->unit->value_stores;
+    Parse::Tree::PackagingNames names = {
+        .node_id = Parse::NodeId::None,
+        .package_id = packaging->names.package_id};
+    if (auto ident_id = names.package_id.AsIdentifierId();
+        ident_id.has_value()) {
+      names.package_id =
+          PackageNameId::ForIdentifier(host_stores->identifiers().Add(
+              import_stores->identifiers().Get(ident_id)));
+    }
+    if (packaging->names.library_id.has_value()) {
+      names.library_id = host_stores->string_literal_values().Add(
+          import_stores->string_literal_values().Get(
+              packaging->names.library_id));
+    }
+    TrackImport(api_map, &explicit_import_map, host_info, names, fuzzing);
+  }
 }
 
 // Handles printing of formatted SemIR.
@@ -455,8 +534,8 @@ auto CheckParseTrees(
     }
   });
 
-  Map<ImportKey, UnitAndImports*> api_map =
-      BuildApiMapAndDiagnosePackaging(unit_infos);
+  Map<ImportKey, UnitAndImports*> api_map = BuildApiMapAndDiagnosePackaging(
+      unit_infos, options.cpp_host ? options.cpp_host->cpp_domain : nullptr);
 
   // Mark down imports for all files.
   llvm::SmallVector<UnitAndImports*> ready_to_check;
@@ -502,6 +581,12 @@ auto CheckParseTrees(
                   options.fuzzing);
     }
 
+    if (options.cpp_host && options.cpp_host->cpp_domain->IsHostUnit(
+                                unit_info.unit->sem_ir->check_ir_id())) {
+      TrackCppHostImports(api_map, explicit_import_map, unit_info, unit_infos,
+                          *options.cpp_host, options.fuzzing);
+    }
+
     // If there were no imports, mark the file as ready to check for below.
     if (unit_info.imports_remaining == 0) {
       ready_to_check.push_back(&unit_info);
@@ -509,7 +594,13 @@ auto CheckParseTrees(
   }
 
   // Create C++ domains for Cpp imports.
-  if (options.share_cpp_ast) {
+  if (options.cpp_host) {
+    // When Clang is hosting the compilation, all units share the hosted domain,
+    // as if `share_cpp_ast` were enabled.
+    for (auto& unit_info : unit_infos) {
+      unit_info.cpp_domain = options.cpp_host->cpp_domain;
+    }
+  } else if (options.share_cpp_ast) {
     bool any_cpp_imports = false;
     llvm::SmallVector<SemIR::CppInputFile> inputs;
     for (auto& unit_info : unit_infos) {
@@ -546,17 +637,40 @@ auto CheckParseTrees(
     }
   }
 
+  // Checks a unit.
+  auto check_unit = [&](UnitAndImports& unit_info) {
+    CheckUnit(&unit_info, &tree_and_subtrees_getters, options.vlog_stream,
+              options.mangle_string_fingerprint)
+        .Run();
+  };
+
+  // When hosting a C++ compilation, the host unit parses the C++ main file,
+  // after which no more C++ code can be added to the AST, so it must be checked
+  // after every other unit. Its imports don't guarantee this: for example, a
+  // `Main` package library isn't imported by the host, and might still be
+  // waiting for its own imports. So the host is excluded from the normal
+  // ordering, and checked separately at the end.
+  UnitAndImports* host_info = nullptr;
+  if (options.cpp_host) {
+    auto* host_it = llvm::find_if(unit_infos, [&](UnitAndImports& info) {
+      return options.cpp_host->cpp_domain->IsHostUnit(
+          info.unit->sem_ir->check_ir_id());
+    });
+    CARBON_CHECK(host_it != unit_infos.end(), "Missing C++ host unit");
+    host_info = &*host_it;
+    llvm::erase(ready_to_check, host_info);
+  }
+
   // Check everything with no dependencies. Earlier entries with dependencies
   // will be checked as soon as all their dependencies have been checked.
   for (int check_index = 0;
        check_index < static_cast<int>(ready_to_check.size()); ++check_index) {
     auto* unit_info = ready_to_check[check_index];
-    CheckUnit(unit_info, &tree_and_subtrees_getters, options.vlog_stream,
-              options.mangle_string_fingerprint)
-        .Run();
+    check_unit(*unit_info);
     for (auto* incoming_import : unit_info->incoming_imports) {
       --incoming_import->imports_remaining;
-      if (incoming_import->imports_remaining == 0) {
+      if (incoming_import->imports_remaining == 0 &&
+          incoming_import != host_info) {
         ready_to_check.push_back(incoming_import);
       }
     }
@@ -564,7 +678,7 @@ auto CheckParseTrees(
 
   // If there are still units with remaining imports, it means there's a
   // dependency loop.
-  if (ready_to_check.size() < unit_infos.size()) {
+  if (ready_to_check.size() + (host_info ? 1 : 0) < unit_infos.size()) {
     // Go through units and mask out unevaluated imports. This breaks everything
     // associated with a loop equivalently, whether it's part of it or depending
     // on a part of it.
@@ -578,12 +692,16 @@ auto CheckParseTrees(
               // The import is checked, so continue.
               ++import_it;
             } else {
-              // The import hasn't been checked, indicating a cycle.
-              CARBON_DIAGNOSTIC(ImportCycleDetected, Error,
-                                "import cannot be used due to a cycle; cycle "
-                                "must be fixed to import");
-              unit_info.emitter.Emit(import_it->names.node_id,
-                                     ImportCycleDetected);
+              // The import hasn't been checked, indicating a cycle. Don't
+              // report this on the synthetic C++ host's implicit imports; the
+              // cycle is already reported on the units involved in it.
+              if (&unit_info != host_info) {
+                CARBON_DIAGNOSTIC(ImportCycleDetected, Error,
+                                  "import cannot be used due to a cycle; cycle "
+                                  "must be fixed to import");
+                unit_info.emitter.Emit(import_it->names.node_id,
+                                       ImportCycleDetected);
+              }
               // Make this look the same as an import which wasn't found.
               package_imports.has_load_error = true;
               if (unit_info.api_for_impl == import_it->unit_info) {
@@ -599,12 +717,22 @@ auto CheckParseTrees(
     // Check the remaining file contents, which are probably broken due to
     // incomplete imports.
     for (auto& unit_info : unit_infos) {
-      if (unit_info.imports_remaining > 0) {
-        CheckUnit(&unit_info, &tree_and_subtrees_getters, options.vlog_stream,
-                  options.mangle_string_fingerprint)
-            .Run();
+      if (unit_info.imports_remaining > 0 && &unit_info != host_info) {
+        check_unit(unit_info);
       }
     }
+  }
+
+  // Finally, check the C++ host. Its main file isn't parsed if any other unit
+  // had errors, to avoid follow-on errors in C++ code that uses it.
+  if (host_info) {
+    options.cpp_host->cpp_domain->set_hosted_carbon_has_errors(
+        llvm::any_of(unit_infos, [](UnitAndImports& info) {
+          return info.err_tracker.seen_error() ||
+                 info.parse_tree().has_errors() ||
+                 info.parse_tree().tokens().has_errors();
+        }));
+    check_unit(*host_info);
   }
 
   // Finalize all C++ domains at the end of checking.
@@ -615,6 +743,17 @@ auto CheckParseTrees(
   MaybeDumpSemIR(units, tree_and_subtrees_getters, short_file_names,
                  inst_namer_getters, options);
   MaybeDumpCppAST(units, options);
+}
+
+auto InitializeHostedCppDomain(clang::CompilerInstance& clang_instance,
+                               clang::TranslationUnitKind tu_kind,
+                               llvm::LLVMContext* llvm_context)
+    -> std::unique_ptr<SemIR::CppDomain> {
+  return CreateHostedCppDomain(clang_instance, tu_kind, llvm_context);
+}
+
+auto FinalizeHostedCppDomain(SemIR::CppDomain& domain) -> void {
+  FinishHostedCppDomain(domain);
 }
 
 }  // namespace Carbon::Check

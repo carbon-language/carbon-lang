@@ -19,6 +19,8 @@ namespace Carbon {
 struct ClangOptions {
   auto Build(CommandLine::CommandBuilder& b) -> void;
 
+  // Carbon source files whose libraries are made available to C++ code.
+  llvm::SmallVector<llvm::StringRef> carbon_inputs;
   llvm::SmallVector<llvm::StringRef> args;
 };
 

@@ -154,6 +154,7 @@ auto ImportCpp(Context& context,
              .inst_id = name_scope.inst_id(),
              .is_imported = true}),
         /*is_cpp_scope=*/true);
+    MaybeParseHostedMainFile(context);
   } else {
     name_scope.set_has_error();
   }

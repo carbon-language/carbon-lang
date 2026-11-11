@@ -11,13 +11,16 @@
 #include <system_error>
 #include <utility>
 
+#include "clang/Basic/Diagnostic.h"
 #include "clang/Basic/TargetOptions.h"
+#include "clang/Frontend/CompilerInstance.h"
 #include "common/error.h"
 #include "common/ostream.h"
 #include "common/pretty_stack_trace_function.h"
 #include "common/vlog.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/ScopeExit.h"
+#include "llvm/ADT/Sequence.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringRef.h"
@@ -41,6 +44,7 @@
 #include "toolchain/lower/options.h"
 #include "toolchain/parse/parse.h"
 #include "toolchain/parse/tree_and_subtrees.h"
+#include "toolchain/sem_ir/cpp_domain.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/source/source_buffer.h"
 
@@ -197,10 +201,12 @@ auto CompilationUnit::RunLower() -> void {
     options.mangle_string_fingerprint = options_->mangle_string_fingerprint;
     // Only generate inst names if the llvm IR needs to be human-readable.
     options.generate_inst_names = options_->dump_llvm_ir;
+    options.finalize_cpp_code_generator = !lower_into_cpp_host_;
     module_ = Lower::LowerToLLVM(*llvm_context_, driver_env_->fs,
                                  cache_->tree_and_subtrees_getters(), *sem_ir_,
                                  total_ir_count_, get_inst_namer(), options);
   });
+  ran_lower_ = true;
 }
 
 auto CompilationUnit::MakeTargetMachine(
@@ -326,8 +332,10 @@ auto CompilationUnit::RunOptimize(
 }
 
 auto CompilationUnit::PostLower() -> void {
-  CARBON_CHECK(module_, "Must call RunLower first");
-  if (options_->dump_llvm_ir && IncludeInDumps()) {
+  CARBON_CHECK(ran_lower_, "Must call RunLower first");
+  // When lowering into a C++ host, there's no module: Clang owns it.
+  CARBON_CHECK(module_ || lower_into_cpp_host_);
+  if (module_ && options_->dump_llvm_ir && IncludeInDumps()) {
     *driver_env_->output_stream << "; ---\n";
     module_->print(*driver_env_->output_stream, /*AAW=*/nullptr,
                    /*ShouldPreserveUseListOrder=*/true);
@@ -469,10 +477,20 @@ auto CompileDriver::Initialize(
     target = *t;
   }
 
-  if (auto i = options_->BuildClangInvocation(driver_env); !i.ok()) {
-    return false;
+  // When compiling on behalf of Clang, Clang's compiler instance is used for
+  // C++ code, and Clang performs optimization and code generation, so we don't
+  // need our own invocation.
+  if (cpp_host_) {
+    // Later phases, such as optimization, would need our own invocation.
+    CARBON_CHECK(options_->phase == CompileOptions::Phase::Check ||
+                     options_->phase == CompileOptions::Phase::Lower,
+                 "Unsupported phase when compiling for a C++ host");
   } else {
-    clang_invocation_ = std::move(*i);
+    if (auto i = options_->BuildClangInvocation(driver_env); !i.ok()) {
+      return false;
+    } else {
+      clang_invocation_ = std::move(*i);
+    }
   }
 
   // Find the files comprising the prelude if we are importing it.
@@ -510,24 +528,48 @@ auto CompileDriver::Initialize(
     }
   }
 
-  llvm_context_ = std::make_unique<llvm::LLVMContext>();
+  if (cpp_host_) {
+    // Clang owns the LLVM context used for code generation.
+    CARBON_CHECK(cpp_host_->cpp_domain && cpp_host_->llvm_context);
+  } else {
+    llvm_context_ = std::make_unique<llvm::LLVMContext>();
+  }
+  llvm::LLVMContext* llvm_context =
+      cpp_host_ ? cpp_host_->llvm_context : llvm_context_.get();
 
   // Prepare CompilationUnits before building scope exit handlers.
   int unit_index = -1;
-  int total_unit_count =
-      prelude.size() + core_library.size() + options_->input_filenames.size();
+  int total_unit_count = prelude.size() + core_library.size() +
+                         options_->input_filenames.size() + (cpp_host_ ? 1 : 0);
   auto unit_builder = [&](llvm::StringRef filename) {
     ++unit_index;
     return std::make_unique<CompilationUnit>(
         SemIR::CheckIRId(unit_index), total_unit_count, &driver_env, options_,
         driver_env.consumer, filename, map_input(filename), target,
-        llvm_context_.get());
+        llvm_context);
   };
   llvm::append_range(units_, llvm::map_range(prelude, unit_builder));
   llvm::append_range(units_, llvm::map_range(core_library, unit_builder));
   input_filenames_index_ = units_.size();
   llvm::append_range(units_,
                      llvm::map_range(options_->input_filenames, unit_builder));
+  if (cpp_host_) {
+    ++unit_index;
+    auto host_check_ir_id = SemIR::CheckIRId(unit_index);
+    units_.push_back(std::make_unique<CompilationUnit>(
+        host_check_ir_id, total_unit_count, &driver_env, options_,
+        driver_env.consumer, cpp_host_->filename, /*output_filename=*/"",
+        target, llvm_context));
+    units_.back()->set_lower_into_cpp_host();
+
+    // All units share the hosted domain, but only the host generates code.
+    auto* domain = cpp_host_->cpp_domain;
+    domain->set_host_check_ir_id(host_check_ir_id);
+    for (auto i : llvm::seq(unit_index)) {
+      domain->AddCodeGenerator(SemIR::CheckIRId(i), nullptr);
+    }
+    domain->AddCodeGenerator(host_check_ir_id, cpp_host_->code_generator);
+  }
   CARBON_CHECK(units_.size() == static_cast<size_t>(total_unit_count));
 
   // Add the cache to all units. This must be done after all units are created.
@@ -607,6 +649,15 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
     return make_result();
   }
 
+  // When compiling on behalf of Clang, don't check the host if an input file
+  // couldn't be read, because the C++ main file would be compiled without the
+  // Carbon libraries it uses, resulting in confusing errors.
+  if (cpp_host_ &&
+      llvm::any_of(llvm::drop_begin(units_, input_filenames_index_),
+                   [](const auto& unit) { return !unit->has_source(); })) {
+    return make_result();
+  }
+
   // Gather Check::Units.
   llvm::SmallVector<Check::Unit> check_units;
   check_units.reserve(units_.size());
@@ -643,6 +694,19 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
     options.sem_ir_crash_dump = options_->sem_ir_crash_dump;
   }
 
+  // When compiling on behalf of Clang, the last unit is the host for the C++
+  // main file, and it imports all the input files.
+  llvm::SmallVector<SemIR::CheckIRId> cpp_host_imports;
+  std::optional<Check::CheckParseTreesOptions::CppHost> cpp_host;
+  if (cpp_host_) {
+    for (auto i : llvm::seq(input_filenames_index_, units_.size() - 1)) {
+      cpp_host_imports.push_back(SemIR::CheckIRId(i));
+    }
+    cpp_host = {.cpp_domain = cpp_host_->cpp_domain,
+                .imports = cpp_host_imports};
+    options.cpp_host = &*cpp_host;
+  }
+
   Check::CheckParseTrees(check_units, cache_->tree_and_subtrees_getters(),
                          cache_->short_file_names(),
                          cache_->inst_namer_getters(), driver_env.fs, options,
@@ -654,6 +718,13 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
       unit->PostCheck();
     }
   }
+
+  // Finish the C++ translation unit before lowering, so that all C++ code
+  // generation has been triggered.
+  if (cpp_host_) {
+    Check::FinalizeHostedCppDomain(*cpp_host_->cpp_domain);
+  }
+
   if (options_->phase == CompileOptions::Phase::Check) {
     return make_result();
   }
@@ -663,6 +734,17 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
                    [&](const auto& unit) { return !unit->success(); })) {
     CARBON_VLOG_TO(driver_env.vlog_stream,
                    "*** Stopping before lowering due to errors ***\n");
+    return make_result();
+  }
+
+  // Likewise, don't generate code if Clang found errors in the C++ code, as
+  // Clang won't generate code either. Clang's errors aren't reported through
+  // Carbon's diagnostics, so this isn't covered by the check above.
+  if (cpp_host_ && cpp_host_->cpp_domain->clang_instance()
+                       .getDiagnostics()
+                       .hasErrorOccurred()) {
+    CARBON_VLOG_TO(driver_env.vlog_stream,
+                   "*** Stopping before lowering due to C++ errors ***\n");
     return make_result();
   }
 

@@ -66,8 +66,16 @@ class CppDomain {
   auto clang_instance_ptr() const -> std::shared_ptr<clang::CompilerInstance> {
     return clang_instance_;
   }
-  auto parser() const -> clang::Parser& { return *parser_; }
+  auto parser() const -> clang::Parser& {
+    CARBON_CHECK(parser_, "Parser used after being destroyed");
+    return *parser_;
+  }
   auto llvm_context() const -> llvm::LLVMContext* { return llvm_context_; }
+
+  // Destroys the parser. This is used by a hosted domain, whose parser must be
+  // destroyed before Clang destroys its `Sema`, which can happen before the
+  // domain is destroyed.
+  auto DestroyParser() -> void;
 
   auto GetCodeGenerator(CheckIRId check_ir_id) const -> clang::CodeGenerator* {
     auto res = code_generators_.Lookup(check_ir_id);
@@ -98,6 +106,52 @@ class CppDomain {
                  check_ir_id);
   }
 
+  // Whether this domain is hosted by a Clang compilation of a C++ main file,
+  // rather than being owned by Carbon. In a hosted domain, Clang owns the
+  // compiler instance, its diagnostics, and its code generator. The domain is
+  // shared by all Carbon units in the compilation, one of which is the host,
+  // whose C++ code is the C++ main file being compiled.
+  auto is_hosted() const -> bool { return is_hosted_; }
+
+  // Marks this domain as hosted. `initial_clang_error_count` is the number of
+  // errors Clang had reported before this translation unit was started.
+  auto set_hosted(unsigned initial_clang_error_count) -> void;
+
+  // Sets the host unit of a hosted domain.
+  auto set_host_check_ir_id(CheckIRId check_ir_id) -> void {
+    CARBON_CHECK(is_hosted());
+    host_check_ir_id_ = check_ir_id;
+  }
+
+  // Returns whether the given unit is the host unit of a hosted domain.
+  auto IsHostUnit(CheckIRId check_ir_id) const -> bool {
+    return is_hosted() && check_ir_id == host_check_ir_id_;
+  }
+
+  // Whether any Carbon errors were found in units other than the host unit of a
+  // hosted domain, all of which are checked before the host unit. If so, the
+  // C++ main file isn't parsed.
+  auto hosted_carbon_has_errors() const -> bool {
+    return hosted_carbon_has_errors_;
+  }
+  auto set_hosted_carbon_has_errors(bool has_errors) -> void {
+    CARBON_CHECK(is_hosted());
+    hosted_carbon_has_errors_ = has_errors;
+  }
+
+  // Whether Clang has reported any errors in this translation unit, not
+  // counting errors from earlier inputs of the same `-cc1` invocation.
+  auto hosted_clang_has_errors() const -> bool;
+
+  // Whether the C++ main file of a hosted domain has been parsed, or skipped.
+  // After this point, no more C++ code can be added to the translation unit.
+  auto hosted_main_file_done() const -> bool { return hosted_main_file_done_; }
+  auto set_hosted_main_file_done() -> void {
+    CARBON_CHECK(is_hosted());
+    CARBON_CHECK(!hosted_main_file_done_, "Main file handled twice");
+    hosted_main_file_done_ = true;
+  }
+
  private:
   std::shared_ptr<clang::CompilerInstance> clang_instance_;
   std::unique_ptr<clang::Parser> parser_;
@@ -107,6 +161,12 @@ class CppDomain {
   clang::NamespaceDecl* carbon_namespace_ = nullptr;
   SemanticNamespacesMap semantic_namespaces_;
   llvm::LLVMContext* llvm_context_ = nullptr;
+  bool is_hosted_ = false;
+  CheckIRId host_check_ir_id_ = CheckIRId::None;
+  bool hosted_carbon_has_errors_ = false;
+  bool hosted_main_file_done_ = false;
+  // The number of Clang errors before this translation unit was started.
+  unsigned initial_clang_error_count_ = 0;
 };
 
 }  // namespace Carbon::SemIR

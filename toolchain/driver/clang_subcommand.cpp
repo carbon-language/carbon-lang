@@ -4,14 +4,41 @@
 
 #include "toolchain/driver/clang_subcommand.h"
 
+#include <memory>
 #include <string>
 
+#include "clang/Frontend/FrontendAction.h"
 #include "llvm/TargetParser/Host.h"
 #include "toolchain/driver/clang_runner.h"
+#include "toolchain/driver/cpp_host_action.h"
 
 namespace Carbon {
 
 auto ClangOptions::Build(CommandLine::CommandBuilder& b) -> void {
+  b.AddStringOption(
+      {
+          .name = "carbon-input",
+          .value_name = "FILE",
+          .help = R"""(
+A Carbon source file whose library is made available to the C++ code being
+compiled. May be specified multiple times.
+
+The libraries of all the given files are available to C++ code under the
+top-level `Carbon` namespace; for example, a function `F` in package `P` can be
+named as `Carbon::P::F`. All Carbon files needed to compile these libraries,
+including the API files of any libraries they import, must be specified.
+
+Only the declarations of the libraries are made available, along with any glue
+code needed to use them from C++. The libraries themselves must still be
+compiled with `carbon compile` and linked into the program.
+
+The Carbon files are compiled once for each C++ source file. Compiling non-C++
+source files is not supported.
+
+This is experimental.
+)""",
+      },
+      [&](auto& arg_b) { arg_b.Append(&carbon_inputs); });
   b.AddStringPositionalArg(
       {
           .name = "ARG",
@@ -30,9 +57,8 @@ Runs Clang on arguments.
 This is equivalent to running the `clang` command line directly, and provides
 the full command line interface.
 
-Use `carbon clang -- ARGS` to pass flags to `clang`. Although there are
-currently no flags for `carbon clang`, the `--` reserves the ability to add
-flags in the future.
+Use `carbon clang -- ARGS` to pass flags to `clang`. Flags before the `--` are
+handled by `carbon clang` itself.
 
 This is provided to help guarantee consistent compilation of C++ files, both
 when Clang is invoked directly and when a Carbon file importing a C++ file
@@ -53,6 +79,17 @@ auto ClangSubcommand::Run(DriverEnv& driver_env) -> DriverResult {
   // due to many unfixed issues.
   if (TestAndDiagnoseIfFuzzingExternalLibraries(driver_env, "clang")) {
     return {.success = false};
+  }
+
+  // If Carbon inputs were provided, make them available to C++ compilations.
+  if (!options_.carbon_inputs.empty()) {
+    runner.set_cc1_action_wrapper(
+        [&](clang::CompilerInstance& /*clang_instance*/,
+            std::unique_ptr<clang::FrontendAction> action)
+            -> std::unique_ptr<clang::FrontendAction> {
+          return std::make_unique<CppHostAction>(std::move(action), &driver_env,
+                                                 options_.carbon_inputs);
+        });
   }
 
   ErrorOr<bool> run_result = false;

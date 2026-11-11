@@ -23,15 +23,20 @@
 #include "clang/Frontend/TextDiagnostic.h"
 #include "clang/Lex/PreprocessorOptions.h"
 #include "clang/Parse/Parser.h"
+#include "clang/Sema/EnterExpressionEvaluationContext.h"
 #include "clang/Sema/ExternalSemaSource.h"
 #include "clang/Sema/MultiplexExternalSemaSource.h"
 #include "clang/Sema/Sema.h"
+#include "clang/Serialization/ASTReader.h"
 #include "common/check.h"
 #include "common/map.h"
+#include "common/pretty_stack_trace_function.h"
 #include "common/raw_string_ostream.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/Support/FormatVariadic.h"
+#include "llvm/Support/TimeProfiler.h"
 #include "llvm/Support/raw_ostream.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/context.h"
@@ -644,7 +649,8 @@ auto CarbonExternalASTSource::layoutRecordType(
 // translation unit when EOF is reached.
 static auto ParseTopLevelDecls(clang::Parser& parser,
                                clang::ASTConsumer& consumer) -> void {
-  // Don't allow C++20 module declarations in inline Cpp code fragments.
+  // C++20 module declarations aren't supported in inline Cpp code fragments,
+  // nor yet in the main file of a hosted domain.
   auto module_import_state = clang::Sema::ModuleImportState::NotACXX20Module;
 
   // Parse top-level declarations until we see EOF. Do not parse EOF, as that
@@ -672,6 +678,28 @@ static auto ParseTopLevelDecls(clang::Parser& parser,
   }
 }
 
+// Creates a top-level Clang module with a unique name based on `base_name`.
+static auto CreateUniqueModule(SemIR::CppDomain& domain,
+                               llvm::StringRef kind_prefix,
+                               llvm::StringRef base_name) -> clang::Module* {
+  auto& module_map = domain.clang_instance()
+                         .getPreprocessor()
+                         .getHeaderSearchInfo()
+                         .getModuleMap();
+  // Prefix the name with `<...>` so it can't collide with or be found by C++
+  // `import` declarations or Clang module maps. Disambiguate if the same name
+  // is used more than once, for example if a file is passed twice on the
+  // command line.
+  std::string module_name =
+      llvm::formatv("{0} {1}", kind_prefix, base_name).str();
+  for (int suffix = 2; module_map.findModule(module_name); ++suffix) {
+    module_name =
+        llvm::formatv("{0} {1} ({2})", kind_prefix, base_name, suffix).str();
+  }
+  return module_map.createModule(module_name, /*Parent=*/nullptr,
+                                 /*IsFramework=*/false, /*IsExplicit=*/true);
+}
+
 // Generate a Clang module corresponding to the current Carbon file.
 static auto CreateModuleForCarbonFile(SemIR::CppDomain& domain,
                                       const SemIR::File& file)
@@ -679,13 +707,7 @@ static auto CreateModuleForCarbonFile(SemIR::CppDomain& domain,
   // TODO: Consider creating a parent module to hold all Carbon modules.
   // Consider naming the module after the package and library rather than using
   // the filename.
-  auto& module_map = domain.clang_instance()
-                         .getPreprocessor()
-                         .getHeaderSearchInfo()
-                         .getModuleMap();
-  auto* module =
-      module_map.createModule(file.filename(), /*Parent=*/nullptr,
-                              /*IsFramework=*/false, /*IsExplicit=*/true);
+  auto* module = CreateUniqueModule(domain, "<carbon file>", file.filename());
   auto insert_result = domain.file_modules().Insert(file.check_ir_id(), module);
   CARBON_CHECK(insert_result.is_inserted());
   return module;
@@ -705,13 +727,7 @@ static auto GetOrCreateModuleForHeader(SemIR::CppDomain& domain,
     return {it->second, false};
   }
 
-  auto& module_map = domain.clang_instance()
-                         .getPreprocessor()
-                         .getHeaderSearchInfo()
-                         .getModuleMap();
-  it->second = module_map.createModule(header_name, /*Parent=*/nullptr,
-                                       /*IsFramework=*/false,
-                                       /*IsExplicit=*/true);
+  it->second = CreateUniqueModule(domain, "<carbon header>", header_name);
   return {it->second, true};
 }
 
@@ -1090,11 +1106,19 @@ auto InitializeCppDomain(
       action.code_generators(), llvm_context);
 }
 
+// Checks that we're not trying to add C++ code to a hosted domain after its
+// main file has been parsed.
+static auto CheckCanAddCppCode(SemIR::CppDomain& domain) -> void {
+  CARBON_CHECK(!domain.hosted_main_file_done(),
+               "Adding C++ code after the hosted main file");
+}
+
 auto GenerateAst(Context& context,
                  llvm::ArrayRef<Parse::Tree::PackagingNames> imports,
                  SemIR::CppDomain& domain) -> bool {
   CARBON_CHECK(!context.cpp_context());
   CARBON_CHECK(!context.sem_ir().cpp_file());
+  CheckCanAddCppCode(domain);
 
   // Register an annotation scope to flush any Clang diagnostics when we
   // return. This ensures C++ diagnostics get flushed before `diags` is
@@ -1113,10 +1137,15 @@ auto GenerateAst(Context& context,
       clang_instance, std::move(mangle_context), domain.llvm_context(),
       domain.GetCodeGenerator(context.sem_ir().check_ir_id()), &domain));
 
-  // Set up CppContext for the current Context.
+  // Set up CppContext for the current Context. In a hosted domain, Clang owns
+  // the diagnostics consumer, and its diagnostics are not routed through
+  // Carbon's diagnostics machinery.
   context.set_cpp_context(std::make_unique<CppContext>(
-      domain, MakeContextDiagnosticListener(
-                  *clang_instance->getDiagnostics().getClient(), context)));
+      domain,
+      domain.is_hosted()
+          ? nullptr
+          : MakeContextDiagnosticListener(
+                *clang_instance->getDiagnostics().getClient(), context)));
 
   // Add an external source referring to this context.
   auto* multiplex_source = cast<clang::MultiplexExternalSemaSource>(
@@ -1128,15 +1157,106 @@ auto GenerateAst(Context& context,
   // Map the package scope to the Carbon namespace.
   ast_source->BuildCarbonNamespace();
 
+  if (domain.IsHostUnit(context.sem_ir().check_ir_id())) {
+    // In a hosted domain, the host's only C++ code is the C++ main file, which
+    // is parsed at the top level rather than in a module for this file.
+    CARBON_CHECK(imports.empty(),
+                 "Hosted Carbon unit should not have C++ imports");
+    // Make the C++ code from imported Carbon files visible to the main file.
+    // TODO: Eventually this should be controlled by the C++ code.
+    auto loc = context.ast_context().getSourceManager().getLocForStartOfFile(
+        context.ast_context().getSourceManager().getMainFileID());
+    for (const auto& import_ir : context.import_irs().values()) {
+      if (!import_ir.sem_ir) {
+        continue;
+      }
+      if (auto lookup =
+              domain.file_modules().Lookup(import_ir.sem_ir->check_ir_id())) {
+        ImportModule(*context.cpp_context(), lookup.value(), loc);
+      }
+    }
+    // The main file is parsed by `ParseHostedMainFile` once the `Cpp` package
+    // has been set up.
+    return true;
+  }
+
   // Parse the imports-as-#includes buffer.
   ParseImports(context, imports);
   return true;
+}
+
+// Parses the main file of a hosted domain. This is notionally the same as the
+// parsing loop in `clang::ParseAST`, except that it stops just before reaching
+// the end of the translation unit so that Carbon can finish checking the host
+// unit before the translation unit is ended.
+static auto ParseHostedMainFile(SemIR::CppDomain& domain) -> void {
+  auto& parser = domain.parser();
+  auto& sema = domain.clang_instance().getSema();
+  auto& preprocessor = sema.getPreprocessor();
+  auto& source_manager = preprocessor.getSourceManager();
+  CARBON_CHECK(parser.getCurToken().is(clang::tok::eof),
+               "Should be at the end of the hosted preamble");
+
+  // Enter the real main file at the top level. This is done with incremental
+  // processing disabled, so that reaching the end of it ends the translation
+  // unit. See `CreateHostedCppDomain` for details.
+  preprocessor.enableIncrementalProcessing(false);
+  auto main_file_id = source_manager.getMainFileID();
+  if (preprocessor.EnterSourceFile(main_file_id, /*CurDir=*/nullptr,
+                                   clang::SourceLocation())) {
+    // Clang already loaded the main file when beginning the source file, so
+    // entering it can't fail.
+    CARBON_FATAL("Failed to enter main file");
+  }
+  parser.ConsumeToken();
+
+  // If we crash while parsing, report the location, as `clang::ParseAST` does.
+  PrettyStackTraceFunction crash_info([&](llvm::raw_ostream& out) {
+    const auto& token = parser.getCurToken();
+    if (token.is(clang::tok::eof)) {
+      out << "<eof> parser at end of file\n";
+      return;
+    }
+    token.getLocation().print(out, source_manager);
+    out << ": parsing C++ main file\n";
+  });
+  llvm::TimeTraceScope time_scope("Frontend");
+
+  clang::EnterExpressionEvaluationContext potentially_evaluated(
+      sema, clang::Sema::ExpressionEvaluationContext::PotentiallyEvaluated);
+  ParseTopLevelDecls(parser, sema.getASTConsumer());
+}
+
+auto MaybeParseHostedMainFile(Context& context) -> void {
+  auto* cpp_context = context.cpp_context();
+  if (!cpp_context ||
+      !cpp_context->domain().IsHostUnit(context.sem_ir().check_ir_id())) {
+    return;
+  }
+  auto& domain = cpp_context->domain();
+
+  // No more C++ code can be added before the main file after this point.
+  // `CheckParseTrees` checks the host unit after all other units, so they've
+  // already added all their C++ code.
+  domain.set_hosted_main_file_done();
+
+  // If there were errors in the Carbon code, or Clang has found errors in this
+  // translation unit, for example in C++ code imported by Carbon, don't parse
+  // the main file: it would likely produce follow-on errors, and might try to
+  // use invalid Carbon entities. The translation unit is still ended by
+  // `FinishHostedCppDomain`.
+  if (domain.hosted_carbon_has_errors() || domain.hosted_clang_has_errors()) {
+    return;
+  }
+
+  ParseHostedMainFile(domain);
 }
 
 auto InjectAstFromInlineCode(Context& context, SemIR::LocId loc_id,
                              llvm::StringRef source_code) -> void {
   auto* cpp_context = context.cpp_context();
   CARBON_CHECK(cpp_context);
+  CheckCanAddCppCode(cpp_context->domain());
 
   RawStringOstream code_stream;
   AppendInlineCode(context, code_stream,
@@ -1162,12 +1282,17 @@ auto FinalizeCppAstFragment(Context& context) -> void {
   }
 
   // Finalize the per-Context AST fragment. The final ActOnEndOfTranslationUnit
-  // call for the CppDomain is performed in FinalizeCppDomain once all files
-  // sharing the domain have been checked.
+  // call for the CppDomain is performed once all files sharing the domain have
+  // been checked, in FinalizeCppDomain or, for a hosted domain,
+  // FinishHostedCppDomain.
   context.cpp_context()->sema().ActOnEndOfTranslationUnitFragment(
       clang::TUFragmentKind::Normal);
-  FlushDiagnosticConsumer(
-      *context.cpp_context()->sema().getDiagnostics().getClient());
+  // A hosted domain uses Clang's own diagnostic consumer rather than one from
+  // `MakeDiagnosticConsumer`, and Clang flushes it.
+  if (!context.cpp_context()->domain().is_hosted()) {
+    FlushDiagnosticConsumer(
+        *context.cpp_context()->sema().getDiagnostics().getClient());
+  }
   context.emitter().Flush();
 }
 
@@ -1182,20 +1307,35 @@ auto DisconnectCppAst(Context& context) -> void {
     return;
   }
 
+  bool is_host = context.cpp_context()->domain().IsHostUnit(
+      context.sem_ir().check_ir_id());
+
   // Leave the module we entered to encapsulate the contents of this Carbon
   // file. This happens here rather than in `FinalizeCppAstFragment`, because
   // that can run more than once for a file, but the module is only entered
-  // once.
-  auto end_loc_id =
-      SemIR::LocId(*(context.sem_ir().parse_tree().postorder().end() - 1));
-  // Shuffle the end of file location back by one character to work around a
-  // Clang bug: if we give Clang the end-of-file location, it will replace the
-  // location with the include location without checking whether the file was
-  // actually included, and then crash because it picked an invalid location!
-  // There is always at least one token in a file with a `Cpp` import, so this
-  // location adjustment is safe.
-  LeaveModule(*context.cpp_context(),
-              GetCppLocation(context, end_loc_id).getLocWithOffset(-1));
+  // once. The host of a hosted domain doesn't enter a module.
+  if (!is_host) {
+    auto end_loc_id =
+        SemIR::LocId(*(context.sem_ir().parse_tree().postorder().end() - 1));
+    // Shuffle the end of file location back by one character to work around a
+    // Clang bug: if we give Clang the end-of-file location, it will replace
+    // the location with the include location without checking whether the
+    // file was actually included, and then crash because it picked an invalid
+    // location! This isn't possible if the file is empty, which can happen
+    // when Clang hosts the compilation, because then every file has a C++
+    // context. In that case, use a location in a separate non-empty buffer.
+    auto end_loc = GetCppLocation(context, end_loc_id);
+    auto& source_manager = context.ast_context().getSourceManager();
+    if (source_manager.getFileOffset(end_loc) > 0) {
+      end_loc = end_loc.getLocWithOffset(-1);
+    } else {
+      auto file_id =
+          source_manager.createFileID(llvm::MemoryBuffer::getMemBufferCopy(
+              " ", context.sem_ir().filename()));
+      end_loc = source_manager.getLocForStartOfFile(file_id);
+    }
+    LeaveModule(*context.cpp_context(), end_loc);
+  }
 
   // Hide the per-file lookup-only `::Carbon` namespace from the further lookup
   // results and remove it from the translation unit's name lookup table if it's
@@ -1234,6 +1374,124 @@ auto FinalizeCppDomain(SemIR::CppDomain& domain) -> void {
     domain.clang_instance().getSema().ActOnEndOfTranslationUnit();
     FlushDiagnosticConsumer(
         *domain.clang_instance().getDiagnostics().getClient());
+  }
+}
+
+auto CreateHostedCppDomain(clang::CompilerInstance& clang_instance,
+                           clang::TranslationUnitKind tu_kind,
+                           llvm::LLVMContext* llvm_context)
+    -> std::unique_ptr<SemIR::CppDomain> {
+  CARBON_CHECK(clang_instance.hasASTContext() && !clang_instance.hasSema(),
+               "Hosted domain requires an AST context and no Sema");
+  // Errors from earlier inputs of the same `-cc1` invocation don't affect this
+  // translation unit.
+  unsigned initial_clang_error_count =
+      clang_instance.getDiagnostics().getNumErrors();
+
+  // Create an AST reader before we set up our own source. Clang does this
+  // automatically later if we don't do it now, for example when we make a
+  // module visible, and will overwrite our external source with its own when
+  // it does so.
+  if (!clang_instance.getASTReader()) {
+    clang_instance.createASTReader();
+  }
+
+  // The external source needs to be in place before `Sema` is created, so
+  // that `Sema` can initialize it.
+  InstallMultiplexSource(clang_instance.getASTContext());
+  clang_instance.createSema(tu_kind, /*CompletionConsumer=*/nullptr);
+
+  auto& sema = clang_instance.getSema();
+  // Collect statistics in `Sema` if requested, as `clang::ParseAST` does.
+  sema.CollectStats = clang_instance.getFrontendOpts().ShowStats;
+  auto& preprocessor = clang_instance.getPreprocessor();
+  auto& source_manager = clang_instance.getSourceManager();
+  auto parser = std::make_unique<clang::Parser>(
+      preprocessor, sema,
+      static_cast<bool>(clang_instance.getFrontendOpts().SkipFunctionBodies));
+
+  // Carbon files may inject C++ code into the translation unit before the main
+  // file is parsed, for example for their `import Cpp` declarations. Clang
+  // can't inject code before the main file once it has been entered, because
+  // the injected code would be followed by the main file rather than by an
+  // end-of-file token. So we initially enter an empty placeholder as the main
+  // file, with incremental processing enabled. This processes the predefines
+  // buffer, including any `-include`d files, and then leaves the preprocessor
+  // in the same state as for a Carbon compilation, where code can be injected.
+  // The real main file is entered once Carbon is ready to parse it.
+  //
+  // TODO: This doesn't support skipping a precompiled preamble in the main
+  // file, precompiled headers that end in the main file, nor C++20 modules in
+  // the main file. Callers are expected to reject these.
+  //
+  // The placeholder contains a null preprocessing directive (`#`) rather than
+  // being completely empty: Clang asserts that the main file had at least one
+  // preprocessing token if it later diagnoses an unexpected C++20 module
+  // declaration.
+  auto real_main_file_id = source_manager.getMainFileID();
+  auto placeholder_file_id = source_manager.createFileID(
+      llvm::MemoryBuffer::getMemBuffer("#\n", "<carbon hosted preamble>"));
+  source_manager.setMainFileID(placeholder_file_id);
+  preprocessor.enableIncrementalProcessing();
+  preprocessor.EnterMainSourceFile();
+  source_manager.setMainFileID(real_main_file_id);
+
+  // Tell the header info that the main file was entered, as
+  // `Preprocessor::EnterMainSourceFile` would. Code injected before the main
+  // file is entered treats the main file as its includer, which requires this,
+  // and this also prevents the main file from being re-entered if it's later
+  // `#import`ed.
+  if (auto file_entry =
+          source_manager.getFileEntryRefForID(real_main_file_id)) {
+    preprocessor.markIncluded(*file_entry);
+  }
+
+  if (auto* source = clang_instance.getASTContext().getExternalSource()) {
+    source->StartTranslationUnit(&sema.getASTConsumer());
+  }
+
+  // If the preprocessor skipped everything, for example when using a PCH that
+  // ends at a through header or `#pragma hdrstop`, there won't be any tokens
+  // or a lexer. The caller is expected to reject these cases beforehand.
+  if (!preprocessor.getCurrentLexer()) {
+    return nullptr;
+  }
+  parser->Initialize();
+  sema.ActOnStartOfTranslationUnit();
+
+  // Parse any `-include`d files, stopping at the end of the placeholder.
+  ParseTopLevelDecls(*parser, sema.getASTConsumer());
+
+  // Clang owns the compiler instance, so don't let the domain manage its
+  // lifetime.
+  std::shared_ptr<clang::CompilerInstance> unowned_instance(
+      std::shared_ptr<void>(), &clang_instance);
+  auto domain = std::make_unique<SemIR::CppDomain>(
+      std::move(unowned_instance), std::move(parser),
+      /*inputs=*/llvm::ArrayRef<SemIR::CppInputFile>(),
+      /*code_generators=*/llvm::ArrayRef<clang::CodeGenerator*>(),
+      llvm_context);
+  domain->set_hosted(initial_clang_error_count);
+  return domain;
+}
+
+auto FinishHostedCppDomain(SemIR::CppDomain& domain) -> void {
+  CARBON_CHECK(domain.is_hosted());
+  CARBON_CHECK(domain.hosted_main_file_done(),
+               "Host unit didn't parse or skip the main file");
+  auto& sema = domain.clang_instance().getSema();
+
+  // Parse the EOF token. This ends the translation unit in `Sema`.
+  auto& parser = domain.parser();
+  CARBON_CHECK(parser.getCurToken().is(clang::tok::eof));
+  clang::Parser::DeclGroupPtrTy decl_group;
+  auto import_state = clang::Sema::ModuleImportState::NotACXX20Module;
+  bool eof = parser.ParseTopLevelDecl(decl_group, import_state);
+  CARBON_CHECK(eof, "Should be at EOF");
+
+  // Process any top-level decls generated by `#pragma weak`.
+  for (clang::Decl* decl : sema.WeakTopLevelDecls()) {
+    sema.getASTConsumer().HandleTopLevelDecl(clang::DeclGroupRef(decl));
   }
 }
 

@@ -4,6 +4,8 @@
 
 #include "toolchain/sem_ir/cpp_domain.h"
 
+#include "clang/Basic/Diagnostic.h"
+#include "clang/Frontend/CompilerInstance.h"
 #include "clang/Parse/Parser.h"
 
 namespace Carbon::SemIR {
@@ -23,5 +25,19 @@ CppDomain::CppDomain(std::shared_ptr<clang::CompilerInstance> clang_instance,
 }
 
 CppDomain::~CppDomain() = default;
+
+auto CppDomain::DestroyParser() -> void { parser_.reset(); }
+
+auto CppDomain::set_hosted(unsigned initial_clang_error_count) -> void {
+  CARBON_CHECK(clang_instance_);
+  is_hosted_ = true;
+  initial_clang_error_count_ = initial_clang_error_count;
+}
+
+auto CppDomain::hosted_clang_has_errors() const -> bool {
+  CARBON_CHECK(is_hosted());
+  return clang_instance_->getDiagnostics().getNumErrors() >
+         initial_clang_error_count_;
+}
 
 }  // namespace Carbon::SemIR

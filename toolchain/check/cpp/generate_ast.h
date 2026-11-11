@@ -7,6 +7,7 @@
 
 #include <memory>
 
+#include "clang/Basic/LangOptions.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/StringRef.h"
@@ -47,6 +48,11 @@ auto GenerateAst(Context& context,
                  llvm::ArrayRef<Parse::Tree::PackagingNames> imports,
                  SemIR::CppDomain& domain) -> bool;
 
+// If the context is the host unit of a hosted C++ domain, parses the C++ main
+// file. This must be called after `GenerateAst`, once the `Cpp` package has
+// been set up.
+auto MaybeParseHostedMainFile(Context& context) -> void;
+
 // Injects C++ code from `inline Cpp` into the active Clang AST context.
 // Returns a bool representing whether parsing was successful.
 auto InjectAstFromInlineCode(Context& context, SemIR::LocId loc_id,
@@ -64,6 +70,23 @@ auto DisconnectCppAst(Context& context) -> void;
 
 // Finalizes a C++ domain at the end of checking all files.
 auto FinalizeCppDomain(SemIR::CppDomain& domain) -> void;
+
+// Creates a C++ domain hosted by an in-progress Clang compilation of a C++ main
+// file. `clang_instance` must have begun executing an AST-based frontend
+// action, and must not yet have a `Sema`. This creates the `Sema` and the
+// parser, and parses the predefines and any `-include`d files, but doesn't
+// enter or parse the main file: it's parsed when the host Carbon unit is
+// checked. Returns null on failure. See `Check::InitializeHostedCppDomain`.
+auto CreateHostedCppDomain(clang::CompilerInstance& clang_instance,
+                           clang::TranslationUnitKind tu_kind,
+                           llvm::LLVMContext* llvm_context)
+    -> std::unique_ptr<SemIR::CppDomain>;
+
+// Finishes a hosted C++ domain once the host Carbon unit has been checked.
+// This ends the translation unit in Clang's `Sema`, but doesn't call the AST
+// consumer's `HandleTranslationUnit`; Clang's frontend action is responsible
+// for that. See `Check::FinalizeHostedCppDomain`.
+auto FinishHostedCppDomain(SemIR::CppDomain& domain) -> void;
 
 }  // namespace Carbon::Check
 
