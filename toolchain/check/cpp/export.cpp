@@ -1894,6 +1894,34 @@ auto ExportFunctionSpecializationToCpp(
   return true;
 }
 
+// Get whether a Carbon function should be exported as a templated function, or
+// just a regular function.
+static auto DoesFunctionRequireTemplate(Context& context,
+                                        const SemIR::Function& function,
+                                        SemIR::SpecificId scope_specific_id)
+    -> bool {
+  // If the function isn't generic, no reason to create a template.
+  if (!function.generic_id.has_value()) {
+    return false;
+  }
+
+  // If the enclosing scope is not generic, then a generic function needs a
+  // template.
+  if (!scope_specific_id.has_value()) {
+    return true;
+  }
+
+  const auto& generic = context.generics().Get(function.generic_id);
+  auto bindings = context.inst_blocks().Get(generic.bindings_id);
+
+  const auto& scope_specific = context.specifics().Get(scope_specific_id);
+  auto scope_specific_args = context.inst_blocks().Get(scope_specific.args_id);
+
+  // If the function doesn't add any additional generic bindings on top of the
+  // enclosing scope, then no template is needed.
+  return bindings.size() != scope_specific_args.size();
+}
+
 // Creates a `clang::FunctionTemplateDecl` for a generic Carbon function.
 //
 // Returns nullptr if an error occurs.
@@ -1928,9 +1956,8 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
                                 SemIR::FunctionId callee_function_id,
                                 SemIR::SpecificId scope_specific_id)
     -> clang::NamedDecl* {
-  if (context.functions()
-          .Get(callee_function_id)
-          .has_pending_deduced_return_type()) {
+  const auto& function = context.functions().Get(callee_function_id);
+  if (function.has_pending_deduced_return_type()) {
     context.TODO(loc_id,
                  "export of function before its return type is deduced");
     return nullptr;
@@ -1949,7 +1976,7 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
     return nullptr;
   }
 
-  if (target->function.generic_id.has_value()) {
+  if (DoesFunctionRequireTemplate(context, function, scope_specific_id)) {
     if (target->export_as_constructor || target->self_param.has_value()) {
       context.TODO(loc_id, "support exporting generic member functions");
       return nullptr;
