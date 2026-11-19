@@ -64,6 +64,7 @@ auto Dump(const File& file, FieldId field_id) -> std::string;
 auto Dump(const File& file, FunctionId function_id) -> std::string;
 auto Dump(const File& file, GenericId generic_id) -> std::string;
 auto Dump(const File& file, ImplId impl_id) -> std::string;
+auto Dump(const File& file, ImportIRId import_ir_id) -> std::string;
 auto Dump(const File& file, ImportIRInstId import_inst_id) -> std::string;
 auto Dump(const File& file, const Inst& inst) -> std::string;
 auto Dump(const File& file, InstBlockId inst_block_id) -> std::string;
