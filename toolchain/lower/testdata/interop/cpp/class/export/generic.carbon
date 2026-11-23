@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/int.carbon
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/convert.carbon
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
@@ -32,6 +32,27 @@ void F() {
 
 fn Run() {
   Cpp.F();
+}
+
+// --- generic_class_method_call.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A;
+
+class C(T: type) {
+  fn F(unused ref self) {}
+}
+
+inline Cpp '''
+void G() {
+  Carbon::C<Carbon::A> c;
+  c.F();
+}
+''';
+
+fn Run() {
+  Cpp.G();
 }
 
 // CHECK:STDOUT: ; ---
