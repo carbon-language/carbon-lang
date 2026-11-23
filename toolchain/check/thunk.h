@@ -50,6 +50,7 @@ auto BuildThunkDefinitionForExport(Context& context,
                                    SemIR::FunctionId callee_function_id,
                                    SemIR::InstId thunk_id,
                                    SemIR::InstId callee_id,
+                                   SemIR::SpecificId scope_specific_id,
                                    bool export_as_constructor) -> void;
 
 // Build a function that destroys an object of the given class.

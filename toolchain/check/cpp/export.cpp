@@ -1732,7 +1732,8 @@ static auto BuildCarbonToCarbonThunk(Context& context, SemIR::LocId loc_id,
   BuildThunkDefinitionForExport(
       context, carbon_thunk_function_id, target.function_id,
       context.functions().Get(carbon_thunk_function_id).first_decl_id(),
-      target.function.first_decl_id(), target.export_as_constructor);
+      target.function.first_decl_id(), target.scope_specific_id,
+      target.export_as_constructor);
 
   return FunctionInfo(context, carbon_thunk_function_id,
                       SemIR::SpecificId::None, SemIR::SpecificId::None,

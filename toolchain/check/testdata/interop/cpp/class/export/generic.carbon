@@ -83,15 +83,6 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 class ClassWithMethod(T: type) {
-  // CHECK:STDERR:        ╭─┤ generic_class_method_call.carbon:[[@LINE+9]]:3
-  // CHECK:STDERR: ->     │   fn M(unused ref self) {}
-  // CHECK:STDERR:        ·   ━━━━━━━━━━━┳┯━━━━━━━━━━
-  // CHECK:STDERR:        ·              ┗━━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·               │  ┃        `ClassWithMethod(i32)` to `ClassWithMethod(T)`
-  // CHECK:STDERR:        ·               │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·               ╰────┤ initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   fn M(unused ref self) {}
 }
 
