@@ -815,11 +815,15 @@ auto ExportFieldToCpp(Context& context, SemIR::InstId field_inst_id,
 namespace {
 struct FunctionInfo {
   struct Param {
+    // Construct a `Param`. The `type_id` will be set to the type of the
+    // parameter's scrutinee. If `specific_id` is not `None`, the type of the
+    // parameter's scrutinee inside the specific will be used.
     Param(Context& context, SemIR::InstId param_inst_id,
+          SemIR::SpecificId specific_id,
           SemIR::ConstantId default_value_const_id)
         : pattern_inst_id(param_inst_id),
-          type_id(ExtractScrutineeType(
-              context.sem_ir(), context.insts().Get(param_inst_id).type_id())),
+          type_id(
+              GetScrutineeTypeInSpecific(context, param_inst_id, specific_id)),
           kind(GetParamPatternKind(context, param_inst_id)),
           default_value_const_id(default_value_const_id) {}
 
@@ -860,8 +864,8 @@ struct FunctionInfo {
     // convention rather than inspecting the pattern.)
     if (function.self_param_id.has_value()) {
       CARBON_CHECK(param_start != ranges.explicit_end().index);
-      self_param =
-          Param(context, function_params[param_start], SemIR::ConstantId::None);
+      self_param = Param(context, function_params[param_start], specific_id,
+                         SemIR::ConstantId::None);
       ++param_start;
     }
 
@@ -874,8 +878,8 @@ struct FunctionInfo {
       // in `function_params` that may have preceded them.
       auto default_value_const_id =
           ExtractParameterDefault(context, param_patterns[i - explicit_begin]);
-      explicit_params.push_back(
-          Param(context, function_params[i], default_value_const_id));
+      explicit_params.push_back(Param(context, function_params[i], specific_id,
+                                      default_value_const_id));
     }
   }
 
@@ -1950,6 +1954,37 @@ static auto ExportGenericFunctionToCpp(Context& context, SemIR::LocId loc_id,
   return template_decl;
 }
 
+// Make a specific for `generic_id` with as many arguments as possible filled
+// in from `scope_specific_id`.
+//
+// For example, given `class C(T: type) { fn F() {} }`, if `generic_id` is the
+// generic for `F`, and `scope_specific_id` is for `C`, with an argument of
+// `i32`, this would create a specific for `F` with an argument of `i32`. If
+// `F` had additional generic bindings, they would match the self specific.
+static auto MakeSpecificFromScopeSpecific(Context& context, SemIR::LocId loc_id,
+                                          SemIR::GenericId generic_id,
+                                          SemIR::SpecificId scope_specific_id)
+    -> SemIR::SpecificId {
+  if (!generic_id.has_value()) {
+    return SemIR::SpecificId::None;
+  }
+
+  const auto& generic = context.generics().Get(generic_id);
+  if (!scope_specific_id.has_value()) {
+    return generic.self_specific_id;
+  }
+
+  const auto& self_specific = context.specifics().Get(generic.self_specific_id);
+  const auto& scope_specific = context.specifics().Get(scope_specific_id);
+  auto scope_specific_args = context.inst_blocks().Get(scope_specific.args_id);
+
+  llvm::SmallVector<SemIR::InstId> specific_args(
+      context.inst_blocks().Get(self_specific.args_id));
+  llvm::copy(scope_specific_args, specific_args.begin());
+
+  return MakeSpecific(context, loc_id, generic_id, specific_args);
+}
+
 // Exports the given function to C++ and returns the exported `NamedDecl`,
 // or `nullptr` if an error was diagnosed.
 static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
@@ -1963,9 +1998,12 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
     return nullptr;
   }
 
-  auto target = BuildFunctionInfo(
-      context, loc_id, callee_function_id,
-      /*callee_specific_id=*/SemIR::SpecificId::None, scope_specific_id);
+  auto specific_id = MakeSpecificFromScopeSpecific(
+      context, loc_id, function.generic_id, scope_specific_id);
+
+  auto target =
+      BuildFunctionInfo(context, loc_id, callee_function_id,
+                        /*callee_specific_id=*/specific_id, scope_specific_id);
   if (!target) {
     return nullptr;
   }

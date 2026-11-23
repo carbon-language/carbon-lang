@@ -120,6 +120,16 @@ class A {}
 
 class B(T: type) {
   // TODO: exporting of methods in generics is not yet supported.
+  // CHECK:STDERR:        ╭─┤ fail_todo_access_exported_private_method_in_generic.carbon:[[@LINE+10]]:3
+  // CHECK:STDERR: ->     │   private fn F(unused self) {}
+  // CHECK:STDERR:        ·   ━━━━━━━━━━━━━┳━━━━━━┯━━━━━━
+  // CHECK:STDERR:        ·                ┗━━━━━━━━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·                       │  ┃        `B(A)` to `B(T)`
+  // CHECK:STDERR:        ·                       │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                       ╰────┤ initializing function parameter
+  // CHECK:STDERR:        ·                            │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   private fn F(unused self) {}
 }
 
