@@ -200,7 +200,7 @@ jobs:
   attach-releases:
     name: Replace Nightly Release BMF archives with BMF v1
     needs: [replay]
-    if: github.ref_name == 'disabled'
+    if: github.ref_name == 'action-test'
     timeout-minutes: 30
     runs-on: ubuntu-latest
     permissions:
@@ -285,4 +285,7 @@ jobs:
         run: |
           python3 ./toolchain/benchmarking/backfill_bencher.py replay \
             --tier=nightly \
-            --branch=action-test
+            --branch=nightly
+          python3 ./toolchain/benchmarking/backfill_bencher.py replay \
+            --tier=continuous \
+            --branch=trunk
