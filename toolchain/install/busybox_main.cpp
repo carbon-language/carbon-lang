@@ -7,7 +7,6 @@
 
 #include "clang/Driver/Driver.h"
 #include "common/bazel_working_dir.h"
-#include "common/env.h"
 #include "common/error.h"
 #include "common/filesystem.h"
 #include "common/init_llvm.h"
@@ -42,10 +41,10 @@ static auto Main(int argc, char** argv) -> ErrorOr<int> {
   // If `LLVM_SYMBOLIZER_PATH` is unset, sets it. Signals.cpp would do some more
   // path resolution which this overrides in favor of using the busybox itself
   // for symbolization.
-  SetEnv(
+  setenv(
       "LLVM_SYMBOLIZER_PATH",
       (install_paths.llvm_install_bin() / "llvm-symbolizer").string().c_str(),
-      /*overwrite=*/false);
+      /*overwrite=*/0);
 
   auto fs = llvm::vfs::getRealFileSystem();
 

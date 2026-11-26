@@ -14,7 +14,6 @@
 #include <system_error>
 
 #include "common/check.h"
-#include "common/env.h"
 #include "common/filesystem.h"
 #include "llvm/ADT/ScopeExit.h"
 #include "llvm/Support/FileSystem.h"
@@ -344,15 +343,16 @@ TEST_F(BusyboxInfoTest, RejectSymlinkInUnrelatedInstall) {
 
 TEST_F(BusyboxInfoTest, EnvBinaryPathOverride) {
   // The test should not have this environment variable set.
-  ASSERT_THAT(std::getenv(Argv0OverrideEnv), Eq(nullptr));
+  ASSERT_THAT(getenv(Argv0OverrideEnv), Eq(nullptr));
 
   // Set the environment to our actual busybox.
   dir_.Symlink("carbon-busybox", running_binary_).Check();
 
-  SetEnv(Argv0OverrideEnv, (path_ / "carbon-busybox").string().c_str());
+  setenv(Argv0OverrideEnv, (path_ / "carbon-busybox").string().c_str(),
+         /*overwrite=*/1);
   auto info = GetBusyboxInfo("/some/nonexistent/path");
-  if (std::getenv(Argv0OverrideEnv)) {
-    UnsetEnv(Argv0OverrideEnv);
+  if (getenv(Argv0OverrideEnv)) {
+    unsetenv(Argv0OverrideEnv);
     ADD_FAILURE() << "GetBusyboxInfo should unset Argv0OverrideEnv";
   }
 
@@ -361,7 +361,7 @@ TEST_F(BusyboxInfoTest, EnvBinaryPathOverride) {
   EXPECT_THAT(info->mode, Eq(std::nullopt));
 
   // Make sure that we cleaned up the environment afterward.
-  EXPECT_THAT(std::getenv(Argv0OverrideEnv), Eq(nullptr));
+  EXPECT_THAT(getenv(Argv0OverrideEnv), Eq(nullptr));
 }
 
 }  // namespace

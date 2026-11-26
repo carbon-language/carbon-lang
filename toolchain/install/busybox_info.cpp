@@ -9,7 +9,6 @@
 #include <string>
 #include <string_view>
 
-#include "common/env.h"
 #include "common/exe_path.h"
 #include "common/filesystem.h"
 #include "llvm/ADT/StringRef.h"
@@ -56,14 +55,14 @@ static auto WalkUp(std::filesystem::path p) -> std::filesystem::path {
 }
 
 auto GetBusyboxInfo(const char* argv0) -> ErrorOr<BusyboxInfo> {
-  // Need storage due to `UnsetEnv` affecting `getenv` lifetime; using `path`
+  // Need storage due to `unsetenv` affecting `getenv` lifetime; using `path`
   // for `GetMode`.
   std::filesystem::path argv0_path = argv0;
 
   // Check for an override of `argv[0]` from the environment and apply it.
-  if (const char* argv0_override = std::getenv(Argv0OverrideEnv)) {
+  if (const char* argv0_override = getenv(Argv0OverrideEnv)) {
     argv0_path = argv0_override;
-    UnsetEnv(Argv0OverrideEnv);
+    unsetenv(Argv0OverrideEnv);
   }
 
   BusyboxInfo info = {

@@ -189,26 +189,6 @@ cc_test(
 )
 
 cc_library(
-    name = "env",
-    srcs = ["env.cpp"],
-    hdrs = ["env.h"],
-    deps = [
-        ":check",
-    ],
-)
-
-cc_test(
-    name = "env_test",
-    size = "small",
-    srcs = ["env_test.cpp"],
-    deps = [
-        ":env",
-        "//testing/base:gtest_main",
-        "@googletest//:gtest",
-    ],
-)
-
-cc_library(
     name = "error",
     hdrs = ["error.h"],
     deps = [

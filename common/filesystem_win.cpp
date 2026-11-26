@@ -49,6 +49,11 @@ static auto ErrnoToErrorCode(int errnum) -> std::error_code {
   return std::error_code(errnum, std::generic_category());
 }
 
+static auto ToLlvmTimePoint(TimePoint tp) -> llvm::sys::TimePoint<> {
+  return std::chrono::time_point_cast<llvm::sys::TimePoint<>::duration>(
+      Clock::to_sys(tp));
+}
+
 static auto HasFlag(OpenFlags flags, OpenFlags bit) -> bool {
   return (static_cast<int>(flags) & static_cast<int>(bit)) != 0;
 }
@@ -183,11 +188,9 @@ auto Internal::FileRefBase::UpdateTimes(std::optional<TimePoint> time_point)
     return FdError(std::make_error_code(std::errc::bad_file_descriptor),
                    error_format, fd_);
   }
-  TimePoint target_time =
-      time_point ? *time_point
-                 : std::chrono::time_point_cast<Duration>(Clock::now());
-  if (std::error_code ec =
-          llvm::sys::fs::setLastAccessAndModificationTime(fd_, target_time)) {
+  TimePoint target_time = time_point ? *time_point : Clock::now();
+  if (std::error_code ec = llvm::sys::fs::setLastAccessAndModificationTime(
+          fd_, ToLlvmTimePoint(target_time))) {
     return FdError(ec, error_format, fd_);
   }
   return Success();
@@ -478,11 +481,9 @@ auto DirRef::UpdateTimes(const std::filesystem::path& path,
                        "Dir::UpdateTimes to now on '{0}' relative to '{1}'");
   CARBON_ASSIGN_OR_RETURN(std::filesystem::path resolved,
                           ResolvePath(path, error_format));
-  TimePoint target_time =
-      time_point ? *time_point
-                 : std::chrono::time_point_cast<Duration>(Clock::now());
+  TimePoint target_time = time_point ? *time_point : Clock::now();
   if (std::error_code ec = llvm::sys::fs::setLastAccessAndModificationTime(
-          resolved.string(), target_time)) {
+          resolved.string(), ToLlvmTimePoint(target_time))) {
     return PathError(ec, error_format, path, DirPathForError());
   }
   return Success();

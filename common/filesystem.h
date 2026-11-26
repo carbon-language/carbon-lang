@@ -88,27 +88,24 @@ namespace Carbon::Filesystem {
 // Because these are by far the most common parameters and they have unambiguous
 // names, the enumerators are also available directly within the namespace.
 enum class CreationOptions {
-#ifdef _WIN32
   // Requires an existing file or directory.
   OpenExisting = 0,
 
+#ifdef _WIN32
   // Opens an existing file or directory, and create one otherwise.
-  OpenAlways = 1,
+  OpenAlways,
 
   // Opens and truncates an existing file or creates a new file. Provides
   // consistent behavior of an empty file regardless of the starting state. This
   // cannot be used for directories as they cannot be truncated on open. This is
   // essentially a short-cut for using `OpenAlways` and passing the
   // `OpenFlags::Truncate` below.
-  CreateAlways = 2,
+  CreateAlways,
 
   // Requires no existing file or directory and will error if one is found. Only
   // succeeds when it creates a new file or directory.
-  CreateNew = 3,
+  CreateNew,
 #else
-  // Requires an existing file or directory.
-  OpenExisting = 0,
-
   // Opens an existing file or directory, and create one otherwise.
   OpenAlways = O_CREAT,
 
@@ -223,10 +220,10 @@ using ModeType = mode_t;
 // the POSIX `st_mode` file type bits for direct extraction.
 enum class FileType : ModeType {
 #ifdef _WIN32
-  Directory = 0040000,
-  RegularFile = 0100000,
-  SymbolicLink = 0120000,
-  Unknown = 0,
+  Directory,
+  RegularFile,
+  SymbolicLink,
+  Unknown,
 #else
   // Portable file types that need to be supported across platform
   // implementations.
@@ -245,15 +242,9 @@ enum class FileType : ModeType {
 #endif
 };
 
-// Portable filesystem clock and duration types.
-//
-// `std::chrono::system_clock` has a standard Unix epoch (1970-01-01 UTC) across
-// Unix-like platforms and Windows, and `std::chrono::nanoseconds` (`int64_t`)
-// avoids `__int128` traits missing from Microsoft's STL while matching
-// `llvm::sys::TimePoint<>`.
-using Clock = std::chrono::system_clock;
-using Duration = std::chrono::nanoseconds;
-using TimePoint = std::chrono::time_point<Clock, Duration>;
+using Clock = std::chrono::file_clock;
+using Duration = Clock::duration;
+using TimePoint = Clock::time_point;
 
 // Enumerates the different open access modes available.
 //
@@ -261,9 +252,9 @@ using TimePoint = std::chrono::time_point<Clock, Duration>;
 // subset is available, and rarely needed directly.
 enum class OpenAccess {
 #ifdef _WIN32
-  ReadOnly = 1,
-  WriteOnly = 2,
-  ReadWrite = 3,
+  ReadOnly,
+  WriteOnly,
+  ReadWrite,
 #else
   ReadOnly = O_RDONLY,
   WriteOnly = O_WRONLY,
@@ -332,14 +323,18 @@ auto MakeTmpDirWithPrefix(std::filesystem::path prefix)
 // APIs to access non-portable implementation details when necessary.
 class FileStatus {
  public:
-#ifdef _WIN32
   // The size of the file in bytes.
   auto size() const -> int64_t {
+#ifdef _WIN32
     return is_symlink_ ? symlink_size_
                        : static_cast<int64_t>(status_.getSize());
+#else
+    return stat_buf_.st_size;
+#endif
   }
 
   auto type() const -> FileType {
+#ifdef _WIN32
     if (is_symlink_) {
       return FileType::SymbolicLink;
     }
@@ -353,42 +348,32 @@ class FileStatus {
       default:
         return FileType::Unknown;
     }
-  }
 #else
-  // The size of the file in bytes.
-  auto size() const -> int64_t { return stat_buf_.st_size; }
-
-  auto type() const -> FileType {
     return static_cast<FileType>(stat_buf_.st_mode &
                                  static_cast<ModeType>(FileType::UnixMask));
-  }
 #endif
+  }
 
   // Convenience predicates to test for specific values of `type()`.
   auto is_dir() const -> bool { return type() == FileType::Directory; }
   auto is_file() const -> bool { return type() == FileType::RegularFile; }
   auto is_symlink() const -> bool { return type() == FileType::SymbolicLink; }
 
-#ifdef _WIN32
   // The read, write, and execute permissions for user, group, and others. See
   // the `ModeType` documentation for how to interpret the result.
   auto permissions() const -> ModeType {
+#ifdef _WIN32
     return static_cast<ModeType>(status_.permissions()) & 0777;
-  }
-
-  auto mtime() const -> TimePoint { return status_.getLastModificationTime(); }
-
-  // Non-portable API only available on Windows. Returns LLVM's unique file
-  // identifier (volume serial + path/file hash).
-  auto win_unique_id() const -> llvm::sys::fs::UniqueID {
-    return status_.getUniqueID();
-  }
 #else
-  // The read, write, and execute permissions for user, group, and others. See
-  // the `ModeType` documentation for how to interpret the result.
-  auto permissions() const -> ModeType { return stat_buf_.st_mode & 0777; }
+    return stat_buf_.st_mode & 0777;
+#endif
+  }
 
   auto mtime() const -> TimePoint {
+#ifdef _WIN32
+    return Clock::from_sys(std::chrono::time_point_cast<Duration>(
+        status_.getLastModificationTime()));
+#else
     // Linux, FreeBSD, and OpenBSD all use `st_mtim`, but macOS uses a different
     // spelling.
 #if __APPLE__
@@ -396,10 +381,19 @@ class FileStatus {
 #else
     timespec ts = stat_buf_.st_mtim;
 #endif
-    TimePoint t(std::chrono::seconds(ts.tv_sec));
-    return t + std::chrono::nanoseconds(ts.tv_nsec);
+    Duration since_epoch = std::chrono::seconds(ts.tv_sec);
+    since_epoch += std::chrono::nanoseconds(ts.tv_nsec);
+    return Clock::from_sys(std::chrono::sys_time<Duration>(since_epoch));
+#endif
   }
 
+#ifdef _WIN32
+  // Non-portable API only available on Windows. Returns LLVM's unique file
+  // identifier (volume serial + path/file hash).
+  auto win_unique_id() const -> llvm::sys::fs::UniqueID {
+    return status_.getUniqueID();
+  }
+#else
   // Non-portable APIs only available on Unix-like systems. See the
   // documentation of the Unix `stat` structure fields they expose for their
   // meaning.
@@ -415,6 +409,9 @@ class FileStatus {
 
 #ifdef _WIN32
   llvm::sys::fs::file_status status_;
+  // NTFS reparse-point symlinks report a 0-byte data stream via
+  // `llvm::sys::fs::status`, so `Lstat` records symlink status and the target
+  // path length in bytes to match POSIX `lstat` semantics.
   bool is_symlink_ = false;
   int64_t symlink_size_ = 0;
 #else
@@ -433,8 +430,8 @@ class FileLock {
  public:
   enum class Kind {
 #ifdef _WIN32
-    Shared = 0,
-    Exclusive = 1,
+    Shared,
+    Exclusive,
 #else
     Shared = LOCK_SH,
     Exclusive = LOCK_EX,
@@ -485,18 +482,12 @@ class Internal::FileRefBase {
   // Returns true if this refers to a valid open file, and false otherwise.
   constexpr auto is_valid() const -> bool { return fd_ != -1; }
 
-#ifdef _WIN32
-  // Non-portable API only available on Windows. Returns the underlying CRT file
-  // descriptor, for platform calls such as `_isatty` and `_get_osfhandle`. The
+  // Returns the underlying file descriptor, for platform calls this type
+  // doesn't wrap (such as `isatty` and `ioctl` on Unix-like systems, or
+  // `_isatty` and `_get_osfhandle` on Windows). On Unix-like systems this is a
+  // POSIX file descriptor; on Windows it is a CRT file descriptor. The
   // descriptor remains owned by whatever owns this file.
-  constexpr auto win_crt_fd() const -> int { return fd_; }
-#else
-  // Non-portable API only available on Unix-like systems. Returns the
-  // underlying file descriptor, for the platform calls this type doesn't wrap,
-  // such as `isatty` and `ioctl`. The descriptor remains owned by whatever owns
-  // this file.
-  constexpr auto unix_fd() const -> int { return fd_; }
-#endif
+  constexpr auto fd() const -> int { return fd_; }
 
   // Reads the file status.
   //
@@ -821,11 +812,13 @@ class DirRef {
   constexpr DirRef() = default;
 
   // Returns true if this refers to a valid open directory, and false otherwise.
+  auto is_valid() const -> bool {
 #ifdef _WIN32
-  auto is_valid() const -> bool { return is_cwd_ || dir_path_ != nullptr; }
+    return is_cwd_ || dir_path_ != nullptr;
 #else
-  auto is_valid() const -> bool { return dfd_ != -1; }
+    return dfd_ != -1;
 #endif
+  }
 
   // Begin reading the entries in a directory.
   //
@@ -1185,20 +1178,19 @@ class Dir : public DirRef {
   Dir(Dir&& arg) noexcept
       : DirRef(std::exchange(arg.dir_path_, nullptr),
                std::exchange(arg.is_cwd_, false)) {}
-  auto operator=(Dir&& arg) noexcept -> Dir& {
-    Destroy();
-    dir_path_ = std::exchange(arg.dir_path_, nullptr);
-    is_cwd_ = std::exchange(arg.is_cwd_, false);
-    return *this;
-  }
 #else
   Dir(Dir&& arg) noexcept : DirRef(std::exchange(arg.dfd_, -1)) {}
+#endif
   auto operator=(Dir&& arg) noexcept -> Dir& {
     Destroy();
+#ifdef _WIN32
+    dir_path_ = std::exchange(arg.dir_path_, nullptr);
+    is_cwd_ = std::exchange(arg.is_cwd_, false);
+#else
     dfd_ = std::exchange(arg.dfd_, -1);
+#endif
     return *this;
   }
-#endif
   Dir(const Dir&) = delete;
   auto operator=(const Dir&) -> Dir& = delete;
   constexpr ~Dir();
@@ -1286,34 +1278,28 @@ class RemovingDir : public Dir {
 // directory. It can only be produced by iterating over a `DirRef::Reader`.
 class DirRef::Entry {
  public:
-#ifdef _WIN32
-  // The name of the entry.
-  auto name() const -> const char* { return name_.c_str(); }
-
-  auto is_unknown_type() const -> bool {
-    return !is_symlink_ && type_ == llvm::sys::fs::file_type::type_unknown;
-  }
-
-  auto is_known_dir() const -> bool {
-    return !is_symlink_ && type_ == llvm::sys::fs::file_type::directory_file;
-  }
-  auto is_known_regular_file() const -> bool {
-    return !is_symlink_ && type_ == llvm::sys::fs::file_type::regular_file;
-  }
-  auto is_known_symlink() const -> bool {
-    return is_symlink_ || type_ == llvm::sys::fs::file_type::symlink_file;
-  }
-#else
   // The name of the entry.
   //
   // This is exposed as a null-terminated C-string as that is the most common
   // representation.
-  auto name() const -> const char* { return dent_->d_name; }
+  auto name() const -> const char* {
+#ifdef _WIN32
+    return name_.c_str();
+#else
+    return dent_->d_name;
+#endif
+  }
 
   // Test if the entry has an unknown type. In this case, all other type
   // predicates will return false and the caller will have to directly `Lstat()`
   // the entry to determine its type.
-  auto is_unknown_type() const -> bool { return dent_->d_type == DT_UNKNOWN; }
+  auto is_unknown_type() const -> bool {
+#ifdef _WIN32
+    return !is_symlink_ && type_ == llvm::sys::fs::file_type::type_unknown;
+#else
+    return dent_->d_type == DT_UNKNOWN;
+#endif
+  }
 
   // Predicates to test for known entry types.
   //
@@ -1321,10 +1307,27 @@ class DirRef::Entry {
   // way to predict the set of possible values or narrow to that set. Different
   // platforms and even different versions of the same header may change the set
   // of types surfaced here.
-  auto is_known_dir() const -> bool { return dent_->d_type == DT_DIR; }
-  auto is_known_regular_file() const -> bool { return dent_->d_type == DT_REG; }
-  auto is_known_symlink() const -> bool { return dent_->d_type == DT_LNK; }
+  auto is_known_dir() const -> bool {
+#ifdef _WIN32
+    return !is_symlink_ && type_ == llvm::sys::fs::file_type::directory_file;
+#else
+    return dent_->d_type == DT_DIR;
 #endif
+  }
+  auto is_known_regular_file() const -> bool {
+#ifdef _WIN32
+    return !is_symlink_ && type_ == llvm::sys::fs::file_type::regular_file;
+#else
+    return dent_->d_type == DT_REG;
+#endif
+  }
+  auto is_known_symlink() const -> bool {
+#ifdef _WIN32
+    return is_symlink_ || type_ == llvm::sys::fs::file_type::symlink_file;
+#else
+    return dent_->d_type == DT_LNK;
+#endif
+  }
 
  private:
   friend Dir::Reader;
@@ -1415,27 +1418,25 @@ class DirRef::Reader : public DirRef {
   Reader(Reader&& arg) noexcept
       : DirRef(std::exchange(arg.dir_path_, nullptr),
                std::exchange(arg.is_cwd_, false)) {}
-  Reader(const Reader&) = delete;
-  auto operator=(Reader&& arg) noexcept -> Reader& {
-    Destroy();
-    dir_path_ = std::exchange(arg.dir_path_, nullptr);
-    is_cwd_ = std::exchange(arg.is_cwd_, false);
-    return *this;
-  }
 #else
   Reader(Reader&& arg) noexcept
       // The directory file descriptor isn't owning, but clear it for clarity.
       : DirRef(std::exchange(arg.dfd_, -1)),
         dirp_(std::exchange(arg.dirp_, nullptr)) {}
+#endif
   Reader(const Reader&) = delete;
   auto operator=(Reader&& arg) noexcept -> Reader& {
     Destroy();
+#ifdef _WIN32
+    dir_path_ = std::exchange(arg.dir_path_, nullptr);
+    is_cwd_ = std::exchange(arg.is_cwd_, false);
+#else
     // The directory file descriptor isn't owning, but clear it for clarity.
     dfd_ = std::exchange(arg.dfd_, -1);
     dirp_ = std::exchange(arg.dirp_, nullptr);
+#endif
     return *this;
   }
-#endif
   ~Reader() { Destroy(); }
 
   // Compute the begin and end iterators for reading the entries of the
@@ -1466,30 +1467,64 @@ namespace Internal {
 template <typename ErrorT>
 class ErrnoErrorBase : public ErrorBase<ErrorT> {
  public:
-#ifdef _WIN32
   // Accessors to test for specific kinds of errors that are portably available.
-  auto already_exists() const -> bool { return ec_ == std::errc::file_exists; }
-  auto is_dir() const -> bool { return ec_ == std::errc::is_a_directory; }
-  auto no_entity() const -> bool {
-    return ec_ == std::errc::no_such_file_or_directory;
+  auto already_exists() const -> bool {
+#ifdef _WIN32
+    return ec_ == std::errc::file_exists;
+#else
+    return errnum_ == EEXIST;
+#endif
   }
-  auto not_dir() const -> bool { return ec_ == std::errc::not_a_directory; }
+  auto is_dir() const -> bool {
+#ifdef _WIN32
+    return ec_ == std::errc::is_a_directory;
+#else
+    return errnum_ == EISDIR;
+#endif
+  }
+  auto no_entity() const -> bool {
+#ifdef _WIN32
+    return ec_ == std::errc::no_such_file_or_directory;
+#else
+    return errnum_ == ENOENT;
+#endif
+  }
+  auto not_dir() const -> bool {
+#ifdef _WIN32
+    return ec_ == std::errc::not_a_directory;
+#else
+    return errnum_ == ENOTDIR;
+#endif
+  }
   auto access_denied() const -> bool {
+#ifdef _WIN32
     return ec_ == std::errc::permission_denied;
+#else
+    return errnum_ == EACCES;
+#endif
   }
   auto would_block() const -> bool {
+#ifdef _WIN32
     return ec_ == std::errc::operation_would_block ||
            ec_ == std::errc::resource_unavailable_try_again ||
            ec_ == std::errc::no_lock_available;
+#else
+    return errnum_ == EWOULDBLOCK;
+#endif
   }
 
   // Specific to `Rmdir` and `Rename` operations that remove a directory name,
   // two different error values can be used.
   auto not_empty() const -> bool {
+#ifdef _WIN32
     return ec_ == std::errc::directory_not_empty ||
            ec_ == std::errc::file_exists;
+#else
+    return errnum_ == ENOTEMPTY || errnum_ == EEXIST;
+#endif
   }
 
+#ifdef _WIN32
   auto error_code() const -> std::error_code { return ec_; }
 
  protected:
@@ -1499,20 +1534,6 @@ class ErrnoErrorBase : public ErrorBase<ErrorT> {
  private:
   std::error_code ec_;
 #else
-  // Accessors to test for specific kinds of errors that are portably available.
-  auto already_exists() const -> bool { return errnum_ == EEXIST; }
-  auto is_dir() const -> bool { return errnum_ == EISDIR; }
-  auto no_entity() const -> bool { return errnum_ == ENOENT; }
-  auto not_dir() const -> bool { return errnum_ == ENOTDIR; }
-  auto access_denied() const -> bool { return errnum_ == EACCES; }
-  auto would_block() const -> bool { return errnum_ == EWOULDBLOCK; }
-
-  // Specific to `Rmdir` and `Rename` operations that remove a directory name,
-  // two different error values can be used.
-  auto not_empty() const -> bool {
-    return errnum_ == ENOTEMPTY || errnum_ == EEXIST;
-  }
-
   // Accessor for the `errno` based error number. This is not a portable API,
   // code using it will need to be ported to use a different API on Windows.
   auto unix_errnum() const -> int { return errnum_; }
@@ -1661,21 +1682,37 @@ inline auto DurationToTimespec(Duration d) -> timespec {
 }  // namespace Internal
 #endif
 
+consteval auto Stdin() -> ReadFileRef {
 #ifdef _WIN32
-consteval auto Stdin() -> ReadFileRef { return ReadFileRef(0); }
-consteval auto Stdout() -> WriteFileRef { return WriteFileRef(1); }
-consteval auto Stderr() -> WriteFileRef { return WriteFileRef(2); }
+  return ReadFileRef(0);
+#else
+  return ReadFileRef(STDIN_FILENO);
+#endif
+}
+
+consteval auto Stdout() -> WriteFileRef {
+#ifdef _WIN32
+  return WriteFileRef(1);
+#else
+  return WriteFileRef(STDOUT_FILENO);
+#endif
+}
+
+consteval auto Stderr() -> WriteFileRef {
+#ifdef _WIN32
+  return WriteFileRef(2);
+#else
+  return WriteFileRef(STDERR_FILENO);
+#endif
+}
 
 consteval auto Cwd() -> Dir {
+#ifdef _WIN32
   return Dir(/*dir_path=*/nullptr, /*is_cwd=*/true);
-}
 #else
-consteval auto Stdin() -> ReadFileRef { return ReadFileRef(STDIN_FILENO); }
-consteval auto Stdout() -> WriteFileRef { return WriteFileRef(STDOUT_FILENO); }
-consteval auto Stderr() -> WriteFileRef { return WriteFileRef(STDERR_FILENO); }
-
-consteval auto Cwd() -> Dir { return Dir(AT_FDCWD); }
+  return Dir(AT_FDCWD);
 #endif
+}
 
 inline auto Internal::FileRefBase::WriteCompleteBuffer(
     llvm::ArrayRef<std::byte> buffer) -> ErrorOr<Success, FdError> {
@@ -1822,6 +1859,8 @@ inline auto RemovingDir::Remove() && -> ErrorOr<Success, PathError> {
   return Cwd().Rmtree(path_);
 }
 
+inline auto Dir::Reader::end() -> Iterator { return Iterator(); }
+
 #ifdef _WIN32
 
 inline auto DirRef::MakePathError(const FdError& err,
@@ -1860,8 +1899,6 @@ constexpr auto Dir::Destroy() -> void {
   }
   is_cwd_ = false;
 }
-
-inline auto Dir::Reader::end() -> Iterator { return Iterator(); }
 
 inline auto Dir::Reader::Destroy() -> void {
   if (dir_path_ != nullptr) {
@@ -1908,7 +1945,8 @@ inline auto Internal::FileRefBase::UpdateTimes(
   }
 
   timespec times[2];
-  times[0] = Internal::DurationToTimespec(time_point->time_since_epoch());
+  times[0] = Internal::DurationToTimespec(
+      Clock::to_sys(*time_point).time_since_epoch());
   times[1] = times[0];
   if (futimens(fd_, times) == -1) {
     return FdError(errno, "File::UpdateTimes to a specific time on '{0}'", fd_);
@@ -2074,7 +2112,8 @@ inline auto DirRef::UpdateTimes(const std::filesystem::path& path,
   }
 
   timespec times[2];
-  times[0] = Internal::DurationToTimespec(time_point->time_since_epoch());
+  times[0] = Internal::DurationToTimespec(
+      Clock::to_sys(*time_point).time_since_epoch());
   times[1] = times[0];
   if (utimensat(dfd_, path.c_str(), times, /*flags*/ 0) == -1) {
     return PathError(
@@ -2257,8 +2296,6 @@ inline auto Dir::Reader::begin() -> Iterator {
   rewinddir(dirp_);
   return Iterator(dirp_);
 }
-
-inline auto Dir::Reader::end() -> Iterator { return Iterator(); }
 
 inline auto Dir::Reader::Destroy() -> void {
   if (dirp_) {

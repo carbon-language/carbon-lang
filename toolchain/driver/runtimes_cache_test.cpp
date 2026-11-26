@@ -21,7 +21,6 @@
 #include <variant>
 
 #include "common/check.h"
-#include "common/env.h"
 #include "common/error_test_helpers.h"
 #include "common/filesystem.h"
 #include "common/ostream.h"
@@ -115,13 +114,15 @@ TEST_F(RuntimesCacheTest, BuildSystemCache) {
   }
   auto restore_env = llvm::scope_exit([&] {
     if (orig_local_app_data) {
-      SetEnv(LocalAppDataEnv, orig_local_app_data->c_str());
+      CARBON_CHECK(_putenv_s(LocalAppDataEnv, orig_local_app_data->c_str()) ==
+                   0);
     } else {
-      UnsetEnv(LocalAppDataEnv);
+      CARBON_CHECK(_putenv_s(LocalAppDataEnv, "") == 0);
     }
   });
 
-  SetEnv(LocalAppDataEnv, local_app_data_path.string().c_str());
+  ASSERT_EQ(_putenv_s(LocalAppDataEnv, local_app_data_path.string().c_str()),
+            0);
 
   // Without a digest, fall back to a temporary cache.
   auto result = Runtimes::Cache::MakeSystem(bad_install);
@@ -142,11 +143,11 @@ TEST_F(RuntimesCacheTest, BuildSystemCache) {
   EXPECT_THAT(Runtimes::Cache::MakeSystem(install_), IsSuccess(_));
 
   // Empty, relative, and unset values fall back to a temporary cache.
-  SetEnv(LocalAppDataEnv, "");
+  ASSERT_EQ(_putenv_s(LocalAppDataEnv, ""), 0);
   EXPECT_THAT(Runtimes::Cache::MakeSystem(install_), IsSuccess(_));
-  SetEnv(LocalAppDataEnv, "relative\\cache");
+  ASSERT_EQ(_putenv_s(LocalAppDataEnv, "relative\\cache"), 0);
   EXPECT_THAT(Runtimes::Cache::MakeSystem(install_), IsSuccess(_));
-  UnsetEnv(LocalAppDataEnv);
+  ASSERT_EQ(_putenv_s(LocalAppDataEnv, ""), 0);
   result = Runtimes::Cache::MakeSystem(install_);
   ASSERT_THAT(result, IsSuccess(_));
   EXPECT_THAT(result->path().string(),
@@ -169,31 +170,22 @@ TEST_F(RuntimesCacheTest, BuildSystemCache) {
   // afterward to avoid test-to-test oddities.
   constexpr const char* XdgCacheEnv = "XDG_CACHE_HOME";
   constexpr const char* HomeEnv = "HOME";
-  std::optional<std::string> orig_xdg_cache;
-  if (const char* value = std::getenv(XdgCacheEnv)) {
-    orig_xdg_cache = value;
-  }
-  std::optional<std::string> orig_home;
-  if (const char* value = std::getenv(HomeEnv)) {
-    orig_home = value;
-  }
+  const char* orig_xdg_cache = getenv(XdgCacheEnv);
+  const char* orig_home = getenv(HomeEnv);
   auto restore_env = llvm::scope_exit([&] {
-    for (const auto& [env, orig] :
-         {std::pair<const char*, const std::optional<std::string>*>{
-              XdgCacheEnv, &orig_xdg_cache},
-          std::pair<const char*, const std::optional<std::string>*>{
-              HomeEnv, &orig_home}}) {
-      if (*orig) {
-        SetEnv(env, (*orig)->c_str());
+    for (const auto [env, orig] : {std::pair{XdgCacheEnv, orig_xdg_cache},
+                                   std::pair{HomeEnv, orig_home}}) {
+      if (orig) {
+        setenv(env, orig, /*overwrite*/ true);
       } else {
-        UnsetEnv(env);
+        unsetenv(env);
       }
     }
   });
 
   // Begin testing the basic logic of selecting different roots for the cache.
-  SetEnv(XdgCacheEnv, xdg_path.string().c_str());
-  SetEnv(HomeEnv, home_path.string().c_str());
+  setenv(XdgCacheEnv, xdg_path.string().c_str(), /*overwrite*/ true);
+  setenv(HomeEnv, home_path.string().c_str(), /*overwrite*/ true);
 
   // First check that even with all the environment set up, when we don't have a
   // digest file available, we bypass those options and use a temporary cache
@@ -221,7 +213,7 @@ TEST_F(RuntimesCacheTest, BuildSystemCache) {
 
   // Set the XDG environment to the empty string which should trigger using the
   // home directory.
-  SetEnv(XdgCacheEnv, "");
+  setenv(XdgCacheEnv, "", /*overwrite*/ true);
   result = Runtimes::Cache::MakeSystem(install_);
   ASSERT_THAT(result, IsSuccess(_));
   EXPECT_THAT(result->path().string(), StartsWith(home_cache_path.string()));
@@ -231,7 +223,7 @@ TEST_F(RuntimesCacheTest, BuildSystemCache) {
   EXPECT_TRUE(*test_home.Access(".cache"));
 
   // Same as with an empty string, but with a relative path instead.
-  SetEnv(XdgCacheEnv, "relative/cache/home");
+  setenv(XdgCacheEnv, "relative/cache/home", /*overwrite*/ true);
   result = Runtimes::Cache::MakeSystem(install_);
   ASSERT_THAT(result, IsSuccess(_));
   EXPECT_THAT(result->path().string(), StartsWith(home_cache_path.string()));
@@ -242,7 +234,7 @@ TEST_F(RuntimesCacheTest, BuildSystemCache) {
 
   // Same as with an empty string, but this time with an unset environment
   // variable.
-  UnsetEnv(XdgCacheEnv);
+  unsetenv(XdgCacheEnv);
   result = Runtimes::Cache::MakeSystem(install_);
   ASSERT_THAT(result, IsSuccess(_));
   EXPECT_THAT(result->path().string(), StartsWith(home_cache_path.string()));
@@ -254,13 +246,13 @@ TEST_F(RuntimesCacheTest, BuildSystemCache) {
   // Now check a bunch of different failure modes for the home directory
   // fallback. These should all end up creating temporary directories which
   // we'll test functionally at the end.
-  SetEnv(HomeEnv, "");
+  setenv(HomeEnv, "", /*overwrite*/ true);
   EXPECT_THAT(Runtimes::Cache::MakeSystem(install_), IsSuccess(_));
-  SetEnv(HomeEnv, "relative/home");
+  setenv(HomeEnv, "relative/home", /*overwrite*/ true);
   EXPECT_THAT(Runtimes::Cache::MakeSystem(install_), IsSuccess(_));
 
   // Correct the path and make sure it works again.
-  SetEnv(HomeEnv, home_path.string().c_str());
+  setenv(HomeEnv, home_path.string().c_str(), /*overwrite*/ true);
   result = Runtimes::Cache::MakeSystem(install_);
   ASSERT_THAT(result, IsSuccess(_));
   EXPECT_THAT(result->path().string(), StartsWith(home_cache_path.string()));

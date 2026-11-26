@@ -276,11 +276,7 @@ static auto GetColumns(int fd) -> std::optional<int> {
 
 auto Capabilities::Detect(Filesystem::WriteFileRef file,
                           Preferences preferences) -> Capabilities {
-#ifdef _WIN32
-  int fd = file.win_crt_fd();
-#else
-  int fd = file.unix_fd();
-#endif
+  int fd = file.fd();
 
   Capabilities capabilities;
   capabilities.is_terminal = IsTerminal(fd);

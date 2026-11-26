@@ -464,13 +464,13 @@ TEST_F(FilesystemTest, StandardStreams) {
   // The standard streams name descriptors the process already has, so these
   // are constants and never open or close anything.
 #ifdef _WIN32
-  static_assert(Stdin().win_crt_fd() == 0);
-  static_assert(Stdout().win_crt_fd() == 1);
-  static_assert(Stderr().win_crt_fd() == 2);
+  static_assert(Stdin().fd() == 0);
+  static_assert(Stdout().fd() == 1);
+  static_assert(Stderr().fd() == 2);
 #else
-  static_assert(Stdin().unix_fd() == STDIN_FILENO);
-  static_assert(Stdout().unix_fd() == STDOUT_FILENO);
-  static_assert(Stderr().unix_fd() == STDERR_FILENO);
+  static_assert(Stdin().fd() == STDIN_FILENO);
+  static_assert(Stdout().fd() == STDOUT_FILENO);
+  static_assert(Stderr().fd() == STDERR_FILENO);
 #endif
   EXPECT_TRUE(Stderr().is_valid());
 
