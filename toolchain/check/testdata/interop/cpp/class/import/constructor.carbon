@@ -88,7 +88,7 @@ fn CallG() {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   G(Cpp.NoDefault);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `NoDefault` into type implementing
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.NoDefault` into type implementing
   // CHECK:STDERR:        ·      ┃        `Core.Default & Core.Destroy`
   // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────

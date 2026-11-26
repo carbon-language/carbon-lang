@@ -2056,7 +2056,7 @@ auto CategoryConverter::DoStep(const SemIR::InstId expr_id,
           context_, loc_id_,
           {.type_id = SemIR::InstType::TypeId,
            .inst_id = expr_id,
-           .conversion_kind = SemIR::ElementIndex(target_.kind)},
+           .conversion_kind = target_.kind},
           context_.types().GetTypeInstId(
               context_.insts().Get(expr_id).type_id()))};
 
@@ -2322,7 +2322,7 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
            .target_id =
                context.bundles().AddCanonical(SemIR::ConvertAction::Target{
                    .target_type_inst_id = target_type_inst_id,
-                   .conversion_kind = SemIR::ElementIndex(target.kind)})},
+                   .conversion_kind = target.kind})},
           target_type_inst_id);
     }
 
@@ -2339,10 +2339,9 @@ static auto AddConvertActionIfDependent(Context& context, SemIR::LocId loc_id,
 auto PerformAction(Context& context, SemIR::LocId loc_id,
                    SemIR::ConvertAction action) -> SemIR::InstId {
   const auto& target_bundle = context.bundles().Get(action.target_id);
-  ConversionTarget target = {
-      .kind = ConversionTarget::Kind(target_bundle.conversion_kind.index),
-      .type_id = context.types().GetTypeIdForTypeInstId(
-          target_bundle.target_type_inst_id)};
+  ConversionTarget target = {.kind = target_bundle.conversion_kind,
+                             .type_id = context.types().GetTypeIdForTypeInstId(
+                                 target_bundle.target_type_inst_id)};
 
   auto expr_id =
       PerformBuiltinConversion(context, loc_id, action.inst_id, target);
@@ -2353,7 +2352,7 @@ auto PerformAction(Context& context, SemIR::LocId loc_id,
 auto PerformAction(Context& context, SemIR::LocId loc_id,
                    SemIR::ConvertToCategoryAction action) -> SemIR::InstId {
   ConversionTarget target = {
-      .kind = ConversionTarget::Kind(action.conversion_kind.index),
+      .kind = action.conversion_kind,
       .type_id = context.insts().Get(action.inst_id).type_id()};
 
   return PerformCategoryConversion(context, loc_id, action.inst_id, target);

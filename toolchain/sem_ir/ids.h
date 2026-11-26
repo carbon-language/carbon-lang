@@ -626,6 +626,106 @@ inline constexpr FloatKind FloatKind::BFloat16 = FloatKind(4);
 inline constexpr FloatKind FloatKind::X87Float80 = FloatKind(5);
 inline constexpr FloatKind FloatKind::PPCFloat128 = FloatKind(6);
 
+// The kind of target for a type or expression category conversion.
+struct ConversionTargetKind : public IdBase<ConversionTargetKind> {
+  // Not used by `Print`, but for `IdKind`.
+  static constexpr llvm::StringLiteral Label = "conversion_target_kind";
+
+  enum class RawEnum : int8_t {
+    // Perform no conversion. The source expression must already have the target
+    // type.
+    NoOp,
+    // Convert to a value of the target type.
+    Value,
+    // Convert to either a value or a reference of the target type.
+    ValueOrRef,
+    // Convert to a durable reference of the target type.
+    DurableRef,
+    // Convert to a reference, suitable for binding to a reference parameter.
+    // This allows both durable and ephemeral references. The restriction that
+    // only a `ref self` parameter can bind to an ephemeral reference is
+    // enforced separately when handling `ref` tags on call arguments.
+    RefParam,
+    // Equivalent to RefParam, except that the source expression is not required
+    // to be marked with a `ref` tag, such as an argument to a `ref self`
+    // parameter or an operator operand.
+    UnmarkedRefParam,
+    // Convert to a reference of the target type, for use as the argument to a
+    // C++ thunk.
+    CppThunkRef,
+    // Convert for an explicit `as` cast. This allows any expression category
+    // as the result, and uses the `As` interface instead of the `ImplicitAs`
+    // interface.
+    ExplicitAs,
+    // Convert for an explicit `unsafe as` cast. This allows any expression
+    // category as the result, and uses the `UnsafeAs` interface instead of the
+    // `As` or `ImplicitAs` interface.
+    ExplicitUnsafeAs,
+    // The result of the conversion is discarded. It can't be an initializing
+    // expression, but can be anything else.
+    Discarded,
+    // Convert to an initializing expression that uses the target type's
+    // initializing representation. The resulting expression will usually be a
+    // repr-initializing expression, but may be an in-place initializing
+    // expression if the source expression was. If `storage_id` is present, it
+    // is used as the storage argument for the converted expression, and it must
+    // be present if the initializing representation might be in-place.
+    Initializing,
+    // Convert to an in-place initializing expression whose storage is
+    // designated by `storage_id` (which must not be `None`).
+    InPlaceInitializing,
+  };
+
+  static const ConversionTargetKind NoOp;
+  static const ConversionTargetKind Value;
+  static const ConversionTargetKind ValueOrRef;
+  static const ConversionTargetKind DurableRef;
+  static const ConversionTargetKind RefParam;
+  static const ConversionTargetKind UnmarkedRefParam;
+  static const ConversionTargetKind CppThunkRef;
+  static const ConversionTargetKind ExplicitAs;
+  static const ConversionTargetKind ExplicitUnsafeAs;
+  static const ConversionTargetKind Discarded;
+  static const ConversionTargetKind Initializing;
+  static const ConversionTargetKind InPlaceInitializing;
+
+  using IdBase::IdBase;
+
+  // Enable conversion to the raw enum type for use in `switch` and `case`.
+  // NOLINTNEXTLINE(google-explicit-constructor)
+  explicit(false) constexpr operator RawEnum() const {
+    return static_cast<RawEnum>(index);
+  }
+
+  auto Print(llvm::raw_ostream& out) const -> void;
+};
+
+inline constexpr ConversionTargetKind ConversionTargetKind::NoOp =
+    ConversionTargetKind(static_cast<int32_t>(RawEnum::NoOp));
+inline constexpr ConversionTargetKind ConversionTargetKind::Value =
+    ConversionTargetKind(static_cast<int32_t>(RawEnum::Value));
+inline constexpr ConversionTargetKind ConversionTargetKind::ValueOrRef =
+    ConversionTargetKind(static_cast<int32_t>(RawEnum::ValueOrRef));
+inline constexpr ConversionTargetKind ConversionTargetKind::DurableRef =
+    ConversionTargetKind(static_cast<int32_t>(RawEnum::DurableRef));
+inline constexpr ConversionTargetKind ConversionTargetKind::RefParam =
+    ConversionTargetKind(static_cast<int32_t>(RawEnum::RefParam));
+inline constexpr ConversionTargetKind ConversionTargetKind::UnmarkedRefParam =
+    ConversionTargetKind(static_cast<int32_t>(RawEnum::UnmarkedRefParam));
+inline constexpr ConversionTargetKind ConversionTargetKind::CppThunkRef =
+    ConversionTargetKind(static_cast<int32_t>(RawEnum::CppThunkRef));
+inline constexpr ConversionTargetKind ConversionTargetKind::ExplicitAs =
+    ConversionTargetKind(static_cast<int32_t>(RawEnum::ExplicitAs));
+inline constexpr ConversionTargetKind ConversionTargetKind::ExplicitUnsafeAs =
+    ConversionTargetKind(static_cast<int32_t>(RawEnum::ExplicitUnsafeAs));
+inline constexpr ConversionTargetKind ConversionTargetKind::Discarded =
+    ConversionTargetKind(static_cast<int32_t>(RawEnum::Discarded));
+inline constexpr ConversionTargetKind ConversionTargetKind::Initializing =
+    ConversionTargetKind(static_cast<int32_t>(RawEnum::Initializing));
+inline constexpr ConversionTargetKind
+    ConversionTargetKind::InPlaceInitializing = ConversionTargetKind(
+        static_cast<int32_t>(RawEnum::InPlaceInitializing));
+
 // An X-macro for special names. Uses should look like:
 //
 //   #define CARBON_SPECIAL_NAME_ID_FOR_XYZ(Name) ...

@@ -11,11 +11,13 @@
 
 #include "clang/AST/Type.h"
 #include "common/concepts.h"
+#include "common/ostream.h"
 #include "common/raw_string_ostream.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/entity_with_params_base.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/inst_categories.h"
 #include "toolchain/sem_ir/inst_kind.h"
 #include "toolchain/sem_ir/singleton_insts.h"
 #include "toolchain/sem_ir/specific_interface.h"
@@ -31,21 +33,23 @@ namespace Carbon::SemIR {
 // parenthesized if its precedence is lower than that required by the enclosing
 // syntax.
 //
-// Carbon's precedence is a partial order, not a total order, but the only
-// enclosing syntax that we currently check for is prefix and postfix operators,
-// which have higher precedence than all infix operators, so a total order
-// suffices for now.
+// Carbon's precedence is a partial order, not a total order, but the enclosing
+// syntax that we currently check for only requires comparing against `Primary`,
+// `Prefix`, `PostfixStar`, and `As`, where a total order suffices (with
+// `parenthesize_equal` used for non-associative operators like `as`).
 enum class Precedence : int8_t {
+  // `not A`
+  LogicalPrefix = -6,
   // `A where ...`
   Where = -5,
   // `A & B`
   BitwiseAnd = -4,
-  // `A as B`
+  // `A as B`, `A unsafe as B`
   As = -3,
   // `T*`
   PostfixStar = -2,
-  // `const T`, `partial T`
-  PrefixType = -1,
+  // `const T`, `partial T`, `&x`, `*x`
+  Prefix = -1,
   // Names, literals, calls, member access, and anything parenthesized or
   // otherwise bracketed.
   Primary = 0,
@@ -56,7 +60,15 @@ static auto GetPrecedence(const File& sem_ir, InstId inst_id) -> Precedence {
   while (inst_id.has_value()) {
     auto inst = sem_ir.insts().Get(inst_id);
     switch (inst.kind()) {
+      case ArrayIndex::Kind:
       case Call::Kind:
+      case ClassElementAccess::Kind:
+      case ImportRefLoaded::Kind:
+      case SpecificConstant::Kind:
+      case StructAccess::Kind:
+      case StructLiteral::Kind:
+      case TupleLiteral::Kind:
+      case TypeLiteral::Kind:
       case TypeOfInst::Kind: {
         // These print their constant value instead, if it's different.
         auto const_inst_id =
@@ -67,10 +79,136 @@ static auto GetPrecedence(const File& sem_ir, InstId inst_id) -> Precedence {
         inst_id = const_inst_id;
         break;
       }
-      case FacetAccessType::Kind: {
-        inst_id = inst.As<FacetAccessType>().facet_value_inst_id;
+      case SpliceInst::Kind: {
+        auto const_inst_id =
+            sem_ir.constant_values().GetConstantInstId(inst_id);
+        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
+                      ? const_inst_id
+                      : inst.As<SpliceInst>().inst_id;
         break;
       }
+      case SpecificInst::Kind: {
+        auto const_inst_id =
+            sem_ir.constant_values().GetConstantInstId(inst_id);
+        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
+                      ? const_inst_id
+                      : inst.As<SpecificInst>().inst_id;
+        break;
+      }
+      case AcquireValue::Kind: {
+        auto const_inst_id =
+            sem_ir.constant_values().GetConstantInstId(inst_id);
+        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
+                      ? const_inst_id
+                      : inst.As<AcquireValue>().value_id;
+        break;
+      }
+      case AsCompatible::Kind: {
+        auto const_inst_id =
+            sem_ir.constant_values().GetConstantInstId(inst_id);
+        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
+                      ? const_inst_id
+                      : inst.As<AsCompatible>().source_id;
+        break;
+      }
+      case Converted::Kind: {
+        auto const_inst_id =
+            sem_ir.constant_values().GetConstantInstId(inst_id);
+        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
+                      ? const_inst_id
+                      : inst.As<Converted>().result_id;
+        break;
+      }
+      case SpliceBlock::Kind: {
+        auto const_inst_id =
+            sem_ir.constant_values().GetConstantInstId(inst_id);
+        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
+                      ? const_inst_id
+                      : inst.As<SpliceBlock>().result_id;
+        break;
+      }
+      case Temporary::Kind: {
+        auto const_inst_id =
+            sem_ir.constant_values().GetConstantInstId(inst_id);
+        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
+                      ? const_inst_id
+                      : inst.As<Temporary>().init_id;
+        break;
+      }
+      case ValueOfInitializer::Kind: {
+        auto const_inst_id =
+            sem_ir.constant_values().GetConstantInstId(inst_id);
+        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
+                      ? const_inst_id
+                      : inst.As<ValueOfInitializer>().init_id;
+        break;
+      }
+      case ConvertToCategoryAction::Kind:
+        inst_id = inst.As<ConvertToCategoryAction>().inst_id;
+        break;
+      case ConvertToValueAction::Kind:
+        inst_id = inst.As<ConvertToValueAction>().inst_id;
+        break;
+      case ConvertAction::Kind: {
+        auto convert = inst.As<ConvertAction>();
+        auto kind = sem_ir.bundles().Get(convert.target_id).conversion_kind;
+        switch (kind) {
+          case ConversionTargetKind::ExplicitAs:
+          case ConversionTargetKind::ExplicitUnsafeAs:
+            return Precedence::As;
+          case ConversionTargetKind::NoOp:
+          case ConversionTargetKind::Value:
+          case ConversionTargetKind::ValueOrRef:
+          case ConversionTargetKind::DurableRef:
+          case ConversionTargetKind::RefParam:
+          case ConversionTargetKind::UnmarkedRefParam:
+          case ConversionTargetKind::CppThunkRef:
+          case ConversionTargetKind::Discarded:
+          case ConversionTargetKind::Initializing:
+          case ConversionTargetKind::InPlaceInitializing:
+            inst_id = convert.inst_id;
+            break;
+        }
+        break;
+      }
+      case InitializeAction::Kind:
+        inst_id = inst.As<InitializeAction>().init_id;
+        break;
+      case CallerPatternMatchAction::Kind:
+        inst_id = sem_ir.bundles()
+                      .Get(inst.As<CallerPatternMatchAction>().args_id)
+                      .arg_id;
+        break;
+      case TupleAccess::Kind: {
+        auto const_inst_id =
+            sem_ir.constant_values().GetConstantInstId(inst_id);
+        if (const_inst_id.has_value() && const_inst_id != inst_id) {
+          inst_id = const_inst_id;
+          break;
+        }
+        auto access = inst.As<TupleAccess>();
+        if (access.index.index == 0 &&
+            sem_ir.insts().Is<InitializeAction>(access.tuple_id)) {
+          inst_id = access.tuple_id;
+          break;
+        }
+        return Precedence::Primary;
+      }
+      case FacetAccessType::Kind:
+        inst_id = inst.As<FacetAccessType>().facet_value_inst_id;
+        break;
+      case GlobalRef::Kind:
+        inst_id = inst.As<GlobalRef>().inst_id;
+        break;
+      case InstValue::Kind:
+        inst_id = inst.As<InstValue>().inst_id;
+        break;
+      case TemplateInst::Kind:
+        inst_id = inst.As<TemplateInst>().inst_id;
+        break;
+      case ValueAsRef::Kind:
+        inst_id = inst.As<ValueAsRef>().value_id;
+        break;
       case FacetType::Kind: {
         const auto& info = sem_ir.declared_facet_types().Get(
             inst.As<FacetType>().declared_facet_type_id);
@@ -89,19 +227,161 @@ static auto GetPrecedence(const File& sem_ir, InstId inst_id) -> Precedence {
         return Precedence::Primary;
       }
       case FacetValue::Kind:
+      case IdentifiedWitness::Kind:
       case LookupImplWitness::Kind:
         return Precedence::As;
       case PointerType::Kind:
         return Precedence::PostfixStar;
+      case AddrOf::Kind:
+      case AddrOfAction::Kind:
       case ConstType::Kind:
+      case Deref::Kind:
       case PartialType::Kind:
-        return Precedence::PrefixType;
+      case RefTagExpr::Kind:
+        return Precedence::Prefix;
+      case UnaryOperatorNot::Kind: {
+        auto const_inst_id =
+            sem_ir.constant_values().GetConstantInstId(inst_id);
+        if (const_inst_id.has_value() && const_inst_id != inst_id) {
+          inst_id = const_inst_id;
+          break;
+        }
+        return Precedence::LogicalPrefix;
+      }
       default:
         // TODO: Handle other kinds of expressions with precedence.
         return Precedence::Primary;
     }
   }
   return Precedence::Primary;
+}
+
+// Returns whether `value_id` names an entity whose own name is `name_id`, so
+// that stringifying `value_id` preserves the name written in a `NameRef` while
+// also including any enclosing scope or generic arguments.
+static auto TargetMatchesNameRef(const File& sem_ir, InstId value_id,
+                                 NameId name_id) -> bool {
+  while (value_id.has_value()) {
+    auto inst = sem_ir.insts().Get(value_id);
+    CARBON_KIND_SWITCH(inst) {
+      case ClassDecl::Kind:
+      case ImportRefLoaded::Kind:
+      case InterfaceDecl::Kind:
+      case NamedConstraintDecl::Kind:
+      case SpecificConstant::Kind: {
+        auto const_inst_id =
+            sem_ir.constant_values().GetConstantInstId(value_id);
+        if (!const_inst_id.has_value() || const_inst_id == value_id) {
+          return false;
+        }
+        value_id = const_inst_id;
+        continue;
+      }
+      case CARBON_KIND(SpecificInst specific_inst): {
+        auto const_inst_id =
+            sem_ir.constant_values().GetConstantInstId(value_id);
+        value_id = (const_inst_id.has_value() && const_inst_id != value_id)
+                       ? const_inst_id
+                       : specific_inst.inst_id;
+        continue;
+      }
+      case CARBON_KIND(AssociatedEntity assoc_entity): {
+        auto assoc_type =
+            sem_ir.types().GetAs<AssociatedEntityType>(assoc_entity.type_id);
+        const auto& interface =
+            sem_ir.interfaces().Get(assoc_type.interface_id);
+        if (!interface.associated_entities_id.has_value()) {
+          return false;
+        }
+        auto entities =
+            sem_ir.inst_blocks().Get(interface.associated_entities_id);
+        size_t index = assoc_entity.index.index;
+        if (index >= entities.size()) {
+          return false;
+        }
+        value_id = entities[index];
+        continue;
+      }
+      case CARBON_KIND(AssociatedConstantDecl decl):
+        return sem_ir.associated_constants().Get(decl.assoc_const_id).name_id ==
+               name_id;
+      case CARBON_KIND(BaseDecl _):
+        return name_id == NameId::Base;
+      case CARBON_KIND(ClassType class_type):
+        return sem_ir.classes().Get(class_type.class_id).name_id == name_id;
+      case CARBON_KIND(CppOverloadSetValue overload):
+        return sem_ir.cpp_overload_sets()
+                   .Get(overload.overload_set_id)
+                   .name_id == name_id;
+      case CARBON_KIND(FieldDecl decl):
+        return sem_ir.fields().Get(decl.field_id).name_id == name_id;
+      case CARBON_KIND(FunctionDecl decl):
+        return sem_ir.functions().Get(decl.function_id).name_id == name_id;
+      case CARBON_KIND(Namespace ns):
+        return sem_ir.name_scopes().Get(ns.name_scope_id).name_id() == name_id;
+      case CARBON_KIND(ImportRefUnloaded import_ref):
+        return import_ref.entity_name_id.has_value() &&
+               sem_ir.entity_names().Get(import_ref.entity_name_id).name_id ==
+                   name_id;
+      case CARBON_KIND_ANY(AnyBindingOrExportDecl, binding):
+        return sem_ir.entity_names().Get(binding.entity_name_id).name_id ==
+               name_id;
+      case CARBON_KIND(FacetType facet_type): {
+        const auto& info = sem_ir.declared_facet_types().Get(
+            facet_type.declared_facet_type_id);
+        if (info.other_requirements || !info.rewrite_constraints.empty() ||
+            !info.self_impls_constraints.empty() ||
+            !info.self_impls_named_constraints.empty() ||
+            !info.type_impls_interfaces.empty() ||
+            !info.type_impls_named_constraints.empty()) {
+          return false;
+        }
+        if (info.extend_constraints.size() == 1 &&
+            info.extend_named_constraints.empty()) {
+          return sem_ir.interfaces()
+                     .Get(info.extend_constraints[0].interface_id)
+                     .name_id == name_id;
+        }
+        if (info.extend_constraints.empty() &&
+            info.extend_named_constraints.size() == 1) {
+          return sem_ir.named_constraints()
+                     .Get(info.extend_named_constraints[0].named_constraint_id)
+                     .name_id == name_id;
+        }
+        return false;
+      }
+      case CARBON_KIND(StructValue struct_val): {
+        if (!sem_ir.inst_blocks().Get(struct_val.elements_id).empty()) {
+          return false;
+        }
+        CARBON_KIND_SWITCH(sem_ir.insts().Get(sem_ir.types().GetTypeInstId(
+                               struct_val.type_id))) {
+          case CARBON_KIND(FunctionType fn_type):
+            return sem_ir.functions().Get(fn_type.function_id).name_id ==
+                   name_id;
+          case CARBON_KIND(ParameterizedClassType param_class):
+            return sem_ir.classes().Get(param_class.class_id).name_id ==
+                   name_id;
+          case CARBON_KIND(GenericInterfaceType generic_interface):
+            return sem_ir.interfaces()
+                       .Get(generic_interface.interface_id)
+                       .name_id == name_id;
+          case CARBON_KIND(GenericNamedConstraintType generic_constraint):
+            return sem_ir.named_constraints()
+                       .Get(generic_constraint.named_constraint_id)
+                       .name_id == name_id;
+          case CARBON_KIND(CppTemplateNameType cpp_template):
+            return sem_ir.entity_names().Get(cpp_template.name_id).name_id ==
+                   name_id;
+          default:
+            return false;
+        }
+      }
+      default:
+        return false;
+    }
+  }
+  return false;
 }
 
 namespace {
@@ -128,12 +408,22 @@ class StepStack {
   // Support `Push` for a qualified entity name. e.g., `A.B.C`.
   using EntityNameItem = std::pair<const EntityWithParamsBase&, SpecificId>;
 
+  // Support `Push` for an instruction that should be parenthesized if its
+  // precedence is lower than `min_precedence` (or equal when
+  // `parenthesize_equal` is true).
+  struct ParenthesizedInst {
+    InstId inst_id;
+    Precedence min_precedence;
+    bool parenthesize_equal = false;
+  };
+
   // The full set of things which can be pushed, including all members of
   // `Step`.
-  using PushItem = std::variant<InstId, llvm::StringRef, NameId, ElementIndex,
-                                QualifiedNameItem, EntityNameItem, EntityNameId,
-                                SpecificNamedConstraint, SpecificInterface,
-                                TypeId, llvm::ListSeparator*>;
+  using PushItem =
+      std::variant<InstId, ParenthesizedInst, llvm::StringRef, NameId,
+                   ElementIndex, QualifiedNameItem, EntityNameItem,
+                   EntityNameId, SpecificNamedConstraint, SpecificInterface,
+                   TypeId, llvm::ListSeparator*>;
 
   // Starts a new stack, which always contains the first instruction to
   // stringify.
@@ -211,6 +501,20 @@ class StepStack {
                    specific_named_constraint.specific_id);
   }
 
+  // Pushes an instruction, wrapped in parentheses if its precedence requires
+  // it.
+  auto PushParenthesizedInst(ParenthesizedInst paren_inst) -> void {
+    auto prec = GetPrecedence(*sem_ir_, paren_inst.inst_id);
+    if (prec < paren_inst.min_precedence ||
+        (paren_inst.parenthesize_equal && prec == paren_inst.min_precedence)) {
+      PushString(")");
+      PushInstId(paren_inst.inst_id);
+      PushString("(");
+    } else {
+      PushInstId(paren_inst.inst_id);
+    }
+  }
+
   // Pushes a sequence of items onto the stack. This handles reversal, such that
   // the caller can pass items in print order instead of stack order.
   //
@@ -222,6 +526,10 @@ class StepStack {
       CARBON_KIND_SWITCH(item) {
         case CARBON_KIND(InstId inst_id): {
           PushInstId(inst_id);
+          break;
+        }
+        case CARBON_KIND(ParenthesizedInst paren_inst): {
+          PushParenthesizedInst(paren_inst);
           break;
         }
         case CARBON_KIND(llvm::StringRef string): {
@@ -366,6 +674,8 @@ class Stringifier {
             InstT::Kind.constant_kind() == InstConstantKind::Indirect ||
             std::same_as<InstT, WhereExpr>,
         "Types should have a dedicated overload");
+    static_assert(!InstT::Kind.is_action(),
+                  "Actions should have a dedicated overload");
     // TODO: We should have Stringify support for all types where
     // InstT::Kind.constant_kind() is neither Never nor Indirect.
     StringifyInstDefault(inst_id, inst);
@@ -378,9 +688,55 @@ class Stringifier {
     *out_ << InstT::Kind.ir_name();
   }
 
+  template <typename InstT>
+    requires(SameAsOneOf<InstT, AccessMemberAction, AccessOptionalMemberAction>)
+  auto StringifyInst(InstId /*inst_id*/, InstT inst) -> void {
+    step_stack_->Push(
+        StepStack::ParenthesizedInst{inst.base_id, Precedence::Primary}, ".",
+        inst.name_id);
+  }
+
+  template <typename InstT>
+    requires(SameAsOneOf<InstT, AcquireValue, ValueAsRef>)
+  auto StringifyInst(InstId inst_id, InstT inst) -> void {
+    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
+    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+      step_stack_->PushInstId(const_inst_id);
+      return;
+    }
+    step_stack_->PushInstId(inst.value_id);
+  }
+
+  template <typename InstT>
+    requires(SameAsOneOf<InstT, AddrOf, AddrOfAction>)
+  auto StringifyInst(InstId /*inst_id*/, InstT inst) -> void {
+    step_stack_->Push(
+        "&", StepStack::ParenthesizedInst{inst.lvalue_id, Precedence::Prefix});
+  }
+
+  auto StringifyInst(InstId inst_id, ArrayIndex inst) -> void {
+    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
+    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+      step_stack_->PushInstId(const_inst_id);
+      return;
+    }
+    step_stack_->Push(
+        StepStack::ParenthesizedInst{inst.array_id, Precedence::Primary}, "[",
+        inst.index_id, "]");
+  }
+
   auto StringifyInst(InstId /*inst_id*/, ArrayType inst) -> void {
     *out_ << "<builtin array(";
     step_stack_->Push(inst.element_type_inst_id, ", ", inst.bound_id, ")>");
+  }
+
+  auto StringifyInst(InstId inst_id, AsCompatible inst) -> void {
+    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
+    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+      step_stack_->PushInstId(const_inst_id);
+      return;
+    }
+    step_stack_->PushInstId(inst.source_id);
   }
 
   auto StringifyInst(InstId /*inst_id*/, AssociatedConstantDecl inst) -> void {
@@ -390,18 +746,104 @@ class Stringifier {
                                    assoc_const.name_id);
   }
 
+  auto PushAssociatedEntityName(InstId entity_inst_id) -> void {
+    CARBON_KIND_SWITCH(sem_ir_->insts().Get(entity_inst_id)) {
+      case CARBON_KIND(AssociatedConstantDecl associated_const): {
+        step_stack_->PushNameId(sem_ir_->associated_constants()
+                                    .Get(associated_const.assoc_const_id)
+                                    .name_id);
+        break;
+      }
+      case CARBON_KIND(FunctionDecl function_decl): {
+        const auto& function =
+            sem_ir_->functions().Get(function_decl.function_id);
+        step_stack_->PushNameId(function.name_id);
+        break;
+      }
+      case CARBON_KIND_ANY(AnyImportRef, import_ref): {
+        if (import_ref.entity_name_id.has_value()) {
+          step_stack_->PushNameId(
+              sem_ir_->entity_names().Get(import_ref.entity_name_id).name_id);
+          break;
+        }
+        step_stack_->PushInstId(entity_inst_id);
+        break;
+      }
+      default: {
+        step_stack_->PushInstId(entity_inst_id);
+        break;
+      }
+    }
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, AssociatedEntity inst) -> void {
+    auto assoc_type =
+        sem_ir_->types().GetAs<AssociatedEntityType>(inst.type_id);
+    auto specific_interface = assoc_type.GetSpecificInterface();
+    const auto& interface =
+        sem_ir_->interfaces().Get(specific_interface.interface_id);
+    if (!interface.associated_entities_id.has_value()) {
+      step_stack_->Push(specific_interface, ".(TODO: element ", inst.index,
+                        ")");
+      return;
+    }
+    auto entities =
+        sem_ir_->inst_blocks().Get(interface.associated_entities_id);
+    size_t index = inst.index.index;
+    CARBON_CHECK(index < entities.size(), "Access out of bounds.");
+    step_stack_->PushResumeQualfiedNames();
+    PushAssociatedEntityName(entities[index]);
+    step_stack_->PushStopQualfiedNames();
+    step_stack_->Push(specific_interface, ".");
+  }
+
   auto StringifyInst(InstId /*inst_id*/, AssociatedEntityType inst) -> void {
     *out_ << "<associated entity in ";
     step_stack_->Push(">");
     step_stack_->PushSpecificInterface(inst.GetSpecificInterface());
   }
 
+  auto StringifyInst(InstId /*inst_id*/, BaseDecl inst) -> void {
+    if (auto unbound =
+            sem_ir_->types().TryGetAs<UnboundElementType>(inst.type_id)) {
+      step_stack_->Push(
+          StepStack::ParenthesizedInst{unbound->class_type_inst_id,
+                                       Precedence::Primary},
+          ".base");
+      return;
+    }
+    *out_ << "base";
+  }
+
   auto StringifyInst(InstId /*inst_id*/, BoolLiteral inst) -> void {
     step_stack_->Push(inst.value.ToBool() ? "true" : "false");
   }
 
+  auto StringifyInst(InstId /*inst_id*/, BoundMethod inst) -> void {
+    auto callee = GetCallee(*sem_ir_, inst.function_decl_id);
+    if (auto* fn = std::get_if<CalleeFunction>(&callee)) {
+      const auto& function = sem_ir_->functions().Get(fn->function_id);
+      step_stack_->Push(
+          StepStack::ParenthesizedInst{inst.object_id, Precedence::Primary},
+          ".", function.name_id);
+      return;
+    }
+    if (auto* overload = std::get_if<CalleeCppOverloadSet>(&callee)) {
+      const auto& overload_set =
+          sem_ir_->cpp_overload_sets().Get(overload->cpp_overload_set_id);
+      step_stack_->Push(
+          StepStack::ParenthesizedInst{inst.object_id, Precedence::Primary},
+          ".", overload_set.name_id);
+      return;
+    }
+    step_stack_->Push(
+        StepStack::ParenthesizedInst{inst.object_id, Precedence::Primary}, ".(",
+        inst.function_decl_id, ")");
+  }
+
   template <typename InstT>
-    requires(SameAsOneOf<InstT, AliasBinding, SymbolicBinding, ExportDecl>)
+    requires(SameAsOneOf<InstT, AliasBinding, SymbolicBinding, WrapperBinding,
+                         ExportDecl>)
   auto StringifyInst(InstId /*inst_id*/, InstT inst) -> void {
     step_stack_->PushEntityNameId(inst.entity_name_id);
   }
@@ -579,6 +1021,67 @@ class Stringifier {
     }
   }
 
+  auto StringifyInst(InstId /*inst_id*/, CallAction inst) -> void {
+    auto inst_ids = sem_ir_->inst_blocks().Get(inst.inst_block_id);
+    CARBON_CHECK(!inst_ids.empty());
+    auto callee_id = inst_ids.front();
+    auto arg_ids = inst_ids.drop_front();
+
+    step_stack_->PushString(")");
+    llvm::ListSeparator sep;
+    for (auto arg_id : llvm::reverse(arg_ids)) {
+      step_stack_->Push(arg_id, &sep);
+    }
+    step_stack_->Push(
+        StepStack::ParenthesizedInst{callee_id, Precedence::Primary}, "(");
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, CalleePatternMatchAction inst)
+      -> void {
+    auto args = sem_ir_->bundles().Get(inst.args_id);
+    if (auto splice = sem_ir_->insts().TryGetAs<SpliceInst>(args.pattern_id)) {
+      if (auto form_param = sem_ir_->insts().TryGetAs<FormParamPatternAction>(
+              splice->inst_id);
+          form_param && form_param->pretty_name_id.has_value()) {
+        step_stack_->PushNameId(form_param->pretty_name_id);
+        return;
+      }
+    }
+    step_stack_->PushInstId(args.pattern_id);
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, CallerPatternMatchAction inst)
+      -> void {
+    step_stack_->PushInstId(sem_ir_->bundles().Get(inst.args_id).arg_id);
+  }
+
+  auto PushAggregateFieldAccess(InstId base_id, ElementIndex index) -> void {
+    auto base_type_id = sem_ir_->insts().Get(base_id).type_id();
+    auto repr_id = sem_ir_->types().GetObjectRepr(base_type_id);
+    if (repr_id.has_value()) {
+      if (auto struct_type = sem_ir_->types().TryGetAs<StructType>(repr_id)) {
+        auto fields = sem_ir_->struct_type_fields().Get(struct_type->fields_id);
+        if (static_cast<size_t>(index.index) < fields.size()) {
+          step_stack_->Push(
+              StepStack::ParenthesizedInst{base_id, Precedence::Primary}, ".",
+              fields[index.index].name_id);
+          return;
+        }
+      }
+    }
+    step_stack_->Push(
+        StepStack::ParenthesizedInst{base_id, Precedence::Primary}, ".", index);
+  }
+
+  auto StringifyInst(InstId inst_id, ClassElementAccess inst) -> void {
+    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
+    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+      step_stack_->PushInstId(const_inst_id);
+      return;
+    }
+    PushAggregateFieldAccess(inst.base_id, inst.index);
+  }
+
   auto StringifyInst(InstId /*inst_id*/, ClassType inst) -> void {
     const auto& class_info = sem_ir_->classes().Get(inst.class_id);
     if (auto type_info = RecognizedTypeInfo::ForType(*sem_ir_, inst);
@@ -598,9 +1101,14 @@ class Stringifier {
     step_stack_->PushEntityName(class_info, inst.specific_id);
   }
 
-  auto StringifyInst(InstId /*inst_id*/, ConstType inst) -> void {
-    *out_ << "const ";
+  auto StringifyInst(InstId /*inst_id*/, CompoundMemberAccessAction inst)
+      -> void {
+    step_stack_->Push(
+        StepStack::ParenthesizedInst{inst.base_id, Precedence::Primary}, ".(",
+        inst.member_expr_id, ")");
+  }
 
+  auto StringifyInst(InstId /*inst_id*/, ConstType inst) -> void {
     // `const (const T)` is the same type as `const T`, so don't print a chain
     // of `const`s.
     // TODO: Do this generically for all type qualifiers, and don't repeat
@@ -610,14 +1118,69 @@ class Stringifier {
       inner_id = inner_const->inner_id;
     }
 
-    // Add parentheses if required.
-    if (GetPrecedence(*sem_ir_, inner_id) < Precedence::PrefixType) {
-      *out_ << "(";
-      // Note the `inner_id` ends up here.
-      step_stack_->PushString(")");
-    }
+    step_stack_->Push(
+        "const ", StepStack::ParenthesizedInst{inner_id, Precedence::Prefix});
+  }
 
-    step_stack_->PushInstId(inner_id);
+  auto StringifyInst(InstId /*inst_id*/, ConvertAction inst) -> void {
+    const auto& target = sem_ir_->bundles().Get(inst.target_id);
+    switch (target.conversion_kind) {
+      case ConversionTargetKind::ExplicitAs:
+        step_stack_->Push(
+            StepStack::ParenthesizedInst{inst.inst_id, Precedence::As,
+                                         /*parenthesize_equal=*/true},
+            " as ",
+            StepStack::ParenthesizedInst{target.target_type_inst_id,
+                                         Precedence::As,
+                                         /*parenthesize_equal=*/true});
+        return;
+      case ConversionTargetKind::ExplicitUnsafeAs:
+        step_stack_->Push(
+            StepStack::ParenthesizedInst{inst.inst_id, Precedence::As,
+                                         /*parenthesize_equal=*/true},
+            " unsafe as ",
+            StepStack::ParenthesizedInst{target.target_type_inst_id,
+                                         Precedence::As,
+                                         /*parenthesize_equal=*/true});
+        return;
+      case ConversionTargetKind::NoOp:
+      case ConversionTargetKind::Value:
+      case ConversionTargetKind::ValueOrRef:
+      case ConversionTargetKind::DurableRef:
+      case ConversionTargetKind::RefParam:
+      case ConversionTargetKind::UnmarkedRefParam:
+      case ConversionTargetKind::CppThunkRef:
+      case ConversionTargetKind::Discarded:
+      case ConversionTargetKind::Initializing:
+      case ConversionTargetKind::InPlaceInitializing:
+        step_stack_->PushInstId(inst.inst_id);
+        return;
+    }
+    CARBON_FATAL("Invalid conversion target kind {0}", target.conversion_kind);
+  }
+
+  template <typename InstT>
+    requires(SameAsOneOf<InstT, ConvertToCategoryAction, ConvertToValueAction>)
+  auto StringifyInst(InstId /*inst_id*/, InstT inst) -> void {
+    step_stack_->PushInstId(inst.inst_id);
+  }
+
+  template <typename InstT>
+    requires(SameAsOneOf<InstT, Converted, SpliceBlock>)
+  auto StringifyInst(InstId inst_id, InstT inst) -> void {
+    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
+    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+      step_stack_->PushInstId(const_inst_id);
+      return;
+    }
+    step_stack_->PushInstId(inst.result_id);
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, CppOverloadSetValue inst) -> void {
+    const auto& overload_set =
+        sem_ir_->cpp_overload_sets().Get(inst.overload_set_id);
+    step_stack_->PushQualifiedName(overload_set.parent_scope_id,
+                                   overload_set.name_id);
   }
 
   auto StringifyInst(InstId /*inst_id*/, CppTemplateNameType inst) -> void {
@@ -629,6 +1192,11 @@ class Stringifier {
     auto layout = sem_ir_->custom_layouts().Get(inst.layout_id);
     *out_ << "<size " << layout[CustomLayoutId::SizeIndex] << ", align "
           << layout[CustomLayoutId::AlignIndex] << ">";
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, Deref inst) -> void {
+    step_stack_->Push(
+        "*", StepStack::ParenthesizedInst{inst.pointer_id, Precedence::Prefix});
   }
 
   auto StringifyInst(InstId /*inst_id*/, FacetAccessType inst) -> void {
@@ -645,6 +1213,49 @@ class Stringifier {
     step_stack_->Push(inst.type_inst_id, " as ", inst.type_id);
   }
 
+  auto StringifyInst(InstId /*inst_id*/, FieldDecl inst) -> void {
+    auto name_id = sem_ir_->fields().Get(inst.field_id).name_id;
+    if (auto unbound =
+            sem_ir_->types().TryGetAs<UnboundElementType>(inst.type_id)) {
+      step_stack_->Push(
+          StepStack::ParenthesizedInst{unbound->class_type_inst_id,
+                                       Precedence::Primary},
+          ".", name_id);
+      return;
+    }
+    step_stack_->PushNameId(name_id);
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, FloatLiteralValue inst) -> void {
+    const auto& real = sem_ir_->reals().Get(inst.real_id);
+    if (real.mantissa.isNegative()) {
+      *out_ << '-';
+    }
+    llvm::SmallString<32> digits;
+    if (real.is_decimal) {
+      real.mantissa.abs().toString(digits, /*Radix=*/10, /*Signed=*/false);
+      if (real.exponent.isNegative() &&
+          real.exponent.abs().ule(digits.size())) {
+        size_t frac_digits = real.exponent.abs().getZExtValue();
+        size_t int_digits = digits.size() - frac_digits;
+        if (int_digits == 0) {
+          *out_ << "0." << digits;
+        } else {
+          *out_ << digits.str().take_front(int_digits) << '.'
+                << digits.str().drop_front(int_digits);
+        }
+      } else {
+        *out_ << digits << ".0";
+        if (!real.exponent.isZero()) {
+          *out_ << 'e' << real.exponent;
+        }
+      }
+    } else {
+      real.mantissa.abs().toString(digits, /*Radix=*/16, /*Signed=*/false);
+      *out_ << "0x" << digits << ".0p" << real.exponent;
+    }
+  }
+
   auto StringifyInst(InstId /*inst_id*/, FloatType inst) -> void {
     *out_ << "<builtin ";
     step_stack_->PushString(">");
@@ -655,6 +1266,20 @@ class Stringifier {
     } else {
       *out_ << "Core.Float(";
       step_stack_->Push(inst.bit_width_id, ")");
+    }
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, FloatValue inst) -> void {
+    llvm::SmallString<16> str;
+    sem_ir_->floats().Get(inst.float_id).toString(str);
+    *out_ << str;
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, FormParamPatternAction inst) -> void {
+    if (inst.pretty_name_id.has_value()) {
+      step_stack_->Push(inst.pretty_name_id, ":? ", inst.form_id);
+    } else {
+      step_stack_->Push("_:? ", inst.form_id);
     }
   }
 
@@ -732,9 +1357,13 @@ class Stringifier {
                       ">");
   }
 
-  auto StringifyInst(InstId /*inst_id*/, SpliceInst inst) -> void {
-    *out_ << "<splice of ";
-    step_stack_->Push(inst.inst_id, ">");
+  auto StringifyInst(InstId inst_id, SpliceInst inst) -> void {
+    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
+    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+      step_stack_->PushInstId(const_inst_id);
+      return;
+    }
+    step_stack_->PushInstId(inst.inst_id);
   }
 
   // Determine the specific interface that an impl witness instruction provides
@@ -784,24 +1413,7 @@ class Stringifier {
       auto entity_inst_id = entities[index];
       step_stack_->PushString(")");
       step_stack_->PushResumeQualfiedNames();
-      CARBON_KIND_SWITCH(sem_ir_->insts().Get(entity_inst_id)) {
-        case CARBON_KIND(AssociatedConstantDecl associated_const): {
-          step_stack_->PushNameId(sem_ir_->associated_constants()
-                                      .Get(associated_const.assoc_const_id)
-                                      .name_id);
-          break;
-        }
-        case CARBON_KIND(FunctionDecl function_decl): {
-          const auto& function =
-              sem_ir_->functions().Get(function_decl.function_id);
-          step_stack_->PushNameId(function.name_id);
-          break;
-        }
-        default: {
-          step_stack_->PushInstId(entity_inst_id);
-          break;
-        }
-      }
+      PushAssociatedEntityName(entity_inst_id);
       // Don't qualify names after the `.` operator, until the closing `)`.
       step_stack_->PushStopQualfiedNames();
       step_stack_->Push(".");
@@ -860,6 +1472,14 @@ class Stringifier {
     }
   }
 
+  auto StringifyInst(InstId /*inst_id*/, InitForm inst) -> void {
+    step_stack_->Push("form(var ", inst.type_component_inst_id, ")");
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, InitializeAction inst) -> void {
+    step_stack_->PushInstId(inst.init_id);
+  }
+
   auto StringifyInst(InstId /*inst_id*/, IntType inst) -> void {
     *out_ << "<builtin ";
     step_stack_->PushString(">");
@@ -877,7 +1497,9 @@ class Stringifier {
     sem_ir_->ints().Get(inst.int_id).print(*out_, /*isSigned=*/true);
   }
 
-  auto StringifyInst(InstId /*inst_id*/, GlobalRef inst) -> void {
+  template <typename InstT>
+    requires(SameAsOneOf<InstT, GlobalRef, InstValue, TemplateInst>)
+  auto StringifyInst(InstId /*inst_id*/, InstT inst) -> void {
     step_stack_->PushInstId(inst.inst_id);
   }
 
@@ -898,6 +1520,10 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId /*inst_id*/, NameRef inst) -> void {
+    if (TargetMatchesNameRef(*sem_ir_, inst.value_id, inst.name_id)) {
+      step_stack_->PushInstId(inst.value_id);
+      return;
+    }
     *out_ << sem_ir_->names().GetFormatted(inst.name_id);
   }
 
@@ -907,10 +1533,24 @@ class Stringifier {
                                    name_scope.name_id());
   }
 
-  auto StringifyInst(InstId /*inst_id*/, PartialType inst) -> void {
-    *out_ << "partial ";
+  auto StringifyInst(InstId /*inst_id*/, OutFormParamPatternAction inst)
+      -> void {
+    step_stack_->Push("->? ", inst.form_id);
+  }
 
-    step_stack_->PushInstId(inst.inner_id);
+  template <typename InstT>
+    requires(SameAsOneOf<InstT, OutParam, RefParam, ValueParam>)
+  auto StringifyInst(InstId inst_id, InstT inst) -> void {
+    if (inst.pretty_name_id.has_value()) {
+      step_stack_->PushNameId(inst.pretty_name_id);
+      return;
+    }
+    StringifyInstDefault(inst_id, inst);
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, PartialType inst) -> void {
+    step_stack_->Push("partial ", StepStack::ParenthesizedInst{
+                                      inst.inner_id, Precedence::Prefix});
   }
 
   auto StringifyInst(InstId /*inst_id*/, PatternType inst) -> void {
@@ -919,7 +1559,18 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId /*inst_id*/, PointerType inst) -> void {
-    step_stack_->Push(inst.pointee_id, "*");
+    step_stack_->Push(
+        StepStack::ParenthesizedInst{inst.pointee_id, Precedence::PostfixStar},
+        "*");
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, RefForm inst) -> void {
+    step_stack_->Push("form(ref ", inst.type_component_inst_id, ")");
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, RefTagExpr inst) -> void {
+    step_stack_->Push(
+        "ref ", StepStack::ParenthesizedInst{inst.expr_id, Precedence::Prefix});
   }
 
   auto StringifyInst(InstId /*inst_id*/, SpecificFunction inst) -> void {
@@ -945,6 +1596,102 @@ class Stringifier {
     step_stack_->PushString("<invalid specific function>");
   }
 
+  auto StringifyInst(InstId inst_id, SpecificInst inst) -> void {
+    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
+    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+      step_stack_->PushInstId(const_inst_id);
+      return;
+    }
+    step_stack_->PushInstId(inst.inst_id);
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, StringLiteral inst) -> void {
+    *out_ << '"'
+          << FormatEscaped(
+                 sem_ir_->string_literal_values().Get(inst.string_literal_id),
+                 /*use_hex_escapes=*/true)
+          << '"';
+  }
+
+  auto StringifyInst(InstId inst_id, StructAccess inst) -> void {
+    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
+    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+      step_stack_->PushInstId(const_inst_id);
+      return;
+    }
+    PushAggregateFieldAccess(inst.struct_id, inst.index);
+  }
+
+  auto StringifyStructElements(TypeId type_id, InstBlockId elements_id)
+      -> void {
+    auto field_values = sem_ir_->inst_blocks().Get(elements_id);
+    if (field_values.empty()) {
+      CARBON_KIND_SWITCH(sem_ir_->insts().Get(
+                             sem_ir_->types().GetTypeInstId(type_id))) {
+        case CARBON_KIND(FunctionType fn_type): {
+          const auto& fn = sem_ir_->functions().Get(fn_type.function_id);
+          if (!fn.name_id.has_value()) {
+            *out_ << "<function expression>";
+            return;
+          }
+          step_stack_->PushQualifiedName(fn.parent_scope_id, fn.name_id);
+          return;
+        }
+        case CARBON_KIND(ParameterizedClassType param_class): {
+          const auto& class_info = sem_ir_->classes().Get(param_class.class_id);
+          step_stack_->PushQualifiedName(class_info.parent_scope_id,
+                                         class_info.name_id);
+          return;
+        }
+        case CARBON_KIND(GenericInterfaceType generic_interface): {
+          const auto& interface =
+              sem_ir_->interfaces().Get(generic_interface.interface_id);
+          step_stack_->PushQualifiedName(interface.parent_scope_id,
+                                         interface.name_id);
+          return;
+        }
+        case CARBON_KIND(GenericNamedConstraintType generic_constraint): {
+          const auto& constraint = sem_ir_->named_constraints().Get(
+              generic_constraint.named_constraint_id);
+          step_stack_->PushQualifiedName(constraint.parent_scope_id,
+                                         constraint.name_id);
+          return;
+        }
+        case CARBON_KIND(CppTemplateNameType cpp_template): {
+          step_stack_->PushEntityNameId(cpp_template.name_id);
+          return;
+        }
+        default: {
+          *out_ << "{}";
+          return;
+        }
+      }
+    }
+    auto struct_type = sem_ir_->types().GetAs<StructType>(
+        sem_ir_->types().GetObjectRepr(type_id));
+    auto fields = sem_ir_->struct_type_fields().Get(struct_type.fields_id);
+    if (fields.size() != field_values.size()) {
+      *out_ << "{<struct value type length mismatch>}";
+      return;
+    }
+    *out_ << "{";
+    step_stack_->PushString("}");
+    llvm::ListSeparator sep;
+    for (auto [field, value_inst_id] :
+         llvm::reverse(llvm::zip_equal(fields, field_values))) {
+      step_stack_->Push(".", field.name_id, " = ", value_inst_id, &sep);
+    }
+  }
+
+  auto StringifyInst(InstId inst_id, StructLiteral inst) -> void {
+    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
+    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+      step_stack_->PushInstId(const_inst_id);
+      return;
+    }
+    StringifyStructElements(inst.type_id, inst.elements_id);
+  }
+
   auto StringifyInst(InstId /*inst_id*/, StructType inst) -> void {
     auto fields = sem_ir_->struct_type_fields().Get(inst.fields_id);
     if (fields.empty()) {
@@ -960,63 +1707,70 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId /*inst_id*/, StructValue inst) -> void {
-    auto field_values = sem_ir_->inst_blocks().Get(inst.elements_id);
-    if (field_values.empty()) {
-      *out_ << "{}";
+    StringifyStructElements(inst.type_id, inst.elements_id);
+  }
+
+  template <typename InstT>
+    requires(SameAsOneOf<InstT, Temporary, ValueOfInitializer>)
+  auto StringifyInst(InstId inst_id, InstT inst) -> void {
+    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
+    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+      step_stack_->PushInstId(const_inst_id);
       return;
     }
-    auto struct_type = sem_ir_->types().GetAs<StructType>(
-        sem_ir_->types().GetObjectRepr(inst.type_id));
-    auto fields = sem_ir_->struct_type_fields().Get(struct_type.fields_id);
-    if (fields.size() != field_values.size()) {
-      *out_ << "{<struct value type length mismatch>}";
+    step_stack_->PushInstId(inst.init_id);
+  }
+
+  auto StringifyInst(InstId inst_id, TupleAccess inst) -> void {
+    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
+    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+      step_stack_->PushInstId(const_inst_id);
       return;
     }
-    *out_ << "{";
-    step_stack_->PushString("}");
+    if (inst.index.index == 0 &&
+        sem_ir_->insts().Is<InitializeAction>(inst.tuple_id)) {
+      step_stack_->PushInstId(inst.tuple_id);
+      return;
+    }
+    step_stack_->Push(
+        StepStack::ParenthesizedInst{inst.tuple_id, Precedence::Primary}, ".",
+        inst.index);
+  }
+
+  auto StringifyTupleElements(InstBlockId elements_id) -> void {
+    auto refs = sem_ir_->inst_blocks().Get(elements_id);
+    if (refs.empty()) {
+      *out_ << "()";
+      return;
+    }
+    *out_ << "(";
+    step_stack_->PushString(")");
+    // A tuple of one element has a comma to disambiguate from an
+    // expression.
+    if (refs.size() == 1) {
+      step_stack_->PushString(",");
+    }
     llvm::ListSeparator sep;
-    for (auto [field, value_inst_id] :
-         llvm::reverse(llvm::zip_equal(fields, field_values))) {
-      step_stack_->Push(".", field.name_id, " = ", value_inst_id, &sep);
+    for (auto ref : llvm::reverse(refs)) {
+      step_stack_->Push(ref, &sep);
     }
+  }
+
+  auto StringifyInst(InstId inst_id, TupleLiteral inst) -> void {
+    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
+    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+      step_stack_->PushInstId(const_inst_id);
+      return;
+    }
+    StringifyTupleElements(inst.elements_id);
   }
 
   auto StringifyInst(InstId /*inst_id*/, TupleType inst) -> void {
-    auto refs = sem_ir_->inst_blocks().Get(inst.type_elements_id);
-    if (refs.empty()) {
-      *out_ << "()";
-      return;
-    }
-    *out_ << "(";
-    step_stack_->PushString(")");
-    // A tuple of one element has a comma to disambiguate from an
-    // expression.
-    if (refs.size() == 1) {
-      step_stack_->PushString(",");
-    }
-    llvm::ListSeparator sep;
-    for (auto ref : llvm::reverse(refs)) {
-      step_stack_->Push(ref, &sep);
-    }
+    StringifyTupleElements(inst.type_elements_id);
   }
 
   auto StringifyInst(InstId /*inst_id*/, TupleValue inst) -> void {
-    auto refs = sem_ir_->inst_blocks().Get(inst.elements_id);
-    if (refs.empty()) {
-      *out_ << "()";
-      return;
-    }
-    *out_ << "(";
-    step_stack_->PushString(")");
-    // A tuple of one element has a comma to disambiguate from an
-    // expression.
-    if (refs.size() == 1) {
-      step_stack_->PushString(",");
-    }
-    llvm::ListSeparator sep;
-    for (auto ref : llvm::reverse(refs)) {
-      step_stack_->Push(ref, &sep);
-    }
+    StringifyTupleElements(inst.elements_id);
   }
 
   auto StringifyInst(InstId /*inst_id*/, TypeComponentOf inst) -> void {
@@ -1024,19 +1778,50 @@ class Stringifier {
     step_stack_->Push(inst.form_inst_id, ">");
   }
 
-  auto StringifyInst(InstId inst_id, TypeOfInst /*inst*/) -> void {
+  auto StringifyInst(InstId inst_id, TypeOfInst inst) -> void {
     // Print the constant value if we've already computed the inst.
     auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
     if (const_inst_id.has_value() && const_inst_id != inst_id) {
       step_stack_->PushInstId(const_inst_id);
       return;
     }
-    *out_ << "<dependent type>";
+    step_stack_->Push("typeof(", inst.inst_id, ")");
+  }
+
+  auto StringifyInst(InstId inst_id, UnaryOperatorNot inst) -> void {
+    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
+    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+      step_stack_->PushInstId(const_inst_id);
+      return;
+    }
+    step_stack_->Push("not ", StepStack::ParenthesizedInst{
+                                  inst.operand_id, Precedence::Primary});
   }
 
   auto StringifyInst(InstId /*inst_id*/, UnboundElementType inst) -> void {
     *out_ << "<unbound element of class ";
     step_stack_->Push(inst.class_type_inst_id, ">");
+  }
+
+  auto StringifyInst(InstId /*inst_id*/, ValueForm inst) -> void {
+    step_stack_->Push("form(val ", inst.type_component_inst_id, ")");
+  }
+
+  auto StringifyInst(InstId inst_id, VarStorage inst) -> void {
+    auto pattern_id = inst.pattern_id;
+    if (pattern_id.has_value()) {
+      if (auto var_pattern =
+              sem_ir_->insts().TryGetAs<AnyVarPattern>(pattern_id)) {
+        pattern_id = var_pattern->subpattern_id;
+      }
+      if (auto binding =
+              sem_ir_->insts().TryGetAs<AnyBindingPattern>(pattern_id);
+          binding && binding->entity_name_id.has_value()) {
+        step_stack_->PushEntityNameId(binding->entity_name_id);
+        return;
+      }
+    }
+    StringifyInstDefault(inst_id, inst);
   }
 
   auto StringifyInst(InstId /*inst_id*/, VtablePtr /*inst*/) -> void {
