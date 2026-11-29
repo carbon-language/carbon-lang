@@ -15,6 +15,7 @@
 #include <string>
 #include <type_traits>
 
+#include "common/check.h"
 #include "common/filesystem.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
@@ -25,6 +26,8 @@
 #include "testing/base/global_exe_path.h"
 #include "toolchain/base/install_paths.h"
 #include "toolchain/base/install_paths_test_helpers.h"
+#include "toolchain/base/mem_usage.h"
+#include "toolchain/benchmarking/mem_usage_counters.h"
 #include "toolchain/benchmarking/source_gen.h"
 #include "toolchain/driver/clang_runner.h"
 #include "toolchain/driver/driver.h"
@@ -115,12 +118,16 @@ class InProcessCompiler {
     return file_names;
   }
 
-  auto RunCompile(llvm::StringRef file_name, Phase phase) -> bool {
+  auto RunCompile(llvm::StringRef file_name, Phase phase,
+                  MemUsage* mem_usage = nullptr) -> bool {
     if constexpr (L == Lang::Carbon) {
-      return driver_
-          ->RunCommand({"compile", PhaseFlag(phase), "--no-include-carbon-core",
-                        file_name})
-          .success;
+      driver_->set_mem_usage(mem_usage);
+      bool success = driver_
+                         ->RunCommand({"compile", PhaseFlag(phase),
+                                       "--no-include-carbon-core", file_name})
+                         .success;
+      driver_->set_mem_usage(nullptr);
+      return success;
     }
 
     // We only support check and lex phases for C++ as it doesn't have a
@@ -395,6 +402,14 @@ static auto RunApiFileBenchmark(benchmark::State& state,
   // Set up the sources as files for compilation.
   llvm::SmallVector<std::string> file_names = bench.SetUpFiles(sources);
   CARBON_CHECK(static_cast<int>(file_names.size()) == num_files);
+
+  if constexpr (L == Lang::Carbon && M == Mode::InProcess) {
+    MemUsage mem_usage;
+    bool success = bench.RunCompile(file_names[0], P, &mem_usage);
+    CARBON_CHECK(success, "Compilation failed for file: {0}", file_names[0]);
+    RecordMemUsageCounters(state, mem_usage,
+                           /*has_sem_ir=*/P == Phase::Check);
+  }
 
   // We benchmark in batches of files to avoid benchmarking any peculiarities of
   // a single file.

@@ -136,6 +136,9 @@ struct EntityNameStore
   // `EntityName`s will return the same `EntityNameId`.
   auto MakeCanonical(EntityNameId id) -> EntityNameId;
 
+  auto CollectMemUsage(MemUsage& mem_usage, llvm::StringRef label) const
+      -> void;
+
  private:
   class KeyContext;
 
@@ -165,6 +168,14 @@ inline auto EntityNameStore::AddCanonical(EntityName name) -> EntityNameId {
 
 inline auto EntityNameStore::MakeCanonical(EntityNameId id) -> EntityNameId {
   return canonical_ids_.Insert(id, KeyContext(this)).key();
+}
+
+inline auto EntityNameStore::CollectMemUsage(MemUsage& mem_usage,
+                                             llvm::StringRef label) const
+    -> void {
+  ValueStore::CollectMemUsage(mem_usage, label);
+  mem_usage.Collect(MemUsage::ConcatLabel(label, "canonical_ids_"),
+                    canonical_ids_, KeyContext(this));
 }
 
 }  // namespace Carbon::SemIR
