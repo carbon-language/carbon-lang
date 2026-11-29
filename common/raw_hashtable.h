@@ -454,6 +454,13 @@ class ViewImpl {
   ViewImpl(ssize_t alloc_size, Storage* storage)
       : alloc_size_(alloc_size), storage_(storage) {}
 
+  // Probes the hashtable using a precomputed `hash` so that callers hashing
+  // keys out-of-line don't force this function to spill state or nest multiple
+  // calls inside its own frame.
+  template <typename LookupKeyT>
+  auto LookupEntryHashed(LookupKeyT lookup_key, KeyContextT key_context,
+                         HashCode hash) const -> EntryT*;
+
   // Computes the offset from the metadata array to the entries array for a
   // given size. This is trivial, but we use this routine to enforce invariants
   // on the sizes.
@@ -802,6 +809,15 @@ class BaseImpl {
 
   auto InsertIntoEmpty(HashCode hash) -> EntryT*;
 
+  // Probes and inserts using a precomputed `hash` so that hashing runs before
+  // entering this function's frame. Keeping hashing outside the probe frame
+  // avoids spilling caller state across `HashKey` and prevents an Apple M1
+  // Firestorm Map-Unit stall on `stp`/`ldp x29, x30` when both hashing and key
+  // equality execute inside the same frame.
+  template <typename LookupKeyT>
+  auto InsertImplHashed(LookupKeyT lookup_key, KeyContextT key_context,
+                        HashCode hash) -> std::pair<EntryT*, bool>;
+
   static auto ComputeNextAllocSize(ssize_t old_alloc_size) -> ssize_t;
   static auto GrowthThresholdForAllocSize(ssize_t alloc_size) -> ssize_t;
 
@@ -960,19 +976,27 @@ class ProbeSequence {
 #endif
 };
 
-// TODO: Evaluate keeping this outlined to see if macro benchmarks observe the
-// same perf hit as micro benchmarks.
+// TODO: Evaluate keeping `LookupEntryHashed` outlined to see if macro
+// benchmarks observe the same perf hit as micro benchmarks.
 template <typename InputKeyT, typename InputValueT, typename InputKeyContextT>
 template <typename LookupKeyT>
-auto ViewImpl<InputKeyT, InputValueT, InputKeyContextT>::LookupEntry(
+[[clang::always_inline]] auto
+ViewImpl<InputKeyT, InputValueT, InputKeyContextT>::LookupEntry(
     LookupKeyT lookup_key, KeyContextT key_context) const -> EntryT* {
   PrefetchMetadata();
+  HashCode hash = key_context.HashKey(lookup_key);
+  return LookupEntryHashed(std::move(lookup_key), key_context, hash);
+}
 
+template <typename InputKeyT, typename InputValueT, typename InputKeyContextT>
+template <typename LookupKeyT>
+auto ViewImpl<InputKeyT, InputValueT, InputKeyContextT>::LookupEntryHashed(
+    LookupKeyT lookup_key, KeyContextT key_context, HashCode hash) const
+    -> EntryT* {
   ssize_t local_size = alloc_size_;
   CARBON_DCHECK(local_size > 0);
 
   uint8_t* local_metadata = metadata();
-  HashCode hash = key_context.HashKey(lookup_key);
   auto [hash_index, tag] = hash.ExtractIndexAndTag<7>();
 
   EntryT* local_entries = entries_data();
@@ -1235,20 +1259,27 @@ ViewImpl<InputKeyT, InputValueT, InputKeyContextT>::EntryRange::end() const
   return Iterator();
 }
 
-// TODO: Evaluate whether it is worth forcing this out-of-line given the
-// reasonable ABI boundary it forms and large volume of code necessary to
-// implement it.
+// TODO: Evaluate whether it is worth forcing `InsertImplHashed` out-of-line
+// given the reasonable ABI boundary it forms and large volume of code
+// necessary to implement it.
 template <typename InputKeyT, typename InputValueT, typename InputKeyContextT>
 template <typename LookupKeyT>
-auto BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::InsertImpl(
+[[clang::always_inline]] auto
+BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::InsertImpl(
     LookupKeyT lookup_key, KeyContextT key_context)
     -> std::pair<EntryT*, bool> {
   CARBON_DCHECK(alloc_size() > 0);
   PrefetchStorage();
-
-  uint8_t* local_metadata = metadata();
-
   HashCode hash = key_context.HashKey(lookup_key);
+  return InsertImplHashed(std::move(lookup_key), key_context, hash);
+}
+
+template <typename InputKeyT, typename InputValueT, typename InputKeyContextT>
+template <typename LookupKeyT>
+auto BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::InsertImplHashed(
+    LookupKeyT lookup_key, KeyContextT key_context, HashCode hash)
+    -> std::pair<EntryT*, bool> {
+  uint8_t* local_metadata = metadata();
   auto [hash_index, tag] = hash.ExtractIndexAndTag<7>();
 
   // We re-purpose the empty control byte to signal no insert is needed to the
