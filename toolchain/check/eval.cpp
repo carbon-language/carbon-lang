@@ -311,8 +311,8 @@ static auto LatestPhase(Phase a, Phase b) -> Phase {
       std::max(static_cast<uint8_t>(a), static_cast<uint8_t>(b)));
 }
 
-// Returns whether a constant inst with the given constant kind can have the given
-// phase.
+// Returns whether a constant inst with the given constant kind can have the
+// given phase.
 static auto ConstantKindAllowsPhase(SemIR::InstConstantKind constant_kind,
                                     Phase phase) -> bool {
   switch (constant_kind) {
@@ -327,12 +327,14 @@ static auto ConstantKindAllowsPhase(SemIR::InstConstantKind constant_kind,
     case SemIR::InstConstantKind::InstAction:
       return phase >= Phase::TemplateSymbolic && phase != Phase::Runtime;
     case SemIR::InstConstantKind::Always:
-    case SemIR::InstConstantKind::AlwaysUnique:
       return phase != Phase::Runtime;
+    case SemIR::InstConstantKind::AlwaysUnique:
+      return phase == Phase::Concrete;
+    case SemIR::InstConstantKind::ConditionalUnique:
+      return phase == Phase::Concrete || phase == Phase::Runtime;
     case SemIR::InstConstantKind::SymbolicOrReference:
     case SemIR::InstConstantKind::Conditional:
     case SemIR::InstConstantKind::WheneverPossible:
-    case SemIR::InstConstantKind::ConditionalUnique:
       return true;
   }
 }
@@ -2988,17 +2990,11 @@ static auto ConvertEvalResultToConstantId(Context& context,
                                           Phase orig_phase)
     -> SemIR::ConstantId {
   if (result.is_new()) {
-    auto is_symbolic_only =
-        orig_inst_kind.constant_kind() == SemIR::InstConstantKind::SymbolicOnly;
     auto is_template_only =
         orig_inst_kind.constant_kind() == SemIR::InstConstantKind::TemplateOnly;
     auto new_phase = result.same_phase_as_inst()
                          ? orig_phase
                          : ComputeInstPhase(context, result.new_inst());
-    CARBON_CHECK(!is_symbolic_only || new_phase > Phase::Concrete ||
-                     result.new_inst().kind() != orig_inst_kind,
-                 "SymbolicOnly instruction `{0}` has a concrete value",
-                 orig_inst_kind);
     CARBON_CHECK(!is_template_only || new_phase > Phase::Concrete ||
                      result.new_inst().kind() != orig_inst_kind,
                  "TemplateOnly instruction `{0}` has a concrete value",
