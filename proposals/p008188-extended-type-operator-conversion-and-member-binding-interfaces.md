@@ -83,23 +83,22 @@ earlier revision and review history may be found in that pull request.
 This proposal depends on pending proposals also split out of
 [proposal #5389](https://github.com/carbon-language/carbon-lang/pull/5389):
 
+-   [proposal #8210: Generic across extended types: Overview and design direction](https://github.com/carbon-language/carbon-lang/pull/8210),
 -   [proposal #8183: First-class extended types and `fwd`](https://github.com/carbon-language/carbon-lang/pull/8183)
     (`Core.ExtType`, `exttype(...)`, `exttypeof(...)`, `.type`, `fwd` bindings,
     operands, and returns),
+-   [proposal #8184: Redefining `alias`, `using`, and namespace aliases](https://github.com/carbon-language/carbon-lang/pull/8184)
+    (`alias` and `using`),
 -   [proposal #8185: Extended type interfaces and named constraint extensions](https://github.com/carbon-language/carbon-lang/pull/8185)
     (extended type interfaces, `extend`, `Core.ValSelf`/`RefSelf`/`VarSelf`),
 -   [proposal #8186: Interface variance (`implicit_into` and `implicit_from`)](https://github.com/carbon-language/carbon-lang/pull/8186)
     (`implicit_into`, `implicit_from`, `anchor`, and `match_first` in named
-    constraints), and
+    constraints),
+-   [proposal #8187: Extended-type call interface and `call` syntax](https://github.com/carbon-language/carbon-lang/pull/8187)
+    (`Core.CallPrimitive` and `call[val]` for bound methods), and
 -   [proposal #8189: Associated constants in named constraints](https://github.com/carbon-language/carbon-lang/pull/8189)
     (used by the type-oriented named constraints wrapping each `Primitive`
     interface).
-
-Examples in this proposal also reference pending
-[proposal #8184: Redefining `alias`, `using`, and namespace aliases](https://github.com/carbon-language/carbon-lang/pull/8184)
-(`alias` and `using`) and
-[proposal #8187: Extended-type call interface and `call` syntax](https://github.com/carbon-language/carbon-lang/pull/8187)
-(`Core.CallPrimitive` and `call[val]` for bound methods).
 
 This proposal updates designs originally introduced in:
 
