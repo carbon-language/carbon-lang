@@ -1977,7 +1977,7 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
   }
 
   if (DoesFunctionRequireTemplate(context, function, scope_specific_id)) {
-    if (target->export_as_constructor || target->self_param.has_value()) {
+    if (llvm::isa<clang::CXXRecordDecl>(target->decl_context)) {
       context.TODO(loc_id, "support exporting generic member functions");
       return nullptr;
     }
