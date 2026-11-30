@@ -511,8 +511,8 @@ inline auto CarbonHashValue(llvm::ArrayRef<T> values) -> HashCode {
 #if __has_cpp_attribute(clang::preserve_most) && defined(__aarch64__)
 [[clang::preserve_most]]
 #endif
-[[gnu::pure]] CARBON_HASH_BYTES_CC inline auto HashSizedBytesValue(
-    const std::byte* data, size_t size) -> HashCode {
+[[gnu::pure]] inline auto HashSizedBytesValue(const std::byte* data,
+                                              size_t size) -> HashCode {
   Hasher hasher;
   hasher.HashSizedBytes(llvm::ArrayRef<std::byte>(data, size));
   return static_cast<HashCode>(hasher);
