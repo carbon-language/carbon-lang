@@ -40,17 +40,12 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [`ref?`](#ref)
 -   [Rationale](#rationale)
 -   [Alternatives considered](#alternatives-considered)
-    -   [Decoupling type from the rest of the extended type](#decoupling-type-from-the-rest-of-the-extended-type)
     -   [Other ways to write "any extended type with a specified type"](#other-ways-to-write-any-extended-type-with-a-specified-type)
-    -   [Don't have types that represent all binding information](#dont-have-types-that-represent-all-binding-information)
-    -   [Represent all extended type information in ordinary types](#represent-all-extended-type-information-in-ordinary-types)
-    -   [Different kinds of extended types for parameters and returns](#different-kinds-of-extended-types-for-parameters-and-returns)
-    -   [Implicit conversion from `type` to `Core.ExtType`](#implicit-conversion-from-type-to-coreexttype)
     -   [Different extended type literal syntax](#different-extended-type-literal-syntax)
     -   [`ref` on an argument controls its category](#ref-on-an-argument-controls-its-category)
     -   [Modifiers and pattern operators on `fwd` bindings](#modifiers-and-pattern-operators-on-fwd-bindings)
-    -   [Separate template and symbolic phases in `Core.ExtType`](#separate-template-and-symbolic-phases-in-coreexttype)
     -   [`fwd` on call arguments](#fwd-on-call-arguments)
+    -   [Related cross-cutting alternatives](#related-cross-cutting-alternatives)
 
 <!-- tocstop -->
 
@@ -110,16 +105,10 @@ This proposal was split out of
 [proposal #5389](https://github.com/carbon-language/carbon-lang/pull/5389);
 earlier revision and review history may be found in that pull request.
 
-This proposal has no dependencies on pending proposals. It provides the
-foundation for several pending proposals also split out of
-[proposal #5389](https://github.com/carbon-language/carbon-lang/pull/5389):
-
--   [proposal #8184: Redefining `alias`, `using`, and namespace aliases](https://github.com/carbon-language/carbon-lang/pull/8184),
--   [proposal #8185: Extended type interfaces and named constraint extensions](https://github.com/carbon-language/carbon-lang/pull/8185),
--   [proposal #8186: Interface variance (`implicit_into` and `implicit_from`)](https://github.com/carbon-language/carbon-lang/pull/8186),
--   [proposal #8187: Extended-type call interface and `call` syntax](https://github.com/carbon-language/carbon-lang/pull/8187),
-    and
--   [proposal #8188: Extended-type operator, conversion, and member binding interfaces](https://github.com/carbon-language/carbon-lang/pull/8188).
+This proposal depends on pending
+[proposal #8210: Generic across extended types: Overview and design direction](https://github.com/carbon-language/carbon-lang/pull/8210),
+which establishes the overall design direction and cross-cutting architectural
+decisions that motivate this proposal.
 
 This proposal builds upon these prior issues and proposals:
 
@@ -226,8 +215,8 @@ which distinguish `"template"` and `"symbolic"` expression phases,
     [proposal #2964](p002964-expression-phase-terminology.md#proposal),
     so parameter matching on `Core.ExtType` does not distinguish them.
 
-See
-[the alternative considered](#separate-template-and-symbolic-phases-in-coreexttype).
+See the "Separate template and symbolic phases in `Core.ExtType`" alternative in
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210).
 
 #### Primitive extended type literals
 
@@ -342,8 +331,8 @@ _unqualified_ type. For example:
     is `{.a: T, .b: U}`
 
 We want the unqualified type here, since `.type` will be used for the orphan
-rule in
-[proposal #8185](https://github.com/carbon-language/carbon-lang/pull/8185),
+rule for extended type `impl`s (per
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)),
 where we don't want to distinguish types with the `const` or `partial`
 modifiers. See
 [discussion on 2025-06-24](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.d985djkv6qti).
@@ -376,10 +365,10 @@ doesn't use `ref` or compile-time extended types.
 
 **QUESTION:** An earlier iteration of
 [proposal #5389](https://github.com/carbon-language/carbon-lang/pull/5389) used
-`Core.NoRefExtType` for primitive operator interfaces (now in
-[proposal #8188](https://github.com/carbon-language/carbon-lang/pull/8188)). Now
-that those uses were changed to `Core.ExtType`, it isn't clear that this feature
-is pulling its weight.
+`Core.NoRefExtType` for primitive operator interfaces. Now that those uses were
+changed to `Core.ExtType` (per
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)), it
+isn't clear that this feature is pulling its weight.
 
 ### Specifying the extended type of a binding
 
@@ -495,7 +484,7 @@ This approach can also be used to express "any extended type with an unqualified
 type satisfying facet type `C`" as in `Core.ExtType where .type impls C`. (For
 converting in the opposite direction — from an extended type facet type to a
 type facet type — see
-[proposal #8185](https://github.com/carbon-language/carbon-lang/pull/8185).)
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210).)
 
 In both cases, the `Core.ExtType` part can be replaced by another
 [extended type facet type](#extended-type-facet-types), in order to compose
@@ -509,9 +498,9 @@ fn F[T: I](generic PET: Core.ExtType where
     -> T.Iterator;
 ```
 
-since the `T` value is uniquely determined by `PET`. (See
-[proposal #8185](https://github.com/carbon-language/carbon-lang/pull/8185) for
-how `where .type = ...` also interacts with the orphan rule in `impl`
+since the `T` value is uniquely determined by `PET`. (As outlined in
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210),
+`.type` also interacts with the orphan rule in extended type `impl`
 declarations.)
 
 This was
@@ -558,8 +547,8 @@ is a `var` binding and so naming `x` produces a reference expression rather than
 an initializing expression, and you will need to move from it with `~x` (once
 supported) to get an initializing expression.
 
-(This construct is also used to redefine `alias` in
-[proposal #8184](https://github.com/carbon-language/carbon-lang/pull/8184).)
+(This construct is also used to redefine `alias` as outlined in
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210).)
 
 This was discussed on
 [2025-05-07](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.4zbo49wg5rmk).
@@ -667,7 +656,7 @@ If there is only one allowed destination category, that will be the category of
 the result (as in `var`/initializing for
 `Core.NoValExtType & Core.NoRefExtType`). However, this case would generally be
 better supported by a type facet type (see
-[proposal #8185](https://github.com/carbon-language/carbon-lang/pull/8185)).
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)).
 
 An argument expression will only deduce a `ref` extended type if it is marked
 `ref` (or `fwd`, for a generic-extended-type expression that may instantiate to
@@ -726,10 +715,10 @@ fn DoACast[U: type, T: ImplicitAs(U)]
 DoACast(7, i32);
 ```
 
-This feature is also used in
-[proposal #8187](https://github.com/carbon-language/carbon-lang/pull/8187) to
-model explicit compile-time parameters in `Core.CallPrimitive`, so they can be
-used in other parts of the signature.
+This feature is also used to model explicit compile-time parameters in
+`Core.CallPrimitive` (outlined in
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)), so
+they can be used in other parts of the signature.
 
 ### Parameter requires exact type match
 
@@ -777,9 +766,8 @@ BoolConversionFirst(truthy);
 ```
 
 Similarly, passing `ExactlyBool` as a callable parameter constrained to accept a
-`bool` (as in
-[proposal #8186](https://github.com/carbon-language/carbon-lang/pull/8186) and
-[proposal #8187](https://github.com/carbon-language/carbon-lang/pull/8187)) will
+`bool` (using `Core.CallPrimitive` and interface variance as outlined in
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)) will
 also lose the exact type match property because the facet creates an adapter
 with the constraint's signature.
 
@@ -813,8 +801,8 @@ argument is passed in.
 > ```
 
 Input-to-input forwarding of generic callables (such as `Apply`, `Apply2`, and
-forwarding tuple parameters) builds on this foundation in
-[proposal #8187](https://github.com/carbon-language/carbon-lang/pull/8187).
+forwarding tuple parameters) builds on this foundation as outlined in
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210).
 
 This was discussed in open discussion:
 
@@ -931,36 +919,6 @@ It does this while adhering to [Carbon's principles](/docs/project/principles):
 
 ## Alternatives considered
 
-### Decoupling type from the rest of the extended type
-
-The goal of this approach was to avoid introducing extended type interfaces (in
-[proposal #8185](https://github.com/carbon-language/carbon-lang/pull/8185)).
-Instead, the non-type parts of the extended type could be passed in as a
-separate parameter to supplement the `Self` type. This ran into a few problems
-though:
-
--   It didn't support compound extended types well, and as a result had trouble
-    supporting some forwarding use cases.
--   For the compile-time value extended type `exttypeof(N)`, the additional
-    information beyond the type includes a value of that type. As a result, the
-    additional information was parameterized by the type, which was complex and
-    introduced dependency cycles in some cases.
-
-There are cases where we still would like to separately specify type from the
-rest of the extended type, but we do that without a representation for the rest
-of the extended type. See
-[the "Any extended type with this type" section](#any-extended-type-with-this-type).
-
-See also the
-["Mixed expression categories" alternative in proposal #5545](p005545-expression-form-basics.md#mixed-expression-categories)
-for a related discussion of keeping types and expression categories separate in
-general.
-
-This was discussed on
-[2025-05-07](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.4zbo49wg5rmk)
-and
-[2025-06-11](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.rebuyhkgncpq).
-
 ### Other ways to write "any extended type with a specified type"
 
 We
@@ -970,133 +928,17 @@ other ways of specifying any extended type with a specified type than
 
 One approach was to have a constraint `ExtTypeWithType(`<type>`)`. However, the
 approach we settled on more naturally supported getting the type from the
-extended type using `.type` (for example in `impl`s in
-[proposal #8185](https://github.com/carbon-language/carbon-lang/pull/8185)),
+extended type using `.type` (for example for the orphan rule in extended type
+`impl`s, per
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)),
 which
 [we wanted to work with other rewrite constraints](https://discord.com/channels/655572317891461132/941071822756143115/1381487716776022107).
 
 The other approach we considered was decomposing extended types into types and
-non-type information, which ran into the problem that
-[the non-type information depended on the type](#decoupling-type-from-the-rest-of-the-extended-type).
-
-### Don't have types that represent all binding information
-
-We could have aspects of bindings without reflecting them into the type system.
-For example, Swift has reference bindings, but does not represent references in
-its type system. This means no way to do perfect forwarding. More significantly
-to Carbon, it would mean we wouldn't have a way to represent calls using an
-interface (as in
-[proposal #8187](https://github.com/carbon-language/carbon-lang/pull/8187)).
-This was
-[discussed on 2025-05-28](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.9pvtvm7atpo5).
-
-### Represent all extended type information in ordinary types
-
-We could represent the additional information present in extended types in
-ordinary types. This would avoid splitting constructs, such as different kinds
-of interfaces for types and extended types (in
-[proposal #8185](https://github.com/carbon-language/carbon-lang/pull/8185)). The
-concern is that there are cases where we want to consider type separate from the
-other aspects of extended type. Further, we want the rules for extended types to
-be different than types. For example, category and phase are independent, not
-ordered like type composition. Also, different categories are mutually
-exclusive.
-
-Additionally, having extended types separate from ordinary types means we can
-hide some complexity from people learning the language under
-[progressive disclosure](/docs/project/principles/progressive_disclosure.md).
-
-This was
-[discussed on 2025-05-28](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.9pvtvm7atpo5).
-
-### Different kinds of extended types for parameters and returns
-
-We originally considered using different types for the extended types used in
-parameters and returns. This allowed some modelling of the differences, for
-example between `var` parameters and initializing returns, see the discussions
-on
-[2025-05-14](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.52tb7l2he343)
-and
-[2025-05-13](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.bdznj2d0by2g).
-Ultimately this led to a proliferation of different extended type kinds,
-increasing complexity in an area that is already quite complex. Merging has some
-downsides, for example that compile-time value information is only currently
-used for parameters, but in
-[a discussion on 2025-06-03](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.hdj6hk4bwd2z)
-we determined that is expected to change once we support
-[functions executed at compile-time](#compile-time-calls).
-
-The additional type information couldn't be used to determine the variance of an
-extended type parameter (see
-[proposal #8186](https://github.com/carbon-language/carbon-lang/pull/8186)),
-since extended types in `fwd` bindings can appear in positions with different
-variance, as
-[discussed on 2025-06-24](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.dqgfbeb33txh).
-
-Example (using `CallPrimitive` and `call` from
-[proposal #8187](https://github.com/carbon-language/carbon-lang/pull/8187)):
-
-```carbon
-interface CallbackRegistry(PET: Core.ExtType) {
-  fn Register[T: CallPrimitive(PET)](fwd f: T);
-}
-
-class CR { }
-impl CR as CallbackRegistry(exttype(val i32)) {
-  fn Register[T: call(_: i32)](fwd f: T) {
-    let i: i32 = 999999;
-    f(i);
-  }
-}
-
-fn F(x: i16);
-
-fn G(generic U: CallbackRegistry(_: i16)) {
-  U.Register(F);
-}
-
-// Type error: calling `F` with an `i32` value.
-G(CR);
-```
-
-In this next example, `PET` needs to be invariant, since it is used in both
-covariant and contravariant positions:
-
-```carbon
-interface J(PET: Core.ExtType) {
-  fn F(c: C(PET));
-  fn G() -> C(PET);
-}
-```
-
-### Implicit conversion from `type` to `Core.ExtType`
-
-We originally defined an implicit conversion from type to extended type, for
-example in
-[discussion on 2025-05-08](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.vdognq1upsf5).
-Originally this would result in a value extended type, which would allow briefer
-specification of the parameters or return for `CallPrimitive` (in
-[proposal #8187](https://github.com/carbon-language/carbon-lang/pull/8187)).
-However, in
-[discussion on 2025-05-14](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.52tb7l2he343)
-we decided against having any implicit conversion, for a few reasons:
-
--   The natural default for parameter extended types (value) is different from
-    extended return types (initializing). Picking one would lead to confusion
-    when using the other. Making it different somehow using contextual
-    information would lead to inconsistencies that were also expected to be
-    confusing.
--   It did not allow you to deal only in types instead of using extended types
-    in any use case we foresaw.
--   Extended types are an advanced feature that is expected to be used rarely.
-    As a result, brevity is not as valuable, and readers are less likely to be
-    familiar with which default would be used. The `CallPrimitive` use case is
-    already well supported by using `call` sugar (in
-    [proposal #8187](https://github.com/carbon-language/carbon-lang/pull/8187))
-    instead.
--   Using the implicit conversion for specifying arguments to `CallPrimitive`
-    could lead to ambiguity. For example `CallPrimitive((T, U))` could be
-    equivalent to `call((_: T, _: U))` or `call(_: (T, U))`.
+non-type information, which ran into the problem that the non-type information
+depended on the type (see the "Decoupling type from the rest of the extended
+type" alternative in
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)).
 
 ### Different extended type literal syntax
 
@@ -1229,43 +1071,6 @@ This was discussed on
 and in
 [Discord](https://discord.com/channels/655572317891461132/748959784815951963/1473464233697218611).
 
-### Separate template and symbolic phases in `Core.ExtType`
-
-We considered distinguishing `"template"` and `"symbolic"` phases in
-`Core.ExtType`, matching the three phases (`"runtime"`, `"symbolic"`, and
-`"template"`) of
-[extended types of expressions](/docs/design/values.md#extended-types). We chose
-a single `"compile time"` phase instead for three reasons:
-
--   Under
-    [leads issue #2153](https://github.com/carbon-language/carbon-lang/issues/2153),
-    a checked-generic function `fn Sym(generic T: C)` accepts template constants
-    such as `Sym(i32)`, and a template function `fn Tmpl(template T: C)` accepts
-    symbolic constants such as `Tmpl(U)` for `generic U: C`. If `exttypeof(T)`
-    had `"symbolic"` phase in `Sym`'s `CallPrimitive` implementation (in
-    [proposal #8187](https://github.com/carbon-language/carbon-lang/pull/8187))
-    and `"template"` phase in `Tmpl`'s, `ConvertsInto` (in
-    [proposal #8186](https://github.com/carbon-language/carbon-lang/pull/8186))
-    would have to convert `"template"` extended types to `"symbolic"` extended
-    types for `Sym(i32)` and `"symbolic"` extended types to `"template"`
-    extended types for `Tmpl(U)` (including when forwarding through `Apply`).
-    Converting in both directions would prevent `Core.ExtType` constraints from
-    distinguishing the two phases anyway, whereas allowing implicit `"symbolic"`
-    to `"template"` expression conversions in general would silently make
-    checked-generic expressions template-dependent without an explicit
-    `template` binding.
--   Substituting a concrete constant such as `i32` for a symbolic parameter `T`
-    turns `exttypeof(T)` into `exttypeof(i32)`. Keeping `"symbolic"` and
-    `"template"` as distinct `Core.ExtType` phases for equal constants would
-    complicate substitution and `impl` coherence.
--   Whether a compile-time constant is concrete, template-dependent, or
-    checked-symbolic is already carried by the constant itself, so a single
-    `"compile time"` phase still preserves `"template"` and `"symbolic"`
-    expression phases across `fwd` bindings, `alias`, and forwarding.
-
-This was discussed in
-[a suggestion thread on PR #5389](https://github.com/carbon-language/carbon-lang/pull/5389#discussion_r2337766010).
-
 ### `fwd` on call arguments
 
 [Proposal #7254](p007254-replace-and-with-keywords-and-contextual-defaults.md#extended-types)
@@ -1296,3 +1101,13 @@ considered three options:
 We went with the last option to highlight the unusual argument forwarding at the
 call site, including that the argument might be passed by `ref`, allowing
 mutation, without imposing `fwd` on callers passing concrete arguments.
+
+### Related cross-cutting alternatives
+
+Cross-cutting alternatives affecting `Core.ExtType` — decoupling type from the
+rest of the extended type, not reflecting binding information in types,
+representing extended type information in ordinary types, using separate
+extended type kinds for parameters and returns, implicit conversion from `type`
+to `Core.ExtType`, and distinguishing `"template"` and `"symbolic"` phases in
+`Core.ExtType` — are covered in
+[proposal #8210: Generic across extended types: Overview and design direction](https://github.com/carbon-language/carbon-lang/pull/8210).

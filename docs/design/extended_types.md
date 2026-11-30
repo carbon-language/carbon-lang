@@ -31,7 +31,9 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 ## TODO
 
-> **TODO:** Fill in this design document to reflect
+> **TODO:** Fill in this design document (created in
+> [proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)) to
+> reflect
 > [proposal #8183: First-class extended types and `fwd`](/proposals/p008183-first-class-extended-types-and-fwd.md).
 
 This is a stub document for the design of first-class extended types
@@ -145,6 +147,8 @@ categories, phases, and extended types of expressions, see
 
 ## References
 
+-   Proposal
+    [#8210: Generic across extended types: Overview and design direction](https://github.com/carbon-language/carbon-lang/pull/8210)
 -   Proposal
     [#8183: First-class extended types and `fwd`](/proposals/p008183-first-class-extended-types-and-fwd.md)
 -   Proposal
