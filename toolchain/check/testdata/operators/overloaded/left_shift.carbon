@@ -3,8 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // INCLUDE-FILE: toolchain/testing/testdata/min_prelude/full.carbon
-// TODO: Add ranges and switch to "--dump-sem-ir-ranges=only".
-// EXTRA-ARGS: --dump-sem-ir-ranges=if-present
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
@@ -312,18 +310,18 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %impl.elem1: %.c42 = impl_witness_access constants.%LeftShiftWith.impl_witness.541, element1 [concrete = constants.%C.as.LeftShiftWith.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem1
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %C.as.LeftShiftWith.impl.Op.call: init %C to %.loc30_26.1 = call %bound_method(%a.ref, %b.ref)
+// CHECK:STDOUT:   %C.as.LeftShiftWith.impl.Op.call: init %C to %.loc28_26.1 = call %bound_method(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %C.as.LeftShiftWith.impl.Op.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @TestAssign(%a.param: %ptr.00e, %b.param: %C) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %ptr.00e = name_ref a, %a
-// CHECK:STDOUT:   %.loc38: ref %C = deref %a.ref
+// CHECK:STDOUT:   %.loc36: ref %C = deref %a.ref
 // CHECK:STDOUT:   %b.ref: %C = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0: %.6c6 = impl_witness_access constants.%LeftShiftAssignWith.impl_witness.607, element0 [concrete = constants.%C.as.LeftShiftAssignWith.impl.Op]
-// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc38, %impl.elem0
-// CHECK:STDOUT:   %C.as.LeftShiftAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.loc38, %b.ref)
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc36, %impl.elem0
+// CHECK:STDOUT:   %C.as.LeftShiftAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.loc36, %b.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -334,273 +332,273 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %impl.elem1: %.bd1 = impl_witness_access constants.%LeftShiftWith.impl_witness.736, element1 [concrete = constants.%D.as.LeftShiftWith.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem1
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %D.as.LeftShiftWith.impl.Op.call: init %D to %.loc53_41.1 = call %bound_method(%a.ref, %b.ref)
+// CHECK:STDOUT:   %D.as.LeftShiftWith.impl.Op.call: init %D to %.loc51_41.1 = call %bound_method(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %D.as.LeftShiftWith.impl.Op.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @TestNamedConstraintAssign(%a.param: %ptr.4a5, %b.param: %D) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %ptr.4a5 = name_ref a, %a
-// CHECK:STDOUT:   %.loc61: ref %D = deref %a.ref
+// CHECK:STDOUT:   %.loc59: ref %D = deref %a.ref
 // CHECK:STDOUT:   %b.ref: %D = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0: %.c0f = impl_witness_access constants.%LeftShiftAssignWith.impl_witness.736, element0 [concrete = constants.%D.as.LeftShiftAssignWith.impl.Op]
-// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc61, %impl.elem0
-// CHECK:STDOUT:   %D.as.LeftShiftAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.loc61, %b.ref)
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc59, %impl.elem0
+// CHECK:STDOUT:   %D.as.LeftShiftAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.loc59, %b.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestGenericOp(%T.loc65_19.2: %LeftShift.type) {
+// CHECK:STDOUT: generic fn @TestGenericOp(%T.loc63_19.2: %LeftShift.type) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %LeftShiftWith.type.loc67_12.2: type = facet_type <@LeftShiftWith, @LeftShiftWith(%T.as_type.loc65_40.1)> [symbolic = %LeftShiftWith.type.loc67_12.2 (constants.%LeftShiftWith.type.3e428a.2)]
-// CHECK:STDOUT:   %require_complete.loc67: <witness> = require_complete_type %LeftShiftWith.type.loc67_12.2 [symbolic = %require_complete.loc67 (constants.%require_complete.1dd)]
-// CHECK:STDOUT:   %LeftShiftWith.assoc_type: type = assoc_entity_type @LeftShiftWith, @LeftShiftWith(%T.as_type.loc65_40.1) [symbolic = %LeftShiftWith.assoc_type (constants.%LeftShiftWith.assoc_type.7e6d0d.2)]
+// CHECK:STDOUT:   %LeftShiftWith.type.loc65_12.2: type = facet_type <@LeftShiftWith, @LeftShiftWith(%T.as_type.loc63_40.1)> [symbolic = %LeftShiftWith.type.loc65_12.2 (constants.%LeftShiftWith.type.3e428a.2)]
+// CHECK:STDOUT:   %require_complete.loc65: <witness> = require_complete_type %LeftShiftWith.type.loc65_12.2 [symbolic = %require_complete.loc65 (constants.%require_complete.1dd)]
+// CHECK:STDOUT:   %LeftShiftWith.assoc_type: type = assoc_entity_type @LeftShiftWith, @LeftShiftWith(%T.as_type.loc63_40.1) [symbolic = %LeftShiftWith.assoc_type (constants.%LeftShiftWith.assoc_type.7e6d0d.2)]
 // CHECK:STDOUT:   %assoc1: @TestGenericOp.%LeftShiftWith.assoc_type (%LeftShiftWith.assoc_type.7e6d0d.2) = assoc_entity element1, imports.%Core.import_ref.c79 [symbolic = %assoc1 (constants.%assoc1.8fd5dc.2)]
-// CHECK:STDOUT:   %LeftShiftWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc65_19.1, @LeftShiftWith, @LeftShiftWith(%T.as_type.loc65_40.1) [symbolic = %LeftShiftWith.lookup_impl_witness (constants.%LeftShiftWith.lookup_impl_witness.27975c.2)]
-// CHECK:STDOUT:   %LeftShiftWith.facet: @TestGenericOp.%LeftShiftWith.type.loc67_12.2 (%LeftShiftWith.type.3e428a.2) = facet_value %T.as_type.loc65_40.1, (%LeftShiftWith.lookup_impl_witness) [symbolic = %LeftShiftWith.facet (constants.%LeftShiftWith.facet.7d2)]
-// CHECK:STDOUT:   %LeftShiftWith.WithSelf.Op.type: type = fn_type @LeftShiftWith.WithSelf.Op, @LeftShiftWith.WithSelf(%T.as_type.loc65_40.1, %LeftShiftWith.facet) [symbolic = %LeftShiftWith.WithSelf.Op.type (constants.%LeftShiftWith.WithSelf.Op.type.7ee)]
-// CHECK:STDOUT:   %.loc67_12.2: type = fn_type_with_self_type %LeftShiftWith.WithSelf.Op.type, %LeftShiftWith.facet [symbolic = %.loc67_12.2 (constants.%.08c)]
-// CHECK:STDOUT:   %impl.elem1.loc67_12.2: @TestGenericOp.%.loc67_12.2 (%.08c) = impl_witness_access %LeftShiftWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc67_12.2 (constants.%impl.elem1.542)]
-// CHECK:STDOUT:   %specific_impl_fn.loc67_12.2: <specific function> = specific_impl_function %impl.elem1.loc67_12.2, @LeftShiftWith.WithSelf.Op(%T.as_type.loc65_40.1, %LeftShiftWith.facet) [symbolic = %specific_impl_fn.loc67_12.2 (constants.%specific_impl_fn.348)]
+// CHECK:STDOUT:   %LeftShiftWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc63_19.1, @LeftShiftWith, @LeftShiftWith(%T.as_type.loc63_40.1) [symbolic = %LeftShiftWith.lookup_impl_witness (constants.%LeftShiftWith.lookup_impl_witness.27975c.2)]
+// CHECK:STDOUT:   %LeftShiftWith.facet: @TestGenericOp.%LeftShiftWith.type.loc65_12.2 (%LeftShiftWith.type.3e428a.2) = facet_value %T.as_type.loc63_40.1, (%LeftShiftWith.lookup_impl_witness) [symbolic = %LeftShiftWith.facet (constants.%LeftShiftWith.facet.7d2)]
+// CHECK:STDOUT:   %LeftShiftWith.WithSelf.Op.type: type = fn_type @LeftShiftWith.WithSelf.Op, @LeftShiftWith.WithSelf(%T.as_type.loc63_40.1, %LeftShiftWith.facet) [symbolic = %LeftShiftWith.WithSelf.Op.type (constants.%LeftShiftWith.WithSelf.Op.type.7ee)]
+// CHECK:STDOUT:   %.loc65_12.2: type = fn_type_with_self_type %LeftShiftWith.WithSelf.Op.type, %LeftShiftWith.facet [symbolic = %.loc65_12.2 (constants.%.08c)]
+// CHECK:STDOUT:   %impl.elem1.loc65_12.2: @TestGenericOp.%.loc65_12.2 (%.08c) = impl_witness_access %LeftShiftWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc65_12.2 (constants.%impl.elem1.542)]
+// CHECK:STDOUT:   %specific_impl_fn.loc65_12.2: <specific function> = specific_impl_function %impl.elem1.loc65_12.2, @LeftShiftWith.WithSelf.Op(%T.as_type.loc63_40.1, %LeftShiftWith.facet) [symbolic = %specific_impl_fn.loc65_12.2 (constants.%specific_impl_fn.348)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%a.param: @TestGenericOp.%T.as_type.loc65_40.1 (%T.as_type.190bb7.1), %b.param: @TestGenericOp.%T.as_type.loc65_40.1 (%T.as_type.190bb7.1)) -> out %return.param: @TestGenericOp.%T.as_type.loc65_40.1 (%T.as_type.190bb7.1) {
+// CHECK:STDOUT:   fn(%a.param: @TestGenericOp.%T.as_type.loc63_40.1 (%T.as_type.190bb7.1), %b.param: @TestGenericOp.%T.as_type.loc63_40.1 (%T.as_type.190bb7.1)) -> out %return.param: @TestGenericOp.%T.as_type.loc63_40.1 (%T.as_type.190bb7.1) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %a.ref: @TestGenericOp.%T.as_type.loc65_40.1 (%T.as_type.190bb7.1) = name_ref a, %a
-// CHECK:STDOUT:     %b.ref: @TestGenericOp.%T.as_type.loc65_40.1 (%T.as_type.190bb7.1) = name_ref b, %b
-// CHECK:STDOUT:     %LeftShiftWith.type.loc67_12.1: type = facet_type <@LeftShiftWith, @LeftShiftWith(constants.%T.as_type.190bb7.1)> [symbolic = %LeftShiftWith.type.loc67_12.2 (constants.%LeftShiftWith.type.3e428a.2)]
-// CHECK:STDOUT:     %.loc67_12.1: @TestGenericOp.%LeftShiftWith.assoc_type (%LeftShiftWith.assoc_type.7e6d0d.2) = specific_constant imports.%Core.import_ref.0b1, @LeftShiftWith.WithSelf(constants.%T.as_type.190bb7.1, constants.%Self.a4f) [symbolic = %assoc1 (constants.%assoc1.8fd5dc.2)]
-// CHECK:STDOUT:     %Op.ref: @TestGenericOp.%LeftShiftWith.assoc_type (%LeftShiftWith.assoc_type.7e6d0d.2) = name_ref Op, %.loc67_12.1 [symbolic = %assoc1 (constants.%assoc1.8fd5dc.2)]
-// CHECK:STDOUT:     %impl.elem1.loc67_12.1: @TestGenericOp.%.loc67_12.2 (%.08c) = impl_witness_access constants.%LeftShiftWith.lookup_impl_witness.27975c.2, element1 [symbolic = %impl.elem1.loc67_12.2 (constants.%impl.elem1.542)]
-// CHECK:STDOUT:     %bound_method.loc67_12.1: <bound method> = bound_method %a.ref, %impl.elem1.loc67_12.1
-// CHECK:STDOUT:     %specific_impl_fn.loc67_12.1: <specific function> = specific_impl_function %impl.elem1.loc67_12.1, @LeftShiftWith.WithSelf.Op(constants.%T.as_type.190bb7.1, constants.%LeftShiftWith.facet.7d2) [symbolic = %specific_impl_fn.loc67_12.2 (constants.%specific_impl_fn.348)]
-// CHECK:STDOUT:     %bound_method.loc67_12.2: <bound method> = bound_method %a.ref, %specific_impl_fn.loc67_12.1
+// CHECK:STDOUT:     %a.ref: @TestGenericOp.%T.as_type.loc63_40.1 (%T.as_type.190bb7.1) = name_ref a, %a
+// CHECK:STDOUT:     %b.ref: @TestGenericOp.%T.as_type.loc63_40.1 (%T.as_type.190bb7.1) = name_ref b, %b
+// CHECK:STDOUT:     %LeftShiftWith.type.loc65_12.1: type = facet_type <@LeftShiftWith, @LeftShiftWith(constants.%T.as_type.190bb7.1)> [symbolic = %LeftShiftWith.type.loc65_12.2 (constants.%LeftShiftWith.type.3e428a.2)]
+// CHECK:STDOUT:     %.loc65_12.1: @TestGenericOp.%LeftShiftWith.assoc_type (%LeftShiftWith.assoc_type.7e6d0d.2) = specific_constant imports.%Core.import_ref.0b1, @LeftShiftWith.WithSelf(constants.%T.as_type.190bb7.1, constants.%Self.a4f) [symbolic = %assoc1 (constants.%assoc1.8fd5dc.2)]
+// CHECK:STDOUT:     %Op.ref: @TestGenericOp.%LeftShiftWith.assoc_type (%LeftShiftWith.assoc_type.7e6d0d.2) = name_ref Op, %.loc65_12.1 [symbolic = %assoc1 (constants.%assoc1.8fd5dc.2)]
+// CHECK:STDOUT:     %impl.elem1.loc65_12.1: @TestGenericOp.%.loc65_12.2 (%.08c) = impl_witness_access constants.%LeftShiftWith.lookup_impl_witness.27975c.2, element1 [symbolic = %impl.elem1.loc65_12.2 (constants.%impl.elem1.542)]
+// CHECK:STDOUT:     %bound_method.loc65_12.1: <bound method> = bound_method %a.ref, %impl.elem1.loc65_12.1
+// CHECK:STDOUT:     %specific_impl_fn.loc65_12.1: <specific function> = specific_impl_function %impl.elem1.loc65_12.1, @LeftShiftWith.WithSelf.Op(constants.%T.as_type.190bb7.1, constants.%LeftShiftWith.facet.7d2) [symbolic = %specific_impl_fn.loc65_12.2 (constants.%specific_impl_fn.348)]
+// CHECK:STDOUT:     %bound_method.loc65_12.2: <bound method> = bound_method %a.ref, %specific_impl_fn.loc65_12.1
 // CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:     %LeftShiftWith.WithSelf.Op.call: init @TestGenericOp.%T.as_type.loc65_40.1 (%T.as_type.190bb7.1) to %.loc65_52.1 = call %bound_method.loc67_12.2(%a.ref, %b.ref)
+// CHECK:STDOUT:     %LeftShiftWith.WithSelf.Op.call: init @TestGenericOp.%T.as_type.loc63_40.1 (%T.as_type.190bb7.1) to %.loc63_52.1 = call %bound_method.loc65_12.2(%a.ref, %b.ref)
 // CHECK:STDOUT:     return %LeftShiftWith.WithSelf.Op.call to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestGenericAssign(%T.loc71_23.2: %LeftShiftAssign.type) {
+// CHECK:STDOUT: generic fn @TestGenericAssign(%T.loc69_23.2: %LeftShiftAssign.type) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %LeftShiftAssignWith.type.loc73_6.2: type = facet_type <@LeftShiftAssignWith, @LeftShiftAssignWith(%T.as_type.loc71_51.1)> [symbolic = %LeftShiftAssignWith.type.loc73_6.2 (constants.%LeftShiftAssignWith.type.93876f.2)]
-// CHECK:STDOUT:   %require_complete.loc73: <witness> = require_complete_type %LeftShiftAssignWith.type.loc73_6.2 [symbolic = %require_complete.loc73 (constants.%require_complete.851c02.2)]
-// CHECK:STDOUT:   %LeftShiftAssignWith.assoc_type: type = assoc_entity_type @LeftShiftAssignWith, @LeftShiftAssignWith(%T.as_type.loc71_51.1) [symbolic = %LeftShiftAssignWith.assoc_type (constants.%LeftShiftAssignWith.assoc_type.5ac4b3.2)]
+// CHECK:STDOUT:   %LeftShiftAssignWith.type.loc71_6.2: type = facet_type <@LeftShiftAssignWith, @LeftShiftAssignWith(%T.as_type.loc69_51.1)> [symbolic = %LeftShiftAssignWith.type.loc71_6.2 (constants.%LeftShiftAssignWith.type.93876f.2)]
+// CHECK:STDOUT:   %require_complete.loc71: <witness> = require_complete_type %LeftShiftAssignWith.type.loc71_6.2 [symbolic = %require_complete.loc71 (constants.%require_complete.851c02.2)]
+// CHECK:STDOUT:   %LeftShiftAssignWith.assoc_type: type = assoc_entity_type @LeftShiftAssignWith, @LeftShiftAssignWith(%T.as_type.loc69_51.1) [symbolic = %LeftShiftAssignWith.assoc_type (constants.%LeftShiftAssignWith.assoc_type.5ac4b3.2)]
 // CHECK:STDOUT:   %assoc0: @TestGenericAssign.%LeftShiftAssignWith.assoc_type (%LeftShiftAssignWith.assoc_type.5ac4b3.2) = assoc_entity element0, imports.%Core.import_ref.321 [symbolic = %assoc0 (constants.%assoc0.64dfba.2)]
-// CHECK:STDOUT:   %LeftShiftAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc71_23.1, @LeftShiftAssignWith, @LeftShiftAssignWith(%T.as_type.loc71_51.1) [symbolic = %LeftShiftAssignWith.lookup_impl_witness (constants.%LeftShiftAssignWith.lookup_impl_witness)]
-// CHECK:STDOUT:   %LeftShiftAssignWith.facet: @TestGenericAssign.%LeftShiftAssignWith.type.loc73_6.2 (%LeftShiftAssignWith.type.93876f.2) = facet_value %T.as_type.loc71_51.1, (%LeftShiftAssignWith.lookup_impl_witness) [symbolic = %LeftShiftAssignWith.facet (constants.%LeftShiftAssignWith.facet.509)]
-// CHECK:STDOUT:   %LeftShiftAssignWith.WithSelf.Op.type: type = fn_type @LeftShiftAssignWith.WithSelf.Op, @LeftShiftAssignWith.WithSelf(%T.as_type.loc71_51.1, %LeftShiftAssignWith.facet) [symbolic = %LeftShiftAssignWith.WithSelf.Op.type (constants.%LeftShiftAssignWith.WithSelf.Op.type.574)]
-// CHECK:STDOUT:   %.loc73_6.2: type = fn_type_with_self_type %LeftShiftAssignWith.WithSelf.Op.type, %LeftShiftAssignWith.facet [symbolic = %.loc73_6.2 (constants.%.508)]
-// CHECK:STDOUT:   %impl.elem0.loc73_6.2: @TestGenericAssign.%.loc73_6.2 (%.508) = impl_witness_access %LeftShiftAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc73_6.2 (constants.%impl.elem0.ce7)]
-// CHECK:STDOUT:   %specific_impl_fn.loc73_6.2: <specific function> = specific_impl_function %impl.elem0.loc73_6.2, @LeftShiftAssignWith.WithSelf.Op(%T.as_type.loc71_51.1, %LeftShiftAssignWith.facet) [symbolic = %specific_impl_fn.loc73_6.2 (constants.%specific_impl_fn.9b0)]
+// CHECK:STDOUT:   %LeftShiftAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc69_23.1, @LeftShiftAssignWith, @LeftShiftAssignWith(%T.as_type.loc69_51.1) [symbolic = %LeftShiftAssignWith.lookup_impl_witness (constants.%LeftShiftAssignWith.lookup_impl_witness)]
+// CHECK:STDOUT:   %LeftShiftAssignWith.facet: @TestGenericAssign.%LeftShiftAssignWith.type.loc71_6.2 (%LeftShiftAssignWith.type.93876f.2) = facet_value %T.as_type.loc69_51.1, (%LeftShiftAssignWith.lookup_impl_witness) [symbolic = %LeftShiftAssignWith.facet (constants.%LeftShiftAssignWith.facet.509)]
+// CHECK:STDOUT:   %LeftShiftAssignWith.WithSelf.Op.type: type = fn_type @LeftShiftAssignWith.WithSelf.Op, @LeftShiftAssignWith.WithSelf(%T.as_type.loc69_51.1, %LeftShiftAssignWith.facet) [symbolic = %LeftShiftAssignWith.WithSelf.Op.type (constants.%LeftShiftAssignWith.WithSelf.Op.type.574)]
+// CHECK:STDOUT:   %.loc71_6.2: type = fn_type_with_self_type %LeftShiftAssignWith.WithSelf.Op.type, %LeftShiftAssignWith.facet [symbolic = %.loc71_6.2 (constants.%.508)]
+// CHECK:STDOUT:   %impl.elem0.loc71_6.2: @TestGenericAssign.%.loc71_6.2 (%.508) = impl_witness_access %LeftShiftAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc71_6.2 (constants.%impl.elem0.ce7)]
+// CHECK:STDOUT:   %specific_impl_fn.loc71_6.2: <specific function> = specific_impl_function %impl.elem0.loc71_6.2, @LeftShiftAssignWith.WithSelf.Op(%T.as_type.loc69_51.1, %LeftShiftAssignWith.facet) [symbolic = %specific_impl_fn.loc71_6.2 (constants.%specific_impl_fn.9b0)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%a.param: @TestGenericAssign.%ptr.loc71_51.1 (%ptr.360), %b.param: @TestGenericAssign.%T.as_type.loc71_51.1 (%T.as_type.190bb7.2)) {
+// CHECK:STDOUT:   fn(%a.param: @TestGenericAssign.%ptr.loc69_51.1 (%ptr.360), %b.param: @TestGenericAssign.%T.as_type.loc69_51.1 (%T.as_type.190bb7.2)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %a.ref: @TestGenericAssign.%ptr.loc71_51.1 (%ptr.360) = name_ref a, %a
-// CHECK:STDOUT:     %.loc73_3: ref @TestGenericAssign.%T.as_type.loc71_51.1 (%T.as_type.190bb7.2) = deref %a.ref
-// CHECK:STDOUT:     %b.ref: @TestGenericAssign.%T.as_type.loc71_51.1 (%T.as_type.190bb7.2) = name_ref b, %b
-// CHECK:STDOUT:     %LeftShiftAssignWith.type.loc73_6.1: type = facet_type <@LeftShiftAssignWith, @LeftShiftAssignWith(constants.%T.as_type.190bb7.2)> [symbolic = %LeftShiftAssignWith.type.loc73_6.2 (constants.%LeftShiftAssignWith.type.93876f.2)]
-// CHECK:STDOUT:     %.loc73_6.1: @TestGenericAssign.%LeftShiftAssignWith.assoc_type (%LeftShiftAssignWith.assoc_type.5ac4b3.2) = specific_constant imports.%Core.import_ref.54c, @LeftShiftAssignWith.WithSelf(constants.%T.as_type.190bb7.2, constants.%Self.72e) [symbolic = %assoc0 (constants.%assoc0.64dfba.2)]
-// CHECK:STDOUT:     %Op.ref: @TestGenericAssign.%LeftShiftAssignWith.assoc_type (%LeftShiftAssignWith.assoc_type.5ac4b3.2) = name_ref Op, %.loc73_6.1 [symbolic = %assoc0 (constants.%assoc0.64dfba.2)]
-// CHECK:STDOUT:     %impl.elem0.loc73_6.1: @TestGenericAssign.%.loc73_6.2 (%.508) = impl_witness_access constants.%LeftShiftAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc73_6.2 (constants.%impl.elem0.ce7)]
-// CHECK:STDOUT:     %bound_method.loc73_6.1: <bound method> = bound_method %.loc73_3, %impl.elem0.loc73_6.1
-// CHECK:STDOUT:     %specific_impl_fn.loc73_6.1: <specific function> = specific_impl_function %impl.elem0.loc73_6.1, @LeftShiftAssignWith.WithSelf.Op(constants.%T.as_type.190bb7.2, constants.%LeftShiftAssignWith.facet.509) [symbolic = %specific_impl_fn.loc73_6.2 (constants.%specific_impl_fn.9b0)]
-// CHECK:STDOUT:     %bound_method.loc73_6.2: <bound method> = bound_method %.loc73_3, %specific_impl_fn.loc73_6.1
-// CHECK:STDOUT:     %LeftShiftAssignWith.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc73_6.2(%.loc73_3, %b.ref)
+// CHECK:STDOUT:     %a.ref: @TestGenericAssign.%ptr.loc69_51.1 (%ptr.360) = name_ref a, %a
+// CHECK:STDOUT:     %.loc71_3: ref @TestGenericAssign.%T.as_type.loc69_51.1 (%T.as_type.190bb7.2) = deref %a.ref
+// CHECK:STDOUT:     %b.ref: @TestGenericAssign.%T.as_type.loc69_51.1 (%T.as_type.190bb7.2) = name_ref b, %b
+// CHECK:STDOUT:     %LeftShiftAssignWith.type.loc71_6.1: type = facet_type <@LeftShiftAssignWith, @LeftShiftAssignWith(constants.%T.as_type.190bb7.2)> [symbolic = %LeftShiftAssignWith.type.loc71_6.2 (constants.%LeftShiftAssignWith.type.93876f.2)]
+// CHECK:STDOUT:     %.loc71_6.1: @TestGenericAssign.%LeftShiftAssignWith.assoc_type (%LeftShiftAssignWith.assoc_type.5ac4b3.2) = specific_constant imports.%Core.import_ref.54c, @LeftShiftAssignWith.WithSelf(constants.%T.as_type.190bb7.2, constants.%Self.72e) [symbolic = %assoc0 (constants.%assoc0.64dfba.2)]
+// CHECK:STDOUT:     %Op.ref: @TestGenericAssign.%LeftShiftAssignWith.assoc_type (%LeftShiftAssignWith.assoc_type.5ac4b3.2) = name_ref Op, %.loc71_6.1 [symbolic = %assoc0 (constants.%assoc0.64dfba.2)]
+// CHECK:STDOUT:     %impl.elem0.loc71_6.1: @TestGenericAssign.%.loc71_6.2 (%.508) = impl_witness_access constants.%LeftShiftAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc71_6.2 (constants.%impl.elem0.ce7)]
+// CHECK:STDOUT:     %bound_method.loc71_6.1: <bound method> = bound_method %.loc71_3, %impl.elem0.loc71_6.1
+// CHECK:STDOUT:     %specific_impl_fn.loc71_6.1: <specific function> = specific_impl_function %impl.elem0.loc71_6.1, @LeftShiftAssignWith.WithSelf.Op(constants.%T.as_type.190bb7.2, constants.%LeftShiftAssignWith.facet.509) [symbolic = %specific_impl_fn.loc71_6.2 (constants.%specific_impl_fn.9b0)]
+// CHECK:STDOUT:     %bound_method.loc71_6.2: <bound method> = bound_method %.loc71_3, %specific_impl_fn.loc71_6.1
+// CHECK:STDOUT:     %LeftShiftAssignWith.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc71_6.2(%.loc71_3, %b.ref)
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericOp(constants.%T.f45530.1) {
-// CHECK:STDOUT:   %T.patt.loc65_19.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc65_19.1 => constants.%T.f45530.1
-// CHECK:STDOUT:   %T.as_type.loc65_40.1 => constants.%T.as_type.190bb7.1
+// CHECK:STDOUT:   %T.patt.loc63_19.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc63_19.1 => constants.%T.f45530.1
+// CHECK:STDOUT:   %T.as_type.loc63_40.1 => constants.%T.as_type.190bb7.1
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.86a9db.1
-// CHECK:STDOUT:   %a.param_patt.loc65_38.2 => constants.%a.param_patt.e33
-// CHECK:STDOUT:   %a.patt.loc65_38.2 => constants.%a.patt.e02
-// CHECK:STDOUT:   %b.param_patt.loc65_44.2 => constants.%b.param_patt.4cd741.1
-// CHECK:STDOUT:   %b.patt.loc65_44.2 => constants.%b.patt.60acf6.1
-// CHECK:STDOUT:   %.loc65_52.2 => constants.%.1f0
-// CHECK:STDOUT:   %return.param_patt.loc65_52.2 => constants.%return.param_patt.5f6
-// CHECK:STDOUT:   %return.patt.loc65_49.2 => constants.%return.patt.96a
+// CHECK:STDOUT:   %a.param_patt.loc63_38.2 => constants.%a.param_patt.e33
+// CHECK:STDOUT:   %a.patt.loc63_38.2 => constants.%a.patt.e02
+// CHECK:STDOUT:   %b.param_patt.loc63_44.2 => constants.%b.param_patt.4cd741.1
+// CHECK:STDOUT:   %b.patt.loc63_44.2 => constants.%b.patt.60acf6.1
+// CHECK:STDOUT:   %.loc63_52.2 => constants.%.1f0
+// CHECK:STDOUT:   %return.param_patt.loc63_52.2 => constants.%return.param_patt.5f6
+// CHECK:STDOUT:   %return.patt.loc63_49.2 => constants.%return.patt.96a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%T.f45530.2) {
-// CHECK:STDOUT:   %T.patt.loc71_23.2 => constants.%T.patt.3a0592.2
-// CHECK:STDOUT:   %T.loc71_23.1 => constants.%T.f45530.2
-// CHECK:STDOUT:   %T.as_type.loc71_51.1 => constants.%T.as_type.190bb7.2
-// CHECK:STDOUT:   %ptr.loc71_51.1 => constants.%ptr.360
-// CHECK:STDOUT:   %pattern_type.loc71_48 => constants.%pattern_type.ff5
-// CHECK:STDOUT:   %a.param_patt.loc71_48.2 => constants.%a.param_patt.f50
-// CHECK:STDOUT:   %a.patt.loc71_48.2 => constants.%a.patt.193
-// CHECK:STDOUT:   %pattern_type.loc71_55 => constants.%pattern_type.86a9db.2
-// CHECK:STDOUT:   %b.param_patt.loc71_55.2 => constants.%b.param_patt.4cd741.2
-// CHECK:STDOUT:   %b.patt.loc71_55.2 => constants.%b.patt.60acf6.2
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc69_23.1 => constants.%T.f45530.2
+// CHECK:STDOUT:   %T.as_type.loc69_51.1 => constants.%T.as_type.190bb7.2
+// CHECK:STDOUT:   %ptr.loc69_51.1 => constants.%ptr.360
+// CHECK:STDOUT:   %pattern_type.loc69_48 => constants.%pattern_type.ff5
+// CHECK:STDOUT:   %a.param_patt.loc69_48.2 => constants.%a.param_patt.f50
+// CHECK:STDOUT:   %a.patt.loc69_48.2 => constants.%a.patt.193
+// CHECK:STDOUT:   %pattern_type.loc69_55 => constants.%pattern_type.86a9db.2
+// CHECK:STDOUT:   %b.param_patt.loc69_55.2 => constants.%b.param_patt.4cd741.2
+// CHECK:STDOUT:   %b.patt.loc69_55.2 => constants.%b.patt.60acf6.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericOp(constants.%LeftShift.facet.aff) {
-// CHECK:STDOUT:   %T.patt.loc65_19.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc65_19.1 => constants.%LeftShift.facet.aff
-// CHECK:STDOUT:   %T.as_type.loc65_40.1 => constants.%C
+// CHECK:STDOUT:   %T.patt.loc63_19.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc63_19.1 => constants.%LeftShift.facet.aff
+// CHECK:STDOUT:   %T.as_type.loc63_40.1 => constants.%C
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.4a7
-// CHECK:STDOUT:   %a.param_patt.loc65_38.2 => constants.%a.param_patt.2a5
-// CHECK:STDOUT:   %a.patt.loc65_38.2 => constants.%a.patt.a30
-// CHECK:STDOUT:   %b.param_patt.loc65_44.2 => constants.%b.param_patt.45f
-// CHECK:STDOUT:   %b.patt.loc65_44.2 => constants.%b.patt.562
-// CHECK:STDOUT:   %.loc65_52.2 => constants.%.79c
-// CHECK:STDOUT:   %return.param_patt.loc65_52.2 => constants.%return.param_patt.415
-// CHECK:STDOUT:   %return.patt.loc65_49.2 => constants.%return.patt.340
+// CHECK:STDOUT:   %a.param_patt.loc63_38.2 => constants.%a.param_patt.2a5
+// CHECK:STDOUT:   %a.patt.loc63_38.2 => constants.%a.patt.a30
+// CHECK:STDOUT:   %b.param_patt.loc63_44.2 => constants.%b.param_patt.45f
+// CHECK:STDOUT:   %b.patt.loc63_44.2 => constants.%b.patt.562
+// CHECK:STDOUT:   %.loc63_52.2 => constants.%.79c
+// CHECK:STDOUT:   %return.param_patt.loc63_52.2 => constants.%return.param_patt.415
+// CHECK:STDOUT:   %return.patt.loc63_49.2 => constants.%return.patt.340
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.357
-// CHECK:STDOUT:   %LeftShiftWith.type.loc67_12.2 => constants.%LeftShiftWith.type.daa
-// CHECK:STDOUT:   %require_complete.loc67 => constants.%complete_type.d86
+// CHECK:STDOUT:   %require_complete.loc63 => constants.%complete_type.357
+// CHECK:STDOUT:   %LeftShiftWith.type.loc65_12.2 => constants.%LeftShiftWith.type.daa
+// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.d86
 // CHECK:STDOUT:   %LeftShiftWith.assoc_type => constants.%LeftShiftWith.assoc_type.deb
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.b77
 // CHECK:STDOUT:   %LeftShiftWith.lookup_impl_witness => constants.%LeftShiftWith.impl_witness.541
 // CHECK:STDOUT:   %LeftShiftWith.facet => constants.%LeftShiftWith.facet.d87
 // CHECK:STDOUT:   %LeftShiftWith.WithSelf.Op.type => constants.%LeftShiftWith.WithSelf.Op.type.aba
-// CHECK:STDOUT:   %.loc67_12.2 => constants.%.c42
-// CHECK:STDOUT:   %impl.elem1.loc67_12.2 => constants.%C.as.LeftShiftWith.impl.Op
-// CHECK:STDOUT:   %specific_impl_fn.loc67_12.2 => constants.%C.as.LeftShiftWith.impl.Op
+// CHECK:STDOUT:   %.loc65_12.2 => constants.%.c42
+// CHECK:STDOUT:   %impl.elem1.loc65_12.2 => constants.%C.as.LeftShiftWith.impl.Op
+// CHECK:STDOUT:   %specific_impl_fn.loc65_12.2 => constants.%C.as.LeftShiftWith.impl.Op
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%LeftShiftAssign.facet.4c3) {
-// CHECK:STDOUT:   %T.patt.loc71_23.2 => constants.%T.patt.3a0592.2
-// CHECK:STDOUT:   %T.loc71_23.1 => constants.%LeftShiftAssign.facet.4c3
-// CHECK:STDOUT:   %T.as_type.loc71_51.1 => constants.%C
-// CHECK:STDOUT:   %ptr.loc71_51.1 => constants.%ptr.00e
-// CHECK:STDOUT:   %pattern_type.loc71_48 => constants.%pattern_type.842
-// CHECK:STDOUT:   %a.param_patt.loc71_48.2 => constants.%a.param_patt.4fa
-// CHECK:STDOUT:   %a.patt.loc71_48.2 => constants.%a.patt.eba
-// CHECK:STDOUT:   %pattern_type.loc71_55 => constants.%pattern_type.4a7
-// CHECK:STDOUT:   %b.param_patt.loc71_55.2 => constants.%b.param_patt.45f
-// CHECK:STDOUT:   %b.patt.loc71_55.2 => constants.%b.patt.562
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc69_23.1 => constants.%LeftShiftAssign.facet.4c3
+// CHECK:STDOUT:   %T.as_type.loc69_51.1 => constants.%C
+// CHECK:STDOUT:   %ptr.loc69_51.1 => constants.%ptr.00e
+// CHECK:STDOUT:   %pattern_type.loc69_48 => constants.%pattern_type.842
+// CHECK:STDOUT:   %a.param_patt.loc69_48.2 => constants.%a.param_patt.4fa
+// CHECK:STDOUT:   %a.patt.loc69_48.2 => constants.%a.patt.eba
+// CHECK:STDOUT:   %pattern_type.loc69_55 => constants.%pattern_type.4a7
+// CHECK:STDOUT:   %b.param_patt.loc69_55.2 => constants.%b.param_patt.45f
+// CHECK:STDOUT:   %b.patt.loc69_55.2 => constants.%b.patt.562
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc71_48 => constants.%complete_type.a56
-// CHECK:STDOUT:   %require_complete.loc71_55 => constants.%complete_type.357
-// CHECK:STDOUT:   %LeftShiftAssignWith.type.loc73_6.2 => constants.%LeftShiftAssignWith.type.7c8
-// CHECK:STDOUT:   %require_complete.loc73 => constants.%complete_type.5cc
+// CHECK:STDOUT:   %require_complete.loc69_48 => constants.%complete_type.a56
+// CHECK:STDOUT:   %require_complete.loc69_55 => constants.%complete_type.357
+// CHECK:STDOUT:   %LeftShiftAssignWith.type.loc71_6.2 => constants.%LeftShiftAssignWith.type.7c8
+// CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.5cc
 // CHECK:STDOUT:   %LeftShiftAssignWith.assoc_type => constants.%LeftShiftAssignWith.assoc_type.5fb
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.bae
 // CHECK:STDOUT:   %LeftShiftAssignWith.lookup_impl_witness => constants.%LeftShiftAssignWith.impl_witness.607
 // CHECK:STDOUT:   %LeftShiftAssignWith.facet => constants.%LeftShiftAssignWith.facet.c65
 // CHECK:STDOUT:   %LeftShiftAssignWith.WithSelf.Op.type => constants.%LeftShiftAssignWith.WithSelf.Op.type.3a4
-// CHECK:STDOUT:   %.loc73_6.2 => constants.%.6c6
-// CHECK:STDOUT:   %impl.elem0.loc73_6.2 => constants.%C.as.LeftShiftAssignWith.impl.Op
-// CHECK:STDOUT:   %specific_impl_fn.loc73_6.2 => constants.%C.as.LeftShiftAssignWith.impl.Op
+// CHECK:STDOUT:   %.loc71_6.2 => constants.%.6c6
+// CHECK:STDOUT:   %impl.elem0.loc71_6.2 => constants.%C.as.LeftShiftAssignWith.impl.Op
+// CHECK:STDOUT:   %specific_impl_fn.loc71_6.2 => constants.%C.as.LeftShiftAssignWith.impl.Op
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericOp(constants.%LeftShift.facet.6f9) {
-// CHECK:STDOUT:   %T.patt.loc65_19.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc65_19.1 => constants.%LeftShift.facet.6f9
-// CHECK:STDOUT:   %T.as_type.loc65_40.1 => constants.%D
+// CHECK:STDOUT:   %T.patt.loc63_19.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc63_19.1 => constants.%LeftShift.facet.6f9
+// CHECK:STDOUT:   %T.as_type.loc63_40.1 => constants.%D
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.331
-// CHECK:STDOUT:   %a.param_patt.loc65_38.2 => constants.%a.param_patt.d0e
-// CHECK:STDOUT:   %a.patt.loc65_38.2 => constants.%a.patt.ec5
-// CHECK:STDOUT:   %b.param_patt.loc65_44.2 => constants.%b.param_patt.110
-// CHECK:STDOUT:   %b.patt.loc65_44.2 => constants.%b.patt.14c
-// CHECK:STDOUT:   %.loc65_52.2 => constants.%.84d
-// CHECK:STDOUT:   %return.param_patt.loc65_52.2 => constants.%return.param_patt.835
-// CHECK:STDOUT:   %return.patt.loc65_49.2 => constants.%return.patt.5ef
+// CHECK:STDOUT:   %a.param_patt.loc63_38.2 => constants.%a.param_patt.d0e
+// CHECK:STDOUT:   %a.patt.loc63_38.2 => constants.%a.patt.ec5
+// CHECK:STDOUT:   %b.param_patt.loc63_44.2 => constants.%b.param_patt.110
+// CHECK:STDOUT:   %b.patt.loc63_44.2 => constants.%b.patt.14c
+// CHECK:STDOUT:   %.loc63_52.2 => constants.%.84d
+// CHECK:STDOUT:   %return.param_patt.loc63_52.2 => constants.%return.param_patt.835
+// CHECK:STDOUT:   %return.patt.loc63_49.2 => constants.%return.patt.5ef
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.357
-// CHECK:STDOUT:   %LeftShiftWith.type.loc67_12.2 => constants.%LeftShiftWith.type.aec
-// CHECK:STDOUT:   %require_complete.loc67 => constants.%complete_type.f58
+// CHECK:STDOUT:   %require_complete.loc63 => constants.%complete_type.357
+// CHECK:STDOUT:   %LeftShiftWith.type.loc65_12.2 => constants.%LeftShiftWith.type.aec
+// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.f58
 // CHECK:STDOUT:   %LeftShiftWith.assoc_type => constants.%LeftShiftWith.assoc_type.c17
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.2c6
 // CHECK:STDOUT:   %LeftShiftWith.lookup_impl_witness => constants.%LeftShiftWith.impl_witness.736
 // CHECK:STDOUT:   %LeftShiftWith.facet => constants.%LeftShiftWith.facet.e2e
 // CHECK:STDOUT:   %LeftShiftWith.WithSelf.Op.type => constants.%LeftShiftWith.WithSelf.Op.type.b14
-// CHECK:STDOUT:   %.loc67_12.2 => constants.%.bd1
-// CHECK:STDOUT:   %impl.elem1.loc67_12.2 => constants.%D.as.LeftShiftWith.impl.Op
-// CHECK:STDOUT:   %specific_impl_fn.loc67_12.2 => constants.%D.as.LeftShiftWith.impl.Op
+// CHECK:STDOUT:   %.loc65_12.2 => constants.%.bd1
+// CHECK:STDOUT:   %impl.elem1.loc65_12.2 => constants.%D.as.LeftShiftWith.impl.Op
+// CHECK:STDOUT:   %specific_impl_fn.loc65_12.2 => constants.%D.as.LeftShiftWith.impl.Op
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%LeftShiftAssign.facet.6f9) {
-// CHECK:STDOUT:   %T.patt.loc71_23.2 => constants.%T.patt.3a0592.2
-// CHECK:STDOUT:   %T.loc71_23.1 => constants.%LeftShiftAssign.facet.6f9
-// CHECK:STDOUT:   %T.as_type.loc71_51.1 => constants.%D
-// CHECK:STDOUT:   %ptr.loc71_51.1 => constants.%ptr.4a5
-// CHECK:STDOUT:   %pattern_type.loc71_48 => constants.%pattern_type.ceb
-// CHECK:STDOUT:   %a.param_patt.loc71_48.2 => constants.%a.param_patt.609
-// CHECK:STDOUT:   %a.patt.loc71_48.2 => constants.%a.patt.fac
-// CHECK:STDOUT:   %pattern_type.loc71_55 => constants.%pattern_type.331
-// CHECK:STDOUT:   %b.param_patt.loc71_55.2 => constants.%b.param_patt.110
-// CHECK:STDOUT:   %b.patt.loc71_55.2 => constants.%b.patt.14c
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc69_23.1 => constants.%LeftShiftAssign.facet.6f9
+// CHECK:STDOUT:   %T.as_type.loc69_51.1 => constants.%D
+// CHECK:STDOUT:   %ptr.loc69_51.1 => constants.%ptr.4a5
+// CHECK:STDOUT:   %pattern_type.loc69_48 => constants.%pattern_type.ceb
+// CHECK:STDOUT:   %a.param_patt.loc69_48.2 => constants.%a.param_patt.609
+// CHECK:STDOUT:   %a.patt.loc69_48.2 => constants.%a.patt.fac
+// CHECK:STDOUT:   %pattern_type.loc69_55 => constants.%pattern_type.331
+// CHECK:STDOUT:   %b.param_patt.loc69_55.2 => constants.%b.param_patt.110
+// CHECK:STDOUT:   %b.patt.loc69_55.2 => constants.%b.patt.14c
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc71_48 => constants.%complete_type.320
-// CHECK:STDOUT:   %require_complete.loc71_55 => constants.%complete_type.357
-// CHECK:STDOUT:   %LeftShiftAssignWith.type.loc73_6.2 => constants.%LeftShiftAssignWith.type.27e
-// CHECK:STDOUT:   %require_complete.loc73 => constants.%complete_type.125
+// CHECK:STDOUT:   %require_complete.loc69_48 => constants.%complete_type.320
+// CHECK:STDOUT:   %require_complete.loc69_55 => constants.%complete_type.357
+// CHECK:STDOUT:   %LeftShiftAssignWith.type.loc71_6.2 => constants.%LeftShiftAssignWith.type.27e
+// CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.125
 // CHECK:STDOUT:   %LeftShiftAssignWith.assoc_type => constants.%LeftShiftAssignWith.assoc_type.2fa
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.742
 // CHECK:STDOUT:   %LeftShiftAssignWith.lookup_impl_witness => constants.%LeftShiftAssignWith.impl_witness.736
 // CHECK:STDOUT:   %LeftShiftAssignWith.facet => constants.%LeftShiftAssignWith.facet.a72
 // CHECK:STDOUT:   %LeftShiftAssignWith.WithSelf.Op.type => constants.%LeftShiftAssignWith.WithSelf.Op.type.73a
-// CHECK:STDOUT:   %.loc73_6.2 => constants.%.c0f
-// CHECK:STDOUT:   %impl.elem0.loc73_6.2 => constants.%D.as.LeftShiftAssignWith.impl.Op
-// CHECK:STDOUT:   %specific_impl_fn.loc73_6.2 => constants.%D.as.LeftShiftAssignWith.impl.Op
+// CHECK:STDOUT:   %.loc71_6.2 => constants.%.c0f
+// CHECK:STDOUT:   %impl.elem0.loc71_6.2 => constants.%D.as.LeftShiftAssignWith.impl.Op
+// CHECK:STDOUT:   %specific_impl_fn.loc71_6.2 => constants.%D.as.LeftShiftAssignWith.impl.Op
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericOp(constants.%LeftShift.facet.f35) {
-// CHECK:STDOUT:   %T.patt.loc65_19.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc65_19.1 => constants.%LeftShift.facet.f35
-// CHECK:STDOUT:   %T.as_type.loc65_40.1 => constants.%i32
+// CHECK:STDOUT:   %T.patt.loc63_19.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc63_19.1 => constants.%LeftShift.facet.f35
+// CHECK:STDOUT:   %T.as_type.loc63_40.1 => constants.%i32
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.d94
-// CHECK:STDOUT:   %a.param_patt.loc65_38.2 => constants.%a.param_patt.076
-// CHECK:STDOUT:   %a.patt.loc65_38.2 => constants.%a.patt.96f
-// CHECK:STDOUT:   %b.param_patt.loc65_44.2 => constants.%b.param_patt.1a2
-// CHECK:STDOUT:   %b.patt.loc65_44.2 => constants.%b.patt.3ca
-// CHECK:STDOUT:   %.loc65_52.2 => constants.%.0b3e
-// CHECK:STDOUT:   %return.param_patt.loc65_52.2 => constants.%return.param_patt.299
-// CHECK:STDOUT:   %return.patt.loc65_49.2 => constants.%return.patt.6fa
+// CHECK:STDOUT:   %a.param_patt.loc63_38.2 => constants.%a.param_patt.076
+// CHECK:STDOUT:   %a.patt.loc63_38.2 => constants.%a.patt.96f
+// CHECK:STDOUT:   %b.param_patt.loc63_44.2 => constants.%b.param_patt.1a2
+// CHECK:STDOUT:   %b.patt.loc63_44.2 => constants.%b.patt.3ca
+// CHECK:STDOUT:   %.loc63_52.2 => constants.%.0b3e
+// CHECK:STDOUT:   %return.param_patt.loc63_52.2 => constants.%return.param_patt.299
+// CHECK:STDOUT:   %return.patt.loc63_49.2 => constants.%return.patt.6fa
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %LeftShiftWith.type.loc67_12.2 => constants.%LeftShiftWith.type.795
-// CHECK:STDOUT:   %require_complete.loc67 => constants.%complete_type.1f8
+// CHECK:STDOUT:   %require_complete.loc63 => constants.%complete_type.f8a
+// CHECK:STDOUT:   %LeftShiftWith.type.loc65_12.2 => constants.%LeftShiftWith.type.795
+// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.1f8
 // CHECK:STDOUT:   %LeftShiftWith.assoc_type => constants.%LeftShiftWith.assoc_type.3a2
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.1d4
 // CHECK:STDOUT:   %LeftShiftWith.lookup_impl_witness => constants.%LeftShiftWith.impl_witness.c59
 // CHECK:STDOUT:   %LeftShiftWith.facet => constants.%LeftShiftWith.facet.bdb
 // CHECK:STDOUT:   %LeftShiftWith.WithSelf.Op.type => constants.%LeftShiftWith.WithSelf.Op.type.8ba
-// CHECK:STDOUT:   %.loc67_12.2 => constants.%.a55
-// CHECK:STDOUT:   %impl.elem1.loc67_12.2 => constants.%Int.as.LeftShiftWith.impl.Op.750
-// CHECK:STDOUT:   %specific_impl_fn.loc67_12.2 => constants.%Int.as.LeftShiftWith.impl.Op.specific_fn.040
+// CHECK:STDOUT:   %.loc65_12.2 => constants.%.a55
+// CHECK:STDOUT:   %impl.elem1.loc65_12.2 => constants.%Int.as.LeftShiftWith.impl.Op.750
+// CHECK:STDOUT:   %specific_impl_fn.loc65_12.2 => constants.%Int.as.LeftShiftWith.impl.Op.specific_fn.040
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%LeftShiftAssign.facet.deb) {
-// CHECK:STDOUT:   %T.patt.loc71_23.2 => constants.%T.patt.3a0592.2
-// CHECK:STDOUT:   %T.loc71_23.1 => constants.%LeftShiftAssign.facet.deb
-// CHECK:STDOUT:   %T.as_type.loc71_51.1 => constants.%i32
-// CHECK:STDOUT:   %ptr.loc71_51.1 => constants.%ptr.a17
-// CHECK:STDOUT:   %pattern_type.loc71_48 => constants.%pattern_type.7dc
-// CHECK:STDOUT:   %a.param_patt.loc71_48.2 => constants.%a.param_patt.977
-// CHECK:STDOUT:   %a.patt.loc71_48.2 => constants.%a.patt.b70
-// CHECK:STDOUT:   %pattern_type.loc71_55 => constants.%pattern_type.d94
-// CHECK:STDOUT:   %b.param_patt.loc71_55.2 => constants.%b.param_patt.1a2
-// CHECK:STDOUT:   %b.patt.loc71_55.2 => constants.%b.patt.3ca
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc69_23.1 => constants.%LeftShiftAssign.facet.deb
+// CHECK:STDOUT:   %T.as_type.loc69_51.1 => constants.%i32
+// CHECK:STDOUT:   %ptr.loc69_51.1 => constants.%ptr.a17
+// CHECK:STDOUT:   %pattern_type.loc69_48 => constants.%pattern_type.7dc
+// CHECK:STDOUT:   %a.param_patt.loc69_48.2 => constants.%a.param_patt.977
+// CHECK:STDOUT:   %a.patt.loc69_48.2 => constants.%a.patt.b70
+// CHECK:STDOUT:   %pattern_type.loc69_55 => constants.%pattern_type.d94
+// CHECK:STDOUT:   %b.param_patt.loc69_55.2 => constants.%b.param_patt.1a2
+// CHECK:STDOUT:   %b.patt.loc69_55.2 => constants.%b.patt.3ca
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc71_48 => constants.%complete_type.1b1
-// CHECK:STDOUT:   %require_complete.loc71_55 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %LeftShiftAssignWith.type.loc73_6.2 => constants.%LeftShiftAssignWith.type.e04
-// CHECK:STDOUT:   %require_complete.loc73 => constants.%complete_type.8aa
+// CHECK:STDOUT:   %require_complete.loc69_48 => constants.%complete_type.1b1
+// CHECK:STDOUT:   %require_complete.loc69_55 => constants.%complete_type.f8a
+// CHECK:STDOUT:   %LeftShiftAssignWith.type.loc71_6.2 => constants.%LeftShiftAssignWith.type.e04
+// CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.8aa
 // CHECK:STDOUT:   %LeftShiftAssignWith.assoc_type => constants.%LeftShiftAssignWith.assoc_type.7f9
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.674
 // CHECK:STDOUT:   %LeftShiftAssignWith.lookup_impl_witness => constants.%LeftShiftAssignWith.impl_witness.b4d
 // CHECK:STDOUT:   %LeftShiftAssignWith.facet => constants.%LeftShiftAssignWith.facet.28f
 // CHECK:STDOUT:   %LeftShiftAssignWith.WithSelf.Op.type => constants.%LeftShiftAssignWith.WithSelf.Op.type.353
-// CHECK:STDOUT:   %.loc73_6.2 => constants.%.1df
-// CHECK:STDOUT:   %impl.elem0.loc73_6.2 => constants.%Int.as.LeftShiftAssignWith.impl.Op.00cc00.2
-// CHECK:STDOUT:   %specific_impl_fn.loc73_6.2 => constants.%Int.as.LeftShiftAssignWith.impl.Op.specific_fn.3e135e.1
+// CHECK:STDOUT:   %.loc71_6.2 => constants.%.1df
+// CHECK:STDOUT:   %impl.elem0.loc71_6.2 => constants.%Int.as.LeftShiftAssignWith.impl.Op.00cc00.2
+// CHECK:STDOUT:   %specific_impl_fn.loc71_6.2 => constants.%Int.as.LeftShiftAssignWith.impl.Op.specific_fn.3e135e.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

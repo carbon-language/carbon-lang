@@ -3,8 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // INCLUDE-FILE: toolchain/testing/testdata/min_prelude/full.carbon
-// TODO: Add ranges and switch to "--dump-sem-ir-ranges=only".
-// EXTRA-ARGS: --dump-sem-ir-ranges=if-present
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
@@ -312,18 +310,18 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %impl.elem1: %.387 = impl_witness_access constants.%MulWith.impl_witness.278, element1 [concrete = constants.%C.as.MulWith.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem1
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %C.as.MulWith.impl.Op.call: init %C to %.loc30_26.1 = call %bound_method(%a.ref, %b.ref)
+// CHECK:STDOUT:   %C.as.MulWith.impl.Op.call: init %C to %.loc28_26.1 = call %bound_method(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %C.as.MulWith.impl.Op.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @TestAssign(%a.param: %ptr.00e, %b.param: %C) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %ptr.00e = name_ref a, %a
-// CHECK:STDOUT:   %.loc38: ref %C = deref %a.ref
+// CHECK:STDOUT:   %.loc36: ref %C = deref %a.ref
 // CHECK:STDOUT:   %b.ref: %C = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0: %.d01 = impl_witness_access constants.%MulAssignWith.impl_witness.7ee, element0 [concrete = constants.%C.as.MulAssignWith.impl.Op]
-// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc38, %impl.elem0
-// CHECK:STDOUT:   %C.as.MulAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.loc38, %b.ref)
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc36, %impl.elem0
+// CHECK:STDOUT:   %C.as.MulAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.loc36, %b.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -334,273 +332,273 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %impl.elem1: %.891 = impl_witness_access constants.%MulWith.impl_witness.736, element1 [concrete = constants.%D.as.MulWith.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem1
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %D.as.MulWith.impl.Op.call: init %D to %.loc53_41.1 = call %bound_method(%a.ref, %b.ref)
+// CHECK:STDOUT:   %D.as.MulWith.impl.Op.call: init %D to %.loc51_41.1 = call %bound_method(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %D.as.MulWith.impl.Op.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @TestNamedConstraintAssign(%a.param: %ptr.4a5, %b.param: %D) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %ptr.4a5 = name_ref a, %a
-// CHECK:STDOUT:   %.loc61: ref %D = deref %a.ref
+// CHECK:STDOUT:   %.loc59: ref %D = deref %a.ref
 // CHECK:STDOUT:   %b.ref: %D = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0: %.dcb = impl_witness_access constants.%MulAssignWith.impl_witness.736, element0 [concrete = constants.%D.as.MulAssignWith.impl.Op]
-// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc61, %impl.elem0
-// CHECK:STDOUT:   %D.as.MulAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.loc61, %b.ref)
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc59, %impl.elem0
+// CHECK:STDOUT:   %D.as.MulAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.loc59, %b.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestGenericOp(%T.loc65_19.2: %Mul.type) {
+// CHECK:STDOUT: generic fn @TestGenericOp(%T.loc63_19.2: %Mul.type) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %MulWith.type.loc67_12.2: type = facet_type <@MulWith, @MulWith(%T.as_type.loc65_34.1)> [symbolic = %MulWith.type.loc67_12.2 (constants.%MulWith.type.4cc99f.2)]
-// CHECK:STDOUT:   %require_complete.loc67: <witness> = require_complete_type %MulWith.type.loc67_12.2 [symbolic = %require_complete.loc67 (constants.%require_complete.f57)]
-// CHECK:STDOUT:   %MulWith.assoc_type: type = assoc_entity_type @MulWith, @MulWith(%T.as_type.loc65_34.1) [symbolic = %MulWith.assoc_type (constants.%MulWith.assoc_type.7e2ea5.2)]
+// CHECK:STDOUT:   %MulWith.type.loc65_12.2: type = facet_type <@MulWith, @MulWith(%T.as_type.loc63_34.1)> [symbolic = %MulWith.type.loc65_12.2 (constants.%MulWith.type.4cc99f.2)]
+// CHECK:STDOUT:   %require_complete.loc65: <witness> = require_complete_type %MulWith.type.loc65_12.2 [symbolic = %require_complete.loc65 (constants.%require_complete.f57)]
+// CHECK:STDOUT:   %MulWith.assoc_type: type = assoc_entity_type @MulWith, @MulWith(%T.as_type.loc63_34.1) [symbolic = %MulWith.assoc_type (constants.%MulWith.assoc_type.7e2ea5.2)]
 // CHECK:STDOUT:   %assoc1: @TestGenericOp.%MulWith.assoc_type (%MulWith.assoc_type.7e2ea5.2) = assoc_entity element1, imports.%Core.import_ref.fc2 [symbolic = %assoc1 (constants.%assoc1.77a6ba.2)]
-// CHECK:STDOUT:   %MulWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc65_19.1, @MulWith, @MulWith(%T.as_type.loc65_34.1) [symbolic = %MulWith.lookup_impl_witness (constants.%MulWith.lookup_impl_witness.f1f681.2)]
-// CHECK:STDOUT:   %MulWith.facet: @TestGenericOp.%MulWith.type.loc67_12.2 (%MulWith.type.4cc99f.2) = facet_value %T.as_type.loc65_34.1, (%MulWith.lookup_impl_witness) [symbolic = %MulWith.facet (constants.%MulWith.facet.d92)]
-// CHECK:STDOUT:   %MulWith.WithSelf.Op.type: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%T.as_type.loc65_34.1, %MulWith.facet) [symbolic = %MulWith.WithSelf.Op.type (constants.%MulWith.WithSelf.Op.type.07f)]
-// CHECK:STDOUT:   %.loc67_12.2: type = fn_type_with_self_type %MulWith.WithSelf.Op.type, %MulWith.facet [symbolic = %.loc67_12.2 (constants.%.d69)]
-// CHECK:STDOUT:   %impl.elem1.loc67_12.2: @TestGenericOp.%.loc67_12.2 (%.d69) = impl_witness_access %MulWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc67_12.2 (constants.%impl.elem1.1c4)]
-// CHECK:STDOUT:   %specific_impl_fn.loc67_12.2: <specific function> = specific_impl_function %impl.elem1.loc67_12.2, @MulWith.WithSelf.Op(%T.as_type.loc65_34.1, %MulWith.facet) [symbolic = %specific_impl_fn.loc67_12.2 (constants.%specific_impl_fn.bdf)]
+// CHECK:STDOUT:   %MulWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc63_19.1, @MulWith, @MulWith(%T.as_type.loc63_34.1) [symbolic = %MulWith.lookup_impl_witness (constants.%MulWith.lookup_impl_witness.f1f681.2)]
+// CHECK:STDOUT:   %MulWith.facet: @TestGenericOp.%MulWith.type.loc65_12.2 (%MulWith.type.4cc99f.2) = facet_value %T.as_type.loc63_34.1, (%MulWith.lookup_impl_witness) [symbolic = %MulWith.facet (constants.%MulWith.facet.d92)]
+// CHECK:STDOUT:   %MulWith.WithSelf.Op.type: type = fn_type @MulWith.WithSelf.Op, @MulWith.WithSelf(%T.as_type.loc63_34.1, %MulWith.facet) [symbolic = %MulWith.WithSelf.Op.type (constants.%MulWith.WithSelf.Op.type.07f)]
+// CHECK:STDOUT:   %.loc65_12.2: type = fn_type_with_self_type %MulWith.WithSelf.Op.type, %MulWith.facet [symbolic = %.loc65_12.2 (constants.%.d69)]
+// CHECK:STDOUT:   %impl.elem1.loc65_12.2: @TestGenericOp.%.loc65_12.2 (%.d69) = impl_witness_access %MulWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc65_12.2 (constants.%impl.elem1.1c4)]
+// CHECK:STDOUT:   %specific_impl_fn.loc65_12.2: <specific function> = specific_impl_function %impl.elem1.loc65_12.2, @MulWith.WithSelf.Op(%T.as_type.loc63_34.1, %MulWith.facet) [symbolic = %specific_impl_fn.loc65_12.2 (constants.%specific_impl_fn.bdf)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%a.param: @TestGenericOp.%T.as_type.loc65_34.1 (%T.as_type.190bb7.1), %b.param: @TestGenericOp.%T.as_type.loc65_34.1 (%T.as_type.190bb7.1)) -> out %return.param: @TestGenericOp.%T.as_type.loc65_34.1 (%T.as_type.190bb7.1) {
+// CHECK:STDOUT:   fn(%a.param: @TestGenericOp.%T.as_type.loc63_34.1 (%T.as_type.190bb7.1), %b.param: @TestGenericOp.%T.as_type.loc63_34.1 (%T.as_type.190bb7.1)) -> out %return.param: @TestGenericOp.%T.as_type.loc63_34.1 (%T.as_type.190bb7.1) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %a.ref: @TestGenericOp.%T.as_type.loc65_34.1 (%T.as_type.190bb7.1) = name_ref a, %a
-// CHECK:STDOUT:     %b.ref: @TestGenericOp.%T.as_type.loc65_34.1 (%T.as_type.190bb7.1) = name_ref b, %b
-// CHECK:STDOUT:     %MulWith.type.loc67_12.1: type = facet_type <@MulWith, @MulWith(constants.%T.as_type.190bb7.1)> [symbolic = %MulWith.type.loc67_12.2 (constants.%MulWith.type.4cc99f.2)]
-// CHECK:STDOUT:     %.loc67_12.1: @TestGenericOp.%MulWith.assoc_type (%MulWith.assoc_type.7e2ea5.2) = specific_constant imports.%Core.import_ref.0a8, @MulWith.WithSelf(constants.%T.as_type.190bb7.1, constants.%Self.742) [symbolic = %assoc1 (constants.%assoc1.77a6ba.2)]
-// CHECK:STDOUT:     %Op.ref: @TestGenericOp.%MulWith.assoc_type (%MulWith.assoc_type.7e2ea5.2) = name_ref Op, %.loc67_12.1 [symbolic = %assoc1 (constants.%assoc1.77a6ba.2)]
-// CHECK:STDOUT:     %impl.elem1.loc67_12.1: @TestGenericOp.%.loc67_12.2 (%.d69) = impl_witness_access constants.%MulWith.lookup_impl_witness.f1f681.2, element1 [symbolic = %impl.elem1.loc67_12.2 (constants.%impl.elem1.1c4)]
-// CHECK:STDOUT:     %bound_method.loc67_12.1: <bound method> = bound_method %a.ref, %impl.elem1.loc67_12.1
-// CHECK:STDOUT:     %specific_impl_fn.loc67_12.1: <specific function> = specific_impl_function %impl.elem1.loc67_12.1, @MulWith.WithSelf.Op(constants.%T.as_type.190bb7.1, constants.%MulWith.facet.d92) [symbolic = %specific_impl_fn.loc67_12.2 (constants.%specific_impl_fn.bdf)]
-// CHECK:STDOUT:     %bound_method.loc67_12.2: <bound method> = bound_method %a.ref, %specific_impl_fn.loc67_12.1
+// CHECK:STDOUT:     %a.ref: @TestGenericOp.%T.as_type.loc63_34.1 (%T.as_type.190bb7.1) = name_ref a, %a
+// CHECK:STDOUT:     %b.ref: @TestGenericOp.%T.as_type.loc63_34.1 (%T.as_type.190bb7.1) = name_ref b, %b
+// CHECK:STDOUT:     %MulWith.type.loc65_12.1: type = facet_type <@MulWith, @MulWith(constants.%T.as_type.190bb7.1)> [symbolic = %MulWith.type.loc65_12.2 (constants.%MulWith.type.4cc99f.2)]
+// CHECK:STDOUT:     %.loc65_12.1: @TestGenericOp.%MulWith.assoc_type (%MulWith.assoc_type.7e2ea5.2) = specific_constant imports.%Core.import_ref.0a8, @MulWith.WithSelf(constants.%T.as_type.190bb7.1, constants.%Self.742) [symbolic = %assoc1 (constants.%assoc1.77a6ba.2)]
+// CHECK:STDOUT:     %Op.ref: @TestGenericOp.%MulWith.assoc_type (%MulWith.assoc_type.7e2ea5.2) = name_ref Op, %.loc65_12.1 [symbolic = %assoc1 (constants.%assoc1.77a6ba.2)]
+// CHECK:STDOUT:     %impl.elem1.loc65_12.1: @TestGenericOp.%.loc65_12.2 (%.d69) = impl_witness_access constants.%MulWith.lookup_impl_witness.f1f681.2, element1 [symbolic = %impl.elem1.loc65_12.2 (constants.%impl.elem1.1c4)]
+// CHECK:STDOUT:     %bound_method.loc65_12.1: <bound method> = bound_method %a.ref, %impl.elem1.loc65_12.1
+// CHECK:STDOUT:     %specific_impl_fn.loc65_12.1: <specific function> = specific_impl_function %impl.elem1.loc65_12.1, @MulWith.WithSelf.Op(constants.%T.as_type.190bb7.1, constants.%MulWith.facet.d92) [symbolic = %specific_impl_fn.loc65_12.2 (constants.%specific_impl_fn.bdf)]
+// CHECK:STDOUT:     %bound_method.loc65_12.2: <bound method> = bound_method %a.ref, %specific_impl_fn.loc65_12.1
 // CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:     %MulWith.WithSelf.Op.call: init @TestGenericOp.%T.as_type.loc65_34.1 (%T.as_type.190bb7.1) to %.loc65_46.1 = call %bound_method.loc67_12.2(%a.ref, %b.ref)
+// CHECK:STDOUT:     %MulWith.WithSelf.Op.call: init @TestGenericOp.%T.as_type.loc63_34.1 (%T.as_type.190bb7.1) to %.loc63_46.1 = call %bound_method.loc65_12.2(%a.ref, %b.ref)
 // CHECK:STDOUT:     return %MulWith.WithSelf.Op.call to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestGenericAssign(%T.loc71_23.2: %MulAssign.type) {
+// CHECK:STDOUT: generic fn @TestGenericAssign(%T.loc69_23.2: %MulAssign.type) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %MulAssignWith.type.loc73_6.2: type = facet_type <@MulAssignWith, @MulAssignWith(%T.as_type.loc71_45.1)> [symbolic = %MulAssignWith.type.loc73_6.2 (constants.%MulAssignWith.type.995568.2)]
-// CHECK:STDOUT:   %require_complete.loc73: <witness> = require_complete_type %MulAssignWith.type.loc73_6.2 [symbolic = %require_complete.loc73 (constants.%require_complete.c642d9.2)]
-// CHECK:STDOUT:   %MulAssignWith.assoc_type: type = assoc_entity_type @MulAssignWith, @MulAssignWith(%T.as_type.loc71_45.1) [symbolic = %MulAssignWith.assoc_type (constants.%MulAssignWith.assoc_type.3ae895.2)]
+// CHECK:STDOUT:   %MulAssignWith.type.loc71_6.2: type = facet_type <@MulAssignWith, @MulAssignWith(%T.as_type.loc69_45.1)> [symbolic = %MulAssignWith.type.loc71_6.2 (constants.%MulAssignWith.type.995568.2)]
+// CHECK:STDOUT:   %require_complete.loc71: <witness> = require_complete_type %MulAssignWith.type.loc71_6.2 [symbolic = %require_complete.loc71 (constants.%require_complete.c642d9.2)]
+// CHECK:STDOUT:   %MulAssignWith.assoc_type: type = assoc_entity_type @MulAssignWith, @MulAssignWith(%T.as_type.loc69_45.1) [symbolic = %MulAssignWith.assoc_type (constants.%MulAssignWith.assoc_type.3ae895.2)]
 // CHECK:STDOUT:   %assoc0: @TestGenericAssign.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.3ae895.2) = assoc_entity element0, imports.%Core.import_ref.c11 [symbolic = %assoc0 (constants.%assoc0.e8f545.2)]
-// CHECK:STDOUT:   %MulAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc71_23.1, @MulAssignWith, @MulAssignWith(%T.as_type.loc71_45.1) [symbolic = %MulAssignWith.lookup_impl_witness (constants.%MulAssignWith.lookup_impl_witness)]
-// CHECK:STDOUT:   %MulAssignWith.facet: @TestGenericAssign.%MulAssignWith.type.loc73_6.2 (%MulAssignWith.type.995568.2) = facet_value %T.as_type.loc71_45.1, (%MulAssignWith.lookup_impl_witness) [symbolic = %MulAssignWith.facet (constants.%MulAssignWith.facet.961)]
-// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%T.as_type.loc71_45.1, %MulAssignWith.facet) [symbolic = %MulAssignWith.WithSelf.Op.type (constants.%MulAssignWith.WithSelf.Op.type.631)]
-// CHECK:STDOUT:   %.loc73_6.2: type = fn_type_with_self_type %MulAssignWith.WithSelf.Op.type, %MulAssignWith.facet [symbolic = %.loc73_6.2 (constants.%.8bfa)]
-// CHECK:STDOUT:   %impl.elem0.loc73_6.2: @TestGenericAssign.%.loc73_6.2 (%.8bfa) = impl_witness_access %MulAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc73_6.2 (constants.%impl.elem0.3dc)]
-// CHECK:STDOUT:   %specific_impl_fn.loc73_6.2: <specific function> = specific_impl_function %impl.elem0.loc73_6.2, @MulAssignWith.WithSelf.Op(%T.as_type.loc71_45.1, %MulAssignWith.facet) [symbolic = %specific_impl_fn.loc73_6.2 (constants.%specific_impl_fn.d73)]
+// CHECK:STDOUT:   %MulAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc69_23.1, @MulAssignWith, @MulAssignWith(%T.as_type.loc69_45.1) [symbolic = %MulAssignWith.lookup_impl_witness (constants.%MulAssignWith.lookup_impl_witness)]
+// CHECK:STDOUT:   %MulAssignWith.facet: @TestGenericAssign.%MulAssignWith.type.loc71_6.2 (%MulAssignWith.type.995568.2) = facet_value %T.as_type.loc69_45.1, (%MulAssignWith.lookup_impl_witness) [symbolic = %MulAssignWith.facet (constants.%MulAssignWith.facet.961)]
+// CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type: type = fn_type @MulAssignWith.WithSelf.Op, @MulAssignWith.WithSelf(%T.as_type.loc69_45.1, %MulAssignWith.facet) [symbolic = %MulAssignWith.WithSelf.Op.type (constants.%MulAssignWith.WithSelf.Op.type.631)]
+// CHECK:STDOUT:   %.loc71_6.2: type = fn_type_with_self_type %MulAssignWith.WithSelf.Op.type, %MulAssignWith.facet [symbolic = %.loc71_6.2 (constants.%.8bfa)]
+// CHECK:STDOUT:   %impl.elem0.loc71_6.2: @TestGenericAssign.%.loc71_6.2 (%.8bfa) = impl_witness_access %MulAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc71_6.2 (constants.%impl.elem0.3dc)]
+// CHECK:STDOUT:   %specific_impl_fn.loc71_6.2: <specific function> = specific_impl_function %impl.elem0.loc71_6.2, @MulAssignWith.WithSelf.Op(%T.as_type.loc69_45.1, %MulAssignWith.facet) [symbolic = %specific_impl_fn.loc71_6.2 (constants.%specific_impl_fn.d73)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%a.param: @TestGenericAssign.%ptr.loc71_45.1 (%ptr.360), %b.param: @TestGenericAssign.%T.as_type.loc71_45.1 (%T.as_type.190bb7.2)) {
+// CHECK:STDOUT:   fn(%a.param: @TestGenericAssign.%ptr.loc69_45.1 (%ptr.360), %b.param: @TestGenericAssign.%T.as_type.loc69_45.1 (%T.as_type.190bb7.2)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %a.ref: @TestGenericAssign.%ptr.loc71_45.1 (%ptr.360) = name_ref a, %a
-// CHECK:STDOUT:     %.loc73_3: ref @TestGenericAssign.%T.as_type.loc71_45.1 (%T.as_type.190bb7.2) = deref %a.ref
-// CHECK:STDOUT:     %b.ref: @TestGenericAssign.%T.as_type.loc71_45.1 (%T.as_type.190bb7.2) = name_ref b, %b
-// CHECK:STDOUT:     %MulAssignWith.type.loc73_6.1: type = facet_type <@MulAssignWith, @MulAssignWith(constants.%T.as_type.190bb7.2)> [symbolic = %MulAssignWith.type.loc73_6.2 (constants.%MulAssignWith.type.995568.2)]
-// CHECK:STDOUT:     %.loc73_6.1: @TestGenericAssign.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.3ae895.2) = specific_constant imports.%Core.import_ref.575, @MulAssignWith.WithSelf(constants.%T.as_type.190bb7.2, constants.%Self.9e4) [symbolic = %assoc0 (constants.%assoc0.e8f545.2)]
-// CHECK:STDOUT:     %Op.ref: @TestGenericAssign.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.3ae895.2) = name_ref Op, %.loc73_6.1 [symbolic = %assoc0 (constants.%assoc0.e8f545.2)]
-// CHECK:STDOUT:     %impl.elem0.loc73_6.1: @TestGenericAssign.%.loc73_6.2 (%.8bfa) = impl_witness_access constants.%MulAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc73_6.2 (constants.%impl.elem0.3dc)]
-// CHECK:STDOUT:     %bound_method.loc73_6.1: <bound method> = bound_method %.loc73_3, %impl.elem0.loc73_6.1
-// CHECK:STDOUT:     %specific_impl_fn.loc73_6.1: <specific function> = specific_impl_function %impl.elem0.loc73_6.1, @MulAssignWith.WithSelf.Op(constants.%T.as_type.190bb7.2, constants.%MulAssignWith.facet.961) [symbolic = %specific_impl_fn.loc73_6.2 (constants.%specific_impl_fn.d73)]
-// CHECK:STDOUT:     %bound_method.loc73_6.2: <bound method> = bound_method %.loc73_3, %specific_impl_fn.loc73_6.1
-// CHECK:STDOUT:     %MulAssignWith.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc73_6.2(%.loc73_3, %b.ref)
+// CHECK:STDOUT:     %a.ref: @TestGenericAssign.%ptr.loc69_45.1 (%ptr.360) = name_ref a, %a
+// CHECK:STDOUT:     %.loc71_3: ref @TestGenericAssign.%T.as_type.loc69_45.1 (%T.as_type.190bb7.2) = deref %a.ref
+// CHECK:STDOUT:     %b.ref: @TestGenericAssign.%T.as_type.loc69_45.1 (%T.as_type.190bb7.2) = name_ref b, %b
+// CHECK:STDOUT:     %MulAssignWith.type.loc71_6.1: type = facet_type <@MulAssignWith, @MulAssignWith(constants.%T.as_type.190bb7.2)> [symbolic = %MulAssignWith.type.loc71_6.2 (constants.%MulAssignWith.type.995568.2)]
+// CHECK:STDOUT:     %.loc71_6.1: @TestGenericAssign.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.3ae895.2) = specific_constant imports.%Core.import_ref.575, @MulAssignWith.WithSelf(constants.%T.as_type.190bb7.2, constants.%Self.9e4) [symbolic = %assoc0 (constants.%assoc0.e8f545.2)]
+// CHECK:STDOUT:     %Op.ref: @TestGenericAssign.%MulAssignWith.assoc_type (%MulAssignWith.assoc_type.3ae895.2) = name_ref Op, %.loc71_6.1 [symbolic = %assoc0 (constants.%assoc0.e8f545.2)]
+// CHECK:STDOUT:     %impl.elem0.loc71_6.1: @TestGenericAssign.%.loc71_6.2 (%.8bfa) = impl_witness_access constants.%MulAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc71_6.2 (constants.%impl.elem0.3dc)]
+// CHECK:STDOUT:     %bound_method.loc71_6.1: <bound method> = bound_method %.loc71_3, %impl.elem0.loc71_6.1
+// CHECK:STDOUT:     %specific_impl_fn.loc71_6.1: <specific function> = specific_impl_function %impl.elem0.loc71_6.1, @MulAssignWith.WithSelf.Op(constants.%T.as_type.190bb7.2, constants.%MulAssignWith.facet.961) [symbolic = %specific_impl_fn.loc71_6.2 (constants.%specific_impl_fn.d73)]
+// CHECK:STDOUT:     %bound_method.loc71_6.2: <bound method> = bound_method %.loc71_3, %specific_impl_fn.loc71_6.1
+// CHECK:STDOUT:     %MulAssignWith.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc71_6.2(%.loc71_3, %b.ref)
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericOp(constants.%T.f45530.1) {
-// CHECK:STDOUT:   %T.patt.loc65_19.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc65_19.1 => constants.%T.f45530.1
-// CHECK:STDOUT:   %T.as_type.loc65_34.1 => constants.%T.as_type.190bb7.1
+// CHECK:STDOUT:   %T.patt.loc63_19.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc63_19.1 => constants.%T.f45530.1
+// CHECK:STDOUT:   %T.as_type.loc63_34.1 => constants.%T.as_type.190bb7.1
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.86a9db.1
-// CHECK:STDOUT:   %a.param_patt.loc65_32.2 => constants.%a.param_patt.e33
-// CHECK:STDOUT:   %a.patt.loc65_32.2 => constants.%a.patt.e02
-// CHECK:STDOUT:   %b.param_patt.loc65_38.2 => constants.%b.param_patt.4cd741.1
-// CHECK:STDOUT:   %b.patt.loc65_38.2 => constants.%b.patt.60acf6.1
-// CHECK:STDOUT:   %.loc65_46.2 => constants.%.1f0
-// CHECK:STDOUT:   %return.param_patt.loc65_46.2 => constants.%return.param_patt.5f6
-// CHECK:STDOUT:   %return.patt.loc65_43.2 => constants.%return.patt.96a
+// CHECK:STDOUT:   %a.param_patt.loc63_32.2 => constants.%a.param_patt.e33
+// CHECK:STDOUT:   %a.patt.loc63_32.2 => constants.%a.patt.e02
+// CHECK:STDOUT:   %b.param_patt.loc63_38.2 => constants.%b.param_patt.4cd741.1
+// CHECK:STDOUT:   %b.patt.loc63_38.2 => constants.%b.patt.60acf6.1
+// CHECK:STDOUT:   %.loc63_46.2 => constants.%.1f0
+// CHECK:STDOUT:   %return.param_patt.loc63_46.2 => constants.%return.param_patt.5f6
+// CHECK:STDOUT:   %return.patt.loc63_43.2 => constants.%return.patt.96a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%T.f45530.2) {
-// CHECK:STDOUT:   %T.patt.loc71_23.2 => constants.%T.patt.3a0592.2
-// CHECK:STDOUT:   %T.loc71_23.1 => constants.%T.f45530.2
-// CHECK:STDOUT:   %T.as_type.loc71_45.1 => constants.%T.as_type.190bb7.2
-// CHECK:STDOUT:   %ptr.loc71_45.1 => constants.%ptr.360
-// CHECK:STDOUT:   %pattern_type.loc71_42 => constants.%pattern_type.ff5
-// CHECK:STDOUT:   %a.param_patt.loc71_42.2 => constants.%a.param_patt.f50
-// CHECK:STDOUT:   %a.patt.loc71_42.2 => constants.%a.patt.193
-// CHECK:STDOUT:   %pattern_type.loc71_49 => constants.%pattern_type.86a9db.2
-// CHECK:STDOUT:   %b.param_patt.loc71_49.2 => constants.%b.param_patt.4cd741.2
-// CHECK:STDOUT:   %b.patt.loc71_49.2 => constants.%b.patt.60acf6.2
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc69_23.1 => constants.%T.f45530.2
+// CHECK:STDOUT:   %T.as_type.loc69_45.1 => constants.%T.as_type.190bb7.2
+// CHECK:STDOUT:   %ptr.loc69_45.1 => constants.%ptr.360
+// CHECK:STDOUT:   %pattern_type.loc69_42 => constants.%pattern_type.ff5
+// CHECK:STDOUT:   %a.param_patt.loc69_42.2 => constants.%a.param_patt.f50
+// CHECK:STDOUT:   %a.patt.loc69_42.2 => constants.%a.patt.193
+// CHECK:STDOUT:   %pattern_type.loc69_49 => constants.%pattern_type.86a9db.2
+// CHECK:STDOUT:   %b.param_patt.loc69_49.2 => constants.%b.param_patt.4cd741.2
+// CHECK:STDOUT:   %b.patt.loc69_49.2 => constants.%b.patt.60acf6.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericOp(constants.%Mul.facet.e08) {
-// CHECK:STDOUT:   %T.patt.loc65_19.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc65_19.1 => constants.%Mul.facet.e08
-// CHECK:STDOUT:   %T.as_type.loc65_34.1 => constants.%C
+// CHECK:STDOUT:   %T.patt.loc63_19.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc63_19.1 => constants.%Mul.facet.e08
+// CHECK:STDOUT:   %T.as_type.loc63_34.1 => constants.%C
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.4a7
-// CHECK:STDOUT:   %a.param_patt.loc65_32.2 => constants.%a.param_patt.2a5
-// CHECK:STDOUT:   %a.patt.loc65_32.2 => constants.%a.patt.a30
-// CHECK:STDOUT:   %b.param_patt.loc65_38.2 => constants.%b.param_patt.45f
-// CHECK:STDOUT:   %b.patt.loc65_38.2 => constants.%b.patt.562
-// CHECK:STDOUT:   %.loc65_46.2 => constants.%.79c
-// CHECK:STDOUT:   %return.param_patt.loc65_46.2 => constants.%return.param_patt.415
-// CHECK:STDOUT:   %return.patt.loc65_43.2 => constants.%return.patt.340
+// CHECK:STDOUT:   %a.param_patt.loc63_32.2 => constants.%a.param_patt.2a5
+// CHECK:STDOUT:   %a.patt.loc63_32.2 => constants.%a.patt.a30
+// CHECK:STDOUT:   %b.param_patt.loc63_38.2 => constants.%b.param_patt.45f
+// CHECK:STDOUT:   %b.patt.loc63_38.2 => constants.%b.patt.562
+// CHECK:STDOUT:   %.loc63_46.2 => constants.%.79c
+// CHECK:STDOUT:   %return.param_patt.loc63_46.2 => constants.%return.param_patt.415
+// CHECK:STDOUT:   %return.patt.loc63_43.2 => constants.%return.patt.340
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.357
-// CHECK:STDOUT:   %MulWith.type.loc67_12.2 => constants.%MulWith.type.883
-// CHECK:STDOUT:   %require_complete.loc67 => constants.%complete_type.9bb
+// CHECK:STDOUT:   %require_complete.loc63 => constants.%complete_type.357
+// CHECK:STDOUT:   %MulWith.type.loc65_12.2 => constants.%MulWith.type.883
+// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.9bb
 // CHECK:STDOUT:   %MulWith.assoc_type => constants.%MulWith.assoc_type.813
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.2e6
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%MulWith.impl_witness.278
 // CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.5f2
 // CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.03e
-// CHECK:STDOUT:   %.loc67_12.2 => constants.%.387
-// CHECK:STDOUT:   %impl.elem1.loc67_12.2 => constants.%C.as.MulWith.impl.Op
-// CHECK:STDOUT:   %specific_impl_fn.loc67_12.2 => constants.%C.as.MulWith.impl.Op
+// CHECK:STDOUT:   %.loc65_12.2 => constants.%.387
+// CHECK:STDOUT:   %impl.elem1.loc65_12.2 => constants.%C.as.MulWith.impl.Op
+// CHECK:STDOUT:   %specific_impl_fn.loc65_12.2 => constants.%C.as.MulWith.impl.Op
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%MulAssign.facet.60f) {
-// CHECK:STDOUT:   %T.patt.loc71_23.2 => constants.%T.patt.3a0592.2
-// CHECK:STDOUT:   %T.loc71_23.1 => constants.%MulAssign.facet.60f
-// CHECK:STDOUT:   %T.as_type.loc71_45.1 => constants.%C
-// CHECK:STDOUT:   %ptr.loc71_45.1 => constants.%ptr.00e
-// CHECK:STDOUT:   %pattern_type.loc71_42 => constants.%pattern_type.842
-// CHECK:STDOUT:   %a.param_patt.loc71_42.2 => constants.%a.param_patt.4fa
-// CHECK:STDOUT:   %a.patt.loc71_42.2 => constants.%a.patt.eba
-// CHECK:STDOUT:   %pattern_type.loc71_49 => constants.%pattern_type.4a7
-// CHECK:STDOUT:   %b.param_patt.loc71_49.2 => constants.%b.param_patt.45f
-// CHECK:STDOUT:   %b.patt.loc71_49.2 => constants.%b.patt.562
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc69_23.1 => constants.%MulAssign.facet.60f
+// CHECK:STDOUT:   %T.as_type.loc69_45.1 => constants.%C
+// CHECK:STDOUT:   %ptr.loc69_45.1 => constants.%ptr.00e
+// CHECK:STDOUT:   %pattern_type.loc69_42 => constants.%pattern_type.842
+// CHECK:STDOUT:   %a.param_patt.loc69_42.2 => constants.%a.param_patt.4fa
+// CHECK:STDOUT:   %a.patt.loc69_42.2 => constants.%a.patt.eba
+// CHECK:STDOUT:   %pattern_type.loc69_49 => constants.%pattern_type.4a7
+// CHECK:STDOUT:   %b.param_patt.loc69_49.2 => constants.%b.param_patt.45f
+// CHECK:STDOUT:   %b.patt.loc69_49.2 => constants.%b.patt.562
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc71_42 => constants.%complete_type.a56
-// CHECK:STDOUT:   %require_complete.loc71_49 => constants.%complete_type.357
-// CHECK:STDOUT:   %MulAssignWith.type.loc73_6.2 => constants.%MulAssignWith.type.24f
-// CHECK:STDOUT:   %require_complete.loc73 => constants.%complete_type.fb2
+// CHECK:STDOUT:   %require_complete.loc69_42 => constants.%complete_type.a56
+// CHECK:STDOUT:   %require_complete.loc69_49 => constants.%complete_type.357
+// CHECK:STDOUT:   %MulAssignWith.type.loc71_6.2 => constants.%MulAssignWith.type.24f
+// CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.fb2
 // CHECK:STDOUT:   %MulAssignWith.assoc_type => constants.%MulAssignWith.assoc_type.06c
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.187
 // CHECK:STDOUT:   %MulAssignWith.lookup_impl_witness => constants.%MulAssignWith.impl_witness.7ee
 // CHECK:STDOUT:   %MulAssignWith.facet => constants.%MulAssignWith.facet.9be
 // CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type => constants.%MulAssignWith.WithSelf.Op.type.534
-// CHECK:STDOUT:   %.loc73_6.2 => constants.%.d01
-// CHECK:STDOUT:   %impl.elem0.loc73_6.2 => constants.%C.as.MulAssignWith.impl.Op
-// CHECK:STDOUT:   %specific_impl_fn.loc73_6.2 => constants.%C.as.MulAssignWith.impl.Op
+// CHECK:STDOUT:   %.loc71_6.2 => constants.%.d01
+// CHECK:STDOUT:   %impl.elem0.loc71_6.2 => constants.%C.as.MulAssignWith.impl.Op
+// CHECK:STDOUT:   %specific_impl_fn.loc71_6.2 => constants.%C.as.MulAssignWith.impl.Op
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericOp(constants.%Mul.facet.6f9) {
-// CHECK:STDOUT:   %T.patt.loc65_19.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc65_19.1 => constants.%Mul.facet.6f9
-// CHECK:STDOUT:   %T.as_type.loc65_34.1 => constants.%D
+// CHECK:STDOUT:   %T.patt.loc63_19.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc63_19.1 => constants.%Mul.facet.6f9
+// CHECK:STDOUT:   %T.as_type.loc63_34.1 => constants.%D
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.331
-// CHECK:STDOUT:   %a.param_patt.loc65_32.2 => constants.%a.param_patt.d0e
-// CHECK:STDOUT:   %a.patt.loc65_32.2 => constants.%a.patt.ec5
-// CHECK:STDOUT:   %b.param_patt.loc65_38.2 => constants.%b.param_patt.110
-// CHECK:STDOUT:   %b.patt.loc65_38.2 => constants.%b.patt.14c
-// CHECK:STDOUT:   %.loc65_46.2 => constants.%.84d
-// CHECK:STDOUT:   %return.param_patt.loc65_46.2 => constants.%return.param_patt.835
-// CHECK:STDOUT:   %return.patt.loc65_43.2 => constants.%return.patt.5ef
+// CHECK:STDOUT:   %a.param_patt.loc63_32.2 => constants.%a.param_patt.d0e
+// CHECK:STDOUT:   %a.patt.loc63_32.2 => constants.%a.patt.ec5
+// CHECK:STDOUT:   %b.param_patt.loc63_38.2 => constants.%b.param_patt.110
+// CHECK:STDOUT:   %b.patt.loc63_38.2 => constants.%b.patt.14c
+// CHECK:STDOUT:   %.loc63_46.2 => constants.%.84d
+// CHECK:STDOUT:   %return.param_patt.loc63_46.2 => constants.%return.param_patt.835
+// CHECK:STDOUT:   %return.patt.loc63_43.2 => constants.%return.patt.5ef
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.357
-// CHECK:STDOUT:   %MulWith.type.loc67_12.2 => constants.%MulWith.type.ac3
-// CHECK:STDOUT:   %require_complete.loc67 => constants.%complete_type.230
+// CHECK:STDOUT:   %require_complete.loc63 => constants.%complete_type.357
+// CHECK:STDOUT:   %MulWith.type.loc65_12.2 => constants.%MulWith.type.ac3
+// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.230
 // CHECK:STDOUT:   %MulWith.assoc_type => constants.%MulWith.assoc_type.1e9
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.cc9
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%MulWith.impl_witness.736
 // CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.e7a
 // CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.cbd
-// CHECK:STDOUT:   %.loc67_12.2 => constants.%.891
-// CHECK:STDOUT:   %impl.elem1.loc67_12.2 => constants.%D.as.MulWith.impl.Op
-// CHECK:STDOUT:   %specific_impl_fn.loc67_12.2 => constants.%D.as.MulWith.impl.Op
+// CHECK:STDOUT:   %.loc65_12.2 => constants.%.891
+// CHECK:STDOUT:   %impl.elem1.loc65_12.2 => constants.%D.as.MulWith.impl.Op
+// CHECK:STDOUT:   %specific_impl_fn.loc65_12.2 => constants.%D.as.MulWith.impl.Op
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%MulAssign.facet.6f9) {
-// CHECK:STDOUT:   %T.patt.loc71_23.2 => constants.%T.patt.3a0592.2
-// CHECK:STDOUT:   %T.loc71_23.1 => constants.%MulAssign.facet.6f9
-// CHECK:STDOUT:   %T.as_type.loc71_45.1 => constants.%D
-// CHECK:STDOUT:   %ptr.loc71_45.1 => constants.%ptr.4a5
-// CHECK:STDOUT:   %pattern_type.loc71_42 => constants.%pattern_type.ceb
-// CHECK:STDOUT:   %a.param_patt.loc71_42.2 => constants.%a.param_patt.609
-// CHECK:STDOUT:   %a.patt.loc71_42.2 => constants.%a.patt.fac
-// CHECK:STDOUT:   %pattern_type.loc71_49 => constants.%pattern_type.331
-// CHECK:STDOUT:   %b.param_patt.loc71_49.2 => constants.%b.param_patt.110
-// CHECK:STDOUT:   %b.patt.loc71_49.2 => constants.%b.patt.14c
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc69_23.1 => constants.%MulAssign.facet.6f9
+// CHECK:STDOUT:   %T.as_type.loc69_45.1 => constants.%D
+// CHECK:STDOUT:   %ptr.loc69_45.1 => constants.%ptr.4a5
+// CHECK:STDOUT:   %pattern_type.loc69_42 => constants.%pattern_type.ceb
+// CHECK:STDOUT:   %a.param_patt.loc69_42.2 => constants.%a.param_patt.609
+// CHECK:STDOUT:   %a.patt.loc69_42.2 => constants.%a.patt.fac
+// CHECK:STDOUT:   %pattern_type.loc69_49 => constants.%pattern_type.331
+// CHECK:STDOUT:   %b.param_patt.loc69_49.2 => constants.%b.param_patt.110
+// CHECK:STDOUT:   %b.patt.loc69_49.2 => constants.%b.patt.14c
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc71_42 => constants.%complete_type.320
-// CHECK:STDOUT:   %require_complete.loc71_49 => constants.%complete_type.357
-// CHECK:STDOUT:   %MulAssignWith.type.loc73_6.2 => constants.%MulAssignWith.type.2e2
-// CHECK:STDOUT:   %require_complete.loc73 => constants.%complete_type.f31
+// CHECK:STDOUT:   %require_complete.loc69_42 => constants.%complete_type.320
+// CHECK:STDOUT:   %require_complete.loc69_49 => constants.%complete_type.357
+// CHECK:STDOUT:   %MulAssignWith.type.loc71_6.2 => constants.%MulAssignWith.type.2e2
+// CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.f31
 // CHECK:STDOUT:   %MulAssignWith.assoc_type => constants.%MulAssignWith.assoc_type.26b
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.c2b
 // CHECK:STDOUT:   %MulAssignWith.lookup_impl_witness => constants.%MulAssignWith.impl_witness.736
 // CHECK:STDOUT:   %MulAssignWith.facet => constants.%MulAssignWith.facet.ddf
 // CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type => constants.%MulAssignWith.WithSelf.Op.type.523
-// CHECK:STDOUT:   %.loc73_6.2 => constants.%.dcb
-// CHECK:STDOUT:   %impl.elem0.loc73_6.2 => constants.%D.as.MulAssignWith.impl.Op
-// CHECK:STDOUT:   %specific_impl_fn.loc73_6.2 => constants.%D.as.MulAssignWith.impl.Op
+// CHECK:STDOUT:   %.loc71_6.2 => constants.%.dcb
+// CHECK:STDOUT:   %impl.elem0.loc71_6.2 => constants.%D.as.MulAssignWith.impl.Op
+// CHECK:STDOUT:   %specific_impl_fn.loc71_6.2 => constants.%D.as.MulAssignWith.impl.Op
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericOp(constants.%Mul.facet.201) {
-// CHECK:STDOUT:   %T.patt.loc65_19.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc65_19.1 => constants.%Mul.facet.201
-// CHECK:STDOUT:   %T.as_type.loc65_34.1 => constants.%i32
+// CHECK:STDOUT:   %T.patt.loc63_19.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc63_19.1 => constants.%Mul.facet.201
+// CHECK:STDOUT:   %T.as_type.loc63_34.1 => constants.%i32
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.d94
-// CHECK:STDOUT:   %a.param_patt.loc65_32.2 => constants.%a.param_patt.076
-// CHECK:STDOUT:   %a.patt.loc65_32.2 => constants.%a.patt.96f
-// CHECK:STDOUT:   %b.param_patt.loc65_38.2 => constants.%b.param_patt.1a2
-// CHECK:STDOUT:   %b.patt.loc65_38.2 => constants.%b.patt.3ca
-// CHECK:STDOUT:   %.loc65_46.2 => constants.%.0b3e
-// CHECK:STDOUT:   %return.param_patt.loc65_46.2 => constants.%return.param_patt.2999
-// CHECK:STDOUT:   %return.patt.loc65_43.2 => constants.%return.patt.6fa
+// CHECK:STDOUT:   %a.param_patt.loc63_32.2 => constants.%a.param_patt.076
+// CHECK:STDOUT:   %a.patt.loc63_32.2 => constants.%a.patt.96f
+// CHECK:STDOUT:   %b.param_patt.loc63_38.2 => constants.%b.param_patt.1a2
+// CHECK:STDOUT:   %b.patt.loc63_38.2 => constants.%b.patt.3ca
+// CHECK:STDOUT:   %.loc63_46.2 => constants.%.0b3e
+// CHECK:STDOUT:   %return.param_patt.loc63_46.2 => constants.%return.param_patt.2999
+// CHECK:STDOUT:   %return.patt.loc63_43.2 => constants.%return.patt.6fa
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %MulWith.type.loc67_12.2 => constants.%MulWith.type.8c1
-// CHECK:STDOUT:   %require_complete.loc67 => constants.%complete_type.50e
+// CHECK:STDOUT:   %require_complete.loc63 => constants.%complete_type.f8a
+// CHECK:STDOUT:   %MulWith.type.loc65_12.2 => constants.%MulWith.type.8c1
+// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.50e
 // CHECK:STDOUT:   %MulWith.assoc_type => constants.%MulWith.assoc_type.dd0
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.072
 // CHECK:STDOUT:   %MulWith.lookup_impl_witness => constants.%MulWith.impl_witness.481
 // CHECK:STDOUT:   %MulWith.facet => constants.%MulWith.facet.7a6
 // CHECK:STDOUT:   %MulWith.WithSelf.Op.type => constants.%MulWith.WithSelf.Op.type.e31
-// CHECK:STDOUT:   %.loc67_12.2 => constants.%.4d2
-// CHECK:STDOUT:   %impl.elem1.loc67_12.2 => constants.%Int.as.MulWith.impl.Op.8f2
-// CHECK:STDOUT:   %specific_impl_fn.loc67_12.2 => constants.%Int.as.MulWith.impl.Op.specific_fn.94c
+// CHECK:STDOUT:   %.loc65_12.2 => constants.%.4d2
+// CHECK:STDOUT:   %impl.elem1.loc65_12.2 => constants.%Int.as.MulWith.impl.Op.8f2
+// CHECK:STDOUT:   %specific_impl_fn.loc65_12.2 => constants.%Int.as.MulWith.impl.Op.specific_fn.94c
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%MulAssign.facet.e14) {
-// CHECK:STDOUT:   %T.patt.loc71_23.2 => constants.%T.patt.3a0592.2
-// CHECK:STDOUT:   %T.loc71_23.1 => constants.%MulAssign.facet.e14
-// CHECK:STDOUT:   %T.as_type.loc71_45.1 => constants.%i32
-// CHECK:STDOUT:   %ptr.loc71_45.1 => constants.%ptr.a17
-// CHECK:STDOUT:   %pattern_type.loc71_42 => constants.%pattern_type.7dc
-// CHECK:STDOUT:   %a.param_patt.loc71_42.2 => constants.%a.param_patt.977
-// CHECK:STDOUT:   %a.patt.loc71_42.2 => constants.%a.patt.b70
-// CHECK:STDOUT:   %pattern_type.loc71_49 => constants.%pattern_type.d94
-// CHECK:STDOUT:   %b.param_patt.loc71_49.2 => constants.%b.param_patt.1a2
-// CHECK:STDOUT:   %b.patt.loc71_49.2 => constants.%b.patt.3ca
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc69_23.1 => constants.%MulAssign.facet.e14
+// CHECK:STDOUT:   %T.as_type.loc69_45.1 => constants.%i32
+// CHECK:STDOUT:   %ptr.loc69_45.1 => constants.%ptr.a17
+// CHECK:STDOUT:   %pattern_type.loc69_42 => constants.%pattern_type.7dc
+// CHECK:STDOUT:   %a.param_patt.loc69_42.2 => constants.%a.param_patt.977
+// CHECK:STDOUT:   %a.patt.loc69_42.2 => constants.%a.patt.b70
+// CHECK:STDOUT:   %pattern_type.loc69_49 => constants.%pattern_type.d94
+// CHECK:STDOUT:   %b.param_patt.loc69_49.2 => constants.%b.param_patt.1a2
+// CHECK:STDOUT:   %b.patt.loc69_49.2 => constants.%b.patt.3ca
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc71_42 => constants.%complete_type.1b1
-// CHECK:STDOUT:   %require_complete.loc71_49 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %MulAssignWith.type.loc73_6.2 => constants.%MulAssignWith.type.a99
-// CHECK:STDOUT:   %require_complete.loc73 => constants.%complete_type.044
+// CHECK:STDOUT:   %require_complete.loc69_42 => constants.%complete_type.1b1
+// CHECK:STDOUT:   %require_complete.loc69_49 => constants.%complete_type.f8a
+// CHECK:STDOUT:   %MulAssignWith.type.loc71_6.2 => constants.%MulAssignWith.type.a99
+// CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.044
 // CHECK:STDOUT:   %MulAssignWith.assoc_type => constants.%MulAssignWith.assoc_type.fc8
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.f84
 // CHECK:STDOUT:   %MulAssignWith.lookup_impl_witness => constants.%MulAssignWith.impl_witness.4ab
 // CHECK:STDOUT:   %MulAssignWith.facet => constants.%MulAssignWith.facet.630
 // CHECK:STDOUT:   %MulAssignWith.WithSelf.Op.type => constants.%MulAssignWith.WithSelf.Op.type.3c4
-// CHECK:STDOUT:   %.loc73_6.2 => constants.%.d46
-// CHECK:STDOUT:   %impl.elem0.loc73_6.2 => constants.%Int.as.MulAssignWith.impl.Op.7939a1.2
-// CHECK:STDOUT:   %specific_impl_fn.loc73_6.2 => constants.%Int.as.MulAssignWith.impl.Op.specific_fn.45bc50.1
+// CHECK:STDOUT:   %.loc71_6.2 => constants.%.d46
+// CHECK:STDOUT:   %impl.elem0.loc71_6.2 => constants.%Int.as.MulAssignWith.impl.Op.7939a1.2
+// CHECK:STDOUT:   %specific_impl_fn.loc71_6.2 => constants.%Int.as.MulAssignWith.impl.Op.specific_fn.45bc50.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

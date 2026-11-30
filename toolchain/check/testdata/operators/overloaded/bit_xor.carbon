@@ -3,8 +3,6 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
 // INCLUDE-FILE: toolchain/testing/testdata/min_prelude/full.carbon
-// TODO: Add ranges and switch to "--dump-sem-ir-ranges=only".
-// EXTRA-ARGS: --dump-sem-ir-ranges=if-present
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
@@ -312,18 +310,18 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %impl.elem1: %.434 = impl_witness_access constants.%BitXorWith.impl_witness.45f, element1 [concrete = constants.%C.as.BitXorWith.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem1
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %C.as.BitXorWith.impl.Op.call: init %C to %.loc30_26.1 = call %bound_method(%a.ref, %b.ref)
+// CHECK:STDOUT:   %C.as.BitXorWith.impl.Op.call: init %C to %.loc28_26.1 = call %bound_method(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %C.as.BitXorWith.impl.Op.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @TestAssign(%a.param: %ptr.00e, %b.param: %C) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %ptr.00e = name_ref a, %a
-// CHECK:STDOUT:   %.loc38: ref %C = deref %a.ref
+// CHECK:STDOUT:   %.loc36: ref %C = deref %a.ref
 // CHECK:STDOUT:   %b.ref: %C = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0: %.e48 = impl_witness_access constants.%BitXorAssignWith.impl_witness.05c, element0 [concrete = constants.%C.as.BitXorAssignWith.impl.Op]
-// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc38, %impl.elem0
-// CHECK:STDOUT:   %C.as.BitXorAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.loc38, %b.ref)
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc36, %impl.elem0
+// CHECK:STDOUT:   %C.as.BitXorAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.loc36, %b.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -334,273 +332,273 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %impl.elem1: %.b0b = impl_witness_access constants.%BitXorWith.impl_witness.736, element1 [concrete = constants.%D.as.BitXorWith.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem1
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %D.as.BitXorWith.impl.Op.call: init %D to %.loc53_41.1 = call %bound_method(%a.ref, %b.ref)
+// CHECK:STDOUT:   %D.as.BitXorWith.impl.Op.call: init %D to %.loc51_41.1 = call %bound_method(%a.ref, %b.ref)
 // CHECK:STDOUT:   return %D.as.BitXorWith.impl.Op.call to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @TestNamedConstraintAssign(%a.param: %ptr.4a5, %b.param: %D) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %ptr.4a5 = name_ref a, %a
-// CHECK:STDOUT:   %.loc61: ref %D = deref %a.ref
+// CHECK:STDOUT:   %.loc59: ref %D = deref %a.ref
 // CHECK:STDOUT:   %b.ref: %D = name_ref b, %b
 // CHECK:STDOUT:   %impl.elem0: %.61a = impl_witness_access constants.%BitXorAssignWith.impl_witness.736, element0 [concrete = constants.%D.as.BitXorAssignWith.impl.Op]
-// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc61, %impl.elem0
-// CHECK:STDOUT:   %D.as.BitXorAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.loc61, %b.ref)
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc59, %impl.elem0
+// CHECK:STDOUT:   %D.as.BitXorAssignWith.impl.Op.call: init %empty_tuple.type = call %bound_method(%.loc59, %b.ref)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestGenericOp(%T.loc65_19.2: %BitXor.type) {
+// CHECK:STDOUT: generic fn @TestGenericOp(%T.loc63_19.2: %BitXor.type) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %BitXorWith.type.loc67_12.2: type = facet_type <@BitXorWith, @BitXorWith(%T.as_type.loc65_37.1)> [symbolic = %BitXorWith.type.loc67_12.2 (constants.%BitXorWith.type.0183c7.2)]
-// CHECK:STDOUT:   %require_complete.loc67: <witness> = require_complete_type %BitXorWith.type.loc67_12.2 [symbolic = %require_complete.loc67 (constants.%require_complete.c5c)]
-// CHECK:STDOUT:   %BitXorWith.assoc_type: type = assoc_entity_type @BitXorWith, @BitXorWith(%T.as_type.loc65_37.1) [symbolic = %BitXorWith.assoc_type (constants.%BitXorWith.assoc_type.477171.2)]
+// CHECK:STDOUT:   %BitXorWith.type.loc65_12.2: type = facet_type <@BitXorWith, @BitXorWith(%T.as_type.loc63_37.1)> [symbolic = %BitXorWith.type.loc65_12.2 (constants.%BitXorWith.type.0183c7.2)]
+// CHECK:STDOUT:   %require_complete.loc65: <witness> = require_complete_type %BitXorWith.type.loc65_12.2 [symbolic = %require_complete.loc65 (constants.%require_complete.c5c)]
+// CHECK:STDOUT:   %BitXorWith.assoc_type: type = assoc_entity_type @BitXorWith, @BitXorWith(%T.as_type.loc63_37.1) [symbolic = %BitXorWith.assoc_type (constants.%BitXorWith.assoc_type.477171.2)]
 // CHECK:STDOUT:   %assoc1: @TestGenericOp.%BitXorWith.assoc_type (%BitXorWith.assoc_type.477171.2) = assoc_entity element1, imports.%Core.import_ref.729 [symbolic = %assoc1 (constants.%assoc1.d23edb.2)]
-// CHECK:STDOUT:   %BitXorWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc65_19.1, @BitXorWith, @BitXorWith(%T.as_type.loc65_37.1) [symbolic = %BitXorWith.lookup_impl_witness (constants.%BitXorWith.lookup_impl_witness.ed23b2.2)]
-// CHECK:STDOUT:   %BitXorWith.facet: @TestGenericOp.%BitXorWith.type.loc67_12.2 (%BitXorWith.type.0183c7.2) = facet_value %T.as_type.loc65_37.1, (%BitXorWith.lookup_impl_witness) [symbolic = %BitXorWith.facet (constants.%BitXorWith.facet.80e)]
-// CHECK:STDOUT:   %BitXorWith.WithSelf.Op.type: type = fn_type @BitXorWith.WithSelf.Op, @BitXorWith.WithSelf(%T.as_type.loc65_37.1, %BitXorWith.facet) [symbolic = %BitXorWith.WithSelf.Op.type (constants.%BitXorWith.WithSelf.Op.type.8e7)]
-// CHECK:STDOUT:   %.loc67_12.2: type = fn_type_with_self_type %BitXorWith.WithSelf.Op.type, %BitXorWith.facet [symbolic = %.loc67_12.2 (constants.%.087)]
-// CHECK:STDOUT:   %impl.elem1.loc67_12.2: @TestGenericOp.%.loc67_12.2 (%.087) = impl_witness_access %BitXorWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc67_12.2 (constants.%impl.elem1.44a)]
-// CHECK:STDOUT:   %specific_impl_fn.loc67_12.2: <specific function> = specific_impl_function %impl.elem1.loc67_12.2, @BitXorWith.WithSelf.Op(%T.as_type.loc65_37.1, %BitXorWith.facet) [symbolic = %specific_impl_fn.loc67_12.2 (constants.%specific_impl_fn.ef2)]
+// CHECK:STDOUT:   %BitXorWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc63_19.1, @BitXorWith, @BitXorWith(%T.as_type.loc63_37.1) [symbolic = %BitXorWith.lookup_impl_witness (constants.%BitXorWith.lookup_impl_witness.ed23b2.2)]
+// CHECK:STDOUT:   %BitXorWith.facet: @TestGenericOp.%BitXorWith.type.loc65_12.2 (%BitXorWith.type.0183c7.2) = facet_value %T.as_type.loc63_37.1, (%BitXorWith.lookup_impl_witness) [symbolic = %BitXorWith.facet (constants.%BitXorWith.facet.80e)]
+// CHECK:STDOUT:   %BitXorWith.WithSelf.Op.type: type = fn_type @BitXorWith.WithSelf.Op, @BitXorWith.WithSelf(%T.as_type.loc63_37.1, %BitXorWith.facet) [symbolic = %BitXorWith.WithSelf.Op.type (constants.%BitXorWith.WithSelf.Op.type.8e7)]
+// CHECK:STDOUT:   %.loc65_12.2: type = fn_type_with_self_type %BitXorWith.WithSelf.Op.type, %BitXorWith.facet [symbolic = %.loc65_12.2 (constants.%.087)]
+// CHECK:STDOUT:   %impl.elem1.loc65_12.2: @TestGenericOp.%.loc65_12.2 (%.087) = impl_witness_access %BitXorWith.lookup_impl_witness, element1 [symbolic = %impl.elem1.loc65_12.2 (constants.%impl.elem1.44a)]
+// CHECK:STDOUT:   %specific_impl_fn.loc65_12.2: <specific function> = specific_impl_function %impl.elem1.loc65_12.2, @BitXorWith.WithSelf.Op(%T.as_type.loc63_37.1, %BitXorWith.facet) [symbolic = %specific_impl_fn.loc65_12.2 (constants.%specific_impl_fn.ef2)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%a.param: @TestGenericOp.%T.as_type.loc65_37.1 (%T.as_type.190bb7.1), %b.param: @TestGenericOp.%T.as_type.loc65_37.1 (%T.as_type.190bb7.1)) -> out %return.param: @TestGenericOp.%T.as_type.loc65_37.1 (%T.as_type.190bb7.1) {
+// CHECK:STDOUT:   fn(%a.param: @TestGenericOp.%T.as_type.loc63_37.1 (%T.as_type.190bb7.1), %b.param: @TestGenericOp.%T.as_type.loc63_37.1 (%T.as_type.190bb7.1)) -> out %return.param: @TestGenericOp.%T.as_type.loc63_37.1 (%T.as_type.190bb7.1) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %a.ref: @TestGenericOp.%T.as_type.loc65_37.1 (%T.as_type.190bb7.1) = name_ref a, %a
-// CHECK:STDOUT:     %b.ref: @TestGenericOp.%T.as_type.loc65_37.1 (%T.as_type.190bb7.1) = name_ref b, %b
-// CHECK:STDOUT:     %BitXorWith.type.loc67_12.1: type = facet_type <@BitXorWith, @BitXorWith(constants.%T.as_type.190bb7.1)> [symbolic = %BitXorWith.type.loc67_12.2 (constants.%BitXorWith.type.0183c7.2)]
-// CHECK:STDOUT:     %.loc67_12.1: @TestGenericOp.%BitXorWith.assoc_type (%BitXorWith.assoc_type.477171.2) = specific_constant imports.%Core.import_ref.27e, @BitXorWith.WithSelf(constants.%T.as_type.190bb7.1, constants.%Self.40b) [symbolic = %assoc1 (constants.%assoc1.d23edb.2)]
-// CHECK:STDOUT:     %Op.ref: @TestGenericOp.%BitXorWith.assoc_type (%BitXorWith.assoc_type.477171.2) = name_ref Op, %.loc67_12.1 [symbolic = %assoc1 (constants.%assoc1.d23edb.2)]
-// CHECK:STDOUT:     %impl.elem1.loc67_12.1: @TestGenericOp.%.loc67_12.2 (%.087) = impl_witness_access constants.%BitXorWith.lookup_impl_witness.ed23b2.2, element1 [symbolic = %impl.elem1.loc67_12.2 (constants.%impl.elem1.44a)]
-// CHECK:STDOUT:     %bound_method.loc67_12.1: <bound method> = bound_method %a.ref, %impl.elem1.loc67_12.1
-// CHECK:STDOUT:     %specific_impl_fn.loc67_12.1: <specific function> = specific_impl_function %impl.elem1.loc67_12.1, @BitXorWith.WithSelf.Op(constants.%T.as_type.190bb7.1, constants.%BitXorWith.facet.80e) [symbolic = %specific_impl_fn.loc67_12.2 (constants.%specific_impl_fn.ef2)]
-// CHECK:STDOUT:     %bound_method.loc67_12.2: <bound method> = bound_method %a.ref, %specific_impl_fn.loc67_12.1
+// CHECK:STDOUT:     %a.ref: @TestGenericOp.%T.as_type.loc63_37.1 (%T.as_type.190bb7.1) = name_ref a, %a
+// CHECK:STDOUT:     %b.ref: @TestGenericOp.%T.as_type.loc63_37.1 (%T.as_type.190bb7.1) = name_ref b, %b
+// CHECK:STDOUT:     %BitXorWith.type.loc65_12.1: type = facet_type <@BitXorWith, @BitXorWith(constants.%T.as_type.190bb7.1)> [symbolic = %BitXorWith.type.loc65_12.2 (constants.%BitXorWith.type.0183c7.2)]
+// CHECK:STDOUT:     %.loc65_12.1: @TestGenericOp.%BitXorWith.assoc_type (%BitXorWith.assoc_type.477171.2) = specific_constant imports.%Core.import_ref.27e, @BitXorWith.WithSelf(constants.%T.as_type.190bb7.1, constants.%Self.40b) [symbolic = %assoc1 (constants.%assoc1.d23edb.2)]
+// CHECK:STDOUT:     %Op.ref: @TestGenericOp.%BitXorWith.assoc_type (%BitXorWith.assoc_type.477171.2) = name_ref Op, %.loc65_12.1 [symbolic = %assoc1 (constants.%assoc1.d23edb.2)]
+// CHECK:STDOUT:     %impl.elem1.loc65_12.1: @TestGenericOp.%.loc65_12.2 (%.087) = impl_witness_access constants.%BitXorWith.lookup_impl_witness.ed23b2.2, element1 [symbolic = %impl.elem1.loc65_12.2 (constants.%impl.elem1.44a)]
+// CHECK:STDOUT:     %bound_method.loc65_12.1: <bound method> = bound_method %a.ref, %impl.elem1.loc65_12.1
+// CHECK:STDOUT:     %specific_impl_fn.loc65_12.1: <specific function> = specific_impl_function %impl.elem1.loc65_12.1, @BitXorWith.WithSelf.Op(constants.%T.as_type.190bb7.1, constants.%BitXorWith.facet.80e) [symbolic = %specific_impl_fn.loc65_12.2 (constants.%specific_impl_fn.ef2)]
+// CHECK:STDOUT:     %bound_method.loc65_12.2: <bound method> = bound_method %a.ref, %specific_impl_fn.loc65_12.1
 // CHECK:STDOUT:     <elided>
-// CHECK:STDOUT:     %BitXorWith.WithSelf.Op.call: init @TestGenericOp.%T.as_type.loc65_37.1 (%T.as_type.190bb7.1) to %.loc65_49.1 = call %bound_method.loc67_12.2(%a.ref, %b.ref)
+// CHECK:STDOUT:     %BitXorWith.WithSelf.Op.call: init @TestGenericOp.%T.as_type.loc63_37.1 (%T.as_type.190bb7.1) to %.loc63_49.1 = call %bound_method.loc65_12.2(%a.ref, %b.ref)
 // CHECK:STDOUT:     return %BitXorWith.WithSelf.Op.call to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestGenericAssign(%T.loc71_23.2: %BitXorAssign.type) {
+// CHECK:STDOUT: generic fn @TestGenericAssign(%T.loc69_23.2: %BitXorAssign.type) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %BitXorAssignWith.type.loc73_6.2: type = facet_type <@BitXorAssignWith, @BitXorAssignWith(%T.as_type.loc71_48.1)> [symbolic = %BitXorAssignWith.type.loc73_6.2 (constants.%BitXorAssignWith.type.ad9b0c.2)]
-// CHECK:STDOUT:   %require_complete.loc73: <witness> = require_complete_type %BitXorAssignWith.type.loc73_6.2 [symbolic = %require_complete.loc73 (constants.%require_complete.03f253.2)]
-// CHECK:STDOUT:   %BitXorAssignWith.assoc_type: type = assoc_entity_type @BitXorAssignWith, @BitXorAssignWith(%T.as_type.loc71_48.1) [symbolic = %BitXorAssignWith.assoc_type (constants.%BitXorAssignWith.assoc_type.fd0b33.2)]
+// CHECK:STDOUT:   %BitXorAssignWith.type.loc71_6.2: type = facet_type <@BitXorAssignWith, @BitXorAssignWith(%T.as_type.loc69_48.1)> [symbolic = %BitXorAssignWith.type.loc71_6.2 (constants.%BitXorAssignWith.type.ad9b0c.2)]
+// CHECK:STDOUT:   %require_complete.loc71: <witness> = require_complete_type %BitXorAssignWith.type.loc71_6.2 [symbolic = %require_complete.loc71 (constants.%require_complete.03f253.2)]
+// CHECK:STDOUT:   %BitXorAssignWith.assoc_type: type = assoc_entity_type @BitXorAssignWith, @BitXorAssignWith(%T.as_type.loc69_48.1) [symbolic = %BitXorAssignWith.assoc_type (constants.%BitXorAssignWith.assoc_type.fd0b33.2)]
 // CHECK:STDOUT:   %assoc0: @TestGenericAssign.%BitXorAssignWith.assoc_type (%BitXorAssignWith.assoc_type.fd0b33.2) = assoc_entity element0, imports.%Core.import_ref.f06 [symbolic = %assoc0 (constants.%assoc0.5e4786.2)]
-// CHECK:STDOUT:   %BitXorAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc71_23.1, @BitXorAssignWith, @BitXorAssignWith(%T.as_type.loc71_48.1) [symbolic = %BitXorAssignWith.lookup_impl_witness (constants.%BitXorAssignWith.lookup_impl_witness)]
-// CHECK:STDOUT:   %BitXorAssignWith.facet: @TestGenericAssign.%BitXorAssignWith.type.loc73_6.2 (%BitXorAssignWith.type.ad9b0c.2) = facet_value %T.as_type.loc71_48.1, (%BitXorAssignWith.lookup_impl_witness) [symbolic = %BitXorAssignWith.facet (constants.%BitXorAssignWith.facet.38b)]
-// CHECK:STDOUT:   %BitXorAssignWith.WithSelf.Op.type: type = fn_type @BitXorAssignWith.WithSelf.Op, @BitXorAssignWith.WithSelf(%T.as_type.loc71_48.1, %BitXorAssignWith.facet) [symbolic = %BitXorAssignWith.WithSelf.Op.type (constants.%BitXorAssignWith.WithSelf.Op.type.46c)]
-// CHECK:STDOUT:   %.loc73_6.2: type = fn_type_with_self_type %BitXorAssignWith.WithSelf.Op.type, %BitXorAssignWith.facet [symbolic = %.loc73_6.2 (constants.%.7b7)]
-// CHECK:STDOUT:   %impl.elem0.loc73_6.2: @TestGenericAssign.%.loc73_6.2 (%.7b7) = impl_witness_access %BitXorAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc73_6.2 (constants.%impl.elem0.cd6)]
-// CHECK:STDOUT:   %specific_impl_fn.loc73_6.2: <specific function> = specific_impl_function %impl.elem0.loc73_6.2, @BitXorAssignWith.WithSelf.Op(%T.as_type.loc71_48.1, %BitXorAssignWith.facet) [symbolic = %specific_impl_fn.loc73_6.2 (constants.%specific_impl_fn.6f5)]
+// CHECK:STDOUT:   %BitXorAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc69_23.1, @BitXorAssignWith, @BitXorAssignWith(%T.as_type.loc69_48.1) [symbolic = %BitXorAssignWith.lookup_impl_witness (constants.%BitXorAssignWith.lookup_impl_witness)]
+// CHECK:STDOUT:   %BitXorAssignWith.facet: @TestGenericAssign.%BitXorAssignWith.type.loc71_6.2 (%BitXorAssignWith.type.ad9b0c.2) = facet_value %T.as_type.loc69_48.1, (%BitXorAssignWith.lookup_impl_witness) [symbolic = %BitXorAssignWith.facet (constants.%BitXorAssignWith.facet.38b)]
+// CHECK:STDOUT:   %BitXorAssignWith.WithSelf.Op.type: type = fn_type @BitXorAssignWith.WithSelf.Op, @BitXorAssignWith.WithSelf(%T.as_type.loc69_48.1, %BitXorAssignWith.facet) [symbolic = %BitXorAssignWith.WithSelf.Op.type (constants.%BitXorAssignWith.WithSelf.Op.type.46c)]
+// CHECK:STDOUT:   %.loc71_6.2: type = fn_type_with_self_type %BitXorAssignWith.WithSelf.Op.type, %BitXorAssignWith.facet [symbolic = %.loc71_6.2 (constants.%.7b7)]
+// CHECK:STDOUT:   %impl.elem0.loc71_6.2: @TestGenericAssign.%.loc71_6.2 (%.7b7) = impl_witness_access %BitXorAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc71_6.2 (constants.%impl.elem0.cd6)]
+// CHECK:STDOUT:   %specific_impl_fn.loc71_6.2: <specific function> = specific_impl_function %impl.elem0.loc71_6.2, @BitXorAssignWith.WithSelf.Op(%T.as_type.loc69_48.1, %BitXorAssignWith.facet) [symbolic = %specific_impl_fn.loc71_6.2 (constants.%specific_impl_fn.6f5)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%a.param: @TestGenericAssign.%ptr.loc71_48.1 (%ptr.360), %b.param: @TestGenericAssign.%T.as_type.loc71_48.1 (%T.as_type.190bb7.2)) {
+// CHECK:STDOUT:   fn(%a.param: @TestGenericAssign.%ptr.loc69_48.1 (%ptr.360), %b.param: @TestGenericAssign.%T.as_type.loc69_48.1 (%T.as_type.190bb7.2)) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %a.ref: @TestGenericAssign.%ptr.loc71_48.1 (%ptr.360) = name_ref a, %a
-// CHECK:STDOUT:     %.loc73_3: ref @TestGenericAssign.%T.as_type.loc71_48.1 (%T.as_type.190bb7.2) = deref %a.ref
-// CHECK:STDOUT:     %b.ref: @TestGenericAssign.%T.as_type.loc71_48.1 (%T.as_type.190bb7.2) = name_ref b, %b
-// CHECK:STDOUT:     %BitXorAssignWith.type.loc73_6.1: type = facet_type <@BitXorAssignWith, @BitXorAssignWith(constants.%T.as_type.190bb7.2)> [symbolic = %BitXorAssignWith.type.loc73_6.2 (constants.%BitXorAssignWith.type.ad9b0c.2)]
-// CHECK:STDOUT:     %.loc73_6.1: @TestGenericAssign.%BitXorAssignWith.assoc_type (%BitXorAssignWith.assoc_type.fd0b33.2) = specific_constant imports.%Core.import_ref.b36, @BitXorAssignWith.WithSelf(constants.%T.as_type.190bb7.2, constants.%Self.c68) [symbolic = %assoc0 (constants.%assoc0.5e4786.2)]
-// CHECK:STDOUT:     %Op.ref: @TestGenericAssign.%BitXorAssignWith.assoc_type (%BitXorAssignWith.assoc_type.fd0b33.2) = name_ref Op, %.loc73_6.1 [symbolic = %assoc0 (constants.%assoc0.5e4786.2)]
-// CHECK:STDOUT:     %impl.elem0.loc73_6.1: @TestGenericAssign.%.loc73_6.2 (%.7b7) = impl_witness_access constants.%BitXorAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc73_6.2 (constants.%impl.elem0.cd6)]
-// CHECK:STDOUT:     %bound_method.loc73_6.1: <bound method> = bound_method %.loc73_3, %impl.elem0.loc73_6.1
-// CHECK:STDOUT:     %specific_impl_fn.loc73_6.1: <specific function> = specific_impl_function %impl.elem0.loc73_6.1, @BitXorAssignWith.WithSelf.Op(constants.%T.as_type.190bb7.2, constants.%BitXorAssignWith.facet.38b) [symbolic = %specific_impl_fn.loc73_6.2 (constants.%specific_impl_fn.6f5)]
-// CHECK:STDOUT:     %bound_method.loc73_6.2: <bound method> = bound_method %.loc73_3, %specific_impl_fn.loc73_6.1
-// CHECK:STDOUT:     %BitXorAssignWith.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc73_6.2(%.loc73_3, %b.ref)
+// CHECK:STDOUT:     %a.ref: @TestGenericAssign.%ptr.loc69_48.1 (%ptr.360) = name_ref a, %a
+// CHECK:STDOUT:     %.loc71_3: ref @TestGenericAssign.%T.as_type.loc69_48.1 (%T.as_type.190bb7.2) = deref %a.ref
+// CHECK:STDOUT:     %b.ref: @TestGenericAssign.%T.as_type.loc69_48.1 (%T.as_type.190bb7.2) = name_ref b, %b
+// CHECK:STDOUT:     %BitXorAssignWith.type.loc71_6.1: type = facet_type <@BitXorAssignWith, @BitXorAssignWith(constants.%T.as_type.190bb7.2)> [symbolic = %BitXorAssignWith.type.loc71_6.2 (constants.%BitXorAssignWith.type.ad9b0c.2)]
+// CHECK:STDOUT:     %.loc71_6.1: @TestGenericAssign.%BitXorAssignWith.assoc_type (%BitXorAssignWith.assoc_type.fd0b33.2) = specific_constant imports.%Core.import_ref.b36, @BitXorAssignWith.WithSelf(constants.%T.as_type.190bb7.2, constants.%Self.c68) [symbolic = %assoc0 (constants.%assoc0.5e4786.2)]
+// CHECK:STDOUT:     %Op.ref: @TestGenericAssign.%BitXorAssignWith.assoc_type (%BitXorAssignWith.assoc_type.fd0b33.2) = name_ref Op, %.loc71_6.1 [symbolic = %assoc0 (constants.%assoc0.5e4786.2)]
+// CHECK:STDOUT:     %impl.elem0.loc71_6.1: @TestGenericAssign.%.loc71_6.2 (%.7b7) = impl_witness_access constants.%BitXorAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc71_6.2 (constants.%impl.elem0.cd6)]
+// CHECK:STDOUT:     %bound_method.loc71_6.1: <bound method> = bound_method %.loc71_3, %impl.elem0.loc71_6.1
+// CHECK:STDOUT:     %specific_impl_fn.loc71_6.1: <specific function> = specific_impl_function %impl.elem0.loc71_6.1, @BitXorAssignWith.WithSelf.Op(constants.%T.as_type.190bb7.2, constants.%BitXorAssignWith.facet.38b) [symbolic = %specific_impl_fn.loc71_6.2 (constants.%specific_impl_fn.6f5)]
+// CHECK:STDOUT:     %bound_method.loc71_6.2: <bound method> = bound_method %.loc71_3, %specific_impl_fn.loc71_6.1
+// CHECK:STDOUT:     %BitXorAssignWith.WithSelf.Op.call: init %empty_tuple.type = call %bound_method.loc71_6.2(%.loc71_3, %b.ref)
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericOp(constants.%T.f45530.1) {
-// CHECK:STDOUT:   %T.patt.loc65_19.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc65_19.1 => constants.%T.f45530.1
-// CHECK:STDOUT:   %T.as_type.loc65_37.1 => constants.%T.as_type.190bb7.1
+// CHECK:STDOUT:   %T.patt.loc63_19.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc63_19.1 => constants.%T.f45530.1
+// CHECK:STDOUT:   %T.as_type.loc63_37.1 => constants.%T.as_type.190bb7.1
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.86a9db.1
-// CHECK:STDOUT:   %a.param_patt.loc65_35.2 => constants.%a.param_patt.e33
-// CHECK:STDOUT:   %a.patt.loc65_35.2 => constants.%a.patt.e02
-// CHECK:STDOUT:   %b.param_patt.loc65_41.2 => constants.%b.param_patt.4cd741.1
-// CHECK:STDOUT:   %b.patt.loc65_41.2 => constants.%b.patt.60acf6.1
-// CHECK:STDOUT:   %.loc65_49.2 => constants.%.1f0
-// CHECK:STDOUT:   %return.param_patt.loc65_49.2 => constants.%return.param_patt.5f6
-// CHECK:STDOUT:   %return.patt.loc65_46.2 => constants.%return.patt.96a
+// CHECK:STDOUT:   %a.param_patt.loc63_35.2 => constants.%a.param_patt.e33
+// CHECK:STDOUT:   %a.patt.loc63_35.2 => constants.%a.patt.e02
+// CHECK:STDOUT:   %b.param_patt.loc63_41.2 => constants.%b.param_patt.4cd741.1
+// CHECK:STDOUT:   %b.patt.loc63_41.2 => constants.%b.patt.60acf6.1
+// CHECK:STDOUT:   %.loc63_49.2 => constants.%.1f0
+// CHECK:STDOUT:   %return.param_patt.loc63_49.2 => constants.%return.param_patt.5f6
+// CHECK:STDOUT:   %return.patt.loc63_46.2 => constants.%return.patt.96a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%T.f45530.2) {
-// CHECK:STDOUT:   %T.patt.loc71_23.2 => constants.%T.patt.3a0592.2
-// CHECK:STDOUT:   %T.loc71_23.1 => constants.%T.f45530.2
-// CHECK:STDOUT:   %T.as_type.loc71_48.1 => constants.%T.as_type.190bb7.2
-// CHECK:STDOUT:   %ptr.loc71_48.1 => constants.%ptr.360
-// CHECK:STDOUT:   %pattern_type.loc71_45 => constants.%pattern_type.ff5
-// CHECK:STDOUT:   %a.param_patt.loc71_45.2 => constants.%a.param_patt.f50
-// CHECK:STDOUT:   %a.patt.loc71_45.2 => constants.%a.patt.193
-// CHECK:STDOUT:   %pattern_type.loc71_52 => constants.%pattern_type.86a9db.2
-// CHECK:STDOUT:   %b.param_patt.loc71_52.2 => constants.%b.param_patt.4cd741.2
-// CHECK:STDOUT:   %b.patt.loc71_52.2 => constants.%b.patt.60acf6.2
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc69_23.1 => constants.%T.f45530.2
+// CHECK:STDOUT:   %T.as_type.loc69_48.1 => constants.%T.as_type.190bb7.2
+// CHECK:STDOUT:   %ptr.loc69_48.1 => constants.%ptr.360
+// CHECK:STDOUT:   %pattern_type.loc69_45 => constants.%pattern_type.ff5
+// CHECK:STDOUT:   %a.param_patt.loc69_45.2 => constants.%a.param_patt.f50
+// CHECK:STDOUT:   %a.patt.loc69_45.2 => constants.%a.patt.193
+// CHECK:STDOUT:   %pattern_type.loc69_52 => constants.%pattern_type.86a9db.2
+// CHECK:STDOUT:   %b.param_patt.loc69_52.2 => constants.%b.param_patt.4cd741.2
+// CHECK:STDOUT:   %b.patt.loc69_52.2 => constants.%b.patt.60acf6.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericOp(constants.%BitXor.facet.8c0) {
-// CHECK:STDOUT:   %T.patt.loc65_19.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc65_19.1 => constants.%BitXor.facet.8c0
-// CHECK:STDOUT:   %T.as_type.loc65_37.1 => constants.%C
+// CHECK:STDOUT:   %T.patt.loc63_19.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc63_19.1 => constants.%BitXor.facet.8c0
+// CHECK:STDOUT:   %T.as_type.loc63_37.1 => constants.%C
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.4a7
-// CHECK:STDOUT:   %a.param_patt.loc65_35.2 => constants.%a.param_patt.2a5
-// CHECK:STDOUT:   %a.patt.loc65_35.2 => constants.%a.patt.a30
-// CHECK:STDOUT:   %b.param_patt.loc65_41.2 => constants.%b.param_patt.45f
-// CHECK:STDOUT:   %b.patt.loc65_41.2 => constants.%b.patt.562
-// CHECK:STDOUT:   %.loc65_49.2 => constants.%.79c
-// CHECK:STDOUT:   %return.param_patt.loc65_49.2 => constants.%return.param_patt.415
-// CHECK:STDOUT:   %return.patt.loc65_46.2 => constants.%return.patt.340
+// CHECK:STDOUT:   %a.param_patt.loc63_35.2 => constants.%a.param_patt.2a5
+// CHECK:STDOUT:   %a.patt.loc63_35.2 => constants.%a.patt.a30
+// CHECK:STDOUT:   %b.param_patt.loc63_41.2 => constants.%b.param_patt.45f
+// CHECK:STDOUT:   %b.patt.loc63_41.2 => constants.%b.patt.562
+// CHECK:STDOUT:   %.loc63_49.2 => constants.%.79c
+// CHECK:STDOUT:   %return.param_patt.loc63_49.2 => constants.%return.param_patt.415
+// CHECK:STDOUT:   %return.patt.loc63_46.2 => constants.%return.patt.340
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.357
-// CHECK:STDOUT:   %BitXorWith.type.loc67_12.2 => constants.%BitXorWith.type.12f
-// CHECK:STDOUT:   %require_complete.loc67 => constants.%complete_type.259
+// CHECK:STDOUT:   %require_complete.loc63 => constants.%complete_type.357
+// CHECK:STDOUT:   %BitXorWith.type.loc65_12.2 => constants.%BitXorWith.type.12f
+// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.259
 // CHECK:STDOUT:   %BitXorWith.assoc_type => constants.%BitXorWith.assoc_type.2ce
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.f29
 // CHECK:STDOUT:   %BitXorWith.lookup_impl_witness => constants.%BitXorWith.impl_witness.45f
 // CHECK:STDOUT:   %BitXorWith.facet => constants.%BitXorWith.facet.f38
 // CHECK:STDOUT:   %BitXorWith.WithSelf.Op.type => constants.%BitXorWith.WithSelf.Op.type.f48
-// CHECK:STDOUT:   %.loc67_12.2 => constants.%.434
-// CHECK:STDOUT:   %impl.elem1.loc67_12.2 => constants.%C.as.BitXorWith.impl.Op
-// CHECK:STDOUT:   %specific_impl_fn.loc67_12.2 => constants.%C.as.BitXorWith.impl.Op
+// CHECK:STDOUT:   %.loc65_12.2 => constants.%.434
+// CHECK:STDOUT:   %impl.elem1.loc65_12.2 => constants.%C.as.BitXorWith.impl.Op
+// CHECK:STDOUT:   %specific_impl_fn.loc65_12.2 => constants.%C.as.BitXorWith.impl.Op
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%BitXorAssign.facet.3ca) {
-// CHECK:STDOUT:   %T.patt.loc71_23.2 => constants.%T.patt.3a0592.2
-// CHECK:STDOUT:   %T.loc71_23.1 => constants.%BitXorAssign.facet.3ca
-// CHECK:STDOUT:   %T.as_type.loc71_48.1 => constants.%C
-// CHECK:STDOUT:   %ptr.loc71_48.1 => constants.%ptr.00e
-// CHECK:STDOUT:   %pattern_type.loc71_45 => constants.%pattern_type.842
-// CHECK:STDOUT:   %a.param_patt.loc71_45.2 => constants.%a.param_patt.4fa
-// CHECK:STDOUT:   %a.patt.loc71_45.2 => constants.%a.patt.eba
-// CHECK:STDOUT:   %pattern_type.loc71_52 => constants.%pattern_type.4a7
-// CHECK:STDOUT:   %b.param_patt.loc71_52.2 => constants.%b.param_patt.45f
-// CHECK:STDOUT:   %b.patt.loc71_52.2 => constants.%b.patt.562
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc69_23.1 => constants.%BitXorAssign.facet.3ca
+// CHECK:STDOUT:   %T.as_type.loc69_48.1 => constants.%C
+// CHECK:STDOUT:   %ptr.loc69_48.1 => constants.%ptr.00e
+// CHECK:STDOUT:   %pattern_type.loc69_45 => constants.%pattern_type.842
+// CHECK:STDOUT:   %a.param_patt.loc69_45.2 => constants.%a.param_patt.4fa
+// CHECK:STDOUT:   %a.patt.loc69_45.2 => constants.%a.patt.eba
+// CHECK:STDOUT:   %pattern_type.loc69_52 => constants.%pattern_type.4a7
+// CHECK:STDOUT:   %b.param_patt.loc69_52.2 => constants.%b.param_patt.45f
+// CHECK:STDOUT:   %b.patt.loc69_52.2 => constants.%b.patt.562
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc71_45 => constants.%complete_type.a56
-// CHECK:STDOUT:   %require_complete.loc71_52 => constants.%complete_type.357
-// CHECK:STDOUT:   %BitXorAssignWith.type.loc73_6.2 => constants.%BitXorAssignWith.type.b89
-// CHECK:STDOUT:   %require_complete.loc73 => constants.%complete_type.f05
+// CHECK:STDOUT:   %require_complete.loc69_45 => constants.%complete_type.a56
+// CHECK:STDOUT:   %require_complete.loc69_52 => constants.%complete_type.357
+// CHECK:STDOUT:   %BitXorAssignWith.type.loc71_6.2 => constants.%BitXorAssignWith.type.b89
+// CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.f05
 // CHECK:STDOUT:   %BitXorAssignWith.assoc_type => constants.%BitXorAssignWith.assoc_type.ec9
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.5eb
 // CHECK:STDOUT:   %BitXorAssignWith.lookup_impl_witness => constants.%BitXorAssignWith.impl_witness.05c
 // CHECK:STDOUT:   %BitXorAssignWith.facet => constants.%BitXorAssignWith.facet.fc8
 // CHECK:STDOUT:   %BitXorAssignWith.WithSelf.Op.type => constants.%BitXorAssignWith.WithSelf.Op.type.ffb
-// CHECK:STDOUT:   %.loc73_6.2 => constants.%.e48
-// CHECK:STDOUT:   %impl.elem0.loc73_6.2 => constants.%C.as.BitXorAssignWith.impl.Op
-// CHECK:STDOUT:   %specific_impl_fn.loc73_6.2 => constants.%C.as.BitXorAssignWith.impl.Op
+// CHECK:STDOUT:   %.loc71_6.2 => constants.%.e48
+// CHECK:STDOUT:   %impl.elem0.loc71_6.2 => constants.%C.as.BitXorAssignWith.impl.Op
+// CHECK:STDOUT:   %specific_impl_fn.loc71_6.2 => constants.%C.as.BitXorAssignWith.impl.Op
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericOp(constants.%BitXor.facet.6f9) {
-// CHECK:STDOUT:   %T.patt.loc65_19.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc65_19.1 => constants.%BitXor.facet.6f9
-// CHECK:STDOUT:   %T.as_type.loc65_37.1 => constants.%D
+// CHECK:STDOUT:   %T.patt.loc63_19.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc63_19.1 => constants.%BitXor.facet.6f9
+// CHECK:STDOUT:   %T.as_type.loc63_37.1 => constants.%D
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.331
-// CHECK:STDOUT:   %a.param_patt.loc65_35.2 => constants.%a.param_patt.d0e
-// CHECK:STDOUT:   %a.patt.loc65_35.2 => constants.%a.patt.ec5
-// CHECK:STDOUT:   %b.param_patt.loc65_41.2 => constants.%b.param_patt.110
-// CHECK:STDOUT:   %b.patt.loc65_41.2 => constants.%b.patt.14c
-// CHECK:STDOUT:   %.loc65_49.2 => constants.%.84d
-// CHECK:STDOUT:   %return.param_patt.loc65_49.2 => constants.%return.param_patt.835
-// CHECK:STDOUT:   %return.patt.loc65_46.2 => constants.%return.patt.5ef
+// CHECK:STDOUT:   %a.param_patt.loc63_35.2 => constants.%a.param_patt.d0e
+// CHECK:STDOUT:   %a.patt.loc63_35.2 => constants.%a.patt.ec5
+// CHECK:STDOUT:   %b.param_patt.loc63_41.2 => constants.%b.param_patt.110
+// CHECK:STDOUT:   %b.patt.loc63_41.2 => constants.%b.patt.14c
+// CHECK:STDOUT:   %.loc63_49.2 => constants.%.84d
+// CHECK:STDOUT:   %return.param_patt.loc63_49.2 => constants.%return.param_patt.835
+// CHECK:STDOUT:   %return.patt.loc63_46.2 => constants.%return.patt.5ef
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.357
-// CHECK:STDOUT:   %BitXorWith.type.loc67_12.2 => constants.%BitXorWith.type.95e
-// CHECK:STDOUT:   %require_complete.loc67 => constants.%complete_type.b51
+// CHECK:STDOUT:   %require_complete.loc63 => constants.%complete_type.357
+// CHECK:STDOUT:   %BitXorWith.type.loc65_12.2 => constants.%BitXorWith.type.95e
+// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.b51
 // CHECK:STDOUT:   %BitXorWith.assoc_type => constants.%BitXorWith.assoc_type.a37
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.dc9
 // CHECK:STDOUT:   %BitXorWith.lookup_impl_witness => constants.%BitXorWith.impl_witness.736
 // CHECK:STDOUT:   %BitXorWith.facet => constants.%BitXorWith.facet.4af
 // CHECK:STDOUT:   %BitXorWith.WithSelf.Op.type => constants.%BitXorWith.WithSelf.Op.type.289
-// CHECK:STDOUT:   %.loc67_12.2 => constants.%.b0b
-// CHECK:STDOUT:   %impl.elem1.loc67_12.2 => constants.%D.as.BitXorWith.impl.Op
-// CHECK:STDOUT:   %specific_impl_fn.loc67_12.2 => constants.%D.as.BitXorWith.impl.Op
+// CHECK:STDOUT:   %.loc65_12.2 => constants.%.b0b
+// CHECK:STDOUT:   %impl.elem1.loc65_12.2 => constants.%D.as.BitXorWith.impl.Op
+// CHECK:STDOUT:   %specific_impl_fn.loc65_12.2 => constants.%D.as.BitXorWith.impl.Op
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%BitXorAssign.facet.6f9) {
-// CHECK:STDOUT:   %T.patt.loc71_23.2 => constants.%T.patt.3a0592.2
-// CHECK:STDOUT:   %T.loc71_23.1 => constants.%BitXorAssign.facet.6f9
-// CHECK:STDOUT:   %T.as_type.loc71_48.1 => constants.%D
-// CHECK:STDOUT:   %ptr.loc71_48.1 => constants.%ptr.4a5
-// CHECK:STDOUT:   %pattern_type.loc71_45 => constants.%pattern_type.ceb
-// CHECK:STDOUT:   %a.param_patt.loc71_45.2 => constants.%a.param_patt.609
-// CHECK:STDOUT:   %a.patt.loc71_45.2 => constants.%a.patt.fac
-// CHECK:STDOUT:   %pattern_type.loc71_52 => constants.%pattern_type.331
-// CHECK:STDOUT:   %b.param_patt.loc71_52.2 => constants.%b.param_patt.110
-// CHECK:STDOUT:   %b.patt.loc71_52.2 => constants.%b.patt.14c
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc69_23.1 => constants.%BitXorAssign.facet.6f9
+// CHECK:STDOUT:   %T.as_type.loc69_48.1 => constants.%D
+// CHECK:STDOUT:   %ptr.loc69_48.1 => constants.%ptr.4a5
+// CHECK:STDOUT:   %pattern_type.loc69_45 => constants.%pattern_type.ceb
+// CHECK:STDOUT:   %a.param_patt.loc69_45.2 => constants.%a.param_patt.609
+// CHECK:STDOUT:   %a.patt.loc69_45.2 => constants.%a.patt.fac
+// CHECK:STDOUT:   %pattern_type.loc69_52 => constants.%pattern_type.331
+// CHECK:STDOUT:   %b.param_patt.loc69_52.2 => constants.%b.param_patt.110
+// CHECK:STDOUT:   %b.patt.loc69_52.2 => constants.%b.patt.14c
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc71_45 => constants.%complete_type.320
-// CHECK:STDOUT:   %require_complete.loc71_52 => constants.%complete_type.357
-// CHECK:STDOUT:   %BitXorAssignWith.type.loc73_6.2 => constants.%BitXorAssignWith.type.4c4
-// CHECK:STDOUT:   %require_complete.loc73 => constants.%complete_type.ce2
+// CHECK:STDOUT:   %require_complete.loc69_45 => constants.%complete_type.320
+// CHECK:STDOUT:   %require_complete.loc69_52 => constants.%complete_type.357
+// CHECK:STDOUT:   %BitXorAssignWith.type.loc71_6.2 => constants.%BitXorAssignWith.type.4c4
+// CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.ce2
 // CHECK:STDOUT:   %BitXorAssignWith.assoc_type => constants.%BitXorAssignWith.assoc_type.545
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.9ee
 // CHECK:STDOUT:   %BitXorAssignWith.lookup_impl_witness => constants.%BitXorAssignWith.impl_witness.736
 // CHECK:STDOUT:   %BitXorAssignWith.facet => constants.%BitXorAssignWith.facet.58a
 // CHECK:STDOUT:   %BitXorAssignWith.WithSelf.Op.type => constants.%BitXorAssignWith.WithSelf.Op.type.1eb
-// CHECK:STDOUT:   %.loc73_6.2 => constants.%.61a
-// CHECK:STDOUT:   %impl.elem0.loc73_6.2 => constants.%D.as.BitXorAssignWith.impl.Op
-// CHECK:STDOUT:   %specific_impl_fn.loc73_6.2 => constants.%D.as.BitXorAssignWith.impl.Op
+// CHECK:STDOUT:   %.loc71_6.2 => constants.%.61a
+// CHECK:STDOUT:   %impl.elem0.loc71_6.2 => constants.%D.as.BitXorAssignWith.impl.Op
+// CHECK:STDOUT:   %specific_impl_fn.loc71_6.2 => constants.%D.as.BitXorAssignWith.impl.Op
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericOp(constants.%BitXor.facet.82f) {
-// CHECK:STDOUT:   %T.patt.loc65_19.2 => constants.%T.patt.3a0592.1
-// CHECK:STDOUT:   %T.loc65_19.1 => constants.%BitXor.facet.82f
-// CHECK:STDOUT:   %T.as_type.loc65_37.1 => constants.%i32
+// CHECK:STDOUT:   %T.patt.loc63_19.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.loc63_19.1 => constants.%BitXor.facet.82f
+// CHECK:STDOUT:   %T.as_type.loc63_37.1 => constants.%i32
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.d94
-// CHECK:STDOUT:   %a.param_patt.loc65_35.2 => constants.%a.param_patt.076
-// CHECK:STDOUT:   %a.patt.loc65_35.2 => constants.%a.patt.96f
-// CHECK:STDOUT:   %b.param_patt.loc65_41.2 => constants.%b.param_patt.1a2
-// CHECK:STDOUT:   %b.patt.loc65_41.2 => constants.%b.patt.3ca
-// CHECK:STDOUT:   %.loc65_49.2 => constants.%.0b3e
-// CHECK:STDOUT:   %return.param_patt.loc65_49.2 => constants.%return.param_patt.299
-// CHECK:STDOUT:   %return.patt.loc65_46.2 => constants.%return.patt.6fa
+// CHECK:STDOUT:   %a.param_patt.loc63_35.2 => constants.%a.param_patt.076
+// CHECK:STDOUT:   %a.patt.loc63_35.2 => constants.%a.patt.96f
+// CHECK:STDOUT:   %b.param_patt.loc63_41.2 => constants.%b.param_patt.1a2
+// CHECK:STDOUT:   %b.patt.loc63_41.2 => constants.%b.patt.3ca
+// CHECK:STDOUT:   %.loc63_49.2 => constants.%.0b3e
+// CHECK:STDOUT:   %return.param_patt.loc63_49.2 => constants.%return.param_patt.299
+// CHECK:STDOUT:   %return.patt.loc63_46.2 => constants.%return.patt.6fa
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %BitXorWith.type.loc67_12.2 => constants.%BitXorWith.type.bfb
-// CHECK:STDOUT:   %require_complete.loc67 => constants.%complete_type.f01
+// CHECK:STDOUT:   %require_complete.loc63 => constants.%complete_type.f8a
+// CHECK:STDOUT:   %BitXorWith.type.loc65_12.2 => constants.%BitXorWith.type.bfb
+// CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.f01
 // CHECK:STDOUT:   %BitXorWith.assoc_type => constants.%BitXorWith.assoc_type.38b
 // CHECK:STDOUT:   %assoc1 => constants.%assoc1.e08
 // CHECK:STDOUT:   %BitXorWith.lookup_impl_witness => constants.%BitXorWith.impl_witness.5c7
 // CHECK:STDOUT:   %BitXorWith.facet => constants.%BitXorWith.facet.365
 // CHECK:STDOUT:   %BitXorWith.WithSelf.Op.type => constants.%BitXorWith.WithSelf.Op.type.53c
-// CHECK:STDOUT:   %.loc67_12.2 => constants.%.3d5
-// CHECK:STDOUT:   %impl.elem1.loc67_12.2 => constants.%Int.as.BitXorWith.impl.Op.153
-// CHECK:STDOUT:   %specific_impl_fn.loc67_12.2 => constants.%Int.as.BitXorWith.impl.Op.specific_fn.3a2
+// CHECK:STDOUT:   %.loc65_12.2 => constants.%.3d5
+// CHECK:STDOUT:   %impl.elem1.loc65_12.2 => constants.%Int.as.BitXorWith.impl.Op.153
+// CHECK:STDOUT:   %specific_impl_fn.loc65_12.2 => constants.%Int.as.BitXorWith.impl.Op.specific_fn.3a2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @TestGenericAssign(constants.%BitXorAssign.facet.fc2) {
-// CHECK:STDOUT:   %T.patt.loc71_23.2 => constants.%T.patt.3a0592.2
-// CHECK:STDOUT:   %T.loc71_23.1 => constants.%BitXorAssign.facet.fc2
-// CHECK:STDOUT:   %T.as_type.loc71_48.1 => constants.%i32
-// CHECK:STDOUT:   %ptr.loc71_48.1 => constants.%ptr.a17
-// CHECK:STDOUT:   %pattern_type.loc71_45 => constants.%pattern_type.7dc
-// CHECK:STDOUT:   %a.param_patt.loc71_45.2 => constants.%a.param_patt.977
-// CHECK:STDOUT:   %a.patt.loc71_45.2 => constants.%a.patt.b70
-// CHECK:STDOUT:   %pattern_type.loc71_52 => constants.%pattern_type.d94
-// CHECK:STDOUT:   %b.param_patt.loc71_52.2 => constants.%b.param_patt.1a2
-// CHECK:STDOUT:   %b.patt.loc71_52.2 => constants.%b.patt.3ca
+// CHECK:STDOUT:   %T.patt.loc69_23.2 => constants.%T.patt.3a0592.2
+// CHECK:STDOUT:   %T.loc69_23.1 => constants.%BitXorAssign.facet.fc2
+// CHECK:STDOUT:   %T.as_type.loc69_48.1 => constants.%i32
+// CHECK:STDOUT:   %ptr.loc69_48.1 => constants.%ptr.a17
+// CHECK:STDOUT:   %pattern_type.loc69_45 => constants.%pattern_type.7dc
+// CHECK:STDOUT:   %a.param_patt.loc69_45.2 => constants.%a.param_patt.977
+// CHECK:STDOUT:   %a.patt.loc69_45.2 => constants.%a.patt.b70
+// CHECK:STDOUT:   %pattern_type.loc69_52 => constants.%pattern_type.d94
+// CHECK:STDOUT:   %b.param_patt.loc69_52.2 => constants.%b.param_patt.1a2
+// CHECK:STDOUT:   %b.patt.loc69_52.2 => constants.%b.patt.3ca
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete.loc71_45 => constants.%complete_type.1b1
-// CHECK:STDOUT:   %require_complete.loc71_52 => constants.%complete_type.f8a
-// CHECK:STDOUT:   %BitXorAssignWith.type.loc73_6.2 => constants.%BitXorAssignWith.type.e76
-// CHECK:STDOUT:   %require_complete.loc73 => constants.%complete_type.baf
+// CHECK:STDOUT:   %require_complete.loc69_45 => constants.%complete_type.1b1
+// CHECK:STDOUT:   %require_complete.loc69_52 => constants.%complete_type.f8a
+// CHECK:STDOUT:   %BitXorAssignWith.type.loc71_6.2 => constants.%BitXorAssignWith.type.e76
+// CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.baf
 // CHECK:STDOUT:   %BitXorAssignWith.assoc_type => constants.%BitXorAssignWith.assoc_type.874
 // CHECK:STDOUT:   %assoc0 => constants.%assoc0.5f9
 // CHECK:STDOUT:   %BitXorAssignWith.lookup_impl_witness => constants.%BitXorAssignWith.impl_witness.b11
 // CHECK:STDOUT:   %BitXorAssignWith.facet => constants.%BitXorAssignWith.facet.0e5
 // CHECK:STDOUT:   %BitXorAssignWith.WithSelf.Op.type => constants.%BitXorAssignWith.WithSelf.Op.type.944
-// CHECK:STDOUT:   %.loc73_6.2 => constants.%.a85
-// CHECK:STDOUT:   %impl.elem0.loc73_6.2 => constants.%Int.as.BitXorAssignWith.impl.Op.62f34b.2
-// CHECK:STDOUT:   %specific_impl_fn.loc73_6.2 => constants.%Int.as.BitXorAssignWith.impl.Op.specific_fn.5f6c9b.1
+// CHECK:STDOUT:   %.loc71_6.2 => constants.%.a85
+// CHECK:STDOUT:   %impl.elem0.loc71_6.2 => constants.%Int.as.BitXorAssignWith.impl.Op.62f34b.2
+// CHECK:STDOUT:   %specific_impl_fn.loc71_6.2 => constants.%Int.as.BitXorAssignWith.impl.Op.specific_fn.5f6c9b.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
