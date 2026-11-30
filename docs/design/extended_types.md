@@ -19,7 +19,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 ## TODO
 
 > **TODO:** Fill in this design document (created in
-> [proposal #8183](https://github.com/carbon-language/carbon-lang/pull/8183)) to
+> [proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)) to
 > reflect
 > [proposal #8187: Extended-type call interface and `call` syntax](/proposals/p008187-extended-type-call-interface-and-call-syntax.md).
 
@@ -31,6 +31,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 ## References
 
+-   Proposal
+    [#8210: Generic across extended types: Overview and design direction](https://github.com/carbon-language/carbon-lang/pull/8210)
 -   Proposal
     [#8183: First-class extended types and `fwd`](https://github.com/carbon-language/carbon-lang/pull/8183)
 -   Proposal

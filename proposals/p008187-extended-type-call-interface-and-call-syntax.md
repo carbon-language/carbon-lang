@@ -115,6 +115,7 @@ earlier revision and review history may be found in that pull request.
 This proposal depends on pending proposals also split out of
 [proposal #5389](https://github.com/carbon-language/carbon-lang/pull/5389):
 
+-   [proposal #8210: Generic across extended types: Overview and design direction](https://github.com/carbon-language/carbon-lang/pull/8210),
 -   [proposal #8183: First-class extended types and `fwd`](https://github.com/carbon-language/carbon-lang/pull/8183)
     (`Core.ExtType`, `exttype(...)`, `exttypeof(...)`, `fwd` bindings,
     arguments, and returns, `Core.NoVarExtType`, and exact-value parameters),
@@ -172,9 +173,9 @@ Note that `Self` is variant, since we want to allow a `val T` `impl` to be used
 for a `ref T` object. The variance uses the `anchor` modifier on `implicit_into`
 (from
 [proposal #8186](https://github.com/carbon-language/carbon-lang/pull/8186)) so
-the _type_ of `Self` is not variant (for implicit conversions of `self` on
-methods by way of member binding, see
-[proposal #8188](https://github.com/carbon-language/carbon-lang/pull/8188)),
+the _type_ of `Self` is not variant (implicit conversions of `self` on methods
+happen during member binding by way of `MemberBind`, as outlined in
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)),
 just the other aspects of the extended type.
 
 ### `call`
@@ -692,8 +693,8 @@ for common call signatures (such as `call[val](_: i32) -> bool`), keeping a
 separate `Core.Call` named constraint may be redundant (and risks offering
 [two ways to do the same thing](/docs/project/principles/one_way.md)). On the
 other hand, keeping `Core.Call` parallels the other operator named constraints
-(`Core.AddWith`, `Core.IndexWith`, `Core.As`, and so on in
-[proposal #8188](https://github.com/carbon-language/carbon-lang/pull/8188)).
+(`Core.AddWith`, `Core.IndexWith`, `Core.As`, and so on, as outlined in
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)).
 This remains an open question noted in
 [the `Core.Call` section](#corecall-named-constraint).
 
@@ -713,8 +714,8 @@ Several alternatives closely tied to `Core.CallPrimitive` and `call` are
 covered in the proposals this builds on:
 
 -   Implicit conversion from `type` to `Core.ExtType` (rejected in favor of
-    `call` sugar) and `fwd` on call arguments: see
+    `call` sugar) and supporting implicit conversions on `impl`s instead of
+    marking variance on `CallPrimitive`: see
+    [proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210).
+-   Alternatives for `fwd` on call arguments: see
     [proposal #8183](https://github.com/carbon-language/carbon-lang/pull/8183).
--   Supporting implicit conversions on `impl`s instead of marking variance on
-    `CallPrimitive`: see
-    [proposal #8186](https://github.com/carbon-language/carbon-lang/pull/8186).
