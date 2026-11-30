@@ -843,11 +843,13 @@ struct FunctionInfo {
 
   explicit FunctionInfo(Context& context, SemIR::FunctionId function_id,
                         SemIR::SpecificId specific_id,
+                        SemIR::SpecificId scope_specific_id,
                         const SemIR::Function& function,
                         clang::DeclContext* decl_context,
                         bool export_as_constructor)
       : function_id(function_id),
         specific_id(specific_id),
+        scope_specific_id(scope_specific_id),
         function(function),
         decl_context(decl_context),
         return_type_id(function.GetDeclaredReturnType(context.sem_ir())),
@@ -923,6 +925,7 @@ struct FunctionInfo {
 
   SemIR::FunctionId function_id;
   SemIR::SpecificId specific_id;
+  SemIR::SpecificId scope_specific_id;
   const SemIR::Function& function;
 
   // Parent scope in the C++ AST where a C++ thunk for this function can
@@ -1015,8 +1018,9 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
     }
   }
 
-  return FunctionInfo(context, callee_function_id, callee_specific_id, callee,
-                      decl_context, export_as_constructor);
+  return FunctionInfo(context, callee_function_id, callee_specific_id,
+                      scope_specific_id, callee, decl_context,
+                      export_as_constructor);
 }
 
 // Synthesizes a global variable with a value of `value_id` and exports it to
@@ -1731,7 +1735,7 @@ static auto BuildCarbonToCarbonThunk(Context& context, SemIR::LocId loc_id,
       target.function.first_decl_id(), target.export_as_constructor);
 
   return FunctionInfo(context, carbon_thunk_function_id,
-                      SemIR::SpecificId::None,
+                      SemIR::SpecificId::None, SemIR::SpecificId::None,
                       context.functions().Get(carbon_thunk_function_id),
                       target.decl_context, target.export_as_constructor);
 }
@@ -1749,6 +1753,7 @@ auto ExportVirtualFunctionDeclToCpp(Context& context, SemIR::LocId loc_id,
                                     SemIR::FunctionId function_id)
     -> clang::CXXMethodDecl* {
   FunctionInfo target(context, function_id, SemIR::SpecificId::None,
+                      SemIR::SpecificId::None,
                       context.functions().Get(function_id), parent,
                       /*export_as_constructor=*/false);
   return cast_or_null<clang::CXXMethodDecl>(
@@ -1806,10 +1811,10 @@ auto DefineExportedVirtualFunction(Context& context, SemIR::LocId loc_id,
                                    SemIR::FunctionId callee_function_id,
                                    clang::CXXMethodDecl* method_decl) -> void {
   const SemIR::Function& callee = context.functions().Get(callee_function_id);
-  FunctionInfo target_function_info(context, callee_function_id,
-                                    SemIR::SpecificId::None, callee,
-                                    method_decl->getDeclContext(),
-                                    /*export_as_constructor=*/false);
+  FunctionInfo target_function_info(
+      context, callee_function_id, SemIR::SpecificId::None,
+      SemIR::SpecificId::None, callee, method_decl->getDeclContext(),
+      /*export_as_constructor=*/false);
   BuildCppToCarbonThunk(context, loc_id, target_function_info, method_decl, "");
 }
 
@@ -1860,7 +1865,7 @@ auto ExportFunctionSpecializationToCpp(
   }
   auto* decl_context = function_template_decl->getDeclContext();
   FunctionInfo target(context, target_function_decl.function_id, specific_id,
-                      target_function, decl_context,
+                      SemIR::SpecificId::None, target_function, decl_context,
                       llvm::isa<clang::CXXConstructorDecl>(
                           function_template_decl->getTemplatedDecl()));
 
@@ -2201,6 +2206,7 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
   // destructor here rather than a generic one.
   auto thunk_function_id = BuildDestroyThunk(context, loc_id, class_info);
   FunctionInfo thunk_target(context, thunk_function_id, SemIR::SpecificId::None,
+                            SemIR::SpecificId::None,
                             context.functions().Get(thunk_function_id),
                             record_decl, /*export_as_constructor=*/false);
   auto* cpp_function_decl =
