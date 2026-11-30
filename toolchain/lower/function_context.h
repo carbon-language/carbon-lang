@@ -109,8 +109,20 @@ class FunctionContext {
   auto GetBlockArg(SemIR::InstBlockId block_id, TypeInFile type)
       -> llvm::PHINode*;
 
+  // Returns whether the given instruction is treated as a constant in this
+  // function. For template-dependent instructions this requires looking in the
+  // specific, as we do not discover whether they are actually constant until
+  // instantiation.
+  auto IsConstant(SemIR::InstId) -> bool;
+
   // Returns a value for the given instruction.
-  auto GetValue(SemIR::InstId inst_id) -> llvm::Value*;
+  //
+  // If `require_value` is true, the instruction is required to have emitted a
+  // value or have a concrete constant in the current specific, and will CHECK
+  // if these conditions are not met. If `require_value` is false, `nullptr`
+  // will be returned instead if there is no value for the instruction.
+  auto GetValue(SemIR::InstId inst_id, bool require_value = true)
+      -> llvm::Value*;
 
   // Sets the value for the given instruction.
   auto SetLocal(SemIR::InstId inst_id, llvm::Value* value) -> void {
@@ -188,6 +200,11 @@ class FunctionContext {
   auto StoreObject(TypeInFile type, llvm::Value* value, llvm::Value* addr)
       -> void;
 
+  // Emits an object representation copy for type `type` from `source` to
+  // `dest`, which must be pointers to `type` objects.
+  auto CopyObject(TypeInFile type, llvm::Value* source, llvm::Value* dest)
+      -> void;
+
   // Emits the instructions necessary to initialize the storage at `dest_id`
   // from the repr-initializing expression `source_id`. This assumes the
   // instructions for `source_id` have already been emitted, so it's a no-op if
@@ -219,6 +236,13 @@ class FunctionContext {
 
   // When fingerprinting for a specific, adds the type.
   auto AddTypeToCurrentFingerprint(llvm::Type* type) -> void;
+
+  // When fingerprinting for a specific of a template, adds the given
+  // instruction.
+  auto AddInstToCurrentFingerprint(SemIR::InstId inst_id) -> void;
+
+  // When fingerprinting for a specific, adds the global.
+  auto AddGlobalToCurrentFingerprint(llvm::Value* global) -> void;
 
   // Emits the final function fingerprints. Only called when function lowering
   // is complete.
@@ -288,11 +312,10 @@ class FunctionContext {
     // Sets the instruction we are currently emitting.
     auto SetCurrentInstId(SemIR::InstId inst_id) -> void { inst_id_ = inst_id; }
 
-   private:
     auto InsertHelper(llvm::Instruction* inst, const llvm::Twine& name,
-                      llvm::BasicBlock::iterator insert_pt) const
-        -> void override;
+                      llvm::BasicBlock::iterator insert_pt) const -> void;
 
+   private:
     // The instruction namer.
     const SemIR::InstNamer* inst_namer_;
 
@@ -311,9 +334,6 @@ class FunctionContext {
   // objects.
   auto CopyObject(TypeInFile type, SemIR::InstId source_id,
                   SemIR::InstId dest_id) -> void;
-
-  // When fingerprinting for a specific, adds the global.
-  auto AddGlobalToCurrentFingerprint(llvm::Value* global) -> void;
 
   // Context for lowering in the file that contains this function's
   // instructions.

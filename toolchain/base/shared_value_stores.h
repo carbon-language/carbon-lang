@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_BASE_SHARED_VALUE_STORES_H_
 #define CARBON_TOOLCHAIN_BASE_SHARED_VALUE_STORES_H_
 
+#include <optional>
+
 #include "common/hashing_llvm.h"
 #include "llvm/ADT/APFloat.h"
 #include "llvm/ADT/StringRef.h"
@@ -25,6 +27,9 @@ class SharedValueStores : public Yaml::Printable<SharedValueStores> {
   using IntStore = IntStore;
   using RealStore = ValueStore<RealId, Real>;
   using FloatStore = CanonicalValueStore<FloatId, llvm::APFloat>;
+  // Note that this stores string references. The underlying string data must
+  // be stored somewhere more durable (e.g. a string literal or
+  // `clang::ASTContext::Idents`).
   using IdentifierStore = CanonicalValueStore<IdentifierId, llvm::StringRef>;
   using StringLiteralStore =
       CanonicalValueStore<StringLiteralValueId, llvm::StringRef>;

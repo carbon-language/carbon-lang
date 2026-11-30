@@ -98,15 +98,6 @@ TEST(HashingTest, Integers) {
   }
 }
 
-TEST(HashingTest, BasicSeeding) {
-  auto unseeded_hash = HashValue(42);
-  EXPECT_THAT(unseeded_hash, Ne(HashValue(42, 1)));
-  EXPECT_THAT(unseeded_hash, Ne(HashValue(42, 2)));
-  EXPECT_THAT(unseeded_hash, Ne(HashValue(42, 3)));
-  EXPECT_THAT(unseeded_hash,
-              Ne(HashValue(42, static_cast<uint64_t>(unseeded_hash))));
-}
-
 TEST(HashingTest, Pointers) {
   int object1 = 42;
   std::string object2 =
@@ -196,6 +187,12 @@ TEST(HashingTest, PairsAndTuples) {
   EXPECT_THAT(HashValue(std::tuple(0, 1)), Eq(hash_01));
   EXPECT_THAT(HashValue(std::tuple(1, 0)), Eq(hash_10));
   EXPECT_THAT(HashValue(std::tuple(1, 1)), Eq(hash_11));
+
+  // Exercise >32-byte tuple hashing (`HashRaw`'s large-object fallback).
+  EXPECT_THAT(HashValue(std::tuple(0, 0, 0, 0, 0)),
+              Eq(HashValue(std::tuple(0, 0, 0, 0, 0))));
+  EXPECT_THAT(HashValue(std::tuple(0, 0, 0, 0, 0)),
+              Ne(HashValue(std::tuple(0, 0, 0, 0, 1))));
 
   // Integers in tuples should also work.
   for (int i : {0, 1, 2, 3, 42, -1, -2, -3, -13}) {
@@ -299,13 +296,19 @@ TEST(HashingTest, ArrayLike) {
 }
 
 TEST(HashingTest, HashAPInt) {
-  // The bit width should be hashed as well as the value.
+  // The bit width should be hashed as well as the value. Include >256-bit
+  // values (>32 bytes) with identical word arrays (`one_511` and `one_512`) so
+  // `HashSizedBytesLarge` is tested with a non-zero incoming buffer.
   llvm::APInt one_64(/*numBits=*/64, /*val=*/1);
   llvm::APInt two_64(/*numBits=*/64, /*val=*/2);
   llvm::APInt one_128(/*numBits=*/128, /*val=*/1);
   llvm::APInt two_128(/*numBits=*/128, /*val=*/2);
+  llvm::APInt one_511(/*numBits=*/511, /*val=*/1);
+  llvm::APInt one_512(/*numBits=*/512, /*val=*/1);
+  llvm::APInt two_512(/*numBits=*/512, /*val=*/2);
 
-  std::array array = {one_64, two_64, one_128, two_128};
+  std::array array = {one_64,  two_64,  one_128, two_128,
+                      one_511, one_512, two_512};
   for (int i : llvm::seq<int>(array.size())) {
     EXPECT_THAT(HashValue(array[i]), Eq(HashValue(array[i])));
 
@@ -366,8 +369,8 @@ struct HashableType {
   // help ensure that the hashing framework doesn't accidentally override this.
   template <typename T>
     requires(std::same_as<T, HashableType>)
-  friend auto CarbonHashValue(const T& value, uint64_t seed) -> HashCode {
-    Hasher hasher(seed);
+  friend auto CarbonHashValue(const T& value) -> HashCode {
+    Hasher hasher;
     hasher.Hash(value.x, value.y);
     return static_cast<HashCode>(hasher);
   }
@@ -430,7 +433,6 @@ TEST(HashingTest, TupleRecursion) {
   llvm::APInt one_64(/*numBits=*/64, /*val=*/1);
   llvm::APInt two_64(/*numBits=*/64, /*val=*/2);
   llvm::APInt one_128(/*numBits=*/128, /*val=*/1);
-  llvm::APInt two_128(/*numBits=*/128, /*val=*/2);
   EXPECT_THAT(HashValue(std::pair{one_64, one_128}),
               Eq(HashValue(std::pair{one_64, one_128})));
   EXPECT_THAT(HashValue(std::pair{one_64, one_128}),
@@ -467,11 +469,6 @@ TEST(HashingTest, TupleRecursion) {
   EXPECT_THAT(HashValue(std::tuple{a, b, a}),
               Eq(HashValue(std::tuple{a, c, a})));
 }
-
-// The only significantly bad seed is zero, so pick a non-zero seed with a tiny
-// amount of entropy to make sure that none of the testing relies on the entropy
-// from this.
-constexpr uint64_t TestSeed = 42ULL * 1024;
 
 auto ToHexBytes(llvm::StringRef s) -> std::string {
   RawStringOstream rendered;
@@ -637,7 +634,7 @@ auto AllByteStringsHashedAndSorted() {
       bytes[j] = (static_cast<uint64_t>(i) >> (8 * j)) & 0xff;
     }
     std::string s(std::begin(bytes), std::end(bytes));
-    hashes.push_back({HashValue(s, TestSeed), s});
+    hashes.push_back({HashValue(s), s});
   }
 
   llvm::sort(hashes, [](const HashedString& lhs, const HashedString& rhs) {
@@ -736,8 +733,8 @@ struct SparseHashTestParamRanges {
 
 template <typename ParamRanges>
 struct SparseHashTest : ::testing::Test {
-  using ByteCount = typename ParamRanges::ByteCount;
-  using SetBitCount = typename ParamRanges::SetBitCount;
+  using ByteCount = ParamRanges::ByteCount;
+  using SetBitCount = ParamRanges::SetBitCount;
 
   static auto GetHashedByteStrings() {
     llvm::SmallVector<HashedString> hashes;
@@ -748,7 +745,7 @@ struct SparseHashTest : ::testing::Test {
                SetBitCount::Begin, std::min(bits, SetBitCount::End))) {
         if (set_bit_count == 0) {
           std::string s(byte_count, '\0');
-          hashes.push_back({HashValue(s, TestSeed), std::move(s)});
+          hashes.push_back({HashValue(s), std::move(s)});
           continue;
         }
         for (int begin_set_bit : llvm::seq_inclusive(0, bits - set_bit_count)) {
@@ -793,7 +790,7 @@ struct SparseHashTest : ::testing::Test {
           if (has_end_byte_bits) {
             s[end_set_bit_byte_index] &= end_set_bit_byte;
           }
-          hashes.push_back({HashValue(s, TestSeed), std::move(s)});
+          hashes.push_back({HashValue(s), std::move(s)});
         }
       }
     }
@@ -828,6 +825,36 @@ TYPED_TEST(SparseHashTest, Collisions) {
   auto high_7bit_collisions = FindBitRangeCollisions<64 - 7, 64>(hashes);
   EXPECT_THAT(high_7bit_collisions.median, Le(2 * min_7bit_collisions));
   EXPECT_THAT(high_7bit_collisions.max, Le(2 * min_7bit_collisions));
+}
+
+TEST(HashingTest, CollisionsSequentialIntGroupAndTag) {
+  // Verify that sequential integer keys don't suffer correlated same-group
+  // 7-bit tag collisions when the low 3 index bits are masked off for 8-slot
+  // metadata groups (as in `RawHashtable`).
+  constexpr ssize_t GroupSize = 8;
+  for (ssize_t alloc_size :
+       {64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536}) {
+    ssize_t num_keys = alloc_size - (alloc_size / 8);
+    ssize_t group_mask = alloc_size - GroupSize;
+
+    llvm::SmallVector<uint64_t> group_and_tags;
+    group_and_tags.reserve(num_keys);
+    for (int k : llvm::seq<int>(0, num_keys)) {
+      auto [index, tag] = HashValue(k).ExtractIndexAndTag<7>();
+      auto group_index = static_cast<uint64_t>(index & group_mask);
+      group_and_tags.push_back((group_index << 7) | tag);
+    }
+    llvm::sort(group_and_tags);
+
+    ssize_t collisions = 0;
+    for (ssize_t i : llvm::seq<ssize_t>(1, num_keys)) {
+      if (group_and_tags[i] == group_and_tags[i - 1]) {
+        ++collisions;
+      }
+    }
+    EXPECT_THAT(collisions, Le(num_keys / 100))
+        << "alloc_size=" << alloc_size << ", num_keys=" << num_keys;
+  }
 }
 
 }  // namespace

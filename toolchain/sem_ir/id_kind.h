@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_SEM_IR_ID_KIND_H_
 #define CARBON_TOOLCHAIN_SEM_IR_ID_KIND_H_
 
+#include <array>
+
 #include "common/type_enum.h"
 #include "toolchain/base/int.h"
 #include "toolchain/sem_ir/ids.h"
@@ -35,9 +37,11 @@ using IdKind = TypeEnum<
     BundleId<CalleePatternMatchAction::Args>,
     BundleId<CallerPatternMatchAction::Args>,
     BundleId<ConvertAction::Target>,
+    BundleId<InitializeAction::Target>,
     CallParamIndex,
     CharId,
     ClangDeclId,
+    ClangFunctionPointerTypeId,
     ClassId,
     CompileTimeBindIndex,
     ConstantId,

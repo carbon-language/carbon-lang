@@ -16,17 +16,22 @@ library "[[@TEST_NAME]]";
 class X {}
 class Y {}
 fn F[template G: type](H: G, x: X) {
+  // CHECK:STDERR:        ╭─┤ fail_todo_dependent_call_nonconst_arg.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR: ->     │   H(x);
+  // CHECK:STDERR:        ·   ━━┳━
+  // CHECK:STDERR:        ·     ┗━━┫ error: value of type `<type of TakeX>` is not callable
+  // CHECK:STDERR:        ·        ┃        [CallToNonCallable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn GoodCall(x: X) { F(TakeX, x); }
+  // CHECK:STDERR:        ·                     ┬
+  // CHECK:STDERR:        ·                     ╰──┤ in monomorphization of `F(<type of TakeX>)` here
+  // CHECK:STDERR:        ·                        │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   H(x);
 }
 fn TakeX(unused x: X) {}
 
-// CHECK:STDERR: fail_todo_dependent_call_nonconst_arg.carbon:[[@LINE+7]]:23: error: expression cannot be used as a value [UseOfNonExprAsValue]
-// CHECK:STDERR: fn GoodCall(x: X) { F(TakeX, x); }
-// CHECK:STDERR:                       ^~~~~
-// CHECK:STDERR: fail_todo_dependent_call_nonconst_arg.carbon:[[@LINE-8]]:24: note: initializing function parameter [InCallToFunctionParam]
-// CHECK:STDERR: fn F[template G: type](H: G, x: X) {
-// CHECK:STDERR:                        ^~~~
-// CHECK:STDERR:
 fn GoodCall(x: X) { F(TakeX, x); }
 
 // --- fail_dependent_call_nonconst_arg_wrong_type.carbon
@@ -35,16 +40,21 @@ library "[[@TEST_NAME]]";
 class X {}
 class Y {}
 fn F[template G: type](H: G, x: X) {
+  // CHECK:STDERR:        ╭─┤ fail_dependent_call_nonconst_arg_wrong_type.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR: ->     │   H(x);
+  // CHECK:STDERR:        ·   ━━┳━
+  // CHECK:STDERR:        ·     ┗━━┫ error: value of type `<type of TakeY>` is not callable
+  // CHECK:STDERR:        ·        ┃        [CallToNonCallable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn BadCall(x: X) { F(TakeY, x); }
+  // CHECK:STDERR:        ·                    ┬
+  // CHECK:STDERR:        ·                    ╰──┤ in monomorphization of `F(<type of TakeY>)` here
+  // CHECK:STDERR:        ·                       │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   H(x);
 }
 fn TakeY(unused y: Y) {}
 
 // TODO: should fail, but not because of UseOfNonExprAsValue
-// CHECK:STDERR: fail_dependent_call_nonconst_arg_wrong_type.carbon:[[@LINE+7]]:22: error: expression cannot be used as a value [UseOfNonExprAsValue]
-// CHECK:STDERR: fn BadCall(x: X) { F(TakeY, x); }
-// CHECK:STDERR:                      ^~~~~
-// CHECK:STDERR: fail_dependent_call_nonconst_arg_wrong_type.carbon:[[@LINE-9]]:24: note: initializing function parameter [InCallToFunctionParam]
-// CHECK:STDERR: fn F[template G: type](H: G, x: X) {
-// CHECK:STDERR:                        ^~~~
-// CHECK:STDERR:
 fn BadCall(x: X) { F(TakeY, x); }

@@ -139,6 +139,18 @@ struct AddrOf {
   InstId lvalue_id;
 };
 
+// An action that performs the AddressOf operation on a reference expression.
+struct AddrOfAction {
+  static constexpr auto Kind = InstKind::AddrOfAction.Define<Parse::NodeId>(
+      {.ir_name = "addr_of_action",
+       .expr_category = ActionExprCategory(ExprCategory::Dependent),
+       .constant_kind = InstConstantKind::InstAction,
+       .is_lowered = false});
+
+  TypeId type_id;
+  MetaInstId lvalue_id;
+};
+
 // Binds a name as an alias. See AnyBinding for member documentation.
 struct AliasBinding {
   static constexpr auto Kind = InstKind::AliasBinding.Define<Parse::NodeId>(
@@ -150,7 +162,8 @@ struct AliasBinding {
   InstId value_id;
 };
 
-// An array indexing operation, such as `array[index]`.
+// An array indexing operation, such as `array[index]`. The type of `array_id`
+// is an array type or a type that transitively adapts one.
 struct ArrayIndex {
   // Parse node is usually Parse::IndexExprId.
   static constexpr auto Kind = InstKind::ArrayIndex.Define<Parse::NodeId>(
@@ -178,9 +191,10 @@ struct ArrayInit {
   DestInstId dest_id;
 };
 
-// An array of `element_type_id` values, sized to `bound_id`.
+// A primitive array of `element_type_id` values, sized to `bound_id`. The
+// `Core.Array` class is defined as an adapter for this type.
 struct ArrayType {
-  static constexpr auto Kind = InstKind::ArrayType.Define<Parse::ArrayExprId>(
+  static constexpr auto Kind = InstKind::ArrayType.Define<Parse::NoneNodeId>(
       {.ir_name = "array_type",
        .is_type = InstIsType::Always,
        .constant_kind = InstConstantKind::Conditional,
@@ -403,21 +417,6 @@ struct CallAction {
   // arguments.
   MetaInstBlockId inst_block_id;
   BoolValue is_desugared;
-};
-
-// An action that performs a C++ template call.
-struct CallCppTemplateAction {
-  static constexpr auto Kind =
-      InstKind::CallCppTemplateAction.Define<Parse::NodeId>(
-          {.ir_name = "call_template_action",
-           .expr_category = ActionExprCategory(ExprCategory::Value),
-           .constant_kind = InstConstantKind::InstAction,
-           .is_lowered = false});
-
-  TypeId type_id;
-  ClangDeclId template_decl_id;
-  // Template arguments.
-  InstBlockId args_id;
 };
 
 // An action that performs callee-side pattern matching for a single syntactic
@@ -654,6 +653,23 @@ struct ConvertToValueAction {
   TypeInstId target_type_inst_id;
 };
 
+// A C++ function pointer to a Carbon function.
+struct CppAddrOfFunction {
+  static constexpr auto Kind =
+      InstKind::CppAddrOfFunction.Define<Parse::NodeId>(
+          {.ir_name = "cpp_addr_of_fn",
+           .expr_category = ExprCategory::Value,
+           .constant_kind = InstConstantKind::WheneverPossible});
+
+  TypeId type_id;
+
+  // The inst that refers to the Carbon function.
+  InstId function_ref_id;
+
+  // The Carbon function.
+  FunctionId function_id;
+};
+
 // The type of an overloaded C++ function.
 struct CppOverloadSetType {
   static constexpr auto Kind =
@@ -665,6 +681,19 @@ struct CppOverloadSetType {
   TypeId type_id;
   CppOverloadSetId overload_set_id;
   SpecificId specific_id;
+};
+
+// The type of a C++ function pointer or member function pointer.
+struct CppFunctionPointerType {
+  static constexpr auto Kind =
+      InstKind::CppFunctionPointerType.Define<Parse::NodeId>(
+          {.ir_name = "cpp_fn_ptr_type",
+           .is_type = InstIsType::Always,
+           .constant_kind = InstConstantKind::WheneverPossible});
+
+  // Always TypeType.
+  TypeId type_id;
+  ClangFunctionPointerTypeId clang_type_id;
 };
 
 // An unresolved C++ overload set value.
@@ -721,9 +750,29 @@ struct CustomWitness {
   // Always the type of the builtin `WitnessType` singleton instruction.
   TypeId type_id;
   // The witness table of instructions.
+  //
+  // TODO: Change this to a ImplWitnessTable (or similar) instruction to move
+  // the InstBlock out of line, so that we can use the witness InstId while we
+  // build up the table entries for the CustomWitness, and mutate the table as
+  // we go.
   InstBlockId elements_id;
   // The `SpecificInterface` of the lookup query.
   SpecificInterfaceId query_specific_interface_id;
+};
+
+// Describes a constant default value for a pattern, which may be used if that
+// pattern is absent in a scrutinee.
+struct DefaultValuePattern {
+  static constexpr auto Kind =
+      InstKind::DefaultValuePattern.Define<Parse::DefaultValuePatternId>(
+          {.ir_name = "default_value_pattern",
+           .expr_category = ExprCategory::Pattern,
+           .constant_kind = InstConstantKind::WheneverPossible,
+           .is_lowered = false});
+
+  TypeId type_id;
+  InstId subpattern_id;
+  InstId value_id;
 };
 
 // The `*` dereference operator, as in `*pointer`.
@@ -803,13 +852,18 @@ struct FacetAccessType {
   InstId facet_value_inst_id;
 };
 
-// A facet type value.
+// A facet type which constrains a facet. This has a deliberately
+// self-referential type.
+//
+// The empty FacetType, which has no constraints, represents `type`. We have
+// constants in the `TypeType` struct for referencing it.
 struct FacetType {
   static constexpr auto Kind = InstKind::FacetType.Define<Parse::NodeId>(
       {.ir_name = "facet_type",
        .is_type = InstIsType::Always,
        .constant_kind = InstConstantKind::Always});
 
+  // Always `TypeType`, the empty `FacetType`.
   TypeId type_id;
   DeclaredFacetTypeId declared_facet_type_id;
 };
@@ -849,8 +903,8 @@ struct FieldDecl {
        .constant_kind = InstConstantKind::AlwaysUnique});
 
   TypeId type_id;
-  NameId name_id;
   FieldId field_id;
+  ExprRegionId type_region_id;
 };
 
 // The float literal type.
@@ -931,11 +985,10 @@ struct FormType : public SingletonTypeInst<InstKind::FormType, "Core.Form"> {
 
 // A function declaration.
 struct FunctionDecl {
-  static constexpr auto Kind =
-      InstKind::FunctionDecl.Define<Parse::AnyFunctionDeclId>(
-          {.ir_name = "fn_decl",
-           .expr_category = ExprCategory::NotExpr,
-           .is_lowered = false});
+  static constexpr auto Kind = InstKind::FunctionDecl.Define<Parse::NodeId>(
+      {.ir_name = "fn_decl",
+       .expr_category = ExprCategory::Value,
+       .is_lowered = false});
 
   TypeId type_id;
   FunctionId function_id;
@@ -978,21 +1031,6 @@ struct FunctionTypeWithSelfType {
   InstId self_id;
 };
 
-// The type of the name of a generic class. The corresponding value is an empty
-// `StructValue`.
-struct GenericClassType {
-  // This is only ever created as a constant, so doesn't have a location.
-  static constexpr auto Kind =
-      InstKind::GenericClassType.Define<Parse::NoneNodeId>(
-          {.ir_name = "generic_class_type",
-           .is_type = InstIsType::Always,
-           .constant_kind = InstConstantKind::WheneverPossible});
-
-  TypeId type_id;
-  ClassId class_id;
-  SpecificId enclosing_specific_id;
-};
-
 // The type of the name of a generic interface. The corresponding value is an
 // empty `StructValue`.
 struct GenericInterfaceType {
@@ -1023,6 +1061,21 @@ struct GenericNamedConstraintType {
   SpecificId enclosing_specific_id;
 };
 
+// References a non-constant global or static binding (such as a package- or
+// class-scope `let`), accessing its dynamically initialized global value.
+struct GlobalRef {
+  static constexpr auto Kind = InstKind::GlobalRef.Define<Parse::NodeId>(
+      {.ir_name = "global_ref",
+       .expr_category = ComputedExprCategory::SameAsFirstOperand,
+       .constant_kind = InstConstantKind::Never});
+
+  TypeId type_id;
+  // This is an indirect reference to this global instruction -- we use its
+  // identity rather than its value as an operand -- so is represented as an
+  // AbsoluteInstId.
+  AbsoluteInstId inst_id;
+};
+
 // An `impl` declaration.
 struct ImplDecl {
   static constexpr auto Kind = InstKind::ImplDecl.Define<Parse::AnyImplDeclId>(
@@ -1046,7 +1099,8 @@ struct ImplDecl {
 struct ImplSelfWitness {
   static constexpr auto Kind = InstKind::ImplSelfWitness.Define<Parse::NodeId>(
       {.ir_name = "impl_self_witness",
-       .constant_kind = InstConstantKind::Always,
+       .constant_kind = InstConstantKind::SymbolicOnly,
+       .implied_period_self = true,
        .is_lowered = false});
   // Always the type of the builtin `WitnessType` singleton instruction.
   TypeId type_id;
@@ -1054,6 +1108,28 @@ struct ImplSelfWitness {
   InstId period_self;
   // The interface of the impl being declared.
   SpecificInterfaceId specific_interface_id;
+};
+
+// A witness that was modified while identifying a facet type and replacing a
+// `.Self` facet in a LookupImplWitness. It contains the operands from the
+// LookupImplWitness that resolved to it, and they can be used to reconstruct a
+// LookupImplWitness and replay the resulting lookup if desired. This witness
+// exists to give the caller of identify the choice to replace the witness with
+// an instruction of its choice instead of always evaluating and performing impl
+// lookup.
+struct IdentifiedWitness {
+  static constexpr auto Kind =
+      InstKind::IdentifiedWitness.Define<Parse::NodeId>(
+          {.ir_name = "identified_witness",
+           .constant_kind = InstConstantKind::SymbolicOnly,
+           .implied_period_self = true,
+           .is_lowered = false});
+
+  // Always the type of the builtin `WitnessType` singleton instruction.
+  TypeId type_id;
+  // The self facet and interface of the impl lookup query.
+  InstId query_self_inst_id;
+  SpecificInterfaceId query_specific_interface_id;
 };
 
 // A witness that a type implements an interface.
@@ -1246,6 +1322,36 @@ struct InitForm {
   TypeInstId type_component_inst_id;
 };
 
+// An action that performs initialization of a given target.
+struct InitializeAction {
+  static constexpr auto Kind = InstKind::InitializeAction.Define<Parse::NodeId>(
+      {.ir_name = "initialize_action",
+       .expr_category = ActionExprCategory(ExprCategory::Dependent),
+       .constant_kind = InstConstantKind::MultiInstAction,
+       .action_needs_specific_id = true,
+       .is_lowered = false});
+
+  struct Target {
+    // The target type for the initialization.
+    TypeInstId target_type_inst_id;
+    // The storage for the initialization.
+    MetaInstId storage_id;
+    // Block of pending instructions that `storage_id` depends on. This is
+    // always an `InstValue` that references a `SpliceBlock`.
+    MetaInstId storage_access_block_id;
+    // Whether this is required to be an in-place initialization.
+    BoolValue in_place;
+  };
+
+  // A tuple of InstTypes: one for the finished initialization expression, then
+  // one for each of the storage arguments in the source expression.
+  TypeId type_id;
+  // The source initializing expression.
+  MetaInstId init_id;
+  // Information about the target of the initialization.
+  BundleId<Target> target_id;
+};
+
 // Consumes the repr-initializing expression `src_id` and forms an in-place
 // initializing expression that initializes the storage at `dest_id`, by
 // performing a final copy from source to destination for types whose
@@ -1363,7 +1469,7 @@ struct LookupImplWitness {
 
   // Always the type of the builtin `WitnessType` singleton instruction.
   TypeId type_id;
-  // The self type (or facet value) and interface of the impl lookup query.
+  // The self facet and interface of the impl lookup query.
   InstId query_self_inst_id;
   SpecificInterfaceId query_specific_interface_id;
 };
@@ -1476,8 +1582,8 @@ struct Namespace {
            // namespace redeclarations.
            .constant_kind = InstConstantKind::AlwaysUnique});
   // The file's package namespace is a well-known instruction to help `package.`
-  // qualified names. It will always be immediately after singletons.
-  static constexpr InstId PackageInstId = InstId(SingletonInstKinds.size());
+  // qualified names.
+  static constexpr InstId PackageInstId = MakeBuiltinNamespacePackageInstId();
 
   TypeId type_id;
   NameScopeId name_scope_id;
@@ -1493,7 +1599,7 @@ using NamespaceType = SingletonTypeInst<InstKind::NamespaceType, "<namespace>">;
 // `form_id`. See `AnyFormParamAction` for member documentation.
 struct OutFormParamPatternAction {
   static constexpr auto Kind =
-      // TODO: Use Parse::AnyReturnDeclId once we support passing node
+      // TODO: Use Parse::AnyReturnSpecifierId once we support passing node
       // categories to Define.
       InstKind::OutFormParamPatternAction
           .Define<Parse::NodeIdOneOf<Parse::ReturnFormId, Parse::ReturnTypeId>>(
@@ -1532,6 +1638,21 @@ struct OutParamPattern {
 
   TypeId type_id;
   NameId pretty_name_id;
+};
+
+// The type of the name of a parameterized class. The corresponding value is an
+// empty `StructValue`.
+struct ParameterizedClassType {
+  // This is only ever created as a constant, so doesn't have a location.
+  static constexpr auto Kind =
+      InstKind::ParameterizedClassType.Define<Parse::NoneNodeId>(
+          {.ir_name = "parameterized_class_name_type",
+           .is_type = InstIsType::Always,
+           .constant_kind = InstConstantKind::WheneverPossible});
+
+  TypeId type_id;
+  ClassId class_id;
+  SpecificId enclosing_specific_id;
 };
 
 // Indicates `partial` on a type, such as `partial MyClass`.
@@ -1574,20 +1695,6 @@ struct PointerType {
   TypeInstId pointee_id;
 };
 
-// An action that performs type refinement for an instruction, by creating an
-// instruction that converts from a template symbolic type to a concrete type.
-struct RefineTypeAction {
-  static constexpr auto Kind = InstKind::RefineTypeAction.Define<Parse::NodeId>(
-      {.ir_name = "refine_type_action",
-       .expr_category = ActionExprCategory(ExprCategory::Dependent),
-       .constant_kind = InstConstantKind::InstAction,
-       .is_lowered = false});
-
-  TypeId type_id;
-  MetaInstId inst_id;
-  TypeInstId inst_type_inst_id;
-};
-
 // Represents a reference binding pattern that is not a parameter. See
 // `AnyBindingPattern` for member documentation.
 struct RefBindingPattern {
@@ -1602,13 +1709,15 @@ struct RefBindingPattern {
   EntityNameId entity_name_id;
 };
 
+// A primitive reference form.
 struct RefForm {
-  static constexpr auto Kind =
-      InstKind::RefForm.Define<Parse::NodeIdOneOf<Parse::PrefixOperatorRefId,
-                                                  Parse::RefPrimitiveFormId>>(
-          {.ir_name = "ref_form",
-           .constant_kind = InstConstantKind::Always,
-           .is_lowered = false});
+  // The node is usually a `RefPrimitiveForm` or `ref` prefix operator, but for
+  // a deduced return form, such as `-> ref auto`, it is the expression that the
+  // type was deduced from.
+  static constexpr auto Kind = InstKind::RefForm.Define<Parse::NodeId>(
+      {.ir_name = "ref_form",
+       .constant_kind = InstConstantKind::Always,
+       .is_lowered = false});
 
   TypeId type_id;
   TypeInstId type_component_inst_id;
@@ -1719,24 +1828,6 @@ struct RequireImplsDecl {
   RequireImplsId require_impls_id;
   DeclInstBlockId decl_block_id;
 };
-
-// As part of a generic region, requires that an `impl` which is initially part
-// of a symbolic specific be defined once a concrete specific is formed.
-struct RequireSpecificDefinition {
-  static constexpr auto Kind =
-      InstKind::RequireSpecificDefinition.Define<Parse::NodeId>(
-          {.ir_name = "require_specific_def",
-           .constant_kind = InstConstantKind::Conditional,
-           .is_lowered = false});
-  // Always the builtin `RequireSpecificDefinitionType` type.
-  TypeId type_id;
-  SemIR::SpecificId specific_id;
-};
-
-// A dedicated type for `RequireSpecificDefinition`.
-using RequireSpecificDefinitionType =
-    SingletonTypeInst<InstKind::RequireSpecificDefinitionType,
-                      "require_specific_def_type">;
 
 // A requirement that `.Self` implements a facet type, specified as the first
 // operand of a `where` expression. This is always the first requirement in a
@@ -1923,9 +2014,9 @@ struct ReturnSlotPattern {
   TypeInstId type_inst_id;
 };
 
-// Given an instruction with a constant value that depends on a generic
-// parameter, selects a version of that instruction with the constant value
-// corresponding to a particular specific.
+// Given a constant instruction whose constant value or type depends on a
+// generic parameter, selects a version of that instruction with the type and
+// constant value corresponding to a particular specific.
 struct SpecificConstant {
   // TODO: Can we make Parse::NodeId more specific?
   static constexpr auto Kind = InstKind::SpecificConstant.Define<Parse::NodeId>(
@@ -1994,6 +2085,30 @@ struct SpecificImplFunction {
   SpecificId specific_id;
 };
 
+// Given an instruction within a generic, represents a corresponding instruction
+// within a specific. Like `SpecificConstant`, this will have the type and
+// constant value of the instruction from the specific, but unlike
+// `SpecificConstant`, there is no implication that the instruction is constant.
+//
+// This does not permit references to instructions from other scopes if they
+// would not otherwise be permitted. Typically, this means that it can only be
+// used to refer to constants and to instructions from the same scope (and hence
+// the same specific) that this instruction occupies.
+//
+// This is used for lexical references to non-constant instructions from an
+// enclosing generic, and as a convenience during action evaluation to allow an
+// action to refer to its `MetaInstId` operands from the generic with their
+// specific types and constant values.
+struct SpecificInst {
+  static constexpr auto Kind = InstKind::SpecificInst.Define<Parse::NodeId>(
+      {.ir_name = "specific_inst",
+       .expr_category = ComputedExprCategory::DependsOnOperands});
+
+  TypeId type_id;
+  AbsoluteInstId inst_id;
+  SpecificId specific_id;
+};
+
 // Splices a block into the location where this appears. This may be an
 // expression, producing a result with a given type. For example, when
 // constructing from aggregates we may figure out which conversions are required
@@ -2015,7 +2130,7 @@ struct SpliceInst {
       {.ir_name = "splice_inst",
        .expr_category = ComputedExprCategory::DependsOnOperands,
        .is_type = InstIsType::Maybe,
-       .constant_kind = InstConstantKind::Indirect});
+       .constant_kind = InstConstantKind::SymbolicOnly});
 
   TypeId type_id;
   // The instruction that computes the instruction to splice. The type of this
@@ -2073,6 +2188,21 @@ struct StructLiteral {
   InstBlockId elements_id;
 };
 
+// A struct pattern, such as `{.x = y: i32, z: i32}`.
+struct StructPattern {
+  static constexpr auto Kind =
+      InstKind::StructPattern.Define<Parse::StructPatternId>(
+          {.ir_name = "struct_pattern",
+           .expr_category = ExprCategory::Pattern,
+           .constant_kind = InstConstantKind::Always,
+           .is_lowered = false});
+
+  // Always a PatternType whose scrutinee type is a struct of the scrutinee
+  // types of the elements.
+  TypeId type_id;
+  InstBlockId elements_id;
+};
+
 // The type of a struct.
 struct StructType {
   static constexpr auto Kind = InstKind::StructType.Define<
@@ -2122,6 +2252,19 @@ struct SymbolicBindingPattern {
 
   TypeId type_id;
   EntityNameId entity_name_id;
+};
+
+// Wraps an instruction and, if that instruction is symbolic, forces it to be
+// evaluated as a template.
+struct TemplateInst {
+  static constexpr auto Kind = InstKind::TemplateInst.Define<Parse::NodeId>(
+      {.ir_name = "template_inst",
+       .expr_category = ComputedExprCategory::SameAsFirstOperand,
+       .constant_kind = InstConstantKind::TemplateOnly,
+       .is_lowered = false});
+
+  TypeId type_id;
+  InstId inst_id;
 };
 
 // Consumes the initializer `init_id`, uses it to initialize a temporary
@@ -2254,6 +2397,22 @@ struct TypeLiteral {
   TypeInstId value_id;
 };
 
+// A `typeof(expr)` expression. The operand is held in a separate expression
+// region, which is never evaluated at runtime; only its type is used. The
+// constant value of this instruction is the type of the operand.
+struct TypeOf {
+  static constexpr auto Kind = InstKind::TypeOf.Define<Parse::TypeOfExprId>(
+      {.ir_name = "type_of",
+       .expr_category = ExprCategory::Value,
+       .is_type = InstIsType::Always});
+
+  // Always the builtin type TypeType.
+  TypeId type_id;
+  // The region that computes the operand expression. The operand is the
+  // region's `result_id`.
+  ExprRegionId operand_region_id;
+};
+
 // Returns the type of the instruction produced by an action. For example, given
 //
 //   %inst: <instruction> = some_action
@@ -2272,13 +2431,14 @@ struct TypeOfInst {
   InstId inst_id;
 };
 
-// Tracks expressions which are valid as types. This has a deliberately
-// self-referential type.
-struct TypeType : public SingletonTypeInst<InstKind::TypeType, "type"> {
-  // `TypeType` is always set complete in file.cpp.
-  static constexpr auto TypeId =
-      TypeId::ForTypeConstant(ConstantId::ForConcreteConstant(TypeInstId));
-};
+// A constant builtin inst that represents the empty facet type `type`.
+namespace TypeType {
+inline constexpr auto TypeInstId = MakeBuiltinTypeTypeInstId();
+inline constexpr auto ConstantId = ConstantId::ForConcreteConstant(TypeInstId);
+
+// `TypeType` is always set complete in file.cpp.
+inline constexpr auto TypeId = TypeId::ForTypeConstant(ConstantId);
+}  // namespace TypeType
 
 // The `not` operator, such as `not operand`.
 struct UnaryOperatorNot {
@@ -2361,11 +2521,12 @@ struct ValueBindingPattern {
 
 // A primitive value form.
 struct ValueForm {
-  static constexpr auto Kind =
-      InstKind::ValueForm.Define<Parse::ValPrimitiveFormId>(
-          {.ir_name = "value_form",
-           .constant_kind = InstConstantKind::Always,
-           .is_lowered = false});
+  // The node is usually a `ValPrimitiveForm`, but for a deduced return form,
+  // such as `-> val auto`, it is the expression that the type was deduced from.
+  static constexpr auto Kind = InstKind::ValueForm.Define<Parse::NodeId>(
+      {.ir_name = "value_form",
+       .constant_kind = InstConstantKind::Always,
+       .is_lowered = false});
 
   TypeId type_id;
   TypeInstId type_component_inst_id;
@@ -2529,10 +2690,10 @@ struct WhereExpr {
   InstBlockId requirements_id;
 };
 
-// The type of `ImplWitness`, `CustomWitness`,  `ImplSelfWitness`, and
-// `LookupImplWitness` instructions. The latter will evaluate at some point
-// during specific computation into one of first two, and their types should not
-// change in the process.
+// The type of witness instructions: `ImplWitness`, `CustomWitness`,
+// `ImplSelfWitness`, `IdentifiedWitness`, and `LookupImplWitness`. A
+// `LookupImplWitness` can evaluate into any of the other witness inst kinds,
+// and their types should not change in the process.
 //
 // Also the type of `RequireCompleteType` instructions.
 //

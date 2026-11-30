@@ -77,9 +77,10 @@ auto CarbonPreludeBuilder::Build() && -> ErrorOr<std::filesystem::path> {
         // replace the `.carbon` extension with a `.o`, so we can re-parent
         // this file and any subdirectories into the output path.
         auto relative_output_path =
-            lib_path_ / std::filesystem::path(
-                            input_filename.substr(install_root_length).str())
-                            .replace_extension(".o");
+            lib_path_ /
+            std::filesystem::path(
+                input_filename.substr(install_root_length).ltrim("/\\").str())
+                .replace_extension(".o");
 
         // The output path may contain subdirectories that haven't yet been
         // created, so create if necessary.
@@ -102,11 +103,14 @@ auto CarbonPreludeBuilder::Build() && -> ErrorOr<std::filesystem::path> {
             absolute_output_path.parent_path());
         return absolute_output_path.string();
       });
-  CARBON_CHECK(init_result,
-               "Failed to initialize compiler driver for Carbon prelude.");
+  if (!init_result) {
+    return Error("Failed to initialize compiler driver for Carbon prelude.");
+  }
 
   auto compile_result = compile_driver_.Compile(*driver_env_);
-  CARBON_CHECK(compile_result.success, "Failed to compile Carbon prelude.");
+  if (!compile_result.success) {
+    return Error("Failed to compile Carbon prelude.");
+  }
 
   result_ = (*std::move(runtimes_builder_)).Commit();
   return std::move(result_);

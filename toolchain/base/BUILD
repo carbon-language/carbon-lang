@@ -72,7 +72,9 @@ cc_library(
         "@llvm-project//clang:basic",
         "@llvm-project//clang:driver",
         "@llvm-project//clang:frontend",
+        "@llvm-project//llvm:MC",
         "@llvm-project//llvm:Support",
+        "@llvm-project//llvm:TargetParser",
     ],
 )
 
@@ -91,6 +93,28 @@ cc_library(
 cc_library(
     name = "for_each_macro",
     hdrs = ["for_each_macro.h"],
+)
+
+cc_library(
+    name = "grouped_value_store",
+    hdrs = ["grouped_value_store.h"],
+    deps = [
+        ":id_tag",
+        "//common:check",
+        "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_test(
+    name = "grouped_value_store_test",
+    size = "small",
+    srcs = ["grouped_value_store_test.cpp"],
+    deps = [
+        ":grouped_value_store",
+        ":index_base",
+        "//testing/base:gtest_main",
+        "@googletest//:gtest",
+    ],
 )
 
 cc_library(
@@ -212,6 +236,29 @@ cc_library(
         ":value_store_types",
         "//common:check",
         "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "stable_stack",
+    hdrs = [
+        "stable_stack.h",
+    ],
+    deps = [
+        ":mem_usage",
+        "//common:check",
+        "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_test(
+    name = "stable_stack_test",
+    size = "small",
+    srcs = ["stable_stack_test.cpp"],
+    deps = [
+        ":stable_stack",
+        "//testing/base:gtest_main",
+        "@googletest//:gtest",
     ],
 )
 

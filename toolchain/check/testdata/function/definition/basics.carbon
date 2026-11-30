@@ -17,18 +17,23 @@
 
 class C;
 
-// CHECK:STDERR: fail_incomplete_type.carbon:[[@LINE+7]]:13: error: parameter has incomplete type `C` in function definition [IncompleteTypeInFunctionParam]
-// CHECK:STDERR: fn F(unused n: C) {}
-// CHECK:STDERR:             ^~~~
-// CHECK:STDERR: fail_incomplete_type.carbon:[[@LINE-5]]:1: note: class was forward declared here [ClassForwardDeclaredHere]
-// CHECK:STDERR: class C;
-// CHECK:STDERR: ^~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_incomplete_type.carbon:[[@LINE+11]]:13
+// CHECK:STDERR:        │ class C;
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F(unused n: C) {}
+// CHECK:STDERR:        ·             ┳━━━
+// CHECK:STDERR:        ·             ┗━━┫ error: parameter has incomplete type `C` in function definition
+// CHECK:STDERR:        ·                ┃        [IncompleteTypeInFunctionParam]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(unused n: C) {}
 
-// CHECK:STDOUT: --- fail_incomplete_type.carbon
+// CHECK:STDOUT: --- fail_incomplete_type.carbon = $fail_incomplete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %n.param_patt: %pattern_type = value_param_pattern [concrete]

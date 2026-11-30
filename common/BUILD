@@ -114,6 +114,12 @@ cc_test(
 )
 
 cc_library(
+    name = "checked_save_and_restore",
+    hdrs = ["checked_save_and_restore.h"],
+    deps = [":check"],
+)
+
+cc_library(
     name = "concepts",
     hdrs = ["concepts.h"],
 )
@@ -273,6 +279,7 @@ cc_binary(
     deps = [
         ":check",
         ":filesystem",
+        "//testing/base:benchmark_helpers",
         "//testing/base:benchmark_main",
         "@abseil-cpp//absl/hash",
         "@abseil-cpp//absl/random",
@@ -287,9 +294,9 @@ sh_test(
     srcs = [":filesystem_benchmark"],
     args = [
         "--benchmark_dry_run",
-        # Restrict the sizes to 4-digit ones or smaller to keep test times low.
+        # Restrict the sizes to 2-digit ones or smaller to keep test times low.
         # The `$$` is repeated for Bazel escaping of `$`.
-        "--benchmark_filter=^[^/]+(/[0-9]{1,4}(/[0-9]+)?)?/real_time$$",
+        "--benchmark_filter=^[^/]+(/[0-9]{1,2}(/[0-9]+)?)?/real_time$$",
     ],
 )
 
@@ -372,6 +379,7 @@ cc_binary(
     deps = [
         ":check",
         ":hashing",
+        "//testing/base:benchmark_helpers",
         "//testing/base:benchmark_main",
         "@abseil-cpp//absl/hash",
         "@abseil-cpp//absl/random",
@@ -382,6 +390,7 @@ cc_binary(
 
 cc_library(
     name = "hashtable_key_context",
+    srcs = ["hashtable_key_context.cpp"],
     hdrs = ["hashtable_key_context.h"],
     deps = [
         ":hashing",
@@ -400,6 +409,35 @@ cc_test(
         "@googletest//:gtest",
         "@llvm-project//llvm:Support",
     ],
+)
+
+cc_binary(
+    name = "hashtable_key_context_benchmark",
+    testonly = 1,
+    srcs = ["hashtable_key_context_benchmark.cpp"],
+    deps = [
+        ":check",
+        ":hashtable_key_context",
+        "//testing/base:benchmark_helpers",
+        "//testing/base:benchmark_main",
+        "//toolchain/benchmarking:source_gen_lib",
+        "@abseil-cpp//absl/random",
+        "@google_benchmark//:benchmark",
+        "@llvm-project//llvm:Support",
+    ],
+)
+
+sh_test(
+    name = "hashtable_key_context_benchmark_test",
+    size = "small",
+    srcs = [":hashtable_key_context_benchmark"],
+    args = ["--benchmark_dry_run"],
+)
+
+cc_library(
+    name = "increment_scope",
+    hdrs = ["increment_scope.h"],
+    deps = [":check"],
 )
 
 cc_library(
@@ -482,6 +520,7 @@ cc_binary(
     deps = [
         ":map",
         ":raw_hashtable_benchmark_helpers",
+        "//testing/base:benchmark_helpers",
         "//testing/base:benchmark_main",
         "@abseil-cpp//absl/container:flat_hash_map",
         "@abseil-cpp//absl/random",
@@ -501,7 +540,7 @@ sh_test(
     args = [
         "--benchmark_dry_run",
         # The `$$` is repeated for Bazel escaping of `$`.
-        "--benchmark_filter=^[^/]*/[1-9][0-9]{0,3}(/[0-9]+)?$$",
+        "--benchmark_filter=^[^/]*/[1-9][0-9]{0,2}(/[0-9]+)?$$",
     ],
 )
 
@@ -528,6 +567,25 @@ cc_test(
         "//testing/base:gtest_main",
         "@googletest//:gtest",
         "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_library(
+    name = "preserve_none",
+    hdrs = ["preserve_none.h"],
+    deps = [
+        "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_test(
+    name = "preserve_none_test",
+    size = "small",
+    srcs = ["preserve_none_test.cpp"],
+    deps = [
+        ":preserve_none",
+        "//testing/base:gtest_main",
+        "@googletest//:gtest",
     ],
 )
 
@@ -570,6 +628,7 @@ cc_binary(
     srcs = ["raw_hashtable_metadata_group_benchmark.cpp"],
     deps = [
         ":raw_hashtable_metadata_group",
+        "//testing/base:benchmark_helpers",
         "//testing/base:benchmark_main",
         "@abseil-cpp//absl/random",
         "@google_benchmark//:benchmark",
@@ -671,6 +730,7 @@ cc_binary(
     deps = [
         ":raw_hashtable_benchmark_helpers",
         ":set",
+        "//testing/base:benchmark_helpers",
         "//testing/base:benchmark_main",
         "@abseil-cpp//absl/container:flat_hash_set",
         "@google_benchmark//:benchmark",
@@ -688,7 +748,7 @@ sh_test(
     args = [
         "--benchmark_dry_run",
         # The `$$` is repeated for Bazel escaping of `$`.
-        "--benchmark_filter=^[^/]*/[1-9][0-9]{0,3}(/[0-9]+)?$$",
+        "--benchmark_filter=^[^/]*/[1-9][0-9]{0,2}(/[0-9]+)?$$",
     ],
 )
 

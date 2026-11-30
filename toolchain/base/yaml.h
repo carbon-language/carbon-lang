@@ -5,6 +5,9 @@
 #ifndef CARBON_TOOLCHAIN_BASE_YAML_H_
 #define CARBON_TOOLCHAIN_BASE_YAML_H_
 
+#include <functional>
+#include <utility>
+
 #include "common/check.h"
 #include "common/ostream.h"
 #include "llvm/ADT/StringRef.h"
@@ -68,7 +71,7 @@ class OutputMapping {
     // letting mapRequired take `&value`.
     template <typename T>
     auto Add(llvm::StringRef key, T value) -> void {
-      io_->mapRequired(key.data(), value);
+      io_->mapRequired(key, value);
     }
 
    private:
