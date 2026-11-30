@@ -72,23 +72,14 @@ This proposal was split out of
 [proposal #5389](https://github.com/carbon-language/carbon-lang/pull/5389);
 earlier revision and review history may be found in that pull request.
 
-This proposal depends on pending
-[proposal #8183: First-class extended types and `fwd`](https://github.com/carbon-language/carbon-lang/pull/8183)
-(`Core.ExtType`, `exttype(...)`, `.type`, extended type facet types,
-`where .type = ...`, and `fwd` bindings and returns). It also complements
-pending
-[proposal #8189: Associated constants in named constraints](https://github.com/carbon-language/carbon-lang/pull/8189),
-which is used alongside this proposal when wrapping extended type interfaces in
-type-oriented named constraints.
-
-This proposal provides the generics foundation for pending proposals also split
-out of
+This proposal depends on pending proposals also split out of
 [proposal #5389](https://github.com/carbon-language/carbon-lang/pull/5389):
 
--   [proposal #8186: Interface variance (`implicit_into` and `implicit_from`)](https://github.com/carbon-language/carbon-lang/pull/8186),
--   [proposal #8187: Extended-type call interface and `call` syntax](https://github.com/carbon-language/carbon-lang/pull/8187),
+-   [proposal #8210: Generic across extended types: Overview and design direction](https://github.com/carbon-language/carbon-lang/pull/8210),
     and
--   [proposal #8188: Extended-type operator, conversion, and member binding interfaces](https://github.com/carbon-language/carbon-lang/pull/8188).
+-   [proposal #8183: First-class extended types and `fwd`](https://github.com/carbon-language/carbon-lang/pull/8183)
+    (`Core.ExtType`, `exttype(...)`, `.type`, extended type facet types,
+    `where .type = ...`, and `fwd` bindings and returns).
 
 This proposal also builds upon:
 
@@ -505,10 +496,9 @@ This proposal advances [Carbon's goals](/docs/project/goals.md) and
     semantics.
 -   [Principle: All APIs are library APIs](/docs/project/principles/library_apis_only.md):
     Enabling interfaces and `impl`s to parameterize on `Core.ExtType` allows
-    callables, indexing, conversions, and operators (in follow-up proposals
-    [#8187](https://github.com/carbon-language/carbon-lang/pull/8187) and
-    [#8188](https://github.com/carbon-language/carbon-lang/pull/8188)) to be
-    defined as library interfaces rather than compiler built-ins.
+    callables, indexing, conversions, and operators (as outlined in
+    [proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210))
+    to be defined as library interfaces rather than compiler built-ins.
 -   [Principle: Progressive disclosure](/docs/project/principles/progressive_disclosure.md):
     Named constraints, `extend` with explicit extended types, and
     `Core.ValSelf`/`RefSelf`/`VarSelf` let library authors wrap extended type
@@ -553,4 +543,4 @@ This was discussed on
 For related alternatives that considered avoiding separate extended type
 interfaces altogether — decoupling type from the rest of the extended type, or
 representing all extended type information in ordinary types — see
-[proposal #8183: First-class extended types and `fwd`](https://github.com/carbon-language/carbon-lang/pull/8183).
+[proposal #8210: Generic across extended types: Overview and design direction](https://github.com/carbon-language/carbon-lang/pull/8210).
