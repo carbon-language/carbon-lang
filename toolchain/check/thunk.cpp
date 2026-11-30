@@ -555,7 +555,8 @@ auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
   auto params = context.inst_blocks().Get(thunk_function.call_params_id);
   auto self_inst_id = params[0];
 
-  // Build the function body. This calls the `Destroy` operator on `self`.
+  // Build the function body. This calls the `Destroy` operator on `self`
+  // unless it is trivial.
   auto destroy_inst_id = BuildSelfDestructCall(context, self_inst_id);
   if (destroy_inst_id.has_value()) {
     DiscardExpr(context, destroy_inst_id);
