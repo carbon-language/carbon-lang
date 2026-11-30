@@ -60,17 +60,11 @@ This proposal was split out of
 [proposal #5389](https://github.com/carbon-language/carbon-lang/pull/5389);
 earlier revision and review history may be found in that pull request.
 
-This proposal has no dependencies on pending proposals. It supports progressive
-disclosure in several pending proposals also split out of
-[proposal #5389](https://github.com/carbon-language/carbon-lang/pull/5389),
-including:
-
--   [proposal #8185: Extended type interfaces and named constraint extensions](https://github.com/carbon-language/carbon-lang/pull/8185),
--   [proposal #8187: Extended-type call interface and `call` syntax](https://github.com/carbon-language/carbon-lang/pull/8187)
-    (defining `Core.Call` as a named constraint with `let Result: type;`), and
--   [proposal #8188: Extended-type operator, conversion, and member binding interfaces](https://github.com/carbon-language/carbon-lang/pull/8188)
-    (defining type-oriented operator, indexing, and member binding constraints
-    such as `Core.AddWith`, `Core.IndexWith`, and `Core.BindToVal`).
+This proposal depends on pending
+[proposal #8210: Generic across extended types: Overview and design direction](https://github.com/carbon-language/carbon-lang/pull/8210),
+which motivates this feature for progressive disclosure: defining type-oriented
+named constraints (such as `Core.Call` and `Core.AddWith` with
+`let Result: type;`) that wrap lower-level extended type interfaces.
 
 We previously considered similar constructs (`forunique` or `forsome`) in the
 context of template constraints in
@@ -205,11 +199,9 @@ impl Invalid2 as N {
 
 This feature can also be used to convert an extended type associated constant in
 an extended interface into a type associated constant in a named constraint, as
-in
-[proposal #8187](https://github.com/carbon-language/carbon-lang/pull/8187)
-(`Core.Call`) and
-[proposal #8188](https://github.com/carbon-language/carbon-lang/pull/8188)
-(operator, indexing, and member binding named constraints).
+outlined in
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210) for
+type-oriented constraints like `Core.Call` and `Core.AddWith`.
 
 ### `final` associated constants
 
@@ -268,11 +260,9 @@ This proposal advances [Carbon's goals](/docs/project/goals.md) and
     constants instead of forcing callers and implementers to repeat structural
     `where` constraints on underlying interfaces.
 -   [Principle: Progressive disclosure](/docs/project/principles/progressive_disclosure.md):
-    Named constraints can wrap lower-level interfaces (such as extended type
-    interfaces in
-    [proposal #8187](https://github.com/carbon-language/carbon-lang/pull/8187)
-    and
-    [proposal #8188](https://github.com/carbon-language/carbon-lang/pull/8188))
+    Named constraints can wrap lower-level interfaces (such as the extended type
+    interfaces outlined in
+    [proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210))
     while presenting familiar type-level associated constants to everyday users.
 
 ## Alternatives considered
