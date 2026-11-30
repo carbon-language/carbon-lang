@@ -322,13 +322,16 @@ using SimdMaskArrayT = std::array<SimdMaskT, sizeof(SimdMaskT) + 1>;
 
 // A table of masks to include 0-16 bytes of an SSE register.
 static constexpr SimdMaskArrayT PrefixMasks = []() constexpr {
+  // MSVC's STL does not specialize `std::numeric_limits` for
+  // `unsigned __int128`, where `max()` silently evaluates to `0`.
+  constexpr unsigned __int128 AllOnes = ~static_cast<unsigned __int128>(0);
+  static_assert(AllOnes != 0 && (AllOnes >> 127) == 1);
   SimdMaskArrayT masks = {};
   for (int i = 1; i < static_cast<int>(masks.size()); ++i) {
     masks[i] =
         // The SIMD types and constexpr require a C-style cast.
         // NOLINTNEXTLINE(google-readability-casting)
-        (SimdMaskT)(std::numeric_limits<unsigned __int128>::max() >>
-                    ((sizeof(SimdMaskT) - i) * 8));
+        (SimdMaskT)(AllOnes >> ((sizeof(SimdMaskT) - i) * 8));
   }
   return masks;
 }();
@@ -1701,9 +1704,18 @@ auto Lexer::LexComment(llvm::StringRef source_text, ssize_t& position) -> void {
       auto prefix_diff = _mm_xor_si128(prefix, next_prefix);
       // If we have any differences (non-zero bits) within the mask, we can't
       // skip the next line too.
+#ifdef __SSE4_1__
       if (!_mm_test_all_zeros(mask, prefix_diff)) {
         break;
       }
+#else
+      // SSE2 fallback when SSE4.1 `ptest` is unavailable (e.g. baseline x86-64
+      // targets such as default Windows builds).
+      if (_mm_movemask_epi8(_mm_cmpeq_epi8(_mm_and_si128(mask, prefix_diff),
+                                           _mm_setzero_si128())) != 0xFFFF) {
+        break;
+      }
+#endif
 
       skip_to_next_line();
     } while (position + 16 < static_cast<ssize_t>(source_text.size()));
@@ -1817,7 +1829,7 @@ static auto DiagnoseUnterminatedString(Diagnostics::Emitter<SourceLoc>& emitter,
   emitter
       .Build(SourceLoc::Before(literal.text().end()), UnterminatedString,
              is_char)
-      .Attach(SourceLoc::Range(literal.text()))
+      .ExtraRange(SourceLoc::Range(literal.text()))
       .Emit();
 }
 
@@ -1859,7 +1871,7 @@ auto Lexer::LexStringLiteral(llvm::StringRef source_text, ssize_t& position)
                       "type indicator may not contain `'`, `#`, or `\"`, and "
                       "the content must begin on a new line");
     emitter_.Build(literal->text().begin(), MultiLineStringInvalidIntroducer)
-        .Attach(SourceLoc::Range(literal->text()))
+        .ExtraRange(SourceLoc::Range(literal->text()))
         .Emit();
     return lex_as_error();
   }
@@ -2022,7 +2034,7 @@ auto Lexer::LexWordAsTypeLiteralToken(llvm::StringRef word, int32_t byte_offset)
     emitter_
         .Build(word.begin() + 1, TooManyTypeBitWidthDigits, suffix.size(),
                DigitLimit)
-        .Attach(SourceLoc::Range(suffix))
+        .ExtraRange(SourceLoc::Range(suffix))
         .Emit();
     return LexTokenWithPayload(TokenKind::Error, word.size(), byte_offset);
   }
@@ -2187,7 +2199,7 @@ auto Lexer::LexError(llvm::StringRef source_text, ssize_t& position)
   CARBON_DIAGNOSTIC(UnrecognizedCharacters, Error,
                     "encountered unrecognized characters while parsing");
   emitter_.Build(error_text.begin(), UnrecognizedCharacters)
-      .Attach(SourceLoc::Range(error_text))
+      .ExtraRange(SourceLoc::Range(error_text))
       .Emit();
 
   position += error_text.size();
@@ -2777,7 +2789,7 @@ auto Lexer::DiagnoseAndFixMismatchedBrackets() -> void {
                       "opening symbol without a corresponding closing symbol");
     CARBON_DIAGNOSTIC(UnmatchedClosing, Error,
                       "closing symbol without a corresponding opening symbol");
-    CARBON_DIAGNOSTIC_LABEL(PossiblyMissingBracketHere, Info,
+    CARBON_DIAGNOSTIC_LABEL(PossiblyMissingBracketHere,
                             "possibly missing `{0}` here", Lex::TokenKind);
 
     // The label names a position between two tokens, which only the source
