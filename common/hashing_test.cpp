@@ -841,7 +841,7 @@ TEST(HashingTest, CollisionsSequentialIntGroupAndTag) {
     group_and_tags.reserve(num_keys);
     for (int k : llvm::seq<int>(0, num_keys)) {
       auto [index, tag] = HashValue(k).ExtractIndexAndTag<7>();
-      uint64_t group_index = static_cast<uint64_t>(index & group_mask);
+      auto group_index = static_cast<uint64_t>(index & group_mask);
       group_and_tags.push_back((group_index << 7) | tag);
     }
     llvm::sort(group_and_tags);
