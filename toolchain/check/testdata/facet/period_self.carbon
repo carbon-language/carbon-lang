@@ -1148,6 +1148,222 @@ interface I(T: J(())) {}
 // type of `.Self`, and we don't try to identify the facet type of `.Self`.
 fn F(_: N where .Self impls I(.Self));
 
+// --- fail_todo_different_view_of_early_rewrites_through_period_self.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+  let Z2: type;
+  let Z3: type;
+  let Z4: type;
+}
+class C(T: Z) {
+  alias C1 = T.(Z.Z1);
+  alias C2 = T.(Z.Z2);
+}
+interface Expected(U: type) {}
+impl forall [T: type] T as Expected(T) {}
+class SameType(U: type, T: Expected(U)) {}
+
+// `.Z1` is set before `C(.Self).C1`, and `.Z2` is set before `C(.Self).C2`.
+// Resolving `C(.Self)`'s definition at `.Z3` evaluates both `C1` and `C2`
+// before `.Z2 = {}` is in `where_stack`, so `.Z4` sees a stale `C2` if
+// the lack of early rewrites is baked into the specific definition of
+// `C(.Self)`.
+// CHECK:STDERR:        ╭─┤ fail_todo_different_view_of_early_rewrites_through_period_self.carbon:[[@LINE+15]]:44
+// CHECK:STDERR:        │ class SameType(U: type, T: Expected(U)) {}
+// CHECK:STDERR:        ·       ────┬───
+// CHECK:STDERR:        ·           ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·              │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F(generic _: Z where .Z1 = () and .Z3 = SameType((), C(.Self).C1) and
+// CHECK:STDERR:        ·                                            ┳━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                            ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                               ┃        `.(Z.Z1)` into type
+// CHECK:STDERR:        ·                                               ┃        implementing
+// CHECK:STDERR:        ·                                               ┃        `Expected(())`
+// CHECK:STDERR:        ·                                               ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(generic _: Z where .Z1 = () and .Z3 = SameType((), C(.Self).C1) and
+                        // CHECK:STDERR:        ╭─┤ fail_todo_different_view_of_early_rewrites_through_period_self.carbon:[[@LINE+15]]:44
+                        // CHECK:STDERR:        │ class SameType(U: type, T: Expected(U)) {}
+                        // CHECK:STDERR:        ·       ────┬───
+                        // CHECK:STDERR:        ·           ╰──┤ while deducing parameters of generic declared here
+                        // CHECK:STDERR:        ·              │ [DeductionGenericHere]
+                        // CHECK:STDERR:        ┆
+                        // CHECK:STDERR: ->     │                         .Z2 = {} and .Z4 = SameType({}, C(.Self).C2)) {}
+                        // CHECK:STDERR:        ·                                            ┳━━━━━━━━━━━━━━━━━━━━━━━━
+                        // CHECK:STDERR:        ·                                            ┗━━┫ error: cannot convert type
+                        // CHECK:STDERR:        ·                                               ┃        `.(Z.Z2)` into type
+                        // CHECK:STDERR:        ·                                               ┃        implementing
+                        // CHECK:STDERR:        ·                                               ┃        `Expected({})`
+                        // CHECK:STDERR:        ·                                               ┃        [ConversionFailureTypeToFacet]
+                        // CHECK:STDERR:        ╰────
+                        // CHECK:STDERR:
+                        .Z2 = {} and .Z4 = SameType({}, C(.Self).C2)) {}
+
+// --- type_equality_across_early_rewrites.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+  let Z2: type;
+  let Z3: type;
+}
+class C(T: Z) {
+  alias C1 = T.(Z.Z2);
+}
+interface Expected(U: type) {}
+impl forall [T: type] T as Expected(T) {}
+class SameType(U: type, T: Expected(U)) {}
+
+// `C(.Self)` is formed before `.Z2 = ()`, and then again after. It should
+// be the same type in both places, which means the specific for `C(.Self)`
+// is the _same_ specific in both places.
+//
+// Note the specific contains a reference to `.Z2` in its definition, which
+// could see a different value before vs after `.Z2` is set.
+fn F(generic _: Z where .Z1 = C(.Self) and .Z2 = () and
+                        .Z3 = SameType(.Z1, C(.Self))) {}
+
+// --- fail_todo_same_specific_with_period_self_in_different_facet_types.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+  let Z2: type;
+}
+class C(T: Z) {
+  alias C1 = T.(Z.Z1);
+}
+interface Expected(U: type) {}
+impl forall [T: type] T as Expected(T) {}
+class SameType(U: type, T: Expected(U)) {}
+
+// Both facet types attempt to resolve `C(.Self).C1` to their own `.Z1`
+// value during the `where` clause. But that can't cause us to fix the
+// specific `C(.Self)` to always contain a concrete value, which gets used
+// for `.C1` across both facet types.
+// CHECK:STDERR:        ╭─┤ fail_todo_same_specific_with_period_self_in_different_facet_types.carbon:[[@LINE+15]]:44
+// CHECK:STDERR:        │ class SameType(U: type, T: Expected(U)) {}
+// CHECK:STDERR:        ·       ────┬───
+// CHECK:STDERR:        ·           ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·              │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F(generic _: Z where .Z1 = () and .Z2 = SameType((), C(.Self).C1)) {}
+// CHECK:STDERR:        ·                                            ┳━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                            ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                               ┃        `.(Z.Z1)` into type
+// CHECK:STDERR:        ·                                               ┃        implementing
+// CHECK:STDERR:        ·                                               ┃        `Expected(())`
+// CHECK:STDERR:        ·                                               ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(generic _: Z where .Z1 = () and .Z2 = SameType((), C(.Self).C1)) {}
+// CHECK:STDERR:        ╭─┤ fail_todo_same_specific_with_period_self_in_different_facet_types.carbon:[[@LINE+15]]:44
+// CHECK:STDERR:        │ class SameType(U: type, T: Expected(U)) {}
+// CHECK:STDERR:        ·       ────┬───
+// CHECK:STDERR:        ·           ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·              │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn G(generic _: Z where .Z1 = {} and .Z2 = SameType({}, C(.Self).C1)) {}
+// CHECK:STDERR:        ·                                            ┳━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                            ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                               ┃        `.(Z.Z1)` into type
+// CHECK:STDERR:        ·                                               ┃        implementing
+// CHECK:STDERR:        ·                                               ┃        `Expected({})`
+// CHECK:STDERR:        ·                                               ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn G(generic _: Z where .Z1 = {} and .Z2 = SameType({}, C(.Self).C1)) {}
+
+// --- redeclarations_with_period_self_in_specific_args.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+  let Z2: type;
+}
+class C(T: Z) {
+  alias C1 = T.(Z.Z1);
+}
+
+// Redeclaration matching checks that two identical `where` clauses produce
+// the same `DeclaredFacetType`, which means the specific `C(.Self)` must
+// be the same specific in both cases. This could break if we attempted to
+// tag specifics to allow them to differ between `where` clauses.
+fn F(generic _: Z where .Z2 = C(.Self));
+fn F(generic _: Z where .Z2 = C(.Self)) {}
+
+// --- todo_fail_should_not_cache_early_impls_in_impl_lookup.carbon
+library "[[@TEST_NAME]]";
+
+interface X {}
+interface Y {}
+interface Z { let Z1: type; }
+final impl forall [T: X] T as Y {}
+class NeedY(T: Y) {}
+
+// `.Self impls X` lets us use the `final impl` to lookup `.Self as Y`. A
+// naive implementation may cache the lookup result for `.Self as Y`
+// allowing future queries of the same shape to pass when they should not.
+fn F(generic _: Z where .Self impls X and .Z1 = NeedY(.Self)) {}
+
+// `.Self` doesn't implement `X` here, so `.Self as Y` should fail.
+fn G(generic _: Z where .Z1 = NeedY(.Self)) {}
+
+// --- fail_todo_should_not_cache_early_rewrites_in_impl_lookup.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+  let Z2: type;
+}
+interface Y(V: type) {}
+final impl forall [T: Z] T as Y(T.Z1) {}
+class NeedY(T: Y(())) {}
+
+// `.Z1 = ()` lets us use the `final impl` to lookup `.Self as Y(())`. A
+// naive implementation may cache the lookup result for `.Self as Y(())`
+// allowing future queries of the same shape to pass when they should not.
+// TODO: This part should pass.
+// CHECK:STDERR:        ╭─┤ fail_todo_should_not_cache_early_rewrites_in_impl_lookup.carbon:[[@LINE+15]]:44
+// CHECK:STDERR:        │ class NeedY(T: Y(())) {}
+// CHECK:STDERR:        ·             ────┬───
+// CHECK:STDERR:        ·                 ╰──┤ initializing generic parameter `T` declared here
+// CHECK:STDERR:        ·                    │ [InitializingGenericParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F(generic _: Z where .Z1 = () and .Z2 = NeedY(.Self)) {}
+// CHECK:STDERR:        ·                                            ┳━━━━━━━━━━━
+// CHECK:STDERR:        ·                                            ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                               ┃        `.Self` that implements
+// CHECK:STDERR:        ·                                               ┃        `Z` into type
+// CHECK:STDERR:        ·                                               ┃        implementing `Y(())`
+// CHECK:STDERR:        ·                                               ┃        [ConversionFailureFacetToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(generic _: Z where .Z1 = () and .Z2 = NeedY(.Self)) {}
+
+// Here `.Z1` is `{}` instead of `()` so the `final impl` provides
+// `.Self as Y({})`. So the lookup for `.Self as Y(())` should fail.
+// CHECK:STDERR:        ╭─┤ fail_todo_should_not_cache_early_rewrites_in_impl_lookup.carbon:[[@LINE+15]]:44
+// CHECK:STDERR:        │ class NeedY(T: Y(())) {}
+// CHECK:STDERR:        ·             ────┬───
+// CHECK:STDERR:        ·                 ╰──┤ initializing generic parameter `T` declared here
+// CHECK:STDERR:        ·                    │ [InitializingGenericParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn G(generic _: Z where .Z1 = {} and .Z2 = NeedY(.Self)) {}
+// CHECK:STDERR:        ·                                            ┳━━━━━━━━━━━
+// CHECK:STDERR:        ·                                            ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                               ┃        `.Self` that implements
+// CHECK:STDERR:        ·                                               ┃        `Z` into type
+// CHECK:STDERR:        ·                                               ┃        implementing `Y(())`
+// CHECK:STDERR:        ·                                               ┃        [ConversionFailureFacetToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn G(generic _: Z where .Z1 = {} and .Z2 = NeedY(.Self)) {}
+
 // CHECK:STDOUT: --- period_self_param.carbon = $period_self_param
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
