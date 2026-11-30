@@ -315,10 +315,13 @@ static auto LatestPhase(Phase a, Phase b) -> Phase {
 // given phase.
 static auto ConstantKindAllowsPhase(SemIR::InstConstantKind constant_kind,
                                     Phase phase) -> bool {
+  if (phase == Phase::UnknownDueToError) {
+    return true;
+  }
   switch (constant_kind) {
     case SemIR::InstConstantKind::Never:
     case SemIR::InstConstantKind::Indirect:
-      return phase >= Phase::UnknownDueToError;
+      return phase == Phase::Runtime;
     case SemIR::InstConstantKind::SymbolicOnly:
       return phase > Phase::Concrete;
     case SemIR::InstConstantKind::TemplateOnly:
