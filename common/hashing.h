@@ -24,10 +24,6 @@
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 
-#ifdef __ARM_ACLE
-#include <arm_acle.h>
-#endif
-
 namespace Carbon {
 
 // A 64-bit hash code produced by `Carbon::HashValue`.
@@ -750,14 +746,13 @@ inline auto Hasher::Mix(uint64_t lhs, uint64_t rhs) -> uint64_t {
 
 inline auto Hasher::WeakMix(uint64_t value) -> uint64_t {
   value *= MulConstant;
-#ifdef __ARM_ACLE
-  // Arm has a fast bit-reversal that gives us the optimal distribution.
-  value = __rbitll(value);
-#else
-  // Otherwise, assume an optimized BSWAP such as x86's. That's close enough.
-  value = __builtin_bswap64(value);
-#endif
-  return value;
+  // Byte-swap to move the high-entropy upper bits of the product into the low
+  // bits used for tags and table indices. Both x86-64 (`bswap`) and AArch64
+  // (`rev`) execute this in a single cycle.
+  //
+  // It might be tempting to use bit-reversal instead of byte swap, but in
+  // practice that creates a hashing hazard for sequential integers.
+  return __builtin_bswap64(value);
 }
 
 inline auto Hasher::HashDense(uint64_t data) -> void {
