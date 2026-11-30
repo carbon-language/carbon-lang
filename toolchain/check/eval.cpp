@@ -2986,20 +2986,17 @@ static auto ComputeInstPhase(Context& context, SemIR::Inst inst) -> Phase {
 // TryEvalTypedInst to avoid repeated instantiation of common code.
 static auto ConvertEvalResultToConstantId(Context& context,
                                           ConstantEvalResult result,
-                                          SemIR::InstKind orig_inst_kind,
                                           Phase orig_phase)
     -> SemIR::ConstantId {
   if (result.is_new()) {
-    auto is_template_only =
-        orig_inst_kind.constant_kind() == SemIR::InstConstantKind::TemplateOnly;
     auto new_phase = result.same_phase_as_inst()
                          ? orig_phase
                          : ComputeInstPhase(context, result.new_inst());
-    CARBON_CHECK(!is_template_only || new_phase > Phase::Concrete ||
-                     result.new_inst().kind() != orig_inst_kind,
-                 "TemplateOnly instruction `{0}` has a concrete value",
-                 orig_inst_kind);
-    if (is_template_only && new_phase < Phase::TemplateSymbolic) {
+    // Treat template-only symbolic constants as template constants.
+    if (result.new_inst().kind().constant_kind() ==
+            SemIR::InstConstantKind::TemplateOnly &&
+        new_phase >= Phase::PeriodSelfSymbolic &&
+        new_phase < Phase::TemplateSymbolic) {
       new_phase = Phase::TemplateSymbolic;
     }
     return MakeConstantResult(context, result.new_inst(), new_phase);
@@ -3103,12 +3100,11 @@ static auto TryEvalTypedInst(EvalContext& eval_context, SemIR::InstId inst_id,
       return ConvertEvalResultToConstantId(
           eval_context.context(),
           EvalConstantInst(eval_context.context(), inst_id, inst.As<InstT>()),
-          InstT::Kind, phase);
+          phase);
     } else {
       return ConvertEvalResultToConstantId(
           eval_context.context(),
-          EvalConstantInst(eval_context.context(), inst.As<InstT>()),
-          InstT::Kind, phase);
+          EvalConstantInst(eval_context.context(), inst.As<InstT>()), phase);
     }
   }
 }
