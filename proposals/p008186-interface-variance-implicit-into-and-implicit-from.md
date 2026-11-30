@@ -37,8 +37,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [Rationale](#rationale)
 -   [Alternatives considered](#alternatives-considered)
     -   [Other ways to determine variance in interfaces](#other-ways-to-determine-variance-in-interfaces)
-    -   [Support implicit conversions in impls](#support-implicit-conversions-in-impls)
     -   [Infer `anchor` in `impl` declarations](#infer-anchor-in-impl-declarations)
+    -   [Related cross-cutting alternatives](#related-cross-cutting-alternatives)
 
 <!-- tocstop -->
 
@@ -82,21 +82,12 @@ earlier revision and review history may be found in that pull request.
 This proposal depends on pending proposals also split out of
 [proposal #5389](https://github.com/carbon-language/carbon-lang/pull/5389):
 
+-   [proposal #8210: Generic across extended types: Overview and design direction](https://github.com/carbon-language/carbon-lang/pull/8210),
 -   [proposal #8183: First-class extended types and `fwd`](https://github.com/carbon-language/carbon-lang/pull/8183)
     (`Core.ExtType`, `exttype(...)`, `.type`, `fwd`, `where .type = ...`), and
 -   [proposal #8185: Extended type interfaces and named constraint extensions](https://github.com/carbon-language/carbon-lang/pull/8185)
     (extended type interfaces, extended types in `impl`s, named extended type
     constraints).
-
-This proposal provides the variance mechanism used by pending proposals also
-split out of
-[proposal #5389](https://github.com/carbon-language/carbon-lang/pull/5389):
-
--   [proposal #8187: Extended-type call interface and `call` syntax](https://github.com/carbon-language/carbon-lang/pull/8187)
-    (`Core.CallPrimitive` and `call(...)`), and
--   [proposal #8188: Extended-type operator, conversion, and member binding interfaces](https://github.com/carbon-language/carbon-lang/pull/8188)
-    (`Core.IndexWithPrimitive`, `Core.MemberBind`, `Core.AsPrimitive`,
-    `Core.ImplicitAsPrimitive`, and other primitive operator interfaces).
 
 This proposal also builds on and updates:
 
@@ -214,8 +205,8 @@ which are about converting between one extended type facet type and another.
 This is about what conversions would be allowed to a binding described by a
 particular value of `Core.ExtType`.
 
-This is also different from `ImplicitAs` (and `ImplicitAsPrimitive` in
-[proposal #8188](https://github.com/carbon-language/carbon-lang/pull/8188)):
+This is also different from `ImplicitAs` (and `ImplicitAsPrimitive` as outlined
+in [proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)):
 
 -   With `ImplicitAs`, the parameter specifies the destination type, not the
     destination extended type, and the `impl` determines the resulting extended
@@ -534,8 +525,8 @@ UseFactory(f as __HasFactory_adapter);
 ```
 
 This example shows an `implicit_from` interface parameter, using an interface
-with an `implicit_into` parameter (such as `Core.CallPrimitive` from
-[proposal #8187](https://github.com/carbon-language/carbon-lang/pull/8187)):
+with an `implicit_into` parameter (such as `Core.CallPrimitive` as outlined in
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)):
 
 ```carbon
 interface Registry(implicit_from P: Core.ExtType) {
@@ -625,8 +616,9 @@ within an interface definition, either:
 ### `match_first` in named constraints
 
 Consider a situation where an interface with variant parameters is used twice in
-the constraint of a generic parameter, as in this example (using `call` from
-[proposal #8187](https://github.com/carbon-language/carbon-lang/pull/8187)):
+the constraint of a generic parameter, as in this example (using `call` as
+outlined in
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)):
 
 ```carbon
 fn H[T: call(_: i32) & call(_: i64)]
@@ -674,8 +666,8 @@ constraints, we could want to use them in two other cases:
 -   A type parameter in a named constraint may end up being a variant extended
     type argument to the underlying interface. For example, this would happen
     with the named constraint `AddWith`, which delegates to `AddWithPrimitive`
-    (in
-    [proposal #8188](https://github.com/carbon-language/carbon-lang/pull/8188)).
+    (as outlined in
+    [proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)).
     To support this, we might need to allow types to be marked with `anchor`.
     Further, Carbon would have to propagate whether an expression uses `anchor`
     as extra-type information that isn't used by type checking except if the
@@ -830,8 +822,8 @@ One advantage of the approach of
 instead of the approach prior to this proposal where the `impl` would be
 parameterized to allow implicit conversions, is we can get implicit conversions
 even when we can't have parameterized `impl`s. This comes up with function
-parameters (using `call[val]` from
-[proposal #8187](https://github.com/carbon-language/carbon-lang/pull/8187)), and
+parameters (using `call[val]` as outlined in
+[proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210)), and
 this proposal allows them to work similarly to ordinary function calls:
 
 ```carbon
@@ -887,10 +879,9 @@ This proposal advances [Carbon's goals](/docs/project/goals.md) and
     implicit conversions are introduced in downstream libraries.
 -   [Principle: All APIs are library APIs](/docs/project/principles/library_apis_only.md):
     Interface variance allows library-defined callables, indexing, conversions,
-    and operators (in follow-up proposals
-    [#8187](https://github.com/carbon-language/carbon-lang/pull/8187) and
-    [#8188](https://github.com/carbon-language/carbon-lang/pull/8188)) to
-    support the same implicit conversions as built-in language operations.
+    and operators (as outlined in
+    [proposal #8210](https://github.com/carbon-language/carbon-lang/pull/8210))
+    to support the same implicit conversions as built-in language operations.
 
 ## Alternatives considered
 
@@ -938,34 +929,6 @@ inferring only the direction of variance. This had some downsides:
     -   Avoids potentially expensive reasoning when there are recursive
         references to the containing type.
 
-### Support implicit conversions in impls
-
-The support for implicit conversions prior to this proposal was provided by
-parameterizing an `impl` so that it also applied to types that could be
-implicitly converted from. This had the downside that the following code is an
-error:
-
-```carbon
-fn F[T: call[val](_: i32) -> bool](f: T) -> bool {
-  // Error: `T` supports `i32` arguments, not
-  // `Core.IntLiteral`.
-  return f(7);
-}
-```
-
-Given Carbon's reliance on implicit conversions in various contexts, this was
-considered important to address. We did not see a path to addressing this by
-adding `forall` requirements that the impls providing the implicit conversions
-exist. The issue is that those would be very hard to satisfy in the presence of
-specialization. In addition, a `forall` constraint would preclude being called
-with an overload set with overlap in arities. In general, the concern is that
-there is nothing preventing the creation of a new library with a new type that
-implicitly converts to the parameter types of both members of the overload set.
-This would be an evolution hazard.
-
-This was
-[discussed on 2025-05-28](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.9pvtvm7atpo5).
-
 ### Infer `anchor` in `impl` declarations
 
 The `anchor` annotation could be inferred instead of marked explicitly by which
@@ -984,3 +947,9 @@ downsides:
 
 This was
 [discussed on 2025-05-28](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.9pvtvm7atpo5).
+
+### Related cross-cutting alternatives
+
+For why we chose interface-level variance over continuing to support implicit
+conversions by parameterizing individual `impl`s, see
+[proposal #8210: Generic across extended types: Overview and design direction](https://github.com/carbon-language/carbon-lang/pull/8210).
