@@ -239,7 +239,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %a.patt.96f: %pattern_type.d94 = wrapper_binding_pattern a, %a.param_patt.076 [concrete]
 // CHECK:STDOUT:   %b.param_patt.1a2: %pattern_type.d94 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %b.patt.3ca: %pattern_type.d94 = wrapper_binding_pattern b, %b.param_patt.1a2 [concrete]
-// CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
+// CHECK:STDOUT:   %.0b3e: Core.Form = init_form %i32 [concrete]
 // CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %Int.as.BitAndAssignWith.impl.Op.type.bc5330.1: type = fn_type @Int.as.BitAndAssignWith.impl.Op.1, @Int.as.BitAndAssignWith.impl(%N, %U.f16) [symbolic]
@@ -559,7 +559,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %a.patt.loc65_35.2 => constants.%a.patt.96f
 // CHECK:STDOUT:   %b.param_patt.loc65_41.2 => constants.%b.param_patt.1a2
 // CHECK:STDOUT:   %b.patt.loc65_41.2 => constants.%b.patt.3ca
-// CHECK:STDOUT:   %.loc65_49.2 => constants.%.0b3
+// CHECK:STDOUT:   %.loc65_49.2 => constants.%.0b3e
 // CHECK:STDOUT:   %return.param_patt.loc65_49.2 => constants.%return.param_patt.299
 // CHECK:STDOUT:   %return.patt.loc65_46.2 => constants.%return.patt.6fa
 // CHECK:STDOUT:

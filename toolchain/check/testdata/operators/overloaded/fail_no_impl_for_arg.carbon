@@ -96,8 +96,8 @@ class F {};
 // CHECK:STDERR:        ╭─┤ fail_impl_add_wrong_result.carbon:[[@LINE+8]]:11
 // CHECK:STDERR: ->     │ impl F as Core.Add where .Result = C {
 // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·           ┗━━┫ error: associated constant Result given value `C` that is
-// CHECK:STDERR:        ·              ┃        different from previously given value `F`
+// CHECK:STDERR:        ·           ┗━━┫ error: associated constant Result given value `F` that is
+// CHECK:STDERR:        ·              ┃        different from previously given value `C`
 // CHECK:STDERR:        ·              ┃        [AssociatedConstantGivenDifferentValues]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -159,9 +159,9 @@ fn Test(d: D) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ common.carbon
   // CHECK:STDERR:        │ fn GenericAdd[T: Core.Add](a: T, b: T) -> T {
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   GenericAdd(d, d);
@@ -181,9 +181,9 @@ fn Test(e: E) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ common.carbon
   // CHECK:STDERR:        │ fn GenericAdd[T: Core.Add](a: T, b: T) -> T {
-  // CHECK:STDERR:        · ──────────────────────┬──────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                          │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   GenericAdd(e, e);
@@ -204,9 +204,9 @@ fn Test(d: D) {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ common.carbon
   // CHECK:STDERR:        │ fn GenericAddAssign[T: Core.AddAssign](ref a: T, b: T) {
-  // CHECK:STDERR:        · ─────────────────────────┬──────────────────────────────
-  // CHECK:STDERR:        ·                          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                             │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ────────┬───────
+  // CHECK:STDERR:        ·            ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·               │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   GenericAddAssign(ref dv, d);
