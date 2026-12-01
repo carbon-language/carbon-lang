@@ -208,7 +208,7 @@ type `type`. The program is invalid if this conversion is not possible.
 
 > **TODO:** Update this document to reflect these changes in
 > [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md):
-> [compound tuple and struct `as Core.ExtType` conversions](/proposals/p005389-generic-across-extended-types.md#compound-extended-type-values),
+> [composite tuple and struct `as Core.ExtType` conversions](/proposals/p005389-generic-across-extended-types.md#composite-extended-type-values),
 > resolving the `FIXME` in `AsPrimitive` above for unqualified `Dest`
 > (stripping `const`/`partial`), and `as` interactions with `partial` and
 > `const` extended types.

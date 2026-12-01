@@ -104,8 +104,8 @@ fn F(x: (i32, i32)) -> (i32, i32);
 ```
 
 > **TODO:** Update this section to reflect
-> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#compound-extended-type-values):
-> the analogous conversion from a tuple of `Core.ExtType` values to a compound
+> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#composite-extended-type-values):
+> the analogous conversion from a tuple of `Core.ExtType` values to a composite
 > tuple extended type (`as Core.ExtType`).
 
 ### Operations performed field-wise

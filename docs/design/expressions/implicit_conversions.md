@@ -219,7 +219,7 @@ See [here](/docs/design/values.md#type-conversions).
 >     exttype(val C)` and `ref const C` by way of value acquisition), and
 > -   [extended type facet](/proposals/p005389-generic-across-extended-types.md#extended-type-facet-types)
 >     and
->     [compound extended type](/proposals/p005389-generic-across-extended-types.md#compound-extended-type-values)
+>     [composite extended type](/proposals/p005389-generic-across-extended-types.md#composite-extended-type-values)
 >     conversions to `Core.ExtType`.
 
 ## Consistency with `as`

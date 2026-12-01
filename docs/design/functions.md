@@ -806,11 +806,9 @@ The result of the call expression depends on the callee:
 > **TODO:** Update this section and
 > [Overloaded call operator](#overloaded-call-operator) to reflect these changes
 > in
-> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#primitive-call-interface):
+> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#call-interface):
 >
-> -   the `Core.Call` interface is replaced with the `Core.CallPrimitive`
->     extended type interface and the
->     [`Core.Call` named constraint](/proposals/p005389-generic-across-extended-types.md#corecall-named-constraint),
+> -   the `Core.Call` interface is redefined as an extended type interface,
 > -   the
 >     [`call(...)` and `call[val/ref/var](...)`](/proposals/p005389-generic-across-extended-types.md#call)
 >     facet type syntax,
@@ -818,7 +816,7 @@ The result of the call expression depends on the callee:
 >     [deduced parameters](/proposals/p005389-generic-across-extended-types.md#representing-deduced-parameters)
 >     and
 >     [explicit compile-time parameters](/proposals/p005389-generic-across-extended-types.md#representing-explicit-compile-time-parameters)
->     by way of parameterized `impl`s of `CallPrimitive`,
+>     by way of parameterized `impl`s of `Core.Call`,
 > -   [implicit conversions on indirect calls](/proposals/p005389-generic-across-extended-types.md#conversions-when-calling-a-function-argument)
 >     by way of interface variance, and
 > -   [callables that may or may not mutate](/proposals/p005389-generic-across-extended-types.md#callables-that-may-or-may-not-mutate).

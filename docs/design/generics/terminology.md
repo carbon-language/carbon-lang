@@ -315,7 +315,8 @@ the contextual defaults when necessary.
 
 > **TODO:** Update this section to reflect
 > [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#specifying-the-extended-type-of-a-binding):
-> `fwd` binding patterns parameterized by a `Core.ExtType` value.
+> `fwd` binding patterns, where the binding type expression specifies a
+> `Core.ExtType` value.
 
 The name being declared, which is the identifier to the left of the `:` is
 called a _binding_, or more specifically a _runtime binding_, _compile-time

@@ -236,8 +236,8 @@ strategy prevent some features that we considered important, as described in
 
 > **TODO:** Update this section to reflect these changes in
 > [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#extended-type-interfaces):
-> extended type interfaces (`interface I(Self: Core.ExtType)` or another
-> extended type facet type), explicit `Self: type`, and `Self` being omitted
+> extended type interfaces (`interface I(Self: Core.ExtType)`), explicit
+> `Self: type`, and `Self` being omitted
 > from the argument list when referencing the interface. See
 > [Extended types](/docs/design/extended_types.md).
 

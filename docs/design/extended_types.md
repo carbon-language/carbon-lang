@@ -15,7 +15,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [`Core.ExtType` values](#coreexttype-values)
     -   [Primitive extended type literals](#primitive-extended-type-literals)
     -   [`exttypeof`](#exttypeof)
-    -   [Compound extended type values](#compound-extended-type-values)
+    -   [Composite extended type values](#composite-extended-type-values)
     -   [The `.type` property](#the-type-property)
 -   [Extended type facet types](#extended-type-facet-types)
 -   [`fwd` bindings, arguments, and returns](#fwd-bindings-arguments-and-returns)
@@ -50,8 +50,8 @@ interfaces, named extended type constraints, and interface variance, see
 > compile-time value) of bindings, returns, and expressions as compile-time
 > values, and explain how this relates to
 > [expression extended types](values.md#extended-types) (including why
-> `Core.ExtType` uses a single `"compile time"` phase rather than separate
-> `"template"` and `"symbolic"` phases). See
+> `Core.ExtType` uses a single "compile time" phase rather than separate
+> "template" and "symbolic" phases). See
 > [proposal #5389](/proposals/p005389-generic-across-extended-types.md#extended-types-and-values).
 
 ## `Core.ExtType` values
@@ -69,12 +69,12 @@ interfaces, named extended type constraints, and interface variance, see
 > phase and value. See
 > [proposal #5389](/proposals/p005389-generic-across-extended-types.md#exttypeof).
 
-### Compound extended type values
+### Composite extended type values
 
-> **TODO:** Document constructing compound tuple and struct `Core.ExtType`
+> **TODO:** Document constructing composite tuple and struct `Core.ExtType`
 > values by way of `as Core.ExtType` (and implicit conversion in `fwd` binding
 > and return positions), including nesting. See
-> [proposal #5389](/proposals/p005389-generic-across-extended-types.md#compound-extended-type-values).
+> [proposal #5389](/proposals/p005389-generic-across-extended-types.md#composite-extended-type-values).
 
 ### The `.type` property
 
@@ -104,8 +104,8 @@ interfaces, named extended type constraints, and interface variance, see
 > **TODO:** Document `fwd n: B` and anonymous `fwd _: B` binding patterns,
 > implicit conversion of `B` to `Core.ExtType`, allowed nesting (tuple, struct,
 > pack expansion `fwd each`, `unused`), disallowed combinations with other
-> keyword binding modifiers (`ref`, `generic`, `template`, `runtime`) and
-> pattern operators (such as `var`), and overriding contextual default phases.
+> keyword binding modifiers (`ref`, `generic`, `template`, `runtime`) or
+> enclosing `var` patterns, and overriding contextual default phases.
 > See
 > [proposal #5389](/proposals/p005389-generic-across-extended-types.md#specifying-the-extended-type-of-a-binding).
 
@@ -147,8 +147,9 @@ interfaces, named extended type constraints, and interface variance, see
 
 ## Deducing extended type values
 
-> **TODO:** Document deducing `Core.ExtType` parameters from argument
-> expressions (compile-time, `var`, `ref`, `val`), category conversion when
+> **TODO:** Document deducing `Core.ExtType` parameters used as the extended
+> type of a `fwd` binding from the expressions they bind to (compile-time,
+> `var`, `ref`, `val`), category conversion when
 > deducing restricted extended type facet types (`Core.No*ExtType`), the
 > requirement that `ref` or `fwd` be written at the call site to deduce a `ref`
 > extended type, deducing types through `where .type = ...`, exact-value

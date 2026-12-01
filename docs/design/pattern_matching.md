@@ -134,8 +134,8 @@ would, in the cases where they overlap.
 > [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#specifying-the-extended-type-of-a-binding):
 > `fwd` binding patterns (`fwd n: B`, `fwd _: B`), overriding contextual default
 > phases, allowed nesting (tuple, struct, pack expansions, `unused`), and
-> disallowed combinations with other keyword binding modifiers or pattern
-> operators. See [Extended types](extended_types.md).
+> disallowed combinations with other keyword binding modifiers or enclosing
+> `var` patterns. See [Extended types](extended_types.md).
 
 A name binding pattern is a pattern.
 

@@ -20,7 +20,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Extended types and values](#extended-types-and-values)
         -   [Primitive extended type literals](#primitive-extended-type-literals)
         -   [`exttypeof`](#exttypeof)
-        -   [Compound extended type values](#compound-extended-type-values)
+        -   [Composite extended type values](#composite-extended-type-values)
         -   [`type` property of extended type values](#type-property-of-extended-type-values)
     -   [Extended type facet types](#extended-type-facet-types)
     -   [Specifying the extended type of a binding](#specifying-the-extended-type-of-a-binding)
@@ -39,13 +39,12 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [`implicit_from` variance](#implicit_from-variance)
         -   [`Core.ConvertsFrom`](#coreconvertsfrom)
         -   [Covariant](#covariant)
-    -   [Primitive call interface](#primitive-call-interface)
+    -   [Call interface](#call-interface)
         -   [`call`](#call)
     -   [Named constraints](#named-constraints)
         -   [Named extended type constraints](#named-extended-type-constraints)
         -   [Associated constants in named constraints](#associated-constants-in-named-constraints)
         -   [`match_first` in named constraints](#match_first-in-named-constraints)
-        -   [`Core.Call` named constraint](#corecall-named-constraint)
     -   [Interaction between `anchor`, `exact`, and named constraints](#interaction-between-anchor-exact-and-named-constraints)
     -   [Primitive indexing interface](#primitive-indexing-interface)
     -   [Primitive member binding interface](#primitive-member-binding-interface)
@@ -95,10 +94,11 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Different extended type literal syntax](#different-extended-type-literal-syntax)
     -   [`ref` on an argument controls its category](#ref-on-an-argument-controls-its-category)
     -   [Replace `require` for interface-interface requirements](#replace-require-for-interface-interface-requirements)
-    -   [Modifiers and pattern operators on `fwd` bindings](#modifiers-and-pattern-operators-on-fwd-bindings)
+    -   [Modifiers and `var` patterns on `fwd` bindings](#modifiers-and-var-patterns-on-fwd-bindings)
     -   [Separate template and symbolic phases in `Core.ExtType`](#separate-template-and-symbolic-phases-in-coreexttype)
     -   [`alias` of a reference expression](#alias-of-a-reference-expression)
     -   [`fwd` on call arguments](#fwd-on-call-arguments)
+    -   [Keep a type-oriented `Core.Call` named constraint](#keep-a-type-oriented-corecall-named-constraint)
 
 <!-- tocstop -->
 
@@ -112,14 +112,15 @@ We propose:
 -   An `exttype(`...`)` literal syntax for writing values of `Core.ExtType`.
 -   Extended type facet types for expressing constraints on extended types,
     which may be composed using `&`.
--   `fwd` binding modifier and return syntax parameterized by an extended type
-    value.
+-   `fwd` binding modifier (treating the binding's type expression as specifying
+    its extended type) and `fwd` return syntax taking an extended type value.
 -   Extended type versions of interfaces, facets, and facet types.
--   Use these new extended type facet types to create new "primitive" versions
-    of the operator interfaces, like `Core.CallPrimitive`, that allow control
-    over the extended type of the parameters and return.
+-   Use these new extended type facet types to redefine `Core.Call` as an
+    extended type interface and create new "primitive" versions of the other
+    operator interfaces, like `Core.AddWithPrimitive`, that allow control over
+    the extended type of the parameters and return.
 -   A `call(`...`)` syntax for concisely and naturally writing facet types of
-    the `Core.CallPrimitive` interface.
+    the `Core.Call` interface.
 -   Impl lookup will allow some conversions between `Core.ExtType` values in
     interface arguments and associated constants, when specified by the
     interface, replacing the existing mechanism where `impl`s use `like` to
@@ -129,11 +130,11 @@ We propose:
 Together these changes will allow:
 
 -   the operator interfaces to support Carbon's full range of function
-    semantics, particularly in the `Core.CallPrimitive` extended type interface;
--   preserving the existing type-oriented constraints like `Core.Call` and
-    `Core.AddWith`, now implemented as named constraints in terms of the
-    extended-type-oriented primitive interfaces, for common-case uses that don't
-    need to deal with extended types;
+    semantics, particularly in the `Core.Call` extended type interface;
+-   preserving the existing type-oriented operator constraints like
+    `Core.AddWith` and `Core.IndexWith`, now implemented as named constraints in
+    terms of the extended-type-oriented primitive interfaces, for common-case
+    uses that don't need to deal with extended types;
 -   a new, more capable definition of `alias`, along with a shorthand `using`;
 -   full-fidelity forwarding of function parameters; and
 -   a syntax for a compile-time parameter that is equal to a specified value.
@@ -260,10 +261,10 @@ In short, this proposal introduces:
         initializing extended types respectively.
     -   `exttypeof(`_expression_`)` gives the extended type of the _expression_
         without any runtime evaluation.
-    -   `(`_et1_`,` _et2_`,` _et3_`) as Core.ExtType` creates a compound tuple
+    -   `(`_et1_`,` _et2_`,` _et3_`) as Core.ExtType` creates a composite tuple
         extended type value.
-    -   `{.a = `_et1_`, .b =` _et2_`} as Core.ExtType` creates a compound struct
-        extended type value.
+    -   `{.a = `_et1_`, .b =` _et2_`} as Core.ExtType` creates a composite
+        struct extended type value.
 -   that extended type values have a `.type` property that gives the unqualified
     (without `partial` or `const` modifiers) version of the type associated with
     the extended type.
@@ -275,8 +276,8 @@ In short, this proposal introduces:
 -   a `fwd` return tag `fwd `_extended type value_ (usable anywhere `val`,
     `ref`, or `var` is allowed in a `->` return clause), where the extended type
     of that part of the return is determined by the _extended type value_.
--   extended type interfaces, where the `Self` is of type `Core.ExtType` or an
-    extended type facet type instead of `type`.
+-   extended type interfaces, where `Self` is of type `Core.ExtType` instead of
+    `type`.
 -   that an `impl` of an extended type interface, or an interface with extended
     type parameters, uses the `.type` property of extended type arguments to
     determine the type to use for the orphan rule.
@@ -318,14 +319,13 @@ In short, this proposal introduces:
         named constraint.
     -   A named constraint can contain a `match_first` block to prioritize
         between requirements that overlap.
--   a change to the ...`(`...`)` function call operator. It now uses the
-    `Core.CallPrimitive` extended type interface, instead of the `Core.Call`
+-   a change to the `Core.Call` interface used by the ...`(`...`)` function
+    call operator, redefining it as an extended type interface instead of a type
     interface.
-    -   A `call` sugar syntax makes it easier to specify a specific
-        `Core.CallPrimitive` with a syntax similar to a function declaration
-        instead of using extended type literals.
-    -   The `Core.Call` interface is changed to a named constraint that uses
-        types to specify the call as the interface did before.
+    -   A `call` sugar syntax makes it easier to specify a specific `Core.Call`
+        facet type with a syntax similar to a function declaration instead of
+        using extended type literals, avoiding the need for a separate
+        type-oriented `Core.Call` named constraint.
 -   a change to the ...`[`...`]` indexing operator. It now uses the
     `Core.IndexWithPrimitive` extended type interface instead of a combination
     of `Core.IndexWith` and `Core.IndirectIndexWith` type interface.
@@ -375,8 +375,8 @@ declaration), returns, or expressions.
     [specify the extended type of a return](#specifying-the-extended-type-of-a-return).
 
 Values of `Core.ExtType` are compile-time only, like types. Extended type values
-can be compound extended types or primitive extended types. A compound extended
-type is either a tuple extended type or struct extended type.
+can be composite extended types or primitive extended types. A composite
+extended type is either a tuple extended type or struct extended type.
 
 A primitive `Core.ExtType` has (at least):
 
@@ -391,14 +391,14 @@ A primitive `Core.ExtType` has (at least):
 > should likely be replaced by "eval time."
 
 Unlike [extended types of expressions](/docs/design/values.md#extended-types),
-which distinguish `"template"` and `"symbolic"` expression phases,
-`Core.ExtType` uses a single `"compile time"` phase:
+which distinguish "template" and "symbolic" expression phases,
+`Core.ExtType` uses a single "compile time" phase:
 
 -   Whether a compile-time constant is concrete, template-dependent, or
     checked-symbolic is a property of the constant itself (and becomes concrete
     under substitution). A `fwd` binding with a compile-time extended type binds
-    to that constant, giving the bound name `"template"` expression phase when
-    the constant is concrete or template-dependent and `"symbolic"` expression
+    to that constant, giving the bound name "template" expression phase when
+    the constant is concrete or template-dependent and "symbolic" expression
     phase when it is a checked-symbolic constant. Note that this is different
     from `let generic`, even when the result is symbolic, since the constant's
     value is retained rather than replaced with a new opaque symbol.
@@ -463,9 +463,9 @@ fn Prints() -> i32 {
 This was
 [discussed on 2025-06-04](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.stp5dpvithkz).
 
-#### Compound extended type values
+#### Composite extended type values
 
-To get a compound tuple extended type value, take a tuple of extended type
+To get a composite tuple extended type value, take a tuple of extended type
 values and cast it to `Core.ExtType`, as in:
 
 ```carbon
@@ -473,7 +473,7 @@ values and cast it to `Core.ExtType`, as in:
     as Core.ExtType
 ```
 
-Similarly, a compound struct extended type value can be constructed from a
+Similarly, a composite struct extended type value can be constructed from a
 struct of extended type values cast to `Core.ExtType`:
 
 ```carbon
@@ -550,6 +550,15 @@ the conversion fails if the extended type is not allowed by the destination
 type. For example, converting `exttype(var i32)` to `Core.NoVarExtType` or
 `exttypeof(7)` to `Core.NoCompileTimeExtType` are both invalid.
 
+These restrictions apply recursively to composite (tuple and struct) extended
+types: a composite extended type satisfies a `Core.No*ExtType` facet type if and
+only if every element or field extended type satisfies it recursively. For
+example, `(exttype(val i32), exttype(ref bool)) as Core.ExtType` converts to
+`Core.NoVarExtType`, whereas
+`(exttype(val i32), exttype(var bool)) as Core.ExtType` does not. This allows
+forwarding functions constrained by `Core.NoVarExtType` (such as `Id` and
+`Apply2`) to accept composite extended types that contain no `var` elements.
+
 Use `&` to combine extended type facet types to get one that requires its values
 to satisfy the constraints from both, as in
 `Core.NoRefExtType & Core.NoCompileTimeExtType` to say an extended type that
@@ -598,21 +607,27 @@ Explicit(exttype(ref i32), 5);
 Explicit(exttype(val f32), true);
 ```
 
-When a `Core.ExtType` parameter is used as the extended type of a `fwd` binding,
-it is deducible from the expression it binds to; see
+When a `Core.ExtType` parameter `ET` is used as the extended type of a `fwd`
+binding `p`, `ET` may be deduced to be the extended type of the expression `p`
+binds to; see
 [the "Deducing an extended type value" section](#deducing-an-extended-type-value).
-In fact, the extended type of a binding is _about_ the expressions it binds to.
-In contrast, the result of a `var` and `ref` binding is a reference expression
-in both cases.
+`ET` will distinguish an initializing `var` expression from a `ref` expression,
+even though the resulting category of `p` would be a reference expression in
+both cases.
 
 When passing an expression whose extended type is symbolic (for example, a `fwd`
 parameter or a call returning a symbolic extended type) as an argument to a
 function or operator, the argument is marked with `fwd` at the call site
 (analogously to marking a concrete reference argument with `ref` when passing it
-to a `ref` parameter). When moving from a symbolic-extended-type binding with
-`~`, `fwd` precedes `~`, as in `F(fwd ~y)`. As with `ref`, `fwd` is not written
-on method receivers (such as `c.Go()`) or on the callable expression in a
-function call (such as `f()`). See [the "Forwarding" section](#forwarding) and
+to a `ref` parameter). Like `ref` in
+[leads issue #6342](https://github.com/carbon-language/carbon-lang/issues/6342#issuecomment-3514599574),
+`fwd` acts as a low-precedence unary operator that may appear directly on an
+argument or recursively on elements and fields of tuple and struct literals (and
+in parentheses on binary operator operands, such as `(fwd self) == (fwd u)`).
+When moving from a symbolic-extended-type binding with `~`, `fwd` precedes `~`,
+as in `F(fwd ~y)`. As with `ref`, `fwd` is not written on method receivers (such
+as `c.Go()`) or on the callable expression in a function call (such as `f()`).
+See [the "Forwarding" section](#forwarding) and
 [the alternative considered](#fwd-on-call-arguments).
 
 A `fwd` binding cannot appear directly or indirectly within a `var` pattern,
@@ -636,7 +651,7 @@ A `fwd R` return tag specifies a return with extended type `R`, where `R` is
 implicitly converted to `Core.ExtType` rather than `type`. `fwd` is allowed
 anywhere a [category tag](/docs/design/values.md#function-calls-and-returns)
 (`val`, `ref`, or `var`) is allowed in a `->` return clause — both at top level
-(`-> fwd R` and `-> fwd auto`) and nested inside compound tuple or struct
+(`-> fwd R` and `-> fwd auto`) and nested inside composite tuple or struct
 extended return types (as discussed in
 [leads issue #6932](https://github.com/carbon-language/carbon-lang/issues/6932)
 and
@@ -668,8 +683,8 @@ fn Struct(generic R1: Core.ExtType)
 
 Previously, interfaces had an implicit `Self` type parameter, set to the type
 that is implementing the interface. We add the capability to explicitly declare
-the `Self` parameter with an extended type facet type as the first parameter in
-parentheses `(`...`)`, similar to the `self` parameter of methods in
+`Self: Core.ExtType` (or `Self: type`) as the first parameter in parentheses
+`(`...`)`, similar to the `self` parameter of methods in
 [proposal #7016](p007016-updating-self-syntax-and-adding-static-member-variables.md):
 
 ```carbon
@@ -687,22 +702,19 @@ interface DefaultConstructible
 }
 ```
 
-`Callback` and `DefaultConstructible` are _extended type interfaces_
-(specifically `Core.ExtType` interfaces, since `Self` is declared with
-`Core.ExtType` rather than a more restricted
-[extended type facet type](#extended-type-facet-types)). A value of an extended
-type interface is an _extended type facet_. Extended type interfaces and
-extended type facets work the same way as ordinary "type" interfaces and type
-facets, except `Self` is an extended type value satisfying `Self`'s declared
-extended type facet type rather than a `type` value, and an extended type facet
-implicitly converts to `Core.ExtType` (and to `Self`'s declared extended type
-facet type) rather than to `type`.
+`Callback` and `DefaultConstructible` are _extended type interfaces_. A value of
+an extended type interface is an _extended type facet_. Extended type interfaces
+and extended type facets work the same way as ordinary "type" interfaces and
+type facets, except `Self` is a `Core.ExtType` value rather than a `type` value,
+and an extended type facet implicitly converts to `Core.ExtType` rather than to
+`type`.
 
 An ordinary "type" interface acts as if `Self` is declared `Self: type` as the
 first parameter in `(`...`)`, and `Self: type` may also be written explicitly.
-Other `type` facet types (such as another interface, named constraint, or
-`where` expression) are not allowed as the type of `Self`; express such
-requirements with `require` declarations in the body instead (see
+No other `type` or extended type facet types (such as another interface, named
+constraint, `Core.No*ExtType`, or `where` expression) are allowed as the type of
+`Self`; express such requirements with `require` declarations in the body
+instead (see
 [the alternative considered](#replace-require-for-interface-interface-requirements)).
 
 `Self` is bound to the subject of the `impl` or facet type, and is omitted from
@@ -959,13 +971,18 @@ fn InvokeVarCallback
   (~c).Go();
 }
 
-fn InvokeWithResultOfFunctionCall
-    [T: Core.Call() where
+interface Producer {
+  let Result: type;
+  fn Produce(self) -> Result;
+}
+
+fn InvokeWithResultOfCall
+    [T: Producer where
          .Result impls VarSelf(Callback)]
-    (f: T) {
-  // Not `f().Go()` since `.Result impls`
+    (p: T) {
+  // Not `p.Produce().Go()` since `.Result impls`
   // doesn't give `.Result` names.
-  f().(VarSelf(Callback).Go)();
+  p.Produce().(VarSelf(Callback).Go)();
 }
 ```
 
@@ -1186,15 +1203,19 @@ Consequences:
         value-extended-type `impl` (the only one that applies, since we don't
         want to bind a reference parameter to a temporary). A separate
         `var`-extended-type `impl` can also be provided.
+
 -   As a result, a single `impl` written in the source can correspond to
     multiple type structures. If any of the type structures of two different
     `impl`s are the same, they must be put together in a `match_first` block.
+
 -   These additional `impl`s can only cover cases where we can reliably forward
     a source extended type parameter as an argument to the original function.
     The job of the `ConvertsInto` constraints is to restrict to those cases.
+
 -   The number of notional `impl`s generated triples for every variant parameter
     (minus one for every variant parameter that is marked
     [`anchor`](#modifiers-for-coherence)).
+
 -   An `implicit_into` parameter may only be used in a
     [contravariant position](<https://en.wikipedia.org/wiki/Covariance_and_contravariance_(computer_science)>)
     within the interface definition, as either:
@@ -1244,6 +1265,7 @@ A few things to note here:
 -   We could not pass in a reference to a `u32` object here, since although a
     `u32` value will implicitly convert to `u64`, a `u32 ref` won't convert to a
     `u64 ref`.
+
 -   Inside of `CallF`, `x.F` takes a `val i16` parameter. The literal `3` gets
     implicitly converted to `i16` to make that call, and then get converted
     again to `i64` to call the original implementation of `I`. See
@@ -1409,11 +1431,11 @@ UseFactory(f as __HasFactory_adapter);
 ```
 
 This example shows an `implicit_from` interface parameter, using
-[the `Core.CallPrimitive` interface](#primitive-call-interface):
+[the `Core.Call` interface](#call-interface):
 
 ```carbon
 interface Registry(implicit_from P: Core.ExtType) {
-  fn Register[FN: Core.CallPrimitive(P)](ref self, f: FN);
+  fn Register[FN: Core.Call(P)](ref self, f: FN);
   fn DefaultArg() -> fwd P;
 }
 ```
@@ -1443,7 +1465,7 @@ For example, an `impl` of `Registry`:
 class R {}
 impl R as Registry(exttype(val i32)) {
   fn Register
-      [FN: Core.CallPrimitive(exttype(val i32))]
+      [FN: Core.Call(exttype(val i32))]
       (ref self, f: FN) {
     f(R.DefaultArg());
   }
@@ -1496,7 +1518,7 @@ within an interface definition, either:
     that is used as the type of a parameter, as in `Registry.Register`
     [earlier](#implicit_from-variance).
 
-### Primitive call interface
+### Call interface
 
 Combining extended types with variadics allows us to represent a more general
 version of the `Call` interface that allows specifying extended types:
@@ -1504,7 +1526,7 @@ version of the `Call` interface that allows specifying extended types:
 ```carbon
 package Core;
 
-interface CallPrimitive(
+interface Call(
     implicit_into anchor Self: ExtType,
     ... implicit_into each Param: ExtType) {
   let implicit_from ResultExtType: ExtType;
@@ -1525,30 +1547,32 @@ just the other aspects of the extended type.
 It can be cumbersome to write out extended type values for the arguments to this
 interface, though, and we expect this to be the most common use case that would
 otherwise require writing extended type values. So we introduce a `call(`...`)`
-convenience syntax for writing a facet type of the `Core.CallPrimitive`
+convenience syntax for writing a facet type of the `Core.Call`
 interface.
 
 | `call` syntax           | `Core.ExtType` facet type value                              |
 | :---------------------- | :----------------------------------------------------------- |
-| `call()`                | `CallPrimitive()`                                            |
-| `call(_: i32)`          | `CallPrimitive(exttype(val i32))`                            |
-| `call(_: i32, _: bool)` | `CallPrimitive(exttype(val i32), exttype(val bool))`         |
-| `call(var _: bool)`     | `CallPrimitive(exttype(var bool))`                           |
-| `call(fwd _: X)`        | `CallPrimitive(X)`                                           |
-| `call(... _: each T)`   | `CallPrimitive(... exttype(val each T))`                     |
-| `call() -> i32`         | `CallPrimitive() where .ResultExtType = exttype(var i32)`    |
-| `call() -> val i32`     | `CallPrimitive() where .ResultExtType = exttype(val i32)`    |
-| `call() -> ()`          | `CallPrimitive() where .ResultExtType = exttype(var ())`     |
-| `call() -> fwd R`       | `CallPrimitive() where .ResultExtType = R`                   |
+| `call()`                | `Call()`                                            |
+| `call(_: i32)`          | `Call(exttype(val i32))`                            |
+| `call(_: i32, _: bool)` | `Call(exttype(val i32), exttype(val bool))`         |
+| `call(var _: bool)`     | `Call(exttype(var bool))`                           |
+| `call(fwd _: X)`        | `Call(X)`                                           |
+| `call(... _: each T)`   | `Call(... exttype(val each T))`                     |
+| `call() -> i32`         | `Call() where .ResultExtType = exttype(var i32)`    |
+| `call() -> val i32`     | `Call() where .ResultExtType = exttype(val i32)`    |
+| `call() -> ()`          | `Call() where .ResultExtType = exttype(var ())`     |
+| `call() -> fwd R`       | `Call() where .ResultExtType = R`                   |
 
 Note: If "`->` _\<return-type\>_" is not included at the end, the return type is
 unconstrained. Use `-> ()` to mean "returns nothing."
 
-Note: In `call(`...`)`, `var` functions as a modifier on a binding rather than
-an independent pattern operator, so `call(var (_: bool, _: i32))` is not valid,
-that signature would be written `call(var _: (bool, i32))` instead.
+Note: The parentheses in `call(`...`)` contain a comma-separated list of
+anonymous binding patterns (each optionally prefixed with `var`, or
+pack-expanded with `...`), and no other kind of pattern. Thus
+`call(var (_: bool, _: i32))` is not valid; that signature would be written
+`call(var _: (bool, i32))` instead.
 
-Observe that `CallPrimitive` is a `Core.ExtType` interface, so the above
+Observe that `Call` is a `Core.ExtType` interface, so the above
 expressions represent `Core.ExtType` facet types. In addition, you may specify
 the non-type aspects of the extended type of `self` by writing `[`...`]` between
 `call` and the `(` of the parameter list to produce an ordinary `type` facet
@@ -1556,9 +1580,9 @@ type, as in:
 
 | `call` syntax | facet type value           |
 | :------------ | :------------------------- |
-| `call[val]()` | `ValSelf(CallPrimitive())` |
-| `call[ref]()` | `RefSelf(CallPrimitive())` |
-| `call[var]()` | `VarSelf(CallPrimitive())` |
+| `call[val]()` | `ValSelf(Call())` |
+| `call[ref]()` | `RefSelf(Call())` |
+| `call[var]()` | `VarSelf(Call())` |
 
 > **FIXME: QUESTION:** Should this be changed to reflect the fact that
 > [proposal #7016: "Updating `self` syntax and adding `static` member variables"](https://github.com/carbon-language/carbon-lang/pull/7016)
@@ -1570,7 +1594,7 @@ facet type:
 
 ```carbon
 RefSelf(
-  CallPrimitive(exttype(var bool),
+  Call(exttype(var bool),
                 exttype(val i32*))
       where .ResultExtType = exttype(ref i32))
 ```
@@ -1592,10 +1616,10 @@ alternative to `AddWith` when you don't need the additional flexibility.
 
 #### Named extended type constraints
 
-We allow an optional `Self:`... declaration as the first parameter in `(`...`)`
-on named constraints, with the same allowed types for `Self` as on
-[extended type interfaces](#extended-type-interfaces) (including explicit
-`Self: type`, the default when `Self` is omitted). A `require impls` or
+We allow an optional `Self: Core.ExtType` or `Self: type` declaration as the
+first parameter in `(`...`)` on named constraints (with `Self: type` as the
+default when `Self` is omitted), matching
+[extended type interfaces](#extended-type-interfaces). A `require impls` or
 `require Self impls` in a constraint is allowed when the type of `Self` matches
 the type of the `Self` of the interface or constraint being required.
 
@@ -1731,8 +1755,9 @@ impl Invalid2 as N {
 
 This feature can be used to convert an extended type associated constant in the
 extended interface into a type associated constant in the named constraint, as
-in [`Core.Call`](#corecall-named-constraint) and
-[other](#primitive-versions-of-other-operator-interfaces) named constraints.
+in
+[the operator named constraints](#primitive-versions-of-other-operator-interfaces)
+(such as `Core.AddWith` and `Core.IndexWith`).
 
 The `final` modifier is allowed on associated constants in named constraints. In
 this case, it is given a value directly instead of being deduced from the
@@ -1823,31 +1848,6 @@ fn J[T: X](fwd g: T, x: i16) {
 
 This was discussed on
 [2025-05-29](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?pli=1&tab=t.0#heading=h.dj0nqhfqo67w).
-
-#### `Core.Call` named constraint
-
-We can use these new features to define `Core.Call` as a named constraint that
-acts like the interface before this proposal, for use cases where the extra
-control over extended types is not needed.
-
-```carbon
-package Core;
-
-constraint Call(... each Param: type) {
-  let Result: type;
-  extend require impls
-      call[val](... _: each Param) -> Result;
-  // Equivalent to:
-  extend require impls
-      ValSelf(
-        CallPrimitive(... each exttype(val Param)))
-      where .ResultExtType = exttype(var Result);
-}
-```
-
-> FIXME: **QUESTION:** Is this redundant with providing `call`? Should instead
-> this be dropped and `CallPrimitive` be renamed `Call`? Or do we want a
-> non-primitive version to parallel other operator interfaces?
 
 ### Interaction between `anchor`, `exact`, and named constraints
 
@@ -2026,7 +2026,8 @@ are safe when casting between a `partial` class type, and the whole class type:
     -   For `exttype(val C)`, `.ResultExtType = exttype(val partial C)`.
     -   For `exttype(ref C)`, `.ResultExtType = exttype(ref partial C)`.
     -   For `exttype(var C)`, `.ResultExtType = exttype(var partial C)`.
--   Implicit conversion `partial C` \-\> `C` is only allowed only when the
+
+-   Implicit conversion `partial C` \-\> `C` is allowed only when the
     source is an initializing expression. A `partial C` initializing expression
     always has dynamic type `C`. With other expression categories, it could be a
     derived type.
@@ -2159,7 +2160,10 @@ Note that the common type interfaces are unchanged.
 
 > **Decision:** Arguments to operators that are not always references but select
 > an `impl` using a `ref` extended type must be marked with `ref` at the
-> callsite, as in `(ref out_stream) << x;`. This was discussed in
+> callsite, as in `(ref out_stream) << x;` (parenthesized because `ref` is a
+> low-precedence unary operator per
+> [leads issue #6342](https://github.com/carbon-language/carbon-lang/issues/6342#issuecomment-3514599574)).
+> This was discussed in
 > [#interop on 2026-01-23](https://discord.com/channels/655572317891461132/768530752592805919/1464427960026005648).
 > Similarly, operator operands with generic extended type are marked with `fwd`,
 > as in `(fwd self) == (fwd u)`.
@@ -2439,7 +2443,7 @@ poodle.Bark();
 ```
 
 The implicit conversion of `poodle` to type `Dog` does not happen because of the
-[`Core.CallPrimitive` interface](#primitive-call-interface). That interface
+[`Core.Call` interface](#call-interface). That interface
 declares its `Self` parameter as `implicit_into anchor`, which means it won't
 look for different types as part of `impl` lookup, which is important for
 coherence. Instead, that implicit conversion happens as a result of the
@@ -2447,7 +2451,7 @@ coherence. Instead, that implicit conversion happens as a result of the
 of `poodle` to `Dog.Bark`, when calling the `Op` method of the
 [member binding interface](#primitive-member-binding-interface). In fact, there
 is another conversion after that, to an adapter of `Dog` that implements
-`Core.CallPrimitive` with the body of the `Dog.Bark` method.
+`Core.Call` with the body of the `Dog.Bark` method.
 
 ```carbon
 class __TypeOf_Dog_Bark {}
@@ -2480,7 +2484,7 @@ impl __TypeOf_Dog_Bark as BindToVal(Dog) {
 ```
 
 Only after binding is complete and the `poodle` has been converted to a `Dog` is
-the `CallPrimitive` implementation looked up as part of resolving the `()`
+the `Call` implementation looked up as part of resolving the `()`
 operation. That lookup will only find calls where the type of `Self` is `Dog`.
 
 This works with
@@ -2618,7 +2622,7 @@ impl OverloadedCallable as
 // Second impl: as a `Core.ExtType` facet type.
 // Equivalent to:
 //   impl exttype(val OverloadedCallable) as
-//       CallPrimitive()
+//       Call()
 //       where .ResultExtType = exttype(var i32)
 impl exttype(val OverloadedCallable) as
     call() -> i32 {
@@ -2633,11 +2637,11 @@ impl exttype(val OverloadedCallable) as
 
 var c: OverloadedCallable = {.x = 1};
 
-// Uses first impl.
-Assert(c() == 1);
 // Uses second impl.
-c(2);
+Assert(c() == 1);
 // Uses first impl.
+c(2);
+// Uses second impl.
 Assert(c() == 3);
 ```
 
@@ -2659,19 +2663,29 @@ fn InvokeExtType[PET: call() -> i32]
   return f();
 }
 
-// Uses second impl.
+// Uses first impl.
 InvokeRef(ref c, 4);
-// Uses first impl. Must be `ref` to
-// match the category of `c`, which is
-// used to determine the `InvokeExtType`
-// parameter.
+// Uses second impl. `PET` deduces
+// `exttype(ref OverloadedCallable)`, which
+// satisfies `call() -> i32` by way of `Call`'s
+// `implicit_into` variance.
 Assert(InvokeExtType(ref c) == 7);
+// Also uses second impl: without `ref`, `PET`
+// deduces `exttype(val OverloadedCallable)`.
+Assert(InvokeExtType(c) == 7);
 ```
 
-Note that the `ref` marker on arguments follows whether the category of the
-parameter was eventually determined to be `ref`. `InvokeExtType(c)` would be an
-error instead of using value category. See
-[alternative considered: "`ref` on an argument controls its category"](#ref-on-an-argument-controls-its-category).
+When the parameter's extended type is deduced from the argument (as in
+`InvokeExtType`), omitting `ref` deduces a non-`ref` extended type rather than
+`ref` (see
+[the "Deducing an extended type value" section](#deducing-an-extended-type-value)).
+When the parameter's extended type is not deduced from that argument (as in
+`InvokeRef(ref c, 4)`, an explicit `Core.ExtType` parameter, or an overload
+set), the `ref` marker follows the same rules as concrete `ref` and
+destructuring parameters (including composite extended types, following
+[leads issue #6342](https://github.com/carbon-language/carbon-lang/issues/6342#issuecomment-3514599574);
+see
+[alternative considered: "`ref` on an argument controls its category"](#ref-on-an-argument-controls-its-category)).
 
 A `call` expression generates a constraint that matches the corresponding lambda
 expression with `fn` instead of `call` and names for parameters instead of `_`:
@@ -2679,11 +2693,11 @@ expression with `fn` instead of `call` and names for parameters instead of `_`:
 ```carbon
 var i: i32 = 0;
 var lambda1: auto =
-    fn (x: i32) -> () { i += x };
-InvokeRef(ref lambda, 1);
+    fn (x: i32) -> () { i += x; };
+InvokeRef(ref lambda1, 1);
 let lambda2: auto =
     fn () -> i32 { return i; };
-InvokeExtType(lambda2)
+InvokeExtType(lambda2);
 ```
 
 ### `impl` lookup for an interface with variant parameters
@@ -2739,13 +2753,26 @@ GenericCall(IntArg);
 
 ### Deducing an extended type value
 
-A `Core.ExtType` parameter is deducible from an argument expression, allowing it
-to capture the argument's expression category, phase, and compile-time value.
+When a `Core.ExtType` parameter is used as the extended type of a `fwd` binding,
+it is deducible from the expression it binds to, allowing it to capture the
+expression's category, phase, and compile-time value.
 
--   A compile-time argument will deduce a constant `exttypeof(N)`, including for
-    symbolic constants.
--   An initializing expression argument will deduce a `var` extended type.
--   A reference expression argument will deduce a `ref` extended type.
+For a primitive extended type:
+
+-   A compile-time expression will deduce a constant `exttypeof(N)`, including
+    for symbolic constants.
+-   A runtime value expression will deduce a `val` extended type.
+-   An initializing expression will deduce a `var` extended type.
+-   A reference expression will deduce a `ref` extended type.
+
+For a composite (tuple or struct) extended type — such as a tuple or struct
+literal — deduction operates recursively on each element or field, producing a
+tuple or struct extended type whose element or field extended types are deduced
+from the corresponding subexpressions. For example, `(l, Make(), 7)` deduces
+`(exttype(val bool), exttype(var i32), exttypeof(7)) as Core.ExtType`. A
+non-literal expression of tuple or struct type has a primitive extended type
+(such as `exttype(val (bool, i32))` or `exttype(ref (bool, i32))`) and follows
+the primitive rules above.
 
 ```carbon
 fn Deduced[PET: Core.ExtType](fwd arg: PET);
@@ -2776,7 +2803,9 @@ fn SymbolicN(generic N: i32) {
 In contrast to
 [extended type facet type conversion](#extended-type-facet-types), when an
 extended type facet parameter is deduced, the compiler is willing to change
-categories to get a legal value of the extended type facet type.
+categories to get a legal value of the extended type facet type (applying these
+category conversions recursively to each element or field of a composite
+extended type whose deduced category is disallowed).
 
 -   When deducing a `Core.NoValExtType`, use category `var`/initializing instead
     of `val`/value.
@@ -2801,7 +2830,12 @@ better supported by a
 An argument expression will only deduce a `ref` extended type if it is marked
 `ref` (or `fwd`, for a generic-extended-type expression that may instantiate to
 a reference). Otherwise, it is as if the parameter has a `& Core.NoRefExtType`
-restriction. This was discussed
+restriction. For composite tuple and struct literals, this applies recursively
+to each element or field (following the `ref`-tagged expression model in
+[leads issue #6342](https://github.com/carbon-language/carbon-lang/issues/6342#issuecomment-3514599574)),
+so `(ref v, l)` deduces `(exttype(ref i32), exttype(val bool)) as Core.ExtType`
+while `(v, l)` deduces `(exttype(val i32), exttype(val bool)) as Core.ExtType`.
+This was discussed
 [in #pointers-and-references on Discord on 2025-06-18](https://discord.com/channels/655572317891461132/753021843459538996/1385028689904926763).
 
 ### Compile-time parameter equal to a specified value
@@ -2927,7 +2961,7 @@ ErasedByGeneric(ExactlyBool, t);
 ### Representing deduced parameters
 
 Observe that deduced parameters do not show up in the
-[`Core.CallPrimitive` interface](#primitive-call-interface). They are not
+[`Core.Call` interface](#call-interface). They are not
 modeled as part of the interface, but using parameterized `impl`s of that
 interface. For example:
 
@@ -2942,7 +2976,7 @@ class __Ident_Type {}
 let generic Ident: __Ident_Type = {};
 impl forall [T: type]
     exttype(val __Ident_Type)
-    as CallPrimitive(exttype(val T))
+    as Call(exttype(val T))
     where .ResultExtType = exttype(var T);
 ```
 
@@ -2970,7 +3004,7 @@ that when `T` is `i32`.
 
 Explicit compile-time parameters are modeled the same way as deduced parameters,
 except they also are included in the list of parameter extended types passed to
-`CallPrimitive`, using [`exttypeof`](#exttypeof).
+`Call`, using [`exttypeof`](#exttypeof).
 
 For example:
 
@@ -2984,7 +3018,7 @@ can be modeled as:
 class __F_Type {}
 let generic F: __F_Type = {};
 impl forall [T: type] exttype(val __F_Type)
-    as CallPrimitive(exttypeof(T),
+    as Call(exttypeof(T),
                      exttype(val T))
     where .ResultExtType = exttype(var T);
 ```
@@ -3000,7 +3034,7 @@ impl forall [T: type] __F_Type as
 
 An explicit `template` parameter, such as `fn H(template T: type, x: T) -> T;`,
 is modeled the same way using `impl forall [template T: type]` with the same
-`CallPrimitive(exttypeof(T), exttype(val T))` interface arguments. Per
+`Call(exttypeof(T), exttype(val T))` interface arguments. Per
 [leads issue #2153](https://github.com/carbon-language/carbon-lang/issues/2153),
 this accepts both template and symbolic compile-time arguments satisfying
 `type`, while giving `T` template phase inside the `impl` so dependent parameter
@@ -3064,16 +3098,15 @@ fn CallThroughPointer[T: type](p: T*)
 impl forall
     [... each P: Core.ExtType,
      // Or: `T: call[ref](... fwd _: each P)`
-     T: Core.RefSelf(Core.CallPrimitive(... each P))]
+     T: Core.RefSelf(Core.Call(... each P))]
     exttype(val CalledThroughPointer(T)) as
-    Core.CallPrimitive(... each P) {
+    Core.Call(... each P) {
   where ResultExtType = T.ResultExtType;
   fn (self, ... fwd each param: each P) -> fwd ResultExtType {
     return (*self.p)(... fwd ~each param);
   }
 }
 
-// Or: `FNT: Core.Call() where .Result = i32`
 fn ValueCaller[FNT: call[val]() -> i32](f: FNT) -> i32 {
   return f();
 }
@@ -3174,7 +3207,7 @@ This was discussed in open discussion:
 
 A tuple expression can have elements with different categories and other
 different extended types, not just different types. This proposal uses
-[compound extended type values](#compound-extended-type-values) to properly
+[composite extended type values](#composite-extended-type-values) to properly
 capture the extended type of each element, so a tuple expression can be
 faithfully forwarded. Alternatives where the type of an expression was kept
 separate from the other extended type aspects struggled to capture this, see the
@@ -3236,7 +3269,7 @@ We still need to have a mechanism for picking an `impl` to use when there are
 multiple with the most preferred type structure. This issue is now more acute
 with extended types, since there is more non-type information that can now
 appear in an `impl` signature. Resolving this question will allow us to support
-prioritization across the `CallPrimitive` implementations for a type, which is
+prioritization across the `Call` implementations for a type, which is
 how we expect to support selecting an overload from a function overload set.
 
 ### Parameterized aliases
@@ -3342,7 +3375,7 @@ A core-language syntax allowing `extend` inside a
 [`where`...`impls`](#whereimpls) expression, such as
 `type where exttype(val .Self) extend impls Callback`, could expose names from
 the required interface directly on the resulting facet type (for example, in
-`InvokeWithResultOfFunctionCall`
+`InvokeWithResultOfCall`
 [above](#converting-from-an-extended-type-facet-type-to-a-type-facet-type), as
 well as replacing `Core.ValSelf`, `Core.RefSelf`, and `Core.VarSelf`). We defer
 designing general `where`...`extend impls` semantics as future work in order to
@@ -3380,7 +3413,7 @@ Instead, the non-type parts of the extended type could be passed in as a
 separate parameter to supplement the `Self` type. This ran into a few problems
 though:
 
--   It didn't support compound extended types well, and as a result had trouble
+-   It didn't support composite extended types well, and as a result had trouble
     supporting some forwarding use cases.
 -   For the compile-time value extended type `exttypeof(N)`, the additional
     information beyond the type includes a value of that type. As a result, the
@@ -3471,7 +3504,7 @@ Example:
 
 ```carbon
 interface CallbackRegistry(PET: Core.ExtType) {
-  fn Register[T: CallPrimitive(PET)](fwd f: T);
+  fn Register[T: Call(PET)](fwd f: T);
 }
 
 class CR { }
@@ -3508,7 +3541,7 @@ We originally defined an implicit conversion from type to extended type, for
 example in
 [discussion on 2025-05-08](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.vdognq1upsf5).
 Originally this would result in a value extended type, which would allow briefer
-specification of the parameters or return for `CallPrimitive`. However, in
+specification of the parameters or return for `Call`. However, in
 [discussion on 2025-05-14](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.52tb7l2he343)
 we decided against having any implicit conversion, for a few reasons:
 
@@ -3521,10 +3554,10 @@ we decided against having any implicit conversion, for a few reasons:
     in any use case we foresaw.
 -   Extended types are an advanced feature that is expected to be used rarely.
     As a result, brevity is not as valuable, and readers are less likely to be
-    familiar with which default would be used. The `CallPrimitive` use case is
+    familiar with which default would be used. The `Call` use case is
     already well supported by using [`call` sugar](#call) instead.
--   Using the implicit conversion for specifying arguments to `CallPrimitive`
-    could lead to ambiguity. For example `CallPrimitive((T, U))` could be
+-   Using the implicit conversion for specifying arguments to `Call`
+    could lead to ambiguity. For example `Call((T, U))` could be
     equivalent to `call((_: T, _: U))` or `call(_: (T, U))`.
 
 ### Other ways to determine variance in interfaces
@@ -3647,19 +3680,19 @@ We settled on [the `exttypeof` approach](#exttypeof). We expect that
 `exttypeof(`...`)` will be a valuable construct that we want outside of
 compile-time value extended types.
 
-For compound extended types, we first tried to represent them using parens
+For composite extended types, we first tried to represent them using parens
 `(`...`)` and curly braces `{`...`}` inside `exttype(`...`)`. There was some
 concern about ambiguity between the `()` value and the empty tuple extended
 type, similarly for `{}`, but that was addressed by switching to `exttypeof` for
 compile-time constant values. However, we also needed a way to compose
 `exttype(`...`)`, `exttypeof(`...`)`, and arbitrary `Core.ExtType` expressions
-(such as generic extended type parameters) into compound extended type values.
+(such as generic extended type parameters) into composite extended type values.
 Allowing mixed elements inside `exttype(`...`)` (such as
 `exttype((var i32, ref f64, exttypeof(7)))`) would require a dedicated grammar
 distinct from `->` extended return types (where a bare expression is a type with
 implicit `var` category, and a `Core.ExtType` expression must be prefixed with
 `fwd`). The
-[compound extended type approach we settled on](#compound-extended-type-values)
+[composite extended type approach we settled on](#composite-extended-type-values)
 had the advantage of supporting all the composition we wanted without needing
 any dedicated syntax. It is a bit verbose, but that is perhaps acceptable given
 that this isn't a commonly used construct. It mirrored our approach for tuple
@@ -3669,7 +3702,7 @@ As future work, we could potentially expand what is allowed inside
 `exttype(`...`)`, if we determine that the current approach is too verbose. This
 would build on the work done in
 [proposal #5434](https://github.com/carbon-language/carbon-lang/pull/5434) to
-define a compound `->` extended return type syntax that was done since this
+define a composite `->` extended return type syntax that was done since this
 proposal was originally authored. For now, since the mixed case will continue to
 use the current approach, we are avoiding introducing a second way of expressing
 these extended types.
@@ -3745,24 +3778,29 @@ is equivalent to an interface with a constraint on `Self`:
 interface I(Self: J) {}
 ```
 
-This however had concerns which led us to keep using `require` and disallow
-interface, named constraint, or `where` facet types on `Self` (avoiding
+This however had concerns which led us to keep using `require` and restrict
+`Self`'s declared type to `type` or `Core.ExtType` -- disallowing other `type`
+or extended type facet types (such as another interface, named constraint,
+`Core.No*ExtType`, or `where` expression) on `Self` (avoiding
 [two ways to express the same requirement](/docs/project/principles/one_way.md)):
 
 -   It raised questions about how qualified name lookup into `Self` would work.
 -   We preferred these requirements to be expressed in the body of the interface
     definition, not declaration, from a reading perspective.
--   Having the requirements in the declaration added restrictions on `I`'s
-    declaration.
+-   Putting requirements in `I`'s declaration complicates forward declarations:
+    every forward declaration of `I` must repeat them, and `J` must already be
+    declared (or complete, if constrained with a `where` clause) before `I` can
+    be forward-declared. This interferes with the main reason a developer would
+    forward-declare an interface.
 
 This was discussed on
 [2025-05-08](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.vdognq1upsf5).
 
-### Modifiers and pattern operators on `fwd` bindings
+### Modifiers and `var` patterns on `fwd` bindings
 
 We considered allowing other keyword modifiers (such as `template` or `ref`) on
-`fwd` bindings, or allowing `fwd` bindings inside `var` or `ref` patterns, to
-override aspects of the specified extended type. We decided to disallow these
+`fwd` bindings, or allowing `fwd` bindings within `var` patterns, to override
+aspects of the specified extended type. We decided to disallow these
 for two reasons:
 
 -   Patterns such as `ref fwd x: exttype(val i32)`,
@@ -3782,34 +3820,34 @@ and in
 
 ### Separate template and symbolic phases in `Core.ExtType`
 
-We considered distinguishing `"template"` and `"symbolic"` phases in
-`Core.ExtType`, matching the three phases (`"runtime"`, `"symbolic"`, and
-`"template"`) of
+We considered distinguishing "template" and "symbolic" phases in
+`Core.ExtType`, matching the three phases ("runtime", "symbolic", and
+"template") of
 [extended types of expressions](/docs/design/values.md#extended-types). We chose
-a single `"compile time"` phase instead for three reasons:
+a single "compile time" phase instead for three reasons:
 
 -   Under
     [leads issue #2153](https://github.com/carbon-language/carbon-lang/issues/2153),
     a checked-generic function `fn Sym(generic T: C)` accepts template constants
     such as `Sym(i32)`, and a template function `fn Tmpl(template T: C)` accepts
     symbolic constants such as `Tmpl(U)` for `generic U: C`. If `exttypeof(T)`
-    had `"symbolic"` phase in `Sym`'s
-    [`CallPrimitive`](#primitive-call-interface) implementation and `"template"`
+    had "symbolic" phase in `Sym`'s
+    [`Call`](#call-interface) implementation and "template"
     phase in `Tmpl`'s, [`ConvertsInto`](#coreconvertsinto) would have to convert
-    `"template"` extended types to `"symbolic"` extended types for `Sym(i32)`
-    and `"symbolic"` extended types to `"template"` extended types for `Tmpl(U)`
+    "template" extended types to "symbolic" extended types for `Sym(i32)`
+    and "symbolic" extended types to "template" extended types for `Tmpl(U)`
     (including when forwarding through `Apply`). Converting in both directions
     would prevent `Core.ExtType` constraints from distinguishing the two phases
-    anyway, whereas allowing implicit `"symbolic"` to `"template"` expression
+    anyway, whereas allowing implicit "symbolic" to "template" expression
     conversions in general would silently make checked-generic expressions
     template-dependent without an explicit `template` binding.
 -   Substituting a concrete constant such as `i32` for a symbolic parameter `T`
-    turns `exttypeof(T)` into `exttypeof(i32)`. Keeping `"symbolic"` and
-    `"template"` as distinct `Core.ExtType` phases for equal constants would
+    turns `exttypeof(T)` into `exttypeof(i32)`. Keeping "symbolic" and
+    "template" as distinct `Core.ExtType` phases for equal constants would
     complicate substitution and `impl` coherence.
 -   Whether a compile-time constant is concrete, template-dependent, or
     checked-symbolic is already carried by the constant itself, so a single
-    `"compile time"` phase still preserves `"template"` and `"symbolic"`
+    "compile time" phase still preserves "template" and "symbolic"
     expression phases across `fwd` bindings, `alias`, and forwarding.
 
 This was discussed in
@@ -3857,6 +3895,10 @@ the alias's value may change if the underlying storage is mutated):
     value does not produce a compile-time constant, so omitting `ref` is still
     an error rather than silently changing semantics.
 
+By using `ref`, we get the consistent rule that declarations are marked with
+either `ref` or `fwd` (as with `let ref A:`... or `let fwd A: auto =`...) when
+creating a reference alias.
+
 This was discussed on
 [2026-04-02](https://docs.google.com/document/d/1mjllGO3ZCL4qGt9uJHUtcxKoHAGEY7Y999ie4EtBWB8/edit?tab=t.h6lecvcwu214#heading=h.vvcml6bfo69q)
 and
@@ -3892,3 +3934,18 @@ considered three options:
 We went with the last option to highlight the unusual argument forwarding at the
 call site, including that the argument might be passed by `ref`, allowing
 mutation, without imposing `fwd` on callers passing concrete arguments.
+
+### Keep a type-oriented `Core.Call` named constraint
+
+We considered naming the extended-type call interface `Core.CallPrimitive` and
+retaining `Core.Call` as a type-oriented named constraint (paralleling
+`Core.AddWith`, `Core.IndexWith`, `Core.As`, and other operator named
+constraints). We chose to drop the separate named constraint and keep the name
+`Core.Call` for the extended type interface instead:
+
+-   [`call` syntax](#call) already provides concise, type-friendly syntax for
+    common call signatures (such as `call[val](_: i32) -> bool`), so a separate
+    `Core.Call` named constraint would be redundant and offer
+    [two ways to do the same thing](/docs/project/principles/one_way.md).
+-   It would be surprising if `...(...)` call expressions did not rewrite to an
+    interface named `Core.Call`.
