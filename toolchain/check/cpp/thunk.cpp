@@ -73,16 +73,23 @@ static auto GetGlobalDecl(const clang::FunctionDecl* decl)
 }
 
 // Returns the C++ thunk mangled name given the callee function.
-static auto GenerateThunkMangledName(
-    clang::MangleContext& mangle_context,
-    const clang::FunctionDecl* callee_function_decl,
-    const SemIR::ClangDeclSignature& signature) -> std::string {
+static auto GenerateThunkMangledName(clang::MangleContext& mangle_context,
+                                     const CppCalleeFunctionInfo& callee_info)
+    -> std::string {
   RawStringOstream mangled_name_stream;
-  if (callee_function_decl != nullptr) {
-    mangle_context.mangleName(GetGlobalDecl(callee_function_decl),
+  if (callee_info.self_param_kind ==
+      CppCalleeFunctionInfo::SelfParamKind::FunctionPointer) {
+    // We don't model `__invoke` as a C++ overload set, so we have to mangle
+    // the function type into the name manually.
+    mangled_name_stream << "__invoke.";
+    mangle_context.mangleCanonicalTypeName(
+        clang::QualType(callee_info.function_type, /*Quals=*/0),
+        mangled_name_stream);
+  } else {
+    mangle_context.mangleName(GetGlobalDecl(callee_info.decl),
                               mangled_name_stream);
   }
-  switch (signature.kind) {
+  switch (callee_info.signature->kind) {
     case SemIR::ClangDeclSignature::Normal:
       mangled_name_stream << ".carbon_thunk";
       break;
@@ -109,13 +116,11 @@ static auto GenerateThunkMangledName(
     }
   };
 
-  // If there is no decl, the callee is a function pointer, which we treat as
-  // the thunk's `self` parameter.
-  if (callee_function_decl == nullptr ||
-      IsObjectMemberFunction(*callee_function_decl)) {
-    append_mode(signature.self_passing_mode);
+  if (callee_info.self_param_kind !=
+      CppCalleeFunctionInfo::SelfParamKind::None) {
+    append_mode(callee_info.signature->self_passing_mode);
   }
-  for (auto mode : signature.passing_modes) {
+  for (auto mode : callee_info.signature->passing_modes) {
     append_mode(mode);
   }
 
@@ -460,7 +465,7 @@ static auto CreateThunkFunctionDecl(
   thunk_function_decl->addAttr(clang::AsmLabelAttr::CreateImplicit(
       ast_context,
       GenerateThunkMangledName(context.cpp_context()->clang_mangle_context(),
-                               callee_info.decl, *callee_info.signature),
+                               callee_info),
       clang_loc));
 
   // Set function declaration type source info.
