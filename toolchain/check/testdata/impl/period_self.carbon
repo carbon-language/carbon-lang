@@ -305,6 +305,7 @@ interface Y {}
 impl forall [T: Z where .Z1 = {}] T as Y {}
 
 class C(T: Y) {}
+// FIXME: Does this need qovplqsu to pass?
 // TODO: Currently `Z where .Z1 = {}` in the impl above can't see the
 // rewrite of `.Z1 = {}` in this impl. Once it does, we also need the fact
 // that `.Self impls Z` and `.Z1 = {}` to survive when `.Self` is being

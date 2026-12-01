@@ -110,7 +110,7 @@ fn G(generic T: J where .J1 = D) {
   F(T);
 }
 
-// --- fail_todo_period_self_used_in_access_in_nested_specific.carbon
+// --- period_self_used_in_access_in_nested_specific.carbon
 library "[[@TEST_NAME]]";
 
 interface Z {
@@ -132,24 +132,6 @@ class D;
 // `Z` is not symbolic and points to the impl being declared here.
 // The use of `T.(Z.Z1)` in the class decl ensures we find the value
 // from this impl declaration.
-//
-// TODO: Right now the type of `U` ends up with an ImplSelfWitness
-// which does not resolve the access. So () can't convert to it.
-// CHECK:STDERR:        ╭─┤ fail_todo_period_self_used_in_access_in_nested_specific.carbon:[[@LINE+15]]:51
-// CHECK:STDERR:        │ class C(T: Z & Y, U: T.(Z.Z1)) {}
-// CHECK:STDERR:        ·       ┬
-// CHECK:STDERR:        ·       ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·          │ [DeductionGenericHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ impl D as Z where .Z1 = () and .Z2 = () and .Z3 = C(.Self, .Z2) {}
-// CHECK:STDERR:        ·                                                   ┳━━━━━━━━━━━━
-// CHECK:STDERR:        ·                                                   ┗━━┫ error: cannot implicitly
-// CHECK:STDERR:        ·                                                      ┃        convert expression
-// CHECK:STDERR:        ·                                                      ┃        of type `()` to
-// CHECK:STDERR:        ·                                                      ┃        `.(Z.Z1)`
-// CHECK:STDERR:        ·                                                      ┃        [ConversionFailure]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 impl D as Z where .Z1 = () and .Z2 = () and .Z3 = C(.Self, .Z2) {}
 
 // --- fail_period_self_used_in_access_in_nested_specific_before_rewrite_of_access.carbon

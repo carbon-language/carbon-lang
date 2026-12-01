@@ -3532,7 +3532,20 @@ auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
   // that is the start of the stack that we're going to consider (in practice we
   // only consider a single value right now, but we'd only consider the latest
   // value at least at that tracked index).
-  CheckedSaveAndRestore declaring(context.declaring_impl_decls(), {});
+  CheckedSaveAndRestore declaring(
+      context.declaring_impl_decls(), {},
+      [](const auto& expected, const auto& actual) -> bool {
+        CARBON_CHECK(expected.empty());
+        return actual.empty();
+      });
+
+  // The `where_stack` affects evaluation of accesses through `.Self`.
+  CheckedSaveAndRestore where(
+      context.where_stack(), {},
+      [](const auto& expected, const auto& actual) -> bool {
+        CARBON_CHECK(expected.empty());
+        return actual.empty();
+      });
 
   // The `eval_impl_lookup_to_identified_witness` is also a global state that
   // modifies the evaluation of LookupImplWitness. We don't want to apply that
