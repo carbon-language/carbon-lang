@@ -852,7 +852,8 @@ struct FunctionInfo {
         scope_specific_id(scope_specific_id),
         function(function),
         decl_context(decl_context),
-        return_type_id(function.GetDeclaredReturnType(context.sem_ir())),
+        return_type_id(
+            function.GetDeclaredReturnType(context.sem_ir(), specific_id)),
         export_as_constructor(export_as_constructor) {
     auto function_params =
         context.inst_blocks().Get(function.call_param_patterns_id);
