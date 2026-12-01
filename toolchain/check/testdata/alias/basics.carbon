@@ -69,6 +69,9 @@ fn F(template T: type) {
 
 fn Trigger() {
   var unused b: Box(Cache) = {.x = {}};
+  //@dump-sem-ir-begin
+  var unused l: Box(Cache).C = {};
+  //@dump-sem-ir-end
   F(Cache);
 }
 
@@ -377,6 +380,13 @@ extern alias C = Class;
 // CHECK:STDOUT:   %struct_type.x.31a: type = struct_type {.x: %ScopedLookup} [concrete]
 // CHECK:STDOUT:   %complete_type.fef: <witness> = complete_type_witness %struct_type.x.31a [concrete]
 // CHECK:STDOUT:   %ScopedLookup.val: %ScopedLookup = struct_value () [concrete]
+// CHECK:STDOUT:   %.acf: type = splice_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_27 [template]
+// CHECK:STDOUT:   %pattern_type.318: type = pattern_type %.acf [template]
+// CHECK:STDOUT:   %l.patt.2c8: %pattern_type.318 = ref_binding_pattern l [template]
+// CHECK:STDOUT:   %l.var_patt.bd3: %pattern_type.318 = var_pattern %l.patt.2c8 [template]
+// CHECK:STDOUT:   %.cd8: %.acf = splice_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_3 [template]
+// CHECK:STDOUT:   %.897: type = type_of_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_3 [template]
+// CHECK:STDOUT:   %.3e9: %.897 = splice_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_3 [template]
 // CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
@@ -533,6 +543,32 @@ extern alias C = Class;
 // CHECK:STDOUT:     %.loc16_3.3: @F.%.loc16_3.7 (%.f90) = splice_inst %.loc16_3.6 [template = %.loc16_3.8 (constants.%.6c5)]
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Trigger() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %l.var: ref %.acf = var_storage %l.var_patt
+// CHECK:STDOUT:   %.loc23_33: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc23_3.1: %.acf = splice_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_3 [template = constants.%.cd8]
+// CHECK:STDOUT:   assign %l.var, %.loc23_3.1
+// CHECK:STDOUT:   %.loc23_27.1: type = splice_block %.loc23_27.3 [template = constants.%.acf] {
+// CHECK:STDOUT:     %Box.ref.loc23: %Box.type = name_ref Box, file.%Box.decl [concrete = constants.%Box.generic]
+// CHECK:STDOUT:     %Cache.ref.loc23: type = name_ref Cache, file.%Cache.decl [concrete = constants.%Cache]
+// CHECK:STDOUT:     %Box.loc23: type = class_type @Box, @Box(constants.%Cache) [concrete = constants.%Box.0cd]
+// CHECK:STDOUT:     %.loc23_27.2: type = specific_constant @Box.%C, @Box(constants.%Cache) [concrete = constants.%ScopedLookup]
+// CHECK:STDOUT:     %C.ref: type = name_ref C, %.loc23_27.2 [concrete = constants.%ScopedLookup]
+// CHECK:STDOUT:     %.loc23_27.3: type = splice_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_27 [template = constants.%.acf]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %l: ref %.acf = wrapper_binding l, %l.var
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %l.patt: %pattern_type.318 = ref_binding_pattern l [template = constants.%l.patt.2c8]
+// CHECK:STDOUT:     %l.var_patt: %pattern_type.318 = var_pattern %l.patt [template = constants.%l.var_patt.bd3]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %.loc23_3.2: type = type_of_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_3 [template = constants.%.897]
+// CHECK:STDOUT:   %.loc23_3.3: %.897 = splice_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_3 [template = constants.%.3e9]
+// CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Box(constants.%T.67d) {
