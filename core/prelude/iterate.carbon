@@ -6,6 +6,7 @@ package Core library "prelude/iterate";
 
 export import library "prelude/copy";
 export import library "prelude/destroy";
+export import library "prelude/types/array";
 export import library "prelude/types/int";
 export import library "prelude/types/int_literal";
 export import library "prelude/types/optional";
