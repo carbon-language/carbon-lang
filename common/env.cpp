@@ -15,22 +15,20 @@ auto SetEnv(const char* name, const char* value, bool overwrite) -> void {
   if (!overwrite && std::getenv(name) != nullptr) {
     return;
   }
-  CARBON_CHECK(_putenv_s(name, value) == 0,
-               "Failed to set environment variable '{0}'", name);
+  int result = _putenv_s(name, value);
 #else
-  CARBON_CHECK(setenv(name, value, overwrite ? 1 : 0) == 0,
-               "Failed to set environment variable '{0}'", name);
+  int result = setenv(name, value, overwrite ? 1 : 0);
 #endif
+  CARBON_CHECK(result == 0, "Failed to set environment variable '{0}'", name);
 }
 
 auto UnsetEnv(const char* name) -> void {
 #ifdef _WIN32
-  CARBON_CHECK(_putenv_s(name, "") == 0,
-               "Failed to unset environment variable '{0}'", name);
+  int result = _putenv_s(name, "");
 #else
-  CARBON_CHECK(unsetenv(name) == 0,
-               "Failed to unset environment variable '{0}'", name);
+  int result = unsetenv(name);
 #endif
+  CARBON_CHECK(result == 0, "Failed to unset environment variable '{0}'", name);
 }
 
 }  // namespace Carbon
