@@ -198,15 +198,16 @@ static auto PerformImplWitnessAccessAndSubstitute(
       GetOrAddInst<SemIR::ImplWitnessAccess>(context, loc_id, access);
 
   if (!context.where_stack().empty()) {
-    auto witness = context.constant_values().Get(access.witness_id);
-    auto index = access.index;
-    if (auto result = context.where_stack().Peek().rewrites.Lookup(
-            Context::WhereStackEntry::Target{witness, index})) {
-      return GetOrAddInst<SemIR::ImplWitnessAccessSubstituted>(
-          context, loc_id,
-          {.type_id = access.type_id,
-           .impl_witness_access_id = access_id,
-           .value_id = result.value()});
+    if (auto target = TryGetWhereStackRewriteTarget(
+            context,
+            context.insts().GetAs<SemIR::ImplWitnessAccess>(access_id))) {
+      if (auto result = context.where_stack().Peek().rewrites.Lookup(*target)) {
+        return GetOrAddInst<SemIR::ImplWitnessAccessSubstituted>(
+            context, loc_id,
+            {.type_id = access.type_id,
+             .impl_witness_access_id = access_id,
+             .value_id = result.value()});
+      }
     }
   }
 

@@ -14,6 +14,7 @@
 #include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
+#include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/inst_kind.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -441,6 +442,37 @@ auto FreezePeriodSelf(Context& context, SemIR::ConstantId const_id)
   auto inst_id = SubstInst(
       context, context.constant_values().GetInstId(const_id), callbacks);
   return context.constant_values().Get(inst_id);
+}
+
+auto TryGetWhereStackRewriteTarget(Context& context,
+                                   SemIR::ImplWitnessAccess access)
+    -> std::optional<Context::WhereStackEntry::Target> {
+  auto self = SemIR::InstId::None;
+  auto interface = SemIR::SpecificInterfaceId::None;
+
+  CARBON_KIND_SWITCH(context.insts().Get(access.witness_id)) {
+    case CARBON_KIND(SemIR::ImplSelfWitness witness): {
+      self = witness.period_self;
+      interface = witness.specific_interface_id;
+      break;
+    }
+    case CARBON_KIND(SemIR::LookupImplWitness witness): {
+      self = witness.query_self_inst_id;
+      interface = witness.query_specific_interface_id;
+      break;
+    }
+    case SemIR::CustomWitness::Kind:
+      return {};
+    case SemIR::ImplWitness::Kind:
+      return {};
+    default:
+      CARBON_FATAL("unexpected witness in access {0}",
+                   context.insts().Get(access.witness_id));
+  }
+  return Context::WhereStackEntry::Target{
+      .period_self = context.constant_values().Get(self),
+      .interface = interface,
+      .index = access.index};
 }
 
 }  // namespace Carbon::Check

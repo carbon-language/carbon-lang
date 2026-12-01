@@ -481,14 +481,14 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       context.emitter().Emit(inst_id, ImplAccessMemberBeforeSet);
       return ConstantEvalResult::Error;
     }
-    case CARBON_KIND(SemIR::ImplSelfWitness _): {
+    case SemIR::ImplSelfWitness::Kind: {
       if (!context.where_stack().empty()) {
-        auto witness = context.constant_values().Get(inst.witness_id);
-        auto index = inst.index;
-        if (auto result = context.where_stack().Peek().rewrites.Lookup(
-                Context::WhereStackEntry::Target{witness, index})) {
-          return ConstantEvalResult::Existing(
-              context.constant_values().Get(result.value()));
+        if (auto target = TryGetWhereStackRewriteTarget(context, inst)) {
+          if (auto result =
+                  context.where_stack().Peek().rewrites.Lookup(*target)) {
+            return ConstantEvalResult::Existing(
+                context.constant_values().Get(result.value()));
+          }
         }
       }
       break;
@@ -521,6 +521,15 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
         }
       }
 
+      if (!context.where_stack().empty()) {
+        if (auto target = TryGetWhereStackRewriteTarget(context, inst)) {
+          if (auto result =
+                  context.where_stack().Peek().rewrites.Lookup(*target)) {
+            return ConstantEvalResult::Existing(
+                context.constant_values().Get(result.value()));
+          }
+        }
+      }
       break;
     }
     default:

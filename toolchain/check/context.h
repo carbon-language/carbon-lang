@@ -297,7 +297,8 @@ class Context {
     // the operands of an ImplWitnessAccess, for storing rewrites, or an
     // ImplWitnessAccess for finding rewrites.
     struct Target {
-      SemIR::ConstantId witness_id;
+      SemIR::ConstantId period_self;
+      SemIR::SpecificInterfaceId interface;
       SemIR::ElementIndex index;
       auto operator==(const Target& /*rhs*/) const -> bool = default;
     };
