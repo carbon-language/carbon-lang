@@ -92,3 +92,21 @@ void FMethodCall() {
   c.M();
 }
 ''';
+
+// --- generic_class_method_with_generic_return.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {}
+
+class C(T: type) {
+  fn Make() -> C(T) {
+    return {};
+  }
+}
+
+inline Cpp '''
+void F() {
+  Carbon::C<Carbon::A>::Make();
+}
+''';
