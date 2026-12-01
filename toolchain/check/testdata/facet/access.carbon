@@ -484,6 +484,27 @@ fn F(generic T: Z where C impls NY(.Self)) -> C.(Y(T).Y1) {
   return {};
 }
 
+// --- fail_access_through_error_witness.carbon
+library "[[@TEST_NAME]]";
+
+interface Z { let Z1: type; }
+// This makes an impl with an ErrorInst as the witness.
+// CHECK:STDERR:        ╭─┤ fail_access_through_error_witness.carbon:[[@LINE+9]]:15
+// CHECK:STDERR: ->     │ match_first { final impl () as Z {} }
+// CHECK:STDERR:        · ──────┬────── ━┳━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·       │        ┗━━┫ error: `final impl` in `match_first` block
+// CHECK:STDERR:        ·       │           ┃        [FinalImplInMatchFirst]
+// CHECK:STDERR:        ·       ╰─────────────┤ the `match_first` block can be modified as `final` instead
+// CHECK:STDERR:        ·                     │ [FinalImplInMatchFirstNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+match_first { final impl () as Z {} }
+// Perform a lookup that finds the erroneous impl and try to access through
+// that error witness. The result should be an error assigned to `.Z1`.
+//@dump-sem-ir-begin
+fn F(generic _: Z where .Z1 = ().(Z.Z1)) {}
+//@dump-sem-ir-end
+
 // CHECK:STDOUT: --- access_assoc_fn.carbon = $access_assoc_fn
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -811,4 +832,68 @@ fn F(generic T: Z where C impls NY(.Self)) -> C.(Y(T).Y1) {
 // CHECK:STDOUT:   %return.param_patt.loc8_31.2 => constants.%return.param_patt.db7
 // CHECK:STDOUT:   %return.patt.loc8_28.2 => constants.%return.patt.beb
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- fail_access_through_error_witness.carbon = $fail_access_through_error_witness
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
+// CHECK:STDOUT:   %Z.assoc_type: type = assoc_entity_type @Z [concrete]
+// CHECK:STDOUT:   %assoc0: %Z.assoc_type = assoc_entity element0, @Z.WithSelf.%Z1 [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %.Self.frozen.e58: type = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %.Self.frozen.7b7: %Z.type = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %.Self.frozen.as_type: type = facet_access_type %.Self.frozen.7b7 [symbolic_self]
+// CHECK:STDOUT:   %Z.lookup_impl_witness.90d: <witness> = lookup_impl_witness %.Self.frozen.7b7, @Z [symbolic_self]
+// CHECK:STDOUT:   %impl.elem0.778: type = impl_witness_access %Z.lookup_impl_witness.90d, element0 [symbolic_self]
+// CHECK:STDOUT:   %.Self: %Z.type = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %Z.lookup_impl_witness.b8d: <witness> = lookup_impl_witness %.Self, @Z [symbolic_self]
+// CHECK:STDOUT:   %impl.elem0.555: type = impl_witness_access %Z.lookup_impl_witness.b8d, element0 [symbolic_self]
+// CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
+// CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
+// CHECK:STDOUT:     %_.patt: <error> = symbolic_binding_pattern _, 0 [concrete = <error>]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %.loc18_19.1: type = splice_block %.loc18_19.2 [concrete = <error>] {
+// CHECK:STDOUT:       %.Self.frozen.loc18_15: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
+// CHECK:STDOUT:       %Z.ref.loc18_17: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
+// CHECK:STDOUT:       %.Self.frozen.loc18_19: %Z.type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.7b7]
+// CHECK:STDOUT:       %base_facet_type = requirement_base_facet_type %Z.ref.loc18_17 [concrete]
+// CHECK:STDOUT:       %.Self.ref: %Z.type = name_ref .Self, %.Self.frozen.loc18_19 [symbolic_self = constants.%.Self.frozen.7b7]
+// CHECK:STDOUT:       %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type]
+// CHECK:STDOUT:       %.loc18_25: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type]
+// CHECK:STDOUT:       %Z1.ref.loc18_25: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0]
+// CHECK:STDOUT:       %impl.elem0.loc18_25.1: type = impl_witness_access constants.%Z.lookup_impl_witness.90d, element0 [symbolic_self = constants.%impl.elem0.778]
+// CHECK:STDOUT:       %.loc18_32: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:       %Z.ref.loc18_35: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
+// CHECK:STDOUT:       %Z1.ref.loc18_36: %Z.assoc_type = name_ref Z1, @Z1.%assoc0 [concrete = constants.%assoc0]
+// CHECK:STDOUT:       %Z.facet: %Z.type = facet_value constants.%empty_tuple.type, (<error>) [concrete = <error>]
+// CHECK:STDOUT:       %.loc18_33: %Z.type = converted %.loc18_32, %Z.facet [concrete = <error>]
+// CHECK:STDOUT:       %impl.elem0.loc18_33: type = impl_witness_access <error>, element0 [concrete = <error>]
+// CHECK:STDOUT:       %rewrite.loc18_29.1 = requirement_rewrite %impl.elem0.loc18_25.1, %impl.elem0.loc18_33 [concrete]
+// CHECK:STDOUT:       %impl.elem0.loc18_25.2: type = impl_witness_access constants.%Z.lookup_impl_witness.b8d, element0 [symbolic_self = constants.%impl.elem0.555]
+// CHECK:STDOUT:       %rewrite.loc18_29.2 = requirement_rewrite %impl.elem0.loc18_25.2, %impl.elem0.loc18_33 [concrete]
+// CHECK:STDOUT:       %.loc18_19.2: type = where_expr [concrete = <error>] {
+// CHECK:STDOUT:         %base_facet_type = requirement_base_facet_type %Z.ref.loc18_17 [concrete]
+// CHECK:STDOUT:         %rewrite.loc18_29.2 = requirement_rewrite %impl.elem0.loc18_25.2, %impl.elem0.loc18_33 [concrete]
+// CHECK:STDOUT:       }
+// CHECK:STDOUT:     }
+// CHECK:STDOUT:     %_: <error> = symbolic_binding _, 0 [concrete = <error>]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: generic fn @F(%_: <error>) {
+// CHECK:STDOUT: !definition:
+// CHECK:STDOUT:
+// CHECK:STDOUT:   fn() {
+// CHECK:STDOUT:   !entry:
+// CHECK:STDOUT:     return
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @F(<error>) {}
 // CHECK:STDOUT:

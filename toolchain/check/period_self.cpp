@@ -465,6 +465,8 @@ auto TryGetWhereStackRewriteTarget(Context& context,
       return {};
     case SemIR::ImplWitness::Kind:
       return {};
+    case SemIR::ErrorInst::Kind:
+      return {};
     default:
       CARBON_FATAL("unexpected witness in access {0}",
                    context.insts().Get(access.witness_id));
