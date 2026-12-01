@@ -927,6 +927,7 @@ etc. In general, the PR-centric model was favored.
     external contributors.
     -   This positions the project to maximize the ease of engaging with and
         gaining contributions from the wider industry.
+
 -   The final documents must be in markdown form, so it is best if contributors
     have the option to stay in markdown for the whole process. This is
     significantly less complex than something that converts between formats:
@@ -934,6 +935,7 @@ etc. In general, the PR-centric model was favored.
     -   Less to learn
     -   Fewer steps in the process
     -   No outdated versions in the old format left behind
+
 -   The technical flow seems on balance better than the Google Docs-based
     workflow. The proposal does a really good job explaining advantages and
     disadvantages. In summary, the Google Docs-centric workflow has a lot of

@@ -200,6 +200,7 @@ the following cases applies:
 
 -   If the parameter is optional, use a pointer and document that it may be
     null.
+
 -   If it is captured and must outlive the call expression itself, use a pointer
     and document that it must not be null (unless it is also optional).
 

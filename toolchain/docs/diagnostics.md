@@ -478,6 +478,7 @@ supported in `Check` diagnostics are:
         syntax for names that would collide with keywords.
     -   `LibraryNameId` for a library name string, which is formatted as either
         `default library` or `library "foo"`.
+
 -   For formatting types, use the following, in order of preference:
 
     -   A `TypeOfInstId` parameter takes an `InstId` and formats the type of
@@ -499,6 +500,7 @@ supported in `Check` diagnostics are:
 
     -   `InstIdAsRawType`
     -   `TypeIdAsRawType`
+
 -   For integer constants, `TypedInt` can be used to format an `APInt` given its
     type. The type is used to determine the signedness to use for the value.
 

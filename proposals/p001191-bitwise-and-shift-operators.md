@@ -333,6 +333,7 @@ We considered the following options:
 -   Use the type of the second operand as the result type. This would be
     surprising, because the type of the second operand doesn't otherwise
     influence the result type of a built-in bit-shift operator.
+
 -   Use some suitable integer type that can fit the first operand. However, this
     is unlikely to do the right thing for a left-shift, and will frequently pick
     either a type that's too large, resulting in the program being rejected due
@@ -340,6 +341,7 @@ We considered the following options:
     undefined behavior due to the second operand being too large. We could apply
     this approach only for right shifts, but it was deemed too inconsistent to
     use different rules for left and right shifts.
+
 -   We could find a way to defer picking the type in which the operation is
     performed until later. For example, we could treat `1 << a` as a value of a
     new type that carries its left-hand operand as a type parameter and its
