@@ -17,15 +17,6 @@ import Cpp;
 
 class C {};
 
-// CHECK:STDERR:        ╭─┤ wip.carbon:[[@LINE+9]]:16
-// CHECK:STDERR: ->     │ fn Make() -> C {
-// CHECK:STDERR:        ·                ┳
-// CHECK:STDERR:        ·                ┗━━┫ warning: stack memory associated with local variable
-// CHECK:STDERR:        ·                │  ┃          'return_storage' is returned
-// CHECK:STDERR:        ·                │  ┃          [CppInteropParseWarning]
-// CHECK:STDERR:        ·                ╰────┤ returned here [CppInteropParseNote]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn Make() -> C {
     return {};
 }

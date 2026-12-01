@@ -1646,9 +1646,29 @@ static auto BuildCppToCarbonThunkBody(Context& context,
       clang::QualType return_type = return_storage_var_decl->getType();
       clang::Expr* return_val_expr = sema.BuildDeclRefExpr(
           return_storage_var_decl, return_type, clang::VK_LValue, clang_loc);
-      // TODO: Lvalue-to-rvalue conversion isn't valid for class types. Those
-      // would need a (elided) copy/move construction, which may not exist.
-      if (!return_type->getAsCXXRecordDecl() && !return_type->isNullPtrType()) {
+      if (auto* record_decl = return_type->getAsCXXRecordDecl()) {
+        // Find a move constructor (if it exists, and creating the decl if it's
+        // implicit), and create an expression to call it.
+        sema.ForceDeclarationOfImplicitMembers(record_decl);
+        auto ctor = llvm::find_if(record_decl->ctors(), [](auto* ctor) {
+          return ctor->isMoveConstructor();
+        });
+        if (ctor != record_decl->ctor_end()) {
+          llvm::SmallVector<clang::Expr*> args;
+          args.push_back(return_val_expr);
+
+          return_val_expr = clang::CXXConstructExpr::Create(
+              context.ast_context(), return_type,
+              /*Loc=*/clang_loc, *ctor,
+              /*Elidable=*/true, args,
+              /*HadMultipleCandidates=*/false,
+              /*ListInitialization=*/false,
+              /*StdInitListInitialization=*/false,
+              /*ZeroInitialization=*/false,
+              clang::CXXConstructionKind::Delegating,
+              /*ParenOrBraceRange=*/clang_loc);
+        }
+      } else if (!return_type->isNullPtrType()) {
         return_val_expr = clang::ImplicitCastExpr::Create(
             sema.getASTContext(), return_type, clang::CK_LValueToRValue,
             return_val_expr, /*BasePath=*/nullptr, clang::VK_PRValue,
