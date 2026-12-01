@@ -369,8 +369,8 @@ First, we introduce the new special type `Core.ExtType` that describes the
 extended type of bindings (such as function parameters or in a `let`
 declaration), returns, or expressions.
 
--   The new `fwd` binding modifier takes an extended type value to
-    [specify the extended type of a binding](#specifying-the-extended-type-of-a-binding).
+-   The new `fwd` binding modifier treats the binding's type expression as
+    [specifying the extended type of the binding](#specifying-the-extended-type-of-a-binding).
 -   The new `fwd` return tag takes an extended type value to
     [specify the extended type of a return](#specifying-the-extended-type-of-a-return).
 
@@ -438,7 +438,7 @@ result in an extended type with that phase and also the value (it will have
 value category, since that is the only category for compile-time expressions).
 If the argument to `exttypeof` is a call expression, the result will be the
 extended type of that function's return. However, only compile-time evaluation
-will be performed on the argument to `exttypeof`, the argument is never runtime
+will be performed on the argument to `exttypeof`; the argument is never runtime
 evaluated.
 
 Examples:
@@ -598,7 +598,8 @@ Explicit(exttype(ref i32), 5);
 Explicit(exttype(val f32), true);
 ```
 
-A `Core.ExtType` parameter is deducible from an argument expression, see
+When a `Core.ExtType` parameter is used as the extended type of a `fwd` binding,
+it is deducible from the expression it binds to; see
 [the "Deducing an extended type value" section](#deducing-an-extended-type-value).
 In fact, the extended type of a binding is _about_ the expressions it binds to.
 In contrast, the result of a `var` and `ref` binding is a reference expression
@@ -614,8 +615,8 @@ on method receivers (such as `c.Go()`) or on the callable expression in a
 function call (such as `f()`). See [the "Forwarding" section](#forwarding) and
 [the alternative considered](#fwd-on-call-arguments).
 
-A `fwd` binding cannot appear directly or indirectly in a pattern operator other
-than `unused` or be combined with another keyword binding modifier (such as
+A `fwd` binding cannot appear directly or indirectly within a `var` pattern,
+or be combined with another keyword binding modifier (such as
 `ref`, `generic`, `template`, or `runtime`). This disallows patterns like
 `var fwd x: PET`, `ref fwd x: PET`, `generic fwd x: PET`, and
 `template fwd x: PET`, as well as `var` declarations like
