@@ -294,8 +294,8 @@ class Context {
     // A map from an ImplWitnessAccess on the LHS of a rewrite constraint to its
     // value on the RHS. Used during checking of a `where` expression to allow
     // constraints to access values from earlier constraints. The `Target` is
-    // the operands of an ImplWitnessAccess, for storing rewrites, or an
-    // ImplWitnessAccess for finding rewrites.
+    // the contents of an ImplWitnessAccess for a rewrite constraint, without
+    // encoding the specific witness type.
     struct Target {
       SemIR::ConstantId period_self;
       SemIR::SpecificInterfaceId interface;
