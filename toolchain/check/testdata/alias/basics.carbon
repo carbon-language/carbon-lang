@@ -380,18 +380,13 @@ extern alias C = Class;
 // CHECK:STDOUT:   %struct_type.x.31a: type = struct_type {.x: %ScopedLookup} [concrete]
 // CHECK:STDOUT:   %complete_type.fef: <witness> = complete_type_witness %struct_type.x.31a [concrete]
 // CHECK:STDOUT:   %ScopedLookup.val: %ScopedLookup = struct_value () [concrete]
-// CHECK:STDOUT:   %.acf: type = splice_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_27 [template]
-// CHECK:STDOUT:   %pattern_type.318: type = pattern_type %.acf [template]
-// CHECK:STDOUT:   %l.patt.2c8: %pattern_type.318 = ref_binding_pattern l [template]
-// CHECK:STDOUT:   %l.var_patt.bd3: %pattern_type.318 = var_pattern %l.patt.2c8 [template]
-// CHECK:STDOUT:   %.cd8: %.acf = splice_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_3 [template]
-// CHECK:STDOUT:   %.897: type = type_of_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_3 [template]
-// CHECK:STDOUT:   %.3e9: %.897 = splice_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_3 [template]
+// CHECK:STDOUT:   %pattern_type.618: type = pattern_type %ScopedLookup [concrete]
+// CHECK:STDOUT:   %l.patt.a2ae01.1: %pattern_type.618 = ref_binding_pattern l [concrete]
+// CHECK:STDOUT:   %l.var_patt.004e3a.1: %pattern_type.618 = var_pattern %l.patt.a2ae01.1 [concrete]
 // CHECK:STDOUT:   %T.09f: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.dea: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.09f) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.6e5: %T.as_type.as.DestroyImpl.impl.Op.type.dea = struct_value () [symbolic]
-// CHECK:STDOUT:   %pattern_type.618: type = pattern_type %ScopedLookup [concrete]
-// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc21_3.2 [concrete]
+// CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.type.6870fd.2: type = fn_type @SubobjectDestroy.WithSelf.Op.loc23_3.2 [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.30f1ee.2: %SubobjectDestroy.WithSelf.Op.type.6870fd.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.b80ef6.2: <witness> = custom_witness (%SubobjectDestroy.WithSelf.Op.30f1ee.2), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.b2a: %SubobjectDestroy.type = facet_value %ScopedLookup, (%custom_witness.b80ef6.2) [concrete]
@@ -406,8 +401,8 @@ extern alias C = Class;
 // CHECK:STDOUT:   %inst.splice_block.426619.4: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.10da90.4: type = splice_block %ScopedLookup [concrete = %ScopedLookup] {}
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %l.patt.a2a: %pattern_type.618 = ref_binding_pattern l [concrete]
-// CHECK:STDOUT:   %l.var_patt.004: %pattern_type.618 = var_pattern %l.patt.a2a [concrete]
+// CHECK:STDOUT:   %l.patt.a2ae01.2: %pattern_type.618 = ref_binding_pattern l [concrete]
+// CHECK:STDOUT:   %l.var_patt.004e3a.2: %pattern_type.618 = var_pattern %l.patt.a2ae01.2 [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.5: <instruction> = inst_value [concrete] {
 // CHECK:STDOUT:     %.8e5: init %ScopedLookup = splice_block %.8b5 [concrete = %ScopedLookup.val] {
 // CHECK:STDOUT:       %.ee6383.2: ref %ScopedLookup = specific_inst @F.%l.var, @F(%Cache)
@@ -548,28 +543,36 @@ extern alias C = Class;
 // CHECK:STDOUT: fn @Trigger() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %l.var: ref %.acf = var_storage %l.var_patt
-// CHECK:STDOUT:   %.loc23_33: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc23_3.1: %.acf = splice_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_3 [template = constants.%.cd8]
+// CHECK:STDOUT:   %l.var: ref %ScopedLookup = var_storage %l.var_patt
+// CHECK:STDOUT:   %.loc23_33.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc23_33.2: init %ScopedLookup to %l.var = class_init () [concrete = constants.%ScopedLookup.val]
+// CHECK:STDOUT:   %.loc23_3.1: init %ScopedLookup = converted %.loc23_33.1, %.loc23_33.2 [concrete = constants.%ScopedLookup.val]
 // CHECK:STDOUT:   assign %l.var, %.loc23_3.1
-// CHECK:STDOUT:   %.loc23_27.1: type = splice_block %.loc23_27.3 [template = constants.%.acf] {
+// CHECK:STDOUT:   %.loc23_27.1: type = splice_block %C.ref [concrete = constants.%ScopedLookup] {
 // CHECK:STDOUT:     %Box.ref.loc23: %Box.type = name_ref Box, file.%Box.decl [concrete = constants.%Box.generic]
 // CHECK:STDOUT:     %Cache.ref.loc23: type = name_ref Cache, file.%Cache.decl [concrete = constants.%Cache]
 // CHECK:STDOUT:     %Box.loc23: type = class_type @Box, @Box(constants.%Cache) [concrete = constants.%Box.0cd]
 // CHECK:STDOUT:     %.loc23_27.2: type = specific_constant @Box.%C, @Box(constants.%Cache) [concrete = constants.%ScopedLookup]
 // CHECK:STDOUT:     %C.ref: type = name_ref C, %.loc23_27.2 [concrete = constants.%ScopedLookup]
-// CHECK:STDOUT:     %.loc23_27.3: type = splice_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_27 [template = constants.%.acf]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %l: ref %.acf = wrapper_binding l, %l.var
+// CHECK:STDOUT:   %l: ref %ScopedLookup = wrapper_binding l, %l.var
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %l.patt: %pattern_type.318 = ref_binding_pattern l [template = constants.%l.patt.2c8]
-// CHECK:STDOUT:     %l.var_patt: %pattern_type.318 = var_pattern %l.patt [template = constants.%l.var_patt.bd3]
+// CHECK:STDOUT:     %l.patt: %pattern_type.618 = ref_binding_pattern l [concrete = constants.%l.patt.a2ae01.1]
+// CHECK:STDOUT:     %l.var_patt: %pattern_type.618 = var_pattern %l.patt [concrete = constants.%l.var_patt.004e3a.1]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc23_3.2: type = type_of_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_3 [template = constants.%.897]
-// CHECK:STDOUT:   %.loc23_3.3: %.897 = splice_inst <unexpected>.inst{{[0-9A-F]+}}.loc23_3 [template = constants.%.3e9]
+// CHECK:STDOUT:   %Destroy.facet.loc23_3.1: %Destroy.type = facet_value constants.%ScopedLookup, (constants.%DestroyImpl.impl_witness.e97, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.3f9408.1]
+// CHECK:STDOUT:   %.loc23_3.2: %Destroy.type = converted constants.%ScopedLookup, %Destroy.facet.loc23_3.1 [concrete = constants.%Destroy.facet.3f9408.1]
+// CHECK:STDOUT:   %Destroy.facet.loc23_3.2: %Destroy.type = facet_value constants.%ScopedLookup, (constants.%DestroyImpl.impl_witness.e97, constants.%custom_witness.b80ef6.2) [concrete = constants.%Destroy.facet.3f9408.1]
+// CHECK:STDOUT:   %.loc23_3.3: %Destroy.type = converted constants.%ScopedLookup, %Destroy.facet.loc23_3.2 [concrete = constants.%Destroy.facet.3f9408.1]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT:   %SelfDestruct.call.loc23: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%l.var)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc23_3.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc23_3.2(%self.param: ref %ScopedLookup) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Box(constants.%T.67d) {
 // CHECK:STDOUT:   %T.patt.loc9_21.2 => constants.%T.patt.3a0592.1
@@ -616,8 +619,8 @@ extern alias C = Class;
 // CHECK:STDOUT:   %.loc16_17.4 => constants.%ScopedLookup
 // CHECK:STDOUT:   %require_complete.loc16 => constants.%complete_type.357
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.618
-// CHECK:STDOUT:   %l.patt.loc16_15.2 => constants.%l.patt.a2a
-// CHECK:STDOUT:   %l.var_patt.loc16_3.2 => constants.%l.var_patt.004
+// CHECK:STDOUT:   %l.patt.loc16_15.2 => constants.%l.patt.a2ae01.2
+// CHECK:STDOUT:   %l.var_patt.loc16_3.2 => constants.%l.var_patt.004e3a.2
 // CHECK:STDOUT:   %.loc16_3.4 => constants.%tuple
 // CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.5
 // CHECK:STDOUT:   %.loc16_3.5 => constants.%ScopedLookup.val

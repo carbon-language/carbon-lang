@@ -137,7 +137,8 @@ static auto GetExprCategoryImpl(const File* ir, InstId inst_id,
                 SemIR::SpecificId::None);
           }
         }
-      } else if constexpr (std::same_as<TypedInstT, SpecificInst>) {
+      } else if constexpr (std::same_as<TypedInstT, SpecificConstant> ||
+                           std::same_as<TypedInstT, SpecificInst>) {
         // Switch to looking at the inner instruction and its specific, which is
         // known to be from the current IR.
         inst_id = inst.inst_id;
