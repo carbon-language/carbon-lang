@@ -31,26 +31,36 @@ auto HandleParseNode(Context& context, Parse::AliasIntroducerId /*node_id*/)
   return true;
 }
 
-auto HandleParseNode(Context& /*context*/,
-                     Parse::AliasInitializerId /*node_id*/) -> bool {
+auto HandleParseNode(Context& context, Parse::AliasInitializerId /*node_id*/)
+    -> bool {
+  // Exit the alias's generic scope before checking the initializer so that any
+  // generic instructions in the initializer attach to an enclosing generic. If
+  // an invalid alias name introduced compile-time bindings, keep the generic
+  // scope active until the initializer is checked.
+  if (!context.decl_name_stack().HasCompileTimeBindings()) {
+    DiscardGenericDecl(context);
+  }
   return true;
 }
 
 auto HandleParseNode(Context& context, Parse::AliasId /*node_id*/) -> bool {
   auto [expr_node, expr_id] = context.node_stack().PopExprWithNodeId();
 
+  bool has_compile_time_bindings =
+      context.decl_name_stack().HasCompileTimeBindings();
   bool diagnosed_params = false;
   auto name_context =
       context.decl_name_stack().FinishName(PopNameComponentWithoutParams(
           context, Lex::TokenKind::Alias, &diagnosed_params));
-  if (diagnosed_params) {
-    // If the alias had generic parameters, they could be SymbolicBindings which
-    // then appear in the `expr_id`. Using those elsewhere is then invalid and
-    // creates invalid states in the toolchain.
+  if (has_compile_time_bindings) {
+    DiscardGenericDecl(context);
+  }
+  if (diagnosed_params || has_compile_time_bindings) {
+    // If the alias name introduced parameters or other compile-time bindings,
+    // they could be SymbolicBindings which then appear in `expr_id`. Using
+    // those elsewhere is invalid and creates invalid states in the toolchain.
     expr_id = SemIR::ErrorInst::InstId;
   }
-
-  DiscardGenericDecl(context);
 
   auto introducer =
       context.decl_introducer_state_stack().Pop<Lex::TokenKind::Alias>();

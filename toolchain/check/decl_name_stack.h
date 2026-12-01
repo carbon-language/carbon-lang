@@ -237,6 +237,10 @@ class DeclNameStack {
     return decl_name_stack_.back().initial_scope_index;
   }
 
+  // Returns true if any compile-time bindings were introduced while processing
+  // the name on top of the stack.
+  auto HasCompileTimeBindings() const -> bool;
+
   // Temporarily remove the current declaration name and its associated scopes
   // from the stack. Can only be called once the name is finished.
   auto Suspend() -> SuspendedName;

@@ -328,6 +328,17 @@ auto ScopeStack::GetNonConstantAccess(ScopeIndex target_scope_index) const
   return NonConstantAccess::Permitted;
 }
 
+auto ScopeStack::HasCompileTimeBindingsSince(ScopeIndex index) const -> bool {
+  for (const auto& entry : llvm::reverse(scope_stack_)) {
+    if (entry.index == index) {
+      return static_cast<int32_t>(
+                 compile_time_binding_stack_.all_values_size()) >
+             entry.next_compile_time_bind_index.index;
+    }
+  }
+  CARBON_FATAL("Scope index {0} is not on the scope stack", index);
+}
+
 auto ScopeStack::LookupOrAddName(SemIR::NameId name_id, SemIR::InstId target_id,
                                  ScopeIndex scope_index, bool is_decl_reachable)
     -> SemIR::InstId {

@@ -312,6 +312,10 @@ class ScopeStack {
     compile_time_binding_stack_.AppendToTop(bind_id);
   }
 
+  // Returns true if any compile-time bindings are active in scopes pushed
+  // after `index`.
+  auto HasCompileTimeBindingsSince(ScopeIndex index) const -> bool;
+
   // Temporarily removes the top of the stack and its lexical lookup results.
   auto Suspend() -> SuspendedScope;
 

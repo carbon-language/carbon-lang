@@ -101,6 +101,11 @@ auto DeclNameStack::PopScope(bool check_unused) -> void {
   UpdateAccessContext();
 }
 
+auto DeclNameStack::HasCompileTimeBindings() const -> bool {
+  return context_->scope_stack().HasCompileTimeBindingsSince(
+      PeekInitialScopeIndex());
+}
+
 auto DeclNameStack::Suspend() -> SuspendedName {
   CARBON_CHECK(decl_name_stack_.back().state == NameContext::State::Finished,
                "Missing call to FinishName before Suspend");
