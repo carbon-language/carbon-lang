@@ -69,13 +69,13 @@ auto CarbonPreludeBuilder::Build() && -> ErrorOr<std::filesystem::path> {
       std::size(RuntimesBuildInfo::CarbonCorePreludeSrcs));
   llvm::for_each(RuntimesBuildInfo::CarbonCorePreludeSrcs,
                  [&](llvm::StringRef src) -> void {
-                   prelude_source_files.emplace_back(PathToUtf8String(
+                   prelude_source_files.emplace_back(PathToString(
                        install_root_ / std::filesystem::path(src.str())));
                    compile_options_.input_filenames.emplace_back(
                        llvm::StringRef(prelude_source_files.back()));
                  });
 
-  auto install_root_length = PathToUtf8String(install_root_).length();
+  auto install_root_length = PathToString(install_root_).length();
   auto init_result = compile_driver_.Initialize(
       *driver_env_, [&](llvm::StringRef input_filename) -> std::string {
         // Make the input path relative to the input path root, and
@@ -104,8 +104,8 @@ auto CarbonPreludeBuilder::Build() && -> ErrorOr<std::filesystem::path> {
             mkdir_result.ok(),
             "Failed to make output subdirectory {0} while building Carbon "
             "prelude.",
-            PathToUtf8String(absolute_output_path.parent_path()));
-        return PathToUtf8String(absolute_output_path);
+            PathToString(absolute_output_path.parent_path()));
+        return PathToString(absolute_output_path);
       });
   if (!init_result) {
     return Error("Failed to initialize compiler driver for Carbon prelude.");

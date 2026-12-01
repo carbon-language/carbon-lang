@@ -102,7 +102,7 @@ class ClangRuntimesTest : public ::testing::Test {
     bool result = Testing::CallWithCapturedOutput(out, err, [&] {
       return llvm_runner.Run(
           LLVMTool::Nm, {"--format=just-symbols", "--defined-only", "--quiet",
-                         PathToUtf8String(archive)});
+                         PathToString(archive)});
     });
     CARBON_CHECK(result, "Unable to run `llvm-nm`:\n{0}", err);
 
@@ -125,7 +125,7 @@ class ClangRuntimesTest : public ::testing::Test {
       -> llvm::SmallVector<std::string> {
     llvm::SmallVector<std::string> result;
 
-    std::string archive_path_str = PathToUtf8String(archive_path);
+    std::string archive_path_str = PathToString(archive_path);
     auto archive_buffer_result = llvm::MemoryBuffer::getFile(archive_path_str);
     CARBON_CHECK(!archive_buffer_result.getError(), "Unable to open {0}: {1}",
                  archive_path_str, archive_buffer_result.getError().message());
@@ -149,7 +149,7 @@ class ClangRuntimesTest : public ::testing::Test {
           resource_dir_path / "lib" / target_ / "clang_rt.crtbegin.o";
       ASSERT_TRUE(std::filesystem::is_regular_file(crt_begin_path));
       auto begin_result = llvm::object::ObjectFile::createObjectFile(
-          PathToUtf8String(crt_begin_path));
+          PathToString(crt_begin_path));
       llvm::object::ObjectFile& crtbegin = *begin_result->getBinary();
       EXPECT_TRUE(crtbegin.isELF());
       EXPECT_TRUE(crtbegin.isObject());
@@ -168,7 +168,7 @@ class ClangRuntimesTest : public ::testing::Test {
           resource_dir_path / "lib" / target_ / "clang_rt.crtend.o";
       ASSERT_TRUE(std::filesystem::is_regular_file(crt_end_path));
       auto end_result = llvm::object::ObjectFile::createObjectFile(
-          PathToUtf8String(crt_end_path));
+          PathToString(crt_end_path));
       llvm::object::ObjectFile& crtend = *end_result->getBinary();
       EXPECT_TRUE(crtend.isELF());
       EXPECT_TRUE(crtend.isObject());

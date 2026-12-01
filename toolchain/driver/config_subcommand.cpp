@@ -195,12 +195,11 @@ auto ConfigSubcommand::Run(DriverEnv& driver_env) -> DriverResult {
   // Start with basic data available from the driver or global constants.
   llvm::SmallVector<ConfigDataEntry> data = {
       {.key = "CLANG_RESOURCE_DIR",
-       .value =
-           PathToUtf8String(driver_env.installation->clang_resource_path())},
+       .value = PathToString(driver_env.installation->clang_resource_path())},
       {.key = "INSTALL_ROOT",
-       .value = PathToUtf8String(driver_env.installation->root())},
+       .value = PathToString(driver_env.installation->root())},
       {.key = "LLVM_BINDIR",
-       .value = PathToUtf8String(driver_env.installation->llvm_install_bin())},
+       .value = PathToString(driver_env.installation->llvm_install_bin())},
       {.key = "VERSION", .value = Version::String.str()},
   };
 
@@ -208,7 +207,7 @@ auto ConfigSubcommand::Run(DriverEnv& driver_env) -> DriverResult {
   // driver's filesystem so that tests get consistent results regardless of
   // whether the digest happens to exist on the real filesystem.
   std::string digest_path =
-      PathToUtf8String(driver_env.installation->digest_path());
+      PathToString(driver_env.installation->digest_path());
   auto read_result = driver_env.fs->getBufferForFile(digest_path);
   if (!read_result) {
     CARBON_DIAGNOSTIC(ConfigFailedToReadDigest, Error,

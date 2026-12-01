@@ -296,21 +296,30 @@ TEST(BuildCStrArgsWithPrefix, BothPrefixAndArgs) {
   EXPECT_THAT(result[4], StrEq("arg2"));
 }
 
-TEST(PathToUtf8String, Empty) {
-  EXPECT_THAT(PathToUtf8String(std::filesystem::path()), Eq(""));
+TEST(PathToString, Empty) {
+  EXPECT_THAT(PathToString(std::filesystem::path()), Eq(""));
 }
 
-TEST(PathToUtf8String, Ascii) {
-  EXPECT_THAT(PathToUtf8String(std::filesystem::path("foo/bar/baz.carbon")),
+TEST(PathToString, Ascii) {
+  EXPECT_THAT(PathToString(std::filesystem::path("foo/bar/baz.carbon")),
               Eq("foo/bar/baz.carbon"));
 }
 
-TEST(PathToUtf8String, NonAsciiUtf8) {
+TEST(PathToString, NonAsciiUtf8) {
   std::filesystem::path path(u8"dir/café/日本語/🚀.carbon");
-  EXPECT_THAT(PathToUtf8String(path),
+  EXPECT_THAT(PathToString(path),
               Eq("dir/caf\xC3\xA9/\xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E/"
                  "\xF0\x9F\x9A\x80.carbon"));
 }
+
+#ifndef _WIN32
+TEST(PathToString, NonUtf8BytesRoundTrip) {
+  std::string raw_bytes = "dir/\x80\xFF/file\xFE.carbon";
+  std::filesystem::path path(raw_bytes);
+  EXPECT_THAT(PathToString(path), Eq(raw_bytes));
+  EXPECT_THAT(std::filesystem::path(PathToString(path)), Eq(path));
+}
+#endif
 
 }  // namespace
 }  // namespace Carbon

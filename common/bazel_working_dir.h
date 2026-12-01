@@ -36,7 +36,7 @@ inline auto SetWorkingDirForBazelRun(std::filesystem::path exe_path = {})
     std::error_code err;
     exe_path = std::filesystem::absolute(exe_path, err);
     CARBON_CHECK(!err, "Unable to make an absolute path for `{0}`: {1}",
-                 PathToUtf8String(exe_path), err.message());
+                 PathToString(exe_path), err.message());
   }
 
   auto chdir_result = Filesystem::Cwd().Chdir(build_working_dir);

@@ -54,8 +54,7 @@ class InstallPathsTest : public ::testing::Test {
   auto TestInstallPaths(const InstallPaths& paths) -> void {
     std::filesystem::path root_path = InstallPathsTestPeer::GetRoot(paths);
 
-    SCOPED_TRACE(
-        llvm::formatv("Install root: '{0}'", PathToUtf8String(root_path)));
+    SCOPED_TRACE(llvm::formatv("Install root: '{0}'", PathToString(root_path)));
 
     // Open the root directory.
     auto root_result = Filesystem::Cwd().OpenDir(root_path);
@@ -63,15 +62,15 @@ class InstallPathsTest : public ::testing::Test {
     Filesystem::Dir root = *std::move(root_result);
 
     std::filesystem::path core_package_path = paths.core_package();
-    ASSERT_THAT(PathToUtf8String(core_package_path),
-                StartsWith(PathToUtf8String(root_path)));
+    ASSERT_THAT(PathToString(core_package_path),
+                StartsWith(PathToString(root_path)));
     EXPECT_THAT(Filesystem::Cwd().Access(core_package_path / "prelude.carbon"),
                 IsSuccess(Eq(true)))
         << "path: " << core_package_path;
 
     std::filesystem::path llvm_bin_path = paths.llvm_install_bin();
-    ASSERT_THAT(PathToUtf8String(llvm_bin_path),
-                StartsWith(PathToUtf8String(root_path)));
+    ASSERT_THAT(PathToString(llvm_bin_path),
+                StartsWith(PathToString(root_path)));
     auto open_result = Filesystem::Cwd().OpenDir(llvm_bin_path);
     ASSERT_THAT(open_result, IsSuccess(_));
     Filesystem::Dir llvm_bin = *std::move(open_result);
@@ -124,7 +123,7 @@ TEST_F(InstallPathsTest, BinaryRunfiles) {
       << "path: " << test_binary_path;
 
   auto paths =
-      InstallPaths::MakeForBazelRunfiles(PathToUtf8String(test_binary_path));
+      InstallPaths::MakeForBazelRunfiles(PathToString(test_binary_path));
   ASSERT_THAT(paths.error(), Eq(std::nullopt)) << *paths.error();
   TestInstallPaths(paths);
 }

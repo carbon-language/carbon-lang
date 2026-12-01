@@ -107,7 +107,7 @@ auto InstallPaths::ReadManifest(std::filesystem::path manifest_path,
       Filesystem::Cwd().ReadFileToString(manifest_path / manifest_file);
   if (!read_result.ok()) {
     result = ErrorBuilder() << "Loading manifest `"
-                            << PathToUtf8String(manifest_path / manifest_file)
+                            << PathToString(manifest_path / manifest_file)
                             << "`: " << read_result.error();
     return result;
   }
@@ -119,14 +119,13 @@ auto InstallPaths::ReadManifest(std::filesystem::path manifest_path,
     if (token.empty()) {
       break;
     }
-    result->push_back(
-        PathToUtf8String(manifest_path / std::string_view(token)));
+    result->push_back(PathToString(manifest_path / std::string_view(token)));
     buffer = remainder;
   }
 
   if (result->empty()) {
     result = ErrorBuilder()
-             << "Manifest `" << PathToUtf8String(manifest_path / manifest_file)
+             << "Manifest `" << PathToString(manifest_path / manifest_file)
              << "` is empty";
   }
   return result;
@@ -169,7 +168,7 @@ auto InstallPaths::CheckMarkerFile() -> void {
   }
   if (!*access_result) {
     SetError(llvm::Twine("No install marker at path: ") +
-             PathToUtf8String(root_ / std::string_view(MarkerPath)));
+             PathToString(root_ / std::string_view(MarkerPath)));
     return;
   }
 

@@ -109,7 +109,7 @@ class ToolchainFileTest : public FileTestBase {
   auto GetArgReplacement(llvm::StringRef key) const
       -> std::optional<std::string> override {
     if (key == "core") {
-      return PathToUtf8String(data_->installation.core_package());
+      return PathToString(data_->installation.core_package());
     }
     return std::nullopt;
   }
@@ -310,7 +310,7 @@ auto ToolchainFileTest::GetDefaultArgs() const
                                                     : component_.str()),
           // Use the install path to exclude prelude files.
           "--exclude-dump-file-prefix=" +
-              PathToUtf8String(data_->installation.core_package()),
+              PathToString(data_->installation.core_package()),
       });
 
   if (component_ == "lex") {
@@ -393,7 +393,7 @@ auto ToolchainFileTest::DoExtraCheckReplacements(std::string& check_line) const
   // replace with that instead. Alternatively, consider adding the core
   // package to the VFS with a fixed name.
   absl::StrReplaceAll(
-      {{PathToUtf8String(data_->installation.core_package()), "{{.*}}"}},
+      {{PathToString(data_->installation.core_package()), "{{.*}}"}},
       &check_line);
 
   if (component_ == "driver") {
