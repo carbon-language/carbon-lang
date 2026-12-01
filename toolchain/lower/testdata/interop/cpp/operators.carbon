@@ -130,8 +130,8 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CDriver.Main(ptr %x, ptr %y) #0 !dbg !14 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CCheckEqWith.Main.7152d97258755740(ptr %x, ptr %y), !dbg !21
-// CHECK:STDOUT:   call void @_CCheckEq.Main.c3e8becdad130fe4(ptr %x, ptr %y), !dbg !24
+// CHECK:STDOUT:   call void @_CCheckEqWith.Main.41be73ed81d30d25(ptr %x, ptr %y), !dbg !21
+// CHECK:STDOUT:   call void @_CCheckEq.Main.bf94e68b9f9ff831(ptr %x, ptr %y), !dbg !24
 // CHECK:STDOUT:   ret void, !dbg !25
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -188,7 +188,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr i1 @"_CEqual:thunk:EqWith.5fc20a8665baac18.Core:Cpp"(ptr %self, ptr %other) #2 !dbg !27 {
+// CHECK:STDOUT: define weak_odr i1 @"_CEqual:thunk:EqWith.82e5a40fe416a5f0.Core:Cpp"(ptr %self, ptr %other) #2 !dbg !27 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.6.temp = alloca i1, align 1, !dbg !31
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.6.temp), !dbg !31
@@ -198,7 +198,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr i1 @"_CNotEqual:thunk:EqWith.5fc20a8665baac18.Core:Cpp"(ptr %self, ptr %other) #2 !dbg !33 {
+// CHECK:STDOUT: define weak_odr i1 @"_CNotEqual:thunk:EqWith.82e5a40fe416a5f0.Core:Cpp"(ptr %self, ptr %other) #2 !dbg !33 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.6.temp = alloca i1, align 1, !dbg !37
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.6.temp), !dbg !37
@@ -208,18 +208,18 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCheckEqWith.Main.7152d97258755740(ptr %x, ptr %y) #0 !dbg !39 {
+// CHECK:STDOUT: define linkonce_odr void @_CCheckEqWith.Main.41be73ed81d30d25(ptr %x, ptr %y) #0 !dbg !39 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.call = call i1 @"_CEqual:thunk:EqWith.5fc20a8665baac18.Core:Cpp"(ptr %x, ptr %y), !dbg !44
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.call = call i1 @"_CNotEqual:thunk:EqWith.5fc20a8665baac18.Core:Cpp"(ptr %x, ptr %y), !dbg !46
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.call = call i1 @"_CEqual:thunk:EqWith.82e5a40fe416a5f0.Core:Cpp"(ptr %x, ptr %y), !dbg !44
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.call = call i1 @"_CNotEqual:thunk:EqWith.82e5a40fe416a5f0.Core:Cpp"(ptr %x, ptr %y), !dbg !46
 // CHECK:STDOUT:   ret void, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCheckEq.Main.c3e8becdad130fe4(ptr %x, ptr %y) #0 !dbg !50 {
+// CHECK:STDOUT: define linkonce_odr void @_CCheckEq.Main.bf94e68b9f9ff831(ptr %x, ptr %y) #0 !dbg !50 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.call = call i1 @"_CEqual:thunk:EqWith.5fc20a8665baac18.Core:Cpp"(ptr %x, ptr %y), !dbg !55
-// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.call = call i1 @"_CNotEqual:thunk:EqWith.5fc20a8665baac18.Core:Cpp"(ptr %x, ptr %y), !dbg !57
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.call = call i1 @"_CEqual:thunk:EqWith.82e5a40fe416a5f0.Core:Cpp"(ptr %x, ptr %y), !dbg !55
+// CHECK:STDOUT:   %EqWith.WithSelf.NotEqual.call = call i1 @"_CNotEqual:thunk:EqWith.82e5a40fe416a5f0.Core:Cpp"(ptr %x, ptr %y), !dbg !57
 // CHECK:STDOUT:   ret void, !dbg !59
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -298,24 +298,24 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: !24 = !DILocation(line: 30, column: 3, scope: !14)
 // CHECK:STDOUT: !25 = !DILocation(line: 28, column: 1, scope: !14)
 // CHECK:STDOUT: !26 = !{!15, !16}
-// CHECK:STDOUT: !27 = distinct !DISubprogram(name: "Equal", linkageName: "_CEqual:thunk:EqWith.5fc20a8665baac18.Core:Cpp", scope: null, file: !4, line: 8, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !32)
+// CHECK:STDOUT: !27 = distinct !DISubprogram(name: "Equal", linkageName: "_CEqual:thunk:EqWith.82e5a40fe416a5f0.Core:Cpp", scope: null, file: !4, line: 8, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !32)
 // CHECK:STDOUT: !28 = !DILocalVariable(arg: 1, scope: !27, type: !7)
 // CHECK:STDOUT: !29 = !DILocalVariable(arg: 2, scope: !27, type: !7)
 // CHECK:STDOUT: !31 = !DILocation(line: 8, column: 15, scope: !27)
 // CHECK:STDOUT: !32 = !{!28, !29}
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "NotEqual", linkageName: "_CNotEqual:thunk:EqWith.5fc20a8665baac18.Core:Cpp", scope: null, file: !4, line: 12, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !38)
+// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "NotEqual", linkageName: "_CNotEqual:thunk:EqWith.82e5a40fe416a5f0.Core:Cpp", scope: null, file: !4, line: 12, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !38)
 // CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !7)
 // CHECK:STDOUT: !35 = !DILocalVariable(arg: 2, scope: !33, type: !7)
 // CHECK:STDOUT: !37 = !DILocation(line: 12, column: 15, scope: !33)
 // CHECK:STDOUT: !38 = !{!34, !35}
-// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "CheckEqWith", linkageName: "_CCheckEqWith.Main.7152d97258755740", scope: null, file: !4, line: 18, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !49)
+// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "CheckEqWith", linkageName: "_CCheckEqWith.Main.41be73ed81d30d25", scope: null, file: !4, line: 18, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !49)
 // CHECK:STDOUT: !40 = !DILocalVariable(arg: 1, scope: !39, type: !7)
 // CHECK:STDOUT: !41 = !DILocalVariable(arg: 2, scope: !39, type: !7)
 // CHECK:STDOUT: !44 = !DILocation(line: 19, column: 3, scope: !39)
 // CHECK:STDOUT: !46 = !DILocation(line: 20, column: 3, scope: !39)
 // CHECK:STDOUT: !48 = !DILocation(line: 18, column: 1, scope: !39)
 // CHECK:STDOUT: !49 = !{!40, !41}
-// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "CheckEq", linkageName: "_CCheckEq.Main.c3e8becdad130fe4", scope: null, file: !4, line: 23, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !60)
+// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "CheckEq", linkageName: "_CCheckEq.Main.bf94e68b9f9ff831", scope: null, file: !4, line: 23, type: !9, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !60)
 // CHECK:STDOUT: !51 = !DILocalVariable(arg: 1, scope: !50, type: !7)
 // CHECK:STDOUT: !52 = !DILocalVariable(arg: 2, scope: !50, type: !7)
 // CHECK:STDOUT: !55 = !DILocation(line: 24, column: 3, scope: !50)
@@ -362,8 +362,8 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CDriver.Main(ptr %x, ptr %y) #0 !dbg !83 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CCheckOrderedWith.Main.b948edeb3216062b(ptr %x, ptr %y), !dbg !90
-// CHECK:STDOUT:   call void @_CCheckOrdered.Main.6bee2bb7cb1a3b16(ptr %x, ptr %y), !dbg !93
+// CHECK:STDOUT:   call void @_CCheckOrderedWith.Main.7f1708850028bfec(ptr %x, ptr %y), !dbg !90
+// CHECK:STDOUT:   call void @_CCheckOrdered.Main.0eaa1944698eee22(ptr %x, ptr %y), !dbg !93
 // CHECK:STDOUT:   ret void, !dbg !94
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -472,7 +472,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr i1 @"_CLess:thunk:OrderedWith.f3924169c098de0f.Core:Cpp"(ptr %self, ptr %other) #2 !dbg !96 {
+// CHECK:STDOUT: define weak_odr i1 @"_CLess:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp"(ptr %self, ptr %other) #2 !dbg !96 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.6.temp = alloca i1, align 1, !dbg !100
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.6.temp), !dbg !100
@@ -482,7 +482,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr i1 @"_CLessOrEquivalent:thunk:OrderedWith.f3924169c098de0f.Core:Cpp"(ptr %self, ptr %other) #2 !dbg !102 {
+// CHECK:STDOUT: define weak_odr i1 @"_CLessOrEquivalent:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp"(ptr %self, ptr %other) #2 !dbg !102 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.6.temp = alloca i1, align 1, !dbg !106
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.6.temp), !dbg !106
@@ -492,7 +492,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr i1 @"_CGreater:thunk:OrderedWith.f3924169c098de0f.Core:Cpp"(ptr %self, ptr %other) #2 !dbg !108 {
+// CHECK:STDOUT: define weak_odr i1 @"_CGreater:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp"(ptr %self, ptr %other) #2 !dbg !108 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.6.temp = alloca i1, align 1, !dbg !112
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.6.temp), !dbg !112
@@ -502,7 +502,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr i1 @"_CGreaterOrEquivalent:thunk:OrderedWith.f3924169c098de0f.Core:Cpp"(ptr %self, ptr %other) #2 !dbg !114 {
+// CHECK:STDOUT: define weak_odr i1 @"_CGreaterOrEquivalent:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp"(ptr %self, ptr %other) #2 !dbg !114 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.6.temp = alloca i1, align 1, !dbg !118
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.6.temp), !dbg !118
@@ -512,22 +512,22 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCheckOrderedWith.Main.b948edeb3216062b(ptr %x, ptr %y) #0 !dbg !120 {
+// CHECK:STDOUT: define linkonce_odr void @_CCheckOrderedWith.Main.7f1708850028bfec(ptr %x, ptr %y) #0 !dbg !120 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.call = call i1 @"_CLess:thunk:OrderedWith.f3924169c098de0f.Core:Cpp"(ptr %x, ptr %y), !dbg !125
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.call = call i1 @"_CGreater:thunk:OrderedWith.f3924169c098de0f.Core:Cpp"(ptr %x, ptr %y), !dbg !127
-// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.call = call i1 @"_CLessOrEquivalent:thunk:OrderedWith.f3924169c098de0f.Core:Cpp"(ptr %x, ptr %y), !dbg !129
-// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.call = call i1 @"_CGreaterOrEquivalent:thunk:OrderedWith.f3924169c098de0f.Core:Cpp"(ptr %x, ptr %y), !dbg !131
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.call = call i1 @"_CLess:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp"(ptr %x, ptr %y), !dbg !125
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.call = call i1 @"_CGreater:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp"(ptr %x, ptr %y), !dbg !127
+// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.call = call i1 @"_CLessOrEquivalent:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp"(ptr %x, ptr %y), !dbg !129
+// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.call = call i1 @"_CGreaterOrEquivalent:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp"(ptr %x, ptr %y), !dbg !131
 // CHECK:STDOUT:   ret void, !dbg !133
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCheckOrdered.Main.6bee2bb7cb1a3b16(ptr %x, ptr %y) #0 !dbg !135 {
+// CHECK:STDOUT: define linkonce_odr void @_CCheckOrdered.Main.0eaa1944698eee22(ptr %x, ptr %y) #0 !dbg !135 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.call = call i1 @"_CLess:thunk:OrderedWith.f3924169c098de0f.Core:Cpp"(ptr %x, ptr %y), !dbg !140
-// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.call = call i1 @"_CGreater:thunk:OrderedWith.f3924169c098de0f.Core:Cpp"(ptr %x, ptr %y), !dbg !142
-// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.call = call i1 @"_CLessOrEquivalent:thunk:OrderedWith.f3924169c098de0f.Core:Cpp"(ptr %x, ptr %y), !dbg !144
-// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.call = call i1 @"_CGreaterOrEquivalent:thunk:OrderedWith.f3924169c098de0f.Core:Cpp"(ptr %x, ptr %y), !dbg !146
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Less.call = call i1 @"_CLess:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp"(ptr %x, ptr %y), !dbg !140
+// CHECK:STDOUT:   %OrderedWith.WithSelf.Greater.call = call i1 @"_CGreater:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp"(ptr %x, ptr %y), !dbg !142
+// CHECK:STDOUT:   %OrderedWith.WithSelf.LessOrEquivalent.call = call i1 @"_CLessOrEquivalent:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp"(ptr %x, ptr %y), !dbg !144
+// CHECK:STDOUT:   %OrderedWith.WithSelf.GreaterOrEquivalent.call = call i1 @"_CGreaterOrEquivalent:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp"(ptr %x, ptr %y), !dbg !146
 // CHECK:STDOUT:   ret void, !dbg !148
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -665,27 +665,27 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: !93 = !DILocation(line: 42, column: 3, scope: !83)
 // CHECK:STDOUT: !94 = !DILocation(line: 40, column: 1, scope: !83)
 // CHECK:STDOUT: !95 = !{!84, !85}
-// CHECK:STDOUT: !96 = distinct !DISubprogram(name: "Less", linkageName: "_CLess:thunk:OrderedWith.f3924169c098de0f.Core:Cpp", scope: null, file: !81, line: 8, type: !13, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !101)
+// CHECK:STDOUT: !96 = distinct !DISubprogram(name: "Less", linkageName: "_CLess:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp", scope: null, file: !81, line: 8, type: !13, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !101)
 // CHECK:STDOUT: !97 = !DILocalVariable(arg: 1, scope: !96, type: !7)
 // CHECK:STDOUT: !98 = !DILocalVariable(arg: 2, scope: !96, type: !7)
 // CHECK:STDOUT: !100 = !DILocation(line: 8, column: 15, scope: !96)
 // CHECK:STDOUT: !101 = !{!97, !98}
-// CHECK:STDOUT: !102 = distinct !DISubprogram(name: "LessOrEquivalent", linkageName: "_CLessOrEquivalent:thunk:OrderedWith.f3924169c098de0f.Core:Cpp", scope: null, file: !81, line: 16, type: !13, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !107)
+// CHECK:STDOUT: !102 = distinct !DISubprogram(name: "LessOrEquivalent", linkageName: "_CLessOrEquivalent:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp", scope: null, file: !81, line: 16, type: !13, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !107)
 // CHECK:STDOUT: !103 = !DILocalVariable(arg: 1, scope: !102, type: !7)
 // CHECK:STDOUT: !104 = !DILocalVariable(arg: 2, scope: !102, type: !7)
 // CHECK:STDOUT: !106 = !DILocation(line: 16, column: 15, scope: !102)
 // CHECK:STDOUT: !107 = !{!103, !104}
-// CHECK:STDOUT: !108 = distinct !DISubprogram(name: "Greater", linkageName: "_CGreater:thunk:OrderedWith.f3924169c098de0f.Core:Cpp", scope: null, file: !81, line: 12, type: !13, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !113)
+// CHECK:STDOUT: !108 = distinct !DISubprogram(name: "Greater", linkageName: "_CGreater:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp", scope: null, file: !81, line: 12, type: !13, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !113)
 // CHECK:STDOUT: !109 = !DILocalVariable(arg: 1, scope: !108, type: !7)
 // CHECK:STDOUT: !110 = !DILocalVariable(arg: 2, scope: !108, type: !7)
 // CHECK:STDOUT: !112 = !DILocation(line: 12, column: 15, scope: !108)
 // CHECK:STDOUT: !113 = !{!109, !110}
-// CHECK:STDOUT: !114 = distinct !DISubprogram(name: "GreaterOrEquivalent", linkageName: "_CGreaterOrEquivalent:thunk:OrderedWith.f3924169c098de0f.Core:Cpp", scope: null, file: !81, line: 20, type: !13, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !119)
+// CHECK:STDOUT: !114 = distinct !DISubprogram(name: "GreaterOrEquivalent", linkageName: "_CGreaterOrEquivalent:thunk:OrderedWith.e6193da7a6747eee.Core:Cpp", scope: null, file: !81, line: 20, type: !13, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !119)
 // CHECK:STDOUT: !115 = !DILocalVariable(arg: 1, scope: !114, type: !7)
 // CHECK:STDOUT: !116 = !DILocalVariable(arg: 2, scope: !114, type: !7)
 // CHECK:STDOUT: !118 = !DILocation(line: 20, column: 15, scope: !114)
 // CHECK:STDOUT: !119 = !{!115, !116}
-// CHECK:STDOUT: !120 = distinct !DISubprogram(name: "CheckOrderedWith", linkageName: "_CCheckOrderedWith.Main.b948edeb3216062b", scope: null, file: !81, line: 26, type: !9, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !134)
+// CHECK:STDOUT: !120 = distinct !DISubprogram(name: "CheckOrderedWith", linkageName: "_CCheckOrderedWith.Main.7f1708850028bfec", scope: null, file: !81, line: 26, type: !9, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !134)
 // CHECK:STDOUT: !121 = !DILocalVariable(arg: 1, scope: !120, type: !7)
 // CHECK:STDOUT: !122 = !DILocalVariable(arg: 2, scope: !120, type: !7)
 // CHECK:STDOUT: !125 = !DILocation(line: 27, column: 3, scope: !120)
@@ -694,7 +694,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: !131 = !DILocation(line: 30, column: 3, scope: !120)
 // CHECK:STDOUT: !133 = !DILocation(line: 26, column: 1, scope: !120)
 // CHECK:STDOUT: !134 = !{!121, !122}
-// CHECK:STDOUT: !135 = distinct !DISubprogram(name: "CheckOrdered", linkageName: "_CCheckOrdered.Main.6bee2bb7cb1a3b16", scope: null, file: !81, line: 33, type: !9, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !149)
+// CHECK:STDOUT: !135 = distinct !DISubprogram(name: "CheckOrdered", linkageName: "_CCheckOrdered.Main.0eaa1944698eee22", scope: null, file: !81, line: 33, type: !9, spFlags: DISPFlagDefinition, unit: !82, retainedNodes: !149)
 // CHECK:STDOUT: !136 = !DILocalVariable(arg: 1, scope: !135, type: !7)
 // CHECK:STDOUT: !137 = !DILocalVariable(arg: 2, scope: !135, type: !7)
 // CHECK:STDOUT: !140 = !DILocation(line: 34, column: 3, scope: !135)
@@ -723,7 +723,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CDriver.Main(ptr sret([4 x i8]) %return, ptr %x, ptr %y) #0 !dbg !156 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CCheckAdd.Main.6fc848e265e5367e(ptr %return, ptr %x, ptr %y), !dbg !166
+// CHECK:STDOUT:   call void @_CCheckAdd.Main.f56f76d97f9aa575(ptr %return, ptr %x, ptr %y), !dbg !166
 // CHECK:STDOUT:   ret void, !dbg !167
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -754,7 +754,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddWith.aff3be28998713d0.Core:Cpp"(ptr sret([4 x i8]) %return, ptr %self, ptr %other) #2 !dbg !169 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddWith.5e5110af3285079a.Core:Cpp"(ptr sret([4 x i8]) %return, ptr %self, ptr %other) #2 !dbg !169 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_Zpl4AddAS_.carbon_thunk.__(ptr %self, ptr %other, ptr %return), !dbg !173
 // CHECK:STDOUT:   ret void, !dbg !173
@@ -778,17 +778,17 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.e51804e58e7431fe.Core:AddA.Cpp"(ptr %self, ptr %other) #2 !dbg !175 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:AddAssignWith.7a3b04bd28d61b72.Core:AddA.Cpp"(ptr %self, ptr %other) #2 !dbg !175 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN4AddApLES_.carbon_thunk.__(ptr %self, ptr %other), !dbg !179
 // CHECK:STDOUT:   ret void, !dbg !179
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCheckAdd.Main.6fc848e265e5367e(ptr sret([4 x i8]) %return, ptr %x, ptr %y) #0 !dbg !181 {
+// CHECK:STDOUT: define linkonce_odr void @_CCheckAdd.Main.f56f76d97f9aa575(ptr sret([4 x i8]) %return, ptr %x, ptr %y) #0 !dbg !181 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.e51804e58e7431fe.Core:AddA.Cpp"(ptr %x, ptr %y), !dbg !188
-// CHECK:STDOUT:   call void @"_COp:thunk:AddWith.aff3be28998713d0.Core:Cpp"(ptr %return, ptr %x, ptr %y), !dbg !190
+// CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.7a3b04bd28d61b72.Core:AddA.Cpp"(ptr %x, ptr %y), !dbg !188
+// CHECK:STDOUT:   call void @"_COp:thunk:AddWith.5e5110af3285079a.Core:Cpp"(ptr %return, ptr %x, ptr %y), !dbg !190
 // CHECK:STDOUT:   ret void, !dbg !192
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -875,17 +875,17 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: !166 = !DILocation(line: 24, column: 10, scope: !156)
 // CHECK:STDOUT: !167 = !DILocation(line: 24, column: 3, scope: !156)
 // CHECK:STDOUT: !168 = !{!157, !158}
-// CHECK:STDOUT: !169 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddWith.aff3be28998713d0.Core:Cpp", scope: null, file: !154, line: 8, type: !13, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !174)
+// CHECK:STDOUT: !169 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddWith.5e5110af3285079a.Core:Cpp", scope: null, file: !154, line: 8, type: !13, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !174)
 // CHECK:STDOUT: !170 = !DILocalVariable(arg: 1, scope: !169, type: !7)
 // CHECK:STDOUT: !171 = !DILocalVariable(arg: 2, scope: !169, type: !7)
 // CHECK:STDOUT: !173 = !DILocation(line: 8, column: 15, scope: !169)
 // CHECK:STDOUT: !174 = !{!170, !171}
-// CHECK:STDOUT: !175 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.e51804e58e7431fe.Core:AddA.Cpp", scope: null, file: !154, line: 12, type: !9, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !180)
+// CHECK:STDOUT: !175 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.7a3b04bd28d61b72.Core:AddA.Cpp", scope: null, file: !154, line: 12, type: !9, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !180)
 // CHECK:STDOUT: !176 = !DILocalVariable(arg: 1, scope: !175, type: !7)
 // CHECK:STDOUT: !177 = !DILocalVariable(arg: 2, scope: !175, type: !7)
 // CHECK:STDOUT: !179 = !DILocation(line: 12, column: 8, scope: !175)
 // CHECK:STDOUT: !180 = !{!176, !177}
-// CHECK:STDOUT: !181 = distinct !DISubprogram(name: "CheckAdd", linkageName: "_CCheckAdd.Main.6fc848e265e5367e", scope: null, file: !154, line: 18, type: !13, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !193)
+// CHECK:STDOUT: !181 = distinct !DISubprogram(name: "CheckAdd", linkageName: "_CCheckAdd.Main.f56f76d97f9aa575", scope: null, file: !154, line: 18, type: !13, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !193)
 // CHECK:STDOUT: !182 = !DILocalVariable(arg: 1, scope: !181, type: !7)
 // CHECK:STDOUT: !183 = !DILocalVariable(arg: 2, scope: !181, type: !7)
 // CHECK:STDOUT: !188 = !DILocation(line: 19, column: 3, scope: !181)

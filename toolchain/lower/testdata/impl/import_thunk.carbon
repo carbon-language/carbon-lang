@@ -101,7 +101,7 @@ fn Test(a: A) -> C {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_CF:thunk:I.6a2feaaa6331eb92.Main:61ea2aba74ab3bf1:I.Main"(ptr sret({ i32 }) %return, ptr %a) #1 !dbg !51 {
+// CHECK:STDOUT: define weak_odr void @"_CF:thunk:I.e76857549f5899e0.Main:61ea2aba74ab3bf1:I.Main"(ptr sret({ i32 }) %return, ptr %a) #1 !dbg !51 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc20_19.1.temp = alloca { i32 }, align 4, !dbg !54
 // CHECK:STDOUT:   %.loc20_19.2.temp = alloca { i32 }, align 4, !dbg !54
@@ -151,7 +151,7 @@ fn Test(a: A) -> C {
 // CHECK:STDOUT: !48 = !DILocation(line: 20, column: 28, scope: !42)
 // CHECK:STDOUT: !49 = !DILocation(line: 20, column: 21, scope: !42)
 // CHECK:STDOUT: !50 = !{!43}
-// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:I.6a2feaaa6331eb92.Main:61ea2aba74ab3bf1:I.Main", scope: null, file: !18, line: 20, type: !23, spFlags: DISPFlagDefinition, unit: !19, retainedNodes: !55)
+// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:I.e76857549f5899e0.Main:61ea2aba74ab3bf1:I.Main", scope: null, file: !18, line: 20, type: !23, spFlags: DISPFlagDefinition, unit: !19, retainedNodes: !55)
 // CHECK:STDOUT: !52 = !DILocalVariable(arg: 1, scope: !51, type: !21)
 // CHECK:STDOUT: !54 = !DILocation(line: 20, column: 3, scope: !51)
 // CHECK:STDOUT: !55 = !{!52}
@@ -175,7 +175,7 @@ fn Test(a: A) -> C {
 // CHECK:STDOUT:   ret void, !dbg !65
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_CF:thunk:I.f5faeaa774ca256e.Main:61ea2aba74ab3bf1:I.Main"(ptr sret({ i32 }), ptr)
+// CHECK:STDOUT: declare void @"_CF:thunk:I.1679ea4fa5289cb9.Main:61ea2aba74ab3bf1:I.Main"(ptr sret({ i32 }), ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_CF.61ea2aba74ab3bf1:I.Main"(ptr sret({ i32 }), ptr)
 // CHECK:STDOUT:
@@ -224,7 +224,7 @@ fn Test(a: A) -> C {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_CF:thunk:I.d0cc85b6c89517e3.Main:X.Main:I.Main"(ptr sret({ i32 }) %return, ptr %a) #1 !dbg !78 {
+// CHECK:STDOUT: define weak_odr void @"_CF:thunk:I.a968aca6b208ee84.Main:X.Main:I.Main"(ptr sret({ i32 }) %return, ptr %a) #1 !dbg !78 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc9_19.1.temp = alloca { i32 }, align 4, !dbg !81
 // CHECK:STDOUT:   %.loc9_19.2.temp = alloca { i32 }, align 4, !dbg !81
@@ -266,7 +266,7 @@ fn Test(a: A) -> C {
 // CHECK:STDOUT: !75 = !DILocation(line: 9, column: 28, scope: !69)
 // CHECK:STDOUT: !76 = !DILocation(line: 9, column: 21, scope: !69)
 // CHECK:STDOUT: !77 = !{!70}
-// CHECK:STDOUT: !78 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:I.d0cc85b6c89517e3.Main:X.Main:I.Main", scope: null, file: !67, line: 9, type: !23, spFlags: DISPFlagDefinition, unit: !68, retainedNodes: !82)
+// CHECK:STDOUT: !78 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:I.a968aca6b208ee84.Main:X.Main:I.Main", scope: null, file: !67, line: 9, type: !23, spFlags: DISPFlagDefinition, unit: !68, retainedNodes: !82)
 // CHECK:STDOUT: !79 = !DILocalVariable(arg: 1, scope: !78, type: !21)
 // CHECK:STDOUT: !81 = !DILocation(line: 9, column: 3, scope: !78)
 // CHECK:STDOUT: !82 = !{!79}
@@ -290,7 +290,7 @@ fn Test(a: A) -> C {
 // CHECK:STDOUT:   ret void, !dbg !92
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_CF:thunk:I.4980a17f6b368c72.Main:X.Main:I.Main"(ptr sret({ i32 }), ptr)
+// CHECK:STDOUT: declare void @"_CF:thunk:I.caccd952e6fd782d.Main:X.Main:I.Main"(ptr sret({ i32 }), ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_CF.X.Main:I.Main"(ptr sret({ i32 }), ptr)
 // CHECK:STDOUT:

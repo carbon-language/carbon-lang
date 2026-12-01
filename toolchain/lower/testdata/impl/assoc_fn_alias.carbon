@@ -116,12 +116,12 @@ fn Call2(c: C) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCall2.Main(ptr %c) #0 !dbg !52 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Call.call = call i32 @_CCall.Main.0676fa98bb7dbd66(ptr %c), !dbg !56
+// CHECK:STDOUT:   %Call.call = call i32 @_CCall.Main.34fa88f3f6206994(ptr %c), !dbg !56
 // CHECK:STDOUT:   ret void, !dbg !57
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CCall.Main.0676fa98bb7dbd66(ptr %i) #0 !dbg !59 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CCall.Main.34fa88f3f6206994(ptr %i) #0 !dbg !59 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %I.WithSelf.F.call = call i32 @_CF.C.Main(ptr %i), !dbg !64
 // CHECK:STDOUT:   ret i32 %I.WithSelf.F.call, !dbg !65
@@ -152,7 +152,7 @@ fn Call2(c: C) {
 // CHECK:STDOUT: !56 = !DILocation(line: 22, column: 3, scope: !52)
 // CHECK:STDOUT: !57 = !DILocation(line: 21, column: 1, scope: !52)
 // CHECK:STDOUT: !58 = !{!53}
-// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main.0676fa98bb7dbd66", scope: null, file: !40, line: 17, type: !23, spFlags: DISPFlagDefinition, unit: !41, retainedNodes: !66)
+// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main.34fa88f3f6206994", scope: null, file: !40, line: 17, type: !23, spFlags: DISPFlagDefinition, unit: !41, retainedNodes: !66)
 // CHECK:STDOUT: !60 = !DILocalVariable(arg: 1, scope: !59, type: !21)
 // CHECK:STDOUT: !64 = !DILocation(line: 18, column: 10, scope: !59)
 // CHECK:STDOUT: !65 = !DILocation(line: 18, column: 3, scope: !59)

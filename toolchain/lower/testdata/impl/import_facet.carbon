@@ -92,7 +92,7 @@ fn F(d: D(i32)) -> i32* {
 // CHECK:STDOUT: ; ModuleID = 'd.carbon'
 // CHECK:STDOUT: source_filename = "d.carbon"
 // CHECK:STDOUT:
-// CHECK:STDOUT: @C.val.1e1.anon = internal constant {} zeroinitializer
+// CHECK:STDOUT: @C.val.7cf.anon = internal constant {} zeroinitializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define ptr @_CF.Main(ptr %d) #0 !dbg !15 {
@@ -100,7 +100,7 @@ fn F(d: D(i32)) -> i32* {
 // CHECK:STDOUT:   %.loc5_21.1.temp = alloca {}, align 1, !dbg !20
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc5_21.1.temp), !dbg !20
 // CHECK:STDOUT:   call void @"_CGetI.D.eb057aa32837c84e.Main:I.Main.55456748a8a2eb70"(ptr %.loc5_21.1.temp, ptr %d), !dbg !20
-// CHECK:STDOUT:   %C.GetC.call = call ptr @_CGetC.C.Main.ba9e1b1212a208fc(ptr %.loc5_21.1.temp), !dbg !20
+// CHECK:STDOUT:   %C.GetC.call = call ptr @_CGetC.C.Main.dcf5da1c4c24a6c5(ptr %.loc5_21.1.temp), !dbg !20
 // CHECK:STDOUT:   ret ptr %C.GetC.call, !dbg !21
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -109,12 +109,12 @@ fn F(d: D(i32)) -> i32* {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @"_CGetI.D.eb057aa32837c84e.Main:I.Main.55456748a8a2eb70"(ptr sret({}) %return, ptr %self) #0 !dbg !23 {
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @C.val.1e1.anon, i64 0, i1 false), !dbg !28
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %return, ptr align 1 @C.val.7cf.anon, i64 0, i1 false), !dbg !28
 // CHECK:STDOUT:   ret void, !dbg !28
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @_CGetC.C.Main.ba9e1b1212a208fc(ptr %self) #0 !dbg !30 {
+// CHECK:STDOUT: define linkonce_odr ptr @_CGetC.C.Main.dcf5da1c4c24a6c5(ptr %self) #0 !dbg !30 {
 // CHECK:STDOUT:   %1 = alloca ptr, align 8, !dbg !35
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %1), !dbg !35
 // CHECK:STDOUT:   store ptr poison, ptr %1, align 8, !dbg !35
@@ -149,7 +149,7 @@ fn F(d: D(i32)) -> i32* {
 // CHECK:STDOUT: !24 = !DILocalVariable(arg: 1, scope: !23, type: !12)
 // CHECK:STDOUT: !28 = !DILocation(line: 7, column: 7, scope: !23)
 // CHECK:STDOUT: !29 = !{!24}
-// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "GetC", linkageName: "_CGetC.C.Main.ba9e1b1212a208fc", scope: null, file: !4, line: 4, type: !14, spFlags: DISPFlagDefinition, unit: !11, retainedNodes: !39)
+// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "GetC", linkageName: "_CGetC.C.Main.dcf5da1c4c24a6c5", scope: null, file: !4, line: 4, type: !14, spFlags: DISPFlagDefinition, unit: !11, retainedNodes: !39)
 // CHECK:STDOUT: !31 = !DILocalVariable(arg: 1, scope: !30, type: !12)
 // CHECK:STDOUT: !35 = !DILocation(line: 5, column: 5, scope: !30)
 // CHECK:STDOUT: !37 = !DILocation(line: 6, column: 12, scope: !30)
