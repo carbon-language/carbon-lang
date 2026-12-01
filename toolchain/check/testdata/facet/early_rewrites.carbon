@@ -359,6 +359,20 @@ fn G(generic T: J where .J1 = D) {
   F(T);
 }
 
+// --- named_constraint_before_early_rewrite.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+  let Z2: type;
+}
+constraint N {
+  extend require impls Z where .Z1 = ();
+}
+
+// No cycle because N sets `.Z1 = ()` first.
+fn F(unused generic T: N where .Z1 = .Z2 and .Z2 = .Z1) {}
+
 // --- early_rewrite_of_compound_access.carbon
 library "[[@TEST_NAME]]";
 

@@ -31,8 +31,8 @@ interface J {}
 // CHECK:STDERR:        ╭─┤ fail_rewrite_in_facet_type_before_missing_impl.carbon:[[@LINE+8]]:1
 // CHECK:STDERR: ->     │ impl forall [T: type] T as I where .X = () and .X impls J {}
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: constraint `I where () impls J and .(I.X) = ()` being implemented
-// CHECK:STDERR:        ·    ┃        requires that `()` implements `J`
+// CHECK:STDERR:        · ┗━━┫ error: constraint `I where .(I.X) impls J and .(I.X) = ()` being
+// CHECK:STDERR:        ·    ┃        implemented requires that `()` implements `J`
 // CHECK:STDERR:        ·    ┃        [IdentifiedRequireImplsNotImplemented]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

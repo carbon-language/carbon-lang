@@ -197,17 +197,27 @@ static auto PerformImplWitnessAccessAndSubstitute(
   auto access_id =
       GetOrAddInst<SemIR::ImplWitnessAccess>(context, loc_id, access);
 
-  if (!context.where_stack().empty()) {
-    if (auto target = TryGetWhereStackRewriteTarget(
-            context,
-            context.insts().GetAs<SemIR::ImplWitnessAccess>(access_id))) {
-      if (auto result = context.where_stack().Peek().rewrites.Lookup(*target)) {
-        return GetOrAddInst<SemIR::ImplWitnessAccessSubstituted>(
-            context, loc_id,
-            {.type_id = access.type_id,
-             .impl_witness_access_id = access_id,
-             .value_id = result.value()});
-      }
+  if (context.where_stack().empty()) {
+    return access_id;
+  }
+
+  // The ImplWitnessAccess may have evaluated to some other value already. In
+  // that case we don't substitute from the `where_stack` with something that
+  // may contradict.
+  auto const_access_id = context.constant_values().GetConstantInstId(access_id);
+  auto const_access =
+      context.insts().TryGetAs<SemIR::ImplWitnessAccess>(const_access_id);
+  if (!const_access) {
+    return access_id;
+  }
+
+  if (auto target = TryGetWhereStackRewriteTarget(context, *const_access)) {
+    if (auto result = context.where_stack().Peek().rewrites.Lookup(*target)) {
+      return GetOrAddInst<SemIR::ImplWitnessAccessSubstituted>(
+          context, loc_id,
+          {.type_id = access.type_id,
+           .impl_witness_access_id = access_id,
+           .value_id = result.value()});
     }
   }
 

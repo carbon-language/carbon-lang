@@ -869,7 +869,7 @@ constraint N {
   // CHECK:STDERR:        ╭─┤ fail_rewrite_cycle.carbon:[[@LINE+7]]:17
   // CHECK:STDERR: ->     │   require impls Z where .Z1 = .Z2 and .Z2 = .Z1;
   // CHECK:STDERR:        ·                 ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(Z.Z2)`
+  // CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(Z.Z1)`
   // CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

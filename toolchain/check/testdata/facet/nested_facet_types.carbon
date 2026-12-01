@@ -197,7 +197,7 @@ interface Z {
 // CHECK:STDERR: ->     │ fn F(unused generic FF: (Z where .T = .U) where .U = .T) {}
 // CHECK:STDERR:        ·                         ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                         ┗━━┫ error: found cycle in facet type constraint for
-// CHECK:STDERR:        ·                            ┃        `.(Z.U)`
+// CHECK:STDERR:        ·                            ┃        `.(Z.T)`
 // CHECK:STDERR:        ·                            ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
