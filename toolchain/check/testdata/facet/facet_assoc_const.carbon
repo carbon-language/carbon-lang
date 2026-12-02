@@ -1022,7 +1022,7 @@ fn F(generic T: N & Y where .X1 = {} and .Y1 = .X2) -> T.Y1 {
   return ();
 }
 
-// --- fail_cycle_unused_facet_type.carbon
+// --- fail_unused_facet_type_cycle.carbon
 library "[[@TEST_NAME]]";
 
 interface X { let X1: type; let X2: type; }
@@ -1040,7 +1040,7 @@ interface X { let X1: type; let X2: type; }
 // Either way, this error must persist regardless of when/how rewrite
 // constraints are resolved.
 //
-// CHECK:STDERR:        ╭─┤ fail_cycle_unused_facet_type.carbon:[[@LINE+7]]:11
+// CHECK:STDERR:        ╭─┤ fail_unused_facet_type_cycle.carbon:[[@LINE+7]]:11
 // CHECK:STDERR: ->     │ alias A = X where .X1 = .X2 and .X2 = .X1;
 // CHECK:STDERR:        ·           ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(X.X2)`
@@ -1049,7 +1049,7 @@ interface X { let X1: type; let X2: type; }
 // CHECK:STDERR:
 alias A = X where .X1 = .X2 and .X2 = .X1;
 
-// --- fail_todo_same_constant_type_different_order.carbon
+// --- same_constant_type_different_order.carbon
 library "[[@TEST_NAME]]";
 
 interface X { let X1: type; let X2: type; }
@@ -1057,6 +1057,25 @@ interface X { let X1: type; let X2: type; }
 // Issue #2409 makes the case that the order of constraints in a facet
 // type does not change its type. So both of these facet types should be
 // the same type (and same constant id internally).
+
+class Wrap(T: type) {}
+class SameType[T: type](_: Wrap(T), _: Wrap(T)) {}
+
+alias A = SameType({} as Wrap(X where .X1 = () and .X2 = {}),
+                   {} as Wrap(X where .X2 = {} and .X1 = ()));
+
+// --- fail_todo_facet_type_preserved_in_generic_facet_type.carbon
+library "[[@TEST_NAME]]";
+
+interface X { let X1: type; let X2: type; }
+
+// Issue #2409 makes the case that the order of constraints in a facet
+// type does not change its type. So both of these facet types should be
+// the same type (and same constant id internally).
+
+// Here we test that equality by putting a facet type into a generic facet
+// type `Expected(U)`, ensuring that the facet type is not modified by
+// appearing in the specific argument for another facet type.
 
 interface Expected(U: type) {}
 impl forall [T: type] T as Expected(T) {}
@@ -1066,7 +1085,7 @@ class SameType(U: type, T: Expected(U)) {}
 // identifying `Expected(X where .X1 = () and .X2 = {})` which causes a
 // type mismatch. We end up with `T` being substituted into those rewrite
 // constraints.
-// CHECK:STDERR:        ╭─┤ fail_todo_same_constant_type_different_order.carbon:[[@LINE+15]]:11
+// CHECK:STDERR:        ╭─┤ fail_todo_facet_type_preserved_in_generic_facet_type.carbon:[[@LINE+15]]:11
 // CHECK:STDERR:        │ class SameType(U: type, T: Expected(U)) {}
 // CHECK:STDERR:        ·       ────┬───
 // CHECK:STDERR:        ·           ╰──┤ while deducing parameters of generic declared here
