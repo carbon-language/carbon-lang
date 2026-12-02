@@ -270,177 +270,177 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %I.type: type = facet_type <@I> [concrete]
-// CHECK:STDOUT:   %Self.37e: %I.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %I.WithSelf.F.type.de2: type = fn_type @I.WithSelf.F, @I.WithSelf(%Self.37e) [symbolic]
+// CHECK:STDOUT:   %Self.c2f: %I.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %I.WithSelf.F.type.845: type = fn_type @I.WithSelf.F, @I.WithSelf(%Self.c2f) [symbolic]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.20b: %I.WithSelf.F.type.de2 = struct_value () [symbolic]
+// CHECK:STDOUT:   %I.WithSelf.F.87d: %I.WithSelf.F.type.845 = struct_value () [symbolic]
 // CHECK:STDOUT:   %I.assoc_type: type = assoc_entity_type @I [concrete]
-// CHECK:STDOUT:   %assoc0.e24: %I.assoc_type = assoc_entity element0, @I.WithSelf.%I.WithSelf.F.decl [concrete]
+// CHECK:STDOUT:   %assoc0.e22: %I.assoc_type = assoc_entity element0, @I.WithSelf.%I.WithSelf.F.decl [concrete]
 // CHECK:STDOUT:   %NoF: type = class_type @NoF [concrete]
 // CHECK:STDOUT:   %.6c7: <witness> = impl_self_witness %NoF, @I [symbolic_self]
-// CHECK:STDOUT:   %I.impl_witness.ff5: <witness> = impl_witness @NoF.as.I.impl.%I.impl_witness_table [concrete]
-// CHECK:STDOUT:   %I.facet.eb1: %I.type = facet_value %NoF, (%I.impl_witness.ff5) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.type.37a: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.eb1) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.d9b: %I.WithSelf.F.type.37a = struct_value () [concrete]
+// CHECK:STDOUT:   %I.impl_witness.ea9: <witness> = impl_witness @NoF.as.I.impl.%I.impl_witness_table [concrete]
+// CHECK:STDOUT:   %I.facet.27f: %I.type = facet_value %NoF, (%I.impl_witness.ea9) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.type.e18: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.27f) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.0b7: %I.WithSelf.F.type.e18 = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %FNotFunction: type = class_type @FNotFunction [concrete]
 // CHECK:STDOUT:   %.d4c: <witness> = impl_self_witness %FNotFunction, @I [symbolic_self]
-// CHECK:STDOUT:   %I.impl_witness.ef7: <witness> = impl_witness @FNotFunction.as.I.impl.%I.impl_witness_table [concrete]
+// CHECK:STDOUT:   %I.impl_witness.9e0: <witness> = impl_witness @FNotFunction.as.I.impl.%I.impl_witness_table [concrete]
 // CHECK:STDOUT:   %F: type = class_type @F [concrete]
-// CHECK:STDOUT:   %I.facet.304: %I.type = facet_value %FNotFunction, (%I.impl_witness.ef7) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.type.a4f: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.304) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.ee2: %I.WithSelf.F.type.a4f = struct_value () [concrete]
+// CHECK:STDOUT:   %I.facet.cfb: %I.type = facet_value %FNotFunction, (%I.impl_witness.9e0) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.type.624: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.cfb) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.cd5: %I.WithSelf.F.type.624 = struct_value () [concrete]
 // CHECK:STDOUT:   %FExtraParam: type = class_type @FExtraParam [concrete]
 // CHECK:STDOUT:   %.44b: <witness> = impl_self_witness %FExtraParam, @I [symbolic_self]
-// CHECK:STDOUT:   %I.impl_witness.0d1: <witness> = impl_witness @FExtraParam.as.I.impl.%I.impl_witness_table [concrete]
+// CHECK:STDOUT:   %I.impl_witness.fbc: <witness> = impl_witness @FExtraParam.as.I.impl.%I.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %b.param_patt.792: %pattern_type.831 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %b.patt.d80: %pattern_type.831 = wrapper_binding_pattern b, %b.param_patt.792 [concrete]
 // CHECK:STDOUT:   %FExtraParam.as.I.impl.F.type.ec7b0b.1: type = fn_type @FExtraParam.as.I.impl.F.loc65_18.1 [concrete]
 // CHECK:STDOUT:   %FExtraParam.as.I.impl.F.ef9801.1: %FExtraParam.as.I.impl.F.type.ec7b0b.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %I.facet.476: %I.type = facet_value %FExtraParam, (%I.impl_witness.0d1) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.type.f2e: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.476) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.91f: %I.WithSelf.F.type.f2e = struct_value () [concrete]
+// CHECK:STDOUT:   %I.facet.96e: %I.type = facet_value %FExtraParam, (%I.impl_witness.fbc) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.type.644: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.96e) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.668: %I.WithSelf.F.type.644 = struct_value () [concrete]
 // CHECK:STDOUT:   %FExtraParam.as.I.impl.F.type.ec7b0b.2: type = fn_type @FExtraParam.as.I.impl.F.loc65_18.2 [concrete]
 // CHECK:STDOUT:   %FExtraParam.as.I.impl.F.ef9801.2: %FExtraParam.as.I.impl.F.type.ec7b0b.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %FExtraImplicitParam: type = class_type @FExtraImplicitParam [concrete]
 // CHECK:STDOUT:   %.77c: <witness> = impl_self_witness %FExtraImplicitParam, @I [symbolic_self]
-// CHECK:STDOUT:   %I.impl_witness.989: <witness> = impl_witness @FExtraImplicitParam.as.I.impl.%I.impl_witness_table [concrete]
+// CHECK:STDOUT:   %I.impl_witness.afe: <witness> = impl_witness @FExtraImplicitParam.as.I.impl.%I.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.54d: type = pattern_type %FExtraImplicitParam [concrete]
 // CHECK:STDOUT:   %self.param_patt.f41: %pattern_type.54d = value_param_pattern [concrete]
 // CHECK:STDOUT:   %self.patt.cca: %pattern_type.54d = wrapper_binding_pattern self, %self.param_patt.f41 [concrete]
 // CHECK:STDOUT:   %FExtraImplicitParam.as.I.impl.F.type.54cac2.1: type = fn_type @FExtraImplicitParam.as.I.impl.F.loc83_15.1 [concrete]
 // CHECK:STDOUT:   %FExtraImplicitParam.as.I.impl.F.a42f35.1: %FExtraImplicitParam.as.I.impl.F.type.54cac2.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %I.facet.7ed: %I.type = facet_value %FExtraImplicitParam, (%I.impl_witness.989) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.type.0ed: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.7ed) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.ec4: %I.WithSelf.F.type.0ed = struct_value () [concrete]
+// CHECK:STDOUT:   %I.facet.552: %I.type = facet_value %FExtraImplicitParam, (%I.impl_witness.afe) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.type.240: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.552) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.806: %I.WithSelf.F.type.240 = struct_value () [concrete]
 // CHECK:STDOUT:   %FExtraImplicitParam.as.I.impl.F.type.54cac2.2: type = fn_type @FExtraImplicitParam.as.I.impl.F.loc83_15.2 [concrete]
 // CHECK:STDOUT:   %FExtraImplicitParam.as.I.impl.F.a42f35.2: %FExtraImplicitParam.as.I.impl.F.type.54cac2.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %FExtraReturnType: type = class_type @FExtraReturnType [concrete]
 // CHECK:STDOUT:   %.ebd: <witness> = impl_self_witness %FExtraReturnType, @I [symbolic_self]
-// CHECK:STDOUT:   %I.impl_witness.5ee: <witness> = impl_witness @FExtraReturnType.as.I.impl.%I.impl_witness_table [concrete]
+// CHECK:STDOUT:   %I.impl_witness.a68: <witness> = impl_witness @FExtraReturnType.as.I.impl.%I.impl_witness_table [concrete]
 // CHECK:STDOUT:   %.f34: Core.Form = init_form bool [concrete]
 // CHECK:STDOUT:   %return.param_patt.5a1: %pattern_type.831 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.c0c: %pattern_type.831 = return_slot_pattern %return.param_patt.5a1, bool [concrete]
 // CHECK:STDOUT:   %FExtraReturnType.as.I.impl.F.type: type = fn_type @FExtraReturnType.as.I.impl.F [concrete]
 // CHECK:STDOUT:   %FExtraReturnType.as.I.impl.F: %FExtraReturnType.as.I.impl.F.type = struct_value () [concrete]
-// CHECK:STDOUT:   %I.facet.6f2: %I.type = facet_value %FExtraReturnType, (%I.impl_witness.5ee) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.type.fa4: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.6f2) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.5ce: %I.WithSelf.F.type.fa4 = struct_value () [concrete]
+// CHECK:STDOUT:   %I.facet.f12: %I.type = facet_value %FExtraReturnType, (%I.impl_witness.a68) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.type.bb3: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.f12) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.1b4: %I.WithSelf.F.type.bb3 = struct_value () [concrete]
 // CHECK:STDOUT:   %J.type: type = facet_type <@J> [concrete]
-// CHECK:STDOUT:   %Self.653: %J.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.76c: %J.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %self.param_patt.210: %pattern_type.831 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %self.patt.3a9: %pattern_type.831 = wrapper_binding_pattern self, %self.param_patt.210 [concrete]
-// CHECK:STDOUT:   %J.WithSelf.F.type.e09: type = fn_type @J.WithSelf.F, @J.WithSelf(%Self.653) [symbolic]
-// CHECK:STDOUT:   %J.WithSelf.F.e79: %J.WithSelf.F.type.e09 = struct_value () [symbolic]
+// CHECK:STDOUT:   %J.WithSelf.F.type.e7d: type = fn_type @J.WithSelf.F, @J.WithSelf(%Self.76c) [symbolic]
+// CHECK:STDOUT:   %J.WithSelf.F.dec: %J.WithSelf.F.type.e7d = struct_value () [symbolic]
 // CHECK:STDOUT:   %J.assoc_type: type = assoc_entity_type @J [concrete]
-// CHECK:STDOUT:   %assoc0.bd8: %J.assoc_type = assoc_entity element0, @J.WithSelf.%J.WithSelf.F.decl [concrete]
+// CHECK:STDOUT:   %assoc0.47e: %J.assoc_type = assoc_entity element0, @J.WithSelf.%J.WithSelf.F.decl [concrete]
 // CHECK:STDOUT:   %FMissingParam: type = class_type @FMissingParam [concrete]
 // CHECK:STDOUT:   %.599: <witness> = impl_self_witness %FMissingParam, @J [symbolic_self]
-// CHECK:STDOUT:   %J.impl_witness.24e: <witness> = impl_witness @FMissingParam.as.J.impl.%J.impl_witness_table [concrete]
+// CHECK:STDOUT:   %J.impl_witness.709: <witness> = impl_witness @FMissingParam.as.J.impl.%J.impl_witness_table [concrete]
 // CHECK:STDOUT:   %FMissingParam.as.J.impl.F.type.aad6ec.1: type = fn_type @FMissingParam.as.J.impl.F.loc122_29.1 [concrete]
 // CHECK:STDOUT:   %FMissingParam.as.J.impl.F.dd09dc.1: %FMissingParam.as.J.impl.F.type.aad6ec.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %J.facet.2a3: %J.type = facet_value %FMissingParam, (%J.impl_witness.24e) [concrete]
-// CHECK:STDOUT:   %J.WithSelf.F.type.38e: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.2a3) [concrete]
-// CHECK:STDOUT:   %J.WithSelf.F.433: %J.WithSelf.F.type.38e = struct_value () [concrete]
+// CHECK:STDOUT:   %J.facet.a30: %J.type = facet_value %FMissingParam, (%J.impl_witness.709) [concrete]
+// CHECK:STDOUT:   %J.WithSelf.F.type.754: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.a30) [concrete]
+// CHECK:STDOUT:   %J.WithSelf.F.00b: %J.WithSelf.F.type.754 = struct_value () [concrete]
 // CHECK:STDOUT:   %FMissingParam.as.J.impl.F.type.aad6ec.2: type = fn_type @FMissingParam.as.J.impl.F.loc122_29.2 [concrete]
 // CHECK:STDOUT:   %FMissingParam.as.J.impl.F.dd09dc.2: %FMissingParam.as.J.impl.F.type.aad6ec.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %FMissingImplicitParam: type = class_type @FMissingImplicitParam [concrete]
 // CHECK:STDOUT:   %.f79: <witness> = impl_self_witness %FMissingImplicitParam, @J [symbolic_self]
-// CHECK:STDOUT:   %J.impl_witness.0d0: <witness> = impl_witness @FMissingImplicitParam.as.J.impl.%J.impl_witness_table [concrete]
+// CHECK:STDOUT:   %J.impl_witness.ba9: <witness> = impl_witness @FMissingImplicitParam.as.J.impl.%J.impl_witness_table [concrete]
 // CHECK:STDOUT:   %FMissingImplicitParam.as.J.impl.F.type.f666a8.1: type = fn_type @FMissingImplicitParam.as.J.impl.F.loc141_26.1 [concrete]
 // CHECK:STDOUT:   %FMissingImplicitParam.as.J.impl.F.620ed1.1: %FMissingImplicitParam.as.J.impl.F.type.f666a8.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %J.facet.ba1: %J.type = facet_value %FMissingImplicitParam, (%J.impl_witness.0d0) [concrete]
-// CHECK:STDOUT:   %J.WithSelf.F.type.5df: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.ba1) [concrete]
-// CHECK:STDOUT:   %J.WithSelf.F.44b: %J.WithSelf.F.type.5df = struct_value () [concrete]
+// CHECK:STDOUT:   %J.facet.b57: %J.type = facet_value %FMissingImplicitParam, (%J.impl_witness.ba9) [concrete]
+// CHECK:STDOUT:   %J.WithSelf.F.type.e6f: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.b57) [concrete]
+// CHECK:STDOUT:   %J.WithSelf.F.287: %J.WithSelf.F.type.e6f = struct_value () [concrete]
 // CHECK:STDOUT:   %FMissingImplicitParam.as.J.impl.F.type.f666a8.2: type = fn_type @FMissingImplicitParam.as.J.impl.F.loc141_26.2 [concrete]
 // CHECK:STDOUT:   %FMissingImplicitParam.as.J.impl.F.620ed1.2: %FMissingImplicitParam.as.J.impl.F.type.f666a8.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %FMissingReturnType: type = class_type @FMissingReturnType [concrete]
 // CHECK:STDOUT:   %.199: <witness> = impl_self_witness %FMissingReturnType, @J [symbolic_self]
-// CHECK:STDOUT:   %J.impl_witness.50a: <witness> = impl_witness @FMissingReturnType.as.J.impl.%J.impl_witness_table [concrete]
+// CHECK:STDOUT:   %J.impl_witness.97a: <witness> = impl_witness @FMissingReturnType.as.J.impl.%J.impl_witness_table [concrete]
 // CHECK:STDOUT:   %FMissingReturnType.as.J.impl.F.type.9cd56a.1: type = fn_type @FMissingReturnType.as.J.impl.F.loc159_30.1 [concrete]
 // CHECK:STDOUT:   %FMissingReturnType.as.J.impl.F.6975be.1: %FMissingReturnType.as.J.impl.F.type.9cd56a.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %J.facet.b68: %J.type = facet_value %FMissingReturnType, (%J.impl_witness.50a) [concrete]
-// CHECK:STDOUT:   %J.WithSelf.F.type.628: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.b68) [concrete]
-// CHECK:STDOUT:   %J.WithSelf.F.70e: %J.WithSelf.F.type.628 = struct_value () [concrete]
+// CHECK:STDOUT:   %J.facet.a5a: %J.type = facet_value %FMissingReturnType, (%J.impl_witness.97a) [concrete]
+// CHECK:STDOUT:   %J.WithSelf.F.type.3cc: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.a5a) [concrete]
+// CHECK:STDOUT:   %J.WithSelf.F.4f9: %J.WithSelf.F.type.3cc = struct_value () [concrete]
 // CHECK:STDOUT:   %FMissingReturnType.as.J.impl.F.type.9cd56a.2: type = fn_type @FMissingReturnType.as.J.impl.F.loc159_30.2 [concrete]
 // CHECK:STDOUT:   %FMissingReturnType.as.J.impl.F.6975be.2: %FMissingReturnType.as.J.impl.F.type.9cd56a.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.0ff: type = generic_interface_type @ImplicitAs [concrete]
 // CHECK:STDOUT:   %ImplicitAs.generic: %ImplicitAs.type.0ff = struct_value () [concrete]
 // CHECK:STDOUT:   %FDifferentParamType: type = class_type @FDifferentParamType [concrete]
 // CHECK:STDOUT:   %.593: <witness> = impl_self_witness %FDifferentParamType, @J [symbolic_self]
-// CHECK:STDOUT:   %J.impl_witness.9e2: <witness> = impl_witness @FDifferentParamType.as.J.impl.%J.impl_witness_table [concrete]
+// CHECK:STDOUT:   %J.impl_witness.09f: <witness> = impl_witness @FDifferentParamType.as.J.impl.%J.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.5d3: type = pattern_type %FDifferentParamType [concrete]
 // CHECK:STDOUT:   %b.param_patt.0a8: %pattern_type.5d3 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %b.patt.f7e: %pattern_type.5d3 = wrapper_binding_pattern b, %b.param_patt.0a8 [concrete]
 // CHECK:STDOUT:   %FDifferentParamType.as.J.impl.F.type.4a2e9b.1: type = fn_type @FDifferentParamType.as.J.impl.F.loc180_38.1 [concrete]
 // CHECK:STDOUT:   %FDifferentParamType.as.J.impl.F.28602a.1: %FDifferentParamType.as.J.impl.F.type.4a2e9b.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %J.facet.73e: %J.type = facet_value %FDifferentParamType, (%J.impl_witness.9e2) [concrete]
-// CHECK:STDOUT:   %J.WithSelf.F.type.fec: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.73e) [concrete]
-// CHECK:STDOUT:   %J.WithSelf.F.236: %J.WithSelf.F.type.fec = struct_value () [concrete]
+// CHECK:STDOUT:   %J.facet.78b: %J.type = facet_value %FDifferentParamType, (%J.impl_witness.09f) [concrete]
+// CHECK:STDOUT:   %J.WithSelf.F.type.5cd: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.78b) [concrete]
+// CHECK:STDOUT:   %J.WithSelf.F.71e: %J.WithSelf.F.type.5cd = struct_value () [concrete]
 // CHECK:STDOUT:   %FDifferentParamType.as.J.impl.F.type.4a2e9b.2: type = fn_type @FDifferentParamType.as.J.impl.F.loc180_38.2 [concrete]
 // CHECK:STDOUT:   %FDifferentParamType.as.J.impl.F.28602a.2: %FDifferentParamType.as.J.impl.F.type.4a2e9b.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %FDifferentImplicitParamType: type = class_type @FDifferentImplicitParamType [concrete]
 // CHECK:STDOUT:   %.46c: <witness> = impl_self_witness %FDifferentImplicitParamType, @J [symbolic_self]
-// CHECK:STDOUT:   %J.impl_witness.d1a: <witness> = impl_witness @FDifferentImplicitParamType.as.J.impl.%J.impl_witness_table [concrete]
+// CHECK:STDOUT:   %J.impl_witness.d36: <witness> = impl_witness @FDifferentImplicitParamType.as.J.impl.%J.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.1bc: type = pattern_type %FDifferentImplicitParamType [concrete]
 // CHECK:STDOUT:   %self.param_patt.ea6: %pattern_type.1bc = value_param_pattern [concrete]
 // CHECK:STDOUT:   %self.patt.85b: %pattern_type.1bc = wrapper_binding_pattern self, %self.param_patt.ea6 [concrete]
 // CHECK:STDOUT:   %FDifferentImplicitParamType.as.J.impl.F.type.6ef8a6.1: type = fn_type @FDifferentImplicitParamType.as.J.impl.F.loc200_32.1 [concrete]
 // CHECK:STDOUT:   %FDifferentImplicitParamType.as.J.impl.F.792c78.1: %FDifferentImplicitParamType.as.J.impl.F.type.6ef8a6.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %J.facet.00a: %J.type = facet_value %FDifferentImplicitParamType, (%J.impl_witness.d1a) [concrete]
-// CHECK:STDOUT:   %J.WithSelf.F.type.fa8: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.00a) [concrete]
-// CHECK:STDOUT:   %J.WithSelf.F.a0b: %J.WithSelf.F.type.fa8 = struct_value () [concrete]
+// CHECK:STDOUT:   %J.facet.7d6: %J.type = facet_value %FDifferentImplicitParamType, (%J.impl_witness.d36) [concrete]
+// CHECK:STDOUT:   %J.WithSelf.F.type.5c5: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.7d6) [concrete]
+// CHECK:STDOUT:   %J.WithSelf.F.c19: %J.WithSelf.F.type.5c5 = struct_value () [concrete]
 // CHECK:STDOUT:   %FDifferentImplicitParamType.as.J.impl.F.type.6ef8a6.2: type = fn_type @FDifferentImplicitParamType.as.J.impl.F.loc200_32.2 [concrete]
 // CHECK:STDOUT:   %FDifferentImplicitParamType.as.J.impl.F.792c78.2: %FDifferentImplicitParamType.as.J.impl.F.type.6ef8a6.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %FDifferentReturnType: type = class_type @FDifferentReturnType [concrete]
 // CHECK:STDOUT:   %.ce7: <witness> = impl_self_witness %FDifferentReturnType, @J [symbolic_self]
-// CHECK:STDOUT:   %J.impl_witness.6a4: <witness> = impl_witness @FDifferentReturnType.as.J.impl.%J.impl_witness_table [concrete]
+// CHECK:STDOUT:   %J.impl_witness.caa: <witness> = impl_witness @FDifferentReturnType.as.J.impl.%J.impl_witness_table [concrete]
 // CHECK:STDOUT:   %.1f5: Core.Form = init_form %FDifferentReturnType [concrete]
 // CHECK:STDOUT:   %pattern_type.b9f: type = pattern_type %FDifferentReturnType [concrete]
 // CHECK:STDOUT:   %return.param_patt.f37: %pattern_type.b9f = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.e4f: %pattern_type.b9f = return_slot_pattern %return.param_patt.f37, %FDifferentReturnType [concrete]
 // CHECK:STDOUT:   %FDifferentReturnType.as.J.impl.F.type.ff55f4.1: type = fn_type @FDifferentReturnType.as.J.impl.F.loc219_38.1 [concrete]
 // CHECK:STDOUT:   %FDifferentReturnType.as.J.impl.F.9725a5.1: %FDifferentReturnType.as.J.impl.F.type.ff55f4.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %J.facet.6a7: %J.type = facet_value %FDifferentReturnType, (%J.impl_witness.6a4) [concrete]
-// CHECK:STDOUT:   %J.WithSelf.F.type.b41: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.6a7) [concrete]
-// CHECK:STDOUT:   %J.WithSelf.F.982: %J.WithSelf.F.type.b41 = struct_value () [concrete]
+// CHECK:STDOUT:   %J.facet.e49: %J.type = facet_value %FDifferentReturnType, (%J.impl_witness.caa) [concrete]
+// CHECK:STDOUT:   %J.WithSelf.F.type.9f0: type = fn_type @J.WithSelf.F, @J.WithSelf(%J.facet.e49) [concrete]
+// CHECK:STDOUT:   %J.WithSelf.F.5bf: %J.WithSelf.F.type.9f0 = struct_value () [concrete]
 // CHECK:STDOUT:   %FDifferentReturnType.as.J.impl.F.type.ff55f4.2: type = fn_type @FDifferentReturnType.as.J.impl.F.loc219_38.2 [concrete]
 // CHECK:STDOUT:   %FDifferentReturnType.as.J.impl.F.9725a5.2: %FDifferentReturnType.as.J.impl.F.type.ff55f4.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %SelfNested.type: type = facet_type <@SelfNested> [concrete]
-// CHECK:STDOUT:   %Self.e81: %SelfNested.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Self.as_type.8ab: type = facet_access_type %Self.e81 [symbolic]
-// CHECK:STDOUT:   %ptr.a16: type = ptr_type %Self.as_type.8ab [symbolic]
+// CHECK:STDOUT:   %Self.30d: %SelfNested.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.as_type.7e9: type = facet_access_type %Self.30d [symbolic]
+// CHECK:STDOUT:   %ptr.cfb: type = ptr_type %Self.as_type.7e9 [symbolic]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %struct_type.x.y.34d: type = struct_type {.x: %Self.as_type.8ab, .y: %i32} [symbolic]
-// CHECK:STDOUT:   %tuple.type.693: type = tuple_type (type, type) [concrete]
-// CHECK:STDOUT:   %tuple.ea4: %tuple.type.693 = tuple_value (%ptr.a16, %struct_type.x.y.34d) [symbolic]
-// CHECK:STDOUT:   %tuple.type.684: type = tuple_type (%ptr.a16, %struct_type.x.y.34d) [symbolic]
-// CHECK:STDOUT:   %pattern_type.871: type = pattern_type %tuple.type.684 [symbolic]
-// CHECK:STDOUT:   %x.param_patt.8f6: %pattern_type.871 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %x.patt.48b: %pattern_type.871 = wrapper_binding_pattern x, %x.param_patt.8f6 [symbolic]
+// CHECK:STDOUT:   %struct_type.x.y.c56: type = struct_type {.x: %Self.as_type.7e9, .y: %i32} [symbolic]
+// CHECK:STDOUT:   %tuple.type.315: type = tuple_type (type, type) [concrete]
+// CHECK:STDOUT:   %tuple.a2b: %tuple.type.315 = tuple_value (%ptr.cfb, %struct_type.x.y.c56) [symbolic]
+// CHECK:STDOUT:   %tuple.type.760: type = tuple_type (%ptr.cfb, %struct_type.x.y.c56) [symbolic]
+// CHECK:STDOUT:   %pattern_type.788: type = pattern_type %tuple.type.760 [symbolic]
+// CHECK:STDOUT:   %x.param_patt.eb1: %pattern_type.788 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %x.patt.356: %pattern_type.788 = wrapper_binding_pattern x, %x.param_patt.eb1 [symbolic]
 // CHECK:STDOUT:   %int_4: Core.IntLiteral = int_value 4 [concrete]
 // CHECK:STDOUT:   %Array.type: type = parameterized_class_name_type @Array [concrete]
 // CHECK:STDOUT:   %Array.generic: %Array.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Array.d32: type = class_type @Array, @Array(%Self.as_type.8ab, %int_4) [symbolic]
-// CHECK:STDOUT:   %.ec2: Core.Form = init_form %Array.d32 [symbolic]
-// CHECK:STDOUT:   %pattern_type.4a4: type = pattern_type %Array.d32 [symbolic]
-// CHECK:STDOUT:   %return.param_patt.36b: %pattern_type.4a4 = out_param_pattern [symbolic]
-// CHECK:STDOUT:   %return.patt.7a8: %pattern_type.4a4 = return_slot_pattern %return.param_patt.36b, %Array.d32 [symbolic]
-// CHECK:STDOUT:   %SelfNested.WithSelf.F.type.3a1: type = fn_type @SelfNested.WithSelf.F, @SelfNested.WithSelf(%Self.e81) [symbolic]
-// CHECK:STDOUT:   %SelfNested.WithSelf.F.796: %SelfNested.WithSelf.F.type.3a1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Array.955: type = class_type @Array, @Array(%Self.as_type.7e9, %int_4) [symbolic]
+// CHECK:STDOUT:   %.b0b: Core.Form = init_form %Array.955 [symbolic]
+// CHECK:STDOUT:   %pattern_type.a39: type = pattern_type %Array.955 [symbolic]
+// CHECK:STDOUT:   %return.param_patt.d7e: %pattern_type.a39 = out_param_pattern [symbolic]
+// CHECK:STDOUT:   %return.patt.151: %pattern_type.a39 = return_slot_pattern %return.param_patt.d7e, %Array.955 [symbolic]
+// CHECK:STDOUT:   %SelfNested.WithSelf.F.type.c68: type = fn_type @SelfNested.WithSelf.F, @SelfNested.WithSelf(%Self.30d) [symbolic]
+// CHECK:STDOUT:   %SelfNested.WithSelf.F.568: %SelfNested.WithSelf.F.type.c68 = struct_value () [symbolic]
 // CHECK:STDOUT:   %SelfNested.assoc_type: type = assoc_entity_type @SelfNested [concrete]
-// CHECK:STDOUT:   %assoc0.5a5: %SelfNested.assoc_type = assoc_entity element0, @SelfNested.WithSelf.%SelfNested.WithSelf.F.decl [concrete]
+// CHECK:STDOUT:   %assoc0.831: %SelfNested.assoc_type = assoc_entity element0, @SelfNested.WithSelf.%SelfNested.WithSelf.F.decl [concrete]
 // CHECK:STDOUT:   %SelfNestedBadParam: type = class_type @SelfNestedBadParam [concrete]
 // CHECK:STDOUT:   %.83b: <witness> = impl_self_witness %SelfNestedBadParam, @SelfNested [symbolic_self]
-// CHECK:STDOUT:   %SelfNested.impl_witness.09d: <witness> = impl_witness @SelfNestedBadParam.as.SelfNested.impl.%SelfNested.impl_witness_table [concrete]
+// CHECK:STDOUT:   %SelfNested.impl_witness.d26: <witness> = impl_witness @SelfNestedBadParam.as.SelfNested.impl.%SelfNested.impl_witness_table [concrete]
 // CHECK:STDOUT:   %ptr.52e: type = ptr_type %SelfNestedBadParam [concrete]
 // CHECK:STDOUT:   %struct_type.x.y.d8c: type = struct_type {.x: %i32, .y: %i32} [concrete]
-// CHECK:STDOUT:   %tuple.60a: %tuple.type.693 = tuple_value (%ptr.52e, %struct_type.x.y.d8c) [concrete]
+// CHECK:STDOUT:   %tuple.b75: %tuple.type.315 = tuple_value (%ptr.52e, %struct_type.x.y.d8c) [concrete]
 // CHECK:STDOUT:   %tuple.type.f65: type = tuple_type (%ptr.52e, %struct_type.x.y.d8c) [concrete]
 // CHECK:STDOUT:   %pattern_type.f03: type = pattern_type %tuple.type.f65 [concrete]
 // CHECK:STDOUT:   %x.param_patt.95a: %pattern_type.f03 = value_param_pattern [concrete]
@@ -452,11 +452,11 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:   %return.patt.21a: %pattern_type.ec1 = return_slot_pattern %return.param_patt.8ed, %Array.870 [concrete]
 // CHECK:STDOUT:   %SelfNestedBadParam.as.SelfNested.impl.F.type.4325e7.1: type = fn_type @SelfNestedBadParam.as.SelfNested.impl.F.loc243_87.1 [concrete]
 // CHECK:STDOUT:   %SelfNestedBadParam.as.SelfNested.impl.F.5fd896.1: %SelfNestedBadParam.as.SelfNested.impl.F.type.4325e7.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %SelfNested.facet.d0d: %SelfNested.type = facet_value %SelfNestedBadParam, (%SelfNested.impl_witness.09d) [concrete]
-// CHECK:STDOUT:   %SelfNested.WithSelf.F.type.49e: type = fn_type @SelfNested.WithSelf.F, @SelfNested.WithSelf(%SelfNested.facet.d0d) [concrete]
-// CHECK:STDOUT:   %SelfNested.WithSelf.F.4af: %SelfNested.WithSelf.F.type.49e = struct_value () [concrete]
+// CHECK:STDOUT:   %SelfNested.facet.d0a: %SelfNested.type = facet_value %SelfNestedBadParam, (%SelfNested.impl_witness.d26) [concrete]
+// CHECK:STDOUT:   %SelfNested.WithSelf.F.type.5bf: type = fn_type @SelfNested.WithSelf.F, @SelfNested.WithSelf(%SelfNested.facet.d0a) [concrete]
+// CHECK:STDOUT:   %SelfNested.WithSelf.F.0ef: %SelfNested.WithSelf.F.type.5bf = struct_value () [concrete]
 // CHECK:STDOUT:   %struct_type.x.y.25d: type = struct_type {.x: %SelfNestedBadParam, .y: %i32} [concrete]
-// CHECK:STDOUT:   %tuple.17a: %tuple.type.693 = tuple_value (%ptr.52e, %struct_type.x.y.25d) [concrete]
+// CHECK:STDOUT:   %tuple.25a: %tuple.type.315 = tuple_value (%ptr.52e, %struct_type.x.y.25d) [concrete]
 // CHECK:STDOUT:   %tuple.type.5e1: type = tuple_type (%ptr.52e, %struct_type.x.y.25d) [concrete]
 // CHECK:STDOUT:   %pattern_type.1ec: type = pattern_type %tuple.type.5e1 [concrete]
 // CHECK:STDOUT:   %x.param_patt.255: %pattern_type.1ec = value_param_pattern [concrete]
@@ -465,19 +465,19 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:   %SelfNestedBadParam.as.SelfNested.impl.F.5fd896.2: %SelfNestedBadParam.as.SelfNested.impl.F.type.4325e7.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %SelfNestedBadReturnType: type = class_type @SelfNestedBadReturnType [concrete]
 // CHECK:STDOUT:   %.020: <witness> = impl_self_witness %SelfNestedBadReturnType, @SelfNested [symbolic_self]
-// CHECK:STDOUT:   %SelfNested.impl_witness.849: <witness> = impl_witness @SelfNestedBadReturnType.as.SelfNested.impl.%SelfNested.impl_witness_table [concrete]
+// CHECK:STDOUT:   %SelfNested.impl_witness.5d1: <witness> = impl_witness @SelfNestedBadReturnType.as.SelfNested.impl.%SelfNested.impl_witness_table [concrete]
 // CHECK:STDOUT:   %ptr.f55: type = ptr_type %SelfNestedBadReturnType [concrete]
 // CHECK:STDOUT:   %struct_type.x.y.03e: type = struct_type {.x: %SelfNestedBadReturnType, .y: %i32} [concrete]
-// CHECK:STDOUT:   %tuple.ef1: %tuple.type.693 = tuple_value (%ptr.f55, %struct_type.x.y.03e) [concrete]
+// CHECK:STDOUT:   %tuple.195: %tuple.type.315 = tuple_value (%ptr.f55, %struct_type.x.y.03e) [concrete]
 // CHECK:STDOUT:   %tuple.type.dce: type = tuple_type (%ptr.f55, %struct_type.x.y.03e) [concrete]
 // CHECK:STDOUT:   %pattern_type.7fc: type = pattern_type %tuple.type.dce [concrete]
 // CHECK:STDOUT:   %x.param_patt.04c: %pattern_type.7fc = value_param_pattern [concrete]
 // CHECK:STDOUT:   %x.patt.10a: %pattern_type.7fc = wrapper_binding_pattern x, %x.param_patt.04c [concrete]
 // CHECK:STDOUT:   %SelfNestedBadReturnType.as.SelfNested.impl.F.type.1cbabe.1: type = fn_type @SelfNestedBadReturnType.as.SelfNested.impl.F.loc263_112.1 [concrete]
 // CHECK:STDOUT:   %SelfNestedBadReturnType.as.SelfNested.impl.F.5a7d54.1: %SelfNestedBadReturnType.as.SelfNested.impl.F.type.1cbabe.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %SelfNested.facet.e71: %SelfNested.type = facet_value %SelfNestedBadReturnType, (%SelfNested.impl_witness.849) [concrete]
-// CHECK:STDOUT:   %SelfNested.WithSelf.F.type.369: type = fn_type @SelfNested.WithSelf.F, @SelfNested.WithSelf(%SelfNested.facet.e71) [concrete]
-// CHECK:STDOUT:   %SelfNested.WithSelf.F.29b: %SelfNested.WithSelf.F.type.369 = struct_value () [concrete]
+// CHECK:STDOUT:   %SelfNested.facet.b0b: %SelfNested.type = facet_value %SelfNestedBadReturnType, (%SelfNested.impl_witness.5d1) [concrete]
+// CHECK:STDOUT:   %SelfNested.WithSelf.F.type.6a3: type = fn_type @SelfNested.WithSelf.F, @SelfNested.WithSelf(%SelfNested.facet.b0b) [concrete]
+// CHECK:STDOUT:   %SelfNested.WithSelf.F.57e: %SelfNested.WithSelf.F.type.6a3 = struct_value () [concrete]
 // CHECK:STDOUT:   %Array.ce4: type = class_type @Array, @Array(%SelfNestedBadReturnType, %int_4) [concrete]
 // CHECK:STDOUT:   %.069: Core.Form = init_form %Array.ce4 [concrete]
 // CHECK:STDOUT:   %pattern_type.5b0: type = pattern_type %Array.ce4 [concrete]
@@ -542,12 +542,12 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I {
-// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = constants.%Self.37e]
+// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = constants.%Self.c2f]
 // CHECK:STDOUT:   %I.WithSelf.decl = interface_with_self_decl @I [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
-// CHECK:STDOUT:   %I.WithSelf.F.decl: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type.de2) = fn_decl @I.WithSelf.F [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.20b)] {} {}
-// CHECK:STDOUT:   %assoc0: %I.assoc_type = assoc_entity element0, %I.WithSelf.F.decl [concrete = constants.%assoc0.e24]
+// CHECK:STDOUT:   %I.WithSelf.F.decl: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type.845) = fn_decl @I.WithSelf.F [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.87d)] {} {}
+// CHECK:STDOUT:   %assoc0: %I.assoc_type = assoc_entity element0, %I.WithSelf.F.decl [concrete = constants.%assoc0.e22]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = %Self
@@ -558,11 +558,11 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @J {
-// CHECK:STDOUT:   %Self: %J.type = symbolic_binding Self, 0 [symbolic = constants.%Self.653]
+// CHECK:STDOUT:   %Self: %J.type = symbolic_binding Self, 0 [symbolic = constants.%Self.76c]
 // CHECK:STDOUT:   %J.WithSelf.decl = interface_with_self_decl @J [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
-// CHECK:STDOUT:   %J.WithSelf.F.decl: @J.WithSelf.%J.WithSelf.F.type (%J.WithSelf.F.type.e09) = fn_decl @J.WithSelf.F [symbolic = @J.WithSelf.%J.WithSelf.F (constants.%J.WithSelf.F.e79)] {
+// CHECK:STDOUT:   %J.WithSelf.F.decl: @J.WithSelf.%J.WithSelf.F.type (%J.WithSelf.F.type.e7d) = fn_decl @J.WithSelf.F [symbolic = @J.WithSelf.%J.WithSelf.F (constants.%J.WithSelf.F.dec)] {
 // CHECK:STDOUT:     %self.param_patt: %pattern_type.831 = value_param_pattern [concrete = constants.%self.param_patt.210]
 // CHECK:STDOUT:     %self.patt: %pattern_type.831 = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt.3a9]
 // CHECK:STDOUT:     %b.param_patt: %pattern_type.831 = value_param_pattern [concrete = constants.%b.param_patt.792]
@@ -581,7 +581,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param2
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %assoc0: %J.assoc_type = assoc_entity element0, %J.WithSelf.F.decl [concrete = constants.%assoc0.bd8]
+// CHECK:STDOUT:   %assoc0: %J.assoc_type = assoc_entity element0, %J.WithSelf.F.decl [concrete = constants.%assoc0.47e]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = %Self
@@ -592,41 +592,41 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @SelfNested {
-// CHECK:STDOUT:   %Self: %SelfNested.type = symbolic_binding Self, 0 [symbolic = constants.%Self.e81]
+// CHECK:STDOUT:   %Self: %SelfNested.type = symbolic_binding Self, 0 [symbolic = constants.%Self.30d]
 // CHECK:STDOUT:   %SelfNested.WithSelf.decl = interface_with_self_decl @SelfNested [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
-// CHECK:STDOUT:   %SelfNested.WithSelf.F.decl: @SelfNested.WithSelf.%SelfNested.WithSelf.F.type (%SelfNested.WithSelf.F.type.3a1) = fn_decl @SelfNested.WithSelf.F [symbolic = @SelfNested.WithSelf.%SelfNested.WithSelf.F (constants.%SelfNested.WithSelf.F.796)] {
-// CHECK:STDOUT:     %x.param_patt.loc224_9.1: @SelfNested.WithSelf.F.%pattern_type.loc224_9 (%pattern_type.871) = value_param_pattern [symbolic = %x.param_patt.loc224_9.2 (constants.%x.param_patt.8f6)]
-// CHECK:STDOUT:     %x.patt.loc224_9.1: @SelfNested.WithSelf.F.%pattern_type.loc224_9 (%pattern_type.871) = wrapper_binding_pattern x, %x.param_patt.loc224_9.1 [symbolic = %x.patt.loc224_9.2 (constants.%x.patt.48b)]
-// CHECK:STDOUT:     %return.param_patt.loc224_57.1: @SelfNested.WithSelf.F.%pattern_type.loc224_57 (%pattern_type.4a4) = out_param_pattern [symbolic = %return.param_patt.loc224_57.2 (constants.%return.param_patt.36b)]
-// CHECK:STDOUT:     %return.patt.loc224_41.1: @SelfNested.WithSelf.F.%pattern_type.loc224_57 (%pattern_type.4a4) = return_slot_pattern %return.param_patt.loc224_57.1, %Array.loc224_57.2 [symbolic = %return.patt.loc224_41.2 (constants.%return.patt.7a8)]
+// CHECK:STDOUT:   %SelfNested.WithSelf.F.decl: @SelfNested.WithSelf.%SelfNested.WithSelf.F.type (%SelfNested.WithSelf.F.type.c68) = fn_decl @SelfNested.WithSelf.F [symbolic = @SelfNested.WithSelf.%SelfNested.WithSelf.F (constants.%SelfNested.WithSelf.F.568)] {
+// CHECK:STDOUT:     %x.param_patt.loc224_9.1: @SelfNested.WithSelf.F.%pattern_type.loc224_9 (%pattern_type.788) = value_param_pattern [symbolic = %x.param_patt.loc224_9.2 (constants.%x.param_patt.eb1)]
+// CHECK:STDOUT:     %x.patt.loc224_9.1: @SelfNested.WithSelf.F.%pattern_type.loc224_9 (%pattern_type.788) = wrapper_binding_pattern x, %x.param_patt.loc224_9.1 [symbolic = %x.patt.loc224_9.2 (constants.%x.patt.356)]
+// CHECK:STDOUT:     %return.param_patt.loc224_57.1: @SelfNested.WithSelf.F.%pattern_type.loc224_57 (%pattern_type.a39) = out_param_pattern [symbolic = %return.param_patt.loc224_57.2 (constants.%return.param_patt.d7e)]
+// CHECK:STDOUT:     %return.patt.loc224_41.1: @SelfNested.WithSelf.F.%pattern_type.loc224_57 (%pattern_type.a39) = return_slot_pattern %return.param_patt.loc224_57.1, %Array.loc224_57.2 [symbolic = %return.patt.loc224_41.2 (constants.%return.patt.151)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %Self.ref.loc224_50: %SelfNested.type = name_ref Self, @SelfNested.%Self [symbolic = %Self (constants.%Self.e81)]
+// CHECK:STDOUT:     %Self.ref.loc224_50: %SelfNested.type = name_ref Self, @SelfNested.%Self [symbolic = %Self (constants.%Self.30d)]
 // CHECK:STDOUT:     %int_4: Core.IntLiteral = int_value 4 [concrete = constants.%int_4]
-// CHECK:STDOUT:     %Self.as_type.loc224_50: type = facet_access_type %Self.ref.loc224_50 [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.8ab)]
-// CHECK:STDOUT:     %.loc224_50: type = converted %Self.ref.loc224_50, %Self.as_type.loc224_50 [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.8ab)]
-// CHECK:STDOUT:     %Array.loc224_57.2: type = class_type @Array, @Array(constants.%Self.as_type.8ab, constants.%int_4) [symbolic = %Array.loc224_57.1 (constants.%Array.d32)]
-// CHECK:STDOUT:     %.loc224_57.2: Core.Form = init_form %Array.loc224_57.2 [symbolic = %.loc224_57.1 (constants.%.ec2)]
-// CHECK:STDOUT:     %x.param: @SelfNested.WithSelf.F.%tuple.type (%tuple.type.684) = value_param call_param0
-// CHECK:STDOUT:     %.loc224_38.1: type = splice_block %.loc224_38.3 [symbolic = %tuple.type (constants.%tuple.type.684)] {
-// CHECK:STDOUT:       %Self.ref.loc224_12: %SelfNested.type = name_ref Self, @SelfNested.%Self [symbolic = %Self (constants.%Self.e81)]
-// CHECK:STDOUT:       %Self.as_type.loc224_16.2: type = facet_access_type %Self.ref.loc224_12 [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.8ab)]
-// CHECK:STDOUT:       %.loc224_16: type = converted %Self.ref.loc224_12, %Self.as_type.loc224_16.2 [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.8ab)]
-// CHECK:STDOUT:       %ptr.loc224_16.2: type = ptr_type %.loc224_16 [symbolic = %ptr.loc224_16.1 (constants.%ptr.a16)]
-// CHECK:STDOUT:       %Self.ref.loc224_24: %SelfNested.type = name_ref Self, @SelfNested.%Self [symbolic = %Self (constants.%Self.e81)]
-// CHECK:STDOUT:       %Self.as_type.loc224_24: type = facet_access_type %Self.ref.loc224_24 [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.8ab)]
-// CHECK:STDOUT:       %.loc224_24: type = converted %Self.ref.loc224_24, %Self.as_type.loc224_24 [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.8ab)]
+// CHECK:STDOUT:     %Self.as_type.loc224_50: type = facet_access_type %Self.ref.loc224_50 [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.7e9)]
+// CHECK:STDOUT:     %.loc224_50: type = converted %Self.ref.loc224_50, %Self.as_type.loc224_50 [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.7e9)]
+// CHECK:STDOUT:     %Array.loc224_57.2: type = class_type @Array, @Array(constants.%Self.as_type.7e9, constants.%int_4) [symbolic = %Array.loc224_57.1 (constants.%Array.955)]
+// CHECK:STDOUT:     %.loc224_57.2: Core.Form = init_form %Array.loc224_57.2 [symbolic = %.loc224_57.1 (constants.%.b0b)]
+// CHECK:STDOUT:     %x.param: @SelfNested.WithSelf.F.%tuple.type (%tuple.type.760) = value_param call_param0
+// CHECK:STDOUT:     %.loc224_38.1: type = splice_block %.loc224_38.3 [symbolic = %tuple.type (constants.%tuple.type.760)] {
+// CHECK:STDOUT:       %Self.ref.loc224_12: %SelfNested.type = name_ref Self, @SelfNested.%Self [symbolic = %Self (constants.%Self.30d)]
+// CHECK:STDOUT:       %Self.as_type.loc224_16.2: type = facet_access_type %Self.ref.loc224_12 [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.7e9)]
+// CHECK:STDOUT:       %.loc224_16: type = converted %Self.ref.loc224_12, %Self.as_type.loc224_16.2 [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.7e9)]
+// CHECK:STDOUT:       %ptr.loc224_16.2: type = ptr_type %.loc224_16 [symbolic = %ptr.loc224_16.1 (constants.%ptr.cfb)]
+// CHECK:STDOUT:       %Self.ref.loc224_24: %SelfNested.type = name_ref Self, @SelfNested.%Self [symbolic = %Self (constants.%Self.30d)]
+// CHECK:STDOUT:       %Self.as_type.loc224_24: type = facet_access_type %Self.ref.loc224_24 [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.7e9)]
+// CHECK:STDOUT:       %.loc224_24: type = converted %Self.ref.loc224_24, %Self.as_type.loc224_24 [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.7e9)]
 // CHECK:STDOUT:       %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %struct_type.x.y.loc224_37.2: type = struct_type {.x: @SelfNested.WithSelf.F.%Self.as_type.loc224_16.1 (%Self.as_type.8ab), .y: %i32} [symbolic = %struct_type.x.y.loc224_37.1 (constants.%struct_type.x.y.34d)]
-// CHECK:STDOUT:       %.loc224_38.2: %tuple.type.693 = tuple_literal (%ptr.loc224_16.2, %struct_type.x.y.loc224_37.2) [symbolic = %tuple (constants.%tuple.ea4)]
-// CHECK:STDOUT:       %.loc224_38.3: type = converted %.loc224_38.2, constants.%tuple.type.684 [symbolic = %tuple.type (constants.%tuple.type.684)]
+// CHECK:STDOUT:       %struct_type.x.y.loc224_37.2: type = struct_type {.x: @SelfNested.WithSelf.F.%Self.as_type.loc224_16.1 (%Self.as_type.7e9), .y: %i32} [symbolic = %struct_type.x.y.loc224_37.1 (constants.%struct_type.x.y.c56)]
+// CHECK:STDOUT:       %.loc224_38.2: %tuple.type.315 = tuple_literal (%ptr.loc224_16.2, %struct_type.x.y.loc224_37.2) [symbolic = %tuple (constants.%tuple.a2b)]
+// CHECK:STDOUT:       %.loc224_38.3: type = converted %.loc224_38.2, constants.%tuple.type.760 [symbolic = %tuple.type (constants.%tuple.type.760)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %x: @SelfNested.WithSelf.F.%tuple.type (%tuple.type.684) = wrapper_binding x, %x.param
-// CHECK:STDOUT:     %return.param: ref @SelfNested.WithSelf.F.%Array.loc224_57.1 (%Array.d32) = out_param call_param1
-// CHECK:STDOUT:     %return: ref @SelfNested.WithSelf.F.%Array.loc224_57.1 (%Array.d32) = return_slot %return.param
+// CHECK:STDOUT:     %x: @SelfNested.WithSelf.F.%tuple.type (%tuple.type.760) = wrapper_binding x, %x.param
+// CHECK:STDOUT:     %return.param: ref @SelfNested.WithSelf.F.%Array.loc224_57.1 (%Array.955) = out_param call_param1
+// CHECK:STDOUT:     %return: ref @SelfNested.WithSelf.F.%Array.loc224_57.1 (%Array.955) = return_slot %return.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %assoc0: %SelfNested.assoc_type = assoc_entity element0, %SelfNested.WithSelf.F.decl [concrete = constants.%assoc0.5a5]
+// CHECK:STDOUT:   %assoc0: %SelfNested.assoc_type = assoc_entity element0, %SelfNested.WithSelf.F.decl [concrete = constants.%assoc0.831]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = %Self
@@ -640,7 +640,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:
 // CHECK:STDOUT: impl @NoF.as.I.impl: %Self.ref as %I.ref {
 // CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (<error>), @NoF.as.I.impl [concrete]
-// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.ff5]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.ea9]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .F = <poisoned>
@@ -651,7 +651,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT: impl @FNotFunction.as.I.impl: %Self.ref as %I.ref {
 // CHECK:STDOUT:   %F.decl: type = class_decl @F [concrete = constants.%F] {} {}
 // CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (<error>), @FNotFunction.as.I.impl [concrete]
-// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.ef7]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.9e0]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .F = %F.decl
@@ -670,7 +670,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %FExtraParam.as.I.impl.F.decl.loc65_18.2: %FExtraParam.as.I.impl.F.type.ec7b0b.2 = fn_decl @FExtraParam.as.I.impl.F.loc65_18.2 [concrete = constants.%FExtraParam.as.I.impl.F.ef9801.2] {} {}
 // CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (%FExtraParam.as.I.impl.F.decl.loc65_18.2), @FExtraParam.as.I.impl [concrete]
-// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.0d1]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.fbc]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .F = %FExtraParam.as.I.impl.F.decl.loc65_18.1
@@ -689,7 +689,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %FExtraImplicitParam.as.I.impl.F.decl.loc83_15.2: %FExtraImplicitParam.as.I.impl.F.type.54cac2.2 = fn_decl @FExtraImplicitParam.as.I.impl.F.loc83_15.2 [concrete = constants.%FExtraImplicitParam.as.I.impl.F.a42f35.2] {} {}
 // CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (%FExtraImplicitParam.as.I.impl.F.decl.loc83_15.2), @FExtraImplicitParam.as.I.impl [concrete]
-// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.989]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.afe]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .F = %FExtraImplicitParam.as.I.impl.F.decl.loc83_15.1
@@ -708,7 +708,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (<error>), @FExtraReturnType.as.I.impl [concrete]
-// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.5ee]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.a68]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .F = %FExtraReturnType.as.I.impl.F.decl
@@ -731,14 +731,14 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param1
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc106_44.1: type = specific_constant @J.WithSelf.F.%.loc106_44.1, @J.WithSelf.F(constants.%J.facet.2a3) [concrete = bool]
-// CHECK:STDOUT:   %.loc106_44.2: Core.Form = specific_constant @J.WithSelf.F.%.loc106_44.2, @J.WithSelf.F(constants.%J.facet.2a3) [concrete = constants.%.f34]
+// CHECK:STDOUT:   %.loc106_44.1: type = specific_constant @J.WithSelf.F.%.loc106_44.1, @J.WithSelf.F(constants.%J.facet.a30) [concrete = bool]
+// CHECK:STDOUT:   %.loc106_44.2: Core.Form = specific_constant @J.WithSelf.F.%.loc106_44.2, @J.WithSelf.F(constants.%J.facet.a30) [concrete = constants.%.f34]
 // CHECK:STDOUT:   %FMissingParam.as.J.impl.F.decl.loc122_29.2: %FMissingParam.as.J.impl.F.type.aad6ec.2 = fn_decl @FMissingParam.as.J.impl.F.loc122_29.2 [concrete = constants.%FMissingParam.as.J.impl.F.dd09dc.2] {
-// CHECK:STDOUT:     %.1: %pattern_type.831 = specific_constant constants.%self.param_patt.210, @J.WithSelf.F(constants.%J.facet.2a3) [concrete = constants.%self.param_patt.210]
+// CHECK:STDOUT:     %.1: %pattern_type.831 = specific_constant constants.%self.param_patt.210, @J.WithSelf.F(constants.%J.facet.a30) [concrete = constants.%self.param_patt.210]
 // CHECK:STDOUT:     %self.patt: %pattern_type.831 = wrapper_binding_pattern self, %.1 [concrete = constants.%self.patt.3a9]
-// CHECK:STDOUT:     %.2: %pattern_type.831 = specific_constant constants.%b.param_patt.792, @J.WithSelf.F(constants.%J.facet.2a3) [concrete = constants.%b.param_patt.792]
+// CHECK:STDOUT:     %.2: %pattern_type.831 = specific_constant constants.%b.param_patt.792, @J.WithSelf.F(constants.%J.facet.a30) [concrete = constants.%b.param_patt.792]
 // CHECK:STDOUT:     %b.patt: %pattern_type.831 = wrapper_binding_pattern b, %.2 [concrete = constants.%b.patt.d80]
-// CHECK:STDOUT:     %.3: %pattern_type.831 = specific_constant constants.%return.patt.c0c, @J.WithSelf.F(constants.%J.facet.2a3) [concrete = constants.%return.patt.c0c]
+// CHECK:STDOUT:     %.3: %pattern_type.831 = specific_constant constants.%return.patt.c0c, @J.WithSelf.F(constants.%J.facet.a30) [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %self.param: bool = value_param call_param0
 // CHECK:STDOUT:     %self: bool = wrapper_binding self, %self.param
@@ -748,7 +748,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %J.impl_witness_table = impl_witness_table (%FMissingParam.as.J.impl.F.decl.loc122_29.2), @FMissingParam.as.J.impl [concrete]
-// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.24e]
+// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.709]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .F = %FMissingParam.as.J.impl.F.decl.loc122_29.1
@@ -771,14 +771,14 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param1
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc106_44.1: type = specific_constant @J.WithSelf.F.%.loc106_44.1, @J.WithSelf.F(constants.%J.facet.ba1) [concrete = bool]
-// CHECK:STDOUT:   %.loc106_44.2: Core.Form = specific_constant @J.WithSelf.F.%.loc106_44.2, @J.WithSelf.F(constants.%J.facet.ba1) [concrete = constants.%.f34]
+// CHECK:STDOUT:   %.loc106_44.1: type = specific_constant @J.WithSelf.F.%.loc106_44.1, @J.WithSelf.F(constants.%J.facet.b57) [concrete = bool]
+// CHECK:STDOUT:   %.loc106_44.2: Core.Form = specific_constant @J.WithSelf.F.%.loc106_44.2, @J.WithSelf.F(constants.%J.facet.b57) [concrete = constants.%.f34]
 // CHECK:STDOUT:   %FMissingImplicitParam.as.J.impl.F.decl.loc141_26.2: %FMissingImplicitParam.as.J.impl.F.type.f666a8.2 = fn_decl @FMissingImplicitParam.as.J.impl.F.loc141_26.2 [concrete = constants.%FMissingImplicitParam.as.J.impl.F.620ed1.2] {
-// CHECK:STDOUT:     %.1: %pattern_type.831 = specific_constant constants.%self.param_patt.210, @J.WithSelf.F(constants.%J.facet.ba1) [concrete = constants.%self.param_patt.210]
+// CHECK:STDOUT:     %.1: %pattern_type.831 = specific_constant constants.%self.param_patt.210, @J.WithSelf.F(constants.%J.facet.b57) [concrete = constants.%self.param_patt.210]
 // CHECK:STDOUT:     %self.patt: %pattern_type.831 = wrapper_binding_pattern self, %.1 [concrete = constants.%self.patt.3a9]
-// CHECK:STDOUT:     %.2: %pattern_type.831 = specific_constant constants.%b.param_patt.792, @J.WithSelf.F(constants.%J.facet.ba1) [concrete = constants.%b.param_patt.792]
+// CHECK:STDOUT:     %.2: %pattern_type.831 = specific_constant constants.%b.param_patt.792, @J.WithSelf.F(constants.%J.facet.b57) [concrete = constants.%b.param_patt.792]
 // CHECK:STDOUT:     %b.patt: %pattern_type.831 = wrapper_binding_pattern b, %.2 [concrete = constants.%b.patt.d80]
-// CHECK:STDOUT:     %.3: %pattern_type.831 = specific_constant constants.%return.patt.c0c, @J.WithSelf.F(constants.%J.facet.ba1) [concrete = constants.%return.patt.c0c]
+// CHECK:STDOUT:     %.3: %pattern_type.831 = specific_constant constants.%return.patt.c0c, @J.WithSelf.F(constants.%J.facet.b57) [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %self.param: bool = value_param call_param0
 // CHECK:STDOUT:     %self: bool = wrapper_binding self, %self.param
@@ -788,7 +788,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %J.impl_witness_table = impl_witness_table (%FMissingImplicitParam.as.J.impl.F.decl.loc141_26.2), @FMissingImplicitParam.as.J.impl [concrete]
-// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.0d0]
+// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.ba9]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .F = %FMissingImplicitParam.as.J.impl.F.decl.loc141_26.1
@@ -810,14 +810,14 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %.loc159_25: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:     %b: bool = wrapper_binding b, %b.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc106_44.1: type = specific_constant @J.WithSelf.F.%.loc106_44.1, @J.WithSelf.F(constants.%J.facet.b68) [concrete = bool]
-// CHECK:STDOUT:   %.loc106_44.2: Core.Form = specific_constant @J.WithSelf.F.%.loc106_44.2, @J.WithSelf.F(constants.%J.facet.b68) [concrete = constants.%.f34]
+// CHECK:STDOUT:   %.loc106_44.1: type = specific_constant @J.WithSelf.F.%.loc106_44.1, @J.WithSelf.F(constants.%J.facet.a5a) [concrete = bool]
+// CHECK:STDOUT:   %.loc106_44.2: Core.Form = specific_constant @J.WithSelf.F.%.loc106_44.2, @J.WithSelf.F(constants.%J.facet.a5a) [concrete = constants.%.f34]
 // CHECK:STDOUT:   %FMissingReturnType.as.J.impl.F.decl.loc159_30.2: %FMissingReturnType.as.J.impl.F.type.9cd56a.2 = fn_decl @FMissingReturnType.as.J.impl.F.loc159_30.2 [concrete = constants.%FMissingReturnType.as.J.impl.F.6975be.2] {
-// CHECK:STDOUT:     %.1: %pattern_type.831 = specific_constant constants.%self.param_patt.210, @J.WithSelf.F(constants.%J.facet.b68) [concrete = constants.%self.param_patt.210]
+// CHECK:STDOUT:     %.1: %pattern_type.831 = specific_constant constants.%self.param_patt.210, @J.WithSelf.F(constants.%J.facet.a5a) [concrete = constants.%self.param_patt.210]
 // CHECK:STDOUT:     %self.patt: %pattern_type.831 = wrapper_binding_pattern self, %.1 [concrete = constants.%self.patt.3a9]
-// CHECK:STDOUT:     %.2: %pattern_type.831 = specific_constant constants.%b.param_patt.792, @J.WithSelf.F(constants.%J.facet.b68) [concrete = constants.%b.param_patt.792]
+// CHECK:STDOUT:     %.2: %pattern_type.831 = specific_constant constants.%b.param_patt.792, @J.WithSelf.F(constants.%J.facet.a5a) [concrete = constants.%b.param_patt.792]
 // CHECK:STDOUT:     %b.patt: %pattern_type.831 = wrapper_binding_pattern b, %.2 [concrete = constants.%b.patt.d80]
-// CHECK:STDOUT:     %.3: %pattern_type.831 = specific_constant constants.%return.patt.c0c, @J.WithSelf.F(constants.%J.facet.b68) [concrete = constants.%return.patt.c0c]
+// CHECK:STDOUT:     %.3: %pattern_type.831 = specific_constant constants.%return.patt.c0c, @J.WithSelf.F(constants.%J.facet.a5a) [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %self.param: bool = value_param call_param0
 // CHECK:STDOUT:     %self: bool = wrapper_binding self, %self.param
@@ -827,7 +827,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %J.impl_witness_table = impl_witness_table (%FMissingReturnType.as.J.impl.F.decl.loc159_30.2), @FMissingReturnType.as.J.impl [concrete]
-// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.50a]
+// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.97a]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .F = %FMissingReturnType.as.J.impl.F.decl.loc159_30.1
@@ -855,14 +855,14 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param2
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc106_44.1: type = specific_constant @J.WithSelf.F.%.loc106_44.1, @J.WithSelf.F(constants.%J.facet.73e) [concrete = bool]
-// CHECK:STDOUT:   %.loc106_44.2: Core.Form = specific_constant @J.WithSelf.F.%.loc106_44.2, @J.WithSelf.F(constants.%J.facet.73e) [concrete = constants.%.f34]
+// CHECK:STDOUT:   %.loc106_44.1: type = specific_constant @J.WithSelf.F.%.loc106_44.1, @J.WithSelf.F(constants.%J.facet.78b) [concrete = bool]
+// CHECK:STDOUT:   %.loc106_44.2: Core.Form = specific_constant @J.WithSelf.F.%.loc106_44.2, @J.WithSelf.F(constants.%J.facet.78b) [concrete = constants.%.f34]
 // CHECK:STDOUT:   %FDifferentParamType.as.J.impl.F.decl.loc180_38.2: %FDifferentParamType.as.J.impl.F.type.4a2e9b.2 = fn_decl @FDifferentParamType.as.J.impl.F.loc180_38.2 [concrete = constants.%FDifferentParamType.as.J.impl.F.28602a.2] {
-// CHECK:STDOUT:     %.1: %pattern_type.831 = specific_constant constants.%self.param_patt.210, @J.WithSelf.F(constants.%J.facet.73e) [concrete = constants.%self.param_patt.210]
+// CHECK:STDOUT:     %.1: %pattern_type.831 = specific_constant constants.%self.param_patt.210, @J.WithSelf.F(constants.%J.facet.78b) [concrete = constants.%self.param_patt.210]
 // CHECK:STDOUT:     %self.patt: %pattern_type.831 = wrapper_binding_pattern self, %.1 [concrete = constants.%self.patt.3a9]
-// CHECK:STDOUT:     %.2: %pattern_type.831 = specific_constant constants.%b.param_patt.792, @J.WithSelf.F(constants.%J.facet.73e) [concrete = constants.%b.param_patt.792]
+// CHECK:STDOUT:     %.2: %pattern_type.831 = specific_constant constants.%b.param_patt.792, @J.WithSelf.F(constants.%J.facet.78b) [concrete = constants.%b.param_patt.792]
 // CHECK:STDOUT:     %b.patt: %pattern_type.831 = wrapper_binding_pattern b, %.2 [concrete = constants.%b.patt.d80]
-// CHECK:STDOUT:     %.3: %pattern_type.831 = specific_constant constants.%return.patt.c0c, @J.WithSelf.F(constants.%J.facet.73e) [concrete = constants.%return.patt.c0c]
+// CHECK:STDOUT:     %.3: %pattern_type.831 = specific_constant constants.%return.patt.c0c, @J.WithSelf.F(constants.%J.facet.78b) [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %self.param: bool = value_param call_param0
 // CHECK:STDOUT:     %self: bool = wrapper_binding self, %self.param
@@ -872,7 +872,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %J.impl_witness_table = impl_witness_table (%FDifferentParamType.as.J.impl.F.decl.loc180_38.2), @FDifferentParamType.as.J.impl [concrete]
-// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.9e2]
+// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.09f]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .F = %FDifferentParamType.as.J.impl.F.decl.loc180_38.1
@@ -900,14 +900,14 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return.param: ref bool = out_param call_param2
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc106_44.1: type = specific_constant @J.WithSelf.F.%.loc106_44.1, @J.WithSelf.F(constants.%J.facet.00a) [concrete = bool]
-// CHECK:STDOUT:   %.loc106_44.2: Core.Form = specific_constant @J.WithSelf.F.%.loc106_44.2, @J.WithSelf.F(constants.%J.facet.00a) [concrete = constants.%.f34]
+// CHECK:STDOUT:   %.loc106_44.1: type = specific_constant @J.WithSelf.F.%.loc106_44.1, @J.WithSelf.F(constants.%J.facet.7d6) [concrete = bool]
+// CHECK:STDOUT:   %.loc106_44.2: Core.Form = specific_constant @J.WithSelf.F.%.loc106_44.2, @J.WithSelf.F(constants.%J.facet.7d6) [concrete = constants.%.f34]
 // CHECK:STDOUT:   %FDifferentImplicitParamType.as.J.impl.F.decl.loc200_32.2: %FDifferentImplicitParamType.as.J.impl.F.type.6ef8a6.2 = fn_decl @FDifferentImplicitParamType.as.J.impl.F.loc200_32.2 [concrete = constants.%FDifferentImplicitParamType.as.J.impl.F.792c78.2] {
-// CHECK:STDOUT:     %.1: %pattern_type.831 = specific_constant constants.%self.param_patt.210, @J.WithSelf.F(constants.%J.facet.00a) [concrete = constants.%self.param_patt.210]
+// CHECK:STDOUT:     %.1: %pattern_type.831 = specific_constant constants.%self.param_patt.210, @J.WithSelf.F(constants.%J.facet.7d6) [concrete = constants.%self.param_patt.210]
 // CHECK:STDOUT:     %self.patt: %pattern_type.831 = wrapper_binding_pattern self, %.1 [concrete = constants.%self.patt.3a9]
-// CHECK:STDOUT:     %.2: %pattern_type.831 = specific_constant constants.%b.param_patt.792, @J.WithSelf.F(constants.%J.facet.00a) [concrete = constants.%b.param_patt.792]
+// CHECK:STDOUT:     %.2: %pattern_type.831 = specific_constant constants.%b.param_patt.792, @J.WithSelf.F(constants.%J.facet.7d6) [concrete = constants.%b.param_patt.792]
 // CHECK:STDOUT:     %b.patt: %pattern_type.831 = wrapper_binding_pattern b, %.2 [concrete = constants.%b.patt.d80]
-// CHECK:STDOUT:     %.3: %pattern_type.831 = specific_constant constants.%return.patt.c0c, @J.WithSelf.F(constants.%J.facet.00a) [concrete = constants.%return.patt.c0c]
+// CHECK:STDOUT:     %.3: %pattern_type.831 = specific_constant constants.%return.patt.c0c, @J.WithSelf.F(constants.%J.facet.7d6) [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %self.param: bool = value_param call_param0
 // CHECK:STDOUT:     %self: bool = wrapper_binding self, %self.param
@@ -917,7 +917,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %J.impl_witness_table = impl_witness_table (%FDifferentImplicitParamType.as.J.impl.F.decl.loc200_32.2), @FDifferentImplicitParamType.as.J.impl [concrete]
-// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.d1a]
+// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.d36]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .F = %FDifferentImplicitParamType.as.J.impl.F.decl.loc200_32.1
@@ -945,14 +945,14 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return.param: ref %FDifferentReturnType = out_param call_param2
 // CHECK:STDOUT:     %return: ref %FDifferentReturnType = return_slot %return.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc106_44.1: type = specific_constant @J.WithSelf.F.%.loc106_44.1, @J.WithSelf.F(constants.%J.facet.6a7) [concrete = bool]
-// CHECK:STDOUT:   %.loc106_44.2: Core.Form = specific_constant @J.WithSelf.F.%.loc106_44.2, @J.WithSelf.F(constants.%J.facet.6a7) [concrete = constants.%.f34]
+// CHECK:STDOUT:   %.loc106_44.1: type = specific_constant @J.WithSelf.F.%.loc106_44.1, @J.WithSelf.F(constants.%J.facet.e49) [concrete = bool]
+// CHECK:STDOUT:   %.loc106_44.2: Core.Form = specific_constant @J.WithSelf.F.%.loc106_44.2, @J.WithSelf.F(constants.%J.facet.e49) [concrete = constants.%.f34]
 // CHECK:STDOUT:   %FDifferentReturnType.as.J.impl.F.decl.loc219_38.2: %FDifferentReturnType.as.J.impl.F.type.ff55f4.2 = fn_decl @FDifferentReturnType.as.J.impl.F.loc219_38.2 [concrete = constants.%FDifferentReturnType.as.J.impl.F.9725a5.2] {
-// CHECK:STDOUT:     %.1: %pattern_type.831 = specific_constant constants.%self.param_patt.210, @J.WithSelf.F(constants.%J.facet.6a7) [concrete = constants.%self.param_patt.210]
+// CHECK:STDOUT:     %.1: %pattern_type.831 = specific_constant constants.%self.param_patt.210, @J.WithSelf.F(constants.%J.facet.e49) [concrete = constants.%self.param_patt.210]
 // CHECK:STDOUT:     %self.patt: %pattern_type.831 = wrapper_binding_pattern self, %.1 [concrete = constants.%self.patt.3a9]
-// CHECK:STDOUT:     %.2: %pattern_type.831 = specific_constant constants.%b.param_patt.792, @J.WithSelf.F(constants.%J.facet.6a7) [concrete = constants.%b.param_patt.792]
+// CHECK:STDOUT:     %.2: %pattern_type.831 = specific_constant constants.%b.param_patt.792, @J.WithSelf.F(constants.%J.facet.e49) [concrete = constants.%b.param_patt.792]
 // CHECK:STDOUT:     %b.patt: %pattern_type.831 = wrapper_binding_pattern b, %.2 [concrete = constants.%b.patt.d80]
-// CHECK:STDOUT:     %.3: %pattern_type.831 = specific_constant constants.%return.patt.c0c, @J.WithSelf.F(constants.%J.facet.6a7) [concrete = constants.%return.patt.c0c]
+// CHECK:STDOUT:     %.3: %pattern_type.831 = specific_constant constants.%return.patt.c0c, @J.WithSelf.F(constants.%J.facet.e49) [concrete = constants.%return.patt.c0c]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %self.param: bool = value_param call_param0
 // CHECK:STDOUT:     %self: bool = wrapper_binding self, %self.param
@@ -962,7 +962,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return: ref bool = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %J.impl_witness_table = impl_witness_table (%FDifferentReturnType.as.J.impl.F.decl.loc219_38.2), @FDifferentReturnType.as.J.impl [concrete]
-// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.6a4]
+// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.caa]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .F = %FDifferentReturnType.as.J.impl.F.decl.loc219_38.1
@@ -988,19 +988,19 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:       %i32.loc243_40: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:       %i32.loc243_49: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:       %struct_type.x.y: type = struct_type {.x: %i32, .y: %i32} [concrete = constants.%struct_type.x.y.d8c]
-// CHECK:STDOUT:       %.loc243_53.2: %tuple.type.693 = tuple_literal (%ptr, %struct_type.x.y) [concrete = constants.%tuple.60a]
+// CHECK:STDOUT:       %.loc243_53.2: %tuple.type.315 = tuple_literal (%ptr, %struct_type.x.y) [concrete = constants.%tuple.b75]
 // CHECK:STDOUT:       %.loc243_53.3: type = converted %.loc243_53.2, constants.%tuple.type.f65 [concrete = constants.%tuple.type.f65]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %x: %tuple.type.f65 = wrapper_binding x, %x.param
 // CHECK:STDOUT:     %return.param: ref %Array.870 = out_param call_param1
 // CHECK:STDOUT:     %return: ref %Array.870 = return_slot %return.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc224_57.1: type = specific_constant @SelfNested.WithSelf.F.%Array.loc224_57.2, @SelfNested.WithSelf.F(constants.%SelfNested.facet.d0d) [concrete = constants.%Array.870]
-// CHECK:STDOUT:   %.loc224_57.2: Core.Form = specific_constant @SelfNested.WithSelf.F.%.loc224_57.2, @SelfNested.WithSelf.F(constants.%SelfNested.facet.d0d) [concrete = constants.%.a71]
+// CHECK:STDOUT:   %.loc224_57.1: type = specific_constant @SelfNested.WithSelf.F.%Array.loc224_57.2, @SelfNested.WithSelf.F(constants.%SelfNested.facet.d0a) [concrete = constants.%Array.870]
+// CHECK:STDOUT:   %.loc224_57.2: Core.Form = specific_constant @SelfNested.WithSelf.F.%.loc224_57.2, @SelfNested.WithSelf.F(constants.%SelfNested.facet.d0a) [concrete = constants.%.a71]
 // CHECK:STDOUT:   %SelfNestedBadParam.as.SelfNested.impl.F.decl.loc243_87.2: %SelfNestedBadParam.as.SelfNested.impl.F.type.4325e7.2 = fn_decl @SelfNestedBadParam.as.SelfNested.impl.F.loc243_87.2 [concrete = constants.%SelfNestedBadParam.as.SelfNested.impl.F.5fd896.2] {
-// CHECK:STDOUT:     %.1: %pattern_type.1ec = specific_constant constants.%x.param_patt.255, @SelfNested.WithSelf.F(constants.%SelfNested.facet.d0d) [concrete = constants.%x.param_patt.255]
+// CHECK:STDOUT:     %.1: %pattern_type.1ec = specific_constant constants.%x.param_patt.255, @SelfNested.WithSelf.F(constants.%SelfNested.facet.d0a) [concrete = constants.%x.param_patt.255]
 // CHECK:STDOUT:     %x.patt: %pattern_type.1ec = wrapper_binding_pattern x, %.1 [concrete = constants.%x.patt.79a]
-// CHECK:STDOUT:     %.2: %pattern_type.ec1 = specific_constant constants.%return.patt.21a, @SelfNested.WithSelf.F(constants.%SelfNested.facet.d0d) [concrete = constants.%return.patt.21a]
+// CHECK:STDOUT:     %.2: %pattern_type.ec1 = specific_constant constants.%return.patt.21a, @SelfNested.WithSelf.F(constants.%SelfNested.facet.d0a) [concrete = constants.%return.patt.21a]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %x.param: %tuple.type.5e1 = value_param call_param0
 // CHECK:STDOUT:     %x: %tuple.type.5e1 = wrapper_binding x, %x.param
@@ -1008,7 +1008,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return: ref %Array.870 = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %SelfNested.impl_witness_table = impl_witness_table (%SelfNestedBadParam.as.SelfNested.impl.F.decl.loc243_87.2), @SelfNestedBadParam.as.SelfNested.impl [concrete]
-// CHECK:STDOUT:   %SelfNested.impl_witness: <witness> = impl_witness %SelfNested.impl_witness_table [concrete = constants.%SelfNested.impl_witness.09d]
+// CHECK:STDOUT:   %SelfNested.impl_witness: <witness> = impl_witness %SelfNested.impl_witness_table [concrete = constants.%SelfNested.impl_witness.d26]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .SelfNestedBadParam = <poisoned>
@@ -1035,19 +1035,19 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:       %SelfNestedBadReturnType.ref.loc263_45: type = name_ref SelfNestedBadReturnType, file.%SelfNestedBadReturnType.decl [concrete = constants.%SelfNestedBadReturnType]
 // CHECK:STDOUT:       %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:       %struct_type.x.y: type = struct_type {.x: %SelfNestedBadReturnType, .y: %i32} [concrete = constants.%struct_type.x.y.03e]
-// CHECK:STDOUT:       %.loc263_78.2: %tuple.type.693 = tuple_literal (%ptr, %struct_type.x.y) [concrete = constants.%tuple.ef1]
+// CHECK:STDOUT:       %.loc263_78.2: %tuple.type.315 = tuple_literal (%ptr, %struct_type.x.y) [concrete = constants.%tuple.195]
 // CHECK:STDOUT:       %.loc263_78.3: type = converted %.loc263_78.2, constants.%tuple.type.dce [concrete = constants.%tuple.type.dce]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %x: %tuple.type.dce = wrapper_binding x, %x.param
 // CHECK:STDOUT:     %return.param: ref %Array.870 = out_param call_param1
 // CHECK:STDOUT:     %return: ref %Array.870 = return_slot %return.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc224_57.1: type = specific_constant @SelfNested.WithSelf.F.%Array.loc224_57.2, @SelfNested.WithSelf.F(constants.%SelfNested.facet.e71) [concrete = constants.%Array.ce4]
-// CHECK:STDOUT:   %.loc224_57.2: Core.Form = specific_constant @SelfNested.WithSelf.F.%.loc224_57.2, @SelfNested.WithSelf.F(constants.%SelfNested.facet.e71) [concrete = constants.%.069]
+// CHECK:STDOUT:   %.loc224_57.1: type = specific_constant @SelfNested.WithSelf.F.%Array.loc224_57.2, @SelfNested.WithSelf.F(constants.%SelfNested.facet.b0b) [concrete = constants.%Array.ce4]
+// CHECK:STDOUT:   %.loc224_57.2: Core.Form = specific_constant @SelfNested.WithSelf.F.%.loc224_57.2, @SelfNested.WithSelf.F(constants.%SelfNested.facet.b0b) [concrete = constants.%.069]
 // CHECK:STDOUT:   %SelfNestedBadReturnType.as.SelfNested.impl.F.decl.loc263_112.2: %SelfNestedBadReturnType.as.SelfNested.impl.F.type.1cbabe.2 = fn_decl @SelfNestedBadReturnType.as.SelfNested.impl.F.loc263_112.2 [concrete = constants.%SelfNestedBadReturnType.as.SelfNested.impl.F.5a7d54.2] {
-// CHECK:STDOUT:     %.1: %pattern_type.7fc = specific_constant constants.%x.param_patt.04c, @SelfNested.WithSelf.F(constants.%SelfNested.facet.e71) [concrete = constants.%x.param_patt.04c]
+// CHECK:STDOUT:     %.1: %pattern_type.7fc = specific_constant constants.%x.param_patt.04c, @SelfNested.WithSelf.F(constants.%SelfNested.facet.b0b) [concrete = constants.%x.param_patt.04c]
 // CHECK:STDOUT:     %x.patt: %pattern_type.7fc = wrapper_binding_pattern x, %.1 [concrete = constants.%x.patt.10a]
-// CHECK:STDOUT:     %.2: %pattern_type.5b0 = specific_constant constants.%return.patt.02d, @SelfNested.WithSelf.F(constants.%SelfNested.facet.e71) [concrete = constants.%return.patt.02d]
+// CHECK:STDOUT:     %.2: %pattern_type.5b0 = specific_constant constants.%return.patt.02d, @SelfNested.WithSelf.F(constants.%SelfNested.facet.b0b) [concrete = constants.%return.patt.02d]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %x.param: %tuple.type.dce = value_param call_param0
 // CHECK:STDOUT:     %x: %tuple.type.dce = wrapper_binding x, %x.param
@@ -1055,7 +1055,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:     %return: ref %Array.ce4 = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %SelfNested.impl_witness_table = impl_witness_table (%SelfNestedBadReturnType.as.SelfNested.impl.F.decl.loc263_112.2), @SelfNestedBadReturnType.as.SelfNested.impl [concrete]
-// CHECK:STDOUT:   %SelfNested.impl_witness: <witness> = impl_witness %SelfNested.impl_witness_table [concrete = constants.%SelfNested.impl_witness.849]
+// CHECK:STDOUT:   %SelfNested.impl_witness: <witness> = impl_witness %SelfNested.impl_witness_table [concrete = constants.%SelfNested.impl_witness.5d1]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .SelfNestedBadReturnType = <poisoned>
@@ -1258,7 +1258,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @FExtraParam.as.I.impl.F.loc65_18.1(%b.param: bool);
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @FExtraParam.as.I.impl.F.loc65_18.2() [thunk @FExtraParam.as.I.impl.%FExtraParam.as.I.impl.F.decl.loc65_18.1 for @I.WithSelf.%I.WithSelf.F.decl, @I.WithSelf.F(constants.%I.facet.476)] {
+// CHECK:STDOUT: fn @FExtraParam.as.I.impl.F.loc65_18.2() [thunk @FExtraParam.as.I.impl.%FExtraParam.as.I.impl.F.decl.loc65_18.1 for @I.WithSelf.%I.WithSelf.F.decl, @I.WithSelf.F(constants.%I.facet.96e)] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %FExtraParam.as.I.impl.F.type.ec7b0b.1 = name_ref F, @FExtraParam.as.I.impl.%FExtraParam.as.I.impl.F.decl.loc65_18.1 [concrete = constants.%FExtraParam.as.I.impl.F.ef9801.1]
 // CHECK:STDOUT:   return
@@ -1266,7 +1266,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @FExtraImplicitParam.as.I.impl.F.loc83_15.1(%self.param: %FExtraImplicitParam);
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @FExtraImplicitParam.as.I.impl.F.loc83_15.2() [thunk @FExtraImplicitParam.as.I.impl.%FExtraImplicitParam.as.I.impl.F.decl.loc83_15.1 for @I.WithSelf.%I.WithSelf.F.decl, @I.WithSelf.F(constants.%I.facet.7ed)] {
+// CHECK:STDOUT: fn @FExtraImplicitParam.as.I.impl.F.loc83_15.2() [thunk @FExtraImplicitParam.as.I.impl.%FExtraImplicitParam.as.I.impl.F.decl.loc83_15.1 for @I.WithSelf.%I.WithSelf.F.decl, @I.WithSelf.F(constants.%I.facet.552)] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %FExtraImplicitParam.as.I.impl.F.type.54cac2.1 = name_ref F, @FExtraImplicitParam.as.I.impl.%FExtraImplicitParam.as.I.impl.F.decl.loc83_15.1 [concrete = constants.%FExtraImplicitParam.as.I.impl.F.a42f35.1]
 // CHECK:STDOUT:   return
@@ -1280,7 +1280,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @FMissingParam.as.J.impl.F.loc122_29.1(%self.param: bool) -> out %return.param: bool;
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @FMissingParam.as.J.impl.F.loc122_29.2(%self.param: bool, %b.param: bool) -> out %return.param: bool [thunk @FMissingParam.as.J.impl.%FMissingParam.as.J.impl.F.decl.loc122_29.1 for @J.WithSelf.%J.WithSelf.F.decl, @J.WithSelf.F(constants.%J.facet.2a3)] {
+// CHECK:STDOUT: fn @FMissingParam.as.J.impl.F.loc122_29.2(%self.param: bool, %b.param: bool) -> out %return.param: bool [thunk @FMissingParam.as.J.impl.%FMissingParam.as.J.impl.F.decl.loc122_29.1 for @J.WithSelf.%J.WithSelf.F.decl, @J.WithSelf.F(constants.%J.facet.a30)] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %FMissingParam.as.J.impl.F.type.aad6ec.1 = name_ref F, @FMissingParam.as.J.impl.%FMissingParam.as.J.impl.F.decl.loc122_29.1 [concrete = constants.%FMissingParam.as.J.impl.F.dd09dc.1]
 // CHECK:STDOUT:   %FMissingParam.as.J.impl.F.bound: <bound method> = bound_method %self.param, %F.ref
@@ -1289,7 +1289,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @FMissingImplicitParam.as.J.impl.F.loc141_26.1(%b.param: bool) -> out %return.param: bool;
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @FMissingImplicitParam.as.J.impl.F.loc141_26.2(%self.param: bool, %b.param: bool) -> out %return.param: bool [thunk @FMissingImplicitParam.as.J.impl.%FMissingImplicitParam.as.J.impl.F.decl.loc141_26.1 for @J.WithSelf.%J.WithSelf.F.decl, @J.WithSelf.F(constants.%J.facet.ba1)] {
+// CHECK:STDOUT: fn @FMissingImplicitParam.as.J.impl.F.loc141_26.2(%self.param: bool, %b.param: bool) -> out %return.param: bool [thunk @FMissingImplicitParam.as.J.impl.%FMissingImplicitParam.as.J.impl.F.decl.loc141_26.1 for @J.WithSelf.%J.WithSelf.F.decl, @J.WithSelf.F(constants.%J.facet.b57)] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %FMissingImplicitParam.as.J.impl.F.type.f666a8.1 = name_ref F, @FMissingImplicitParam.as.J.impl.%FMissingImplicitParam.as.J.impl.F.decl.loc141_26.1 [concrete = constants.%FMissingImplicitParam.as.J.impl.F.620ed1.1]
 // CHECK:STDOUT:   %FMissingImplicitParam.as.J.impl.F.call: init bool = call %F.ref(%b.param)
@@ -1298,7 +1298,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @FMissingReturnType.as.J.impl.F.loc159_30.1(%self.param: bool, %b.param: bool);
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @FMissingReturnType.as.J.impl.F.loc159_30.2(%self.param: bool, %b.param: bool) -> out %return.param: bool [thunk @FMissingReturnType.as.J.impl.%FMissingReturnType.as.J.impl.F.decl.loc159_30.1 for @J.WithSelf.%J.WithSelf.F.decl, @J.WithSelf.F(constants.%J.facet.b68)] {
+// CHECK:STDOUT: fn @FMissingReturnType.as.J.impl.F.loc159_30.2(%self.param: bool, %b.param: bool) -> out %return.param: bool [thunk @FMissingReturnType.as.J.impl.%FMissingReturnType.as.J.impl.F.decl.loc159_30.1 for @J.WithSelf.%J.WithSelf.F.decl, @J.WithSelf.F(constants.%J.facet.a5a)] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %FMissingReturnType.as.J.impl.F.type.9cd56a.1 = name_ref F, @FMissingReturnType.as.J.impl.%FMissingReturnType.as.J.impl.F.decl.loc159_30.1 [concrete = constants.%FMissingReturnType.as.J.impl.F.6975be.1]
 // CHECK:STDOUT:   %FMissingReturnType.as.J.impl.F.bound: <bound method> = bound_method %self.param, %F.ref
@@ -1309,7 +1309,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @FDifferentParamType.as.J.impl.F.loc180_38.1(%self.param: bool, %b.param: %FDifferentParamType) -> out %return.param: bool;
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @FDifferentParamType.as.J.impl.F.loc180_38.2(%self.param: bool, %b.param: bool) -> out %return.param: bool [thunk @FDifferentParamType.as.J.impl.%FDifferentParamType.as.J.impl.F.decl.loc180_38.1 for @J.WithSelf.%J.WithSelf.F.decl, @J.WithSelf.F(constants.%J.facet.73e)] {
+// CHECK:STDOUT: fn @FDifferentParamType.as.J.impl.F.loc180_38.2(%self.param: bool, %b.param: bool) -> out %return.param: bool [thunk @FDifferentParamType.as.J.impl.%FDifferentParamType.as.J.impl.F.decl.loc180_38.1 for @J.WithSelf.%J.WithSelf.F.decl, @J.WithSelf.F(constants.%J.facet.78b)] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %FDifferentParamType.as.J.impl.F.type.4a2e9b.1 = name_ref F, @FDifferentParamType.as.J.impl.%FDifferentParamType.as.J.impl.F.decl.loc180_38.1 [concrete = constants.%FDifferentParamType.as.J.impl.F.28602a.1]
 // CHECK:STDOUT:   %FDifferentParamType.as.J.impl.F.bound: <bound method> = bound_method %self.param, %F.ref
@@ -1320,7 +1320,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @FDifferentImplicitParamType.as.J.impl.F.loc200_32.1(%self.param: %FDifferentImplicitParamType, %b.param: bool) -> out %return.param: bool;
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @FDifferentImplicitParamType.as.J.impl.F.loc200_32.2(%self.param: bool, %b.param: bool) -> out %return.param: bool [thunk @FDifferentImplicitParamType.as.J.impl.%FDifferentImplicitParamType.as.J.impl.F.decl.loc200_32.1 for @J.WithSelf.%J.WithSelf.F.decl, @J.WithSelf.F(constants.%J.facet.00a)] {
+// CHECK:STDOUT: fn @FDifferentImplicitParamType.as.J.impl.F.loc200_32.2(%self.param: bool, %b.param: bool) -> out %return.param: bool [thunk @FDifferentImplicitParamType.as.J.impl.%FDifferentImplicitParamType.as.J.impl.F.decl.loc200_32.1 for @J.WithSelf.%J.WithSelf.F.decl, @J.WithSelf.F(constants.%J.facet.7d6)] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %FDifferentImplicitParamType.as.J.impl.F.type.6ef8a6.1 = name_ref F, @FDifferentImplicitParamType.as.J.impl.%FDifferentImplicitParamType.as.J.impl.F.decl.loc200_32.1 [concrete = constants.%FDifferentImplicitParamType.as.J.impl.F.792c78.1]
 // CHECK:STDOUT:   %FDifferentImplicitParamType.as.J.impl.F.bound: <bound method> = bound_method %self.param, %F.ref
@@ -1331,7 +1331,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @FDifferentReturnType.as.J.impl.F.loc219_38.1(%self.param: bool, %b.param: bool) -> out %return.param: %FDifferentReturnType;
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @FDifferentReturnType.as.J.impl.F.loc219_38.2(%self.param: bool, %b.param: bool) -> out %return.param: bool [thunk @FDifferentReturnType.as.J.impl.%FDifferentReturnType.as.J.impl.F.decl.loc219_38.1 for @J.WithSelf.%J.WithSelf.F.decl, @J.WithSelf.F(constants.%J.facet.6a7)] {
+// CHECK:STDOUT: fn @FDifferentReturnType.as.J.impl.F.loc219_38.2(%self.param: bool, %b.param: bool) -> out %return.param: bool [thunk @FDifferentReturnType.as.J.impl.%FDifferentReturnType.as.J.impl.F.decl.loc219_38.1 for @J.WithSelf.%J.WithSelf.F.decl, @J.WithSelf.F(constants.%J.facet.e49)] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %FDifferentReturnType.as.J.impl.F.type.ff55f4.1 = name_ref F, @FDifferentReturnType.as.J.impl.%FDifferentReturnType.as.J.impl.F.decl.loc219_38.1 [concrete = constants.%FDifferentReturnType.as.J.impl.F.9725a5.1]
 // CHECK:STDOUT:   %FDifferentReturnType.as.J.impl.F.bound: <bound method> = bound_method %self.param, %F.ref
@@ -1342,27 +1342,27 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @SelfNested.WithSelf.F(@SelfNested.%Self: %SelfNested.type) {
-// CHECK:STDOUT:   %Self: %SelfNested.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.e81)]
-// CHECK:STDOUT:   %Self.as_type.loc224_16.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.8ab)]
-// CHECK:STDOUT:   %ptr.loc224_16.1: type = ptr_type %Self.as_type.loc224_16.1 [symbolic = %ptr.loc224_16.1 (constants.%ptr.a16)]
-// CHECK:STDOUT:   %struct_type.x.y.loc224_37.1: type = struct_type {.x: @SelfNested.WithSelf.F.%Self.as_type.loc224_16.1 (%Self.as_type.8ab), .y: %i32} [symbolic = %struct_type.x.y.loc224_37.1 (constants.%struct_type.x.y.34d)]
-// CHECK:STDOUT:   %tuple: %tuple.type.693 = tuple_value (%ptr.loc224_16.1, %struct_type.x.y.loc224_37.1) [symbolic = %tuple (constants.%tuple.ea4)]
-// CHECK:STDOUT:   %tuple.type: type = tuple_type (%ptr.loc224_16.1, %struct_type.x.y.loc224_37.1) [symbolic = %tuple.type (constants.%tuple.type.684)]
-// CHECK:STDOUT:   %pattern_type.loc224_9: type = pattern_type %tuple.type [symbolic = %pattern_type.loc224_9 (constants.%pattern_type.871)]
-// CHECK:STDOUT:   %x.param_patt.loc224_9.2: @SelfNested.WithSelf.F.%pattern_type.loc224_9 (%pattern_type.871) = value_param_pattern [symbolic = %x.param_patt.loc224_9.2 (constants.%x.param_patt.8f6)]
-// CHECK:STDOUT:   %x.patt.loc224_9.2: @SelfNested.WithSelf.F.%pattern_type.loc224_9 (%pattern_type.871) = wrapper_binding_pattern x, %x.param_patt.loc224_9.2 [symbolic = %x.patt.loc224_9.2 (constants.%x.patt.48b)]
-// CHECK:STDOUT:   %Array.loc224_57.1: type = class_type @Array, @Array(%Self.as_type.loc224_16.1, constants.%int_4) [symbolic = %Array.loc224_57.1 (constants.%Array.d32)]
-// CHECK:STDOUT:   %.loc224_57.1: Core.Form = init_form %Array.loc224_57.1 [symbolic = %.loc224_57.1 (constants.%.ec2)]
-// CHECK:STDOUT:   %pattern_type.loc224_57: type = pattern_type %Array.loc224_57.1 [symbolic = %pattern_type.loc224_57 (constants.%pattern_type.4a4)]
-// CHECK:STDOUT:   %return.param_patt.loc224_57.2: @SelfNested.WithSelf.F.%pattern_type.loc224_57 (%pattern_type.4a4) = out_param_pattern [symbolic = %return.param_patt.loc224_57.2 (constants.%return.param_patt.36b)]
-// CHECK:STDOUT:   %return.patt.loc224_41.2: @SelfNested.WithSelf.F.%pattern_type.loc224_57 (%pattern_type.4a4) = return_slot_pattern %return.param_patt.loc224_57.2, %Array.loc224_57.1 [symbolic = %return.patt.loc224_41.2 (constants.%return.patt.7a8)]
+// CHECK:STDOUT:   %Self: %SelfNested.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.30d)]
+// CHECK:STDOUT:   %Self.as_type.loc224_16.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc224_16.1 (constants.%Self.as_type.7e9)]
+// CHECK:STDOUT:   %ptr.loc224_16.1: type = ptr_type %Self.as_type.loc224_16.1 [symbolic = %ptr.loc224_16.1 (constants.%ptr.cfb)]
+// CHECK:STDOUT:   %struct_type.x.y.loc224_37.1: type = struct_type {.x: @SelfNested.WithSelf.F.%Self.as_type.loc224_16.1 (%Self.as_type.7e9), .y: %i32} [symbolic = %struct_type.x.y.loc224_37.1 (constants.%struct_type.x.y.c56)]
+// CHECK:STDOUT:   %tuple: %tuple.type.315 = tuple_value (%ptr.loc224_16.1, %struct_type.x.y.loc224_37.1) [symbolic = %tuple (constants.%tuple.a2b)]
+// CHECK:STDOUT:   %tuple.type: type = tuple_type (%ptr.loc224_16.1, %struct_type.x.y.loc224_37.1) [symbolic = %tuple.type (constants.%tuple.type.760)]
+// CHECK:STDOUT:   %pattern_type.loc224_9: type = pattern_type %tuple.type [symbolic = %pattern_type.loc224_9 (constants.%pattern_type.788)]
+// CHECK:STDOUT:   %x.param_patt.loc224_9.2: @SelfNested.WithSelf.F.%pattern_type.loc224_9 (%pattern_type.788) = value_param_pattern [symbolic = %x.param_patt.loc224_9.2 (constants.%x.param_patt.eb1)]
+// CHECK:STDOUT:   %x.patt.loc224_9.2: @SelfNested.WithSelf.F.%pattern_type.loc224_9 (%pattern_type.788) = wrapper_binding_pattern x, %x.param_patt.loc224_9.2 [symbolic = %x.patt.loc224_9.2 (constants.%x.patt.356)]
+// CHECK:STDOUT:   %Array.loc224_57.1: type = class_type @Array, @Array(%Self.as_type.loc224_16.1, constants.%int_4) [symbolic = %Array.loc224_57.1 (constants.%Array.955)]
+// CHECK:STDOUT:   %.loc224_57.1: Core.Form = init_form %Array.loc224_57.1 [symbolic = %.loc224_57.1 (constants.%.b0b)]
+// CHECK:STDOUT:   %pattern_type.loc224_57: type = pattern_type %Array.loc224_57.1 [symbolic = %pattern_type.loc224_57 (constants.%pattern_type.a39)]
+// CHECK:STDOUT:   %return.param_patt.loc224_57.2: @SelfNested.WithSelf.F.%pattern_type.loc224_57 (%pattern_type.a39) = out_param_pattern [symbolic = %return.param_patt.loc224_57.2 (constants.%return.param_patt.d7e)]
+// CHECK:STDOUT:   %return.patt.loc224_41.2: @SelfNested.WithSelf.F.%pattern_type.loc224_57 (%pattern_type.a39) = return_slot_pattern %return.param_patt.loc224_57.2, %Array.loc224_57.1 [symbolic = %return.patt.loc224_41.2 (constants.%return.patt.151)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%x.param: @SelfNested.WithSelf.F.%tuple.type (%tuple.type.684)) -> out %return.param: @SelfNested.WithSelf.F.%Array.loc224_57.1 (%Array.d32);
+// CHECK:STDOUT:   fn(%x.param: @SelfNested.WithSelf.F.%tuple.type (%tuple.type.760)) -> out %return.param: @SelfNested.WithSelf.F.%Array.loc224_57.1 (%Array.955);
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SelfNestedBadParam.as.SelfNested.impl.F.loc243_87.1(%x.param: %tuple.type.f65) -> out %return.param: %Array.870;
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SelfNestedBadParam.as.SelfNested.impl.F.loc243_87.2(%x.param: %tuple.type.5e1) -> out %return.param: %Array.870 [thunk @SelfNestedBadParam.as.SelfNested.impl.%SelfNestedBadParam.as.SelfNested.impl.F.decl.loc243_87.1 for @SelfNested.WithSelf.%SelfNested.WithSelf.F.decl, @SelfNested.WithSelf.F(constants.%SelfNested.facet.d0d)] {
+// CHECK:STDOUT: fn @SelfNestedBadParam.as.SelfNested.impl.F.loc243_87.2(%x.param: %tuple.type.5e1) -> out %return.param: %Array.870 [thunk @SelfNestedBadParam.as.SelfNested.impl.%SelfNestedBadParam.as.SelfNested.impl.F.decl.loc243_87.1 for @SelfNested.WithSelf.%SelfNested.WithSelf.F.decl, @SelfNested.WithSelf.F(constants.%SelfNested.facet.d0a)] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %SelfNestedBadParam.as.SelfNested.impl.F.type.4325e7.1 = name_ref F, @SelfNestedBadParam.as.SelfNested.impl.%SelfNestedBadParam.as.SelfNested.impl.F.decl.loc243_87.1 [concrete = constants.%SelfNestedBadParam.as.SelfNested.impl.F.5fd896.1]
 // CHECK:STDOUT:   %.3: ref %Array.870 = splice_block %return.param {}
@@ -1376,7 +1376,7 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SelfNestedBadReturnType.as.SelfNested.impl.F.loc263_112.1(%x.param: %tuple.type.dce) -> out %return.param: %Array.870;
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SelfNestedBadReturnType.as.SelfNested.impl.F.loc263_112.2(%x.param: %tuple.type.dce) -> out %return.param: %Array.ce4 [thunk @SelfNestedBadReturnType.as.SelfNested.impl.%SelfNestedBadReturnType.as.SelfNested.impl.F.decl.loc263_112.1 for @SelfNested.WithSelf.%SelfNested.WithSelf.F.decl, @SelfNested.WithSelf.F(constants.%SelfNested.facet.e71)] {
+// CHECK:STDOUT: fn @SelfNestedBadReturnType.as.SelfNested.impl.F.loc263_112.2(%x.param: %tuple.type.dce) -> out %return.param: %Array.ce4 [thunk @SelfNestedBadReturnType.as.SelfNested.impl.%SelfNestedBadReturnType.as.SelfNested.impl.F.decl.loc263_112.1 for @SelfNested.WithSelf.%SelfNested.WithSelf.F.decl, @SelfNested.WithSelf.F(constants.%SelfNested.facet.b0b)] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %SelfNestedBadReturnType.as.SelfNested.impl.F.type.1cbabe.1 = name_ref F, @SelfNestedBadReturnType.as.SelfNested.impl.%SelfNestedBadReturnType.as.SelfNested.impl.F.decl.loc263_112.1 [concrete = constants.%SelfNestedBadReturnType.as.SelfNested.impl.F.5a7d54.1]
 // CHECK:STDOUT:   %.loc263_112.1: ref %Array.870 = temporary_storage
@@ -1385,156 +1385,156 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:   return <error> to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%Self.37e) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%Self.c2f) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%Self.37e
-// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.de2
-// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.20b
+// CHECK:STDOUT:   %Self => constants.%Self.c2f
+// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.845
+// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.87d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf.F(constants.%Self.37e) {}
+// CHECK:STDOUT: specific @I.WithSelf.F(constants.%Self.c2f) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.eb1) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.27f) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%I.facet.eb1
-// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.37a
-// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.d9b
+// CHECK:STDOUT:   %Self => constants.%I.facet.27f
+// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.e18
+// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.0b7
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.304) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.cfb) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%I.facet.304
-// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.a4f
-// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.ee2
+// CHECK:STDOUT:   %Self => constants.%I.facet.cfb
+// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.624
+// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.cd5
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.476) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.96e) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%I.facet.476
-// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.f2e
-// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.91f
+// CHECK:STDOUT:   %Self => constants.%I.facet.96e
+// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.644
+// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.668
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf.F(constants.%I.facet.476) {}
+// CHECK:STDOUT: specific @I.WithSelf.F(constants.%I.facet.96e) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.7ed) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.552) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%I.facet.7ed
-// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.0ed
-// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.ec4
+// CHECK:STDOUT:   %Self => constants.%I.facet.552
+// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.240
+// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.806
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf.F(constants.%I.facet.7ed) {}
+// CHECK:STDOUT: specific @I.WithSelf.F(constants.%I.facet.552) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.6f2) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.f12) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%I.facet.6f2
-// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.fa4
-// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.5ce
+// CHECK:STDOUT:   %Self => constants.%I.facet.f12
+// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.bb3
+// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.1b4
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf.F(constants.%I.facet.6f2) {}
+// CHECK:STDOUT: specific @I.WithSelf.F(constants.%I.facet.f12) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf(constants.%Self.653) {
+// CHECK:STDOUT: specific @J.WithSelf(constants.%Self.76c) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%Self.653
-// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.e09
-// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.e79
+// CHECK:STDOUT:   %Self => constants.%Self.76c
+// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.e7d
+// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.dec
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf.F(constants.%Self.653) {}
+// CHECK:STDOUT: specific @J.WithSelf.F(constants.%Self.76c) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf(constants.%J.facet.2a3) {
+// CHECK:STDOUT: specific @J.WithSelf(constants.%J.facet.a30) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%J.facet.2a3
-// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.38e
-// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.433
+// CHECK:STDOUT:   %Self => constants.%J.facet.a30
+// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.754
+// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.00b
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf.F(constants.%J.facet.2a3) {}
+// CHECK:STDOUT: specific @J.WithSelf.F(constants.%J.facet.a30) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf(constants.%J.facet.ba1) {
+// CHECK:STDOUT: specific @J.WithSelf(constants.%J.facet.b57) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%J.facet.ba1
-// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.5df
-// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.44b
+// CHECK:STDOUT:   %Self => constants.%J.facet.b57
+// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.e6f
+// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.287
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf.F(constants.%J.facet.ba1) {}
+// CHECK:STDOUT: specific @J.WithSelf.F(constants.%J.facet.b57) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf(constants.%J.facet.b68) {
+// CHECK:STDOUT: specific @J.WithSelf(constants.%J.facet.a5a) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%J.facet.b68
-// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.628
-// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.70e
+// CHECK:STDOUT:   %Self => constants.%J.facet.a5a
+// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.3cc
+// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.4f9
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf.F(constants.%J.facet.b68) {}
+// CHECK:STDOUT: specific @J.WithSelf.F(constants.%J.facet.a5a) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf(constants.%J.facet.73e) {
+// CHECK:STDOUT: specific @J.WithSelf(constants.%J.facet.78b) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%J.facet.73e
-// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.fec
-// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.236
+// CHECK:STDOUT:   %Self => constants.%J.facet.78b
+// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.5cd
+// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.71e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf.F(constants.%J.facet.73e) {}
+// CHECK:STDOUT: specific @J.WithSelf.F(constants.%J.facet.78b) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf(constants.%J.facet.00a) {
+// CHECK:STDOUT: specific @J.WithSelf(constants.%J.facet.7d6) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%J.facet.00a
-// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.fa8
-// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.a0b
+// CHECK:STDOUT:   %Self => constants.%J.facet.7d6
+// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.5c5
+// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.c19
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf.F(constants.%J.facet.00a) {}
+// CHECK:STDOUT: specific @J.WithSelf.F(constants.%J.facet.7d6) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf(constants.%J.facet.6a7) {
+// CHECK:STDOUT: specific @J.WithSelf(constants.%J.facet.e49) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%J.facet.6a7
-// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.b41
-// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.982
+// CHECK:STDOUT:   %Self => constants.%J.facet.e49
+// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.9f0
+// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.5bf
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf.F(constants.%J.facet.6a7) {}
+// CHECK:STDOUT: specific @J.WithSelf.F(constants.%J.facet.e49) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SelfNested.WithSelf(constants.%Self.e81) {
+// CHECK:STDOUT: specific @SelfNested.WithSelf(constants.%Self.30d) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%Self.e81
-// CHECK:STDOUT:   %SelfNested.WithSelf.F.type => constants.%SelfNested.WithSelf.F.type.3a1
-// CHECK:STDOUT:   %SelfNested.WithSelf.F => constants.%SelfNested.WithSelf.F.796
+// CHECK:STDOUT:   %Self => constants.%Self.30d
+// CHECK:STDOUT:   %SelfNested.WithSelf.F.type => constants.%SelfNested.WithSelf.F.type.c68
+// CHECK:STDOUT:   %SelfNested.WithSelf.F => constants.%SelfNested.WithSelf.F.568
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SelfNested.WithSelf.F(constants.%Self.e81) {
-// CHECK:STDOUT:   %Self => constants.%Self.e81
-// CHECK:STDOUT:   %Self.as_type.loc224_16.1 => constants.%Self.as_type.8ab
-// CHECK:STDOUT:   %ptr.loc224_16.1 => constants.%ptr.a16
-// CHECK:STDOUT:   %struct_type.x.y.loc224_37.1 => constants.%struct_type.x.y.34d
-// CHECK:STDOUT:   %tuple => constants.%tuple.ea4
-// CHECK:STDOUT:   %tuple.type => constants.%tuple.type.684
-// CHECK:STDOUT:   %pattern_type.loc224_9 => constants.%pattern_type.871
-// CHECK:STDOUT:   %x.param_patt.loc224_9.2 => constants.%x.param_patt.8f6
-// CHECK:STDOUT:   %x.patt.loc224_9.2 => constants.%x.patt.48b
-// CHECK:STDOUT:   %Array.loc224_57.1 => constants.%Array.d32
-// CHECK:STDOUT:   %.loc224_57.1 => constants.%.ec2
-// CHECK:STDOUT:   %pattern_type.loc224_57 => constants.%pattern_type.4a4
-// CHECK:STDOUT:   %return.param_patt.loc224_57.2 => constants.%return.param_patt.36b
-// CHECK:STDOUT:   %return.patt.loc224_41.2 => constants.%return.patt.7a8
+// CHECK:STDOUT: specific @SelfNested.WithSelf.F(constants.%Self.30d) {
+// CHECK:STDOUT:   %Self => constants.%Self.30d
+// CHECK:STDOUT:   %Self.as_type.loc224_16.1 => constants.%Self.as_type.7e9
+// CHECK:STDOUT:   %ptr.loc224_16.1 => constants.%ptr.cfb
+// CHECK:STDOUT:   %struct_type.x.y.loc224_37.1 => constants.%struct_type.x.y.c56
+// CHECK:STDOUT:   %tuple => constants.%tuple.a2b
+// CHECK:STDOUT:   %tuple.type => constants.%tuple.type.760
+// CHECK:STDOUT:   %pattern_type.loc224_9 => constants.%pattern_type.788
+// CHECK:STDOUT:   %x.param_patt.loc224_9.2 => constants.%x.param_patt.eb1
+// CHECK:STDOUT:   %x.patt.loc224_9.2 => constants.%x.patt.356
+// CHECK:STDOUT:   %Array.loc224_57.1 => constants.%Array.955
+// CHECK:STDOUT:   %.loc224_57.1 => constants.%.b0b
+// CHECK:STDOUT:   %pattern_type.loc224_57 => constants.%pattern_type.a39
+// CHECK:STDOUT:   %return.param_patt.loc224_57.2 => constants.%return.param_patt.d7e
+// CHECK:STDOUT:   %return.patt.loc224_41.2 => constants.%return.patt.151
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SelfNested.WithSelf(constants.%SelfNested.facet.d0d) {
+// CHECK:STDOUT: specific @SelfNested.WithSelf(constants.%SelfNested.facet.d0a) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%SelfNested.facet.d0d
-// CHECK:STDOUT:   %SelfNested.WithSelf.F.type => constants.%SelfNested.WithSelf.F.type.49e
-// CHECK:STDOUT:   %SelfNested.WithSelf.F => constants.%SelfNested.WithSelf.F.4af
+// CHECK:STDOUT:   %Self => constants.%SelfNested.facet.d0a
+// CHECK:STDOUT:   %SelfNested.WithSelf.F.type => constants.%SelfNested.WithSelf.F.type.5bf
+// CHECK:STDOUT:   %SelfNested.WithSelf.F => constants.%SelfNested.WithSelf.F.0ef
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SelfNested.WithSelf.F(constants.%SelfNested.facet.d0d) {
-// CHECK:STDOUT:   %Self => constants.%SelfNested.facet.d0d
+// CHECK:STDOUT: specific @SelfNested.WithSelf.F(constants.%SelfNested.facet.d0a) {
+// CHECK:STDOUT:   %Self => constants.%SelfNested.facet.d0a
 // CHECK:STDOUT:   %Self.as_type.loc224_16.1 => constants.%SelfNestedBadParam
 // CHECK:STDOUT:   %ptr.loc224_16.1 => constants.%ptr.52e
 // CHECK:STDOUT:   %struct_type.x.y.loc224_37.1 => constants.%struct_type.x.y.25d
-// CHECK:STDOUT:   %tuple => constants.%tuple.17a
+// CHECK:STDOUT:   %tuple => constants.%tuple.25a
 // CHECK:STDOUT:   %tuple.type => constants.%tuple.type.5e1
 // CHECK:STDOUT:   %pattern_type.loc224_9 => constants.%pattern_type.1ec
 // CHECK:STDOUT:   %x.param_patt.loc224_9.2 => constants.%x.param_patt.255
@@ -1546,19 +1546,19 @@ class SelfNestedBadReturnType {
 // CHECK:STDOUT:   %return.patt.loc224_41.2 => constants.%return.patt.21a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SelfNested.WithSelf(constants.%SelfNested.facet.e71) {
+// CHECK:STDOUT: specific @SelfNested.WithSelf(constants.%SelfNested.facet.b0b) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%SelfNested.facet.e71
-// CHECK:STDOUT:   %SelfNested.WithSelf.F.type => constants.%SelfNested.WithSelf.F.type.369
-// CHECK:STDOUT:   %SelfNested.WithSelf.F => constants.%SelfNested.WithSelf.F.29b
+// CHECK:STDOUT:   %Self => constants.%SelfNested.facet.b0b
+// CHECK:STDOUT:   %SelfNested.WithSelf.F.type => constants.%SelfNested.WithSelf.F.type.6a3
+// CHECK:STDOUT:   %SelfNested.WithSelf.F => constants.%SelfNested.WithSelf.F.57e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @SelfNested.WithSelf.F(constants.%SelfNested.facet.e71) {
-// CHECK:STDOUT:   %Self => constants.%SelfNested.facet.e71
+// CHECK:STDOUT: specific @SelfNested.WithSelf.F(constants.%SelfNested.facet.b0b) {
+// CHECK:STDOUT:   %Self => constants.%SelfNested.facet.b0b
 // CHECK:STDOUT:   %Self.as_type.loc224_16.1 => constants.%SelfNestedBadReturnType
 // CHECK:STDOUT:   %ptr.loc224_16.1 => constants.%ptr.f55
 // CHECK:STDOUT:   %struct_type.x.y.loc224_37.1 => constants.%struct_type.x.y.03e
-// CHECK:STDOUT:   %tuple => constants.%tuple.ef1
+// CHECK:STDOUT:   %tuple => constants.%tuple.195
 // CHECK:STDOUT:   %tuple.type => constants.%tuple.type.dce
 // CHECK:STDOUT:   %pattern_type.loc224_9 => constants.%pattern_type.7fc
 // CHECK:STDOUT:   %x.param_patt.loc224_9.2 => constants.%x.param_patt.04c

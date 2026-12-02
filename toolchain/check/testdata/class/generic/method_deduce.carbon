@@ -43,16 +43,16 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %B: type = class_type @B [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt.3a0: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %Class.type: type = parameterized_class_name_type @Class [concrete]
 // CHECK:STDOUT:   %Class.generic: %Class.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Class.d96: type = class_type @Class, @Class(%T.67d) [symbolic]
-// CHECK:STDOUT:   %U.patt: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic]
+// CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 1 [symbolic]
-// CHECK:STDOUT:   %tuple.type.693: type = tuple_type (type, type) [concrete]
-// CHECK:STDOUT:   %tuple.fa2: %tuple.type.693 = tuple_value (%T.67d, %U) [symbolic]
+// CHECK:STDOUT:   %tuple.type.315: type = tuple_type (type, type) [concrete]
+// CHECK:STDOUT:   %tuple.c6f: %tuple.type.315 = tuple_value (%T.67d, %U) [symbolic]
 // CHECK:STDOUT:   %tuple.type.a5e: type = tuple_type (%T.67d, %U) [symbolic]
 // CHECK:STDOUT:   %.f18: Core.Form = init_form %tuple.type.a5e [symbolic]
 // CHECK:STDOUT:   %pattern_type.eee: type = pattern_type %tuple.type.a5e [symbolic]
@@ -91,7 +91,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:   %pattern_type.e83: type = pattern_type %Class.f8f [concrete]
 // CHECK:STDOUT:   %c.param_patt: %pattern_type.e83 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %c.patt: %pattern_type.e83 = wrapper_binding_pattern c, %c.param_patt [concrete]
-// CHECK:STDOUT:   %tuple.98f: %tuple.type.693 = tuple_value (%A, %B) [concrete]
+// CHECK:STDOUT:   %tuple.9c8: %tuple.type.315 = tuple_value (%A, %B) [concrete]
 // CHECK:STDOUT:   %tuple.type.1e7: type = tuple_type (%A, %B) [concrete]
 // CHECK:STDOUT:   %.7f5: Core.Form = init_form %tuple.type.1e7 [concrete]
 // CHECK:STDOUT:   %pattern_type.7c6: type = pattern_type %tuple.type.1e7 [concrete]
@@ -156,7 +156,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:   %A.decl: type = class_decl @A [concrete = constants.%A] {} {}
 // CHECK:STDOUT:   %B.decl: type = class_decl @B [concrete = constants.%B] {} {}
 // CHECK:STDOUT:   %Class.decl: %Class.type = class_decl @Class [concrete = constants.%Class.generic] {
-// CHECK:STDOUT:     %T.patt.loc18_14.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc18_14.2 (constants.%T.patt.3a0)]
+// CHECK:STDOUT:     %T.patt.loc18_14.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc18_14.2 (constants.%T.patt.a4c)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc18_16.1: type = splice_block %.loc18_16.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -172,7 +172,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %A.ref.loc24_39: type = name_ref A, file.%A.decl [concrete = constants.%A]
 // CHECK:STDOUT:     %B.ref.loc24: type = name_ref B, file.%B.decl [concrete = constants.%B]
-// CHECK:STDOUT:     %.loc24_43.2: %tuple.type.693 = tuple_literal (%A.ref.loc24_39, %B.ref.loc24) [concrete = constants.%tuple.98f]
+// CHECK:STDOUT:     %.loc24_43.2: %tuple.type.315 = tuple_literal (%A.ref.loc24_39, %B.ref.loc24) [concrete = constants.%tuple.9c8]
 // CHECK:STDOUT:     %.loc24_43.3: type = converted %.loc24_43.2, constants.%tuple.type.1e7 [concrete = constants.%tuple.type.1e7]
 // CHECK:STDOUT:     %.loc24_43.4: Core.Form = init_form %.loc24_43.3 [concrete = constants.%.7f5]
 // CHECK:STDOUT:     %c.param: %Class.f8f = value_param call_param0
@@ -193,7 +193,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %A.ref.loc28_58: type = name_ref A, file.%A.decl [concrete = constants.%A]
 // CHECK:STDOUT:     %B.ref.loc28: type = name_ref B, file.%B.decl [concrete = constants.%B]
-// CHECK:STDOUT:     %.loc28_62.2: %tuple.type.693 = tuple_literal (%A.ref.loc28_58, %B.ref.loc28) [concrete = constants.%tuple.98f]
+// CHECK:STDOUT:     %.loc28_62.2: %tuple.type.315 = tuple_literal (%A.ref.loc28_58, %B.ref.loc28) [concrete = constants.%tuple.9c8]
 // CHECK:STDOUT:     %.loc28_62.3: type = converted %.loc28_62.2, constants.%tuple.type.1e7 [concrete = constants.%tuple.type.1e7]
 // CHECK:STDOUT:     %.loc28_62.4: Core.Form = init_form %.loc28_62.3 [concrete = constants.%.7f5]
 // CHECK:STDOUT:     %c.param: %Class.f8f = value_param call_param0
@@ -243,7 +243,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic class @Class(%T.loc18_14.2: type) {
-// CHECK:STDOUT:   %T.patt.loc18_14.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc18_14.2 (constants.%T.patt.3a0)]
+// CHECK:STDOUT:   %T.patt.loc18_14.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc18_14.2 (constants.%T.patt.a4c)]
 // CHECK:STDOUT:   %T.loc18_14.1: type = symbolic_binding T, 0 [symbolic = %T.loc18_14.1 (constants.%T.67d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
@@ -256,14 +256,14 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
 // CHECK:STDOUT:     %Class.Get.decl: @Class.%Class.Get.type (%Class.Get.type.864) = fn_decl @Class.Get [symbolic = @Class.%Class.Get (constants.%Class.Get.459)] {
-// CHECK:STDOUT:       %U.patt.loc19_19.1: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc19_19.2 (constants.%U.patt)]
+// CHECK:STDOUT:       %U.patt.loc19_19.1: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc19_19.2 (constants.%U.patt)]
 // CHECK:STDOUT:       %return.param_patt.loc19_35.1: @Class.Get.%pattern_type (%pattern_type.eee) = out_param_pattern [symbolic = %return.param_patt.loc19_35.2 (constants.%return.param_patt.a41)]
 // CHECK:STDOUT:       %return.patt.loc19_27.1: @Class.Get.%pattern_type (%pattern_type.eee) = return_slot_pattern %return.param_patt.loc19_35.1, %.loc19_35.4 [symbolic = %return.patt.loc19_27.2 (constants.%return.patt.453)]
 // CHECK:STDOUT:     } {
 // CHECK:STDOUT:       %.loc19_31: type = specific_constant @Class.%T.loc18_14.2, @Class(constants.%T.67d) [symbolic = %T (constants.%T.67d)]
 // CHECK:STDOUT:       %T.ref: type = name_ref T, %.loc19_31 [symbolic = %T (constants.%T.67d)]
 // CHECK:STDOUT:       %U.ref.loc19_34: type = name_ref U, %U.loc19_19.2 [symbolic = %U.loc19_19.1 (constants.%U)]
-// CHECK:STDOUT:       %.loc19_35.3: %tuple.type.693 = tuple_literal (%T.ref, %U.ref.loc19_34) [symbolic = %tuple (constants.%tuple.fa2)]
+// CHECK:STDOUT:       %.loc19_35.3: %tuple.type.315 = tuple_literal (%T.ref, %U.ref.loc19_34) [symbolic = %tuple (constants.%tuple.c6f)]
 // CHECK:STDOUT:       %.loc19_35.4: type = converted %.loc19_35.3, constants.%tuple.type.a5e [symbolic = %tuple.type (constants.%tuple.type.a5e)]
 // CHECK:STDOUT:       %.loc19_35.5: Core.Form = init_form %.loc19_35.4 [symbolic = %.loc19_35.2 (constants.%.f18)]
 // CHECK:STDOUT:       %.loc19_21.1: type = splice_block %.loc19_21.2 [concrete = type] {
@@ -277,14 +277,14 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:     %Class.GetNoDeduce.decl: @Class.%Class.GetNoDeduce.type (%Class.GetNoDeduce.type.068) = fn_decl @Class.GetNoDeduce [symbolic = @Class.%Class.GetNoDeduce (constants.%Class.GetNoDeduce.4c4)] {
 // CHECK:STDOUT:       %x.param_patt.loc20_19.1: @Class.GetNoDeduce.%pattern_type.loc20_19 (%pattern_type.51d) = value_param_pattern [symbolic = %x.param_patt.loc20_19.2 (constants.%x.param_patt.91d)]
 // CHECK:STDOUT:       %x.patt.loc20_19.1: @Class.GetNoDeduce.%pattern_type.loc20_19 (%pattern_type.51d) = wrapper_binding_pattern x, %x.param_patt.loc20_19.1 [symbolic = %x.patt.loc20_19.2 (constants.%x.patt.260)]
-// CHECK:STDOUT:       %U.patt.loc20_33.1: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc20_33.2 (constants.%U.patt)]
+// CHECK:STDOUT:       %U.patt.loc20_33.1: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc20_33.2 (constants.%U.patt)]
 // CHECK:STDOUT:       %return.param_patt.loc20_49.1: @Class.GetNoDeduce.%pattern_type.loc20_49 (%pattern_type.eee) = out_param_pattern [symbolic = %return.param_patt.loc20_49.2 (constants.%return.param_patt.a41)]
 // CHECK:STDOUT:       %return.patt.loc20_41.1: @Class.GetNoDeduce.%pattern_type.loc20_49 (%pattern_type.eee) = return_slot_pattern %return.param_patt.loc20_49.1, %.loc20_49.4 [symbolic = %return.patt.loc20_41.2 (constants.%return.patt.453)]
 // CHECK:STDOUT:     } {
 // CHECK:STDOUT:       %.loc20_45: type = specific_constant @Class.%T.loc18_14.2, @Class(constants.%T.67d) [symbolic = %T (constants.%T.67d)]
 // CHECK:STDOUT:       %T.ref.loc20_45: type = name_ref T, %.loc20_45 [symbolic = %T (constants.%T.67d)]
 // CHECK:STDOUT:       %U.ref.loc20_48: type = name_ref U, %U.loc20_33.2 [symbolic = %U.loc20_33.1 (constants.%U)]
-// CHECK:STDOUT:       %.loc20_49.3: %tuple.type.693 = tuple_literal (%T.ref.loc20_45, %U.ref.loc20_48) [symbolic = %tuple (constants.%tuple.fa2)]
+// CHECK:STDOUT:       %.loc20_49.3: %tuple.type.315 = tuple_literal (%T.ref.loc20_45, %U.ref.loc20_48) [symbolic = %tuple (constants.%tuple.c6f)]
 // CHECK:STDOUT:       %.loc20_49.4: type = converted %.loc20_49.3, constants.%tuple.type.a5e [symbolic = %tuple.type (constants.%tuple.type.a5e)]
 // CHECK:STDOUT:       %.loc20_49.5: Core.Form = init_form %.loc20_49.4 [symbolic = %.loc20_49.2 (constants.%.f18)]
 // CHECK:STDOUT:       %x.param: @Class.GetNoDeduce.%T (%T.67d) = value_param call_param0
@@ -302,7 +302,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:       %return: ref @Class.GetNoDeduce.%tuple.type (%tuple.type.a5e) = return_slot %return.param
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %Class.F.decl: @Class.%Class.F.type (%Class.F.type.30a) = fn_decl @Class.F [symbolic = @Class.%Class.F (constants.%Class.F.488)] {
-// CHECK:STDOUT:       %U.patt.loc21_9.1: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc21_9.2 (constants.%U.patt)]
+// CHECK:STDOUT:       %U.patt.loc21_9.1: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc21_9.2 (constants.%U.patt)]
 // CHECK:STDOUT:       %self.param_patt.loc21_21.1: @Class.F.%pattern_type.loc21_21 (%pattern_type.42e) = value_param_pattern [symbolic = %self.param_patt.loc21_21.2 (constants.%self.param_patt.e76)]
 // CHECK:STDOUT:       %self.patt.loc21_21.1: @Class.F.%pattern_type.loc21_21 (%pattern_type.42e) = wrapper_binding_pattern self, %self.param_patt.loc21_21.1 [symbolic = %self.patt.loc21_21.2 (constants.%self.patt.d8c)]
 // CHECK:STDOUT:       %return.param_patt.loc21_36.1: @Class.F.%pattern_type.loc21_36 (%pattern_type.946) = out_param_pattern [symbolic = %return.param_patt.loc21_36.2 (constants.%return.param_patt.6dd)]
@@ -339,10 +339,10 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Class.Get(@Class.%T.loc18_14.2: type, %U.loc19_19.2: type) {
-// CHECK:STDOUT:   %U.patt.loc19_19.2: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc19_19.2 (constants.%U.patt)]
+// CHECK:STDOUT:   %U.patt.loc19_19.2: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc19_19.2 (constants.%U.patt)]
 // CHECK:STDOUT:   %U.loc19_19.1: type = symbolic_binding U, 1 [symbolic = %U.loc19_19.1 (constants.%U)]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.67d)]
-// CHECK:STDOUT:   %tuple: %tuple.type.693 = tuple_value (%T, %U.loc19_19.1) [symbolic = %tuple (constants.%tuple.fa2)]
+// CHECK:STDOUT:   %tuple: %tuple.type.315 = tuple_value (%T, %U.loc19_19.1) [symbolic = %tuple (constants.%tuple.c6f)]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (%T, %U.loc19_19.1) [symbolic = %tuple.type (constants.%tuple.type.a5e)]
 // CHECK:STDOUT:   %.loc19_35.2: Core.Form = init_form %tuple.type [symbolic = %.loc19_35.2 (constants.%.f18)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %tuple.type [symbolic = %pattern_type (constants.%pattern_type.eee)]
@@ -372,9 +372,9 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:   %pattern_type.loc20_19: type = pattern_type %T [symbolic = %pattern_type.loc20_19 (constants.%pattern_type.51d)]
 // CHECK:STDOUT:   %x.param_patt.loc20_19.2: @Class.GetNoDeduce.%pattern_type.loc20_19 (%pattern_type.51d) = value_param_pattern [symbolic = %x.param_patt.loc20_19.2 (constants.%x.param_patt.91d)]
 // CHECK:STDOUT:   %x.patt.loc20_19.2: @Class.GetNoDeduce.%pattern_type.loc20_19 (%pattern_type.51d) = wrapper_binding_pattern x, %x.param_patt.loc20_19.2 [symbolic = %x.patt.loc20_19.2 (constants.%x.patt.260)]
-// CHECK:STDOUT:   %U.patt.loc20_33.2: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc20_33.2 (constants.%U.patt)]
+// CHECK:STDOUT:   %U.patt.loc20_33.2: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc20_33.2 (constants.%U.patt)]
 // CHECK:STDOUT:   %U.loc20_33.1: type = symbolic_binding U, 1 [symbolic = %U.loc20_33.1 (constants.%U)]
-// CHECK:STDOUT:   %tuple: %tuple.type.693 = tuple_value (%T, %U.loc20_33.1) [symbolic = %tuple (constants.%tuple.fa2)]
+// CHECK:STDOUT:   %tuple: %tuple.type.315 = tuple_value (%T, %U.loc20_33.1) [symbolic = %tuple (constants.%tuple.c6f)]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (%T, %U.loc20_33.1) [symbolic = %tuple.type (constants.%tuple.type.a5e)]
 // CHECK:STDOUT:   %.loc20_49.2: Core.Form = init_form %tuple.type [symbolic = %.loc20_49.2 (constants.%.f18)]
 // CHECK:STDOUT:   %pattern_type.loc20_49: type = pattern_type %tuple.type [symbolic = %pattern_type.loc20_49 (constants.%pattern_type.eee)]
@@ -401,7 +401,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Class.F(@Class.%T.loc18_14.2: type, %U.loc21_9.2: type) {
-// CHECK:STDOUT:   %U.patt.loc21_9.2: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc21_9.2 (constants.%U.patt)]
+// CHECK:STDOUT:   %U.patt.loc21_9.2: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc21_9.2 (constants.%U.patt)]
 // CHECK:STDOUT:   %U.loc21_9.1: type = symbolic_binding U, 1 [symbolic = %U.loc21_9.1 (constants.%U)]
 // CHECK:STDOUT:   %Class.loc21_30.1: type = class_type @Class, @Class(%U.loc21_9.1) [symbolic = %Class.loc21_30.1 (constants.%Class.9fc)]
 // CHECK:STDOUT:   %pattern_type.loc21_21: type = pattern_type %Class.loc21_30.1 [symbolic = %pattern_type.loc21_21 (constants.%pattern_type.42e)]
@@ -480,7 +480,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Class(constants.%T.67d) {
-// CHECK:STDOUT:   %T.patt.loc18_14.2 => constants.%T.patt.3a0
+// CHECK:STDOUT:   %T.patt.loc18_14.2 => constants.%T.patt.a4c
 // CHECK:STDOUT:   %T.loc18_14.1 => constants.%T.67d
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
@@ -496,7 +496,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:   %U.patt.loc19_19.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc19_19.1 => constants.%U
 // CHECK:STDOUT:   %T => constants.%T.67d
-// CHECK:STDOUT:   %tuple => constants.%tuple.fa2
+// CHECK:STDOUT:   %tuple => constants.%tuple.c6f
 // CHECK:STDOUT:   %tuple.type => constants.%tuple.type.a5e
 // CHECK:STDOUT:   %.loc19_35.2 => constants.%.f18
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.eee
@@ -517,7 +517,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:   %x.patt.loc20_19.2 => constants.%x.patt.260
 // CHECK:STDOUT:   %U.patt.loc20_33.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc20_33.1 => constants.%U
-// CHECK:STDOUT:   %tuple => constants.%tuple.fa2
+// CHECK:STDOUT:   %tuple => constants.%tuple.c6f
 // CHECK:STDOUT:   %tuple.type => constants.%tuple.type.a5e
 // CHECK:STDOUT:   %.loc20_49.2 => constants.%.f18
 // CHECK:STDOUT:   %pattern_type.loc20_49 => constants.%pattern_type.eee
@@ -532,7 +532,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Class(constants.%U) {
-// CHECK:STDOUT:   %T.patt.loc18_14.2 => constants.%T.patt.3a0
+// CHECK:STDOUT:   %T.patt.loc18_14.2 => constants.%T.patt.a4c
 // CHECK:STDOUT:   %T.loc18_14.1 => constants.%U
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
@@ -577,7 +577,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Class(constants.%A) {
-// CHECK:STDOUT:   %T.patt.loc18_14.2 => constants.%T.patt.3a0
+// CHECK:STDOUT:   %T.patt.loc18_14.2 => constants.%T.patt.a4c
 // CHECK:STDOUT:   %T.loc18_14.1 => constants.%A
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
@@ -593,7 +593,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:   %U.patt.loc19_19.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc19_19.1 => constants.%B
 // CHECK:STDOUT:   %T => constants.%A
-// CHECK:STDOUT:   %tuple => constants.%tuple.98f
+// CHECK:STDOUT:   %tuple => constants.%tuple.9c8
 // CHECK:STDOUT:   %tuple.type => constants.%tuple.type.1e7
 // CHECK:STDOUT:   %.loc19_35.2 => constants.%.7f5
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.7c6
@@ -614,7 +614,7 @@ fn CallMethodSelfDeduce(c: Class(A)) -> A {
 // CHECK:STDOUT:   %x.patt.loc20_19.2 => constants.%x.patt.e63
 // CHECK:STDOUT:   %U.patt.loc20_33.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc20_33.1 => constants.%B
-// CHECK:STDOUT:   %tuple => constants.%tuple.98f
+// CHECK:STDOUT:   %tuple => constants.%tuple.9c8
 // CHECK:STDOUT:   %tuple.type => constants.%tuple.type.1e7
 // CHECK:STDOUT:   %.loc20_49.2 => constants.%.7f5
 // CHECK:STDOUT:   %pattern_type.loc20_49 => constants.%pattern_type.7c6

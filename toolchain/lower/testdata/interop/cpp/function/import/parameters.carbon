@@ -314,7 +314,7 @@ fn PassValueExpr(y: Cpp.Y) {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %x.var = alloca [12 x i8], align 4, !dbg !107
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %x.var), !dbg !107
-// CHECK:STDOUT:   call void @"_COp.51f3fb62cb986374:DefaultOrUnformed.Core.102476b7ae87d0a1"(ptr %x.var), !dbg !107
+// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.0e8219ed69a664bf"(ptr %x.var), !dbg !107
 // CHECK:STDOUT:   %.loc8_4.a = getelementptr inbounds nuw i8, ptr %x.var, i64 0, !dbg !109
 // CHECK:STDOUT:   store i32 1, ptr %.loc8_4.a, align 4, !dbg !109
 // CHECK:STDOUT:   %.loc9_4.b = getelementptr inbounds nuw i8, ptr %x.var, i64 4, !dbg !110
@@ -335,7 +335,7 @@ fn PassValueExpr(y: Cpp.Y) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.eed9ddf3aaac414a.Core:X.Cpp"(ptr sret([12 x i8]) %return) #2 !dbg !116 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.4d22764d12153b7a.Core:X.Cpp"(ptr sret([12 x i8]) %return) #2 !dbg !116 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN1XC1Ev.carbon_thunk.(ptr %return), !dbg !117
 // CHECK:STDOUT:   ret void, !dbg !117
@@ -363,8 +363,8 @@ fn PassValueExpr(y: Cpp.Y) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.51f3fb62cb986374:DefaultOrUnformed.Core.102476b7ae87d0a1"(ptr sret([12 x i8]) %return) #0 !dbg !118 {
-// CHECK:STDOUT:   call void @"_COp:thunk:Default.eed9ddf3aaac414a.Core:X.Cpp"(ptr %return), !dbg !121
+// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.0e8219ed69a664bf"(ptr sret([12 x i8]) %return) #0 !dbg !118 {
+// CHECK:STDOUT:   call void @"_COp:thunk:Default.4d22764d12153b7a.Core:X.Cpp"(ptr %return), !dbg !121
 // CHECK:STDOUT:   ret void, !dbg !122
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -416,9 +416,9 @@ fn PassValueExpr(y: Cpp.Y) {
 // CHECK:STDOUT: !113 = !DILocation(line: 11, column: 3, scope: !106)
 // CHECK:STDOUT: !114 = !DILocation(line: 6, column: 1, scope: !106)
 // CHECK:STDOUT: !115 = !DIFile(filename: "./struct.h", directory: "")
-// CHECK:STDOUT: !116 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.eed9ddf3aaac414a.Core:X.Cpp", scope: null, file: !115, line: 2, type: !105, spFlags: DISPFlagDefinition, unit: !103)
+// CHECK:STDOUT: !116 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.4d22764d12153b7a.Core:X.Cpp", scope: null, file: !115, line: 2, type: !105, spFlags: DISPFlagDefinition, unit: !103)
 // CHECK:STDOUT: !117 = !DILocation(line: 2, column: 8, scope: !116)
-// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "Op", linkageName: "_COp.51f3fb62cb986374:DefaultOrUnformed.Core.102476b7ae87d0a1", scope: null, file: !22, line: 9, type: !105, spFlags: DISPFlagDefinition, unit: !103)
+// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.0e8219ed69a664bf", scope: null, file: !22, line: 9, type: !105, spFlags: DISPFlagDefinition, unit: !103)
 // CHECK:STDOUT: !121 = !DILocation(line: 9, column: 28, scope: !118)
 // CHECK:STDOUT: !122 = !DILocation(line: 9, column: 21, scope: !118)
 // CHECK:STDOUT: !123 = !{!"p1 _ZTS1X", !84, i64 0}

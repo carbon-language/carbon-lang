@@ -66,15 +66,15 @@ fn Run() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !22 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CG.Main.d0cc85b6c89517e3(), !dbg !23
-// CHECK:STDOUT:   call void @_CG.Main.e8d4d639bae9ba40(), !dbg !26
+// CHECK:STDOUT:   call void @_CG.Main.a968aca6b208ee84(), !dbg !23
+// CHECK:STDOUT:   call void @_CG.Main.ca6e118395d19a4a(), !dbg !26
 // CHECK:STDOUT:   ret i32 0, !dbg !27
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @printf(ptr, ...)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CG.Main.d0cc85b6c89517e3() #0 !dbg !28 {
+// CHECK:STDOUT: define linkonce_odr void @_CG.Main.a968aca6b208ee84() #0 !dbg !28 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc38_20.1.temp = alloca i1, align 1, !dbg !29
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc38_20.1.temp), !dbg !29
@@ -87,7 +87,7 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CG.Main.e8d4d639bae9ba40() #0 !dbg !33 {
+// CHECK:STDOUT: define linkonce_odr void @_CG.Main.ca6e118395d19a4a() #0 !dbg !33 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc38_20.1.temp = alloca i32, align 4, !dbg !34
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc38_20.1.temp), !dbg !34
@@ -132,10 +132,10 @@ fn Run() {
 // CHECK:STDOUT: !25 = !DISubroutineType(types: !24)
 // CHECK:STDOUT: !26 = !DILocation(line: 43, column: 3, scope: !22)
 // CHECK:STDOUT: !27 = !DILocation(line: 41, column: 1, scope: !22)
-// CHECK:STDOUT: !28 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.d0cc85b6c89517e3", scope: null, file: !4, line: 37, type: !25, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !28 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.a968aca6b208ee84", scope: null, file: !4, line: 37, type: !25, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !29 = !DILocation(line: 38, column: 16, scope: !28)
 // CHECK:STDOUT: !32 = !DILocation(line: 37, column: 1, scope: !28)
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.e8d4d639bae9ba40", scope: null, file: !4, line: 37, type: !25, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.ca6e118395d19a4a", scope: null, file: !4, line: 37, type: !25, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !34 = !DILocation(line: 38, column: 16, scope: !33)
 // CHECK:STDOUT: !37 = !DILocation(line: 37, column: 1, scope: !33)
 // CHECK:STDOUT:
