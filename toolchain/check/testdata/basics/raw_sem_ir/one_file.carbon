@@ -30,15 +30,15 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     name5:           U
 // CHECK:STDOUT:     name6:           V
 // CHECK:STDOUT:   import_irs:
-// CHECK:STDOUT:     'import_ir(Local)': {decl_id: inst<none>, is_export: false}
+// CHECK:STDOUT:     'import_ir(Local)': {decl_id: inst<none>, is_export: false, sem_ir: one_file.carbon}
 // CHECK:STDOUT:     'import_ir(ApiForImpl)': {decl_id: inst<none>, is_export: false}
 // CHECK:STDOUT:     'import_ir(Cpp)':  {decl_id: inst<none>, is_export: false}
-// CHECK:STDOUT:     import_ir78000003: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000004: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000005: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000006: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000007: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000008: {decl_id: inst7800000F, is_export: false}
+// CHECK:STDOUT:     import_ir78000003: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/convert.carbon}
+// CHECK:STDOUT:     import_ir78000004: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/default.carbon}
+// CHECK:STDOUT:     import_ir78000005: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/destroy.carbon}
+// CHECK:STDOUT:     import_ir78000006: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/copy.carbon}
+// CHECK:STDOUT:     import_ir78000007: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/form.carbon}
+// CHECK:STDOUT:     import_ir78000008: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/as.carbon}
 // CHECK:STDOUT:   import_ir_insts:
 // CHECK:STDOUT:     import_ir_inst0: {ir_id: import_ir78000006, inst_id: inst4800000F}
 // CHECK:STDOUT:     import_ir_inst1: {ir_id: import_ir78000006, inst_id: inst48000014}

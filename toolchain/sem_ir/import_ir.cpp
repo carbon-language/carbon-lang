@@ -13,7 +13,11 @@ namespace Carbon::SemIR {
 
 auto ImportIR::Print(llvm::raw_ostream& out) const -> void {
   out << "{decl_id: " << decl_id
-      << ", is_export: " << (is_export ? "true" : "false") << "}";
+      << ", is_export: " << (is_export ? "true" : "false");
+  if (sem_ir != nullptr) {
+    out << ", sem_ir: " << sem_ir->filename();
+  }
+  out << "}";
 }
 
 auto ImportIRInst::Print(llvm::raw_ostream& out) const -> void {
