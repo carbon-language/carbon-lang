@@ -867,7 +867,7 @@ static auto GetConstantValue(EvalContext& eval_context,
                              SemIR::DeclaredFacetTypeId declared_facet_type_id,
                              Phase* phase) -> SemIR::DeclaredFacetTypeId {
   SemIR::DeclaredFacetType declared_facet_type = GetConstantDeclaredFacetType(
-      eval_context, SemIR::LocId::None,
+      eval_context, eval_context.fallback_loc_id(),
       eval_context.declared_facet_types().Get(declared_facet_type_id), phase);
   return eval_context.declared_facet_types().Add(declared_facet_type);
 }
