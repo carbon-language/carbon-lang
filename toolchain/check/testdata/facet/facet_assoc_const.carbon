@@ -33,6 +33,16 @@ constraint N { extend require impls L where .W = {}; }
 
 fn F(unused generic T: N where .W = {}) {}
 
+// --- rewrite_same_in_two_named_constraints.carbon
+library "[[@TEST_NAME]]";
+
+interface L { let W: type; }
+
+constraint N { extend require impls L where .W = {}; }
+constraint M { extend require impls L where .W = {}; }
+
+fn F(unused generic T: N & M) {}
+
 // --- fail_todo_rewrite_into_interface_named_twice.carbon
 library "[[@TEST_NAME]]";
 
@@ -175,6 +185,17 @@ fn F(generic T: N where .W = ()) -> T.W {
   return {};
 }
 
+// --- todo_fail_two_different_in_two_named_constraints.carbon
+library "[[@TEST_NAME]]";
+
+interface L { let W: type; }
+
+constraint N { extend require impls L where .W = {}; }
+constraint M { extend require impls L where .W = (); }
+
+// TODO: .W has been given two different values, which should be diagnosed.
+fn F(generic _: N & M) {}
+
 // --- todo_fail_different_from_named_constraint_symbolic_in_facet_type.carbon
 library "[[@TEST_NAME]]";
 
@@ -232,6 +253,24 @@ constraint N {
 // TODO: .X has been given two different values, which should be diagnosed.
 fn F(unused generic T: N where .W = () and .X = .W) {}
 
+// --- todo_fail_different_indirect_conflict_with_value_in_two_named_constraints_indirect_constraint_last.carbon
+library "[[@TEST_NAME]]";
+
+interface L {
+  let W: type;
+  let X: type;
+}
+
+constraint N {
+  extend require impls L where .X = {};
+}
+constraint M {
+  extend require impls L where .W = () and .X = .W;
+}
+
+// TODO: .X has been given two different values, which should be diagnosed.
+fn F(unused generic T: N & M) {}
+
 // --- todo_fail_different_indirect_conflict_with_value_from_named_constraint_indirect_constraint_first.carbon
 library "[[@TEST_NAME]]";
 
@@ -246,6 +285,24 @@ constraint N {
 
 // TODO: .X has been given two different values, which should be diagnosed.
 fn F(unused generic T: N where .X = .W and .W = ()) {}
+
+// --- todo_fail_different_indirect_conflict_with_value_in_two_named_constraints_indirect_constraint_first.carbon
+library "[[@TEST_NAME]]";
+
+interface L {
+  let W: type;
+  let X: type;
+}
+
+constraint N {
+  extend require impls L where .X = {};
+}
+constraint M {
+  extend require impls L where .X = .W and .W = ();
+}
+
+// TODO: .X has been given two different values, which should be diagnosed.
+fn F(unused generic T: N & M) {}
 
 // --- fail_different_assigned_value_from_named_constraint.carbon
 library "[[@TEST_NAME]]";
@@ -626,6 +683,8 @@ interface Z {
 // complete, since the resulting RHS values are exponential in size, and a naive
 // approach can recursively rebuild the RHS values from the ground up
 // repeatedly.
+
+// This has a concrete value for .T9 that propagates through.
 fn F(
     generic T: Z where
       .T0 = (.T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1) and
@@ -638,6 +697,21 @@ fn F(
       .T7 = (.T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8) and
       .T8 = (.T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9) and
       .T9 = ()
+    );
+
+// This has a symbolic value for .T9 as it's never set that propagates
+// through.
+fn G(
+    generic T: Z where
+      .T0 = (.T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1) and
+      .T1 = (.T2, .T2, .T2, .T2, .T2, .T2, .T2, .T2, .T2, .T2, .T2, .T2) and
+      .T2 = (.T3, .T3, .T3, .T3, .T3, .T3, .T3, .T3, .T3, .T3, .T3, .T3) and
+      .T3 = (.T4, .T4, .T4, .T4, .T4, .T4, .T4, .T4, .T4, .T4, .T4, .T4) and
+      .T4 = (.T5, .T5, .T5, .T5, .T5, .T5, .T5, .T5, .T5, .T5, .T5, .T5) and
+      .T5 = (.T6, .T6, .T6, .T6, .T6, .T6, .T6, .T6, .T6, .T6, .T6, .T6) and
+      .T6 = (.T7, .T7, .T7, .T7, .T7, .T7, .T7, .T7, .T7, .T7, .T7, .T7) and
+      .T7 = (.T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8) and
+      .T8 = (.T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9)
     );
 
 // --- fail_exponential_large_cycle.carbon
