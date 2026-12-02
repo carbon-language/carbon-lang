@@ -1044,6 +1044,7 @@ instance binding depends on what instance member `M` was found:
     and the `.f` element of the result of that conversion becomes the result of
     `x.f`. All other elements are
     [discarded](/docs/design/values.md#extended-type-conversions).
+
 -   For a field member in class `C`, `x` is required to be of type `C` or of a
     type derived from `C`. The result is the corresponding subobject within `x`.
     If `x` is an

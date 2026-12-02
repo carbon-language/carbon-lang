@@ -331,6 +331,7 @@ same type due to the different spellings of the types in C++ being the same:
 
 -   C++ `intN_t` type will be considered the same type as Carbon's `iN` type.
     Likewise for `uintN_t` <-> `uN`.
+
 -   C++ `builtin type` will be available in Carbon inside the `Cpp` namespace
     under the name `Cpp.builtin_type`, for the standard signed/unsigned integer
     and floating-point types.
@@ -365,6 +366,7 @@ same type due to the different spellings of the types in C++ being the same:
 
     -   `Cpp.float` and `Cpp.double` will be the same type as `f32` and `f64`
         correspondingly.
+
 -   The type aliases `[u]int_fastN_t`, `[u]int_leastN_t`, `[u]intmax_t`,
     `[u]intptr_t`, `ptrdiff_t` and `size_t` will be available in Carbon in the
     `Cpp` namespace if the C++ header declaring them is imported (for example

@@ -170,9 +170,11 @@ Advantages:
 Disadvantages:
 
 -   Adds a new token and a new operation.
+
 -   Swift, C#, and Java do not distinguish these operations syntactically, and
     we have no evidence that this lack of syntactic distinction creates problems
     for them in practice.
+
 -   Likely to result in complexity and inconsistency for operations falling
     between the two options. For example, in C++:
 
@@ -193,6 +195,7 @@ Disadvantages:
     `Type::Interface::method` would be ambiguous and `Type.Interface::method`
     would be inconsistent with using `::` for static lookup, so we would likely
     end up with `Type::(Interface::method)` syntax or similar.
+
 -   May create the suggestion that `.`s imply a performance-relevant operation
     and `::`s do not. This will typically not be the case, as `.`s will
     typically result in, at worst, a constant offset. However, `impl` lookup,

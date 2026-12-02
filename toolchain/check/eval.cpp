@@ -313,9 +313,43 @@ static auto LatestPhase(Phase a, Phase b) -> Phase {
       std::max(static_cast<uint8_t>(a), static_cast<uint8_t>(b)));
 }
 
+// Returns whether a constant inst with the given constant kind can have the
+// given phase.
+static auto ConstantKindAllowsPhase(SemIR::InstConstantKind constant_kind,
+                                    Phase phase) -> bool {
+  if (phase == Phase::UnknownDueToError) {
+    return true;
+  }
+  switch (constant_kind) {
+    case SemIR::InstConstantKind::Never:
+    case SemIR::InstConstantKind::Indirect:
+      return phase == Phase::Runtime;
+    case SemIR::InstConstantKind::SymbolicOnly:
+      return phase > Phase::Concrete;
+    case SemIR::InstConstantKind::TemplateOnly:
+      return phase >= Phase::TemplateSymbolic;
+    case SemIR::InstConstantKind::MultiInstAction:
+    case SemIR::InstConstantKind::InstAction:
+      return phase >= Phase::TemplateSymbolic && phase != Phase::Runtime;
+    case SemIR::InstConstantKind::Always:
+      return phase != Phase::Runtime;
+    case SemIR::InstConstantKind::AlwaysUnique:
+      return phase == Phase::Concrete;
+    case SemIR::InstConstantKind::ConditionalUnique:
+      return phase == Phase::Concrete || phase == Phase::Runtime;
+    case SemIR::InstConstantKind::SymbolicOrReference:
+    case SemIR::InstConstantKind::Conditional:
+    case SemIR::InstConstantKind::WheneverPossible:
+      return true;
+  }
+}
+
 // Forms a `constant_id` describing a given evaluation result.
 static auto MakeConstantResult(Context& context, SemIR::Inst inst, Phase phase)
     -> SemIR::ConstantId {
+  CARBON_CHECK(ConstantKindAllowsPhase(inst.kind().constant_kind(), phase),
+               "{0} can't have phase {1}", inst.kind(), phase);
+
   switch (phase) {
     case Phase::Concrete:
       return context.constants().GetOrAdd(inst,
@@ -2975,26 +3009,17 @@ static auto ComputeInstPhase(Context& context, SemIR::Inst inst) -> Phase {
 // TryEvalTypedInst to avoid repeated instantiation of common code.
 static auto ConvertEvalResultToConstantId(Context& context,
                                           ConstantEvalResult result,
-                                          SemIR::InstKind orig_inst_kind,
                                           Phase orig_phase)
     -> SemIR::ConstantId {
   if (result.is_new()) {
-    auto is_symbolic_only =
-        orig_inst_kind.constant_kind() == SemIR::InstConstantKind::SymbolicOnly;
-    auto is_template_only =
-        orig_inst_kind.constant_kind() == SemIR::InstConstantKind::TemplateOnly;
     auto new_phase = result.same_phase_as_inst()
                          ? orig_phase
                          : ComputeInstPhase(context, result.new_inst());
-    CARBON_CHECK(!is_symbolic_only || new_phase > Phase::Concrete ||
-                     result.new_inst().kind() != orig_inst_kind,
-                 "SymbolicOnly instruction `{0}` has a concrete value",
-                 orig_inst_kind);
-    CARBON_CHECK(!is_template_only || new_phase > Phase::Concrete ||
-                     result.new_inst().kind() != orig_inst_kind,
-                 "TemplateOnly instruction `{0}` has a concrete value",
-                 orig_inst_kind);
-    if (is_template_only && new_phase < Phase::TemplateSymbolic) {
+    // Treat template-only symbolic constants as template constants.
+    if (result.new_inst().kind().constant_kind() ==
+            SemIR::InstConstantKind::TemplateOnly &&
+        new_phase >= Phase::PeriodSelfSymbolic &&
+        new_phase < Phase::TemplateSymbolic) {
       new_phase = Phase::TemplateSymbolic;
     }
     return MakeConstantResult(context, result.new_inst(), new_phase);
@@ -3118,12 +3143,11 @@ static auto TryEvalTypedInst(EvalContext& eval_context, SemIR::InstId inst_id,
       return ConvertEvalResultToConstantId(
           eval_context.context(),
           EvalConstantInst(eval_context.context(), inst_id, inst.As<InstT>()),
-          InstT::Kind, phase);
+          phase);
     } else {
       return ConvertEvalResultToConstantId(
           eval_context.context(),
-          EvalConstantInst(eval_context.context(), inst.As<InstT>()),
-          InstT::Kind, phase);
+          EvalConstantInst(eval_context.context(), inst.As<InstT>()), phase);
     }
   }
 }
