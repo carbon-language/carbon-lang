@@ -625,6 +625,15 @@ fn RefAndLiteralArgs[template T: type](x: T, ref y: i32) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   *x.F(ref y, 1.5, "a\nb", true, (1, 2), {.a = 3});
+  // CHECK:STDERR:        ╭─┤ fail_typeof.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   *x.F(12.34e10, 0x1.8, 0x1.8p3, 0x1.8p20);
+  // CHECK:STDERR:        ·   ┳
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot dereference operand of non-pointer type
+  // CHECK:STDERR:        ·      ┃        `typeof(x.F(1.234e11, 0x1.8, 0xC.0, 0x1.8p20))`
+  // CHECK:STDERR:        ·      ┃        [DerefOfNonPointer]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  *x.F(12.34e10, 0x1.8, 0x1.8p3, 0x1.8p20);
 }
 
 fn FormParamMember[template F: Core.Form](x:? F) {

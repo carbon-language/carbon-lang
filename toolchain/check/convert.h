@@ -16,19 +16,6 @@ namespace Carbon::Check {
 struct ConversionTarget {
   using Kind = SemIR::ConversionTargetKind;
 
-  static constexpr auto NoOp = Kind::NoOp;
-  static constexpr auto Value = Kind::Value;
-  static constexpr auto ValueOrRef = Kind::ValueOrRef;
-  static constexpr auto DurableRef = Kind::DurableRef;
-  static constexpr auto RefParam = Kind::RefParam;
-  static constexpr auto UnmarkedRefParam = Kind::UnmarkedRefParam;
-  static constexpr auto CppThunkRef = Kind::CppThunkRef;
-  static constexpr auto ExplicitAs = Kind::ExplicitAs;
-  static constexpr auto ExplicitUnsafeAs = Kind::ExplicitUnsafeAs;
-  static constexpr auto Discarded = Kind::Discarded;
-  static constexpr auto Initializing = Kind::Initializing;
-  static constexpr auto InPlaceInitializing = Kind::InPlaceInitializing;
-
   // The kind of the target for this conversion.
   Kind kind;
   // The target type for the conversion.
@@ -54,11 +41,11 @@ struct ConversionTarget {
 
   // Are we converting this value into an initializer for an object?
   auto is_initializer() const -> bool {
-    return kind == Initializing || kind == InPlaceInitializing;
+    return kind == Kind::Initializing || kind == Kind::InPlaceInitializing;
   }
   // Is this some kind of explicit `as` conversion?
   auto is_explicit_as() const -> bool {
-    return kind == ExplicitAs || kind == ExplicitUnsafeAs;
+    return kind == Kind::ExplicitAs || kind == Kind::ExplicitUnsafeAs;
   }
 };
 

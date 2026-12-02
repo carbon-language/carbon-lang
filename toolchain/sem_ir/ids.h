@@ -627,6 +627,7 @@ inline constexpr FloatKind FloatKind::X87Float80 = FloatKind(5);
 inline constexpr FloatKind FloatKind::PPCFloat128 = FloatKind(6);
 
 // The kind of target for a type or expression category conversion.
+// TODO: Consider switching this to use `EnumBase`.
 struct ConversionTargetKind : public IdBase<ConversionTargetKind> {
   // Not used by `Print`, but for `IdKind`.
   static constexpr llvm::StringLiteral Label = "conversion_target_kind";

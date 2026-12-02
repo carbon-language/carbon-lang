@@ -370,16 +370,16 @@ static auto ConversionKindFor(SemIR::Inst pattern, MatchContext::WorkItem entry)
       // ReturnSlotPattern.
     case SemIR::WrapperBindingPattern::Kind:
       // WrapperBindingPattern conversion is handled by its subpattern.
-      return ConversionTarget::NoOp;
+      return ConversionTarget::Kind::NoOp;
     case SemIR::RefBindingPattern::Kind:
-      return ConversionTarget::DurableRef;
+      return ConversionTarget::Kind::DurableRef;
     case SemIR::RefParamPattern::Kind:
-      return entry.allow_unmarked_ref ? ConversionTarget::UnmarkedRefParam
-                                      : ConversionTarget::RefParam;
+      return entry.allow_unmarked_ref ? ConversionTarget::Kind::UnmarkedRefParam
+                                      : ConversionTarget::Kind::RefParam;
     case SemIR::SymbolicBindingPattern::Kind:
     case SemIR::ValueBindingPattern::Kind:
     case SemIR::ValueParamPattern::Kind:
-      return ConversionTarget::Value;
+      return ConversionTarget::Kind::Value;
     default:
       CARBON_FATAL("Unexpected pattern kind in {0}", pattern);
   }

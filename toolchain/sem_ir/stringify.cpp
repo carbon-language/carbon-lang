@@ -55,11 +55,30 @@ enum class Precedence : int8_t {
   Primary = 0,
 };
 
+// Returns the constant instruction ID of `inst_id` if it is a different
+// instruction, or `InstId::None` otherwise.
+static auto DesugarToConstantValueOrNone(const File& sem_ir, InstId inst_id)
+    -> InstId {
+  auto const_inst_id = sem_ir.constant_values().GetConstantInstId(inst_id);
+  if (const_inst_id.has_value() && const_inst_id != inst_id) {
+    return const_inst_id;
+  }
+  return InstId::None;
+}
+
+// Returns the constant instruction ID of `inst_id` if it is a different
+// instruction, or `unwrapped_id` otherwise.
+static auto DesugarToConstantValueOrUnwrap(const File& sem_ir, InstId inst_id,
+                                           InstId unwrapped_id) -> InstId {
+  auto const_inst_id = DesugarToConstantValueOrNone(sem_ir, inst_id);
+  return const_inst_id.has_value() ? const_inst_id : unwrapped_id;
+}
+
 // Returns the precedence of the syntax that stringifying `inst_id` produces.
 static auto GetPrecedence(const File& sem_ir, InstId inst_id) -> Precedence {
   while (inst_id.has_value()) {
     auto inst = sem_ir.insts().Get(inst_id);
-    switch (inst.kind()) {
+    CARBON_KIND_SWITCH(inst) {
       case ArrayIndex::Kind:
       case Call::Kind:
       case ClassElementAccess::Kind:
@@ -69,88 +88,48 @@ static auto GetPrecedence(const File& sem_ir, InstId inst_id) -> Precedence {
       case StructLiteral::Kind:
       case TupleLiteral::Kind:
       case TypeLiteral::Kind:
-      case TypeOfInst::Kind: {
+      case TypeOfInst::Kind:
         // These print their constant value instead, if it's different.
-        auto const_inst_id =
-            sem_ir.constant_values().GetConstantInstId(inst_id);
-        if (!const_inst_id.has_value() || const_inst_id == inst_id) {
-          return Precedence::Primary;
-        }
-        inst_id = const_inst_id;
+        inst_id = DesugarToConstantValueOrNone(sem_ir, inst_id);
         break;
-      }
-      case SpliceInst::Kind: {
-        auto const_inst_id =
-            sem_ir.constant_values().GetConstantInstId(inst_id);
-        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
-                      ? const_inst_id
-                      : inst.As<SpliceInst>().inst_id;
+      case CARBON_KIND(SpliceInst splice):
+        inst_id =
+            DesugarToConstantValueOrUnwrap(sem_ir, inst_id, splice.inst_id);
         break;
-      }
-      case SpecificInst::Kind: {
-        auto const_inst_id =
-            sem_ir.constant_values().GetConstantInstId(inst_id);
-        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
-                      ? const_inst_id
-                      : inst.As<SpecificInst>().inst_id;
+      case CARBON_KIND(SpecificInst specific):
+        inst_id =
+            DesugarToConstantValueOrUnwrap(sem_ir, inst_id, specific.inst_id);
         break;
-      }
-      case AcquireValue::Kind: {
-        auto const_inst_id =
-            sem_ir.constant_values().GetConstantInstId(inst_id);
-        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
-                      ? const_inst_id
-                      : inst.As<AcquireValue>().value_id;
+      case CARBON_KIND(AcquireValue acquire):
+        inst_id =
+            DesugarToConstantValueOrUnwrap(sem_ir, inst_id, acquire.value_id);
         break;
-      }
-      case AsCompatible::Kind: {
-        auto const_inst_id =
-            sem_ir.constant_values().GetConstantInstId(inst_id);
-        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
-                      ? const_inst_id
-                      : inst.As<AsCompatible>().source_id;
+      case CARBON_KIND(AsCompatible as_compat):
+        inst_id = DesugarToConstantValueOrUnwrap(sem_ir, inst_id,
+                                                 as_compat.source_id);
         break;
-      }
-      case Converted::Kind: {
-        auto const_inst_id =
-            sem_ir.constant_values().GetConstantInstId(inst_id);
-        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
-                      ? const_inst_id
-                      : inst.As<Converted>().result_id;
+      case CARBON_KIND(Converted converted):
+        inst_id = DesugarToConstantValueOrUnwrap(sem_ir, inst_id,
+                                                 converted.result_id);
         break;
-      }
-      case SpliceBlock::Kind: {
-        auto const_inst_id =
-            sem_ir.constant_values().GetConstantInstId(inst_id);
-        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
-                      ? const_inst_id
-                      : inst.As<SpliceBlock>().result_id;
+      case CARBON_KIND(SpliceBlock splice_block):
+        inst_id = DesugarToConstantValueOrUnwrap(sem_ir, inst_id,
+                                                 splice_block.result_id);
         break;
-      }
-      case Temporary::Kind: {
-        auto const_inst_id =
-            sem_ir.constant_values().GetConstantInstId(inst_id);
-        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
-                      ? const_inst_id
-                      : inst.As<Temporary>().init_id;
+      case CARBON_KIND(Temporary temp):
+        inst_id = DesugarToConstantValueOrUnwrap(sem_ir, inst_id, temp.init_id);
         break;
-      }
-      case ValueOfInitializer::Kind: {
-        auto const_inst_id =
-            sem_ir.constant_values().GetConstantInstId(inst_id);
-        inst_id = (const_inst_id.has_value() && const_inst_id != inst_id)
-                      ? const_inst_id
-                      : inst.As<ValueOfInitializer>().init_id;
+      case CARBON_KIND(ValueOfInitializer value_of_init):
+        inst_id = DesugarToConstantValueOrUnwrap(sem_ir, inst_id,
+                                                 value_of_init.init_id);
         break;
-      }
-      case ConvertToCategoryAction::Kind:
-        inst_id = inst.As<ConvertToCategoryAction>().inst_id;
+      case CARBON_KIND(ConvertToCategoryAction convert):
+        inst_id = convert.inst_id;
         break;
-      case ConvertToValueAction::Kind:
-        inst_id = inst.As<ConvertToValueAction>().inst_id;
+      case CARBON_KIND(ConvertToValueAction convert):
+        inst_id = convert.inst_id;
         break;
-      case ConvertAction::Kind: {
-        auto convert = inst.As<ConvertAction>();
+      case CARBON_KIND(ConvertAction convert): {
         auto kind = sem_ir.bundles().Get(convert.target_id).conversion_kind;
         switch (kind) {
           case ConversionTargetKind::ExplicitAs:
@@ -171,47 +150,41 @@ static auto GetPrecedence(const File& sem_ir, InstId inst_id) -> Precedence {
         }
         break;
       }
-      case InitializeAction::Kind:
-        inst_id = inst.As<InitializeAction>().init_id;
+      case CARBON_KIND(InitializeAction init):
+        inst_id = init.init_id;
         break;
-      case CallerPatternMatchAction::Kind:
-        inst_id = sem_ir.bundles()
-                      .Get(inst.As<CallerPatternMatchAction>().args_id)
-                      .arg_id;
+      case CARBON_KIND(CallerPatternMatchAction match):
+        inst_id = sem_ir.bundles().Get(match.args_id).arg_id;
         break;
-      case TupleAccess::Kind: {
-        auto const_inst_id =
-            sem_ir.constant_values().GetConstantInstId(inst_id);
-        if (const_inst_id.has_value() && const_inst_id != inst_id) {
-          inst_id = const_inst_id;
-          break;
-        }
-        auto access = inst.As<TupleAccess>();
+      case CARBON_KIND(TupleAccess access): {
         if (access.index.index == 0 &&
             sem_ir.insts().Is<InitializeAction>(access.tuple_id)) {
-          inst_id = access.tuple_id;
-          break;
+          inst_id =
+              DesugarToConstantValueOrUnwrap(sem_ir, inst_id, access.tuple_id);
+        } else {
+          inst_id = DesugarToConstantValueOrNone(sem_ir, inst_id);
         }
-        return Precedence::Primary;
+        break;
       }
-      case FacetAccessType::Kind:
-        inst_id = inst.As<FacetAccessType>().facet_value_inst_id;
+      case CARBON_KIND(FacetAccessType facet_access):
+        inst_id = facet_access.facet_value_inst_id;
         break;
-      case GlobalRef::Kind:
-        inst_id = inst.As<GlobalRef>().inst_id;
+      case CARBON_KIND(GlobalRef global_ref):
+        inst_id = global_ref.inst_id;
         break;
-      case InstValue::Kind:
-        inst_id = inst.As<InstValue>().inst_id;
+      case CARBON_KIND(InstValue inst_value):
+        inst_id = inst_value.inst_id;
         break;
-      case TemplateInst::Kind:
-        inst_id = inst.As<TemplateInst>().inst_id;
+      case CARBON_KIND(TemplateInst template_inst):
+        inst_id = template_inst.inst_id;
         break;
-      case ValueAsRef::Kind:
-        inst_id = inst.As<ValueAsRef>().value_id;
+      case CARBON_KIND(ValueAsRef value_as_ref):
+        inst_id = DesugarToConstantValueOrUnwrap(sem_ir, inst_id,
+                                                 value_as_ref.value_id);
         break;
-      case FacetType::Kind: {
+      case CARBON_KIND(FacetType facet_type): {
         const auto& info = sem_ir.declared_facet_types().Get(
-            inst.As<FacetType>().declared_facet_type_id);
+            facet_type.declared_facet_type_id);
         if (info.other_requirements || !info.rewrite_constraints.empty() ||
             !info.self_impls_constraints.empty() ||
             !info.self_impls_named_constraints.empty() ||
@@ -240,13 +213,11 @@ static auto GetPrecedence(const File& sem_ir, InstId inst_id) -> Precedence {
       case RefTagExpr::Kind:
         return Precedence::Prefix;
       case UnaryOperatorNot::Kind: {
-        auto const_inst_id =
-            sem_ir.constant_values().GetConstantInstId(inst_id);
-        if (const_inst_id.has_value() && const_inst_id != inst_id) {
-          inst_id = const_inst_id;
-          break;
+        inst_id = DesugarToConstantValueOrNone(sem_ir, inst_id);
+        if (!inst_id.has_value()) {
+          return Precedence::LogicalPrefix;
         }
-        return Precedence::LogicalPrefix;
+        break;
       }
       default:
         // TODO: Handle other kinds of expressions with precedence.
@@ -268,23 +239,13 @@ static auto TargetMatchesNameRef(const File& sem_ir, InstId value_id,
       case ImportRefLoaded::Kind:
       case InterfaceDecl::Kind:
       case NamedConstraintDecl::Kind:
-      case SpecificConstant::Kind: {
-        auto const_inst_id =
-            sem_ir.constant_values().GetConstantInstId(value_id);
-        if (!const_inst_id.has_value() || const_inst_id == value_id) {
-          return false;
-        }
-        value_id = const_inst_id;
+      case SpecificConstant::Kind:
+        value_id = DesugarToConstantValueOrNone(sem_ir, value_id);
         continue;
-      }
-      case CARBON_KIND(SpecificInst specific_inst): {
-        auto const_inst_id =
-            sem_ir.constant_values().GetConstantInstId(value_id);
-        value_id = (const_inst_id.has_value() && const_inst_id != value_id)
-                       ? const_inst_id
-                       : specific_inst.inst_id;
+      case CARBON_KIND(SpecificInst specific_inst):
+        value_id = DesugarToConstantValueOrUnwrap(sem_ir, value_id,
+                                                  specific_inst.inst_id);
         continue;
-      }
       case CARBON_KIND(AssociatedEntity assoc_entity): {
         auto assoc_type =
             sem_ir.types().GetAs<AssociatedEntityType>(assoc_entity.type_id);
@@ -653,8 +614,8 @@ class Stringifier {
   auto StringifyInstDefault(InstId inst_id, Inst inst) -> void {
     // We don't know how to print this instruction, but it might have a
     // constant value that we can print.
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+    if (auto const_inst_id = DesugarToConstantValueOrNone(*sem_ir_, inst_id);
+        const_inst_id.has_value()) {
       step_stack_->PushInstId(const_inst_id);
       return;
     }
@@ -699,12 +660,8 @@ class Stringifier {
   template <typename InstT>
     requires(SameAsOneOf<InstT, AcquireValue, ValueAsRef>)
   auto StringifyInst(InstId inst_id, InstT inst) -> void {
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
-      step_stack_->PushInstId(const_inst_id);
-      return;
-    }
-    step_stack_->PushInstId(inst.value_id);
+    step_stack_->PushInstId(
+        DesugarToConstantValueOrUnwrap(*sem_ir_, inst_id, inst.value_id));
   }
 
   template <typename InstT>
@@ -715,8 +672,8 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId inst_id, ArrayIndex inst) -> void {
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+    if (auto const_inst_id = DesugarToConstantValueOrNone(*sem_ir_, inst_id);
+        const_inst_id.has_value()) {
       step_stack_->PushInstId(const_inst_id);
       return;
     }
@@ -731,12 +688,8 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId inst_id, AsCompatible inst) -> void {
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
-      step_stack_->PushInstId(const_inst_id);
-      return;
-    }
-    step_stack_->PushInstId(inst.source_id);
+    step_stack_->PushInstId(
+        DesugarToConstantValueOrUnwrap(*sem_ir_, inst_id, inst.source_id));
   }
 
   auto StringifyInst(InstId /*inst_id*/, AssociatedConstantDecl inst) -> void {
@@ -944,8 +897,8 @@ class Stringifier {
   auto StringifyInst(InstId inst_id, Call inst) -> void {
     // If the call has a different constant value, for example because it was
     // evaluated at compile time, print that instead.
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+    if (auto const_inst_id = DesugarToConstantValueOrNone(*sem_ir_, inst_id);
+        const_inst_id.has_value()) {
       step_stack_->PushInstId(const_inst_id);
       return;
     }
@@ -1074,8 +1027,8 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId inst_id, ClassElementAccess inst) -> void {
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+    if (auto const_inst_id = DesugarToConstantValueOrNone(*sem_ir_, inst_id);
+        const_inst_id.has_value()) {
       step_stack_->PushInstId(const_inst_id);
       return;
     }
@@ -1168,12 +1121,8 @@ class Stringifier {
   template <typename InstT>
     requires(SameAsOneOf<InstT, Converted, SpliceBlock>)
   auto StringifyInst(InstId inst_id, InstT inst) -> void {
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
-      step_stack_->PushInstId(const_inst_id);
-      return;
-    }
-    step_stack_->PushInstId(inst.result_id);
+    step_stack_->PushInstId(
+        DesugarToConstantValueOrUnwrap(*sem_ir_, inst_id, inst.result_id));
   }
 
   auto StringifyInst(InstId /*inst_id*/, CppOverloadSetValue inst) -> void {
@@ -1227,33 +1176,7 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId /*inst_id*/, FloatLiteralValue inst) -> void {
-    const auto& real = sem_ir_->reals().Get(inst.real_id);
-    if (real.mantissa.isNegative()) {
-      *out_ << '-';
-    }
-    llvm::SmallString<32> digits;
-    if (real.is_decimal) {
-      real.mantissa.abs().toString(digits, /*Radix=*/10, /*Signed=*/false);
-      if (real.exponent.isNegative() &&
-          real.exponent.abs().ule(digits.size())) {
-        size_t frac_digits = real.exponent.abs().getZExtValue();
-        size_t int_digits = digits.size() - frac_digits;
-        if (int_digits == 0) {
-          *out_ << "0." << digits;
-        } else {
-          *out_ << digits.str().take_front(int_digits) << '.'
-                << digits.str().drop_front(int_digits);
-        }
-      } else {
-        *out_ << digits << ".0";
-        if (!real.exponent.isZero()) {
-          *out_ << 'e' << real.exponent;
-        }
-      }
-    } else {
-      real.mantissa.abs().toString(digits, /*Radix=*/16, /*Signed=*/false);
-      *out_ << "0x" << digits << ".0p" << real.exponent;
-    }
+    sem_ir_->reals().Get(inst.real_id).PrintAsLiteral(*out_);
   }
 
   auto StringifyInst(InstId /*inst_id*/, FloatType inst) -> void {
@@ -1358,12 +1281,8 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId inst_id, SpliceInst inst) -> void {
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
-      step_stack_->PushInstId(const_inst_id);
-      return;
-    }
-    step_stack_->PushInstId(inst.inst_id);
+    step_stack_->PushInstId(
+        DesugarToConstantValueOrUnwrap(*sem_ir_, inst_id, inst.inst_id));
   }
 
   // Determine the specific interface that an impl witness instruction provides
@@ -1597,12 +1516,8 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId inst_id, SpecificInst inst) -> void {
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
-      step_stack_->PushInstId(const_inst_id);
-      return;
-    }
-    step_stack_->PushInstId(inst.inst_id);
+    step_stack_->PushInstId(
+        DesugarToConstantValueOrUnwrap(*sem_ir_, inst_id, inst.inst_id));
   }
 
   auto StringifyInst(InstId /*inst_id*/, StringLiteral inst) -> void {
@@ -1614,8 +1529,8 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId inst_id, StructAccess inst) -> void {
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+    if (auto const_inst_id = DesugarToConstantValueOrNone(*sem_ir_, inst_id);
+        const_inst_id.has_value()) {
       step_stack_->PushInstId(const_inst_id);
       return;
     }
@@ -1684,8 +1599,8 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId inst_id, StructLiteral inst) -> void {
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+    if (auto const_inst_id = DesugarToConstantValueOrNone(*sem_ir_, inst_id);
+        const_inst_id.has_value()) {
       step_stack_->PushInstId(const_inst_id);
       return;
     }
@@ -1713,17 +1628,13 @@ class Stringifier {
   template <typename InstT>
     requires(SameAsOneOf<InstT, Temporary, ValueOfInitializer>)
   auto StringifyInst(InstId inst_id, InstT inst) -> void {
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
-      step_stack_->PushInstId(const_inst_id);
-      return;
-    }
-    step_stack_->PushInstId(inst.init_id);
+    step_stack_->PushInstId(
+        DesugarToConstantValueOrUnwrap(*sem_ir_, inst_id, inst.init_id));
   }
 
   auto StringifyInst(InstId inst_id, TupleAccess inst) -> void {
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+    if (auto const_inst_id = DesugarToConstantValueOrNone(*sem_ir_, inst_id);
+        const_inst_id.has_value()) {
       step_stack_->PushInstId(const_inst_id);
       return;
     }
@@ -1757,8 +1668,8 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId inst_id, TupleLiteral inst) -> void {
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+    if (auto const_inst_id = DesugarToConstantValueOrNone(*sem_ir_, inst_id);
+        const_inst_id.has_value()) {
       step_stack_->PushInstId(const_inst_id);
       return;
     }
@@ -1780,8 +1691,8 @@ class Stringifier {
 
   auto StringifyInst(InstId inst_id, TypeOfInst inst) -> void {
     // Print the constant value if we've already computed the inst.
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+    if (auto const_inst_id = DesugarToConstantValueOrNone(*sem_ir_, inst_id);
+        const_inst_id.has_value()) {
       step_stack_->PushInstId(const_inst_id);
       return;
     }
@@ -1789,8 +1700,8 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId inst_id, UnaryOperatorNot inst) -> void {
-    auto const_inst_id = sem_ir_->constant_values().GetConstantInstId(inst_id);
-    if (const_inst_id.has_value() && const_inst_id != inst_id) {
+    if (auto const_inst_id = DesugarToConstantValueOrNone(*sem_ir_, inst_id);
+        const_inst_id.has_value()) {
       step_stack_->PushInstId(const_inst_id);
       return;
     }

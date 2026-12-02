@@ -218,7 +218,7 @@ static auto ConvertArgToTemplateArg(
     const auto converted_inst_id =
         Convert(context, SemIR::LocId(arg_id), arg_id,
                 {
-                    .kind = ConversionTarget::Value,
+                    .kind = ConversionTarget::Kind::Value,
                     .type_id = type_expr.type_id,
                     .diagnose = diagnose,
                 });
