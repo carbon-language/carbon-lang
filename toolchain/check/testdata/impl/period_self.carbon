@@ -113,9 +113,9 @@ class C(T: Y(B({}))) {}
 // the specific `Y(B(.Self.(Z.Z1)))` which requires the access of `.Z1` to
 // evaluate to `{}` from the facet type being declared.
 //
-// TODO: `ImplWitnessAccess` evaluation (in a specific, through a
-// symbolic witness) doesn't yet look on the `where_stack` for rewrites into
-// `.Self`.
+// TODO: Using an `ImplWitnessAccess` to pull a value out of a specific
+// (through a symbolic witness on `.Self`) doesn't look on the
+// `where_stack` for rewrites into `.Self`.
 //
 // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_interface_specific.carbon:[[@LINE+14]]:39
 // CHECK:STDERR:        │ class C(T: Y(B({}))) {}
@@ -134,6 +134,29 @@ class C(T: Y(B({}))) {}
 impl () as Z where .Z1 = {} and .Z2 = C(.Self) {}
 
 fn F() {
+  // TODO: Once the above works, we are left with a specific for
+  // `C(() as Y(B({})))` in the impl decl, which should find the blanket
+  // impl `T as Y(...)` above. But the witness with `()` in it loses the
+  // fact that `() impls Z` if we just replace `.Self` with `()` directly,
+  // so the lookup witness doesn't find an impl and stays symbolic.
+  //
+  // Then we form the same specific here, with `C(())` but this one doesn't
+  // go through `.Self` substitution. It converts `()` to `Y(B({}))` which
+  // uses the `() as Z` impl and the `T as Y(...)` impl above, resulting in
+  // final witnesses. The mismatch in the witnesses causes the conversion
+  // here to fail.
+  //
+  // We can:
+  // - Defer substing `.Self` until even later for identified facet types,
+  //   until the point where we replace witnesses. Then we can replace it
+  //   with a FacetValue that knows `() impls Z`.
+  // - When replacing witnesses to collect rewrites, modify
+  //   LookupImplWitness query self if it's the impls self to be a facet
+  //   value that knows `() impls Z`.
+  // - Note that the witness will ultimately strip that FacetValue again,
+  //   and we can only use it in eval if it has a single interface in its
+  //   type and it matches the query type, so we may need more than this.
+  //
   // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_interface_specific.carbon:[[@LINE+13]]:37
   // CHECK:STDERR:        │ class C(T: Y(B({}))) {}
   // CHECK:STDERR:        ·         ─────┬─────
@@ -150,7 +173,7 @@ fn F() {
   () as (Z where .Z1 = {} and .Z2 = C(()));
 }
 
-// --- fail_todo_early_rewrite_query_indirectly_in_interface_specific_out_of_order.carbon
+// --- fail_early_rewrite_query_indirectly_in_interface_specific_out_of_order.carbon
 library "[[@TEST_NAME]]";
 
 interface Z {
@@ -165,15 +188,10 @@ class B(U: type) {}
 impl forall [T: Z] T as Y(B(T.Z2)) {}
 
 class C(T: Y(B({}))) {}
-// Forming the specific C(.Self) does a lookup for `.Self as Y(B({}))`.
-// That matches the type structure of the first impl, so it forms
-// the specific `Y(B(.Self.(Z.Z2)))` which does an access to see if
-// `.Z2 == {}`.
+// We form the RHS of Z1 before we see the value for Z2. That means that
+// `C` requires `.Z2 == {}` before we know a value for Z2.
 //
-// TODO: The lookup doesn't know `.Z2 == {}` yet, but it should succeed.
-// Maybe through the use of implied constraints? Since the actual use of
-// the witness table can't be performed yet.
-// CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_interface_specific_out_of_order.carbon:[[@LINE+13]]:26
+// CHECK:STDERR:        ╭─┤ fail_early_rewrite_query_indirectly_in_interface_specific_out_of_order.carbon:[[@LINE+13]]:26
 // CHECK:STDERR:        │ class C(T: Y(B({}))) {}
 // CHECK:STDERR:        ·         ─────┬─────
 // CHECK:STDERR:        ·              ╰──┤ initializing generic parameter `T` declared here
@@ -188,23 +206,6 @@ class C(T: Y(B({}))) {}
 // CHECK:STDERR:
 impl () as Z where .Z1 = C(.Self) and .Z2 = {} {}
 
-fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_interface_specific_out_of_order.carbon:[[@LINE+13]]:24
-  // CHECK:STDERR:        │ class C(T: Y(B({}))) {}
-  // CHECK:STDERR:        ·         ─────┬─────
-  // CHECK:STDERR:        ·              ╰──┤ initializing generic parameter `T` declared here
-  // CHECK:STDERR:        ·                 │ [InitializingGenericParam]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   () as (Z where .Z1 = C(()) and .Z2 = {});
-  // CHECK:STDERR:        ·                        ┳━━━━
-  // CHECK:STDERR:        ·                        ┗━━┫ error: cannot convert type `()` into type
-  // CHECK:STDERR:        ·                           ┃        implementing `Y(B({}))`
-  // CHECK:STDERR:        ·                           ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  () as (Z where .Z1 = C(()) and .Z2 = {});
-}
-
 // --- fail_todo_early_rewrite_query_indirectly_in_where.carbon
 library "[[@TEST_NAME]]";
 
@@ -218,6 +219,8 @@ impl forall [T: Z] T as Y where .Y1 = T.Z1 {}
 impl () as Z where .Z1 = {} and .Z2 = .Self.(Y.Y1) {}
 
 fn F() {
+  // TODO: This requires the impl to have determined that .Z2 = {}.
+  //
   // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_where.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   () as (Z where .Z1 = {} and .Z2 = {});
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -299,11 +302,13 @@ interface Z {
 }
 
 interface Y {}
-// TODO: This should be able to see that `.Z1 = {}` from both `C(.Self)`
-// constructions below.
 impl forall [T: Z where .Z1 = {}] T as Y {}
 
 class C(T: Y) {}
+// TODO: Currently `Z where .Z1 = {}` in the impl above can't see the
+// rewrite of `.Z1 = {}` in this impl. Once it does, we also need the fact
+// that `.Self impls Z` and `.Z1 = {}` to survive when `.Self` is being
+// converted to `Y`.
 // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_in_deduce.carbon:[[@LINE+14]]:39
 // CHECK:STDERR:        │ class C(T: Y) {}
 // CHECK:STDERR:        ·         ──┬─
@@ -352,6 +357,199 @@ class C(T: Z & Y) {}
 //@dump-sem-ir-begin
 impl forall [U: X] U as Z where .Z1 = C(.Self) {}
 //@dump-sem-ir-end
+
+// --- class_specific_accesses_impl_witness_table_order_one.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+  let Z2: type;
+  fn F();
+}
+class C(T: Z) { alias C1 = T.Z1; }
+impl () as Z where .Z1 = {} and .Z2 = C(.Self).C1 {
+  fn F() {
+    let _: ().(Z.Z1) = {};
+    let _: ().(Z.Z2) = {};
+  }
+}
+
+// --- fail_todo_class_specific_accesses_impl_witness_table_order_two.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+  let Z2: type;
+  fn F();
+}
+// Change the order of .Z1 and .Z2 constant ids.
+impl {} as Z where .Z2 = () and .Z1 = () { fn F() {} }
+
+class C(T: Z) { alias C1 = T.Z1; }
+// CHECK:STDERR:        ╭─┤ fail_todo_class_specific_accesses_impl_witness_table_order_two.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ impl () as Z where .Z1 = {} and .Z2 = C(.Self).C1 {
+// CHECK:STDERR:        · ━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·             ┗━━┫ error: accessing member from impl before it has a defined value
+// CHECK:STDERR:        ·                ┃        [ImplAccessMemberBeforeSet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl () as Z where .Z1 = {} and .Z2 = C(.Self).C1 {
+  fn F() {
+    let _: ().(Z.Z1) = {};
+    let _: ().(Z.Z2) = {};
+  }
+}
+
+// --- fail_todo_class_specific_accesses_impl_witness_table_order_three.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+  let Z2: type;
+  fn F();
+}
+class C(T: Z) { alias C1 = T.Z2; }
+// CHECK:STDERR:        ╭─┤ fail_todo_class_specific_accesses_impl_witness_table_order_three.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ impl () as Z where .Z1 = C(.Self).C1 and .Z2 = {} {
+// CHECK:STDERR:        · ━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·             ┗━━┫ error: accessing member from impl before it has a defined value
+// CHECK:STDERR:        ·                ┃        [ImplAccessMemberBeforeSet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl () as Z where .Z1 = C(.Self).C1 and .Z2 = {} {
+  fn F() {
+    let _: ().(Z.Z1) = {};
+    let _: ().(Z.Z2) = {};
+  }
+}
+
+// --- class_specific_accesses_impl_witness_table_order_four.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+  let Z2: type;
+  fn F();
+}
+// Change the order of .Z1 and .Z2 constant ids.
+impl {} as Z where .Z2 = () and .Z1 = () { fn F() {} }
+
+class C(T: Z) { alias C1 = T.Z2; }
+impl () as Z where .Z1 = C(.Self).C1 and .Z2 = {} {
+  fn F() {
+    let _: ().(Z.Z1) = {};
+    let _: ().(Z.Z2) = {};
+  }
+}
+
+// --- fail_concrete_query_from_impl_decl_for_impl_target.carbon
+library "[[@TEST_NAME]]";
+
+interface X {}
+interface Z { let Z1: type; let Z2: type; }
+impl forall [U: X] U as Z where .Z1 = {} and .Z2 = {} {}
+// CHECK:STDERR:        ╭─┤ fail_concrete_query_from_impl_decl_for_impl_target.carbon:[[@LINE+18]]:23
+// CHECK:STDERR:        │ impl forall [U: X] U as Z where .Z1 = {} and .Z2 = {} {}
+// CHECK:STDERR:        · ───────────────────────────┬───────────────────────────
+// CHECK:STDERR:        ·                            ╰──┤ the use had selected the `impl` here
+// CHECK:STDERR:        ·                               │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class C(U: X) { alias C1 = U.(Z.Z1); }
+// CHECK:STDERR:        ·                       ┳━
+// CHECK:STDERR:        ·                       ┗━━┫ error: found `impl` that would change the result of
+// CHECK:STDERR:        ·                          ┃        an earlier use of `() as Z`
+// CHECK:STDERR:        ·                          ┃        [PoisonedImplLookupConcreteResult]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ impl () as Z where .Z1 = () and .Z2 = C(()).C1 {}
+// CHECK:STDERR:        · ──────────────┬─────────────────────────────────
+// CHECK:STDERR:        ·               ╰──┤ the use would select the `impl` here but it was not found yet
+// CHECK:STDERR:        ·                  │ [PoisonedImplLookupConcreteResultNoteBadImpl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+class C(U: X) { alias C1 = U.(Z.Z1); }
+
+impl () as X {}
+// `C(())` performs a lookup for `() as Z` which finds the impl above
+// because this impl doesn't yet exist. Then the concrete query for
+// `() as Z` is changed to find this impl, which creates a poison error.
+//
+// Note, C(.Self) would behave differently, allowing the lookup to be
+// attached to this impl.
+impl () as Z where .Z1 = () and .Z2 = C(()).C1 {}
+
+// --- symbolic_query_from_impl_decl_for_impl_target.carbon
+library "[[@TEST_NAME]]";
+
+interface X {}
+interface Z { let Z1: type; let Z2: type; }
+impl forall [U: X] U as Z where .Z1 = {} and .Z2 = {} {}
+class C(U: X) { alias C1 = U.(Z.Z1); }
+
+// Support both C(()) and C({}) concrete types.
+impl () as X {}
+impl {} as X {}
+
+// This creates a specific C(.Self) with a witness for `.Self as Z` that
+// should refer back to this impl so that `U.(Z.Z1)` finds the concrete
+// value `()`.
+impl () as Z where .Self impls X and .Z1 = () and .Z2 = C(.Self).C1 {}
+
+// Outside the impl we form specific `C(.Self)` again. The specific here
+// should be symbolic. `C(()).C1` should be `()` from the concrete impl,
+// but C({}).C1 should be `{}` from the generic impl.
+eval fn G(generic T: Z where .Self impls X and .Z2 = C(.Self).C1) -> type {
+  return T.Z2;
+}
+
+fn F() {
+  let _: G(()) = ();
+  let _: G({}) = {};
+}
+
+// --- fail_todo_period_self_loses_interior_type_u_impls_x.carbon
+library "[[@TEST_NAME]]";
+
+interface X {}
+interface Y(T: X) {}
+interface Z { let Z1: type; }
+
+impl forall [U: X] (U,) as X {}
+
+// TODO: U impls X, and `.Self` represents `(U,)`, but we lose that fact
+// when we lookup `.Self as X`, so we don't find the `(U,) as X` impl
+// above. Implied constraints should allow this to work since `Y(.Self)`
+// implies that `.Self impls X` and we don't need to check for the
+// constraints until the end of the impl definition, when we can replace
+// `.Self` with `(U,)` and thus find the impls we need.
+// CHECK:STDERR:        ╭─┤ fail_todo_period_self_loses_interior_type_u_impls_x.carbon:[[@LINE+15]]:46
+// CHECK:STDERR:        │ interface Y(T: X) {}
+// CHECK:STDERR:        ·             ──┬─
+// CHECK:STDERR:        ·               ╰──┤ initializing generic parameter `T` declared here
+// CHECK:STDERR:        ·                  │ [InitializingGenericParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ impl forall [U: X] (U,) as Z where .Z1 impls Y(.Self) {}
+// CHECK:STDERR:        ·                                              ┳━━━━━━━
+// CHECK:STDERR:        ·                                              ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                 ┃        `.Self` that implements
+// CHECK:STDERR:        ·                                                 ┃        `Z` into type
+// CHECK:STDERR:        ·                                                 ┃        implementing `X`
+// CHECK:STDERR:        ·                                                 ┃        [ConversionFailureFacetToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl forall [U: X] (U,) as Z where .Z1 impls Y(.Self) {}
+
+// --- concrete_specific_inside_impl_decl.carbon
+library "[[@TEST_NAME]]";
+
+class C(U: type) {}
+interface Z { let Z1: C(()); }
+// Inside an impl decl, we use ImplSelfWitness to replace LookupImplWitness
+// into `.Self`. If we then tag specifics indiscriminately so that we keep
+// such specifics separate, we can also tag specifics without any
+// ImplSelfWitness involved, such as `C(())`. Then that specific has a
+// different ID than the specific `C(())` written in `Z`, and the types
+// don't match when they should.
+impl () as Z where .Z1 = ({} as C(())) {}
 
 // CHECK:STDOUT: --- period_self_converted_in_impl_as_decl.carbon = $period_self_converted_in_impl_as_decl
 // CHECK:STDOUT:
