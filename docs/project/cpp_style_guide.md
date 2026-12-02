@@ -256,7 +256,8 @@ size):
         `uintN_t` for unsigned values and 1-bit flags.
     -   `bool` (in 8-bit groups) or an `enum` with an explicit unsigned
         underlying type may be used when its size matches the group; otherwise
-        store in `uintN_t`.
+        store in `uintN_t` and annotate with `LLVM_PREFERRED_TYPE(T)` for
+        documentation and debug info.
 -   Guard layout-sensitive bitfield types with `static_assert(sizeof(...))`.
 
 ### Foundational libraries and data types

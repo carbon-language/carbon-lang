@@ -10,6 +10,7 @@
 
 #include "common/hashing.h"
 #include "common/set.h"
+#include "llvm/Support/Compiler.h"
 #include "toolchain/base/value_store.h"
 #include "toolchain/sem_ir/clang_decl.h"
 #include "toolchain/sem_ir/ids.h"
@@ -75,12 +76,15 @@ struct EntityName : public Printable<EntityName> {
   // padding bits.
   int32_t bind_index_value : 29 = CompileTimeBindIndex::None.index;
   // Whether this binding is a template parameter.
+  LLVM_PREFERRED_TYPE(bool)
   uint32_t is_template : 1 = false;
   // Whether this binding is marked unused.
+  LLVM_PREFERRED_TYPE(bool)
   uint32_t is_unused : 1 = false;
   // Whether this binding is a `.Self` symbolic binding, within the scope of the
   // `.Self` name during facet type under construction. Such bindings cannot be
   // replaced during identify.
+  LLVM_PREFERRED_TYPE(bool)
   uint32_t is_frozen_period_self : 1 = false;
 
   // The declared form of the binding. This is guaranteed to be set for

@@ -6,6 +6,7 @@
 
 #include <cstdint>
 
+#include "llvm/Support/Compiler.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/generic.h"
@@ -66,10 +67,13 @@ struct WorklistItem {
   // Whether the operands of this instruction have been added to the worklist.
   // The flag bit-fields use `uint32_t` (matching `int32_t`'s 32-bit storage
   // unit) so MSVC ABI packs all four bit-fields into one word.
+  LLVM_PREFERRED_TYPE(bool)
   uint32_t is_expanded : 1;
   // Whether the instruction was subst'd and re-added to the worklist.
+  LLVM_PREFERRED_TYPE(bool)
   uint32_t is_repeated : 1;
   // Whether the inst should skip being subst'd.
+  LLVM_PREFERRED_TYPE(bool)
   uint32_t skip : 1;
   // The index of the worklist item to process after we finish updating this
   // one. For the final child of an instruction, this is the parent. For any

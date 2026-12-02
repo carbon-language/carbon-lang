@@ -8,6 +8,7 @@
 #include <cstdint>
 
 #include "common/check.h"
+#include "llvm/Support/Compiler.h"
 #include "toolchain/base/int.h"
 #include "toolchain/base/value_ids.h"
 #include "toolchain/lex/token_index.h"
@@ -204,7 +205,9 @@ class TokenInfo {
   // in `Lexer::Finalize` if the file has more than `TokenIndex::Max` tokens,
   // so this value never overflows if lexing succeeds.
   static_assert(sizeof(TokenKind) == 1, "TokenKind must pack to 8 bits");
+  LLVM_PREFERRED_TYPE(TokenKind::RawEnumType)
   uint32_t kind_ : 8;
+  LLVM_PREFERRED_TYPE(bool)
   uint32_t has_leading_space_ : 1;
   uint32_t token_payload_ : PayloadBits;
 
