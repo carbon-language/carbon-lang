@@ -187,7 +187,7 @@ constraint N {
   extend require impls L where .W = {};
 }
 
-// TODO: .X has been given two different values ({} and .X), which should
+// TODO: .W has been given two different values ({} and .X), which should
 // be diagnosed.
 fn F(unused generic T: N where .W = .X) {}
 
@@ -203,7 +203,7 @@ constraint N {
   extend require impls L where .W = .X;
 }
 
-// TODO: .X has been given two different values ({} and .X), which should
+// TODO: .W has been given two different values ({} and .X), which should
 // be diagnosed.
 // CHECK:STDERR:        ╭─┤ fail_todo_different_from_named_constraint_symbolic_in_named_constraint.carbon:[[@LINE+10]]:32
 // CHECK:STDERR: ->     │ fn F(unused generic T: N where .W = {}) {}
@@ -217,7 +217,7 @@ constraint N {
 // CHECK:STDERR:
 fn F(unused generic T: N where .W = {}) {}
 
-// --- todo_fail_different_indirect_conflict_with_value_from_named_constraint.carbon
+// --- todo_fail_different_indirect_conflict_with_value_from_named_constraint_indirect_constraint_last.carbon
 library "[[@TEST_NAME]]";
 
 interface L {
@@ -231,6 +231,21 @@ constraint N {
 
 // TODO: .X has been given two different values, which should be diagnosed.
 fn F(unused generic T: N where .W = () and .X = .W) {}
+
+// --- todo_fail_different_indirect_conflict_with_value_from_named_constraint_indirect_constraint_first.carbon
+library "[[@TEST_NAME]]";
+
+interface L {
+  let W: type;
+  let X: type;
+}
+
+constraint N {
+  extend require impls L where .X = {};
+}
+
+// TODO: .X has been given two different values, which should be diagnosed.
+fn F(unused generic T: N where .X = .W and .W = ()) {}
 
 // --- fail_different_assigned_value_from_named_constraint.carbon
 library "[[@TEST_NAME]]";
@@ -994,6 +1009,8 @@ interface Y { let Y1: type; }
 // rewrite LHS into the `where_stack`, the query `.X2` (which evals to
 // `()`) through the named constraint can find an early rewrite of
 // `() = {}` in the stack and use that.
+// TODO: .Y1 should be () so the return works without an error. But we
+// should diagnose .X1 being given two different values (() and {}).
 fn F(generic T: N & Y where .X1 = {} and .Y1 = .X2) -> T.Y1 {
   // CHECK:STDERR:        ╭─┤ fail_todo_where_stack_key_collision_with_named_constraint.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   return ();
