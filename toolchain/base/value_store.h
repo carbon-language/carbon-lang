@@ -26,8 +26,6 @@
 #include "toolchain/base/value_store_types.h"
 #include "toolchain/base/yaml.h"
 
-// FIXME
-
 namespace Carbon {
 
 template <typename IdT, typename ValueT, typename TagIdT>
