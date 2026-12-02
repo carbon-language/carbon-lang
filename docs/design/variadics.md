@@ -595,8 +595,10 @@ following conditions hold:
 
 -   The name pack doesn't use any name more than once. For example, we can't
     apply this rewrite to `⟬X, each Y, X⟭`.
+
 -   The name pack contains exactly one each-name. For example, we can't apply
     this rewrite to `⟬X, Y⟭`.
+
 -   The replacement removes all usages of the constituent names, including their
     declarations. For example, we can't apply this rewrite to `⟬X, each Y⟭` in
     this code, because the resulting signature would have return type `X` but no

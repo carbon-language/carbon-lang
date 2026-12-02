@@ -421,11 +421,14 @@ Note:
 
 -   Adapters are now a special case of classes, not a distinct top-level
     declaration.
+
 -   Classes with `adapt` still must not contain anything that was previously
     forbidden for adapters: no fields, no base class, no virtual methods, no
     implementations of virtual methods, and so on.
+
 -   The `adapt` declaration must appear before
     [mixin declarations](#future-work-mixins), if any.
+
 -   The syntax for an `adapt` declaration inside a class body is:
 
     > [`extend`] `adapt` _type-expression_ `;`
@@ -476,9 +479,12 @@ Notes:
 
 -   The same change applies to named constraints, and is intended to be used in
     the future for named predicates used as template constraints.
+
 -   One syntax for constraints in either `where` clauses or `require`
     declarations.
+
 -   Want to open up the syntax to expressing more general constraints.
+
 -   Syntax for a `require` declaration in an interface or named constraint:
 
     > `require` _type-expression_ `impls` _facet-type-expression_ `;`
@@ -488,6 +494,7 @@ Notes:
     a `require` declaration must use `Self`, either to the left or right of
     `impls`. Note that `require` only supports this subset of `where` clause
     expressions. Adding other kinds of constraints is future work.
+
 -   Syntax for an `extend` declaration in an interface or named constraint:
 
     > `extend` _facet-type-expression_ `;`

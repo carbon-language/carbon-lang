@@ -204,6 +204,7 @@ It had two downsides:
 
 -   This approach only worked for type parameters. We would need something else
     for non-type template parameters.
+
 -   It didn't seem like you would want to be able to hide an `& Auto` or
     `& Template` clause by declaring it in a constant:
 
