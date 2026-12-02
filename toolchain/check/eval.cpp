@@ -768,7 +768,8 @@ static auto GetConstantValue(EvalContext& eval_context,
   // which doesn't resolve specifics.
   // TODO: consider finding a way to have `Subst` resolve the specifics it
   // creates.
-  if (local_args_id == source_specific.args_id) {
+  if (eval_context.import_ir_id() == SemIR::ImportIRId::Local && 
+      local_args_id == source_specific.args_id) {
     local_specific_id = source_specific_id;
   } else {
     // When modifying a non-`identified` specific during identify, mark the new

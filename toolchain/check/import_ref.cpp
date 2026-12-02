@@ -5178,7 +5178,8 @@ auto ImportRefResolver::HasNewWork() -> bool {
 auto ImportRefResolver::PushSpecific(SemIR::SpecificId import_id,
                                      SemIR::SpecificId local_id) -> void {
   // Insert before the current instruction, if there is one.
-  auto* insert_position = work_stack_.begin();
+  // NOLINTNEXTLINE(readability-qualified-auto): Not guaranteed to be a pointer.
+  auto insert_position = work_stack_.begin();
   if (initial_work_ > 0) {
     insert_position += initial_work_ - 1;
   }
