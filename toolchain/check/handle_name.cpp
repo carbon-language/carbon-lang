@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 #include "toolchain/check/context.h"
+#include "toolchain/check/facet_type.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/inst.h"
@@ -234,6 +235,31 @@ auto HandleParseNode(Context& context, Parse::RewriteDesignatorExprId node_id)
       HandleNameAsExpr(context, node_id, SemIR::NameId::PeriodSelf);
   auto member_id =
       PerformMemberAccess(context, node_id, period_self_id, name_id);
+
+  // Change the ImplWitnessAccess into a RewriteTarget instruction. If the inst
+  // is a non-canonical ImplWitnessAccess, preserve non-canonical operands from
+  // it. Otherwise, if it's an access that resulted from evaluating some
+  // expression like an `alias`, use the operands from the canonical inst.
+  auto const_member_id = context.constant_values().GetConstantInstId(member_id);
+  if (auto access = context.insts().TryGetAs<SemIR::ImplWitnessAccess>(
+          GetImplWitnessAccessWithoutSubstitution(context.sem_ir(),
+                                                  member_id))) {
+    member_id = AddInst<SemIR::RewriteTarget>(context, node_id,
+                                              {.type_id = access->type_id,
+                                               .witness_id = access->witness_id,
+                                               .index = access->index});
+  } else if (const_member_id == SemIR::ErrorInst::InstId) {
+    member_id = SemIR::ErrorInst::InstId;
+  } else {
+    auto const_access =
+        context.insts().GetAs<SemIR::ImplWitnessAccess>(const_member_id);
+    member_id =
+        AddInst<SemIR::RewriteTarget>(context, node_id,
+                                      {.type_id = const_access.type_id,
+                                       .witness_id = const_access.witness_id,
+                                       .index = const_access.index});
+  }
+
   context.node_stack().Push(node_id, member_id);
   return true;
 }

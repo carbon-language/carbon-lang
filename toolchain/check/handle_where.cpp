@@ -146,13 +146,10 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
     // to expressions in rewrite constraints for this `where` expression.
     for (const auto& rewrite : base_declared_facet_type.rewrite_constraints) {
       if (rewrite.lhs_id != SemIR::ErrorInst::InstId) {
-        if (auto access = context.insts().TryGetAs<SemIR::ImplWitnessAccess>(
-                GetImplWitnessAccessWithoutSubstitution(context.sem_ir(),
-                                                        rewrite.lhs_id))) {
-          if (auto target = TryGetWhereStackRewriteTarget(context, *access)) {
-            context.where_stack().Peek().rewrites.Insert(*target,
-                                                         rewrite.rhs_id);
-          }
+        auto access =
+            context.insts().GetAs<SemIR::RewriteTarget>(rewrite.lhs_id);
+        if (auto target = TryGetWhereStackRewriteTarget(context, access)) {
+          context.where_stack().Peek().rewrites.Insert(*target, rewrite.rhs_id);
         }
       }
     }
@@ -322,12 +319,9 @@ auto HandleParseNode(Context& context, Parse::RequirementEqualId node_id)
     // Note that the where_stack rewrites need to be frozen. Since this
     // expression is inside of facet type construction, it will already be
     // frozen.
-    if (auto access = context.insts().TryGetAs<SemIR::ImplWitnessAccess>(
-            GetImplWitnessAccessWithoutSubstitution(context.sem_ir(),
-                                                    lhs_id))) {
-      if (auto target = TryGetWhereStackRewriteTarget(context, *access)) {
-        context.where_stack().Peek().rewrites.Insert(*target, rhs_id);
-      }
+    auto access = context.insts().GetAs<SemIR::RewriteTarget>(lhs_id);
+    if (auto target = TryGetWhereStackRewriteTarget(context, access)) {
+      context.where_stack().Peek().rewrites.Insert(*target, rhs_id);
     }
   }
   return true;

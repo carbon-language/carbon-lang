@@ -619,11 +619,11 @@ auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId impl_loc_id,
   // in the IdentifiedFacetType only contains rewrites into extended interfaces.
   // So we don't need to filter them any further here.
   for (auto rewrite : identified.rewrites()) {
-    // We use the rewrite LHS without replacing the witness so that the
-    // ImplWitnessAccess has no chance to be evaluated away.
-    auto access = context.constant_values().GetInstAs<SemIR::ImplWitnessAccess>(
+    // We use the rewrite LHS without replacing and evaluating the RewriteTarget
+    // away.
+    auto target = context.constant_values().GetInstAs<SemIR::RewriteTarget>(
         rewrite.lhs.RawValue());
-    auto& table_entry = table[access.index.index];
+    auto& table_entry = table[target.index.index];
     if (table_entry == SemIR::ErrorInst::InstId) {
       // Don't overwrite an error value. This prioritizes not generating
       // multiple errors for one associated constant over picking a value
@@ -646,7 +646,7 @@ auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId impl_loc_id,
     // which happens before we know the full interface specific in order to
     // convert.
     SetTableEntry(context, constraint_loc_id, impl, interface, table,
-                  access.index, context.constant_values().GetInstId(rhs),
+                  target.index, context.constant_values().GetInstId(rhs),
                   /*convert_symbolic_only=*/true);
   }
   return witness_inst_id;
