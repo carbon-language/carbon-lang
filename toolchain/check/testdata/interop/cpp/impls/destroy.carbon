@@ -257,7 +257,6 @@ fn Make() -> AdaptNoDestroy;
 fn F() {
   // TODO: either completely remove Clang diagnostic, or attach a note
   // similar to Clang's note to `ConversionFailureTypeToFacet`.
-
   // CHECK:STDERR:        ╭─┤ fail_no_destroy.carbon:[[@LINE+26]]:3
   // CHECK:STDERR: ->     │   var _: AdaptNoDestroy = Make();
   // CHECK:STDERR:        ·   ┳
