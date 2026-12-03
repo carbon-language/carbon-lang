@@ -122,11 +122,24 @@ static auto GenerateThunkMangledName(
   return mangled_name_stream.TakeStr();
 }
 
+auto IsSimpleCppValueAbiType(clang::ASTContext& ast_context,
+                             clang::QualType type) -> bool {
+  if (type->isPointerType()) {
+    return true;
+  }
+  if (const auto* builtin_type = type->getAs<clang::BuiltinType>();
+      builtin_type && builtin_type->isIntegerType()) {
+    uint64_t type_size = ast_context.getIntWidth(type);
+    return type_size == 32 || type_size == 64;
+  }
+  return false;
+}
+
 // Returns whether the Carbon lowering for a parameter or return of this type is
 // known to match the C++ lowering.
 static auto IsSimpleAbiType(clang::ASTContext& ast_context,
                             clang::QualType type, bool for_parameter) -> bool {
-  if (type->isVoidType() || type->isPointerType()) {
+  if (type->isVoidType()) {
     return true;
   }
 
@@ -155,14 +168,7 @@ static auto IsSimpleAbiType(clang::ASTContext& ast_context,
     }
   }
 
-  if (const auto* builtin_type = type->getAs<clang::BuiltinType>()) {
-    if (builtin_type->isIntegerType()) {
-      uint64_t type_size = ast_context.getIntWidth(type);
-      return type_size == 32 || type_size == 64;
-    }
-  }
-
-  return false;
+  return IsSimpleCppValueAbiType(ast_context, type);
 }
 
 CppCalleeFunctionInfo::CppCalleeFunctionInfo(

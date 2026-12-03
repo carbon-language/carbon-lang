@@ -433,11 +433,10 @@ fn G() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @C.Method__carbon_thunk(%self.param: ref %C, %_.param: ref %i32) {
+// CHECK:STDOUT: fn @C.Method__carbon_thunk(%self.param: ref %C, %_.param: %i32) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc30_40.1: %C = acquire_value %self.param
-// CHECK:STDOUT:   %.loc30_40.2: %i32 = acquire_value %_.param
+// CHECK:STDOUT:   %.loc30: %C = acquire_value %self.param
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

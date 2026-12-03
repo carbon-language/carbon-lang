@@ -187,7 +187,8 @@ fn CallCallBase() { Cpp.CallBase(); }
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !65
-// CHECK:STDOUT:   call void @_CIntArg__carbon_thunk.Other(ptr noundef nonnull align 4 dereferenceable(4) %.addr)
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !65
+// CHECK:STDOUT:   call void @_CIntArg__carbon_thunk.Other(i32 noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -232,10 +233,9 @@ fn CallCallBase() { Cpp.CallBase(); }
 // CHECK:STDOUT: declare void @_CIntArg.Other(i32)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CIntArg__carbon_thunk.Other(ptr noundef nonnull align 4 dereferenceable(4) %_) #2 !dbg !48 {
+// CHECK:STDOUT: define linkonce_odr void @_CIntArg__carbon_thunk.Other(i32 noundef %_) #2 !dbg !48 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.1 = load i32, ptr %_, align 4, !dbg !50
-// CHECK:STDOUT:   call void @_CIntArg.Other(i32 %.1), !dbg !50
+// CHECK:STDOUT:   call void @_CIntArg.Other(i32 %_), !dbg !50
 // CHECK:STDOUT:   ret void, !dbg !50
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

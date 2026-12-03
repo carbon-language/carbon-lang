@@ -18,6 +18,7 @@
 #include "toolchain/check/cpp/context.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
+#include "toolchain/check/cpp/thunk.h"
 #include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/function.h"
@@ -943,13 +944,13 @@ struct FunctionInfo {
 }  // namespace
 
 // Converts a Carbon parameter type to the parameter type that should be used
-// for the C++ declaration of the Carbon -> Carbon thunk. This is always a
-// reference type.
-static auto MapToCppThunkParamType(Context& context, SemIR::TypeId type_id)
+// for the C++ declaration of the Carbon -> Carbon thunk.
+static auto MapToCppThunkParamType(Context& context, SemIR::TypeId type_id,
+                                   bool pass_by_value = false)
     -> clang::QualType {
   auto cpp_type = MapToCppType(context, type_id);
-  if (cpp_type.isNull()) {
-    return clang::QualType();
+  if (cpp_type.isNull() || pass_by_value) {
+    return cpp_type;
   }
   // The function exposed to C++ may have a `const&` parameter type for a value
   // parameter. Always use a const reference here so we accept the argument,
@@ -1213,8 +1214,9 @@ static auto BuildCppFunctionDeclForNonGenericCarbonFn(Context& context,
   if (target.export_as_constructor) {
     params_to_map = params_to_map.drop_front();
   }
-  for (auto param : params_to_map) {
-    auto cpp_type = MapToCppThunkParamType(context, param.type_id);
+  for (const auto& param : params_to_map) {
+    auto cpp_type = MapToCppThunkParamType(
+        context, param.type_id, param.kind == ParamPatternKind::Value);
     if (cpp_type.isNull()) {
       context.TODO(loc_id, "failed to map Carbon type to C++");
       return nullptr;
@@ -1545,8 +1547,8 @@ static auto GetThisArg(clang::Sema& sema, clang::SourceLocation clang_loc,
       clang_loc, /*CanOverflow=*/false, clang::FPOptionsOverride());
 }
 
-// Create the body of a C++ thunk that calls a Carbon thunk. The
-// arguments are passed by reference to the callee.
+// Create the body of a C++ thunk that calls a Carbon thunk. Clang converts
+// each argument to the corresponding declared parameter type.
 static auto BuildCppToCarbonThunkBody(Context& context,
                                       const FunctionInfo& target,
                                       clang::FunctionDecl* function_decl,
@@ -1665,14 +1667,15 @@ static auto BuildCppToCarbonThunkBody(Context& context,
                                      clang_loc);
 }
 
-// Create a Carbon thunk that calls `callee`. The thunk's parameters are
-// all references to the callee parameter type.
+// Create a Carbon thunk that calls the target. Pass arguments by value when
+// the Carbon and C++ calling conventions agree.
 //
 // `extra_name` will be appended to the thunk name. This is used to
 // disambiguate the names of specialized function thunks.
 static auto BuildCarbonToCarbonThunk(Context& context, SemIR::LocId loc_id,
                                      const FunctionInfo& target,
-                                     std::string_view extra_name = "")
+                                     const clang::FunctionDecl& cpp_thunk,
+                                     std::string_view extra_name)
     -> FunctionInfo {
   // Create the thunk's name.
   llvm::SmallString<64> thunk_name = target.GetIdentifier(context)->getName();
@@ -1708,6 +1711,18 @@ static auto BuildCarbonToCarbonThunk(Context& context, SemIR::LocId loc_id,
 
   llvm::SmallVector<ParamPatternKind> thunk_param_kinds(
       thunk_param_type_ids.size(), ParamPatternKind::Ref);
+  // Only optimize ordinary explicit inputs. The object parameter and return
+  // storage stay indirect, as do the arguments of a delegating constructor.
+  if (!target.export_as_constructor) {
+    CARBON_CHECK(cpp_thunk.getNumParams() == target.explicit_params.size());
+    for (auto [i, param] : llvm::enumerate(target.explicit_params)) {
+      if (param.kind == ParamPatternKind::Value &&
+          IsSimpleCppValueAbiType(context.ast_context(),
+                                  cpp_thunk.getParamDecl(i)->getType())) {
+        thunk_param_kinds[i] = ParamPatternKind::Value;
+      }
+    }
+  }
   auto carbon_thunk_function_id =
       MakeGeneratedFunctionDecl(
           context, loc_id,
@@ -1755,10 +1770,9 @@ static auto BuildCppToCarbonThunk(Context& context, SemIR::LocId loc_id,
                                   const FunctionInfo& target,
                                   clang::FunctionDecl* thunk_function_decl,
                                   std::string_view extra_name) -> void {
-  // Create a Carbon thunk that calls the callee. The thunk's parameters
-  // are all references so that the ABI is compatible with C++ callers.
-  auto carbon_thunk_target =
-      BuildCarbonToCarbonThunk(context, loc_id, target, extra_name);
+  // Create a Carbon thunk with a C++-compatible calling convention.
+  auto carbon_thunk_target = BuildCarbonToCarbonThunk(
+      context, loc_id, target, *thunk_function_decl, extra_name);
 
   // Create a `clang::FunctionDecl` that can be used to call the Carbon thunk.
   auto* carbon_function_decl = BuildCppFunctionDeclForNonGenericCarbonFn(
