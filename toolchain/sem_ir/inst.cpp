@@ -117,6 +117,10 @@ static auto HasCompatibleImportedInstKind(InstKind imported_kind,
 
 auto LocIdAndInst::RuntimeVerified(const File& file, LocId loc_id, Inst inst)
     -> LocIdAndInst {
+  if (loc_id.is_desugared()) {
+    return LocIdAndInst(loc_id, inst, /*is_unchecked=*/true);
+  }
+
   switch (loc_id.kind()) {
     case LocId::Kind::ImportIRInstId: {
       CARBON_CHECK(!IsSingletonInstKind(inst.kind()),

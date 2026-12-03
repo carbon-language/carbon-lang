@@ -129,7 +129,7 @@ class EvaluateSubstCallbacks : public SubstInstCallbacks {
     return orig_inst_id;
   }
 
-  auto Rebuild(SemIR::InstId /*orig_inst_id*/, SemIR::Inst new_inst)
+  auto Rebuild(SemIR::InstId orig_inst_id, SemIR::Inst new_inst)
       -> SemIR::InstId override {
     if (auto witness = new_inst.TryAs<SemIR::IdentifiedWitness>()) {
       return SubstIdentifiedWitness(*witness);
@@ -137,7 +137,7 @@ class EvaluateSubstCallbacks : public SubstInstCallbacks {
     if (auto witness = new_inst.TryAs<SemIR::ImplSelfWitness>()) {
       return SubstImplSelfWitness(*witness);
     }
-    return RebuildNewInst(loc_id_, new_inst);
+    return RebuildNewInst(orig_inst_id, loc_id_, new_inst);
   }
 
   auto RebuildSpecific(SemIR::SpecificId orig_specific_id,
@@ -179,7 +179,7 @@ class EvaluateSubstCallbacks : public SubstInstCallbacks {
         return replaced_id;
       }
     }
-    return RebuildNewInst(loc_id_, witness);
+    return RebuildNewInst(SemIR::InstId::None, loc_id_, witness);
   }
 
   SemIR::LocId loc_id_;
