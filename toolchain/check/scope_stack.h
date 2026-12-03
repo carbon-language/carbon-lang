@@ -332,6 +332,16 @@ class ScopeStack {
     destroy_id_stack_.push_back(inst_id);
   }
 
+  // Records a non-trivial cleanup that was emitted for local variable storage.
+  // This is separate from tracking explicit uses of the bound name.
+  auto RecordNonTrivialCleanup(SemIR::InstId storage_id) -> void {
+    non_trivial_cleanups_.Insert(storage_id);
+  }
+
+  auto HasNonTrivialCleanup(SemIR::InstId storage_id) const -> bool {
+    return non_trivial_cleanups_.Contains(storage_id);
+  }
+
   // Returns all values on `destroy_id_stack_` added since `depth`.
   auto GetCleanupsSince(CleanupScopeDepth depth) const
       -> llvm::ArrayRef<SemIR::InstId> {
@@ -530,6 +540,10 @@ class ScopeStack {
   // A stack of instances to destroy. This only has entries inside of function
   // bodies, where destruction on scope exit is required.
   llvm::SmallVector<SemIR::InstId> destroy_id_stack_;
+
+  // Storage IDs with emitted non-trivial cleanups, retained after discarding
+  // the cleanup entries so that unused binding checks can see them.
+  Set<SemIR::InstId> non_trivial_cleanups_;
 
   // Information about non-lexical scopes. This is a subset of the entries and
   // the information in scope_stack_.

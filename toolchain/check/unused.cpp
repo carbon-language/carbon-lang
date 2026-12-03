@@ -47,12 +47,15 @@ auto CheckUnusedBinding(Context& context, SemIR::NameId name_id,
       }
       diag.Emit();
     }
-  } else {
-    if (!result.use_loc_id.has_value() && result.is_decl_reachable) {
-      CARBON_DIAGNOSTIC_ON_SCOPE(UnusedBinding, Warning, "binding `{0}` unused",
-                                 SemIR::NameId);
-      context.emitter().Emit(decl_loc, UnusedBinding, name_id);
+  } else if (!result.use_loc_id.has_value() && result.is_decl_reachable) {
+    // Don't warn for a variable declared for the effects of destruction. Only
+    // consider its own storage, not a reference obtained from another binding.
+    if (context.scope_stack().HasNonTrivialCleanup(binding->value_id)) {
+      return;
     }
+    CARBON_DIAGNOSTIC_ON_SCOPE(UnusedBinding, Warning, "binding `{0}` unused",
+                               SemIR::NameId);
+    context.emitter().Emit(decl_loc, UnusedBinding, name_id);
   }
 }
 
