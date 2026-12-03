@@ -329,7 +329,7 @@ static auto TryFindValueInRewriteConstraints(
   // can evaluate to the RHS of that rewrite.
   for (auto rewrite : access_identified.rewrites()) {
     auto rewrite_lhs_access =
-        context.constant_values().TryGetInstAs<SemIR::ImplWitnessAccess>(
+        context.constant_values().TryGetInstAs<SemIR::RewriteTarget>(
             rewrite.lhs.RawValue());
     if (!rewrite_lhs_access) {
       continue;
@@ -338,8 +338,12 @@ static auto TryFindValueInRewriteConstraints(
       continue;
     }
 
-    auto rewrite_lhs_witness = context.insts().GetAs<SemIR::IdentifiedWitness>(
-        rewrite_lhs_access->witness_id);
+    auto rewrite_lhs_witness =
+        context.insts().TryGetAs<SemIR::IdentifiedWitness>(
+            rewrite_lhs_access->witness_id);
+    if (!rewrite_lhs_witness) {
+      continue;
+    }
 
     // The LHS of a rewrite can be an arbitrary type. For example:
     // ```
@@ -375,7 +379,7 @@ static auto TryFindValueInRewriteConstraints(
     // ImplWitnessAccess. But we should also be searching facets in the specific
     // interfaces that would be part of the type structure. That is, we should
     // match the search in `CollectFacetWitnessSources()`.
-    auto rewrite_lhs_self = rewrite_lhs_witness.query_self_inst_id;
+    auto rewrite_lhs_self = rewrite_lhs_witness->query_self_inst_id;
     bool mismatching_qualifier = false;
     for (auto qualifier : access_qualifiers) {
       auto rewrite_lhs_access =
@@ -416,7 +420,7 @@ static auto TryFindValueInRewriteConstraints(
     auto rewrite_lhs_interface = EvaluateIdentifiedWitnesses(
         context, loc_id,
         context.specific_interfaces().Get(
-            rewrite_lhs_witness.query_specific_interface_id));
+            rewrite_lhs_witness->query_specific_interface_id));
 
     if (rewrite_lhs_interface !=
         context.specific_interfaces().Get(specific_interface_id)) {
