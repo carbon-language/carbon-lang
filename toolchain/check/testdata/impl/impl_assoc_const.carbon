@@ -60,6 +60,24 @@ interface J { let U: type; }
 impl () as J where .U = {};
 impl () as J where .U = () {}
 
+// --- fail_mismatch_syntax.carbon
+library "[[@TEST_NAME]]";
+
+interface J { let J1: type; let J2: type; }
+
+class C(T: J) { alias U = T.J1; }
+
+// .J2 is {} in both cases but the redecl must have the same syntax.
+// CHECK:STDERR:        ╭─┤ fail_mismatch_syntax.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ impl () as J where .J1 = {} and .J2 = C(.Self).U;
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                         ┗━━┫ error: impl declared but not defined
+// CHECK:STDERR:        ·                            ┃        [ImplMissingDefinition]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl () as J where .J1 = {} and .J2 = C(.Self).U;
+impl () as J where .J1 = {} and .J2 = {} {}
+
 // --- fail_mismatch_bad_value.carbon
 library "[[@TEST_NAME]]";
 
