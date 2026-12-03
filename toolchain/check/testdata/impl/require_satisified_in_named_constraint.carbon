@@ -177,23 +177,17 @@ impl () as N;
 // Wrong type for the requirement.
 impl () as Z where .Z1 = {};
 
-// CHECK:STDERR:        ╭─┤ fail_require_non_extended_rewrite_wrong_type.carbon:[[@LINE+14]]:1
+// CHECK:STDERR:        ╭─┤ fail_require_non_extended_rewrite_wrong_type.carbon:[[@LINE+8]]:1
 // CHECK:STDERR: ->     │ impl () as N {}
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: constraint `N` being implemented requires that `.(Z.Z1)` equals
+// CHECK:STDERR:        · ┗━━┫ error: constraint `N` being implemented requires that `().(Z.Z1)` equals
 // CHECK:STDERR:        ·    ┃        `()`; found `{}` and `()`
 // CHECK:STDERR:        ·    ┃        [IdentifiedRequireImplsNotEquivalent]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_require_non_extended_rewrite_wrong_type.carbon:[[@LINE-10]]:1
-// CHECK:STDERR: ->     │ impl () as Z where .Z1 = {};
-// CHECK:STDERR:        · ━━━━━━━━━━━━━━┳━━━━━━━━━━━━━
-// CHECK:STDERR:        ·               ┗━━┫ error: impl declared but not defined [ImplMissingDefinition]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 impl () as N {}
 
-impl () as Z where .Z1 = () {}
+impl () as Z where .Z1 = {} {}
 
 // --- require_non_extended_rewrite_same_interface.carbon
 library "[[@TEST_NAME]]";
@@ -226,7 +220,7 @@ constraint N {
 // CHECK:STDERR: ->     │ impl () as N where .Z1 = {} {}
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┗━━┫ error: constraint `N where .(Z.Z1) = {}` being implemented requires that
-// CHECK:STDERR:        ·    ┃        `.(Z.Z1)` equals `()`; found `{}` and `()`
+// CHECK:STDERR:        ·    ┃        `().(Z.Z1)` equals `()`; found `{}` and `()`
 // CHECK:STDERR:        ·    ┃        [IdentifiedRequireImplsNotEquivalent]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

@@ -187,7 +187,11 @@ associated constant. Then, an `ImplWitnessAccess` instruction is created to
 extract the relevant slot from the witness. Constant evaluation of this
 instruction reads the associated constant from the witness table.
 
-If the access appears within a `where` expression that has a rewrite constraint
-for the same associated constant, the `ImplWitnessAccess` is wrapped in an
-`ImplWitnessAccessSubstituted` instruction that also records the rewritten
-value.
+If the access is into a facet whose identified type contains a rewrite
+constraint, the `ImplWitnessAccess` is able to read the value of the
+associated constant directly from the facet's type.
+
+And if the access appears within a `where` expression that has a rewrite
+constraint for the same associated constant, the `ImplWitnessAccess` can be
+evaluated to the value specified by the rewrite constraint. We call this
+operation accessing "early rewrites".
