@@ -367,6 +367,10 @@ class TypeCompleter {
                         SemIR::ImplWitnessAccess inst) const
       -> SemIR::CompleteTypeInfo;
 
+  auto BuildInfoForInst(SemIR::TypeId /*type_id*/,
+                        SemIR::RewriteTarget inst) const
+      -> SemIR::CompleteTypeInfo;
+
   template <typename InstT>
     requires(InstT::Kind.is_type() == SemIR::InstIsType::Never)
   auto BuildInfoForInst(SemIR::TypeId /*type_id*/, InstT inst) const
@@ -880,6 +884,13 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
   // replaced by a concrete one, which does not provide a value for the
   // ImplWitnessAcess to use, then it is still a dependent value, as the actual
   // value remains unknown.
+  return MakeDependentTypeInfo(type_id);
+}
+
+auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
+                                     SemIR::RewriteTarget /*inst*/) const
+    -> SemIR::CompleteTypeInfo {
+  // The type is dependent on the targeted associated constant.
   return MakeDependentTypeInfo(type_id);
 }
 

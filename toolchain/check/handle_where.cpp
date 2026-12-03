@@ -143,18 +143,12 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
     // already been handled, so we need to freeze them again here.
     for (const auto& rewrite : base_declared_facet_type.rewrite_constraints) {
       if (rewrite.lhs_id != SemIR::ErrorInst::InstId) {
-        auto frozen_access =
-            FreezePeriodSelf(context, node_id,
-                             context.constant_values().Get(
-                                 GetImplWitnessAccessWithoutSubstitution(
-                                     context.sem_ir(), rewrite.lhs_id)));
-        if (auto access =
-                context.constant_values()
-                    .TryGetInstAs<SemIR::ImplWitnessAccess>(frozen_access)) {
-          if (auto target = TryGetWhereStackRewriteTarget(context, *access)) {
-            context.where_stack().Peek().rewrites.Insert(*target,
-                                                         rewrite.rhs_id);
-          }
+        auto frozen_access = FreezePeriodSelf(
+            context, node_id, context.constant_values().Get(rewrite.lhs_id));
+        auto access = context.constant_values().GetInstAs<SemIR::RewriteTarget>(
+            frozen_access);
+        if (auto target = TryGetWhereStackRewriteTarget(context, access)) {
+          context.where_stack().Peek().rewrites.Insert(*target, rewrite.rhs_id);
         }
       }
     }
@@ -336,12 +330,9 @@ auto HandleParseNode(Context& context, Parse::RequirementEqualId node_id)
     // Note that the where_stack rewrites need to be frozen. Since this
     // expression is inside of facet type construction, it will already be
     // frozen.
-    if (auto access = context.insts().TryGetAs<SemIR::ImplWitnessAccess>(
-            GetImplWitnessAccessWithoutSubstitution(context.sem_ir(),
-                                                    lhs_id))) {
-      if (auto target = TryGetWhereStackRewriteTarget(context, *access)) {
-        context.where_stack().Peek().rewrites.Insert(*target, rhs_id);
-      }
+    auto access = context.insts().GetAs<SemIR::RewriteTarget>(lhs_id);
+    if (auto target = TryGetWhereStackRewriteTarget(context, access)) {
+      context.where_stack().Peek().rewrites.Insert(*target, rhs_id);
     }
   }
   return true;

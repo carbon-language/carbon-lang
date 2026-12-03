@@ -93,6 +93,9 @@ auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
 auto TryGetWhereStackRewriteTarget(Context& context,
                                    SemIR::ImplWitnessAccess access)
     -> std::optional<Context::WhereStackEntry::Target>;
+auto TryGetWhereStackRewriteTarget(Context& context,
+                                   SemIR::RewriteTarget rewrite)
+    -> std::optional<Context::WhereStackEntry::Target>;
 
 }  // namespace Carbon::Check
 

@@ -42,19 +42,20 @@ fn G(U: Empty(i32) where .A = i32*) {
 // CHECK:STDOUT:   %.Self.frozen.as_type.da5: type = facet_access_type %.Self.frozen.b51 [symbolic]
 // CHECK:STDOUT:   %Empty.lookup_impl_witness.a05: <witness> = lookup_impl_witness %.Self.frozen.b51, @Empty, @Empty(%T) [symbolic]
 // CHECK:STDOUT:   %impl.elem0.f31: type = impl_witness_access %Empty.lookup_impl_witness.a05, element0 [symbolic]
+// CHECK:STDOUT:   %rewrite.elem0.ec7: type = rewrite_target %Empty.lookup_impl_witness.a05, element0 [symbolic]
 // CHECK:STDOUT:   %ptr.e8f: type = ptr_type %T [symbolic]
 // CHECK:STDOUT:   %.Self.b8f: %Empty.type.4d9c9b.2 = symbolic_binding .Self [symbolic]
 // CHECK:STDOUT:   %Empty.lookup_impl_witness.29c: <witness> = lookup_impl_witness %.Self.b8f, @Empty, @Empty(%T) [symbolic]
-// CHECK:STDOUT:   %impl.elem0.66c: type = impl_witness_access %Empty.lookup_impl_witness.29c, element0 [symbolic]
-// CHECK:STDOUT:   %Empty_where.type.896: type = facet_type <@Empty, @Empty(%T) where %impl.elem0.66c = %ptr.e8f> [symbolic]
-// CHECK:STDOUT:   %pattern_type.087: type = pattern_type %Empty_where.type.896 [symbolic]
-// CHECK:STDOUT:   %U.param_patt.b4e: %pattern_type.087 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %U.patt.7cd: %pattern_type.087 = wrapper_binding_pattern U, %U.param_patt.b4e [symbolic]
+// CHECK:STDOUT:   %rewrite.elem0.65c: type = rewrite_target %Empty.lookup_impl_witness.29c, element0 [symbolic]
+// CHECK:STDOUT:   %Empty_where.type.5a0: type = facet_type <@Empty, @Empty(%T) where %rewrite.elem0.65c = %ptr.e8f> [symbolic]
+// CHECK:STDOUT:   %pattern_type.c00: type = pattern_type %Empty_where.type.5a0 [symbolic]
+// CHECK:STDOUT:   %U.param_patt.7ff: %pattern_type.c00 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %U.patt.60e: %pattern_type.c00 = wrapper_binding_pattern U, %U.param_patt.7ff [symbolic]
 // CHECK:STDOUT:   %V.patt: %pattern_type.e48 = symbolic_binding_pattern V, 1 [symbolic]
 // CHECK:STDOUT:   %V: type = symbolic_binding V, 1 [symbolic]
 // CHECK:STDOUT:   %H.type: type = fn_type @H [concrete]
 // CHECK:STDOUT:   %H: %H.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.bdb: <witness> = require_complete_type %Empty_where.type.896 [symbolic]
+// CHECK:STDOUT:   %require_complete.5e8: <witness> = require_complete_type %Empty_where.type.5a0 [symbolic]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %Empty.type.b34: type = facet_type <@Empty, @Empty(%i32)> [concrete]
@@ -62,19 +63,19 @@ fn G(U: Empty(i32) where .A = i32*) {
 // CHECK:STDOUT:   %ptr.a17: type = ptr_type %i32 [concrete]
 // CHECK:STDOUT:   %.Self.1d1: %Empty.type.b34 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %Empty.lookup_impl_witness.f2d: <witness> = lookup_impl_witness %.Self.1d1, @Empty, @Empty(%i32) [symbolic_self]
-// CHECK:STDOUT:   %impl.elem0.273: type = impl_witness_access %Empty.lookup_impl_witness.f2d, element0 [symbolic_self]
-// CHECK:STDOUT:   %Empty_where.type.6be: type = facet_type <@Empty, @Empty(%i32) where %impl.elem0.273 = %ptr.a17> [concrete]
-// CHECK:STDOUT:   %pattern_type.182: type = pattern_type %Empty_where.type.6be [concrete]
-// CHECK:STDOUT:   %U.param_patt.2df: %pattern_type.182 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %U.patt.f90612.2: %pattern_type.182 = wrapper_binding_pattern U, %U.param_patt.2df [concrete]
-// CHECK:STDOUT:   %complete_type.6d1: <witness> = complete_type_witness %Empty_where.type.6be [concrete]
+// CHECK:STDOUT:   %rewrite.elem0.448: type = rewrite_target %Empty.lookup_impl_witness.f2d, element0 [symbolic_self]
+// CHECK:STDOUT:   %Empty_where.type.60c: type = facet_type <@Empty, @Empty(%i32) where %rewrite.elem0.448 = %ptr.a17> [concrete]
+// CHECK:STDOUT:   %pattern_type.20d: type = pattern_type %Empty_where.type.60c [concrete]
+// CHECK:STDOUT:   %U.param_patt.b2b: %pattern_type.20d = value_param_pattern [concrete]
+// CHECK:STDOUT:   %U.patt.ad4483.2: %pattern_type.20d = wrapper_binding_pattern U, %U.param_patt.b2b [concrete]
+// CHECK:STDOUT:   %complete_type.51c: <witness> = complete_type_witness %Empty_where.type.60c [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %H.decl: %H.type = fn_decl @H [concrete = constants.%H] {
 // CHECK:STDOUT:     %T.patt.loc21_15.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc21_15.2 (constants.%T.patt)]
-// CHECK:STDOUT:     %U.param_patt.loc21_31.1: @H.%pattern_type (%pattern_type.087) = value_param_pattern [symbolic = %U.param_patt.loc21_31.2 (constants.%U.param_patt.b4e)]
-// CHECK:STDOUT:     %U.patt.loc21_31.1: @H.%pattern_type (%pattern_type.087) = wrapper_binding_pattern U, %U.param_patt.loc21_31.1 [symbolic = %U.patt.loc21_31.2 (constants.%U.patt.7cd)]
+// CHECK:STDOUT:     %U.param_patt.loc21_31.1: @H.%pattern_type (%pattern_type.c00) = value_param_pattern [symbolic = %U.param_patt.loc21_31.2 (constants.%U.param_patt.7ff)]
+// CHECK:STDOUT:     %U.patt.loc21_31.1: @H.%pattern_type (%pattern_type.c00) = wrapper_binding_pattern U, %U.param_patt.loc21_31.1 [symbolic = %U.patt.loc21_31.2 (constants.%U.patt.60e)]
 // CHECK:STDOUT:     %V.patt.loc21_73.1: %pattern_type.e48 = symbolic_binding_pattern V, 1 [symbolic = %V.patt.loc21_73.2 (constants.%V.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc21_17.1: type = splice_block %.loc21_17.2 [concrete = type] {
@@ -82,8 +83,8 @@ fn G(U: Empty(i32) where .A = i32*) {
 // CHECK:STDOUT:       %.loc21_17.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc21_15.2: type = symbolic_binding T, 0 [symbolic = %T.loc21_15.1 (constants.%T)]
-// CHECK:STDOUT:     %U.param: @H.%Empty_where.type (%Empty_where.type.896) = value_param call_param0
-// CHECK:STDOUT:     %.loc21_42.1: type = splice_block %.loc21_42.2 [symbolic = %Empty_where.type (constants.%Empty_where.type.896)] {
+// CHECK:STDOUT:     %U.param: @H.%Empty_where.type (%Empty_where.type.5a0) = value_param call_param0
+// CHECK:STDOUT:     %.loc21_42.1: type = splice_block %.loc21_42.2 [symbolic = %Empty_where.type (constants.%Empty_where.type.5a0)] {
 // CHECK:STDOUT:       %Empty.ref: %Empty.type.c52 = name_ref Empty, file.%Empty.decl [concrete = constants.%Empty.generic]
 // CHECK:STDOUT:       %T.ref.loc21_39: type = name_ref T, %T.loc21_15.2 [symbolic = %T.loc21_15.1 (constants.%T)]
 // CHECK:STDOUT:       %Empty.type.loc21_40.2: type = facet_type <@Empty, @Empty(constants.%T)> [symbolic = %Empty.type.loc21_40.1 (constants.%Empty.type.4d9c9b.2)]
@@ -94,18 +95,19 @@ fn G(U: Empty(i32) where .A = i32*) {
 // CHECK:STDOUT:       %.loc21_48.1: type = converted %.Self.ref, %.Self.as_type [symbolic = constants.%.Self.frozen.as_type.da5]
 // CHECK:STDOUT:       %.loc21_48.2: %Empty.assoc_type.52a113.2 = specific_constant @A.%assoc0, @Empty.WithSelf(constants.%T, constants.%.Self.frozen.b51) [symbolic = constants.%assoc0.280be6.2]
 // CHECK:STDOUT:       %A.ref: %Empty.assoc_type.52a113.2 = name_ref A, %.loc21_48.2 [symbolic = constants.%assoc0.280be6.2]
-// CHECK:STDOUT:       %impl.elem0.loc21_48.1: type = impl_witness_access constants.%Empty.lookup_impl_witness.a05, element0 [symbolic = constants.%impl.elem0.f31]
+// CHECK:STDOUT:       %impl.elem0: type = impl_witness_access constants.%Empty.lookup_impl_witness.a05, element0 [symbolic = constants.%impl.elem0.f31]
+// CHECK:STDOUT:       %rewrite.elem0.loc21_48.1: type = rewrite_target constants.%Empty.lookup_impl_witness.a05, element0 [symbolic = constants.%rewrite.elem0.ec7]
 // CHECK:STDOUT:       %T.ref.loc21_53: type = name_ref T, %T.loc21_15.2 [symbolic = constants.%T]
 // CHECK:STDOUT:       %ptr.loc21_54: type = ptr_type %T.ref.loc21_53 [symbolic = constants.%ptr.e8f]
-// CHECK:STDOUT:       %rewrite.loc21_51.1 = requirement_rewrite %impl.elem0.loc21_48.1, %ptr.loc21_54 [concrete]
-// CHECK:STDOUT:       %impl.elem0.loc21_48.2: type = impl_witness_access constants.%Empty.lookup_impl_witness.29c, element0 [symbolic = constants.%impl.elem0.66c]
-// CHECK:STDOUT:       %rewrite.loc21_51.2 = requirement_rewrite %impl.elem0.loc21_48.2, %ptr.loc21_54 [concrete]
-// CHECK:STDOUT:       %.loc21_42.2: type = where_expr [symbolic = %Empty_where.type (constants.%Empty_where.type.896)] {
+// CHECK:STDOUT:       %rewrite.loc21_51.1 = requirement_rewrite %rewrite.elem0.loc21_48.1, %ptr.loc21_54 [concrete]
+// CHECK:STDOUT:       %rewrite.elem0.loc21_48.2: type = rewrite_target constants.%Empty.lookup_impl_witness.29c, element0 [symbolic = constants.%rewrite.elem0.65c]
+// CHECK:STDOUT:       %rewrite.loc21_51.2 = requirement_rewrite %rewrite.elem0.loc21_48.2, %ptr.loc21_54 [concrete]
+// CHECK:STDOUT:       %.loc21_42.2: type = where_expr [symbolic = %Empty_where.type (constants.%Empty_where.type.5a0)] {
 // CHECK:STDOUT:         %base_facet_type = requirement_base_facet_type %Empty.type.loc21_40.2 [concrete]
-// CHECK:STDOUT:         %rewrite.loc21_51.2 = requirement_rewrite %impl.elem0.loc21_48.2, %ptr.loc21_54 [concrete]
+// CHECK:STDOUT:         %rewrite.loc21_51.2 = requirement_rewrite %rewrite.elem0.loc21_48.2, %ptr.loc21_54 [concrete]
 // CHECK:STDOUT:       }
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %U: @H.%Empty_where.type (%Empty_where.type.896) = wrapper_binding U, %U.param
+// CHECK:STDOUT:     %U: @H.%Empty_where.type (%Empty_where.type.5a0) = wrapper_binding U, %U.param
 // CHECK:STDOUT:     %.loc21_75.1: type = splice_block %.loc21_75.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen.loc21_73: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
 // CHECK:STDOUT:       %.loc21_75.2: type = type_literal type [concrete = type]
@@ -121,19 +123,19 @@ fn G(U: Empty(i32) where .A = i32*) {
 // CHECK:STDOUT:   %.Self.frozen.loc21_42.1: @H.%Empty.type.loc21_40.1 (%Empty.type.4d9c9b.2) = symbolic_binding .Self [symbolic = %.Self.frozen.loc21_42.1 (constants.%.Self.frozen.b51)]
 // CHECK:STDOUT:   %.Self: @H.%Empty.type.loc21_40.1 (%Empty.type.4d9c9b.2) = symbolic_binding .Self [symbolic = %.Self (constants.%.Self.b8f)]
 // CHECK:STDOUT:   %Empty.lookup_impl_witness: <witness> = lookup_impl_witness %.Self, @Empty, @Empty(%T.loc21_15.1) [symbolic = %Empty.lookup_impl_witness (constants.%Empty.lookup_impl_witness.29c)]
-// CHECK:STDOUT:   %impl.elem0.loc21_42: type = impl_witness_access %Empty.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc21_42 (constants.%impl.elem0.66c)]
+// CHECK:STDOUT:   %rewrite.elem0.loc21_42: type = rewrite_target %Empty.lookup_impl_witness, element0 [symbolic = %rewrite.elem0.loc21_42 (constants.%rewrite.elem0.65c)]
 // CHECK:STDOUT:   %ptr.loc21_42: type = ptr_type %T.loc21_15.1 [symbolic = %ptr.loc21_42 (constants.%ptr.e8f)]
-// CHECK:STDOUT:   %Empty_where.type: type = facet_type <@Empty, @Empty(%T.loc21_15.1) where %impl.elem0.loc21_42 = %ptr.loc21_42> [symbolic = %Empty_where.type (constants.%Empty_where.type.896)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Empty_where.type [symbolic = %pattern_type (constants.%pattern_type.087)]
-// CHECK:STDOUT:   %U.param_patt.loc21_31.2: @H.%pattern_type (%pattern_type.087) = value_param_pattern [symbolic = %U.param_patt.loc21_31.2 (constants.%U.param_patt.b4e)]
-// CHECK:STDOUT:   %U.patt.loc21_31.2: @H.%pattern_type (%pattern_type.087) = wrapper_binding_pattern U, %U.param_patt.loc21_31.2 [symbolic = %U.patt.loc21_31.2 (constants.%U.patt.7cd)]
+// CHECK:STDOUT:   %Empty_where.type: type = facet_type <@Empty, @Empty(%T.loc21_15.1) where %rewrite.elem0.loc21_42 = %ptr.loc21_42> [symbolic = %Empty_where.type (constants.%Empty_where.type.5a0)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Empty_where.type [symbolic = %pattern_type (constants.%pattern_type.c00)]
+// CHECK:STDOUT:   %U.param_patt.loc21_31.2: @H.%pattern_type (%pattern_type.c00) = value_param_pattern [symbolic = %U.param_patt.loc21_31.2 (constants.%U.param_patt.7ff)]
+// CHECK:STDOUT:   %U.patt.loc21_31.2: @H.%pattern_type (%pattern_type.c00) = wrapper_binding_pattern U, %U.param_patt.loc21_31.2 [symbolic = %U.patt.loc21_31.2 (constants.%U.patt.60e)]
 // CHECK:STDOUT:   %V.patt.loc21_73.2: %pattern_type.e48 = symbolic_binding_pattern V, 1 [symbolic = %V.patt.loc21_73.2 (constants.%V.patt)]
 // CHECK:STDOUT:   %V.loc21_73.1: type = symbolic_binding V, 1 [symbolic = %V.loc21_73.1 (constants.%V)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Empty_where.type [symbolic = %require_complete (constants.%require_complete.bdb)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Empty_where.type [symbolic = %require_complete (constants.%require_complete.5e8)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%U.param: @H.%Empty_where.type (%Empty_where.type.896)) {
+// CHECK:STDOUT:   fn(%U.param: @H.%Empty_where.type (%Empty_where.type.5a0)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -146,12 +148,12 @@ fn G(U: Empty(i32) where .A = i32*) {
 // CHECK:STDOUT:   %.Self.frozen.loc21_42.1 => constants.%.Self.frozen.b51
 // CHECK:STDOUT:   %.Self => constants.%.Self.b8f
 // CHECK:STDOUT:   %Empty.lookup_impl_witness => constants.%Empty.lookup_impl_witness.29c
-// CHECK:STDOUT:   %impl.elem0.loc21_42 => constants.%impl.elem0.66c
+// CHECK:STDOUT:   %rewrite.elem0.loc21_42 => constants.%rewrite.elem0.65c
 // CHECK:STDOUT:   %ptr.loc21_42 => constants.%ptr.e8f
-// CHECK:STDOUT:   %Empty_where.type => constants.%Empty_where.type.896
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.087
-// CHECK:STDOUT:   %U.param_patt.loc21_31.2 => constants.%U.param_patt.b4e
-// CHECK:STDOUT:   %U.patt.loc21_31.2 => constants.%U.patt.7cd
+// CHECK:STDOUT:   %Empty_where.type => constants.%Empty_where.type.5a0
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.c00
+// CHECK:STDOUT:   %U.param_patt.loc21_31.2 => constants.%U.param_patt.7ff
+// CHECK:STDOUT:   %U.patt.loc21_31.2 => constants.%U.patt.60e
 // CHECK:STDOUT:   %V.patt.loc21_73.2 => constants.%V.patt
 // CHECK:STDOUT:   %V.loc21_73.1 => constants.%V
 // CHECK:STDOUT: }
@@ -163,16 +165,16 @@ fn G(U: Empty(i32) where .A = i32*) {
 // CHECK:STDOUT:   %.Self.frozen.loc21_42.1 => constants.%.Self.frozen.d3a
 // CHECK:STDOUT:   %.Self => constants.%.Self.1d1
 // CHECK:STDOUT:   %Empty.lookup_impl_witness => constants.%Empty.lookup_impl_witness.f2d
-// CHECK:STDOUT:   %impl.elem0.loc21_42 => constants.%impl.elem0.273
+// CHECK:STDOUT:   %rewrite.elem0.loc21_42 => constants.%rewrite.elem0.448
 // CHECK:STDOUT:   %ptr.loc21_42 => constants.%ptr.a17
-// CHECK:STDOUT:   %Empty_where.type => constants.%Empty_where.type.6be
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.182
-// CHECK:STDOUT:   %U.param_patt.loc21_31.2 => constants.%U.param_patt.2df
-// CHECK:STDOUT:   %U.patt.loc21_31.2 => constants.%U.patt.f90612.2
+// CHECK:STDOUT:   %Empty_where.type => constants.%Empty_where.type.60c
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.20d
+// CHECK:STDOUT:   %U.param_patt.loc21_31.2 => constants.%U.param_patt.b2b
+// CHECK:STDOUT:   %U.patt.loc21_31.2 => constants.%U.patt.ad4483.2
 // CHECK:STDOUT:   %V.patt.loc21_73.2 => constants.%V.patt
 // CHECK:STDOUT:   %V.loc21_73.1 => bool
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%complete_type.6d1
+// CHECK:STDOUT:   %require_complete => constants.%complete_type.51c
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

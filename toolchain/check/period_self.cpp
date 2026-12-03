@@ -485,4 +485,37 @@ auto TryGetWhereStackRewriteTarget(Context& context,
       .index = access.index};
 }
 
+auto TryGetWhereStackRewriteTarget(Context& context,
+                                   SemIR::RewriteTarget rewrite)
+    -> std::optional<Context::WhereStackEntry::Target> {
+  auto self = SemIR::InstId::None;
+  auto interface = SemIR::SpecificInterfaceId::None;
+
+  CARBON_KIND_SWITCH(context.insts().Get(rewrite.witness_id)) {
+    case CARBON_KIND(SemIR::ImplSelfWitness witness): {
+      self = witness.period_self;
+      interface = witness.specific_interface_id;
+      break;
+    }
+    case CARBON_KIND(SemIR::LookupImplWitness witness): {
+      self = witness.query_self_inst_id;
+      interface = witness.query_specific_interface_id;
+      break;
+    }
+    case SemIR::CustomWitness::Kind:
+      return {};
+    case SemIR::ImplWitness::Kind:
+      return {};
+    case SemIR::ErrorInst::Kind:
+      return {};
+    default:
+      CARBON_FATAL("unexpected witness in access {0}",
+                   context.insts().Get(rewrite.witness_id));
+  }
+  return Context::WhereStackEntry::Target{
+      .period_self = context.constant_values().Get(self),
+      .interface = interface,
+      .index = rewrite.index};
+}
+
 }  // namespace Carbon::Check
