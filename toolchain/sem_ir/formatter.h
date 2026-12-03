@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_SEM_IR_FORMATTER_H_
 #define CARBON_TOOLCHAIN_SEM_IR_FORMATTER_H_
 
+#include <array>
 #include <concepts>
 
 #include "common/concepts.h"
@@ -13,6 +14,7 @@
 #include "toolchain/parse/tree_and_subtrees.h"
 #include "toolchain/sem_ir/file.h"
 #include "toolchain/sem_ir/formatter_chunks.h"
+#include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst_namer.h"
 
 namespace Carbon::SemIR {
@@ -22,7 +24,8 @@ class Formatter {
  public:
   // sem_ir and include_ir_in_dumps must be non-null.
   explicit Formatter(
-      const File* sem_ir, int total_ir_count,
+      const File* sem_ir, const SemIR::ShortFileNameStore* short_file_names,
+      const SemIR::GetInstNamersStore& inst_namers,
       Parse::GetTreeAndSubtreesFn get_tree_and_subtrees,
       const FixedSizeValueStore<CheckIRId, bool>* include_ir_in_dumps,
       bool use_dump_sem_ir_ranges);
@@ -157,13 +160,20 @@ class Formatter {
   // entities.
   auto FormatGenericEnd() -> void;
 
-  // Formats parameters, eliding them completely if they're empty. Wraps input
-  // parameters in parentheses. If `return_form_id` is not None, this also
-  // formats the return form, and parameters in the return form are omitted
-  // from the parenthesized parameter list.
-  auto FormatParamList(InstBlockId params_id,
-                       SemIR::InstId return_form_id = SemIR::InstId::None)
-      -> void;
+  // Formats `params_id` as a parameter list in parentheses. Does nothing if
+  // `params_id` is None.
+  auto FormatParamList(InstBlockId params_id) -> void {
+    FormatFunctionSignature(params_id, SemIR::CallParamIndex::None,
+                            SemIR::InstId::None);
+  }
+
+  // Formats a function signature with `Call` parameter block `params_id` and
+  // declared return form `return_form`. `return_begin` must be the starting
+  // index of the return-parameter subrange of `params_id` (so if there are
+  // no return parameters it should be equal to the number of parameters).
+  auto FormatFunctionSignature(InstBlockId params_id,
+                               SemIR::CallParamIndex return_begin,
+                               SemIR::InstId return_form_id) -> void;
 
   // Prints instructions for a code block.
   auto FormatCodeBlock(InstBlockId block_id) -> void;
@@ -177,6 +187,9 @@ class Formatter {
 
   // Prints the contents of a require impls as a block.
   auto FormatRequireImpls(RequireImplsId id) -> void;
+
+  // Prints the contents of an observe as a block.
+  auto FormatObserve(ObserveId id) -> void;
 
   // Prints a single instruction. This typically formats as:
   //   `FormatInstLhs()` `<ir_name>` `FormatInstRhs()` `<constant>`
@@ -215,6 +228,8 @@ class Formatter {
 
   // Standard formatting for a declaration instruction's arguments.
   template <typename IdT>
+  // TODO: Recursive cycle when we format any decls inside the RHS.
+  // NOLINTNEXTLINE(misc-no-recursion)
   auto FormatDeclRhs(IdT decl_id, InstBlockId pattern_block_id,
                      InstBlockId decl_block_id) {
     FormatArgs(decl_id);
@@ -234,6 +249,10 @@ class Formatter {
   // Format a block of `require` declarations from their `RequireImplsDecl`
   // instructions. Starts with a `!requires:` label.
   auto FormatRequireImplsBlock(RequireImplsBlockId block_id) -> void;
+
+  // Format a block of `observe` declarations from their `ObserveId`
+  // instructions. Starts with an `!observes:` label.
+  auto FormatObserveBlock(ObserveBlockId block_id) -> void;
 
   template <typename... Args>
   auto FormatArgs(Args... args) -> void {
@@ -257,7 +276,8 @@ class Formatter {
   auto FormatArg(BoolValue v) -> void { out() << v; }
   auto FormatArg(CharId c) -> void { out() << c; }
   auto FormatArg(EntityNameId id) -> void;
-  auto FormatArg(FacetTypeId id) -> void;
+  auto FormatArg(DeclaredFacetTypeId id) -> void;
+  auto FormatArg(FieldId id) -> void;
   auto FormatArg(IntKind k) -> void { k.Print(out()); }
   auto FormatArg(FloatKind k) -> void { k.Print(out()); }
   auto FormatArg(ImportIRId id) -> void;
@@ -267,18 +287,30 @@ class Formatter {
   auto FormatArg(NameScopeId id) -> void;
   auto FormatArg(InstBlockId id) -> void;
   auto FormatArg(AbsoluteInstBlockId id) -> void;
+  auto FormatArg(ExprRegionId id) -> void;
   auto FormatArg(RealId id) -> void;
   auto FormatArg(StringLiteralValueId id) -> void;
+  auto FormatArg(ConstantId id) -> void { FormatConstant(id); }
+  auto FormatArg(ClangDeclId id) -> void;
+  auto FormatArg(ClangFunctionPointerTypeId id) -> void;
 
-  // A `FormatArg` wrapper for `FormatInstArgAndKind`.
-  using FormatArgFnT = auto(Formatter& formatter, int32_t arg) -> void;
+  template <typename BundleT>
+  auto FormatArg(BundleId<BundleT> bundle_id) -> void {
+    llvm::ListSeparator sep;
+    auto format_with_sep = [&](auto id) {
+      out() << sep;
+      if (id.has_value()) {
+        FormatArg(id);
+      } else {
+        out() << "none";
+      }
+    };
+    std::apply([&](auto... id) -> void { (..., format_with_sep(id)); },
+               sem_ir_->bundles().GetAsTuple(bundle_id));
+  }
 
-  // Returns the `FormatArgFnT` for the given `IdKind`.
-  template <typename... Types>
-  static auto GetFormatArgFn(TypeEnum<Types...> id_kind) -> FormatArgFnT*;
-
-  // Calls `FormatArg` from an `ArgAndKind`.
-  auto FormatInstArgAndKind(Inst::ArgAndKind arg_and_kind) -> void;
+  // Calls `FormatArg` from an `IdAndKind`.
+  auto FormatInstArgAndKind(IdAndKind arg_and_kind) -> void;
 
   auto FormatReturnSlotArg(InstId dest_id) -> void;
 
@@ -315,7 +347,8 @@ class Formatter {
   FormatterChunks chunks_;
 
   const File* sem_ir_;
-  InstNamer inst_namer_;
+  const SemIR::ShortFileNameStore* short_file_names_;
+  InstNamer& inst_namer_;
   Parse::GetTreeAndSubtreesFn get_tree_and_subtrees_;
 
   // For each CheckIRId, whether entities from it should be formatted.
@@ -399,24 +432,6 @@ auto Formatter::FormatEntityStart(llvm::StringRef entity_kind,
                                   const EntityWithParamsBase& entity,
                                   IdT entity_id) -> void {
   FormatEntityStart(entity_kind, entity.generic_id, entity_id);
-}
-
-template <typename... Types>
-auto Formatter::GetFormatArgFn(TypeEnum<Types...> id_kind) -> FormatArgFnT* {
-  static constexpr std::array<FormatArgFnT*, IdKind::NumValues> Table = {
-      [](Formatter& formatter, int32_t arg) -> void {
-        auto typed_arg = Inst::FromRaw<Types>(arg);
-        if constexpr (requires { formatter.FormatArg(typed_arg); }) {
-          formatter.FormatArg(typed_arg);
-        } else {
-          CARBON_FATAL("Missing FormatArg for {0}", typeid(Types).name());
-        }
-      }...,
-      // Invalid and None handling (ordering-sensitive).
-      [](auto...) -> void { CARBON_FATAL("Unexpected invalid IdKind"); },
-      [](auto...) -> void {},
-  };
-  return Table[id_kind.ToIndex()];
 }
 
 }  // namespace Carbon::SemIR

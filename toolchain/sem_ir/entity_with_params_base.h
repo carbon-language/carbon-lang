@@ -41,7 +41,7 @@ struct EntityWithParamsBase {
 
   // When merging a declaration and definition, prefer things which would point
   // at the definition for diagnostics.
-  auto MergeDefinition(const EntityWithParamsBase& definition) -> void {
+  auto MergeBaseDefinition(const EntityWithParamsBase& definition) -> void {
     first_param_node_id = definition.first_param_node_id;
     last_param_node_id = definition.last_param_node_id;
     pattern_block_id = definition.pattern_block_id;
@@ -105,10 +105,13 @@ struct EntityWithParamsBase {
 
   // A block containing, for each implicit parameter, a reference to the
   // instruction in the entity's pattern block that depends on all other
-  // pattern insts pertaining to that parameter.
+  // pattern insts pertaining to that parameter. `Empty` is used as a sentinel
+  // to indicate that parameter patterns exist, but are not yet known.
   InstBlockId implicit_param_patterns_id;
   // A block containing, for each element of the explicit parameter list tuple
-  // pattern, a reference to the root pattern inst for that element.
+  // pattern, a reference to the root pattern inst for that element. `Empty` is
+  // used as a sentinel to indicate that parameter patterns exist, but are not
+  // yet known.
   InstBlockId param_patterns_id;
 
   // True if declarations are `extern`.
@@ -130,6 +133,10 @@ struct EntityWithParamsBase {
 
   // The definition of the entity. This will be a <entity>Decl.
   InstId definition_id = InstId::None;
+
+  // A count of the top-level explicit parameters that have default values
+  // provided. This is useful for quickly bounds-checking caller argument arity.
+  int32_t default_value_arity = 0;
 };
 
 }  // namespace Carbon::SemIR

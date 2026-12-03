@@ -13,14 +13,15 @@ This extension is currently experimental, and being developed alongside Carbon.
 
 ## Quickstart
 
-1. Download and install a `carbon`
-   [release](https://github.com/carbon-language/carbon-lang/releases).
-    - By default, the extension will look for `carbon` under `./bazel-bin`. This
-      is for developers actively working on Carbon and running VS Code inside a
-      [carbon-lang](https://github.com/carbon-language/carbon-lang) clone.
-2. Install the
-   [Carbon Language extension](https://marketplace.visualstudio.com/items?itemName=carbon-lang.carbon-vscode).
-3. Configure the installed path to `carbon`.
+1.  Download and install a `carbon`
+    [release](https://github.com/carbon-language/carbon-lang/releases).
+    -   By default, the extension will look for `carbon` under `./bazel-bin`.
+        This is for developers actively working on Carbon and running VS Code
+        inside a [carbon-lang](https://github.com/carbon-language/carbon-lang)
+        clone.
+2.  Install the
+    [Carbon Language extension](https://marketplace.visualstudio.com/items?itemName=carbon-lang.carbon-vscode).
+3.  Configure the installed path to `carbon`.
 
 ## Configuration
 
@@ -36,7 +37,7 @@ path to the `carbon` binary. This looks like:
 See Carbon's
 [collaboration systems](https://github.com/carbon-language/carbon-lang/blob/trunk/CONTRIBUTING.md#collaboration-systems).
 We're most active on [Discord](https://discord.gg/ZjVdShJDAs) and have a
-#editor-integrations channel. We'll also respond to questions on
+`#editor-integrations` channel. We'll also respond to questions on
 [GitHub Discussions](https://github.com/carbon-language/carbon-lang/discussions).
 
 ## Documentation

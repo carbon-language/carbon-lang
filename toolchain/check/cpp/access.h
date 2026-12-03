@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CPP_ACCESS_H_
 #define CARBON_TOOLCHAIN_CHECK_CPP_ACCESS_H_
 
+#include "clang/AST/DeclAccessPair.h"
+#include "clang/Basic/Specifiers.h"
 #include "toolchain/sem_ir/name_scope.h"
 
 namespace Carbon::Check {
@@ -12,6 +14,10 @@ namespace Carbon::Check {
 // Calculates the effective access kind from the given (declaration, lookup
 // access) pair.
 auto MapCppAccess(clang::DeclAccessPair access_pair) -> SemIR::AccessKind;
+
+// Maps a Carbon access kind to a C++ access specifier, suitable for use when
+// declaring a C++ class member with the same access. Never returns AS_none.
+auto MapToCppAccess(SemIR::AccessKind access) -> clang::AccessSpecifier;
 
 }  // namespace Carbon::Check
 

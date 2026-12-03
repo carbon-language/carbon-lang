@@ -7,7 +7,9 @@
 #include "clang/Sema/Sema.h"
 #include "clang/Sema/Template.h"
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/check/action.h"
 #include "toolchain/check/call.h"
+#include "toolchain/check/cpp/constant.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/operators.h"
@@ -20,13 +22,47 @@
 
 namespace Carbon::Check {
 
+// Returns true if the given instruction can only be a template argument, and
+// not a function argument. We classify arguments as definitely being template
+// arguments if they are types or the name of a template or generic.
+// TODO: We should also have a way to specify that an argument is a non-type
+// template argument.
+static auto IsTemplateArg(Context& context, SemIR::InstId arg_id) -> bool {
+  auto arg_type_id = context.insts().Get(arg_id).type_id();
+  auto arg_type = context.types().GetAsInst(arg_type_id);
+  return arg_type.IsOneOf<
+      SemIR::FacetType, SemIR::CppTemplateNameType, SemIR::GenericInterfaceType,
+      SemIR::GenericNamedConstraintType, SemIR::ParameterizedClassType>();
+}
+
+// Splits a call argument list into a list of template arguments followed by a
+// list of function arguments. We split the argument list as early as possible,
+// subject to the constraint that if an argument is a template argument, it goes
+// in the template argument list.
+static auto SplitCallArgumentList(Context& context,
+                                  llvm::ArrayRef<SemIR::InstId> arg_ids)
+    -> std::pair<llvm::ArrayRef<SemIR::InstId>, llvm::ArrayRef<SemIR::InstId>> {
+  for (auto [n, arg_id] : llvm::enumerate(llvm::reverse(arg_ids))) {
+    if (IsTemplateArg(context, arg_id)) {
+      return {arg_ids.drop_back(n), arg_ids.take_back(n)};
+    }
+  }
+  // No template arguments found.
+  return {{}, arg_ids};
+}
+
 auto PerformCallToCppFunction(Context& context, SemIR::LocId loc_id,
+                              SemIR::InstId callee_expr_id,
                               SemIR::CppOverloadSetId overload_set_id,
                               SemIR::InstId self_id,
                               llvm::ArrayRef<SemIR::InstId> arg_ids,
-                              bool is_operator_syntax) -> SemIR::InstId {
-  SemIR::InstId callee_id = PerformCppOverloadResolution(
-      context, loc_id, overload_set_id, self_id, arg_ids);
+                              bool is_desugared) -> SemIR::InstId {
+  auto [template_arg_ids, function_arg_ids] =
+      SplitCallArgumentList(context, arg_ids);
+  auto callee_id = PerformCppOverloadResolution(
+      context, loc_id, callee_expr_id,
+      context.cpp_overload_sets().Get(overload_set_id), template_arg_ids,
+      self_id, function_arg_ids);
   SemIR::Callee callee = GetCallee(context.sem_ir(), callee_id);
   CARBON_KIND_SWITCH(callee) {
     case CARBON_KIND(SemIR::CalleeError _): {
@@ -38,13 +74,16 @@ auto PerformCallToCppFunction(Context& context, SemIR::LocId loc_id,
         // Preserve the `self` argument from the original callee.
         fn.self_id = self_id;
       }
-      return PerformCallToFunction(context, loc_id, callee_id, fn, arg_ids,
-                                   is_operator_syntax);
+      return PerformCallToFunction(context, loc_id, callee_id, fn,
+                                   function_arg_ids, is_desugared);
     }
     case CARBON_KIND(SemIR::CalleeCppOverloadSet _): {
       CARBON_FATAL("overloads can't be recursive");
     }
     case CARBON_KIND(SemIR::CalleeNonFunction _): {
+      CARBON_FATAL("overloads should produce functions");
+    }
+    case CARBON_KIND(SemIR::CalleeCppFunctionPointer _): {
       CARBON_FATAL("overloads should produce functions");
     }
   }
@@ -79,16 +118,19 @@ static auto MakePlaceholderTemplateArg(Context& context, SemIR::InstId arg_id)
 static auto ConvertArgToTemplateArg(
     Context& context, clang::TemplateDecl* template_decl,
     clang::NamedDecl* param_decl, SemIR::InstId arg_id,
-    clang::SmallVector<clang::TemplateArgument>* template_args)
+    clang::SmallVector<clang::TemplateArgument>* template_args,
+    unsigned argument_pack_index, bool diagnose)
     -> std::optional<clang::TemplateArgumentLoc> {
   if (isa<clang::TemplateTypeParmDecl>(param_decl)) {
-    auto type = ExprAsType(context, SemIR::LocId(arg_id), arg_id);
+    auto type = ExprAsType(context, SemIR::LocId(arg_id), arg_id, diagnose);
     if (type.type_id == SemIR::ErrorInst::TypeId) {
       return std::nullopt;
     }
     auto clang_type = MapToCppType(context, type.type_id);
     if (clang_type.isNull()) {
-      context.TODO(arg_id, "unsupported type used as template argument");
+      if (diagnose) {
+        context.TODO(arg_id, "unsupported type used as template argument");
+      }
       return std::nullopt;
     }
     return clang::TemplateArgumentLoc(
@@ -103,7 +145,7 @@ static auto ConvertArgToTemplateArg(
             context.types().TryGetAs<SemIR::CppTemplateNameType>(
                 inst.type_id())) {
       clang::TemplateName name(cast<clang::TemplateDecl>(
-          context.clang_decls().Get(template_name_type->decl_id).key.decl));
+          context.clang_decls().Get(template_name_type->decl_id).decl()));
       return clang::TemplateArgumentLoc(
           context.ast_context(), clang::TemplateArgument(name),
           /*TemplateKWLoc=*/clang::SourceLocation(),
@@ -118,6 +160,9 @@ static auto ConvertArgToTemplateArg(
 
   if (auto* non_type = dyn_cast<clang::NonTypeTemplateParmDecl>(param_decl)) {
     auto param_type = non_type->getType();
+    if (non_type->isParameterPack() && non_type->isExpandedParameterPack()) {
+      param_type = non_type->getExpansionType(argument_pack_index);
+    }
 
     // Handle non-type parameters with a dependent type. For example:
     //
@@ -127,6 +172,13 @@ static auto ConvertArgToTemplateArg(
     // When evaluating the second template argument, the generic type of
     // `T` should be substituted with `i32`.
     if (param_type->isInstantiationDependentType()) {
+      // If we don't want to diagnose errors, create a SFINAE context so that
+      // Clang knows to suppress error messages.
+      std::optional<clang::Sema::SFINAETrap> sfinae;
+      if (!diagnose) {
+        sfinae.emplace(context.clang_sema());
+      }
+
       clang::Sema::InstantiatingTemplate inst(
           context.clang_sema(), clang::SourceLocation(), param_decl, non_type,
           *template_args, clang::SourceRange());
@@ -137,9 +189,13 @@ static auto ConvertArgToTemplateArg(
                                                   /*Final=*/true);
 
       mltal.addOuterRetainedLevels(non_type->getDepth());
-      // TODO: handle pack expansion by passing in the pack index from
-      // `ConvertArgsToTemplateArgs`.
-      if (!param_type->getAs<clang::PackExpansionType>()) {
+      if (const auto* pet = param_type->getAs<clang::PackExpansionType>()) {
+        clang::Sema::ArgPackSubstIndexRAII subst_index(context.clang_sema(),
+                                                       argument_pack_index);
+        param_type = context.clang_sema().SubstType(pet->getPattern(), mltal,
+                                                    non_type->getLocation(),
+                                                    non_type->getDeclName());
+      } else {
         param_type = context.clang_sema().SubstType(param_type, mltal,
                                                     non_type->getLocation(),
                                                     non_type->getDeclName());
@@ -149,7 +205,7 @@ static auto ConvertArgToTemplateArg(
         param_type = context.clang_sema().CheckNonTypeTemplateParameterType(
             param_type, non_type->getLocation());
       }
-      if (param_type.isNull()) {
+      if (param_type.isNull() || (sfinae && sfinae->hasErrorOccurred())) {
         return std::nullopt;
       }
     }
@@ -164,6 +220,7 @@ static auto ConvertArgToTemplateArg(
                 {
                     .kind = ConversionTarget::Value,
                     .type_id = type_expr.type_id,
+                    .diagnose = diagnose,
                 });
 
     if (converted_inst_id == SemIR::ErrorInst::InstId) {
@@ -171,43 +228,13 @@ static auto ConvertArgToTemplateArg(
     }
 
     // TODO: provide a better location.
-    auto template_loc = clang::TemplateArgumentLocInfo();
+    auto template_loc = clang::TemplateArgumentLocInfo(context.ast_context(),
+                                                       clang::SourceLocation());
 
     auto const_inst_id =
         context.constant_values().GetConstantInstId(converted_inst_id);
     if (const_inst_id.has_value()) {
-      if (param_type->isIntegerType()) {
-        const bool is_signed = param_type->isSignedIntegerOrEnumerationType();
-        if (auto int_value =
-                context.insts().TryGetAs<SemIR::IntValue>(const_inst_id)) {
-          const auto& ap_int = context.ints().Get(int_value->int_id);
-          auto aps_int =
-              llvm::APSInt(ap_int, !is_signed)
-                  .extOrTrunc(context.ast_context().getIntWidth(param_type));
-          clang::TemplateArgument template_arg(context.ast_context(), aps_int,
-                                               param_type);
-          return clang::TemplateArgumentLoc(template_arg, template_loc);
-        } else if (auto bool_value =
-                       context.insts().TryGetAs<SemIR::BoolLiteral>(
-                           const_inst_id)) {
-          llvm::APInt ap_int(context.ast_context().getIntWidth(param_type),
-                             bool_value->value.ToBool(), is_signed);
-          auto aps_int =
-              llvm::APSInt(ap_int, !is_signed)
-                  .extOrTrunc(context.ast_context().getIntWidth(param_type));
-          auto template_arg = clang::TemplateArgument(context.ast_context(),
-                                                      aps_int, param_type);
-          return clang::TemplateArgumentLoc(template_arg, template_loc);
-        }
-      } else if (param_type->isFloatingType()) {
-        if (auto float_value =
-                context.insts().TryGetAs<SemIR::FloatValue>(const_inst_id)) {
-          const auto& ap_float = context.floats().Get(float_value->float_id);
-          clang::TemplateArgument template_arg(
-              context.ast_context(), param_type, clang::APValue(ap_float));
-          return clang::TemplateArgumentLoc(template_arg, template_loc);
-        }
-      } else if (param_type->isPointerType()) {
+      if (param_type->isPointerType()) {
         if (auto addr_of =
                 context.insts().TryGetAs<SemIR::AddrOf>(const_inst_id)) {
           if (auto* var_decl = GetAsClangVarDecl(context, addr_of->lvalue_id)) {
@@ -217,25 +244,30 @@ static auto ConvertArgToTemplateArg(
 
           // TODO: support pointers to variables declared in Carbon.
         }
+      } else if (auto ap_value =
+                     MapConstantToAPValue(context, const_inst_id, param_type)) {
+        clang::TemplateArgument template_arg(context.ast_context(), param_type,
+                                             *ap_value);
+        return clang::TemplateArgumentLoc(template_arg, template_loc);
       }
     }
 
     // TODO: Support other types.
-    context.TODO(arg_id,
-                 "unsupported argument type for non-type template parameter");
+    if (diagnose) {
+      context.TODO(arg_id,
+                   "unsupported argument type for non-type template parameter");
+    }
     return std::nullopt;
   }
 
   CARBON_FATAL("Unknown declaration kind for template parameter");
 }
 
-// Converts a call argument list into a Clang template argument list for a given
-// template. Returns true on success, or false if an error was diagnosed.
-static auto ConvertArgsToTemplateArgs(Context& context,
-                                      clang::TemplateDecl* template_decl,
-                                      llvm::ArrayRef<SemIR::InstId> arg_ids,
-                                      clang::TemplateArgumentListInfo& arg_list)
-    -> bool {
+auto ConvertArgsToTemplateArgs(Context& context,
+                               clang::TemplateDecl* template_decl,
+                               llvm::ArrayRef<SemIR::InstId> arg_ids,
+                               clang::TemplateArgumentListInfo& arg_list,
+                               bool diagnose) -> bool {
   clang::SmallVector<clang::TemplateArgument> template_args;
   for (auto* param_decl : template_decl->getTemplateParameters()->asArray()) {
     if (arg_ids.empty()) {
@@ -249,11 +281,13 @@ static auto ConvertArgsToTemplateArgs(Context& context,
     llvm::ArrayRef<SemIR::InstId> args_for_param =
         param_decl->isTemplateParameterPack() ? std::exchange(arg_ids, {})
                                               : arg_ids.consume_front();
-    for (auto arg_id : args_for_param) {
+    for (auto [argument_pack_index, arg_id] : llvm::enumerate(args_for_param)) {
       if (auto arg = ConvertArgToTemplateArg(context, template_decl, param_decl,
-                                             arg_id, &template_args)) {
+                                             arg_id, &template_args,
+                                             argument_pack_index, diagnose)) {
         arg_list.addArgument(*arg);
         template_args.push_back(arg->getArgument());
+        argument_pack_index++;
       } else {
         return false;
       }
@@ -317,7 +351,7 @@ auto PerformCallToCppTemplateName(Context& context, SemIR::LocId loc_id,
                                   llvm::ArrayRef<SemIR::InstId> arg_ids)
     -> SemIR::InstId {
   auto* template_decl = dyn_cast<clang::TemplateDecl>(
-      context.clang_decls().Get(template_decl_id).key.decl);
+      context.clang_decls().Get(template_decl_id).decl());
   auto loc = GetCppLocation(context, loc_id);
 
   // Form a template argument list for this template.

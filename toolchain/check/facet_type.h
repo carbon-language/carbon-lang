@@ -5,10 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_FACET_TYPE_H_
 #define CARBON_TOOLCHAIN_CHECK_FACET_TYPE_H_
 
-#include <compare>
-
 #include "toolchain/check/context.h"
-#include "toolchain/sem_ir/entity_with_params_base.h"
 #include "toolchain/sem_ir/ids.h"
 
 namespace Carbon::Check {
@@ -32,7 +29,7 @@ auto FacetTypeFromNamedConstraint(Context& context,
 // This must be used when accessing the LHS of a rewrite constraint which has
 // not yet been resolved in order to preserve which associated constant is being
 // rewritten.
-auto GetImplWitnessAccessWithoutSubstitution(Context& context,
+auto GetImplWitnessAccessWithoutSubstitution(const SemIR::File& sem_ir,
                                              SemIR::InstId inst_id)
     -> SemIR::InstId;
 
@@ -58,34 +55,24 @@ auto GetImplWitnessAccessWithoutSubstitution(Context& context,
 // value of the facet type should be an error constant.
 auto ResolveFacetTypeRewriteConstraints(
     Context& context, SemIR::LocId loc_id,
-    llvm::SmallVector<SemIR::FacetTypeInfo::RewriteConstraint>& rewrites)
+    llvm::SmallVector<SemIR::DeclaredFacetType::RewriteConstraint>& rewrites)
     -> bool;
 
-// Introduce `.Self` as a symbolic binding into the current scope, and return
-// the `SymbolicBinding` instruction.
-//
-// The `self_type_id` is either a facet type (as `FacetType`) or `type` (as
-// `TypeType`).
-auto MakePeriodSelfFacetValue(Context& context, SemIR::TypeId self_type_id)
-    -> SemIR::InstId;
-
-// Get a FacetType instruction for an empty FacetType. This is the facet
-// equivalent to TypeType.
-//
-// TODO: We vaguely plan to replace TypeType with this FacetType in the future,
-// though that's a big change.
-auto GetEmptyFacetType(Context& context) -> SemIR::TypeId;
-
-// Make a facet value for a type value, which has an empty FacetType as its
-// type. Returns a constant value, whose instruction payload is a FacetValue.
-auto GetConstantFacetValueForType(Context& context,
-                                  SemIR::TypeInstId type_inst_id)
-    -> SemIR::ConstantId;
-
+// Make a facet value for a type value, which has a FacetType containing the
+// `specific_interface` as its type. Returns a constant value, whose instruction
+// payload is a FacetValue.
 auto GetConstantFacetValueForTypeAndInterface(
     Context& context, SemIR::TypeInstId type_inst_id,
     SemIR::SpecificInterface specific_interface, SemIR::InstId witness_id)
     -> SemIR::ConstantId;
+
+// Returns whether the constant value `const_id` contains a facet type
+// instruction with a `where` expression.
+//
+// This search ignores the type_id of insts, and just looks at the `const_id`
+// and its non-type operands recursively. Any use of a symbolic facet may have a
+// type with an arbitrary facet type (including a `where` expression).
+auto FindWhere(Context& context, SemIR::ConstantId const_id) -> bool;
 
 }  // namespace Carbon::Check
 

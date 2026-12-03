@@ -5,6 +5,10 @@
 #ifndef CARBON_COMMON_RAW_STRING_OSTREAM_H_
 #define CARBON_COMMON_RAW_STRING_OSTREAM_H_
 
+#include <cstdint>
+#include <string>
+#include <utility>
+
 #include "common/check.h"
 #include "common/ostream.h"
 
@@ -39,6 +43,10 @@ class RawStringOstream : public llvm::raw_pwrite_stream {
   auto empty() -> bool { return str_.empty(); }
   auto size() -> size_t { return str_.size(); }
 
+  auto reserveExtraSpace(uint64_t extra_size) -> void override {
+    str_.reserve(str_.size() + extra_size);
+  }
+
  private:
   auto current_pos() const -> uint64_t override { return str_.size(); }
 
@@ -49,10 +57,6 @@ class RawStringOstream : public llvm::raw_pwrite_stream {
 
   auto write_impl(const char* ptr, size_t size) -> void override {
     str_.append(ptr, size);
-  }
-
-  auto reserveExtraSpace(uint64_t extra_size) -> void override {
-    str_.reserve(str_.size() + extra_size);
   }
 
   // The actual buffer.

@@ -74,7 +74,7 @@ standard library.
 
 The operands of these operators can be any [expression](expressions/README.md).
 However, the first operand must be modifiable because it is passed to a
-`[ref self: Self]` parameter, which disallows most expression forms other than:
+`(ref self: Self)` parameter, which disallows most expression forms other than:
 
 -   The name of a `var` binding.
 -   A dereference of a pointer.
@@ -173,8 +173,8 @@ provided for built-in types as necessary to give the semantics described above.
 
 ```
 // Simple `=`.
-interface AssignWith(U:! type) {
-  fn Op[ref self: Self](other: U);
+interface AssignWith(U: type) {
+  fn Op(ref self, other: U);
 }
 constraint Assign { extend AssignWith(Self); }
 ```
@@ -187,49 +187,49 @@ Given `var x: T` and `y: U`:
 
 ```
 // Compound `+=`.
-interface AddAssignWith(U:! type) {
-  fn Op[ref self: Self](other: U);
+interface AddAssignWith(U: type) {
+  fn Op(ref self, other: U);
 }
 constraint AddAssign { extend AddAssignWith(Self); }
 ```
 
 ```
 // Compound `-=`.
-interface SubAssignWith(U:! type) {
-  fn Op[ref self: Self](other: U);
+interface SubAssignWith(U: type) {
+  fn Op(ref self, other: U);
 }
 constraint SubAssign { extend SubAssignWith(Self); }
 ```
 
 ```
 // Compound `*=`.
-interface MulAssignWith(U:! type) {
-  fn Op[ref self: Self](other: U);
+interface MulAssignWith(U: type) {
+  fn Op(ref self, other: U);
 }
 constraint MulAssign { extend MulAssignWith(Self); }
 ```
 
 ```
 // Compound `/=`.
-interface DivAssignWith(U:! type) {
-  fn Op[ref self: Self](other: U);
+interface DivAssignWith(U: type) {
+  fn Op(ref self, other: U);
 }
 constraint DivAssign { extend DivAssignWith(Self); }
 ```
 
 ```
 // Compound `%=`.
-interface ModAssignWith(U:! type) {
-  fn Op[ref self: Self](other: U);
+interface ModAssignWith(U: type) {
+  fn Op(ref self, other: U);
 }
 constraint ModAssign { extend ModAssignWith(Self); }
 ```
 
 ```
 // Increment `++`.
-interface Inc { fn Op[ref self: Self](); }
-// Decrement `++`.
-interface Dec { fn Op[ref self: Self](); }
+interface Inc { fn Op(ref self); }
+// Decrement `--`.
+interface Dec { fn Op(ref self); }
 ```
 
 Given `var x: T` and `y: U`:
@@ -246,40 +246,40 @@ Given `var x: T` and `y: U`:
 
 ```
 // Compound `&=`.
-interface BitAndAssignWith(U:! type) {
-  fn Op[ref self: Self](other: U);
+interface BitAndAssignWith(U: type) {
+  fn Op(ref self, other: U);
 }
 constraint BitAndAssign { extend BitAndAssignWith(Self); }
 ```
 
 ```
 // Compound `|=`.
-interface BitOrAssignWith(U:! type) {
-  fn Op[ref self: Self](other: U);
+interface BitOrAssignWith(U: type) {
+  fn Op(ref self, other: U);
 }
 constraint BitOrAssign { extend BitOrAssignWith(Self); }
 ```
 
 ```
 // Compound `^=`.
-interface BitXorAssignWith(U:! type) {
-  fn Op[ref self: Self](other: U);
+interface BitXorAssignWith(U: type) {
+  fn Op(ref self, other: U);
 }
 constraint BitXorAssign { extend BitXorAssignWith(Self); }
 ```
 
 ```
 // Compound `<<=`.
-interface LeftShiftAssignWith(U:! type) {
-  fn Op[ref self: Self](other: U);
+interface LeftShiftAssignWith(U: type) {
+  fn Op(ref self, other: U);
 }
 constraint LeftShiftAssign { extend LeftShiftAssignWith(Self); }
 ```
 
 ```
 // Compound `>>=`.
-interface RightShiftAssignWith(U:! type) {
-  fn Op[ref self: Self](other: U);
+interface RightShiftAssignWith(U: type) {
+  fn Op(ref self, other: U);
 }
 constraint RightShiftAssign { extend RightShiftAssignWith(Self); }
 ```
@@ -307,9 +307,9 @@ This defaulting is accomplished by a parameterized implementation of
 `OpAssignWith(U)` defined in terms of `AssignWith` and `OpWith`:
 
 ```
-impl forall [U:! type, T:! OpWith(U) where .Self impls AssignWith(.Self.Result)]
+impl forall [U: type, T: OpWith(U) where .Self impls AssignWith(.Self.Result)]
     T as OpAssignWith(U) {
-  fn Op[ref self: Self](other: U) {
+  fn Op(ref self, other: U) {
     // Here, `$` is the operator described by `OpWith`.
     *self = *self $ other;
   }
@@ -331,14 +331,14 @@ impl MyString as AddAssignWith(like MyString) {
 
 ## Alternatives considered
 
--   [Allow assignment as a subexpression](/proposals/p2511.md#allow-assignment-as-a-subexpression)
--   [Allow chained assignment](/proposals/p2511.md#allow-chained-assignment)
--   [Do not provide increment and decrement](/proposals/p2511.md#do-not-provide-increment-and-decrement)
--   [Treat increment as syntactic sugar for adding `1`](/proposals/p2511.md#treat-increment-as-syntactic-sugar-for-adding-1)
--   [Define `$` in terms of `$=`](/proposals/p2511.md#define--in-terms-of-)
--   [Do not allow overloading the behavior of `=`](/proposals/p2511.md#do-not-allow-overloading-the-behavior-of-)
--   [Treat the left hand side of `=` as a pattern](/proposals/p2511.md#treat-the-left-hand-side-of--as-a-pattern)
--   [Different names for interfaces](/proposals/p2511.md#different-names-for-interfaces)
+-   [Allow assignment as a subexpression](/proposals/p002511-assignment-statements.md#allow-assignment-as-a-subexpression)
+-   [Allow chained assignment](/proposals/p002511-assignment-statements.md#allow-chained-assignment)
+-   [Do not provide increment and decrement](/proposals/p002511-assignment-statements.md#do-not-provide-increment-and-decrement)
+-   [Treat increment as syntactic sugar for adding `1`](/proposals/p002511-assignment-statements.md#treat-increment-as-syntactic-sugar-for-adding-1)
+-   [Define `$` in terms of `$=`](/proposals/p002511-assignment-statements.md#define--in-terms-of-)
+-   [Do not allow overloading the behavior of `=`](/proposals/p002511-assignment-statements.md#do-not-allow-overloading-the-behavior-of-)
+-   [Treat the left hand side of `=` as a pattern](/proposals/p002511-assignment-statements.md#treat-the-left-hand-side-of--as-a-pattern)
+-   [Different names for interfaces](/proposals/p002511-assignment-statements.md#different-names-for-interfaces)
 
 ## References
 

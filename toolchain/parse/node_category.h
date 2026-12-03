@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_PARSE_NODE_CATEGORY_H_
 #define CARBON_TOOLCHAIN_PARSE_NODE_CATEGORY_H_
 
+#include <cstdint>
+
 #include "common/enum_mask_base.h"
 #include "common/ostream.h"
 
@@ -32,6 +34,7 @@ namespace Carbon::Parse {
   /* `require <type> impls` or just `require impls` */       \
   X(RequireImpls)                                            \
   X(Requirement)                                             \
+  X(ReturnSpecifier)                                         \
   X(Statement)
 
 // We expect this to grow, so are using a bigger size than needed.

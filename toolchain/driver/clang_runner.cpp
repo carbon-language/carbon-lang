@@ -8,19 +8,19 @@
 #include <unistd.h>
 
 #include <filesystem>
+#include <iterator>
 #include <memory>
 #include <optional>
 #include <string>
 #include <utility>
 
 #include "clang/Basic/Diagnostic.h"
-#include "clang/Basic/DiagnosticDriver.h"
 #include "clang/Basic/DiagnosticIDs.h"
 #include "clang/Basic/DiagnosticOptions.h"
+#include "clang/Basic/TargetOptions.h"
 #include "clang/CodeGen/ObjectFilePCHContainerWriter.h"
 #include "clang/Driver/Compilation.h"
 #include "clang/Driver/Driver.h"
-#include "clang/Frontend/CompilerInstance.h"
 #include "clang/Frontend/CompilerInvocation.h"
 #include "clang/Frontend/TextDiagnosticBuffer.h"
 #include "clang/Frontend/TextDiagnosticPrinter.h"
@@ -43,9 +43,9 @@
 #include "llvm/Support/Allocator.h"
 #include "llvm/Support/BuryPointer.h"
 #include "llvm/Support/CommandLine.h"
+#include "llvm/Support/Driver.h"
 #include "llvm/Support/Error.h"
 #include "llvm/Support/FormatVariadic.h"
-#include "llvm/Support/LLVMDriver.h"
 #include "llvm/Support/ThreadPool.h"
 #include "llvm/Support/TimeProfiler.h"
 #include "llvm/Support/Timer.h"
@@ -151,6 +151,31 @@ static auto IsNonLinkCommand(llvm::ArrayRef<llvm::StringRef> args) -> bool {
   });
 }
 
+auto ClangRunner::ComputeRuntimesFeatures(const CodegenOptions& codegen_options,
+                                          Diagnostics::Consumer& consumer)
+    -> ErrorOr<Runtimes::Cache::Features> {
+  llvm::SmallVector<std::string> codegen_clang_args =
+      codegen_options.GetClangArgs();
+  llvm::SmallVector<llvm::StringRef> extra_args(codegen_clang_args.begin(),
+                                                codegen_clang_args.end());
+  std::unique_ptr<clang::CompilerInvocation> invocation = BuildClangInvocation(
+      consumer, fs_, *installation_, codegen_options.target, extra_args);
+  if (!invocation) {
+    return Error(
+        llvm::formatv("Unable to setup target `{0}`", codegen_options.target)
+            .str());
+  }
+  clang::TargetOptions& target_opts = invocation->getTargetOpts();
+  return Runtimes::Cache::Features{
+      .target = codegen_options.target.str(),
+      .cpu = std::move(target_opts.CPU),
+      .tune_cpu = std::move(target_opts.TuneCPU),
+      .target_features = llvm::SmallVector<std::string>(
+          std::make_move_iterator(target_opts.Features.begin()),
+          std::make_move_iterator(target_opts.Features.end())),
+  };
+}
+
 auto ClangRunner::RunWithPrebuiltRuntimes(llvm::ArrayRef<llvm::StringRef> args,
                                           Runtimes& prebuilt_runtimes,
                                           bool enable_leaking)
@@ -179,7 +204,8 @@ auto ClangRunner::RunWithPrebuiltRuntimes(llvm::ArrayRef<llvm::StringRef> args,
 auto ClangRunner::Run(llvm::ArrayRef<llvm::StringRef> args,
                       Runtimes::Cache& runtimes_cache,
                       llvm::ThreadPoolInterface& runtimes_build_thread_pool,
-                      bool enable_leaking) -> ErrorOr<bool> {
+                      bool enable_leaking, Runtimes::Cache::Features features)
+    -> ErrorOr<bool> {
   std::string target = ComputeClangTarget(args);
 
   // Check the args to see if we have a known target-independent command. If so,
@@ -198,7 +224,9 @@ auto ClangRunner::Run(llvm::ArrayRef<llvm::StringRef> args,
                        enable_leaking);
   }
 
-  Runtimes::Cache::Features features = {.target = target};
+  if (features.target.empty()) {
+    features.target = target;
+  }
   CARBON_ASSIGN_OR_RETURN(Runtimes runtimes, runtimes_cache.Lookup(features));
 
   // We need to build the Clang resource directory for these runtimes. This
@@ -206,14 +234,12 @@ auto ClangRunner::Run(llvm::ArrayRef<llvm::StringRef> args,
   // the build. The temporary directory should only be used during the build,
   // not once we are running Clang with the built runtime.
   CARBON_VLOG("Building target resource dir...\n");
-  ClangResourceDirBuilder builder(this, &runtimes_build_thread_pool,
-                                  llvm::Triple(features.target), &runtimes);
+  ClangResourceDirBuilder builder(this, &runtimes_build_thread_pool, &runtimes,
+                                  features);
   ClangArchiveRuntimesBuilder<Runtimes::LibUnwind> lib_unwind_builder(
-      this, &runtimes_build_thread_pool, llvm::Triple(features.target),
-      &runtimes);
+      this, &runtimes_build_thread_pool, &runtimes, features);
   ClangArchiveRuntimesBuilder<Runtimes::Libcxx> libcxx_builder(
-      this, &runtimes_build_thread_pool, llvm::Triple(features.target),
-      &runtimes);
+      this, &runtimes_build_thread_pool, &runtimes, features);
   CARBON_ASSIGN_OR_RETURN(std::filesystem::path resource_dir_path,
                           std::move(builder).Wait());
   CARBON_ASSIGN_OR_RETURN(std::filesystem::path libunwind_path,
@@ -239,10 +265,35 @@ auto ClangRunner::RunWithNoRuntimes(llvm::ArrayRef<llvm::StringRef> args,
                      enable_leaking);
 }
 
+auto ClangRunner::RunClangCC1(llvm::SmallVectorImpl<const char*>& cstr_args,
+                              bool enable_leaking) -> int {
+  if (cstr_args[1] == llvm::StringRef("-cc1")) {
+    CARBON_VLOG("Dispatching `-cc1` command line in-process...");
+    int exit_code =
+        RunClangCC1Main(*installation_, fs_, cstr_args, enable_leaking);
+    return exit_code;
+  }
+
+  // Other CC1-based invocations need to dispatch into the `clang_main`
+  // routine to work correctly. This means they're not reliable in a library
+  // context but currently there is too much logic to reasonably extract here.
+  // This at least allows simple cases (often when directly used on the
+  // command line) to work correctly.
+  //
+  // TODO: Factor the relevant code paths into a library API or move this into
+  // the busybox dispatch logic.
+  CARBON_VLOG("Calling clang_main for a cc1-based invocation...");
+  // cstr_args[0] will be the `clang_path` so we don't need the prepend arg.
+  llvm::ToolContext tool_context(cstr_args[0], /*PrependArg=*/"clang",
+                                 /*NeedsPrependArg=*/false);
+  int exit_code = clang_main(
+      cstr_args.size(), const_cast<char**>(cstr_args.data()), tool_context);
+  return exit_code;
+}
+
 auto ClangRunner::RunInternal(
     llvm::ArrayRef<llvm::StringRef> args, llvm::StringRef target,
     std::optional<llvm::StringRef> target_resource_dir_path,
-
     std::optional<std::filesystem::path> libunwind_path,
     std::optional<std::filesystem::path> libcxx_path, bool link_runtime_libs,
     bool enable_leaking) -> ErrorOr<bool> {
@@ -253,30 +304,8 @@ auto ClangRunner::RunInternal(
   if (!args.empty() && args[0].starts_with("-cc1")) {
     llvm::SmallVector<const char*, 64> cstr_args =
         BuildCStrArgs(clang_path_.native(), args, alloc);
-    if (args[0] == "-cc1") {
-      CARBON_VLOG("Dispatching `-cc1` command line...");
-      int exit_code =
-          RunClangCC1(*installation_, fs_, cstr_args, enable_leaking);
-      // TODO: Should this be forwarding the full exit code?
-      return exit_code == 0;
-    }
-
-    // Other CC1-based invocations need to dispatch into the `clang_main`
-    // routine to work correctly. This means they're not reliable in a library
-    // context but currently there is too much logic to reasonably extract here.
-    // This at least allows simple cases (often when directly used on the
-    // command line) to work correctly.
-    //
-    // TODO: Factor the relevant code paths into a library API or move this into
-    // the busybox dispatch logic.
-    CARBON_VLOG("Calling clang_main for a cc1-based invocation...");
-    // cstr_args[0] will be the `clang_path` so we don't need the prepend arg.
-    llvm::ToolContext tool_context = {
-        .Path = cstr_args[0], .PrependArg = "clang", .NeedsPrependArg = false};
-    int exit_code = clang_main(
-        cstr_args.size(), const_cast<char**>(cstr_args.data()), tool_context);
     // TODO: Should this be forwarding the full exit code?
-    return exit_code == 0;
+    return RunClangCC1(cstr_args, enable_leaking) == 0;
   }
 
   // We start with a custom prefix of arguments to establish Carbon's default
@@ -340,26 +369,30 @@ auto ClangRunner::RunInternal(
     CARBON_VLOG("    '{0}'\n", cstr_arg);
   }
 
+  llvm::SmallVector<std::pair<int, const clang::driver::Command*>>
+      failing_commands;
+  int result = -1;
+
   // Create the diagnostic options and parse arguments controlling them out of
   // our arguments.
   std::unique_ptr<clang::DiagnosticOptions> diagnostic_options =
       clang::CreateAndPopulateDiagOpts(cstr_args);
 
   // TODO: We don't yet support serializing diagnostics the way the actual
-  // `clang` command line does. Unclear if we need to or not, but it would need
-  // a bit more logic here to set up chained consumers.
+  // `clang` command line does. Unclear if we need to or not, but it would
+  // need a bit more logic here to set up chained consumers.
   clang::TextDiagnosticPrinter diagnostic_client(llvm::errs(),
                                                  *diagnostic_options);
 
-  // Note that the `DiagnosticsEngine` takes ownership (via a ref count) of the
-  // DiagnosticIDs, unlike the other parameters.
+  // Note that the `DiagnosticsEngine` takes ownership (via a ref count) of
+  // the DiagnosticIDs, unlike the other parameters.
   clang::DiagnosticsEngine diagnostics(clang::DiagnosticIDs::create(),
                                        *diagnostic_options, &diagnostic_client,
                                        /*ShouldOwnClient=*/false);
   clang::ProcessWarningOptions(diagnostics, *diagnostic_options, *fs_);
 
-  // Note that we configure the driver's *default* target here, not the expected
-  // target as that will be parsed out of the command line below.
+  // Note that we configure the driver's *default* target here, not the
+  // expected target as that will be parsed out of the command line below.
   clang::driver::Driver driver(clang_path_.native(),
                                llvm::sys::getDefaultTargetTriple(), diagnostics,
                                "clang LLVM compiler", fs_);
@@ -373,8 +406,8 @@ auto ClangRunner::RunInternal(
   // Currently, we're only targeting macOS support though.
   if (target_triple.isMacOSX()) {
     // This is the default CLT system root, shown by `xcrun --show-sdk-path`.
-    // We hard code it here to avoid the overhead of subprocessing to `xcrun` on
-    // each Clang invocation, but this may need to be updated to search or
+    // We hard code it here to avoid the overhead of subprocessing to `xcrun`
+    // on each Clang invocation, but this may need to be updated to search or
     // reflect macOS versions if this changes in the future.
     driver.SysRoot = "/Library/Developer/CommandLineTools/SDKs/MacOSX.sdk";
   }
@@ -398,15 +431,15 @@ auto ClangRunner::RunInternal(
   // still subprocess. See `InProcess` comment at:
   // https://github.com/llvm/llvm-project/blob/86ce8e4504c06ecc3cc42f002ad4eb05cac10925/clang/lib/Driver/Job.cpp#L411-L413
   //
-  // Note the subprocessing will effectively call `clang -cc1`, which turns into
-  // `carbon-busybox clang -cc1`, which results in an equivalent `clang_main`
-  // call.
+  // Note the subprocessing will effectively call `clang -cc1`, which turns
+  // into `carbon-busybox clang -cc1`, which results in an equivalent
+  // `clang_main` call.
   //
   // Also note that we only do `-disable-free` filtering in the in-process
   // execution here, as subprocesses leaking memory won't impact this process.
   auto cc1_main = [this, enable_leaking](
                       llvm::SmallVectorImpl<const char*>& cc1_args) -> int {
-    return RunClangCC1(*installation_, fs_, cc1_args, enable_leaking);
+    return RunClangCC1(cc1_args, enable_leaking);
   };
   driver.CC1Main = cc1_main;
 
@@ -418,8 +451,8 @@ auto ClangRunner::RunInternal(
     return false;
   }
 
-  // Make sure our target detection matches Clang's. Sadly, we can't just reuse
-  // Clang's as it is available too late.
+  // Make sure our target detection matches Clang's. Sadly, we can't just
+  // reuse Clang's as it is available too late.
   // TODO: Use nice diagnostics here rather than a check failure.
   CARBON_CHECK(llvm::Triple(target) == llvm::Triple(driver.getTargetTriple()),
                "Mismatch between the expected target '{0}' and the one "
@@ -428,13 +461,7 @@ auto ClangRunner::RunInternal(
 
   CARBON_VLOG("Running Clang driver...\n");
 
-  llvm::SmallVector<std::pair<int, const clang::driver::Command*>>
-      failing_commands;
-  int result = driver.ExecuteCompilation(*compilation, failing_commands);
-
-  // Finish diagnosing any failures before we verbosely log the source of those
-  // failures.
-  diagnostic_client.finish();
+  result = driver.ExecuteCompilation(*compilation, failing_commands);
 
   CARBON_VLOG("Execution result code: {0}\n", result);
   for (const auto& [command_result, failing_command] : failing_commands) {

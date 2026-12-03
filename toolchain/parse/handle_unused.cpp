@@ -19,7 +19,9 @@ auto HandleUnusedPattern(Context& context) -> void {
   context.ConsumeChecked(Lex::TokenKind::Unused);
 
   context.PushStateForPattern(StateKind::Pattern, state.in_var_pattern,
-                              /*in_unused_pattern=*/true);
+                              /*in_unused_pattern=*/true,
+                              state.in_field_shorthand_pattern,
+                              state.binding_context, state.ambient_precedence);
 }
 
 auto HandleFinishUnusedPattern(Context& context) -> void {

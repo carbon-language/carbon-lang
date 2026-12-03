@@ -19,6 +19,7 @@
 #include "toolchain/check/inst.h"
 #include "toolchain/check/interface.h"
 #include "toolchain/check/name_lookup.h"
+#include "toolchain/check/period_self.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/emitter.h"
@@ -39,7 +40,7 @@ static auto GetClassElementIndex(Context& context, SemIR::InstId element_id)
     -> SemIR::ElementIndex {
   auto element_inst = context.insts().Get(element_id);
   if (auto field = element_inst.TryAs<SemIR::FieldDecl>()) {
-    return field->index;
+    return context.fields().Get(field->field_id).index;
   }
   if (auto base = element_inst.TryAs<SemIR::BaseDecl>()) {
     return base->index;
@@ -48,7 +49,7 @@ static auto GetClassElementIndex(Context& context, SemIR::InstId element_id)
 }
 
 // Returns whether `function_id` is an instance method: in other words, whether
-// it has an implicit `self` parameter.
+// it has a `self` parameter (the first explicit parameter).
 static auto IsInstanceMethod(const SemIR::File& sem_ir,
                              SemIR::FunctionId function_id) -> bool {
   const auto& function = sem_ir.functions().Get(function_id);
@@ -78,7 +79,12 @@ static auto GetSelfIfInstanceMethod(const SemIR::File& sem_ir,
       // `instance.(Class.StaticMethod)()` like we do in pure Carbon code.
       return overload.self_id;
     }
-
+    case CARBON_KIND(SemIR::CalleeCppFunctionPointer _): {
+      // We model a function pointer callee as a method, but it can't be
+      // accessed via instance binding, so for this purpose it's not an instance
+      // method.
+      return std::nullopt;
+    }
     case CARBON_KIND(SemIR::CalleeError _): {
       return std::nullopt;
     }
@@ -98,53 +104,62 @@ static auto IsInstanceType(Context& context, SemIR::TypeId type_id) -> bool {
   return false;
 }
 
-auto GetHighestAllowedAccess(Context& context, SemIR::LocId loc_id,
+auto GetHighestAllowedAccess(Context& context,
                              SemIR::ConstantId name_scope_const_id)
     -> SemIR::AccessKind {
-  SemIR::ScopeLookupResult lookup_result =
-      LookupUnqualifiedName(context, loc_id, SemIR::NameId::SelfType,
-                            /*required=*/false)
-          .scope_result;
-  CARBON_CHECK(!lookup_result.is_poisoned());
-  if (!lookup_result.is_found()) {
+  SemIR::NameScopeId access_context_scope_id = context.access_context();
+  if (!access_context_scope_id.has_value()) {
     return SemIR::AccessKind::Public;
   }
-
-  // TODO: Support other types for `Self`.
-  auto self_class_type = context.insts().TryGetAs<SemIR::ClassType>(
-      lookup_result.target_inst_id());
-  if (!self_class_type) {
-    return SemIR::AccessKind::Public;
-  }
-
-  auto self_class_info = context.classes().Get(self_class_type->class_id);
 
   // TODO: Support other types.
-  if (auto class_type = context.insts().TryGetAs<SemIR::ClassType>(
-          context.constant_values().GetInstId(name_scope_const_id))) {
-    auto class_info = context.classes().Get(class_type->class_id);
+  auto class_id = SemIR::ClassId::None;
+  auto type_id =
+      context.constant_values().GetInst(name_scope_const_id).type_id();
+  if (auto class_type =
+          context.constant_values().TryGetInstAs<SemIR::ClassType>(
+              name_scope_const_id)) {
+    class_id = class_type->class_id;
+  } else if (auto param_class_type =
+                 context.types()
+                     .GetAsInst(type_id)
+                     .TryAs<SemIR::ParameterizedClassType>()) {
+    class_id = param_class_type->class_id;
+  }
 
-    if (self_class_info.self_type_id == class_info.self_type_id) {
-      return SemIR::AccessKind::Private;
+  if (class_id.has_value()) {
+    const auto& class_info = context.classes().Get(class_id);
+
+    // Check if private access is allowed.
+    while (access_context_scope_id.has_value()) {
+      if (class_info.scope_id == access_context_scope_id ||
+          access_context_scope_id ==
+              SemIR::NameScopeId::AllowHighestAccessLevel) {
+        return SemIR::AccessKind::Private;
+      }
+      auto& access_context_scope =
+          context.name_scopes().Get(access_context_scope_id);
+      auto access_const_id =
+          context.constant_values().Get(access_context_scope.inst_id());
+      if (class_info.friend_scopes.Lookup(access_const_id)) {
+        return SemIR::AccessKind::Private;
+      }
+
+      const auto& scope = context.name_scopes().Get(access_context_scope_id);
+      access_context_scope_id = scope.parent_scope_id();
     }
 
-    // If the `type_id` of `Self` does not match with the one we're currently
-    // accessing, try checking if this class is of the parent type of `Self`.
-    if (auto base_type_id = self_class_info.GetBaseType(
-            context.sem_ir(), self_class_type->specific_id);
-        base_type_id.has_value()) {
-      if (context.types().GetConstantId(base_type_id) == name_scope_const_id) {
+    // Check if protected access is allowed.
+    access_context_scope_id = context.access_context();
+    const auto& scope = context.name_scopes().Get(access_context_scope_id);
+    for (auto extended_scope_id : scope.extended_scopes()) {
+      auto const_id = context.constant_values().Get(extended_scope_id);
+      if (const_id == name_scope_const_id) {
         return SemIR::AccessKind::Protected;
       }
-      // TODO: Also check whether this base class has a base class of its own.
-    } else if (auto adapt_type_id = self_class_info.GetAdaptedType(
-                   context.sem_ir(), self_class_type->specific_id);
-               adapt_type_id.has_value()) {
-      if (context.types().GetConstantId(adapt_type_id) == name_scope_const_id) {
-        // TODO: Should we be allowed to access protected fields of a type we
-        // are adapting? The design doesn't allow this.
-        return SemIR::AccessKind::Protected;
-      }
+
+      // TODO: also check indirectly-extended scopes, as well as extended
+      // scopes of parent scopes of the access context.
     }
   }
 
@@ -159,22 +174,41 @@ static auto ScopeNeedsImplLookup(Context& context,
   SemIR::InstId inst_id =
       context.constant_values().GetInstId(name_scope_const_id);
   CARBON_CHECK(inst_id.has_value());
-  SemIR::Inst inst = context.insts().Get(inst_id);
 
-  if (inst.Is<SemIR::FacetType>()) {
-    // Don't perform impl lookup if an associated entity is named as a member of
-    // a facet type.
-    return false;
-  }
-  if (inst.Is<SemIR::Namespace>()) {
+  if (context.insts().Is<SemIR::Namespace>(inst_id)) {
     // Don't perform impl lookup if an associated entity is named as a namespace
     // member.
     // TODO: This case is not yet listed in the design.
     return false;
   }
+
+  auto type_id = context.types().GetTypeIdForTypeInstId(inst_id);
+  // Don't perform impl lookup if an associated entity is named as a member of
+  // a constrained facet type.
+  //
   // Any other kind of scope is assumed to be a type that implements the
   // interface containing the associated entity, and impl lookup is performed.
-  return true;
+  return !context.types().IsConstrainedFacetType(type_id);
+}
+
+static auto PerformImplWitnessAccessAndSubstitute(
+    Context& context, SemIR::LocId loc_id, SemIR::ImplWitnessAccess access)
+    -> SemIR::InstId {
+  auto access_id =
+      GetOrAddInst<SemIR::ImplWitnessAccess>(context, loc_id, access);
+
+  if (!context.where_stack().empty()) {
+    if (auto result = context.where_stack().Peek().rewrites.Lookup(
+            context.constant_values().Get(access_id))) {
+      return GetOrAddInst<SemIR::ImplWitnessAccessSubstituted>(
+          context, loc_id,
+          {.type_id = access.type_id,
+           .impl_witness_access_id = access_id,
+           .value_id = result.value()});
+    }
+  }
+
+  return access_id;
 }
 
 static auto AccessMemberOfImplWitness(
@@ -202,10 +236,11 @@ static auto AccessMemberOfImplWitness(
   auto assoc_type_id = GetTypeForSpecificAssociatedEntity(
       context, interface_with_self_specific_id, assoc_entity->decl_id);
 
-  return GetOrAddInst<SemIR::ImplWitnessAccess>(context, loc_id,
-                                                {.type_id = assoc_type_id,
-                                                 .witness_id = witness_id,
-                                                 .index = assoc_entity->index});
+  return PerformImplWitnessAccessAndSubstitute(
+      context, loc_id,
+      SemIR::ImplWitnessAccess{.type_id = assoc_type_id,
+                               .witness_id = witness_id,
+                               .index = assoc_entity->index});
 }
 
 // For an impl lookup query with a single interface in it, we can convert the
@@ -229,32 +264,101 @@ static auto GetWitnessFromSingleImplLookupResult(
   return witness_id;
 }
 
-// Performs impl lookup for a member name expression. This finds the relevant
-// impl witness and extracts the corresponding impl member.
-static auto PerformImplLookup(
-    Context& context, SemIR::LocId loc_id, SemIR::ConstantId type_const_id,
-    SemIR::AssociatedEntityType assoc_type, SemIR::InstId member_id,
-    bool diagnose = true,
-    DiagnosticContextFn missing_impl_diagnostic_context = nullptr)
+// Looks up the witness that `type_const_id` implements `specific_interface`.
+// Returns `None` if it doesn't, and `ErrorInst::InstId` on error.
+static auto LookupSingleImplWitness(Context& context, SemIR::LocId loc_id,
+                                    SemIR::ConstantId type_const_id,
+                                    SemIR::SpecificInterface specific_interface)
     -> SemIR::InstId {
-  auto self_type_id = context.types().GetTypeIdForTypeConstantId(type_const_id);
   // TODO: Avoid forming and then immediately decomposing a `FacetType` here.
-  auto interface_type_id =
-      GetInterfaceType(context, assoc_type.interface_id,
-                       assoc_type.interface_without_self_specific_id);
+  auto interface_type_id = GetInterfaceType(
+      context, specific_interface.interface_id, specific_interface.specific_id);
   auto lookup_result = LookupImplWitness(context, loc_id, type_const_id,
                                          interface_type_id.AsConstantId());
   if (!lookup_result.has_value()) {
+    return SemIR::InstId::None;
+  }
+  return GetWitnessFromSingleImplLookupResult(context, lookup_result);
+}
+
+// Accesses the associated entity `member_id` through `witness_id`, which is a
+// witness that `type_inst_id` implements `specific_interface`.
+static auto AccessMemberOfImplWitnessForType(
+    Context& context, SemIR::LocId loc_id, SemIR::TypeInstId type_inst_id,
+    SemIR::SpecificInterface specific_interface, SemIR::InstId witness_id,
+    SemIR::InstId member_id) -> SemIR::InstId {
+  auto self_facet = GetConstantFacetValueForTypeAndInterface(
+      context, type_inst_id, specific_interface, witness_id);
+  const auto& interface =
+      context.interfaces().Get(specific_interface.interface_id);
+  auto interface_with_self_specific_id = MakeSpecificWithInnerSelf(
+      context, loc_id, interface.generic_id, interface.generic_with_self_id,
+      specific_interface.specific_id, self_facet);
+  return AccessMemberOfImplWitness(context, loc_id, witness_id,
+                                   interface_with_self_specific_id, member_id);
+}
+
+auto GetAssociatedFunction(Context& context, SemIR::LocId loc_id,
+                           SemIR::TypeInstId type_inst_id,
+                           SemIR::SpecificInterface specific_interface,
+                           SemIR::NameId assoc_fn_name_id)
+    -> std::optional<SemIR::FunctionId> {
+  auto witness_id = LookupSingleImplWitness(
+      context, loc_id, context.constant_values().Get(type_inst_id),
+      specific_interface);
+  if (!witness_id.has_value()) {
+    return SemIR::FunctionId::None;
+  }
+
+  // Name lookup in the interface finds the associated entity.
+  const auto& interface =
+      context.interfaces().Get(specific_interface.interface_id);
+  if (!interface.is_complete()) {
+    return SemIR::FunctionId::None;
+  }
+
+  auto lookup_result = LookupNameInExactScope(
+      context, loc_id, assoc_fn_name_id, interface.scope_with_self_id,
+      context.name_scopes().Get(interface.scope_with_self_id));
+  if (!lookup_result.is_found()) {
+    return SemIR::FunctionId::None;
+  }
+
+  auto member_id = AccessMemberOfImplWitnessForType(
+      context, loc_id, type_inst_id, specific_interface, witness_id,
+      lookup_result.target_inst_id());
+  auto callee = SemIR::GetCallee(context.sem_ir(), member_id);
+  if (std::holds_alternative<SemIR::CalleeError>(callee)) {
+    return std::nullopt;
+  }
+
+  // With a symbolic witness the access isn't evaluated, and `GetCallee` finds
+  // the interface's own function through the access's type. Anything that
+  // isn't a function, such as an associated constant, gives `None`.
+  auto* fn = std::get_if<SemIR::CalleeFunction>(&callee);
+  return fn ? fn->function_id : SemIR::FunctionId::None;
+}
+
+// Performs impl lookup for a member name expression. This finds the relevant
+// impl witness and extracts the corresponding impl member.
+static auto PerformImplLookup(Context& context, SemIR::LocId loc_id,
+                              SemIR::ConstantId type_const_id,
+                              SemIR::AssociatedEntityType assoc_type,
+                              SemIR::InstId member_id, bool diagnose = true,
+                              Diagnoser missing_impl_diagnostic = nullptr)
+    -> SemIR::InstId {
+  auto self_type_id = context.types().GetTypeIdForTypeConstantId(type_const_id);
+  auto specific_interface = assoc_type.GetSpecificInterface();
+  auto witness_id = LookupSingleImplWitness(context, loc_id, type_const_id,
+                                            specific_interface);
+  if (!witness_id.has_value()) {
     if (diagnose) {
-      if (missing_impl_diagnostic_context) {
-        Diagnostics::ContextScope scope(&context.emitter(),
-                                        missing_impl_diagnostic_context);
-        // TODO: Pass in the expression whose type we are printing.
-        CARBON_DIAGNOSTIC(MissingImplInMemberAccessInContext, Error,
-                          "type {1} does not implement interface {0}",
-                          SemIR::TypeId, SemIR::TypeId);
-        context.emitter().Emit(loc_id, MissingImplInMemberAccessInContext,
-                               interface_type_id, self_type_id);
+      auto interface_type_id =
+          GetInterfaceType(context, specific_interface.interface_id,
+                           specific_interface.specific_id);
+      if (missing_impl_diagnostic) {
+        auto diag = missing_impl_diagnostic();
+        diag.Emit();
       } else {
         // TODO: Pass in the expression whose type we are printing.
         CARBON_DIAGNOSTIC(MissingImplInMemberAccess, Error,
@@ -268,18 +372,9 @@ static auto PerformImplLookup(
     return SemIR::ErrorInst::InstId;
   }
 
-  auto witness_id =
-      GetWitnessFromSingleImplLookupResult(context, lookup_result);
-
-  auto self_facet = GetConstantFacetValueForTypeAndInterface(
-      context, context.types().GetTypeInstId(self_type_id),
-      assoc_type.GetSpecificInterface(), witness_id);
-  const auto& interface = context.interfaces().Get(assoc_type.interface_id);
-  auto interface_with_self_specific_id = MakeSpecificWithInnerSelf(
-      context, loc_id, interface.generic_id, interface.generic_with_self_id,
-      assoc_type.interface_without_self_specific_id, self_facet);
-  return AccessMemberOfImplWitness(context, loc_id, witness_id,
-                                   interface_with_self_specific_id, member_id);
+  return AccessMemberOfImplWitnessForType(
+      context, loc_id, context.types().GetTypeInstId(self_type_id),
+      specific_interface, witness_id, member_id);
 }
 
 // Performs a member name lookup into the specified scope, including performing
@@ -295,7 +390,7 @@ static auto LookupMemberNameInScope(Context& context, SemIR::LocId loc_id,
   AccessInfo access_info = {
       .constant_id = name_scope_const_id,
       .highest_allowed_access =
-          GetHighestAllowedAccess(context, loc_id, name_scope_const_id),
+          GetHighestAllowedAccess(context, name_scope_const_id),
   };
   LookupResult result = LookupQualifiedName(
       context, loc_id, name_id, lookup_scopes, required, access_info);
@@ -304,7 +399,11 @@ static auto LookupMemberNameInScope(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  // TODO: This duplicates the work that HandleNameAsExpr does. Factor this out.
+  if (!TryGetLookupResultInCurrentScope(context, loc_id, name_id, result)) {
+    return SemIR::ErrorInst::InstId;
+  }
+
+  // TODO: Find a way to use `WrapInstForSpecific` here.
   auto type_id =
       SemIR::GetTypeOfInstInSpecific(context.sem_ir(), result.specific_id,
                                      result.scope_result.target_inst_id());
@@ -355,20 +454,6 @@ static auto LookupMemberNameInScope(Context& context, SemIR::LocId loc_id,
     }
   }
 
-  if (!context.rewrites_stack().empty()) {
-    if (auto access =
-            context.insts().TryGetAs<SemIR::ImplWitnessAccess>(member_id)) {
-      if (auto result = context.rewrites_stack().back().Lookup(
-              context.constant_values().Get(member_id))) {
-        return GetOrAddInst<SemIR::ImplWitnessAccessSubstituted>(
-            context, loc_id,
-            {.type_id = access->type_id,
-             .impl_witness_access_id = member_id,
-             .value_id = result.value()});
-      }
-    }
-  }
-
   return member_id;
 }
 
@@ -398,11 +483,18 @@ static auto PerformInstanceBinding(Context& context, SemIR::LocId loc_id,
   if (auto unbound_element_type =
           context.types().TryGetAs<SemIR::UnboundElementType>(
               context.insts().Get(member_id).type_id())) {
+    auto base_type_id = context.insts().Get(base_id).type_id();
+    auto [unqualified_base_type_id, qualifiers] =
+        context.types().GetUnqualifiedTypeAndQualifiers(base_type_id);
+
     // Convert the base to the type of the element if necessary.
-    base_id = ConvertToValueOrRefOfType(
-        context, loc_id, base_id,
-        context.types().GetTypeIdForTypeInstId(
-            unbound_element_type->class_type_inst_id));
+    auto element_class_type_id =
+        GetQualifiedType(context,
+                         context.types().GetTypeIdForTypeInstId(
+                             unbound_element_type->class_type_inst_id),
+                         qualifiers);
+    base_id = ConvertToValueOrRefOfType(context, loc_id, base_id,
+                                        element_class_type_id);
 
     // Find the specified element, which could be either a field or a base
     // class, and build an element access expression.
@@ -411,12 +503,18 @@ static auto PerformInstanceBinding(Context& context, SemIR::LocId loc_id,
                  "Non-constant value {0} of unbound element type",
                  context.insts().Get(member_id));
     auto index = GetClassElementIndex(context, element_id);
+    // Only propagate the `partial` qualifier to the `base` field.
+    if (!context.insts().Is<SemIR::BaseDecl>(element_id)) {
+      qualifiers.Remove(SemIR::TypeQualifiers::Partial);
+    }
+    auto access_type_id =
+        GetQualifiedType(context,
+                         context.types().GetTypeIdForTypeInstId(
+                             unbound_element_type->element_type_inst_id),
+                         qualifiers);
     auto access_id = GetOrAddInst<SemIR::ClassElementAccess>(
         context, loc_id,
-        {.type_id = context.types().GetTypeIdForTypeInstId(
-             unbound_element_type->element_type_inst_id),
-         .base_id = base_id,
-         .index = index});
+        {.type_id = access_type_id, .base_id = base_id, .index = index});
     if (SemIR::GetExprCategory(context.sem_ir(), base_id) ==
             SemIR::ExprCategory::Value &&
         SemIR::GetExprCategory(context.sem_ir(), access_id) !=
@@ -463,14 +561,14 @@ auto PerformMemberAccess(Context& context, SemIR::LocId loc_id,
   // things.
   if (required) {
     return HandleAction<SemIR::AccessMemberAction>(
-        context, loc_id,
-        {.type_id = GetSingletonType(context, SemIR::InstType::TypeInstId),
+        context, loc_id, SemIR::TypeInstId::None,
+        {.type_id = SemIR::InstType::TypeId,
          .base_id = base_id,
          .name_id = name_id});
   } else {
     return HandleAction<SemIR::AccessOptionalMemberAction>(
-        context, loc_id,
-        {.type_id = GetSingletonType(context, SemIR::InstType::TypeInstId),
+        context, loc_id, SemIR::TypeInstId::None,
+        {.type_id = SemIR::InstType::TypeId,
          .base_id = base_id,
          .name_id = name_id});
   }
@@ -481,9 +579,8 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
                                 SemIR::InstId base_id, SemIR::NameId name_id,
                                 bool required) -> SemIR::InstId {
   // Unwrap the facet value in `base_id` if possible.
-  if (auto facet_value = TryGetCanonicalFacetValue(context, base_id);
-      facet_value.has_value()) {
-    base_id = facet_value;
+  if (auto facet = TryGetCanonicalFacet(context, base_id); facet.has_value()) {
+    base_id = facet;
   }
 
   // If the base is a name scope, such as a class or namespace, perform lookup
@@ -492,7 +589,8 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
       base_const_id.is_constant()) {
     llvm::SmallVector<LookupScope> lookup_scopes;
     if (AppendLookupScopesForConstant(context, loc_id, base_const_id,
-                                      base_const_id, &lookup_scopes)) {
+                                      base_const_id, /*extended_scope=*/false,
+                                      &lookup_scopes)) {
       return LookupMemberNameInScope(
           context, loc_id, base_id, name_id, base_const_id, lookup_scopes,
           /*lookup_in_type_of_base=*/false, required);
@@ -505,7 +603,7 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
     // `base_id` (as part the class case above), as the `base_id` facet should
     // have member names that directly name members of the `impl`.
     auto base_type_id = context.insts().Get(base_id).type_id();
-    if (context.types().Is<SemIR::FacetType>(base_type_id)) {
+    if (context.types().IsConstrainedFacetType(base_type_id)) {
       // Name lookup into a facet requires the facet type to be complete, so
       // that any names available through the facet type are known for the
       // facet.
@@ -515,13 +613,13 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
       // here to provide a better diagnostic than what we get when looking for
       // scopes directly on the facet type.
       if (!RequireCompleteType(
-              context, base_type_id, SemIR::LocId(base_id), [&](auto& builder) {
+              context, base_type_id, SemIR::LocId(base_id), [&] {
                 CARBON_DIAGNOSTIC(
-                    IncompleteTypeInMemberAccessOfFacet, Context,
+                    IncompleteTypeInMemberAccessOfFacet, Error,
                     "member access into facet of incomplete type {0}",
                     SemIR::TypeId);
-                builder.Context(base_id, IncompleteTypeInMemberAccessOfFacet,
-                                base_type_id);
+                return context.emitter().Build(
+                    base_id, IncompleteTypeInMemberAccessOfFacet, base_type_id);
               })) {
         // If the scope is invalid in AppendLookupScopesForConstant we still
         // return true and proceed with lookup, just ignoring that scope.
@@ -533,7 +631,8 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
       auto base_type_const_id = context.types().GetConstantId(base_type_id);
       llvm::SmallVector<LookupScope> lookup_scopes;
       if (AppendLookupScopesForConstant(context, loc_id, base_type_const_id,
-                                        base_const_id, &lookup_scopes)) {
+                                        base_const_id, /*extended_scope=*/false,
+                                        &lookup_scopes)) {
         // The name scope constant needs to be a type, but is currently a
         // FacetType, so perform `as type` to get a FacetAccessType.
         auto base_as_type = ExprAsType(context, loc_id, base_id);
@@ -555,16 +654,16 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
   // we can produce a better diagnostic here with context about what operation
   // is being done (member access) that requires the complete type.
   //
-  // TODO: ConvertToValueOrRefExpr could take context about the operation being
-  // done to give a better error than "invalid use of" an incomplete type?
-  if (!RequireCompleteType(
-          context, base_type_id, SemIR::LocId(base_id), [&](auto& builder) {
-            CARBON_DIAGNOSTIC(
-                IncompleteTypeInMemberAccess, Context,
-                "member access into object of incomplete type {0}",
-                TypeOfInstId);
-            builder.Context(base_id, IncompleteTypeInMemberAccess, base_id);
-          })) {
+  // TODO: ConvertToValueOrRefExpr could take a diagnoser for the operation
+  // being done, to give a better error than "invalid use of" an incomplete
+  // type.
+  if (!RequireCompleteType(context, base_type_id, SemIR::LocId(base_id), [&] {
+        CARBON_DIAGNOSTIC(IncompleteTypeInMemberAccess, Error,
+                          "member access into object of incomplete type {0}",
+                          TypeOfInstId);
+        return context.emitter().Build(base_id, IncompleteTypeInMemberAccess,
+                                       base_id);
+      })) {
     return SemIR::ErrorInst::InstId;
   }
 
@@ -572,17 +671,21 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
   base_id = ConvertToValueOrRefExpr(context, base_id);
   base_type_id = context.insts().Get(base_id).type_id();
 
-  auto lookup_const_id = context.types().GetConstantId(base_type_id);
+  // If the type has qualifiers, use the unqualified type for lookup.
+  auto unqualified_base_type_id =
+      context.types().GetUnqualifiedTypeAndQualifiers(base_type_id).first;
+  auto lookup_const_id =
+      context.types().GetConstantId(unqualified_base_type_id);
 
-  // TODO: If the type is a facet, we look through it into the facet's type (a
-  // FacetType) for names. According to the design, we shouldn't need to do
-  // this, as the facet should have member names that directly name members of
-  // the `impl`.
-  auto base_type_as_facet = GetCanonicalFacetOrTypeValue(
-      context, context.types().GetTypeInstId(base_type_id));
+  // TODO: If the type is a constrained facet, we look through it into the
+  // facet's type (a FacetType) for names. According to the design, we shouldn't
+  // need to do this, as the facet should have member names that directly name
+  // members of the `impl`.
+  auto base_type_as_facet =
+      GetCanonicalFacet(context, context.types().GetTypeInstId(base_type_id));
   auto base_type_facet_type_id =
       context.insts().Get(base_type_as_facet).type_id();
-  if (context.types().Is<SemIR::FacetType>(base_type_facet_type_id)) {
+  if (context.types().IsConstrainedFacetType(base_type_facet_type_id)) {
     lookup_const_id = context.types().GetConstantId(base_type_facet_type_id);
   }
 
@@ -591,11 +694,13 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
   if (AppendLookupScopesForConstant(
           context, loc_id, lookup_const_id,
           // The `self_type_const_id` should be the type of `base_id` even if
-          // it's a facet.
+          // it's a constrained facet.
           //
           // TODO: This can be replaced with `lookup_const_id` once we stop
-          // having to look through the facet at its type for the scope.
-          context.types().GetConstantId(base_type_id), &lookup_scopes)) {
+          // having to look through the constrained facet at its type for the
+          // scope.
+          base_type_id.AsConstantId(), /*extended_scope=*/false,
+          &lookup_scopes)) {
     auto member_id = LookupMemberNameInScope(
         context, loc_id, base_id, name_id, lookup_const_id, lookup_scopes,
         /*lookup_in_type_of_base=*/true, required);
@@ -711,10 +816,11 @@ static auto GetAssociatedValueImpl(Context& context, SemIR::LocId loc_id,
       context, interface_with_self_specific_id, assoc_entity.decl_id);
   // Now that we have the witness, an index into it, and the type of the
   // result, return the element of the witness.
-  return GetOrAddInst<SemIR::ImplWitnessAccess>(context, loc_id,
-                                                {.type_id = assoc_type_id,
-                                                 .witness_id = witness_id,
-                                                 .index = assoc_entity.index});
+  return PerformImplWitnessAccessAndSubstitute(
+      context, loc_id,
+      SemIR::ImplWitnessAccess{.type_id = assoc_type_id,
+                               .witness_id = witness_id,
+                               .index = assoc_entity.index});
 }
 
 auto GetAssociatedValue(Context& context, SemIR::LocId loc_id,
@@ -725,10 +831,9 @@ auto GetAssociatedValue(Context& context, SemIR::LocId loc_id,
   // TODO: This function shares a code with PerformCompoundMemberAccess(),
   // it would be nice to reduce the duplication.
 
-  auto value_inst_id =
-      context.constant_values().GetInstId(assoc_entity_const_id);
   auto assoc_entity =
-      context.insts().GetAs<SemIR::AssociatedEntity>(value_inst_id);
+      context.constant_values().GetInstAs<SemIR::AssociatedEntity>(
+          assoc_entity_const_id);
   auto decl_id = assoc_entity.decl_id;
   LoadImportRef(context, decl_id);
 
@@ -736,10 +841,10 @@ auto GetAssociatedValue(Context& context, SemIR::LocId loc_id,
                                 specific_interface);
 }
 
-auto PerformCompoundMemberAccess(
+static auto PerformCompoundMemberAccessAction(
     Context& context, SemIR::LocId loc_id, SemIR::InstId base_id,
-    SemIR::InstId member_expr_id, bool diagnose,
-    DiagnosticContextFn missing_impl_diagnostic_context) -> SemIR::InstId {
+    SemIR::InstId member_expr_id, bool diagnose = true,
+    Diagnoser missing_impl_diagnostic = nullptr) -> SemIR::InstId {
   auto base_type_id = context.insts().Get(base_id).type_id();
   auto base_type_const_id = context.types().GetConstantId(base_type_id);
 
@@ -772,9 +877,9 @@ auto PerformCompoundMemberAccess(
     if (IsInstanceType(context, decl_type_id)) {
       // Step 2a: For instance methods, lookup the impl of the interface for
       // this type and get the method.
-      member_id = PerformImplLookup(context, loc_id, base_type_const_id,
-                                    *assoc_type, member_id, diagnose,
-                                    missing_impl_diagnostic_context);
+      member_id =
+          PerformImplLookup(context, loc_id, base_type_const_id, *assoc_type,
+                            member_id, diagnose, missing_impl_diagnostic);
       // Next we will perform instance binding.
     } else {
       // Step 2b: For non-instance methods and associated constants, we access
@@ -794,8 +899,8 @@ auto PerformCompoundMemberAccess(
       member.type_id() != SemIR::ErrorInst::TypeId) {
     // As a special case, an integer-valued expression can be used as a member
     // name when indexing a tuple.
-    if (context.insts().Is<SemIR::TupleType>(
-            context.constant_values().GetInstId(base_type_const_id))) {
+    if (context.constant_values().InstIs<SemIR::TupleType>(
+            base_type_const_id)) {
       return PerformTupleAccess(context, loc_id, base_id, member_expr_id);
     }
 
@@ -808,6 +913,32 @@ auto PerformCompoundMemberAccess(
   }
 
   return member_id;
+}
+
+auto PerformCompoundMemberAccess(Context& context, SemIR::LocId loc_id,
+                                 SemIR::InstId base_id,
+                                 SemIR::InstId member_expr_id, bool diagnose,
+                                 Diagnoser missing_impl_diagnostic)
+    -> SemIR::InstId {
+  if (auto splice_inst_id = AddActionSpliceIfDependent(
+          context, loc_id, SemIR::TypeInstId::None,
+          SemIR::CompoundMemberAccessAction{.type_id = SemIR::InstType::TypeId,
+                                            .base_id = base_id,
+                                            .member_expr_id = member_expr_id});
+      splice_inst_id.has_value()) {
+    // TODO: CHECK-fail if diagnose is false. The caller shouldn't be asking us
+    // to check whether a template-dependent compound member access is valid.
+    return splice_inst_id;
+  }
+  return PerformCompoundMemberAccessAction(context, loc_id, base_id,
+                                           member_expr_id, diagnose,
+                                           missing_impl_diagnostic);
+}
+
+auto PerformAction(Context& context, SemIR::LocId loc_id,
+                   SemIR::CompoundMemberAccessAction action) -> SemIR::InstId {
+  return PerformCompoundMemberAccessAction(context, loc_id, action.base_id,
+                                           action.member_expr_id);
 }
 
 auto PerformTupleAccess(Context& context, SemIR::LocId loc_id,
@@ -830,7 +961,10 @@ auto PerformTupleAccess(Context& context, SemIR::LocId loc_id,
     // TODO: Decide what to do if the index is a symbolic constant.
     CARBON_DIAGNOSTIC(TupleIndexNotConstant, Error,
                       "tuple index must be a constant");
-    context.emitter().Emit(loc_id, TupleIndexNotConstant);
+    context.emitter()
+        .Build(loc_id, TupleIndexNotConstant)
+        .ExtraRange(index_inst_id)
+        .Emit();
     return SemIR::ErrorInst::InstId;
   };
   // Diagnose a non-constant index prior to conversion to IntLiteral, because
@@ -850,8 +984,8 @@ auto PerformTupleAccess(Context& context, SemIR::LocId loc_id,
     return diag_non_constant_index();
   }
 
-  auto index_literal = context.insts().GetAs<SemIR::IntValue>(
-      context.constant_values().GetInstId(index_const_id));
+  auto index_literal =
+      context.constant_values().GetInstAs<SemIR::IntValue>(index_const_id);
   auto type_block = context.inst_blocks().Get(tuple_type->type_elements_id);
   std::optional<llvm::APInt> index_val = ValidateTupleIndex(
       context, loc_id, tuple_inst_id, index_literal, type_block.size());

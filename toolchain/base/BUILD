@@ -8,16 +8,22 @@ load("runtimes_build_info.bzl", "generate_runtimes_build_info_cc_library")
 
 package(default_visibility = ["//visibility:public"])
 
+exports_files([
+    "runtimes_build_vars.tpl.bzl",
+])
+
 cc_library(
     name = "block_value_store",
-    hdrs = ["block_value_store.h"],
+    hdrs = [
+        "block_value_store.h",
+        "block_value_store_impl.h",
+    ],
     deps = [
         ":id_tag",
         ":mem_usage",
         ":value_store",
         ":yaml",
         "//common:check",
-        "//common:hashing",
         "//common:set",
         "@llvm-project//llvm:Support",
     ],
@@ -25,7 +31,10 @@ cc_library(
 
 cc_library(
     name = "canonical_value_store",
-    hdrs = ["canonical_value_store.h"],
+    hdrs = [
+        "canonical_value_store.h",
+        "canonical_value_store_impl.h",
+    ],
     deps = [
         ":mem_usage",
         ":value_store",
@@ -42,7 +51,10 @@ cc_test(
     srcs = ["canonical_value_store_test.cpp"],
     deps = [
         ":canonical_value_store",
+        ":shared_value_stores",
         ":value_ids",
+        ":value_store",
+        "//common:hashing_llvm",
         "//testing/base:gtest_main",
         "@googletest//:gtest",
         "@llvm-project//llvm:Support",
@@ -55,13 +67,14 @@ cc_library(
     hdrs = ["clang_invocation.h"],
     deps = [
         ":install_paths",
-        "//common:check",
         "//common:string_helpers",
         "//toolchain/diagnostics:emitter",
         "@llvm-project//clang:basic",
         "@llvm-project//clang:driver",
         "@llvm-project//clang:frontend",
+        "@llvm-project//llvm:MC",
         "@llvm-project//llvm:Support",
+        "@llvm-project//llvm:TargetParser",
     ],
 )
 
@@ -80,8 +93,27 @@ cc_library(
 cc_library(
     name = "for_each_macro",
     hdrs = ["for_each_macro.h"],
+)
+
+cc_library(
+    name = "grouped_value_store",
+    hdrs = ["grouped_value_store.h"],
     deps = [
+        ":id_tag",
+        "//common:check",
         "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_test(
+    name = "grouped_value_store_test",
+    size = "small",
+    srcs = ["grouped_value_store_test.cpp"],
+    deps = [
+        ":grouped_value_store",
+        ":index_base",
+        "//testing/base:gtest_main",
+        "@googletest//:gtest",
     ],
 )
 
@@ -208,6 +240,29 @@ cc_library(
 )
 
 cc_library(
+    name = "stable_stack",
+    hdrs = [
+        "stable_stack.h",
+    ],
+    deps = [
+        ":mem_usage",
+        "//common:check",
+        "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_test(
+    name = "stable_stack_test",
+    size = "small",
+    srcs = ["stable_stack_test.cpp"],
+    deps = [
+        ":stable_stack",
+        "//testing/base:gtest_main",
+        "@googletest//:gtest",
+    ],
+)
+
+cc_library(
     name = "timings",
     hdrs = ["timings.h"],
     deps = [
@@ -229,7 +284,10 @@ cc_library(
 
 cc_library(
     name = "value_store",
-    hdrs = ["value_store.h"],
+    hdrs = [
+        "value_store.h",
+        "value_store_impl.h",
+    ],
     deps = [
         ":id_tag",
         ":mem_usage",
@@ -248,11 +306,13 @@ cc_test(
     size = "small",
     srcs = ["value_store_test.cpp"],
     deps = [
+        ":shared_value_stores",
         ":value_ids",
         ":value_store",
         "//common:raw_string_ostream",
         "//testing/base:gtest_main",
         "@googletest//:gtest",
+        "@llvm-project//llvm:Support",
     ],
 )
 
@@ -275,6 +335,7 @@ cc_library(
         ":value_store",
         ":yaml",
         "//common:check",
+        "//common:hashing_llvm",
         "//common:hashtable_key_context",
         "//common:ostream",
         "//common:set",
@@ -330,6 +391,7 @@ generate_runtimes_build_info_cc_library(name = "runtimes_build_info")
 
 cc_library(
     name = "shared_value_stores",
+    srcs = ["shared_value_stores.cpp"],
     hdrs = ["shared_value_stores.h"],
     deps = [
         ":canonical_value_store",
@@ -338,6 +400,7 @@ cc_library(
         ":value_ids",
         ":value_store",
         ":yaml",
+        "//common:hashing_llvm",
         "@llvm-project//llvm:Support",
     ],
 )

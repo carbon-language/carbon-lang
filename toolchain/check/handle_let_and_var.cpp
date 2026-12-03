@@ -4,16 +4,22 @@
 
 #include <optional>
 
+#include "toolchain/check/call.h"
+#include "toolchain/check/class.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/core_identifier.h"
 #include "toolchain/check/decl_introducer_state.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/interface.h"
 #include "toolchain/check/keyword_modifier_set.h"
+#include "toolchain/check/member_access.h"
 #include "toolchain/check/modifiers.h"
+#include "toolchain/check/name_lookup.h"
 #include "toolchain/check/pattern.h"
 #include "toolchain/check/pattern_match.h"
+#include "toolchain/check/type.h"
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/lex/token_kind.h"
@@ -62,9 +68,17 @@ static auto HandleIntroducer(Context& context, Parse::NodeId node_id) -> bool {
   // Push a bracketing node and pattern block to establish the pattern context.
   context.node_stack().Push(node_id);
   context.pattern_block_stack().Push();
-  context.full_pattern_stack().PushFullPattern(
-      FullPatternStack::Kind::NameBindingDecl);
-  BeginSubpattern(context);
+  if (context.scope_stack().TryGetCurrentScopeAs<SemIR::ClassDecl>()) {
+    if constexpr (Kind == Lex::TokenKind::Var) {
+      context.full_pattern_stack().PushClassScopeVarDecl();
+    } else {
+      static_assert(Kind == Lex::TokenKind::Let);
+      context.full_pattern_stack().PushClassScopeLetDecl();
+    }
+  } else {
+    context.full_pattern_stack().PushNameBindingDecl();
+  }
+  BeginExprRegionForPattern(context);
   return true;
 }
 
@@ -85,73 +99,102 @@ auto HandleParseNode(Context& context, Parse::VariableIntroducerId node_id)
   return HandleIntroducer<Lex::TokenKind::Var>(context, node_id);
 }
 
-auto HandleParseNode(Context& context, Parse::FieldIntroducerId node_id)
-    -> bool {
-  context.decl_introducer_state_stack().Push<Lex::TokenKind::Var>();
-  context.node_stack().Push(node_id);
-  return true;
-}
-
 auto HandleParseNode(Context& context, Parse::VariablePatternId node_id)
     -> bool {
+  EndExprRegionForPattern(context, context.node_stack());
   auto subpattern_id = context.node_stack().PopPattern();
   auto type_id = context.insts().Get(subpattern_id).type_id();
 
   if (subpattern_id == SemIR::ErrorInst::InstId) {
     context.node_stack().Push(node_id, SemIR::ErrorInst::InstId);
+    BeginExprRegionForPattern(context);
     return true;
   }
 
+  auto add_local_var = [&]() -> SemIR::InstId {
+    auto pattern_id = AddInst<SemIR::VarPattern>(
+        context, node_id, {.type_id = type_id, .subpattern_id = subpattern_id});
+    bool returned =
+        context.decl_introducer_state_stack().innermost().modifier_set.HasAnyOf(
+            KeywordModifierSet::Returned);
+    auto storage_id = GetOrAddVarStorage(context, pattern_id, returned);
+    context.full_pattern_stack().AddLocalVarPattern(
+        {.pattern_id = pattern_id, .storage_id = storage_id});
+    return pattern_id;
+  };
+
+  auto pattern_id = SemIR::InstId::None;
   // In a parameter list, a `var` pattern is always a single `Call` parameter,
   // even if it contains multiple binding patterns.
   switch (context.full_pattern_stack().CurrentKind()) {
     case FullPatternStack::Kind::ExplicitParamList:
     case FullPatternStack::Kind::ImplicitParamList:
-      subpattern_id = AddPatternInst<SemIR::VarParamPattern>(
+      pattern_id = AddInst<SemIR::VarParamPattern>(
           context, node_id,
-          {.type_id = type_id,
-           .subpattern_id = subpattern_id,
-           .index = context.full_pattern_stack().NextCallParamIndex()});
+          {.type_id = type_id, .subpattern_id = subpattern_id});
       break;
+    case FullPatternStack::Kind::ClassScopeLetDecl:
     case FullPatternStack::Kind::NameBindingDecl:
+      pattern_id = add_local_var();
       break;
+    case FullPatternStack::Kind::ClassScopeVarDecl:
+      if (InStaticClassScopeVar(context)) {
+        // Handle static class fields the same as NameBindingDecls.
+        pattern_id = add_local_var();
+      } else {
+        // For non-static class fields, a `FieldDecl` was created in
+        // `AddBindingPattern`. Use that as the `pattern_id` so that
+        // it's available when handling initializers.
+        pattern_id = context.field_decls_stack().PeekArray().back();
+      }
+      break;
+    case FullPatternStack::Kind::NotInEitherParamList:
+      CARBON_FATAL("Unreachable");
   }
 
-  auto pattern_id = AddPatternInst<SemIR::VarPattern>(
-      context, node_id, {.type_id = type_id, .subpattern_id = subpattern_id});
   context.node_stack().Push(node_id, pattern_id);
+  BeginExprRegionForPattern(context);
   return true;
 }
 
 // Handle the end of the full-pattern of a let/var declaration (before the
 // start of the initializer, if any).
 static auto EndFullPattern(Context& context) -> void {
-  auto scope_id = context.scope_stack().PeekNameScopeId();
-  if (scope_id.has_value() &&
-      context.name_scopes().Get(scope_id).is_interface_definition()) {
+  EndExprRegionForPattern(context, context.node_stack());
+  if (context.name_scopes().InstIs<SemIR::InterfaceWithSelfDecl>(
+          context.scope_stack().PeekNameScopeId())) {
     // Don't emit NameBindingDecl for an associated constant, because it will
     // always be empty.
     context.pattern_block_stack().PopAndDiscard();
     return;
   }
-  auto pattern_block_id = context.pattern_block_stack().Pop();
-  AddInst<SemIR::NameBindingDecl>(context, context.node_stack().PeekNodeId(),
-                                  {.pattern_block_id = pattern_block_id});
 
-  // Emit storage for any `var`s in the pattern now.
-  bool returned =
-      context.decl_introducer_state_stack().innermost().modifier_set.HasAnyOf(
-          KeywordModifierSet::Returned);
-  AddPatternVarStorage(context, pattern_block_id, returned);
+  // For non-static class fields, a `FieldDecl` has been created; skip
+  // creating a name binding and var storage.
+  if (InNonStaticFieldDecl(context)) {
+    return;
+  }
+}
+
+static auto StartPatternInitializer(Context& context) -> bool {
+  if (UseGlobalInit(context)) {
+    context.global_init().Resume();
+  }
+  context.full_pattern_stack().StartPatternInitializer();
+  return true;
+}
+
+static auto EndPatternInitializer(Context& context) -> void {
+  if (UseGlobalInit(context)) {
+    context.global_init().Suspend();
+  }
+  context.full_pattern_stack().EndPatternInitializer();
 }
 
 static auto HandleInitializer(Context& context, Parse::NodeId node_id) -> bool {
   EndFullPattern(context);
-  if (context.scope_stack().PeekIndex() == ScopeIndex::Package) {
-    context.global_init().Resume();
-  }
   context.node_stack().Push(node_id);
-  context.full_pattern_stack().StartPatternInitializer();
+  StartPatternInitializer(context);
   return true;
 }
 
@@ -162,10 +205,13 @@ auto HandleParseNode(Context& context, Parse::LetInitializerId node_id)
 
 auto HandleParseNode(Context& context,
                      Parse::AssociatedConstantInitializerId node_id) -> bool {
+  EndFullPattern(context);
   auto interface_decl =
       context.scope_stack().GetCurrentScopeAs<SemIR::InterfaceWithSelfDecl>();
   EndAssociatedConstantDeclRegion(context, interface_decl.interface_id);
-  return HandleInitializer(context, node_id);
+  context.node_stack().Push(node_id);
+  StartPatternInitializer(context);
+  return true;
 }
 
 auto HandleParseNode(Context& context, Parse::VariableInitializerId node_id)
@@ -173,10 +219,33 @@ auto HandleParseNode(Context& context, Parse::VariableInitializerId node_id)
   return HandleInitializer(context, node_id);
 }
 
-auto HandleParseNode(Context& context, Parse::FieldInitializerId node_id)
-    -> bool {
-  context.node_stack().Push(node_id);
-  return true;
+// Make a default initialization expression for a `var` declaration.
+static auto MakeDefaultInit(Context& context, SemIR::LocId loc_id,
+                            SemIR::InstId pattern_id) -> SemIR::InstId {
+  loc_id = context.insts().GetLocIdForDesugaring(loc_id);
+
+  // Extract the matched type from the pattern.
+  //
+  // TODO: Diagnose if the pattern doesn't have a type, for example `var 123;`
+  // or `var a: auto;`.
+  auto pattern_type_id = context.insts().Get(pattern_id).type_id();
+  auto type_inst_id = context.types().GetTypeInstId(
+      SemIR::ExtractScrutineeType(context.sem_ir(), pattern_type_id));
+  if (type_inst_id == SemIR::ErrorInst::InstId) {
+    return SemIR::ErrorInst::InstId;
+  }
+
+  // Form `Type as Core.DefaultOrUnformed`.
+  auto interface_id =
+      LookupNameInCore(context, loc_id, CoreIdentifier::DefaultOrUnformed);
+  auto interface_type = ExprAsType(context, loc_id, interface_id);
+  auto facet_id = ConvertToValueOfType(context, loc_id, type_inst_id,
+                                       interface_type.type_id);
+
+  // Form a call to `facet.Op()`.
+  auto op_name_id = context.core_identifiers().AddNameId(CoreIdentifier::Op);
+  auto op_id = PerformMemberAccess(context, loc_id, facet_id, op_name_id);
+  return PerformCall(context, loc_id, op_id, {});
 }
 
 namespace {
@@ -197,30 +266,39 @@ struct DeclInfo {
 template <const Lex::TokenKind& IntroducerTokenKind,
           const Parse::NodeKind& IntroducerNodeKind,
           const Parse::NodeKind& InitializerNodeKind>
-static auto HandleDecl(Context& context) -> DeclInfo {
+static auto HandleDecl(Context& context, Parse::NodeId node_id) -> DeclInfo {
   DeclInfo decl_info = DeclInfo();
+  bool in_non_static_field_decl = InNonStaticFieldDecl(context);
 
   // Handle the optional initializer.
   if (context.node_stack().PeekNextIs(InitializerNodeKind)) {
     decl_info.init_id = context.node_stack().PopExpr();
     context.node_stack().PopAndDiscardSoloNodeId<InitializerNodeKind>();
-    if (context.scope_stack().PeekIndex() == ScopeIndex::Package) {
-      context.global_init().Suspend();
-    }
-    context.full_pattern_stack().EndPatternInitializer();
+    EndPatternInitializer(context);
   } else {
+    EndFullPattern(context);
+
     // For an associated constant declaration, handle the completed declaration
     // now. We will have done this at the `=` if there was an initializer.
-    if (IntroducerNodeKind == Parse::NodeKind::AssociatedConstantIntroducer) {
+    if constexpr (IntroducerNodeKind ==
+                  Parse::NodeKind::AssociatedConstantIntroducer) {
       auto interface_decl =
           context.scope_stack()
               .GetCurrentScopeAs<SemIR::InterfaceWithSelfDecl>();
       EndAssociatedConstantDeclRegion(context, interface_decl.interface_id);
     }
 
-    EndFullPattern(context);
+    // A non-class variable declaration without an explicit initializer
+    // is initialized by calling `(T as Core.DefaultOrUnformed).Op()`.
+    if (!in_non_static_field_decl) {
+      if constexpr (IntroducerNodeKind == Parse::NodeKind::VariableIntroducer) {
+        StartPatternInitializer(context);
+        decl_info.init_id = MakeDefaultInit(context, node_id,
+                                            context.node_stack().PeekPattern());
+        EndPatternInitializer(context);
+      }
+    }
   }
-  context.full_pattern_stack().PopFullPattern();
 
   decl_info.pattern_id = context.node_stack().PopPattern();
 
@@ -233,8 +311,7 @@ static auto HandleDecl(Context& context) -> DeclInfo {
       context.name_scopes()
           .GetInstIfValid(context.scope_stack().PeekNameScopeId())
           .second;
-  decl_info.introducer =
-      context.decl_introducer_state_stack().Pop<IntroducerTokenKind>();
+  decl_info.introducer = context.decl_introducer_state_stack().innermost();
   CheckAccessModifiersOnDecl(context, decl_info.introducer, parent_scope_inst);
 
   return decl_info;
@@ -243,7 +320,7 @@ static auto HandleDecl(Context& context) -> DeclInfo {
 auto HandleParseNode(Context& context, Parse::LetDeclId node_id) -> bool {
   auto decl_info =
       HandleDecl<Lex::TokenKind::Let, Parse::NodeKind::LetIntroducer,
-                 Parse::NodeKind::LetInitializer>(context);
+                 Parse::NodeKind::LetInitializer>(context, node_id);
 
   LimitModifiersOnDecl(
       context, decl_info.introducer,
@@ -253,10 +330,12 @@ auto HandleParseNode(Context& context, Parse::LetDeclId node_id) -> bool {
   // constant. We use this rather than `LimitModifiersOnDecl` to get a more
   // specific error.
   RequireDefaultFinalOnlyInInterfaces(context, decl_info.introducer,
-                                      SemIR::NameScopeId::None);
+                                      SemIR::NameScopeId::None,
+                                      /*is_definition=*/false);
 
   if (decl_info.init_id.has_value()) {
-    LocalPatternMatch(context, decl_info.pattern_id, decl_info.init_id);
+    LocalPatternMatch(context, node_id, decl_info.pattern_id,
+                      decl_info.init_id);
   } else {
     CARBON_DIAGNOSTIC(
         ExpectedInitializerAfterLet, Error,
@@ -264,15 +343,34 @@ auto HandleParseNode(Context& context, Parse::LetDeclId node_id) -> bool {
     context.emitter().Emit(LocIdForDiagnostics::TokenOnly(node_id),
                            ExpectedInitializerAfterLet);
   }
+
+  auto pattern_block_id = context.pattern_block_stack().Pop();
+  if (!InNonStaticFieldDecl(context)) {
+    AddInst<SemIR::NameBindingDecl>(context, node_id,
+                                    {.pattern_block_id = pattern_block_id});
+
+    // Objects created in a name binding declaration live until the end of the
+    // scope.
+    context.scope_stack().DeferCleanups();
+  }
+
+  context.full_pattern_stack().PopFullPattern();
+
+  // Keep the introducer on the stack until we've finished processing the
+  // declaration so we can detect when we're processing an initializer for a
+  // global let or var.
+  context.decl_introducer_state_stack().Pop<Lex::TokenKind::Let>();
   return true;
 }
 
 auto HandleParseNode(Context& context, Parse::AssociatedConstantDeclId node_id)
     -> bool {
-  auto decl_info =
-      HandleDecl<Lex::TokenKind::Let,
-                 Parse::NodeKind::AssociatedConstantIntroducer,
-                 Parse::NodeKind::AssociatedConstantInitializer>(context);
+  auto decl_info = HandleDecl<Lex::TokenKind::Let,
+                              Parse::NodeKind::AssociatedConstantIntroducer,
+                              Parse::NodeKind::AssociatedConstantInitializer>(
+      context, node_id);
+  context.full_pattern_stack().PopFullPattern();
+  context.decl_introducer_state_stack().Pop<Lex::TokenKind::Let>();
 
   LimitModifiersOnDecl(
       context, decl_info.introducer,
@@ -320,40 +418,30 @@ auto HandleParseNode(Context& context, Parse::AssociatedConstantDeclId node_id)
   return true;
 }
 
-auto HandleParseNode(Context& context, Parse::VariableDeclId /*node_id*/)
-    -> bool {
+auto HandleParseNode(Context& context, Parse::VariableDeclId node_id) -> bool {
   auto decl_info =
       HandleDecl<Lex::TokenKind::Var, Parse::NodeKind::VariableIntroducer,
-                 Parse::NodeKind::VariableInitializer>(context);
+                 Parse::NodeKind::VariableInitializer>(context, node_id);
 
-  LimitModifiersOnDecl(
-      context, decl_info.introducer,
-      KeywordModifierSet::Access | KeywordModifierSet::Returned);
+  LimitModifiersOnDecl(context, decl_info.introducer,
+                       KeywordModifierSet::Access |
+                           KeywordModifierSet::Returned |
+                           KeywordModifierSet::Static);
 
-  LocalPatternMatch(context, decl_info.pattern_id, decl_info.init_id);
-  return true;
-}
+  LocalPatternMatch(context, node_id, decl_info.pattern_id, decl_info.init_id);
 
-auto HandleParseNode(Context& context, Parse::FieldDeclId node_id) -> bool {
-  if (context.node_stack().PeekNextIs(Parse::NodeKind::FieldInitializer)) {
-    // TODO: In a class scope, we should instead save the initializer
-    // somewhere so that we can use it as a default.
-    context.TODO(node_id, "Field initializer");
-    context.node_stack().PopExpr();
-    context.node_stack()
-        .PopAndDiscardSoloNodeId<Parse::NodeKind::FieldInitializer>();
+  auto pattern_block_id = context.pattern_block_stack().Pop();
+  if (!InNonStaticFieldDecl(context)) {
+    AddInst<SemIR::NameBindingDecl>(context, node_id,
+                                    {.pattern_block_id = pattern_block_id});
+
+    // Objects created in a name binding declaration live until the end of the
+    // scope.
+    context.scope_stack().DeferCleanups();
   }
 
-  context.node_stack()
-      .PopAndDiscardSoloNodeId<Parse::NodeKind::FieldIntroducer>();
-  auto parent_scope_inst =
-      context.name_scopes()
-          .GetInstIfValid(context.scope_stack().PeekNameScopeId())
-          .second;
-  auto introducer =
-      context.decl_introducer_state_stack().Pop<Lex::TokenKind::Var>();
-  CheckAccessModifiersOnDecl(context, introducer, parent_scope_inst);
-  LimitModifiersOnDecl(context, introducer, KeywordModifierSet::Access);
+  context.full_pattern_stack().PopFullPattern();
+  context.decl_introducer_state_stack().Pop<Lex::TokenKind::Var>();
   return true;
 }
 

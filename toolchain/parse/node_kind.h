@@ -6,7 +6,9 @@
 #define CARBON_TOOLCHAIN_PARSE_NODE_KIND_H_
 
 #include <cstdint>
+#include <optional>
 
+#include "common/check.h"
 #include "common/enum_base.h"
 #include "common/ostream.h"
 #include "toolchain/lex/token_kind.h"

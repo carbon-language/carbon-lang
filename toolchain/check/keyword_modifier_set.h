@@ -19,6 +19,7 @@ enum class ModifierOrder : int8_t {
   Extern,
   Extend,
   Decl,
+  Static,
   Evaluation,
   Last = Evaluation
 };
@@ -49,6 +50,9 @@ enum class ModifierOrder : int8_t {
   X(Returned)                                                                \
   X(Virtual)                                                                 \
                                                                              \
+  /* Static is standalone. */                                                \
+  X(Static)                                                                  \
+                                                                             \
   /* Eval and MustEval are mutually exclusive. */                            \
   X(Eval)                                                                    \
   X(MustEval)
@@ -67,6 +71,7 @@ class KeywordModifierSet : public CARBON_ENUM_MASK_BASE(KeywordModifierSet) {
   static const KeywordModifierSet Access;
   static const KeywordModifierSet Class;
   static const KeywordModifierSet Method;
+  static const KeywordModifierSet MatchFirst;
   static const KeywordModifierSet ImplDecl;
   static const KeywordModifierSet Interface;
   static const KeywordModifierSet Evaluation;
@@ -109,6 +114,12 @@ class KeywordModifierSet : public CARBON_ENUM_MASK_BASE(KeywordModifierSet) {
 
   // Returns the access kind from modifiers.
   auto GetAccessKind() const -> SemIR::AccessKind {
+    if (HasAnyOf(KeywordModifierSet::Override)) {
+      // TODO: Instead of hiding `override fn`s, we should expose them but make
+      // calls that we cannot statically devirtualize call the base class
+      // version (the one whose signature is in the vtable).
+      return SemIR::AccessKind::Hidden;
+    }
     if (HasAnyOf(KeywordModifierSet::Protected)) {
       return SemIR::AccessKind::Protected;
     }
@@ -130,12 +141,14 @@ inline constexpr KeywordModifierSet KeywordModifierSet::Class(Abstract | Base);
 inline constexpr KeywordModifierSet KeywordModifierSet::Method(Abstract |
                                                                Override |
                                                                Virtual);
+inline constexpr KeywordModifierSet KeywordModifierSet::MatchFirst(Final);
 inline constexpr KeywordModifierSet KeywordModifierSet::ImplDecl(Extend |
                                                                  Final);
 inline constexpr KeywordModifierSet KeywordModifierSet::Interface(Default |
                                                                   Final);
 inline constexpr KeywordModifierSet KeywordModifierSet::Decl(Class | Method |
-                                                             Impl | Interface |
+                                                             MatchFirst | Impl |
+                                                             Interface |
                                                              Export | Returned);
 inline constexpr KeywordModifierSet KeywordModifierSet::Evaluation(Eval |
                                                                    MustEval);
@@ -152,11 +165,11 @@ static_assert(
              .HasAnyOf(KeywordModifierSet::Evaluation),
     "Order-related sets must not overlap");
 
-#define CARBON_KEYWORD_MODIFIER_SET_IN_GROUP(Modifier)                     \
-  static_assert((KeywordModifierSet::Access | KeywordModifierSet::Extern | \
-                 KeywordModifierSet::Extend | KeywordModifierSet::Decl |   \
-                 KeywordModifierSet::Evaluation)                           \
-                    .HasAnyOf(KeywordModifierSet::Modifier),               \
+#define CARBON_KEYWORD_MODIFIER_SET_IN_GROUP(Modifier)                        \
+  static_assert((KeywordModifierSet::Access | KeywordModifierSet::Extern |    \
+                 KeywordModifierSet::Extend | KeywordModifierSet::Decl |      \
+                 KeywordModifierSet::Evaluation | KeywordModifierSet::Static) \
+                    .HasAnyOf(KeywordModifierSet::Modifier),                  \
                 "Modifier missing from all modifier sets: " #Modifier);
 CARBON_KEYWORD_MODIFIER_SET(CARBON_KEYWORD_MODIFIER_SET_IN_GROUP)
 #undef CARBON_KEYWORD_MODIFIER_SET_IN_GROUP

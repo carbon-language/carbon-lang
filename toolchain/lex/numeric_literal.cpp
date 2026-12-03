@@ -6,27 +6,57 @@
 
 #include <algorithm>
 #include <bitset>
+#include <cmath>
 #include <iterator>
 #include <optional>
 
 #include "common/check.h"
+#include "llvm/ADT/APInt.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/Support/FormatVariadicDetails.h"
+#include "toolchain/base/int.h"
+#include "toolchain/base/shared_value_stores.h"
+#include "toolchain/base/value_ids.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/lex/character_set.h"
 #include "toolchain/lex/helpers.h"
 
 namespace Carbon::Lex {
 
-auto NumericLiteral::Lex(llvm::StringRef source_text,
-                         bool can_form_real_literal)
-    -> std::optional<NumericLiteral> {
-  NumericLiteral result;
+namespace {
 
-  if (source_text.empty() || !IsDecimalDigit(source_text.front())) {
-    return std::nullopt;
-  }
+// The radix of a numeric literal.
+enum class Radix : int8_t {
+  Binary = 2,
+  Octal = 8,
+  Decimal = 10,
+  Hexadecimal = 16
+};
 
+// The structure of a numeric literal, as found by `ScanNumericLiteral`.
+struct NumericLiteralScan {
+  // The number of bytes in the literal.
+  int size;
+
+  // The offset of the '.' character. Set to `size` if none is present.
+  int radix_point;
+
+  // The offset of the alphabetical character introducing the exponent. In a
+  // valid literal, this will be an 'e' or a 'p', and may be followed by a '+'
+  // or a '-', but for error recovery, this may simply be the last lowercase
+  // letter in the invalid token. Always greater than or equal to radix_point.
+  // Set to `size` if none is present.
+  int exponent;
+};
+
+}  // namespace
+
+// Scans a numeric literal from the start of `source_text`, which must start
+// with a decimal digit.
+static auto ScanNumericLiteral(llvm::StringRef source_text,
+                               bool can_form_real_literal)
+    -> NumericLiteralScan {
+  NumericLiteralScan result = {};
   bool seen_plus_minus = false;
   bool seen_radix_point = false;
   bool seen_potential_exponent = false;
@@ -40,9 +70,9 @@ auto NumericLiteral::Lex(llvm::StringRef source_text,
   int n = source_text.size();
   for (; i != n; ++i) {
     char c = source_text[i];
-    if (IsAlnum(c) || c == '_') {
+    if (IsAlnum(c) || c == '_' || c == '$') {
       if (IsLower(c) && seen_radix_point && !seen_plus_minus) {
-        result.exponent_ = i;
+        result.exponent = i;
         seen_potential_exponent = true;
       }
       continue;
@@ -52,7 +82,7 @@ auto NumericLiteral::Lex(llvm::StringRef source_text,
     // an alphanumeric character.
     if (c == '.' && can_form_real_literal && i + 1 != n &&
         IsAlnum(source_text[i + 1]) && !seen_radix_point) {
-      result.radix_point_ = i;
+      result.radix_point = i;
       seen_radix_point = true;
       continue;
     }
@@ -62,8 +92,7 @@ auto NumericLiteral::Lex(llvm::StringRef source_text,
     // followed by an alphanumeric character. This '+' or '-' cannot be an
     // operator because a literal cannot end in a lowercase letter.
     if ((c == '+' || c == '-') && seen_potential_exponent &&
-        result.exponent_ == i - 1 && i + 1 != n &&
-        IsAlnum(source_text[i + 1])) {
+        result.exponent == i - 1 && i + 1 != n && IsAlnum(source_text[i + 1])) {
       // This is not possible because we don't update result.exponent after we
       // see a '+' or '-'.
       CARBON_CHECK(!seen_plus_minus, "should only consume one + or -");
@@ -74,15 +103,34 @@ auto NumericLiteral::Lex(llvm::StringRef source_text,
     break;
   }
 
-  result.text_ = source_text.substr(0, i);
+  result.size = i;
   if (!seen_radix_point) {
-    result.radix_point_ = i;
+    result.radix_point = i;
   }
   if (!seen_potential_exponent) {
-    result.exponent_ = i;
+    result.exponent = i;
+  }
+  return result;
+}
+
+auto NumericLiteral::LexOutOfLine(llvm::StringRef source_text,
+                                  bool can_form_real_literal)
+    -> NumericLiteral {
+  // Fast path for a run of decimal digits followed by the end of the text or
+  // by a byte that can't continue a numeric literal: those digits are the
+  // whole literal, without needing the general scan.
+  int size = source_text.size();
+  int num_digits = 1;
+  while (num_digits < size && IsDecimalDigit(source_text[num_digits])) {
+    ++num_digits;
+  }
+  if (num_digits == size || !IsContinuationByte(source_text[num_digits]))
+      [[likely]] {
+    return NumericLiteral(source_text.take_front(num_digits));
   }
 
-  return result;
+  return NumericLiteral(source_text.take_front(
+      ScanNumericLiteral(source_text, can_form_real_literal).size));
 }
 
 // Parser for numeric literal tokens.
@@ -91,10 +139,10 @@ auto NumericLiteral::Lex(llvm::StringRef source_text,
 // either diagnosing or extracting its meaning.
 class NumericLiteral::Parser {
  public:
-  Parser(Diagnostics::Emitter<const char*>& emitter, NumericLiteral literal);
+  Parser(Diagnostics::Emitter<SourceLoc>& emitter, NumericLiteral literal);
 
   auto IsInt() -> bool {
-    return literal_.radix_point_ == static_cast<int>(literal_.text_.size());
+    return radix_point_ == static_cast<int>(literal_.text_.size());
   }
 
   // Check that the numeric literal token is syntactically valid and
@@ -127,8 +175,13 @@ class NumericLiteral::Parser {
   auto CheckFractionalPart() -> bool;
   auto CheckExponentPart() -> bool;
 
-  Diagnostics::Emitter<const char*>& emitter_;
+  Diagnostics::Emitter<SourceLoc>& emitter_;
   NumericLiteral literal_;
+
+  // The offsets of the radix point and exponent in the literal's text. See
+  // `NumericLiteralScan`.
+  int radix_point_;
+  int exponent_;
 
   // The radix of the literal: 2, 10, or 16, for a prefix of '0b', no prefix,
   // or '0x', respectively.
@@ -150,20 +203,30 @@ class NumericLiteral::Parser {
   bool exponent_is_negative_ = false;
 };
 
-NumericLiteral::Parser::Parser(Diagnostics::Emitter<const char*>& emitter,
+NumericLiteral::Parser::Parser(Diagnostics::Emitter<SourceLoc>& emitter,
                                NumericLiteral literal)
     : emitter_(emitter), literal_(literal) {
-  int_part_ = literal.text_.substr(0, literal.radix_point_);
+  // Rescan the literal's text to find its structure. A `.` is only in the text
+  // when it can form a real literal, so allowing that finds the same structure.
+  NumericLiteralScan scan =
+      ScanNumericLiteral(literal.text_, /*can_form_real_literal=*/true);
+  CARBON_DCHECK(scan.size == static_cast<int>(literal.text_.size()));
+  radix_point_ = scan.radix_point;
+  exponent_ = scan.exponent;
+
+  int_part_ = literal.text_.substr(0, radix_point_);
   if (int_part_.consume_front("0x")) {
     radix_ = Radix::Hexadecimal;
   } else if (int_part_.consume_front("0b")) {
     radix_ = Radix::Binary;
+  } else if (int_part_.consume_front("0o")) {
+    radix_ = Radix::Octal;
   }
 
-  fract_part_ = literal.text_.substr(
-      literal.radix_point_ + 1, literal.exponent_ - literal.radix_point_ - 1);
+  fract_part_ =
+      literal.text_.substr(radix_point_ + 1, exponent_ - radix_point_ - 1);
 
-  exponent_part_ = literal.text_.substr(literal.exponent_ + 1);
+  exponent_part_ = literal.text_.substr(exponent_ + 1);
   if (!exponent_part_.consume_front("+")) {
     exponent_is_negative_ = exponent_part_.consume_front("-");
   }
@@ -176,16 +239,120 @@ auto NumericLiteral::Parser::Check() -> bool {
          CheckExponentPart();
 }
 
+// Parses a binary integer literal.
+static auto ParseBinary(llvm::StringRef digits, bool is_signed) -> llvm::APInt {
+  llvm::APInt value(
+      std::max<int>(IntStore::MinAPWidth, digits.size() + is_signed), 0);
+  int cursor = digits.size() - 1;
+  for (char c : digits) {
+    if (c == '1') {
+      value.setBit(cursor);
+    }
+    --cursor;
+  }
+  return value;
+}
+
+// Parses an octal or hexadecimal integer literal.
+template <Radix DigitRadix>
+  requires(DigitRadix == Radix::Hexadecimal || DigitRadix == Radix::Octal)
+static auto ParseOctalOrHexadecimal(llvm::StringRef digits, bool is_signed)
+    -> llvm::APInt {
+  constexpr int BitsPerDigit = DigitRadix == Radix::Hexadecimal ? 4 : 3;
+  llvm::APInt value(std::max<int>(IntStore::MinAPWidth,
+                                  digits.size() * BitsPerDigit + is_signed),
+                    0);
+  int cursor = digits.size() * BitsPerDigit - 1;
+  for (char c : digits) {
+    uint8_t digit;
+    if constexpr (DigitRadix == Radix::Octal) {
+      digit = c - '0';
+    } else {
+      digit = c <= '9' ? (c - '0') : (c - 'A' + 10);
+
+      if (digit & 0x8) {
+        value.setBit(cursor);
+      }
+      --cursor;
+    }
+    if (digit & 0x4) {
+      value.setBit(cursor);
+    }
+    --cursor;
+    if (digit & 0x2) {
+      value.setBit(cursor);
+    }
+    --cursor;
+    if (digit & 0x1) {
+      value.setBit(cursor);
+    }
+    --cursor;
+  }
+  return value;
+}
+
+// Parses a single chunk of up to 19 decimal digits.
+static auto ParseDecimalChunk(llvm::StringRef digits) -> uint64_t {
+  CARBON_DCHECK(digits.size() <= 19);
+  uint64_t chunk_val = 0;
+  for (char c : digits) {
+    chunk_val = chunk_val * 10 + (c - '0');
+  }
+  return chunk_val;
+}
+
+// Parsing decimals is complex because they're not a power of 2. We process it
+// 19 digits at a time because that's the most that fit into uint64_t, which
+// is APInt's internal unit for storage; chunking this way minimizes
+// cross-unit arithmetic.
+static auto ParseDecimal(llvm::StringRef digits, bool is_signed)
+    -> llvm::APInt {
+  // APInt performance scales based on the number of bits, so be precise.
+  // TODO: Check if this can be `constexpr` when C++26 is in use.
+  static const double bits_per_digit = std::log2(10);
+  llvm::APInt value(
+      std::max<int>(IntStore::MinAPWidth,
+                    std::ceil(digits.size() * bits_per_digit) + is_signed),
+      0);
+  static constexpr int DigitsPerChunk = 19;
+
+  // If there's only a few digits, we don't need the multiplication logic.
+  if (digits.size() <= DigitsPerChunk) {
+    value = ParseDecimalChunk(digits);
+    return value;
+  }
+
+  // For the first chunk, we set it up so that all remaining chunks will
+  // cause equivalent multiplications when adding in. This lets us only
+  // compute the multiplier once.
+  int first_chunk_size = digits.size() % DigitsPerChunk;
+  if (first_chunk_size == 0) {
+    first_chunk_size = DigitsPerChunk;
+  }
+  value = ParseDecimalChunk(digits.take_front(first_chunk_size));
+  digits = digits.drop_front(first_chunk_size);
+
+  // For each remaining chunk, multiply the value by 10^19 and add the
+  // chunk value.
+  static constexpr uint64_t Mult = 10'000'000'000'000'000'000ULL;
+  for (; !digits.empty(); digits = digits.drop_front(DigitsPerChunk)) {
+    value *= Mult;
+    value += ParseDecimalChunk(digits.take_front(DigitsPerChunk));
+  }
+  return value;
+}
+
 // Parse a string that is known to be a valid base-radix integer into an
-// APInt.  If needs_cleaning is true, the string may additionally contain '_'
-// and '.' characters that should be ignored.
+// APInt.  If `needs_cleaning` is true, the string may additionally contain '_'
+// and '.' characters that should be ignored. If `is_signed` is true, a bit is
+// kept unused for the sign.
 //
 // Ignoring '.' is used when parsing a real literal. For example, when
 // parsing 123.456e7, we want to decompose it into an integer mantissa
 // (123456) and an exponent (7 - 3 = 4), and this routine is given the
 // "123.456" to parse as the mantissa.
-static auto ParseInt(llvm::StringRef digits, NumericLiteral::Radix radix,
-                     bool needs_cleaning) -> llvm::APInt {
+static auto ParseInt(llvm::StringRef digits, Radix radix, bool needs_cleaning,
+                     bool is_signed) -> llvm::APInt {
   llvm::SmallString<32> cleaned;
   if (needs_cleaning) {
     cleaned.reserve(digits.size());
@@ -194,34 +361,36 @@ static auto ParseInt(llvm::StringRef digits, NumericLiteral::Radix radix,
     digits = cleaned;
   }
 
-  llvm::APInt value;
-  if (digits.getAsInteger(static_cast<int>(radix), value)) {
-    llvm_unreachable("should never fail");
+  digits = digits.ltrim('0');
+
+  // We don't use LLVM's `getAsInteger` because it has poor performance.
+  // Instead, we implement our own.
+  switch (radix) {
+    case Radix::Binary:
+      return ParseBinary(digits, is_signed);
+    case Radix::Octal:
+      return ParseOctalOrHexadecimal<Radix::Octal>(digits, is_signed);
+    case Radix::Decimal:
+      return ParseDecimal(digits, is_signed);
+    case Radix::Hexadecimal:
+      return ParseOctalOrHexadecimal<Radix::Hexadecimal>(digits, is_signed);
   }
-  return value;
 }
 
 auto NumericLiteral::Parser::GetMantissa() -> llvm::APInt {
   const char* end = IsInt() ? int_part_.end() : fract_part_.end();
   llvm::StringRef digits(int_part_.begin(), end - int_part_.begin());
-  return ParseInt(digits, radix_, mantissa_needs_cleaning_);
+  return ParseInt(digits, radix_, mantissa_needs_cleaning_,
+                  /*is_signed=*/true);
 }
 
 auto NumericLiteral::Parser::GetExponent() -> llvm::APInt {
   // Compute the effective exponent from the specified exponent, if any,
   // and the position of the radix point.
-  llvm::APInt exponent(64, 0);
+  llvm::APInt exponent(IntStore::MinAPWidth, 0);
   if (!exponent_part_.empty()) {
-    exponent =
-        ParseInt(exponent_part_, Radix::Decimal, exponent_needs_cleaning_);
-
-    // The exponent is a signed integer, and the number we just parsed is
-    // non-negative, so ensure we have a wide enough representation to
-    // include a sign bit. Also make sure the exponent isn't too narrow so
-    // the calculation below can't lose information through overflow.
-    if (exponent.isSignBitSet() || exponent.getBitWidth() < 64) {
-      exponent = exponent.zext(std::max(64U, exponent.getBitWidth() + 1));
-    }
+    exponent = ParseInt(exponent_part_, Radix::Decimal,
+                        exponent_needs_cleaning_, /*is_signed=*/true);
     if (exponent_is_negative_) {
       exponent.negate();
     }
@@ -231,8 +400,11 @@ auto NumericLiteral::Parser::GetExponent() -> llvm::APInt {
   int excess_exponent = fract_part_.size();
   if (radix_ == Radix::Hexadecimal) {
     excess_exponent *= 4;
+  } else if (radix_ == Radix::Octal) {
+    excess_exponent *= 3;
   }
   exponent -= excess_exponent;
+  CARBON_CHECK(exponent.getBitWidth() >= 64, "overflow requires high width");
   if (exponent_is_negative_ && !exponent.isNegative()) {
     // We overflowed. Note that we can only overflow by a little, and only
     // from negative to positive, because exponent is at least 64 bits wide
@@ -252,22 +424,9 @@ auto NumericLiteral::Parser::CheckDigitSequence(llvm::StringRef text,
                                                 bool allow_digit_separators)
     -> CheckDigitSequenceResult {
   std::bitset<256> valid_digits;
-  switch (radix) {
-    case Radix::Binary:
-      for (char c : "01") {
-        valid_digits[static_cast<unsigned char>(c)] = true;
-      }
-      break;
-    case Radix::Decimal:
-      for (char c : "0123456789") {
-        valid_digits[static_cast<unsigned char>(c)] = true;
-      }
-      break;
-    case Radix::Hexadecimal:
-      for (char c : "0123456789ABCDEF") {
-        valid_digits[static_cast<unsigned char>(c)] = true;
-      }
-      break;
+  static constexpr llvm::StringLiteral Digits = "0123456789ABCDEF";
+  for (char c : Digits.take_front(static_cast<int>(radix))) {
+    valid_digits[static_cast<unsigned char>(c)] = true;
   }
 
   int num_digit_separators = 0;
@@ -285,17 +444,17 @@ auto NumericLiteral::Parser::CheckDigitSequence(llvm::StringRef text,
           i + 1 == n) {
         CARBON_DIAGNOSTIC(InvalidDigitSeparator, Error,
                           "misplaced digit separator in numeric literal");
-        emitter_.Emit(text.begin() + 1, InvalidDigitSeparator);
+        emitter_.Emit(text.begin() + i, InvalidDigitSeparator);
       }
       ++num_digit_separators;
       continue;
     }
 
-    CARBON_DIAGNOSTIC(
-        InvalidDigit, Error,
-        "invalid digit '{0}' in {1:=2:binary|=10:decimal|=16:hexadecimal} "
-        "numeric literal",
-        char, Diagnostics::IntAsSelect);
+    CARBON_DIAGNOSTIC(InvalidDigit, Error,
+                      "invalid digit '{0}' in "
+                      "{1:=2:binary|=8:octal|=10:decimal|=16:hexadecimal} "
+                      "numeric literal",
+                      char, Diagnostics::IntAsSelect);
     emitter_.Emit(text.begin() + i, InvalidDigit, c, static_cast<int>(radix));
     return {.ok = false};
   }
@@ -303,7 +462,9 @@ auto NumericLiteral::Parser::CheckDigitSequence(llvm::StringRef text,
   if (num_digit_separators == static_cast<int>(text.size())) {
     CARBON_DIAGNOSTIC(EmptyDigitSequence, Error,
                       "empty digit sequence in numeric literal");
-    emitter_.Emit(text.begin(), EmptyDigitSequence);
+    emitter_.Build(SourceLoc::Before(text.begin()), EmptyDigitSequence)
+        .ExtraRange(SourceLoc::Range(text))
+        .Emit();
     return {.ok = false};
   }
 
@@ -320,7 +481,9 @@ auto NumericLiteral::Parser::CheckLeadingZero() -> bool {
       int_part_ != "0") {
     CARBON_DIAGNOSTIC(UnknownBaseSpecifier, Error,
                       "unknown base specifier in numeric literal");
-    emitter_.Emit(int_part_.begin(), UnknownBaseSpecifier);
+    emitter_.Build(int_part_.begin(), UnknownBaseSpecifier)
+        .ExtraRange(SourceLoc::Range(int_part_))
+        .Emit();
     return false;
   }
   return true;
@@ -340,12 +503,17 @@ auto NumericLiteral::Parser::CheckFractionalPart() -> bool {
     return true;
   }
 
-  if (radix_ == Radix::Binary) {
-    CARBON_DIAGNOSTIC(BinaryRealLiteral, Error,
-                      "binary real number literals are not supported");
-    emitter_.Emit(literal_.text_.begin() + literal_.radix_point_,
-                  BinaryRealLiteral);
-    // Carry on and parse the binary real literal anyway.
+  if (radix_ == Radix::Binary || radix_ == Radix::Octal) {
+    CARBON_DIAGNOSTIC(
+        InvalidRealLiteralRadix, Error,
+        "{0:=2:binary|=8:octal} real number literals are not supported",
+        Diagnostics::IntAsSelect);
+    emitter_
+        .Build(literal_.text_.begin() + radix_point_, InvalidRealLiteralRadix,
+               static_cast<int>(radix_))
+        .ExtraRange(SourceLoc::Range(literal_.text_))
+        .Emit();
+    // Carry on and parse the real literal anyway.
   }
 
   // We need to remove a '.' from the mantissa.
@@ -358,16 +526,16 @@ auto NumericLiteral::Parser::CheckFractionalPart() -> bool {
 
 // Check the exponent part (if any) is valid.
 auto NumericLiteral::Parser::CheckExponentPart() -> bool {
-  if (literal_.exponent_ == static_cast<int>(literal_.text_.size())) {
+  if (exponent_ == static_cast<int>(literal_.text_.size())) {
     return true;
   }
 
   char expected_exponent_kind = (radix_ == Radix::Decimal ? 'e' : 'p');
-  if (literal_.text_[literal_.exponent_] != expected_exponent_kind) {
+  if (literal_.text_[exponent_] != expected_exponent_kind) {
     CARBON_DIAGNOSTIC(WrongRealLiteralExponent, Error,
                       "expected '{0}' to introduce exponent", char);
-    emitter_.Emit(literal_.text_.begin() + literal_.exponent_,
-                  WrongRealLiteralExponent, expected_exponent_kind);
+    emitter_.Emit(literal_.text_.begin() + exponent_, WrongRealLiteralExponent,
+                  expected_exponent_kind);
     return false;
   }
 
@@ -376,24 +544,53 @@ auto NumericLiteral::Parser::CheckExponentPart() -> bool {
   return exponent_result.ok;
 }
 
-// Parse the token and compute its value.
-auto NumericLiteral::ComputeValue(
-    Diagnostics::Emitter<const char*>& emitter) const -> Value {
-  Parser parser(emitter, *this);
+// Parses `text`, the text of a multi-character numeric literal, if it is a
+// simple decimal integer literal: at most 18 decimal digits without a leading
+// zero. Its value then always fits in an `int64_t`, as 10^18 - 1 < 2^63 - 1.
+static auto TryParseSimpleDecimalInt(llvm::StringRef text)
+    -> std::optional<int64_t> {
+  CARBON_DCHECK(text.size() > 1);
+  constexpr size_t MaxSimpleDigits = 18;
+  if (text.size() > MaxSimpleDigits || text.front() == '0') [[unlikely]] {
+    return std::nullopt;
+  }
+  int64_t value = 0;
+  for (char c : text) {
+    if (!IsDecimalDigit(c)) [[unlikely]] {
+      return std::nullopt;
+    }
+    value = value * 10 + (c - '0');
+  }
+  return value;
+}
+
+// Parse the token, compute its value, and add it to the value stores.
+auto NumericLiteral::AddValueOutOfLine(llvm::StringRef text,
+                                       SharedValueStores& value_stores,
+                                       Diagnostics::Emitter<SourceLoc>& emitter)
+    -> ValueId {
+  // Other decimal integers of up to 18 digits without a leading zero, which
+  // always fit in an `int64_t`, bypass the parser, and only build an `APInt`
+  // if they're too large to embed in their ID.
+  if (std::optional<int64_t> value = TryParseSimpleDecimalInt(text))
+      [[likely]] {
+    return value_stores.ints().Add(*value);
+  }
+
+  Parser parser(emitter, NumericLiteral(text));
 
   if (!parser.Check()) {
     return UnrecoverableError();
   }
 
   if (parser.IsInt()) {
-    return IntValue{.value = parser.GetMantissa()};
+    return value_stores.ints().AddUnsigned(parser.GetMantissa());
   }
 
-  return RealValue{
-      .radix = (parser.GetRadix() == Radix::Decimal ? Radix::Decimal
-                                                    : Radix::Binary),
-      .mantissa = parser.GetMantissa(),
-      .exponent = parser.GetExponent()};
+  return value_stores.reals().Add(
+      Real{.mantissa = parser.GetMantissa(),
+           .exponent = parser.GetExponent(),
+           .is_decimal = (parser.GetRadix() == Radix::Decimal)});
 }
 
 }  // namespace Carbon::Lex

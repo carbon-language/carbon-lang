@@ -4,7 +4,10 @@
 
 #include "toolchain/check/cpp/location.h"
 
-#include "toolchain/sem_ir/absolute_node_id.h"
+#include "clang/AST/ASTContext.h"
+#include "clang/Basic/SourceManager.h"
+#include "toolchain/lex/tokenized_buffer.h"
+#include "toolchain/sem_ir/absolute_node_ref.h"
 #include "toolchain/sem_ir/ids.h"
 
 namespace Carbon::Check {
@@ -26,7 +29,7 @@ static auto GetFileInfo(Context& context, SemIR::CheckIRId ir_id) -> FileInfo {
   if (ir_id != context.sem_ir().check_ir_id()) {
     auto import_id = context.check_ir_map().Get(ir_id);
     CARBON_CHECK(import_id.has_value());
-    file_index = import_id.index + 1;
+    file_index = context.import_irs().GetRawIndex(import_id) + 1;
 
     sem_ir = context.import_irs().Get(import_id).sem_ir;
     CARBON_CHECK(sem_ir, "Node location in nonexistent IR");
@@ -62,21 +65,81 @@ auto GetCppLocation(Context& context, SemIR::LocId loc_id)
 
   // Break down the `LocId` into an import path. If that ends in a C++ location,
   // we can just return that directly.
-  llvm::SmallVector<SemIR::AbsoluteNodeId> absolute_node_ids =
-      SemIR::GetAbsoluteNodeId(&context.sem_ir(), loc_id);
-  if (absolute_node_ids.back().check_ir_id() == SemIR::CheckIRId::Cpp) {
-    return context.sem_ir().clang_source_locs().Get(
-        absolute_node_ids.back().clang_source_loc_id());
+  llvm::SmallVector<SemIR::AbsoluteNodeRef> absolute_node_refs =
+      SemIR::GetAbsoluteNodeRef(&context.sem_ir(), loc_id);
+  const auto& final_node = absolute_node_refs.back();
+  if (final_node.is_cpp()) {
+    return final_node.file()
+        ->clang_source_locs()
+        .Get(final_node.clang_source_loc_id())
+        .getBegin();
+  }
+
+  if (!final_node.node_id().has_value()) {
+    // A non-existent NodeID implies our C++ is compiler-synthesised. Synthetic
+    // code doesn't have a physical source location to retrieve, so the Clang
+    // mapping is empty.
+    return clang::SourceLocation();
   }
 
   // This is a location in Carbon code; get or create a corresponding file in
   // Clang and build a corresponding location.
-  auto absolute_node_id = absolute_node_ids.back();
-  auto [ir, start_loc] = GetFileInfo(context, absolute_node_id.check_ir_id());
+  auto [ir, start_loc] = GetFileInfo(context, final_node.check_ir_id());
   const auto& tree = ir->parse_tree();
   auto offset =
-      tree.tokens().GetByteOffset(tree.node_token(absolute_node_id.node_id()));
+      tree.tokens().GetByteOffset(tree.node_token(final_node.node_id()));
   return start_loc.getLocWithOffset(offset);
+}
+
+auto GetCppRange(Context& context, SemIR::LocId loc_id)
+    -> clang::CharSourceRange {
+  if (!context.sem_ir().cpp_file()) {
+    return clang::CharSourceRange();
+  }
+
+  llvm::SmallVector<SemIR::AbsoluteNodeRef> absolute_node_refs =
+      SemIR::GetAbsoluteNodeRef(&context.sem_ir(), loc_id);
+  const auto& final_node = absolute_node_refs.back();
+  if (final_node.is_cpp()) {
+    auto loc = GetCppLocation(context, loc_id);
+    return clang::CharSourceRange::getTokenRange(loc, loc);
+  }
+  if (!final_node.node_id().has_value()) {
+    return clang::CharSourceRange();
+  }
+
+  auto [ir, start_loc] = GetFileInfo(context, final_node.check_ir_id());
+  const auto& tokens = ir->parse_tree().tokens();
+  auto token = ir->parse_tree().node_token(final_node.node_id());
+  // Only the file being checked has its subtrees available, since a `Context`
+  // holds the one `TreeAndSubtrees`.
+  Lex::InclusiveTokenRange token_range = {.begin = token, .end = token};
+  if (final_node.check_ir_id() == context.sem_ir().check_ir_id()) {
+    token_range = context.parse_tree_and_subtrees().GetSubtreeTokenRange(
+        final_node.node_id());
+  }
+  return clang::CharSourceRange::getCharRange(
+      start_loc.getLocWithOffset(tokens.GetByteOffset(token_range.begin)),
+      start_loc.getLocWithOffset(tokens.GetByteOffset(token_range.end) +
+                                 tokens.GetTokenText(token_range.end).size()));
+}
+
+auto AddImportIRInst(SemIR::File& file, clang::CharSourceRange clang_range)
+    -> SemIR::ImportIRInstId {
+  // Stored as its two ends: every range reaching here is a character range, so
+  // `CharSourceRange`'s token-or-character bit would always say the same thing
+  // and cost a word to say it. Rebuilt as one where it is read.
+  CARBON_CHECK(!clang_range.isTokenRange(),
+               "A token range would lose which it was; widen it first.");
+  SemIR::ClangSourceLocId clang_source_loc_id =
+      file.clang_source_locs().Add(clang_range.getAsRange());
+  return file.import_ir_insts().Add(SemIR::ImportIRInst(clang_source_loc_id));
+}
+
+auto AddImportIRInst(SemIR::File& file, clang::SourceLocation clang_source_loc)
+    -> SemIR::ImportIRInstId {
+  return AddImportIRInst(file, clang::CharSourceRange::getCharRange(
+                                   clang_source_loc, clang_source_loc));
 }
 
 }  // namespace Carbon::Check

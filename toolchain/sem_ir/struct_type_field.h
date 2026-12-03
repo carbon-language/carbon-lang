@@ -28,13 +28,20 @@ using StructTypeFieldsStore =
     BlockValueStore<StructTypeFieldsId, StructTypeField, Tag<CheckIRId>>;
 
 // See common/hashing.h. Supports canonicalization of fields.
-inline auto CarbonHashValue(const StructTypeField& value, uint64_t seed)
-    -> HashCode {
-  Hasher hasher(seed);
+inline auto CarbonHashValue(const StructTypeField& value) -> HashCode {
+  Hasher hasher;
   hasher.HashRaw(value);
   return static_cast<HashCode>(hasher);
 }
 
 }  // namespace Carbon::SemIR
+
+namespace Carbon {
+extern template class ValueStore<SemIR::StructTypeFieldsId,
+                                 llvm::MutableArrayRef<SemIR::StructTypeField>,
+                                 Tag<SemIR::CheckIRId>>;
+extern template class BlockValueStore<
+    SemIR::StructTypeFieldsId, SemIR::StructTypeField, Tag<SemIR::CheckIRId>>;
+}  // namespace Carbon
 
 #endif  // CARBON_TOOLCHAIN_SEM_IR_STRUCT_TYPE_FIELD_H_

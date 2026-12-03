@@ -73,7 +73,7 @@ class ImportIRInst : public Printable<ImportIRInst> {
   };
 };
 
-using ImportIRInstStore = ValueStore<ImportIRInstId, ImportIRInst>;
+using ImportIRInstStore = CanonicalValueStore<ImportIRInstId, ImportIRInst>;
 
 // Returns the canonical `File` and `InstId` for an entity, tracing imported
 // instructions. Note the returned `File` might not be directly imported by the
@@ -82,5 +82,11 @@ auto GetCanonicalFileAndInstId(const File* sem_ir, InstId inst_id)
     -> std::pair<const File*, InstId>;
 
 }  // namespace Carbon::SemIR
+
+namespace Carbon {
+extern template class ValueStore<SemIR::ImportIRId, SemIR::ImportIR,
+                                 Tag<SemIR::CheckIRId>>;
+extern template class ValueStore<SemIR::ImportIRInstId, SemIR::ImportIRInst>;
+}  // namespace Carbon
 
 #endif  // CARBON_TOOLCHAIN_SEM_IR_IMPORT_IR_H_

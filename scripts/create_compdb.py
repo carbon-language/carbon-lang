@@ -1,4 +1,9 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+
+# /// script
+# requires-python = ">=3.12"
+# ///
+
 
 """Create a compilation database for Clang tools like `clangd`.
 
@@ -25,11 +30,69 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 import argparse
 import json
+import os
+import pathlib
 import subprocess
 import sys
 from typing import Any, Dict
 
 import scripts_utils
+
+_CPP_EXTENSIONS = {
+    ".c",
+    ".cc",
+    ".cpp",
+    ".cxx",
+    ".c++",
+    ".C",
+    ".h",
+    ".hpp",
+    ".hxx",
+    ".h++",
+    ".hh",
+    ".H",
+    ".inc",
+    ".def",
+    ".ipp",
+    ".s",
+    ".S",
+    ".asm",
+}
+
+
+def _is_cpp_source_or_header(path: pathlib.Path) -> bool:
+    """Returns True if path is a C/C++/Assembly source or header file."""
+    if path.suffix:
+        return path.suffix in _CPP_EXTENSIONS
+    # Extensionless files (e.g. C++ standard library headers like <vector>,
+    # <string>, or CUDA/OpenMP wrappers) are headers only if located within an
+    # include directory.
+    return "include" in path.parts
+
+
+def _filter_compile_commands(
+    compdb_path: str = "compile_commands.json",
+) -> None:
+    """Removes non-source/non-header entries from compile_commands.json."""
+    if not os.path.exists(compdb_path):
+        return
+    with open(compdb_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+
+    filtered = [
+        entry
+        for entry in data
+        if _is_cpp_source_or_header(pathlib.Path(entry.get("file", "")))
+    ]
+    removed_count = len(data) - len(filtered)
+    if removed_count > 0:
+        print(
+            f"Filtered out {removed_count} non-source/non-header entries "
+            f"from {compdb_path}."
+        )
+        with open(compdb_path, "w", encoding="utf-8") as f:
+            json.dump(filtered, f, separators=(",", ":"))
+            f.write("\n")
 
 
 def _build_generated_files(
@@ -78,6 +141,9 @@ def _build_generated_files(
         # We also need the Bazel C++ runfiles that aren't "generated", but are
         # not linked into place until built.
         + ["@bazel_tools//tools/cpp/runfiles:runfiles"]
+        # Also include any deps that require `_virtual_includes` to be fully
+        # populated through a special C++ rule.
+        + ["//scripts:deps_for_clangd_tidy"],
     )
 
 
@@ -95,44 +161,6 @@ def _get_config_for_entry(entry: Dict[str, Any]) -> str:
     if not obj_file.startswith("bazel-out/"):
         return "unknown"
     return str(obj_file.split("/")[1])
-
-
-def _filter_compilation_database(file_path: str) -> None:
-    """Filters out duplicate exec-config entries from the database."""
-    print("Filtering out duplicate exec-configuration entries...")
-    try:
-        with open(file_path, "r") as f:
-            commands = json.load(f)
-    except FileNotFoundError:
-        print(f"Error: The file '{file_path}' was not found.")
-        sys.exit(1)
-    except json.JSONDecodeError:
-        print(f"Error: The file '{file_path}' is not a valid JSON file.")
-        sys.exit(1)
-
-    # We want to skip compiles that were in the "exec" configuration for tools.
-    # Because we generate compile commands for every bazel cc_* target in the
-    # main configuration, even if only used by tools, their sources should be
-    # covered and the exec configuration would simply be a duplicate.
-    #
-    # Detecting this based on the `-exec-` string in the configuration name of
-    # the directory is a bit of a hack, but even using the `--notool_deps`
-    # argument, Bazel seems to sometimes include this configuration in the query
-    # that produces the compilation database.
-    filtered_commands = [
-        entry
-        for entry in commands
-        if "-exec-" not in _get_config_for_entry(entry)
-    ]
-
-    with open(file_path, "w") as f:
-        # Use indent=4 for a human-readable, pretty-printed output file
-        json.dump(filtered_commands, f, indent=4)
-    print(
-        "Filtered out "
-        f"{len(commands) - len(filtered_commands)} "
-        "duplicate entries..."
-    )
 
 
 def main() -> None:
@@ -168,10 +196,7 @@ def main() -> None:
         bazel, args.alsologtostderr, args.dump_files, args.extra_bazel_flag
     )
 
-    print(
-        "Generating compile_commands.json (may take a few minutes)...",
-        flush=True,
-    )
+    print("Generating compile_commands.json...", flush=True)
     subprocess.run(
         [
             bazel,
@@ -179,16 +204,15 @@ def main() -> None:
         ]
         + args.extra_bazel_flag
         + [
-            "@hedron_compile_commands//:refresh_all",
+            "//:generate_compile_commands",
             "--",
+            "//... except attr(tags, '\\bmanual\\b', //...) "
+            "+ //utils/tree_sitter:test_runner",
         ]
-        + args.extra_bazel_flag
-        + [
-            "--notool_deps",
-        ]
+        + [f"--extra_aquery_arg={arg}" for arg in args.extra_bazel_flag]
     )
 
-    _filter_compilation_database("compile_commands.json")
+    _filter_compile_commands()
 
 
 if __name__ == "__main__":

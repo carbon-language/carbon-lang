@@ -5,12 +5,13 @@
 // https://adventofcode.com/2024/day/11
 
 import Core library "io";
-import Core library "range";
 
 import library "day11_common";
 import library "io_utils";
 
 class Digits {
+  impl as Core.UnformedInit {}
+
   fn Make() -> Digits {
     returned var me: Digits;
     for (digit: i32 in Core.Range(10)) {
@@ -21,7 +22,7 @@ class Digits {
     return var;
   }
 
-  fn Print[self: Self](max_depth: i32) {
+  fn Print(self, max_depth: i32) {
     for (digit: i32 in Core.Range(10)) {
       Core.PrintChar(((digit + 0x30) as u8) as char);
       Core.PrintChar(':');

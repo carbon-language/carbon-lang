@@ -31,7 +31,7 @@ struct DeclIntroducerState {
   Parse::NodeId
       ordered_modifier_node_ids[static_cast<int8_t>(ModifierOrder::Last) + 1] =
           {Parse::NodeId::None, Parse::NodeId::None, Parse::NodeId::None,
-           Parse::NodeId::None, Parse::NodeId::None};
+           Parse::NodeId::None, Parse::NodeId::None, Parse::NodeId::None};
 
   // Invariant: contains just the modifiers represented by `saw_*_modifier`.
   KeywordModifierSet modifier_set = KeywordModifierSet();
@@ -69,6 +69,11 @@ class DeclIntroducerStateStack {
   // Gets the state of declaration at the top of the stack -- the innermost
   // declaration currently being processed.
   auto innermost() -> DeclIntroducerState& { return stack_.back(); }
+
+  // Returns whether the innermost declaration is of kind `kind`.
+  auto InnermostKindIs(Lex::TokenKind kind) const -> bool {
+    return !stack_.empty() && stack_.back().kind == kind;
+  }
 
   // Finishes a declaration introducer `Kind` and returns the produced state.
   template <Lex::TokenKind::RawEnumType Kind>

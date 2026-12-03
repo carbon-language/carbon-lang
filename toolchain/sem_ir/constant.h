@@ -63,7 +63,7 @@ enum class ConstantDependence : uint8_t {
 // parameterized by the `bind_symbolic_name` constant insts that it depends on,
 // whereas an attached constant explicitly binds them to parameters of the
 // enclosing generic. It's the difference between "`Vector(T)` where `T` is some
-// value of type `type`" and "`Vector(T)` where `T` is the `T:! type` parameter
+// value of type `type`" and "`Vector(T)` where `T` is the `T: type` parameter
 // of this particular enclosing generic".
 //
 // TODO: consider instead keeping this metadata in a separate hash map keyed by
@@ -181,6 +181,32 @@ class ConstantValueStore {
     return const_id.has_value() ? GetInstId(const_id) : InstId::None;
   }
 
+  // Returns whether the underlying constant inst for the given constant is the
+  // specified type.
+  template <typename InstT>
+  auto InstIs(ConstantId const_id) const -> bool {
+    return insts_->Is<InstT>(GetInstId(const_id));
+  }
+
+  // Returns the requested instruction from the underlying constant inst.
+  auto GetInst(ConstantId const_id) const -> Inst {
+    return insts_->Get(GetInstId(const_id));
+  }
+
+  // Returns the requested instruction from the underlying constant inst, which
+  // is known to have the specified type.
+  template <typename InstT>
+  auto GetInstAs(ConstantId const_id) const -> InstT {
+    return insts_->GetAs<InstT>(GetInstId(const_id));
+  }
+
+  // Returns the requested instruction from the underlying constant inst as the
+  // specified type, if it is of the that type.
+  template <typename InstT>
+  auto TryGetInstAs(ConstantId const_id) const -> std::optional<InstT> {
+    return insts_->TryGetAs<InstT>(GetInstId(const_id));
+  }
+
   // Given an instruction, returns the unique constant instruction that is
   // equivalent to it. Returns `None` for a non-constant instruction.
   auto GetConstantInstId(InstId inst_id) const -> InstId {
@@ -242,22 +268,7 @@ class ConstantValueStore {
   auto enumerate() const -> auto { return values_.enumerate(); }
 
   // Outputs assigned constant values, and all symbolic constants.
-  auto OutputYaml(bool include_singletons) const -> Yaml::OutputMapping {
-    return Yaml::OutputMapping([&, include_singletons](
-                                   Yaml::OutputMapping::Map map) {
-      map.Add("values", Yaml::OutputMapping([&](Yaml::OutputMapping::Map map) {
-                for (auto [id, value] : values_.enumerate()) {
-                  if (!include_singletons && IsSingletonInstId(id)) {
-                    continue;
-                  }
-                  if (!value.has_value() || value.is_constant()) {
-                    map.Add(PrintToString(id), Yaml::OutputScalar(value));
-                  }
-                }
-              }));
-      map.Add("symbolic_constants", symbolic_constants_.OutputYaml());
-    });
-  }
+  auto OutputYaml(bool include_singletons) const -> Yaml::OutputMapping;
 
   // The tag used in ConstantIds for concrete constants.
   using ConcreteIdTagType = IdTag<SemIR::ConstantId, Tag<SemIR::CheckIRId>>;
@@ -321,6 +332,10 @@ class ConstantStore {
   // constant is new.
   auto GetOrAdd(Inst inst, ConstantDependence dependence) -> ConstantId;
 
+  // Gets the existing constant ID for this value. The constant is required to
+  // already exist.
+  auto Get(Inst inst) const -> ConstantId;
+
   // Collects memory usage of members.
   auto CollectMemUsage(MemUsage& mem_usage, llvm::StringRef label) const
       -> void {
@@ -341,5 +356,13 @@ class ConstantStore {
 };
 
 }  // namespace Carbon::SemIR
+
+namespace Carbon {
+extern template class ValueStore<SemIR::InstId, SemIR::ConstantId,
+                                 Tag<SemIR::CheckIRId>>;
+extern template class ValueStore<SemIR::ConstantId::SymbolicId,
+                                 SemIR::SymbolicConstant,
+                                 Tag<SemIR::CheckIRId>>;
+}  // namespace Carbon
 
 #endif  // CARBON_TOOLCHAIN_SEM_IR_CONSTANT_H_

@@ -4,11 +4,14 @@
 
 package Core library "prelude/types/maybe_unformed";
 
+import library "prelude/default";
 import library "prelude/destroy";
 
 private fn MakeMaybeUnformed(t: type) -> type = "maybe_unformed.make_type";
 
 // TODO: This should probably support non-destructible types.
-class MaybeUnformed(T:! Destroy) {
+class MaybeUnformed(T: Destroy) {
   adapt MakeMaybeUnformed(T);
 }
+
+impl forall [T: Destroy] MaybeUnformed(T) as UnformedInit {}

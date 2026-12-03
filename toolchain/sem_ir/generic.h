@@ -43,7 +43,7 @@ struct Generic : public Printable<Generic> {
   InstBlockId bindings_id;
   // The self specific of this generic, which is a specific where every generic
   // parameter's argument is that same parameter. For example, the self specific
-  // of `Vector(T:! type)` is `Vector(T)`.
+  // of `Vector(T: type)` is `Vector(T)`.
   SpecificId self_specific_id;
 
   // The following members are set at the end of the corresponding region of the
@@ -72,9 +72,16 @@ class GenericStore : public ValueStore<GenericId, Generic, Tag<CheckIRId>> {
 // values for the compile-time parameters themselves.
 struct Specific : Printable<Specific> {
   auto Print(llvm::raw_ostream& out) const -> void {
+    auto print_block = [&](llvm::StringLiteral region, InstBlockId id,
+                           bool has_error) {
+      out << ", " << region << "_block_id: " << id << ", " << region
+          << "_has_error: " << has_error;
+    };
     out << "{generic: " << generic_id << ", args: " << args_id
-        << ", decl_block_id: " << decl_block_id
-        << ", definition_block_id: " << definition_block_id << "}";
+        << ", identified: " << identified;
+    print_block("decl", decl_block_id, decl_block_has_error);
+    print_block("definition", definition_block_id, definition_block_has_error);
+    out << "}";
   }
 
   // Returns true if this specific has never been resolved. Such specifics are
@@ -94,11 +101,36 @@ struct Specific : Printable<Specific> {
                ? decl_block_id
                : definition_block_id;
   }
+  // Sets the specified value block of this specific.
+  auto SetValueBlock(GenericInstIndex::Region region, InstBlockId inst_block_id)
+      -> void {
+    auto& value_block_id = region == GenericInstIndex::Region::Declaration
+                               ? decl_block_id
+                               : definition_block_id;
+    CARBON_CHECK(!value_block_id.has_value(), "Value block set twice");
+    value_block_id = inst_block_id;
+  }
+
+  // Returns whether either block has an error.
+  auto HasError() const -> bool {
+    return decl_block_has_error || definition_block_has_error;
+  }
+  // Sets that one of the blocks has an error.
+  auto SetHasError(GenericInstIndex::Region region) -> void {
+    if (region == SemIR::GenericInstIndex::Declaration) {
+      decl_block_has_error = true;
+    } else {
+      definition_block_has_error = true;
+    }
+  }
 
   // The generic that this is a specific version of.
   GenericId generic_id;
   // Argument values, corresponding to the bindings in `Generic::bindings_id`.
   InstBlockId args_id;
+  // A boolean value: whether the specific is formed as part of identifying a
+  // facet type.
+  int32_t identified [[clang::require_explicit_initialization]];
 
   // The following members are set when the corresponding region of the specific
   // is resolved.
@@ -107,6 +139,11 @@ struct Specific : Printable<Specific> {
   InstBlockId decl_block_id = InstBlockId::None;
   // The value block for the definition region of the specific.
   InstBlockId definition_block_id = InstBlockId::None;
+
+  // Whether the corresponding block contains an error. These are stored
+  // directly on Specific so that they pack together.
+  bool decl_block_has_error = false;
+  bool definition_block_has_error = false;
 };
 
 // Provides storage for deduplicated specifics, which represent generics plus
@@ -122,7 +159,8 @@ class SpecificStore : public Yaml::Printable<SpecificStore> {
   // and argument list. Returns the ID of the specific. The argument IDs must be
   // for instructions in the constant block, and must be a canonical instruction
   // block ID.
-  auto GetOrAdd(GenericId generic_id, InstBlockId args_id) -> SpecificId;
+  auto GetOrAdd(GenericId generic_id, InstBlockId args_id, bool identified)
+      -> SpecificId;
 
   // Gets the specific with the given ID.
   auto Get(SpecificId specific_id) const -> const Specific& {
@@ -139,6 +177,12 @@ class SpecificStore : public Yaml::Printable<SpecificStore> {
   auto GetArgsOrEmpty(SpecificId specific_id) const -> InstBlockId {
     return specific_id.has_value() ? Get(specific_id).args_id
                                    : InstBlockId::Empty;
+  }
+
+  // Gets whether the specific has an error in either block. If `Empty` or
+  // `None` is passed, the result would always be false.
+  auto HasError(SpecificId specific_id) const -> bool {
+    return specific_id.has_value() ? Get(specific_id).HasError() : false;
   }
 
   // These are to support printable structures, and are not guaranteed.
@@ -197,5 +241,12 @@ auto GetTypeOfInstInSpecific(const File& specific_ir, SpecificId specific_id,
     -> std::pair<const File*, TypeId>;
 
 }  // namespace Carbon::SemIR
+
+namespace Carbon {
+extern template class ValueStore<SemIR::GenericId, SemIR::Generic,
+                                 Tag<SemIR::CheckIRId>>;
+extern template class ValueStore<SemIR::SpecificId, SemIR::Specific,
+                                 Tag<SemIR::CheckIRId>>;
+}  // namespace Carbon
 
 #endif  // CARBON_TOOLCHAIN_SEM_IR_GENERIC_H_

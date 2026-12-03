@@ -7,18 +7,26 @@
 #include "clang/Sema/Initialization.h"
 #include "clang/Sema/Overload.h"
 #include "clang/Sema/Sema.h"
+#include "toolchain/base/kind_switch.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/import.h"
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/overload_resolution.h"
 #include "toolchain/check/cpp/type_mapping.h"
+#include "toolchain/check/custom_witness.h"
 #include "toolchain/check/function.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/interface.h"
+#include "toolchain/check/literal.h"
+#include "toolchain/check/name_lookup.h"
+#include "toolchain/check/pattern.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
+#include "toolchain/sem_ir/clang_decl.h"
 #include "toolchain/sem_ir/cpp_initializer_list.h"
+#include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -32,9 +40,12 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
     -> std::optional<clang::OverloadedOperatorKind> {
   switch (interface_name) {
       // Unary operators.
-    case CoreIdentifier::Destroy:
+    case CoreIdentifier::DestroyImpl:
+    case CoreIdentifier::SubobjectDestroy:
+    case CoreIdentifier::SelfDestruct:
     case CoreIdentifier::As:
     case CoreIdentifier::ImplicitAs:
+    case CoreIdentifier::Iterate:
     case CoreIdentifier::UnsafeAs:
     case CoreIdentifier::Copy: {
       // TODO: Support destructors and conversions.
@@ -190,6 +201,12 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
       return clang::OO_Subscript;
     }
 
+    // C++ `operator[]` is found through `IndexWith`, which subscripting falls
+    // back to.
+    case CoreIdentifier::IndirectIndexWith: {
+      return std::nullopt;
+    }
+
     default: {
       context.TODO(loc_id, llvm::formatv("Unsupported operator interface `{0}`",
                                          interface_name));
@@ -246,14 +263,9 @@ static auto MakeCppStdInitializerListMake(Context& context, SemIR::LocId loc_id,
                                .type_id = GetSingletonType(
                                    context, SemIR::IntLiteralType::TypeInstId),
                                .int_id = context.ints().Add(size)}));
-  auto array_type_inst_id = AddTypeInst(
-      context, SemIR::LocIdAndInst::UncheckedLoc(
-                   loc_id, SemIR::ArrayType{
-                               .type_id = SemIR::TypeType::TypeId,
-                               .bound_id = bound_id,
-                               .element_type_inst_id = element_type_inst_id}));
   auto array_type_id =
-      context.types().GetTypeIdForTypeInstId(array_type_inst_id);
+      MakeArrayType(context, loc_id, element_type_inst_id, bound_id).type_id;
+  TryToCompleteType(context, array_type_id, loc_id);
 
   // Create a builtin function to perform the conversion from array type to
   // initializer list type. We name the synthesized function as if it were a
@@ -265,7 +277,9 @@ static auto MakeCppStdInitializerListMake(Context& context, SemIR::LocId loc_id,
                                 {.parent_scope_id = init_list_class.scope_id,
                                  .name_id = init_list_class.name_id,
                                  .param_type_ids = {array_type_id},
-                                 .return_type_id = init_list_type_id});
+                                 .param_kinds = {ParamPatternKind::Value},
+                                 .return_form = ReturnExprAsForm(
+                                     context, loc_id, init_list_type_inst_id)});
 
   auto& function = context.functions().Get(function_id);
   CARBON_CHECK(IsValidBuiltinDeclaration(
@@ -282,44 +296,67 @@ static auto MakeCppStdInitializerListMake(Context& context, SemIR::LocId loc_id,
 static auto GetConversionSignatureToImport(
     Context& context, SemIR::InstId source_id,
     clang::InitializationSequence::StepKind step_kind,
-    clang::FunctionDecl* function_decl) -> SemIR::ClangDeclKey::Signature {
+    clang::FunctionDecl* function_decl, clang::DeclAccessPair found_decl,
+    clang::Expr* arg_expr) -> SemIR::ClangDeclSignatureId {
+  auto signature_kind = SemIR::ClangDeclSignature::Normal;
+  clang::Expr* self_expr = nullptr;
+  llvm::ArrayRef<clang::Expr*> arg_exprs(arg_expr);
+
   // If we're performing a constructor initialization from a list, form a
   // function signature that takes a single tuple or struct pattern
   // instead of a function signature with one parameter per C++ parameter.
   if (step_kind ==
       clang::InitializationSequence::SK_ConstructorInitializationFromList) {
+    // Initialization from a tuple `(a, b, c)` results in a constructor
+    // function that takes a tuple pattern:
+    //
+    //   fn Class.Class((a: A, b: B, c: C)) -> Class;
+    //
     // The source type should always be a tuple type, because we don't support
     // C++ initialization from struct types.
     auto tuple_type = context.types().TryGetAs<SemIR::TupleType>(
         context.insts().Get(source_id).type_id());
     CARBON_CHECK(tuple_type, "List initialization from non-tuple type");
-
-    // Initialization from a tuple `(a, b, c)` results in a constructor
-    // function that takes a tuple pattern:
-    //
-    //   fn Class.Class((a: A, b: B, c: C)) -> Class;
-    return {
-        .kind = SemIR::ClangDeclKey::Signature::Kind::TuplePattern,
-        .num_params = static_cast<int32_t>(
-            context.inst_blocks().Get(tuple_type->type_elements_id).size())};
+    arg_exprs = cast<clang::InitListExpr>(arg_expr)->inits();
+    signature_kind = SemIR::ClangDeclSignature::TuplePattern;
   }
 
-  // Any other initialization using a constructor is calling a converting
-  // constructor:
-  //
-  //   fn Class.Class(a: A) -> Class;
+  // In order to determine how to map the parameters, we need to build the
+  // conversion sequence(s) again. Clang already threw them away. The only way
+  // to do this is to "redo" overload resolution with our single candidate.
+  clang::OverloadCandidateSet candidates(
+      function_decl->getLocation(),
+      clang::OverloadCandidateSet::CSK_InitByUserDefinedConversion);
+
   if (isa<clang::CXXConstructorDecl>(function_decl)) {
-    return {.kind = SemIR::ClangDeclKey::Signature::Kind::Normal,
-            .num_params = 1};
+    // This is either tuple list initialization as described above or a
+    // constructor call:
+    //
+    //   fn Class.Class(a: A) -> Class;
+    context.clang_sema().AddOverloadCandidate(function_decl, found_decl,
+                                              arg_exprs, candidates);
+  } else {
+    // Otherwise, the initialization is calling a conversion function
+    // `Source::operator Dest`:
+    //
+    //   fn Source.<conversion function>(self: Source) -> Dest;
+    auto* conversion_decl = cast<clang::CXXConversionDecl>(function_decl);
+    self_expr = arg_expr;
+    arg_exprs = {};
+    context.clang_sema().AddMethodCandidate(
+        conversion_decl, found_decl, conversion_decl->getParent(),
+        self_expr->getType(), self_expr->Classify(context.ast_context()),
+        arg_exprs, candidates);
   }
 
-  // Otherwise, the initialization is calling a conversion function
-  // `Source::operator Dest`:
-  //
-  //   fn Source.<conversion function>[self: Source]() -> Dest;
-  CARBON_CHECK(isa<clang::CXXConversionDecl>(function_decl));
-  return {.kind = SemIR::ClangDeclKey::Signature::Kind::Normal,
-          .num_params = 0};
+  clang::OverloadCandidateSet::iterator best;
+  auto result = candidates.BestViableFunction(
+      context.clang_sema(), function_decl->getLocation(), best);
+  CARBON_CHECK(result == clang::OverloadingResult::OR_Success ||
+               result == clang::OverloadingResult::OR_Deleted);
+
+  return ComputeClangDeclSignatureFromBestViableFunction(
+      context, best, self_expr, arg_exprs, signature_kind);
 }
 
 static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
@@ -399,10 +436,12 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
 
         sema.MarkFunctionReferenced(loc, step.Function.Function);
 
-        auto signature = GetConversionSignatureToImport(
-            context, source_id, step.Kind, step.Function.Function);
+        SemIR::ClangDeclSignatureId signature_id =
+            GetConversionSignatureToImport(context, source_id, step.Kind,
+                                           step.Function.Function,
+                                           step.Function.FoundDecl, arg_expr);
         auto result_id = ImportCppFunctionDecl(
-            context, loc_id, step.Function.Function, signature);
+            context, loc_id, step.Function.Function, signature_id);
         if (auto fn_decl = context.insts().TryGetAsWithId<SemIR::FunctionDecl>(
                 result_id)) {
           CheckCppOverloadAccess(context, loc_id, step.Function.FoundDecl,
@@ -452,13 +491,261 @@ static auto LookupCppConversion(Context& context, SemIR::LocId loc_id,
   return SemIR::InstId::None;
 }
 
+namespace {
+// Information about a C++ overloaded operator that we might map into a Carbon
+// builtin function.
+struct OverloadedOperatorInfo {
+  enum ReturnType { FirstArgType, Bool };
+
+  // The name of the interface containing the operator function. This affects
+  // the mangled name and canonicalization of Generated functions.
+  //
+  // This must always be set, so we pick a default value that does not represent
+  // an interface, so is never correct.
+  CoreIdentifier interface_name = CoreIdentifier::VoidBase;
+
+  // The name for the function used to implement this operator. This is usually
+  // `Op`. This mostly only affects the mangled name, but might show up in
+  // diagnostics.
+  CoreIdentifier op_name = CoreIdentifier::Op;
+
+  // The builtin function used to implement this operator. For now we're only
+  // supporting enum types, so this should be an int builtin.
+  SemIR::BuiltinFunctionKind builtin_kind = SemIR::BuiltinFunctionKind::None;
+
+  // The return type to produce for the overloaded operator.
+  ReturnType return_type;
+};
+}  // namespace
+
+// Determine what kind of Carbon builtin function should be used to represent
+// the given C++ overloaded operator.
+static auto GetBuiltinOperatorInfo(clang::OverloadedOperatorKind kind)
+    -> OverloadedOperatorInfo {
+  using OperatorTable =
+      std::array<OverloadedOperatorInfo, clang::NUM_OVERLOADED_OPERATORS>;
+  static constexpr OperatorTable OpTable = [] {
+    OperatorTable table = {};
+
+    // Bitwise operators. In C++, the return type is computed with the usual
+    // arithmetic conversions, but we will just use the type of the arguments.
+    table[clang::OO_Amp] = {
+        .interface_name = CoreIdentifier::BitAndWith,
+        .builtin_kind = SemIR::BuiltinFunctionKind::IntAnd,
+        .return_type = OverloadedOperatorInfo::ReturnType::FirstArgType};
+    table[clang::OO_Pipe] = {
+        .interface_name = CoreIdentifier::BitOrWith,
+        .builtin_kind = SemIR::BuiltinFunctionKind::IntOr,
+        .return_type = OverloadedOperatorInfo::ReturnType::FirstArgType};
+    table[clang::OO_Caret] = {
+        .interface_name = CoreIdentifier::BitXorWith,
+        .builtin_kind = SemIR::BuiltinFunctionKind::IntXor,
+        .return_type = OverloadedOperatorInfo::ReturnType::FirstArgType};
+    table[clang::OO_Tilde] = {
+        .interface_name = CoreIdentifier::BitComplement,
+        .builtin_kind = SemIR::BuiltinFunctionKind::IntComplement,
+        .return_type = OverloadedOperatorInfo::ReturnType::FirstArgType};
+
+    // Comparison operators.
+    table[clang::OO_EqualEqual] = {
+        .interface_name = CoreIdentifier::OrderedWith,
+        .op_name = CoreIdentifier::Equal,
+        .builtin_kind = SemIR::BuiltinFunctionKind::IntEq,
+        .return_type = OverloadedOperatorInfo::ReturnType::Bool};
+    table[clang::OO_ExclaimEqual] = {
+        .interface_name = CoreIdentifier::OrderedWith,
+        .op_name = CoreIdentifier::NotEqual,
+        .builtin_kind = SemIR::BuiltinFunctionKind::IntNeq,
+        .return_type = OverloadedOperatorInfo::ReturnType::Bool};
+    table[clang::OO_Less] = {
+        .interface_name = CoreIdentifier::OrderedWith,
+        .op_name = CoreIdentifier::Less,
+        .builtin_kind = SemIR::BuiltinFunctionKind::IntLess,
+        .return_type = OverloadedOperatorInfo::ReturnType::Bool};
+    table[clang::OO_LessEqual] = {
+        .interface_name = CoreIdentifier::OrderedWith,
+        .op_name = CoreIdentifier::LessOrEquivalent,
+        .builtin_kind = SemIR::BuiltinFunctionKind::IntLessEq,
+        .return_type = OverloadedOperatorInfo::ReturnType::Bool};
+    table[clang::OO_Greater] = {
+        .interface_name = CoreIdentifier::OrderedWith,
+        .op_name = CoreIdentifier::Greater,
+        .builtin_kind = SemIR::BuiltinFunctionKind::IntGreater,
+        .return_type = OverloadedOperatorInfo::ReturnType::Bool};
+    table[clang::OO_GreaterEqual] = {
+        .interface_name = CoreIdentifier::OrderedWith,
+        .op_name = CoreIdentifier::GreaterOrEquivalent,
+        .builtin_kind = SemIR::BuiltinFunctionKind::IntGreaterEq,
+        .return_type = OverloadedOperatorInfo::ReturnType::Bool};
+    return table;
+  }();
+  return OpTable[kind];
+}
+
+// Builds a Carbon builtin function declaration corresponding to an overload
+// candidate that selected a C++ builtin operator. Returns None if no
+// corresponding builtin function could or should be built.
+static auto TryBuildBuiltinOperator(
+    Context& context, SemIR::LocId loc_id,
+    clang::OverloadedOperatorKind op_kind,
+    clang::OverloadCandidateSet::iterator candidate) -> SemIR::InstId {
+  auto info = GetBuiltinOperatorInfo(op_kind);
+  if (info.builtin_kind == SemIR::BuiltinFunctionKind::None) {
+    return SemIR::InstId::None;
+  }
+
+  CARBON_CHECK(info.interface_name != CoreIdentifier::VoidBase,
+               "builtin operator interface was not specified");
+
+  // Import the argument types. For now, we only accept enum types.
+  // TODO: Consider expanding this to other types.
+  llvm::SmallVector<SemIR::TypeId, 2> arg_type_ids;
+  for (const auto& conversion : candidate->Conversions) {
+    // Get the type of the argument that overload resolution wanted to pass to
+    // the overload candidate, after any user-defined implicit conversions but
+    // before the final standard conversion sequence, to find an enum type prior
+    // to promotion.
+    clang::QualType converted_type;
+    if (conversion.isStandard()) {
+      converted_type = conversion.Standard.getFromType();
+    } else if (conversion.isUserDefined()) {
+      converted_type = conversion.UserDefined.After.getFromType();
+    } else {
+      // Unexpected kind of conversion sequence.
+      return SemIR::InstId::None;
+    }
+    if (!converted_type->isEnumeralType()) {
+      return SemIR::InstId::None;
+    }
+    auto arg_type_id = ImportCppType(context, loc_id, converted_type).type_id;
+    if (!arg_type_id.has_value() || arg_type_id == SemIR::ErrorInst::TypeId) {
+      return SemIR::InstId::None;
+    }
+    arg_type_ids.push_back(arg_type_id);
+  }
+  CARBON_CHECK(arg_type_ids.size() == 1 || arg_type_ids.size() == 2);
+
+  // For now we only accept homogeneous operators.
+  if (arg_type_ids.size() == 2 && arg_type_ids[0] != arg_type_ids[1]) {
+    return SemIR::InstId::None;
+  }
+
+  // Compute the return type.
+  auto return_type_id = SemIR::TypeId::None;
+  switch (info.return_type) {
+    case OverloadedOperatorInfo::FirstArgType:
+      return_type_id = arg_type_ids[0];
+      break;
+    case OverloadedOperatorInfo::Bool:
+      return_type_id =
+          context.types().GetTypeIdForTypeInstId(SemIR::BoolType::TypeInstId);
+      break;
+  }
+
+  return MakeBuiltinOperatorFunction(
+      context, loc_id, arg_type_ids, return_type_id, info.op_name,
+      info.builtin_kind,
+      GetCoreInterfaceId(context, loc_id, info.interface_name));
+}
+
+namespace {
+struct DiagnoseIncompleteOperandTypeInCppOperatorLookup {
+  Context& context;
+  SemIR::TypeId arg_type_id;
+  SemIR::LocId loc_id;
+
+  auto operator()() const -> DiagnosticBuilder {
+    CARBON_DIAGNOSTIC(
+        IncompleteOperandTypeInCppOperatorLookup, Error,
+        "looking up a C++ operator with incomplete operand type {0}",
+        SemIR::TypeId);
+    return context.emitter().Build(
+        loc_id, IncompleteOperandTypeInCppOperatorLookup, arg_type_id);
+  }
+};
+}  // namespace
+
+static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
+                              clang::OverloadedOperatorKind op_kind,
+                              llvm::ArrayRef<clang::Expr*> arg_exprs)
+    -> SemIR::InstId;
+
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
-                       llvm::ArrayRef<SemIR::InstId> arg_ids) -> SemIR::InstId {
-  // Register an annotation scope to flush any Clang diagnostics when we return.
+                       llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
+    -> SemIR::InstId {
+  // Register a context scope to flush any Clang diagnostics when we return.
   // This is important to ensure that Clang diagnostics are properly interleaved
   // with Carbon diagnostics.
-  Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
-                                                    [](auto& /*builder*/) {});
+  Diagnostics::ContextScope diagnostic_context(&context.emitter(),
+                                               [](auto& /*builder*/) {});
+
+  if (op.interface_name == CoreIdentifier::ImplicitAs ||
+      op.interface_name == CoreIdentifier::As) {
+    context.TODO(loc_id, "handle `as` operator when passed a type");
+    return SemIR::ErrorInst::InstId;
+  }
+
+  auto op_kind =
+      GetClangOperatorKind(context, loc_id, op.interface_name, op.op_name);
+  if (!op_kind) {
+    return SemIR::ErrorInst::InstId;
+  }
+
+  for (SemIR::TypeId arg_type_id : arg_type_ids) {
+    if (!RequireCompleteType(context, arg_type_id, loc_id,
+                             DiagnoseIncompleteOperandTypeInCppOperatorLookup{
+                                 .context = context,
+                                 .arg_type_id = arg_type_id,
+                                 .loc_id = loc_id})) {
+      return SemIR::ErrorInst::InstId;
+    }
+  }
+
+  struct Operand {
+    using enum clang::ExprValueKind;
+    explicit Operand(clang::QualType type)
+        : type(type),
+          expression({}, type,
+                     type->isLValueReferenceType()   ? VK_LValue
+                     : type->isRValueReferenceType() ? VK_XValue
+                                                     : VK_PRValue) {}
+    clang::QualType type;
+    clang::OpaqueValueExpr expression;
+  };
+
+  auto cpp_type = MapToCppType(context, arg_type_ids[0]);
+  if (cpp_type.isNull()) {
+    return SemIR::InstId::None;
+  }
+  auto arg0 = Operand(cpp_type);
+  if (arg_type_ids.size() == 1) {
+    return FindClangOperator(context, loc_id, *op_kind, {&arg0.expression});
+  }
+  CARBON_CHECK(arg_type_ids.size() == 2);
+  cpp_type = MapToCppType(context, arg_type_ids[1]);
+  if (cpp_type.isNull()) {
+    return SemIR::InstId::None;
+  }
+  auto arg1 = Operand(cpp_type);
+  return FindClangOperator(context, loc_id, *op_kind,
+                           {&arg0.expression, &arg1.expression});
+}
+
+auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
+                       llvm::ArrayRef<SemIR::InstId> arg_ids) -> SemIR::InstId {
+  // Register a context scope to flush any Clang diagnostics when we return.
+  // This is important to ensure that Clang diagnostics are properly interleaved
+  // with Carbon diagnostics.
+  Diagnostics::ContextScope diagnostic_context(&context.emitter(),
+                                               [](auto& /*builder*/) {});
+
+  // We can only handle concrete types in LookupCppOperator.
+  for (auto arg_id : arg_ids) {
+    auto type_id = context.insts().Get(arg_id).type_id();
+    if (type_id.is_symbolic()) {
+      return SemIR::InstId::None;
+    }
+  }
 
   // Handle `ImplicitAs` and `As`.
   if (op.interface_name == CoreIdentifier::ImplicitAs ||
@@ -489,14 +776,11 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
   // Make sure all operands are complete before lookup.
   for (SemIR::InstId arg_id : arg_ids) {
     SemIR::TypeId arg_type_id = context.insts().Get(arg_id).type_id();
-    if (!RequireCompleteType(context, arg_type_id, loc_id, [&](auto& builder) {
-          CARBON_DIAGNOSTIC(
-              IncompleteOperandTypeInCppOperatorLookup, Context,
-              "looking up a C++ operator with incomplete operand type {0}",
-              SemIR::TypeId);
-          builder.Context(loc_id, IncompleteOperandTypeInCppOperatorLookup,
-                          arg_type_id);
-        })) {
+    if (!RequireCompleteType(context, arg_type_id, loc_id,
+                             DiagnoseIncompleteOperandTypeInCppOperatorLookup{
+                                 .context = context,
+                                 .arg_type_id = arg_type_id,
+                                 .loc_id = loc_id})) {
       return SemIR::ErrorInst::InstId;
     }
   }
@@ -505,18 +789,24 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
   if (!maybe_arg_exprs.has_value()) {
     return SemIR::ErrorInst::InstId;
   }
-  auto& arg_exprs = *maybe_arg_exprs;
 
+  return FindClangOperator(context, loc_id, *op_kind, *maybe_arg_exprs);
+}
+
+static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
+                              clang::OverloadedOperatorKind op_kind,
+                              llvm::ArrayRef<clang::Expr*> arg_exprs)
+    -> SemIR::InstId {
   clang::SourceLocation loc = GetCppLocation(context, loc_id);
   clang::OverloadCandidateSet::OperatorRewriteInfo operator_rewrite_info(
-      *op_kind, loc, /*AllowRewritten=*/true);
+      op_kind, loc, /*AllowRewritten=*/true);
   clang::OverloadCandidateSet candidate_set(
       loc, clang::OverloadCandidateSet::CSK_Operator, operator_rewrite_info);
 
   clang::Sema& sema = context.clang_sema();
 
   // This works for both unary and binary operators.
-  sema.LookupOverloadedBinOp(candidate_set, *op_kind, clang::UnresolvedSet<0>{},
+  sema.LookupOverloadedBinOp(candidate_set, op_kind, clang::UnresolvedSet<0>{},
                              arg_exprs);
 
   clang::OverloadCandidateSet::iterator best_viable_fn;
@@ -525,7 +815,10 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
       if (!best_viable_fn->Function) {
         // The best viable candidate was a builtin. Let the Carbon operator
         // machinery handle that.
-        return SemIR::InstId::None;
+        CARBON_CHECK(!best_viable_fn->RewriteKind,
+                     "Rewrite targeted builtin operator");
+        return TryBuildBuiltinOperator(context, loc_id, op_kind,
+                                       best_viable_fn);
       }
       if (best_viable_fn->RewriteKind) {
         context.TODO(
@@ -539,14 +832,18 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
       sema.MarkFunctionReferenced(loc, best_viable_fn->Function);
 
       // If this is an operator method, the first arg will be used as self.
-      int32_t num_params = arg_ids.size();
-      if (isa<clang::CXXMethodDecl>(best_viable_fn->Function)) {
-        --num_params;
+      clang::Expr* self_expr = nullptr;
+      auto arg_exprs_for_signature = arg_exprs;
+      if (IsObjectMemberFunction(*best_viable_fn->Function)) {
+        self_expr = arg_exprs_for_signature.consume_front();
       }
 
-      auto result_id =
-          ImportCppFunctionDecl(context, loc_id, best_viable_fn->Function,
-                                {.num_params = num_params});
+      SemIR::ClangDeclSignatureId signature_id =
+          ComputeClangDeclSignatureFromBestViableFunction(
+              context, best_viable_fn, self_expr, arg_exprs_for_signature);
+
+      auto result_id = ImportCppFunctionDecl(
+          context, loc_id, best_viable_fn->Function, signature_id);
       if (result_id != SemIR::ErrorInst::InstId) {
         CheckCppOverloadAccess(
             context, loc_id, best_viable_fn->FoundDecl,
@@ -560,7 +857,7 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
       return SemIR::InstId::None;
     }
     case clang::OverloadingResult::OR_Ambiguous: {
-      const char* spelling = clang::getOperatorSpelling(*op_kind);
+      const char* spelling = clang::getOperatorSpelling(op_kind);
       candidate_set.NoteCandidates(
           clang::PartialDiagnosticAt(
               loc, sema.PDiag(clang::diag::err_ovl_ambiguous_oper_binary)
@@ -570,7 +867,7 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
       return SemIR::ErrorInst::InstId;
     }
     case clang::OverloadingResult::OR_Deleted:
-      const char* spelling = clang::getOperatorSpelling(*op_kind);
+      const char* spelling = clang::getOperatorSpelling(op_kind);
       auto* message = best_viable_fn->Function->getDeletedMessage();
       // The best viable function might be a different operator if the best
       // candidate is a rewritten candidate, so use the operator kind of the
@@ -604,21 +901,14 @@ static auto GetAsCppFunctionDecl(Context& context, SemIR::InstId inst_id)
   if (!function_type) {
     return nullptr;
   }
-  SemIR::ClangDeclId clang_decl_id =
-      context.functions().Get(function_type->function_id).clang_decl_id;
-  return clang_decl_id.has_value()
-             ? dyn_cast<clang::FunctionDecl>(
-                   context.clang_decls().Get(clang_decl_id).key.decl)
-             : nullptr;
+  const auto* clang_decl = context.clang_decls().Lookup(
+      context.functions().Get(function_type->function_id).first_decl_id());
+  return clang_decl ? dyn_cast<clang::FunctionDecl>(clang_decl->decl())
+                    : nullptr;
 }
 
-auto IsCppOperatorMethod(Context& context, SemIR::InstId inst_id) -> bool {
-  auto* function_decl = GetAsCppFunctionDecl(context, inst_id);
-  return function_decl && IsCppOperatorMethodDecl(function_decl);
-}
-
-auto IsCppConstructorOrNonMethodOperator(Context& context,
-                                         SemIR::InstId inst_id) -> bool {
+auto IsCppConstructorOrNonMethod(Context& context, SemIR::InstId inst_id)
+    -> bool {
   auto* function_decl = GetAsCppFunctionDecl(context, inst_id);
   if (!function_decl) {
     return false;
@@ -626,8 +916,7 @@ auto IsCppConstructorOrNonMethodOperator(Context& context,
   if (isa<clang::CXXConstructorDecl>(function_decl)) {
     return true;
   }
-  return !isa<clang::CXXMethodDecl>(function_decl) &&
-         function_decl->isOverloadedOperator();
+  return !isa<clang::CXXMethodDecl>(function_decl);
 }
 
 }  // namespace Carbon::Check

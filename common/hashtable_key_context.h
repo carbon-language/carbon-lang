@@ -6,6 +6,8 @@
 #define CARBON_COMMON_HASHTABLE_KEY_CONTEXT_H_
 
 #include <concepts>
+#include <cstddef>
+#include <cstdint>
 
 #include "common/hashing.h"
 #include "llvm/ADT/APFloat.h"
@@ -18,17 +20,18 @@ namespace Carbon {
 //
 // This provides a hashtable-specific extension point to implement equality
 // comparison within a hashtable key context. By default, it will use
-// `operator==` on the LHS and RHS operands. However, types can provide a
-// dedicated customization point by implementing a free function that can be
-// found by ADL for your type called `CarbonHashtableEq` with the following
-// signature:
+// `operator==` on the LHS and RHS operands if they are of the identical type.
+// However, types can provide a dedicated customization point by implementing a
+// free function that can be found by ADL for your type called
+// `CarbonHashtableEq` with the following signature:
 //
 // ```cpp
 // auto CarbonHashtableEq(const YourType& lhs, const YourType& rhs) -> bool;
 // ```
 //
 // Any such overload will be able to override the default we provide for types
-// that can compare with `==`.
+// that can compare with `==`. This overload may only compare two objects equal
+// if the hash of those two objects are identical.
 //
 // This library also provides any customization points for LLVM or standard
 // library types either lacking `operator==` or where that operator is not
@@ -78,10 +81,10 @@ auto HashtableEq(const LeftT& lhs, const RightT& rhs) -> bool;
 //       llvm::ArrayRef<llvm::StringRef> interned_strings)
 //       : interned_strings_(interned_strings) {}
 //
-//   auto HashKey(llvm::StringRef s, uint64_t seed) const -> HashCode {
+//   auto HashKey(llvm::StringRef s) const -> HashCode {
 //     return HashValue(s);
 //   }
-//   auto HashKey(int index_key, uint64_t seed) const -> HashCode {
+//   auto HashKey(int index_key) const -> HashCode {
 //     return HashKey(interned_strings_[index_key]);
 //   }
 //
@@ -98,7 +101,7 @@ auto HashtableEq(const LeftT& lhs, const RightT& rhs) -> bool;
 // ```
 struct DefaultKeyContext {
   template <typename AnyKeyT>
-  auto HashKey(const AnyKeyT& key, uint64_t seed) const -> HashCode;
+  auto HashKey(const AnyKeyT& key) const -> HashCode;
 
   template <typename AnyKeyT, typename TableKeyT>
   auto KeyEq(const AnyKeyT& lhs_key, const TableKeyT& rhs_key) const -> bool;
@@ -137,7 +140,7 @@ class TranslatingKeyContext {
   }
 
   template <typename AnyKeyT>
-  auto HashKey(const AnyKeyT& key, uint64_t seed) const -> HashCode;
+  auto HashKey(const AnyKeyT& key) const -> HashCode;
 
   template <typename AnyKeyT, typename TableKeyT>
   auto KeyEq(const AnyKeyT& lhs_key, const TableKeyT& rhs_key) const -> bool;
@@ -161,8 +164,72 @@ inline auto CarbonHashtableEq(const llvm::APFloat& lhs,
   return lhs.bitwiseIsEqual(rhs);
 }
 
-template <typename LeftT, typename RightT>
-inline auto CarbonHashtableEq(const LeftT& lhs, const RightT& rhs) -> bool
+// The calling convention of `StringBytesNe`. Where it's available, a call
+// preserves more of the caller's registers than the default convention does:
+// every general register but the result's and one scratch register on x86-64,
+// and seven more of them on AArch64. Callers then don't have to save and
+// restore that much of their own state around each comparison.
+#if defined(__x86_64__) || defined(__aarch64__)
+#define CARBON_STRING_BYTES_NE_CC [[clang::preserve_most]]
+#else
+#define CARBON_STRING_BYTES_NE_CC
+#endif
+
+// Returns zero if the `size` bytes at `lhs` and `rhs` are equal, and a non-zero
+// value otherwise. Which non-zero value is unspecified, so callers may only
+// compare the result with zero. It's like `bcmp`, but faster for short and
+// medium sizes. It's out of line, which keeps callers small enough to inline,
+// and `pure`, which lets callers keep values loaded from memory in registers
+// across the call.
+[[gnu::pure]] CARBON_STRING_BYTES_NE_CC auto StringBytesNe(const std::byte* lhs,
+                                                           const std::byte* rhs,
+                                                           size_t size)
+    -> uint64_t;
+
+inline auto CarbonHashtableEq(llvm::StringRef lhs, llvm::StringRef rhs)
+    -> bool {
+  return lhs.size() == rhs.size() &&
+         StringBytesNe(reinterpret_cast<const std::byte*>(lhs.data()),
+                       reinterpret_cast<const std::byte*>(rhs.data()),
+                       lhs.size()) == 0;
+}
+
+inline auto CarbonHashtableEq(llvm::StringRef lhs, const std::string& rhs)
+    -> bool {
+  return CarbonHashtableEq(lhs, llvm::StringRef(rhs));
+}
+
+inline auto CarbonHashtableEq(const std::string& lhs, const std::string& rhs)
+    -> bool {
+  return CarbonHashtableEq(llvm::StringRef(lhs), llvm::StringRef(rhs));
+}
+
+template <typename T>
+inline auto CarbonHashtableEq(llvm::MutableArrayRef<T> lhs,
+                              llvm::ArrayRef<T> rhs) -> bool {
+  return lhs == rhs;
+}
+
+template <typename LHS, typename RHS>
+inline auto CarbonHashtableEq(const LHS& lhs, const RHS& rhs) -> bool
+  requires(requires {
+    { CarbonHashtableEq(rhs, lhs) } -> std::convertible_to<bool>;
+  })
+{
+  return CarbonHashtableEq(rhs, lhs);
+}
+
+// Provides symmetric equality so the `CarbonHashtableEq` operands aren't
+// ordered.
+//
+// If this template proves problematic in any way, we can revisit it - the
+// `CarbonHashtableEq` functions don't really need to be symmetric, since they
+// generally represent an implicit conversion which is often only one-way (eg:
+// MutableArrayRef converts to ArrayRef, but not the other way around) - but
+// documenting/describing that asymmetry felt a little awkward too - so maybe
+// this template is an OK solution for now.
+template <typename T>
+inline auto CarbonHashtableEq(const T& lhs, const T& rhs) -> bool
   requires(requires {
     { lhs == rhs } -> std::convertible_to<bool>;
   })
@@ -186,9 +253,8 @@ inline auto HashtableEq(const LeftT& lhs, const RightT& rhs) -> bool {
 }
 
 template <typename AnyKeyT>
-auto DefaultKeyContext::HashKey(const AnyKeyT& key, uint64_t seed) const
-    -> HashCode {
-  return HashValue(key, seed);
+auto DefaultKeyContext::HashKey(const AnyKeyT& key) const -> HashCode {
+  return HashValue(key);
 }
 
 template <typename AnyKeyT, typename TableKeyT>
@@ -199,13 +265,13 @@ auto DefaultKeyContext::KeyEq(const AnyKeyT& lhs_key,
 
 template <typename DerivedT>
 template <typename AnyKeyT>
-auto TranslatingKeyContext<DerivedT>::HashKey(const AnyKeyT& key,
-                                              uint64_t seed) const -> HashCode {
+auto TranslatingKeyContext<DerivedT>::HashKey(const AnyKeyT& key) const
+    -> HashCode {
   const DerivedT& self = *static_cast<const DerivedT*>(this);
   if constexpr (requires { self.TranslateKey(key); }) {
-    return HashValue(self.TranslateKey(key), seed);
+    return HashValue(self.TranslateKey(key));
   } else {
-    return HashValue(key, seed);
+    return HashValue(key);
   }
 }
 

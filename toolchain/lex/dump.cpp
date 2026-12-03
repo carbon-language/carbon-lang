@@ -9,8 +9,14 @@
 #include <string>
 
 #include "common/raw_string_ostream.h"
+#include "toolchain/lex/tokenized_buffer.h"
 
 namespace Carbon::Lex {
+
+static LLVM_DUMP_METHOD auto Dump(const TokenizedBuffer& tokens)
+    -> std::string {
+  return PrintToString(tokens);
+}
 
 LLVM_DUMP_METHOD auto Dump(const TokenizedBuffer& tokens, TokenIndex token)
     -> std::string {

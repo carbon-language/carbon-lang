@@ -7,6 +7,7 @@
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <string_view>
 
 #include "clang/Basic/Version.h"
 #include "common/check.h"
@@ -21,8 +22,7 @@
 namespace Carbon {
 
 // The location within our Bazel output tree of the install root.
-static constexpr llvm::StringLiteral BazelRoot =
-    "carbon/toolchain/install/prefix/lib/carbon/";
+static constexpr llvm::StringLiteral BazelRoot = "carbon/toolchain/install/";
 
 // Path within an install root for our marker of a valid install.
 static constexpr llvm::StringLiteral MarkerPath = "carbon_install.txt";
@@ -84,7 +84,12 @@ auto InstallPaths::ReadClangHeadersManifest() const
   // root. Consider whether this manifest should be within the install or
   // consider moving the code to access it to be separate and specific to the
   // infrastructure needing it.
-  return ReadManifest(root_ / "../../..", "clang_headers_manifest.txt");
+  return ReadManifest(root_, "clang_headers_manifest.txt");
+}
+
+auto InstallPaths::ReadCarbonCoreManifest() const
+    -> ErrorOr<llvm::SmallVector<std::string>> {
+  return ReadManifest(core_package(), "core_library_manifest.txt");
 }
 
 auto InstallPaths::ReadManifest(std::filesystem::path manifest_path,
@@ -110,7 +115,7 @@ auto InstallPaths::ReadManifest(std::filesystem::path manifest_path,
   // The manifest should have one file per line.
   llvm::StringRef buffer = *read_result;
   while (true) {
-    auto [token, remainder] = llvm::getToken(buffer, "\n");
+    auto [token, remainder] = llvm::getToken(buffer, "\r\n");
     if (token.empty()) {
       break;
     }

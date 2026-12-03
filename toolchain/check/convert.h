@@ -55,7 +55,7 @@ struct ConversionTarget {
     // be present if the initializing representation might be in-place.
     Initializing,
     // Convert to an in-place initializing expression whose storage is
-    // designated by `storage_id` (which must not be `None`)
+    // designated by `storage_id` (which must not be `None`).
     InPlaceInitializing,
     Last = InPlaceInitializing
   };
@@ -63,15 +63,23 @@ struct ConversionTarget {
   Kind kind;
   // The target type for the conversion.
   SemIR::TypeId type_id;
-  // The storage being initialized, if any.
+  // The storage being initialized, if any. It must be valid to reference this
+  // instruction after splicing in `storage_access_block` (if specified), so it
+  // must either dominate the initializer or be one of the instructions in
+  // `storage_access_block`.
   SemIR::InstId storage_id = SemIR::InstId::None;
   // For an initializer, a block of pending instructions that `storage_id`
-  // depends on, and that can be discarded if `storage_id` is not accessed.
-  // If this is not null or empty, its last element must be storage_id.
+  // depends on. This block will be spliced or merged before any reference to
+  // `storage_id`, and may be discarded if `storage_id` is not accessed.
   PendingBlock* storage_access_block = nullptr;
+  // For an initializer during template instantiation, the replacements for
+  // already-spliced storage arguments are written here, for use in the action
+  // result.
+  llvm::MutableArrayRef<SemIR::InstId> template_storage_args = {};
   // Whether failure of conversion is an error and is diagnosed to the user.
-  // When looking for a possible conversion but with graceful fallback, diagnose
-  // should be false.
+  // When looking for a possible conversion but with graceful fallback,
+  // `diagnose` should be false. If `diagnose` is false, an `ErrorInst` may be
+  // returned, but it must be discarded.
   bool diagnose = true;
 
   // Are we converting this value into an initializer for an object?
@@ -88,12 +96,17 @@ struct ConversionTarget {
 auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
              ConversionTarget target) -> SemIR::InstId;
 
-// Converts `value_id` to an initializing expression of the type of
-// `storage_id`, and returns the possibly-converted initializing expression.
+// Performs initialization of `storage_id` from the expression `value_id`, which
+// is converted to an initializing expression of the type of `storage_id` if
+// necessary, and returns the possibly-converted initializing expression.
+//
 // `storage_id` is used as the storage argument of the resulting expression
-// except as noted below, and when it is used as the storage argument it must
-// precede `value_id`. The caller is responsible for passing the result to an
-// inst that is documented as consuming it, such as `Assign`.
+// except as noted below. As a consequence, `storage_id` must dominate
+// `value_id` and its subexpressions.  This will typically only be the case if
+// `storage_id` syntactically precedes `value_id`. Otherwise, some action will
+// need to be taken to reorder the code, such as instead calling `Initialize`
+// with a pending block containing `storage_id`, or creating a separate
+// `InstBlock` to hold either the storage or the initializer.
 //
 // `for_return` indicates that this conversion is initializing the operand of a
 // `return` statement. This means that `storage_id` will be the return slot
@@ -101,11 +114,54 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
 // representation is not in-place, so in that case `storage_id` will be used
 // solely for its type.
 //
-// TODO: Consider making the target type a separate parameter, and making
-// storage_id optional.
-auto Initialize(Context& context, SemIR::LocId loc_id, SemIR::InstId storage_id,
-                SemIR::InstId value_id, bool for_return = false)
-    -> SemIR::InstId;
+// This function does not guarantee to perform an in-place initialization, so
+// the caller is responsible for passing the returned `InstId` to an inst that
+// is documented as consuming it, such as `Assign`.
+auto InitializeExisting(Context& context, SemIR::LocId loc_id,
+                        SemIR::InstId storage_id, SemIR::InstId value_id,
+                        bool for_return = false) -> SemIR::InstId;
+
+// Result of Initialize.
+struct InitializeResult {
+  // The storage location that contains the initialized value. This may be
+  // different from the `storage_id` that was passed to `Initialize` if the
+  // storage block was written over existing instructions rather than being
+  // spliced in.
+  SemIR::InstId storage_id;
+  // The converted initializing expression used to initialize the storage.
+  SemIR::InstId init_id;
+};
+
+// Performs initialization of `storage_id` from the expression `value_id`, which
+// is converted to an initializing expression of the type of `storage_id` if
+// necessary. `storage_access_block` should be used to supply a pending block
+// that allocates the storage, and typically contains `storage_id`. The target
+// of the initialization will be either `storage_id` itself, or an existing
+// storage argument instruction that is overwritten to hold a copy of
+// `storage_id` as an optimization for SemIR compactness.
+//
+// The storage instruction will only be written over an existing instruction if
+// it is the sole instruction in the pending block. This is expected to be a
+// common case. After this happens, the copy of the instruction in the pending
+// block is expected to be unreachable from the SemIR::File. As a result, the
+// `storage_id` instruction should not be referenced again after calling this
+// function, and this function takes it by rvalue reference to remind the caller
+// of this.
+//
+// If the overwrite optimization is not performed, `storage_access_block` will
+// be inserted before any use of the storage by the initializer, and will be
+// inserted even if the initializer does not actually use the storage. It must
+// be valid to reference `storage_id` after splicing in `storage_access_block`,
+// so `storage_id` must either dominate the initializer or be one of the
+// instructions in `storage_access_block`. If `storage_id` is known to always
+// dominate the initializer, `InitializeExisting` should be used instead.
+//
+// This function does not guarantee to perform an in-place initialization, so
+// the caller is responsible for passing the returned `inst_id` to an inst that
+// is documented as consuming it, such as `Assign`.
+auto Initialize(Context& context, SemIR::LocId loc_id,
+                SemIR::InstId&& storage_id, PendingBlock&& storage_access_block,
+                SemIR::InstId value_id) -> InitializeResult;
 
 // Convert the given expression to a value expression of the same type.
 auto ConvertToValueExpr(Context& context, SemIR::InstId expr_id)
@@ -117,9 +173,14 @@ auto ConvertToValueOrRefExpr(Context& context, SemIR::InstId expr_id)
     -> SemIR::InstId;
 
 // Converts `expr_id` to a value expression of type `type_id`.
+//
+// If `diagnose` is true, errors are diagnosed to the user. Set it to false when
+// looking to see if a conversion is possible but with graceful fallback. If
+// `diagnose` is false, an `ErrorInst` may be returned, but it must be
+// discarded.
 auto ConvertToValueOfType(Context& context, SemIR::LocId loc_id,
-                          SemIR::InstId expr_id, SemIR::TypeId type_id)
-    -> SemIR::InstId;
+                          SemIR::InstId expr_id, SemIR::TypeId type_id,
+                          bool diagnose = true) -> SemIR::InstId;
 
 // Convert the given expression to a value or reference expression of the given
 // type.
@@ -145,16 +206,15 @@ auto ConvertForExplicitAs(Context& context, Parse::NodeId as_node,
 
 // Implicitly converts a set of arguments to match the parameter types in a
 // function call. Returns a block containing the converted implicit and explicit
-// argument values for runtime parameters. `is_operator_syntax` indicates that
-// this call was generated from an operator rather than from function call
-// syntax, so arguments to `ref` parameters aren't required to have `ref` tags.
-auto ConvertCallArgs(Context& context, SemIR::LocId call_loc_id,
+// argument values for runtime parameters. `is_desugared` indicates that this
+// call was produced by desugaring, not written as a function call in user code,
+// so arguments to `ref` parameters aren't required to have `ref` tags.
+auto ConvertCallArgs(Context& context, SemIR::LocId loc_id,
                      SemIR::InstId self_id,
                      llvm::ArrayRef<SemIR::InstId> arg_refs,
-                     llvm::ArrayRef<SemIR::InstId> return_arg_ids,
-                     const SemIR::Function& callee,
-                     SemIR::SpecificId callee_specific_id,
-                     bool is_operator_syntax) -> SemIR::InstBlockId;
+                     SemIR::InstId return_arg_id, const SemIR::Function& callee,
+                     SemIR::SpecificId callee_specific_id, bool is_desugared)
+    -> SemIR::InstBlockId;
 
 // A type that has been converted for use as a type expression.
 struct TypeExpr {
@@ -168,6 +228,11 @@ struct TypeExpr {
   SemIR::TypeInstId inst_id;
   // The corresponding type, or `ErrorInst::TypeId`.
   SemIR::TypeId type_id;
+
+  auto SetError() {
+    inst_id = SemIR::ErrorInst::TypeInstId;
+    type_id = SemIR::ErrorInst::TypeId;
+  }
 };
 
 inline constexpr TypeExpr TypeExpr::None = {.inst_id = SemIR::TypeInstId::None,
@@ -176,7 +241,9 @@ inline constexpr TypeExpr TypeExpr::None = {.inst_id = SemIR::TypeInstId::None,
 // Converts an expression for use as a type.
 //
 // If `diagnose` is true, errors are diagnosed to the user. Set it to false when
-// looking to see if a conversion is possible but with graceful fallback.
+// looking to see if a conversion is possible but with graceful fallback. If
+// `diagnose` is false, an `ErrorInst` may be returned, but it must be
+// discarded.
 //
 // TODO: Most of the callers of this function discard the `inst_id` and lose
 // track of the conversion. In most cases we should be retaining that as the
@@ -186,22 +253,33 @@ auto ExprAsType(Context& context, SemIR::LocId loc_id, SemIR::InstId value_id,
 
 // Converts an expression in a form position for use as a form.
 //
-// Note that the right-hand side of a `->` return type declaration is not
-// a form position for this purpose, because it uses a special syntax to specify
-// forms. `ReturnExprAsForm` should be used instead in that case.
+// Form positions include return-forms (following `->?`) and form binding
+// patterns.
+//
+// Note that the right-hand side of a `->` return type declaration is normally
+// a type expression, not a form, and should be handled by `ReturnExprAsForm`.
+// It's only a form if it begins with a primitive form keyword: `val`, `ref`,
+// or `var`.
 //
 // `diagnose` has the same effect as in `ExprAsType`.
 auto FormExprAsForm(Context& context, SemIR::LocId loc_id,
                     SemIR::InstId value_id) -> Context::FormExpr;
 
-// Evaluates an expression in the return-type position (following `->`, not
-// `->?`) for use as a form, following the special-case language rules for
-// evaluating an expression in that position.
+// Evaluates a type expression in the return-type position (following `->`, not
+// `->?`, and not beginning with a primitive form keyword such as `ref`) for use
+// as a form. The result is an initializing form of that type.
 auto ReturnExprAsForm(Context& context, SemIR::LocId loc_id,
                       SemIR::InstId value_id) -> Context::FormExpr;
 
 // Handles an expression whose result value is unused.
 auto DiscardExpr(Context& context, SemIR::InstId expr_id) -> void;
+
+// Given that `expr_id` is the result of a conversion from an expression of
+// type `type_id`, this undoes that conversion. Currently, this only supports
+// the case where the original conversion was a derived-to-base conversion.
+auto UnsafeUndoConvert(Context& context, SemIR::LocId loc_id,
+                       SemIR::InstId expr_id, SemIR::TypeId type_id)
+    -> SemIR::InstId;
 
 }  // namespace Carbon::Check
 

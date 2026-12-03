@@ -79,6 +79,10 @@ especially important to the coherence of generics and templates.
 -   When an `impl` needs to be resolved, only those `impl` declarations that
     appear earlier are considered. However, if a later `impl` declaration would
     change the result of any earlier `impl` lookup, the program is invalid.
+-   Declarations in an API file that are insufficient for use by clients that
+    import the library require a definition in the API file.
+    -   Where possible, we should make declarations sufficient, so a definition
+        is not required.
 
 ## Exceptions
 
@@ -92,8 +96,9 @@ enclosing class, like in C++.
 ## Alternatives considered
 
 -   Allow information to be used before it is provided
-    [globally](/proposals/p0875.md#strict-global-consistency),
-    [within a file](/proposals/p0875.md#context-sensitive-local-consistency), or
-    [within a top-level declaration](/proposals/p0875.md#top-down-with-minimally-deferred-type-checking).
--   [Do not allow inline method bodies to use members before they are declared](/proposals/p0875.md#strict-top-down)
--   [Do not allow separate declaration and definition](/proposals/p0875.md#disallow-separate-declaration-and-definition)
+    [globally](/proposals/p000875-principle-information-accumulation.md#strict-global-consistency),
+    [within a file](/proposals/p000875-principle-information-accumulation.md#context-sensitive-local-consistency),
+    or
+    [within a top-level declaration](/proposals/p000875-principle-information-accumulation.md#top-down-with-minimally-deferred-type-checking).
+-   [Do not allow inline method bodies to use members before they are declared](/proposals/p000875-principle-information-accumulation.md#strict-top-down)
+-   [Do not allow separate declaration and definition](/proposals/p000875-principle-information-accumulation.md#disallow-separate-declaration-and-definition)

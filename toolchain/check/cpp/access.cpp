@@ -4,6 +4,8 @@
 
 #include "toolchain/check/cpp/access.h"
 
+#include "clang/AST/Decl.h"
+
 namespace Carbon::Check {
 
 static auto CalculateEffectiveAccess(clang::DeclAccessPair access_pair)
@@ -41,6 +43,18 @@ auto MapCppAccess(clang::DeclAccessPair access_pair) -> SemIR::AccessKind {
       return SemIR::AccessKind::Private;
     case clang::AS_none:
       CARBON_FATAL("Couldn't convert access");
+  }
+}
+
+auto MapToCppAccess(SemIR::AccessKind access) -> clang::AccessSpecifier {
+  switch (access) {
+    case SemIR::AccessKind::Public:
+      return clang::AS_public;
+    case SemIR::AccessKind::Protected:
+      return clang::AS_protected;
+    case SemIR::AccessKind::Private:
+    case SemIR::AccessKind::Hidden:
+      return clang::AS_private;
   }
 }
 

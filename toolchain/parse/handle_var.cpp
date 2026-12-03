@@ -19,18 +19,21 @@ static auto HandleVar(Context& context, StateKind finish_state_kind,
   // TODO: is there a cleaner way to give VarAfterPattern access to the `var`
   // token?
   state.token = *(context.position() - 1);
-  context.PushState(state, StateKind::VarAfterPatternAsVar);
+  context.PushState(state, StateKind::VarAfterPattern);
 
   if (returned_token.has_value()) {
     context.AddLeafNode(NodeKind::ReturnedModifier, returned_token);
   }
 
   context.PushStateForPattern(StateKind::Pattern, /*in_var_pattern=*/true,
-                              /*in_unused_pattern=*/false);
+                              /*in_unused_pattern=*/false,
+                              /*in_field_shorthand_pattern=*/false,
+                              BindingContext::ExplicitParam,
+                              PrecedenceGroup::ForTopLevelPattern());
 }
 
 auto HandleVarAsRegular(Context& context) -> void {
-  HandleVar(context, StateKind::VarFinishAsRegular);
+  HandleVar(context, StateKind::VarFinish);
 }
 
 auto HandleVarAsReturned(Context& context) -> void {
@@ -39,7 +42,8 @@ auto HandleVarAsReturned(Context& context) -> void {
   if (!context.PositionIs(Lex::TokenKind::Var)) {
     CARBON_DIAGNOSTIC(ExpectedVarAfterReturned, Error,
                       "expected `var` after `returned`");
-    context.emitter().Emit(*context.position(), ExpectedVarAfterReturned);
+    context.emitter().Emit(context.PointAfterPreviousToken(),
+                           ExpectedVarAfterReturned);
     context.AddLeafNode(NodeKind::EmptyDecl,
                         context.SkipPastLikelyEnd(returned_token),
                         /*has_error=*/true);
@@ -48,40 +52,10 @@ auto HandleVarAsReturned(Context& context) -> void {
   }
 
   context.AddLeafNode(NodeKind::VariableIntroducer, context.Consume());
-  HandleVar(context, StateKind::VarFinishAsRegular, returned_token);
+  HandleVar(context, StateKind::VarFinish, returned_token);
 }
 
-auto HandleFieldDecl(Context& context) -> void {
-  auto state = context.PopState();
-
-  auto identifier = context.ConsumeIf(Lex::TokenKind::Identifier);
-  if (!identifier) {
-    CARBON_DIAGNOSTIC(ExpectedFieldIdentifier, Error,
-                      "expected identifier in field declaration");
-    context.emitter().Emit(*context.position(), ExpectedFieldIdentifier);
-  }
-  auto colon = context.ConsumeIf(Lex::TokenKind::Colon);
-  if (identifier && !colon) {
-    CARBON_DIAGNOSTIC(ExpectedFieldColon, Error,
-                      "expected `:` in field declaration");
-    context.emitter().Emit(*context.position(), ExpectedFieldColon);
-  }
-  if (!identifier || !colon) {
-    context.AddNode(NodeKind::FieldDecl,
-                    context.SkipPastLikelyEnd(*(context.position() - 1)),
-                    /*has_error=*/true);
-    state.has_error = true;
-    return;
-  }
-  context.PushState(state, StateKind::VarFinishAsField);
-  context.AddLeafNode(NodeKind::IdentifierNameNotBeforeSignature, *identifier);
-  state.token = *colon;
-  context.PushState(state, StateKind::VarAfterPatternAsField);
-  context.PushState(StateKind::Expr);
-}
-
-static auto HandleVarAfterPattern(Context& context, NodeKind pattern_kind,
-                                  NodeKind init_kind) -> void {
+auto HandleVarAfterPattern(Context& context) -> void {
   auto state = context.PopState();
 
   if (state.has_error) {
@@ -91,26 +65,16 @@ static auto HandleVarAfterPattern(Context& context, NodeKind pattern_kind,
     }
   }
 
-  context.AddNode(pattern_kind, state.token, state.has_error);
+  context.AddNode(NodeKind::VariablePattern, state.token, state.has_error);
 
   if (context.PositionIs(Lex::TokenKind::Equal)) {
-    context.AddLeafNode(init_kind,
+    context.AddLeafNode(NodeKind::VariableInitializer,
                         context.ConsumeChecked(Lex::TokenKind::Equal));
     context.PushState(StateKind::Expr);
   }
 }
 
-auto HandleVarAfterPatternAsVar(Context& context) -> void {
-  HandleVarAfterPattern(context, NodeKind::VariablePattern,
-                        NodeKind::VariableInitializer);
-}
-
-auto HandleVarAfterPatternAsField(Context& context) -> void {
-  HandleVarAfterPattern(context, NodeKind::FieldNameAndType,
-                        NodeKind::FieldInitializer);
-}
-
-static auto HandleVarFinish(Context& context, NodeKind node_kind) -> void {
+auto HandleVarFinish(Context& context) -> void {
   auto state = context.PopState();
 
   auto end_token = state.token;
@@ -122,15 +86,7 @@ static auto HandleVarFinish(Context& context, NodeKind node_kind) -> void {
     state.has_error = true;
     end_token = context.SkipPastLikelyEnd(state.token);
   }
-  context.AddNode(node_kind, end_token, state.has_error);
-}
-
-auto HandleVarFinishAsRegular(Context& context) -> void {
-  HandleVarFinish(context, NodeKind::VariableDecl);
-}
-
-auto HandleVarFinishAsField(Context& context) -> void {
-  HandleVarFinish(context, NodeKind::FieldDecl);
+  context.AddNode(NodeKind::VariableDecl, end_token, state.has_error);
 }
 
 auto HandleVariablePattern(Context& context) -> void {
@@ -140,11 +96,15 @@ auto HandleVariablePattern(Context& context) -> void {
     context.emitter().Emit(*context.position(), NestedVar);
     state.has_error = true;
   }
-  context.PushState(StateKind::FinishVariablePattern);
+  state.kind = StateKind::FinishVariablePattern;
+  context.PushState(state);
   context.ConsumeChecked(Lex::TokenKind::Var);
 
-  context.PushStateForPattern(StateKind::Pattern, /*in_var_pattern=*/true,
-                              state.in_unused_pattern);
+  // A `var` binding is always runtime, regardless of the enclosing context.
+  context.PushStateForPattern(
+      StateKind::Pattern, /*in_var_pattern=*/true, state.in_unused_pattern,
+      state.in_field_shorthand_pattern, BindingContext::ExplicitParam,
+      state.ambient_precedence);
 }
 
 auto HandleFinishVariablePattern(Context& context) -> void {

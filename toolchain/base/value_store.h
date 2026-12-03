@@ -6,6 +6,7 @@
 #define CARBON_TOOLCHAIN_BASE_VALUE_STORE_H_
 
 #include <bit>
+#include <compare>
 #include <cstddef>
 #include <limits>
 #include <memory>
@@ -14,9 +15,11 @@
 
 #include "common/check.h"
 #include "common/ostream.h"
+#include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Sequence.h"
 #include "llvm/ADT/SmallVector.h"
+#include "llvm/ADT/iterator.h"
 #include "llvm/Support/MemAlloc.h"
 #include "toolchain/base/id_tag.h"
 #include "toolchain/base/mem_usage.h"
@@ -25,16 +28,188 @@
 
 namespace Carbon {
 
+template <typename IdT, typename ValueT, typename TagIdT>
+class ValueStore;
+
 namespace Internal {
 
 // Used as a parent class for non-printable types. This is just for
 // std::conditional, not as an API.
 class ValueStoreNotPrintable {};
 
+// A random-access iterator over the values in a ValueStore.
+//
+// Supports both const and non-const iteration, and allows implicit
+// conversion from non-const to const iterators.
+template <typename ValueStoreT, typename ElementT, typename PointerT,
+          typename ReferenceT>
+class ValueStoreIterator
+    : public llvm::iterator_facade_base<
+          ValueStoreIterator<ValueStoreT, ElementT, PointerT, ReferenceT>,
+          std::random_access_iterator_tag, ElementT, int32_t, PointerT,
+          ReferenceT> {
+ public:
+  // Implicit conversion constructor from non-const to const iterator.
+  // Only enabled if the source iterator's ValueStore pointer is convertible
+  // to the target iterator's ValueStore pointer (i.e., ValueStore* to const
+  // ValueStore*).
+  template <typename OtherValueStoreT, typename OtherElementT,
+            typename OtherPointerT, typename OtherReferenceT>
+    requires(std::is_convertible_v<OtherValueStoreT*, ValueStoreT*>)
+  // NOLINTNEXTLINE(google-explicit-constructor)
+  ValueStoreIterator(
+      const ValueStoreIterator<OtherValueStoreT, OtherElementT, OtherPointerT,
+                               OtherReferenceT>& other)
+      : store_(other.store_), index_(other.index_) {}
+
+  auto operator*() const -> ReferenceT {
+    return store_->Get(
+        typename ValueStoreT::IdType(store_->tag_.Apply(index_)));
+  }
+
+  friend auto operator==(const ValueStoreIterator& lhs,
+                         const ValueStoreIterator& rhs) -> bool {
+    CARBON_DCHECK(lhs.store_ == rhs.store_);
+    return lhs.index_ == rhs.index_;
+  }
+
+  friend auto operator<=>(const ValueStoreIterator& lhs,
+                          const ValueStoreIterator& rhs)
+      -> std::strong_ordering {
+    CARBON_DCHECK(lhs.store_ == rhs.store_);
+    return lhs.index_ <=> rhs.index_;
+  }
+
+  friend auto operator-(const ValueStoreIterator& lhs,
+                        const ValueStoreIterator& rhs) -> int32_t {
+    return lhs.index_ - rhs.index_;
+  }
+
+  auto operator+=(int32_t n) -> ValueStoreIterator& {
+    index_ += n;
+    return *this;
+  }
+
+  auto operator-=(int32_t n) -> ValueStoreIterator& { return *this += -n; }
+
+ private:
+  template <typename, typename, typename, typename>
+  friend class ValueStoreIterator;
+
+  template <typename, typename, typename>
+  friend class Carbon::ValueStore;
+
+  template <typename, typename>
+  friend class ValueStoreRange;
+
+  // Private constructor to prevent arbitrary construction.
+  // Iterators should only be obtained from Range begin()/end().
+  ValueStoreIterator(ValueStoreT* store, int32_t index)
+      : store_(store), index_(index) {}
+
+  ValueStoreT* store_;
+  int32_t index_;
+};
+
+// A random-access iterator for enumerating a ValueStore, yielding pairs of
+// (ID, Value).
+template <typename ValueStoreT>
+class ValueStoreEnumerateIterator
+    : public llvm::iterator_facade_base<
+          ValueStoreEnumerateIterator<ValueStoreT>,
+          std::random_access_iterator_tag,
+          std::pair<typename ValueStoreT::IdType,
+                    typename ValueStoreT::ConstRefType>,
+          int32_t,
+          const std::pair<typename ValueStoreT::IdType,
+                          typename ValueStoreT::ConstRefType>*,
+          std::pair<typename ValueStoreT::IdType,
+                    typename ValueStoreT::ConstRefType>> {
+ public:
+  using IdType = ValueStoreT::IdType;
+  using ConstRefType = ValueStoreT::ConstRefType;
+  using ValueType = std::pair<IdType, ConstRefType>;
+
+  auto operator*() const -> ValueType {
+    IdType id = store_->tag_.Apply(index_);
+    return {id, store_->Get(id)};
+  }
+
+  friend auto operator==(const ValueStoreEnumerateIterator& lhs,
+                         const ValueStoreEnumerateIterator& rhs) -> bool {
+    CARBON_DCHECK(lhs.store_ == rhs.store_);
+    return lhs.index_ == rhs.index_;
+  }
+
+  friend auto operator<=>(const ValueStoreEnumerateIterator& lhs,
+                          const ValueStoreEnumerateIterator& rhs)
+      -> std::strong_ordering {
+    CARBON_DCHECK(lhs.store_ == rhs.store_);
+    return lhs.index_ <=> rhs.index_;
+  }
+
+  friend auto operator-(const ValueStoreEnumerateIterator& lhs,
+                        const ValueStoreEnumerateIterator& rhs) -> int32_t {
+    return lhs.index_ - rhs.index_;
+  }
+
+  auto operator+=(int32_t n) -> ValueStoreEnumerateIterator& {
+    index_ += n;
+    return *this;
+  }
+
+  auto operator-=(int32_t n) -> ValueStoreEnumerateIterator& {
+    return *this += -n;
+  }
+
+ private:
+  template <typename, typename, typename>
+  friend class Carbon::ValueStore;
+
+  template <typename, typename>
+  friend class ValueStoreRange;
+
+  // Private constructor. Enumerate iterators should only be obtained from
+  // EnumerateRange.
+  ValueStoreEnumerateIterator(ValueStoreT* store, int32_t index)
+      : store_(store), index_(index) {}
+
+  ValueStoreT* store_;
+  int32_t index_;
+};
+
+// A range over a ValueStore, vending begin() and end() iterators.
+template <typename ValueStoreT, typename IteratorT>
+class ValueStoreRange {
+ public:
+  auto begin() const -> IteratorT { return IteratorT(store_, 0); }
+  auto end() const -> IteratorT { return IteratorT(store_, store_->size_); }
+
+ private:
+  template <typename, typename, typename>
+  friend class Carbon::ValueStore;
+
+  // Private constructor to ensure ranges are only created by ValueStore.
+  explicit ValueStoreRange(ValueStoreT& store [[clang::lifetimebound]])
+      : store_(&store) {}
+
+  ValueStoreT* store_;
+};
+
 }  // namespace Internal
 
 // A simple wrapper for accumulating values, providing IDs to later retrieve the
 // value. This does not do deduplication.
+//
+// This template class is designed to be explicitly instantiated to improve
+// compile times. Heavy method definitions are in `value_store_impl.h`.
+//
+// To use a new instantiation:
+// 1. Add an `extern template class ValueStore<...>;` declaration in the header
+//    where the instantiation is anchored.
+// 2. Add `template class ValueStore<...>;` definition in the associated `.cpp`
+//    file.
+// 3. Include `toolchain/base/value_store_impl.h` in that `.cpp` file.
 template <typename IdT, typename ValueT, typename TagIdT = Untagged>
 class ValueStore
     : public std::conditional<std::is_base_of_v<Printable<ValueT>, ValueT>,
@@ -47,50 +222,34 @@ class ValueStore
   using RefType = ValueStoreTypes<ValueT>::RefType;
   using ConstRefType = ValueStoreTypes<ValueT>::ConstRefType;
 
-  // A range over references to the values in a ValueStore, returned from
-  // `ValueStore::values()`. Hides the complex type name of the iterator
-  // internally to provide a type name (`Range`) that can be
-  // referred to without auto and templates.
-  class Range {
-   public:
-    explicit Range(const ValueStore& store [[clang::lifetimebound]])
-        : flattened_range_(MakeFlattenedRange(store)) {}
+  using ConstIterator =
+      Internal::ValueStoreIterator<const ValueStore, const ValueT,
+                                   const ValueT*, ConstRefType>;
+  using Iterator = Internal::ValueStoreIterator<
+      ValueStore, ValueT,
+      std::conditional_t<std::is_reference_v<RefType>, ValueT*, const ValueT*>,
+      RefType>;
 
-    auto begin() const -> auto { return flattened_range_.begin(); }
-    auto end() const -> auto { return flattened_range_.end(); }
+  using Range = Internal::ValueStoreRange<const ValueStore, ConstIterator>;
+  using MutableRange = Internal::ValueStoreRange<ValueStore, Iterator>;
 
-   private:
-    // Flattens the range of `Chunk`s of `ValueType`s into a single
-    // range of `ValueType`s.
-    static auto MakeFlattenedRange(const ValueStore& store) -> auto {
-      // Because indices into `ValueStore` are all sequential values from 0, we
-      // can use llvm::seq to walk all indices in the store.
-      return llvm::map_range(llvm::seq(store.size_),
-                             [&](int32_t i) -> ConstRefType {
-                               return store.Get(IdType(store.tag_.Apply(i)));
-                             });
-    }
+  using EnumerateIterator =
+      Internal::ValueStoreEnumerateIterator<const ValueStore>;
+  using EnumerateRange =
+      Internal::ValueStoreRange<const ValueStore, EnumerateIterator>;
 
-    using FlattenedRangeType =
-        decltype(MakeFlattenedRange(std::declval<const ValueStore&>()));
-    FlattenedRangeType flattened_range_;
-  };
-
-  // Default constructor, only valid when the IdTag's tag type is Untagged.
   ValueStore()
-    requires(IdTagIsUntagged<IdTagType>)
-  = default;
+    requires(IdTagIsUntagged<IdTagType>);
 
-  // Construct a ValueStore sharing the IdTag from another ValueStore. Useful
-  // for when two ValueStores are sharing the same ID types.
   explicit ValueStore(IdTagType tag)
-    requires(!IdTagIsUntagged<IdTagType>)
-      : tag_(tag) {}
+    requires(!IdTagIsUntagged<IdTagType>);
 
-  // Construct a ValueStore with a given tag and set of untagged (reserved) ids.
   explicit ValueStore(IdTagType::TagIdType id, int32_t initial_reserved_ids = 0)
-    requires(!IdTagIsUntagged<IdTagType>)
-      : tag_(id, initial_reserved_ids) {}
+    requires(!IdTagIsUntagged<IdTagType>);
+
+  ~ValueStore();
+  ValueStore(ValueStore&&) noexcept;
+  auto operator=(ValueStore&&) noexcept -> ValueStore&;
 
   // Stores the value and returns an ID to reference it.
   auto Add(ValueType value) -> IdType {
@@ -105,8 +264,10 @@ class ValueStore
 
     CARBON_DCHECK(static_cast<size_t>(chunk_index) <= chunks_.size(),
                   "{0} <= {1}", chunk_index, chunks_.size());
-    if (static_cast<size_t>(chunk_index) == chunks_.size()) {
-      chunks_.emplace_back();
+    if (LLVM_UNLIKELY(static_cast<size_t>(chunk_index) == chunks_.size())) {
+      // Sink all the growth and allocation logic into an out-of-line helper as
+      // this is inherently a cold-path.
+      AllocateNextChunk();
     }
 
     CARBON_DCHECK(pos == chunks_[chunk_index].size());
@@ -142,7 +303,8 @@ class ValueStore
     return chunks_[chunk_index].Get(pos);
   }
 
-  // Reserves space.
+  // Reserves space. Note that this method has surprising performance impact on
+  // the lexer unless available for inlining.
   auto Reserve(int32_t size) -> void {
     if (size <= size_) {
       return;
@@ -152,59 +314,28 @@ class ValueStore
   }
 
   // Grows the ValueStore to `size`. Fills entries with `default_value`.
-  auto Resize(int32_t size, ConstRefType default_value) -> void {
-    if (size <= size_) {
-      return;
-    }
-
-    auto [begin_chunk_index, begin_pos] = RawIndexToChunkIndices(size_);
-    // Use an inclusive range so that if `size` would be the next chunk, we
-    // don't try doing something with it.
-    auto [end_chunk_index, end_pos] = RawIndexToChunkIndices(size - 1);
-    chunks_.resize(end_chunk_index + 1);
-
-    // If the begin and end chunks are the same, we only fill from begin to end.
-    if (begin_chunk_index == end_chunk_index) {
-      chunks_[begin_chunk_index].UninitializedFill(end_pos - begin_pos + 1,
-                                                   default_value);
-    } else {
-      // Otherwise, we do partial fills on the begin and end chunk, and full
-      // fills on intermediate chunks.
-      chunks_[begin_chunk_index].UninitializedFill(
-          Chunk::Capacity() - begin_pos, default_value);
-      for (auto i = begin_chunk_index + 1; i < end_chunk_index; ++i) {
-        chunks_[i].UninitializedFill(Chunk::Capacity(), default_value);
-      }
-      chunks_[end_chunk_index].UninitializedFill(end_pos + 1, default_value);
-    }
-
-    // Update size.
-    size_ = size;
-  }
+  auto Resize(int32_t size, ConstRefType default_value) -> void
+    requires(std::is_copy_constructible_v<ValueT>);
 
   // These are to support printable structures, and are not guaranteed.
-  auto OutputYaml() const -> Yaml::OutputMapping {
-    return Yaml::OutputMapping([&](Yaml::OutputMapping::Map map) {
-      for (auto [id, value] : enumerate()) {
-        map.Add(PrintToString(id), Yaml::OutputScalar(value));
-      }
-    });
-  }
+  auto OutputYaml() const -> Yaml::OutputMapping;
 
   // Collects memory usage of the values.
   auto CollectMemUsage(MemUsage& mem_usage, llvm::StringRef label) const
-      -> void {
-    mem_usage.Add(label.str(), size_ * sizeof(ValueType),
-                  Chunk::CapacityBytes * chunks_.size());
-  }
+      -> void;
 
   auto size() const -> size_t { return size_; }
 
-  // Makes an iterable range over references to all values in the ValueStore.
-  auto values() [[clang::lifetimebound]] -> auto {
-    return llvm::map_range(llvm::seq(size_), [&](int32_t i) -> RefType {
-      return Get(tag_.Apply(i));
+  // Makes an iterable range over the IDs in the ValueStore.
+  auto ids() const -> auto {
+    return llvm::map_range(llvm::seq(size_), [tag = tag_](int32_t i) -> IdType {
+      return tag.Apply(i);
     });
+  }
+
+  // Makes an iterable range over references to all values in the ValueStore.
+  auto values() [[clang::lifetimebound]] -> MutableRange {
+    return MutableRange(*this);
   }
   auto values() const [[clang::lifetimebound]] -> Range { return Range(*this); }
 
@@ -217,22 +348,20 @@ class ValueStore
   // ```
   // for (auto [id, value] : store.enumerate()) { ... }
   // ```
-  auto enumerate() const [[clang::lifetimebound]] -> auto {
-    // For `it->val`, writing `const std::pair` is required; otherwise
-    // `mapped_iterator` incorrectly infers the pointer type for `PointerProxy`.
-    // NOLINTNEXTLINE(readability-const-return-type)
-    auto index_to_id = [&](int32_t i) -> const std::pair<IdType, ConstRefType> {
-      IdType id = tag_.Apply(i);
-      return std::pair<IdType, ConstRefType>(id, Get(id));
-    };
-    // Because indices into `ValueStore` are all sequential values from 0, we
-    // can use llvm::seq to walk all indices in the store.
-    return llvm::map_range(llvm::seq(size_), index_to_id);
+  auto enumerate() const [[clang::lifetimebound]] -> EnumerateRange {
+    return EnumerateRange(*this);
+  }
+
+  // Returns the chunks of values in order. Each chunk is a contiguous range of
+  // values, so bulk operations over all values can iterate over contiguous
+  // memory rather than looking up each value by its ID.
+  auto chunks() const [[clang::lifetimebound]] -> auto {
+    return llvm::ArrayRef<Chunk>(chunks_);
   }
 
   auto GetIdTag() const -> IdTagType { return tag_; }
   auto GetRawIndex(IdT id) const -> int32_t {
-    CARBON_DCHECK(id.index >= 0, "{0}", index);
+    CARBON_DCHECK(id.index >= 0, "{0}", id.index);
     auto index = tag_.Remove(id);
 #ifndef NDEBUG
     if (index >= size_) {
@@ -255,6 +384,14 @@ class ValueStore
   }
 
  private:
+  template <typename, typename, typename, typename>
+  friend class Internal::ValueStoreIterator;
+
+  template <typename, typename>
+  friend class Internal::ValueStoreRange;
+
+  template <typename>
+  friend class Internal::ValueStoreEnumerateIterator;
   // A chunk of `ValueType`s which has a fixed capacity, but variable size.
   // Tracks the size internally for verifying bounds.
   struct Chunk {
@@ -304,7 +441,7 @@ class ValueStore
     // The number of bits needed to index each element in a chunk allocation.
     static constexpr auto IndexBits() -> int32_t {
       static_assert(Capacity() > 0);
-      return std::bit_width(uint32_t{Capacity() - 1});
+      return std::bit_width(static_cast<uint32_t>(Capacity() - 1));
     }
 
     static constexpr auto CapacityBytes = Capacity() * sizeof(ValueType);
@@ -351,13 +488,13 @@ class ValueStore
     // Fills `fill_count` entries with `default_value`, increasing the size
     // respectively.
     auto UninitializedFill(int32_t fill_count, ConstRefType default_value)
-        -> void {
-      CARBON_DCHECK(num_ + fill_count <= Capacity());
-      std::uninitialized_fill_n(buf_ + num_, fill_count, default_value);
-      num_ += fill_count;
-    }
+        -> void
+      requires(std::is_copy_constructible_v<ValueT>);
 
+    auto data() const -> const ValueType* { return buf_; }
     auto size() const -> int32_t { return num_; }
+    auto begin() const -> const ValueType* { return buf_; }
+    auto end() const -> const ValueType* { return buf_ + num_; }
 
    private:
     // Verify using an `int32_t` for `num_` is sound.
@@ -394,6 +531,10 @@ class ValueStore
   // that specific chunk.
   auto IdToChunkIndices(IdType id) const -> std::pair<int32_t, int32_t> {
     return RawIndexToChunkIndices(GetRawIndex(id));
+  }
+
+  [[clang::noinline, clang::preserve_most]] auto AllocateNextChunk() -> void {
+    chunks_.emplace_back();
   }
 
   // Number of elements added to the store. The number should never exceed what

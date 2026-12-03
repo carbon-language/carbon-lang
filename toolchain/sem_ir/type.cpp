@@ -15,7 +15,8 @@ CARBON_DEFINE_ENUM_MASK_NAMES(TypeQualifiers) {
 };
 
 // Verify that the constant value's type is `TypeType` (or an error).
-static void CheckTypeOfConstantIsTypeType(File& file, ConstantId constant_id) {
+static auto CheckTypeOfConstantIsTypeType(File& file, ConstantId constant_id)
+    -> void {
   CARBON_CHECK(constant_id.is_constant(),
                "Canonicalizing non-constant type: {0}", constant_id);
   auto type_id =
@@ -35,7 +36,7 @@ auto TypeStore::GetTypeIdForTypeConstantId(ConstantId constant_id) const
 auto TypeStore::TryGetTypeIdForTypeConstantId(ConstantId constant_id) const
     -> TypeId {
   if (constant_id == SemIR::ErrorInst::ConstantId) {
-    return TypeId::None;
+    return SemIR::ErrorInst::TypeId;
   }
   auto type_id = file_->insts()
                      .Get(file_->constant_values().GetInstId(constant_id))
@@ -44,6 +45,16 @@ auto TypeStore::TryGetTypeIdForTypeConstantId(ConstantId constant_id) const
     return TypeId::None;
   }
   return TypeId::ForTypeConstant(constant_id);
+}
+
+auto TypeStore::GetTypeInstIdForTypeConstantId(ConstantId constant_id) const
+    -> TypeInstId {
+  return GetTypeInstId(GetTypeIdForTypeConstantId(constant_id));
+}
+
+auto TypeStore::TryGetTypeInstIdForTypeConstantId(ConstantId constant_id) const
+    -> TypeInstId {
+  return GetTypeInstId(TryGetTypeIdForTypeConstantId(constant_id));
 }
 
 auto TypeStore::GetTypeIdForTypeInstId(InstId inst_id) const -> TypeId {
@@ -55,6 +66,11 @@ auto TypeStore::GetTypeIdForTypeInstId(InstId inst_id) const -> TypeId {
 auto TypeStore::GetTypeIdForTypeInstId(TypeInstId inst_id) const -> TypeId {
   auto constant_id = file_->constant_values().Get(inst_id);
   return TypeId::ForTypeConstant(constant_id);
+}
+
+auto TypeStore::TryGetTypeIdForTypeInstId(InstId inst_id) const -> TypeId {
+  auto constant_id = file_->constant_values().Get(inst_id);
+  return TryGetTypeIdForTypeConstantId(constant_id);
 }
 
 auto TypeStore::GetAsTypeInstId(InstId inst_id) const -> TypeInstId {
@@ -193,6 +209,30 @@ auto ExtractScrutineeType(const File& sem_ir, TypeId type_id) -> TypeId {
                "Inst kind doesn't have scrutinee type: {0}",
                sem_ir.types().GetAsInst(type_id).kind());
   return type_id;
+}
+
+auto TypeStore::OutputYaml() const -> Yaml::OutputMapping {
+  return Yaml::OutputMapping([&](Yaml::OutputMapping::Map map) {
+    for (auto type_id : complete_types_) {
+      auto info = GetCompleteTypeInfo(type_id);
+      map.Add(
+          PrintToString(type_id),
+          Yaml::OutputMapping([&](Yaml::OutputMapping::Map map2) {
+            map2.Add("value_repr", Yaml::OutputScalar(info.value_repr));
+            map2.Add(
+                "object_layout",
+                Yaml::OutputMapping([&](Yaml::OutputMapping::Map map3) {
+                  map3.Add("size", Yaml::OutputScalar(info.object_layout.size));
+                  map3.Add("alignment",
+                           Yaml::OutputScalar(info.object_layout.alignment));
+                }));
+            if (info.abstract_class_id.has_value()) {
+              map2.Add("abstract_class_id",
+                       Yaml::OutputScalar(info.abstract_class_id));
+            }
+          }));
+    }
+  });
 }
 
 }  // namespace Carbon::SemIR

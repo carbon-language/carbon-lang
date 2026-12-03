@@ -54,13 +54,7 @@ class ClangRuntimesBuilderBase {
   // Both the `clang` runner and the `threads` need to outlive this object.
   ClangRuntimesBuilderBase(ClangRunner* clang,
                            llvm::ThreadPoolInterface* threads,
-                           llvm::Triple target_triple)
-      : clang_(clang),
-        vlog_stream_(clang_->vlog_stream_),
-        tasks_(*threads),
-        target_triple_(std::move(target_triple)),
-        target_flag_(llvm::formatv("--target={0}", target_triple_.str())),
-        result_(Error("Did not finish building the runtime!")) {}
+                           const Runtimes::Cache::Features& features);
 
   auto installation() -> const InstallPaths& { return *clang_->installation_; }
 
@@ -78,6 +72,7 @@ class ClangRuntimesBuilderBase {
 
   llvm::Triple target_triple_;
   std::string target_flag_;
+  llvm::SmallVector<std::string> target_args_;
 
   ErrorOr<std::filesystem::path> result_;
 
@@ -105,8 +100,7 @@ class ClangRuntimesBuilderBase::ArchiveBuilder {
   //
   // - The `builder` must outlive this object.
   // - `archive_path` is the _relative_ path of the archive file within the
-  // built
-  //   runtimes directory.
+  //   built runtimes directory.
   // - `src_files` is a list of the _absolute_ file paths to build into the
   //   archive.
   // - `cflags` are the compile flags that should be used for all the compiles
@@ -227,7 +221,8 @@ class ClangArchiveRuntimesBuilder : public ClangRuntimesBuilderBase {
   // they were already available, the call to `Wait` will not block.
   ClangArchiveRuntimesBuilder(ClangRunner* clang,
                               llvm::ThreadPoolInterface* threads,
-                              llvm::Triple target_triple, Runtimes* runtimes);
+                              Runtimes* runtimes,
+                              const Runtimes::Cache::Features& features);
 
  private:
   // Helpers to compute the list of source files and compile flags for a
@@ -281,9 +276,14 @@ class ClangResourceDirBuilder : public ClangRuntimesBuilderBase {
   // they were already available, the call to `Wait` will not block.
   ClangResourceDirBuilder(ClangRunner* clang,
                           llvm::ThreadPoolInterface* threads,
-                          llvm::Triple target_triple, Runtimes* runtimes);
+                          Runtimes* runtimes,
+                          const Runtimes::Cache::Features& features);
 
  private:
+  friend class ClangResourceDirBuilderTestPeer;
+
+  static auto GetDarwinOsSuffix(llvm::Triple target_triple) -> llvm::StringRef;
+
   // Helper method to encapsulate the logic of configuring the list of source
   // files to use in the `builtins` archive within these runtimes on a
   // particular target.
@@ -306,6 +306,9 @@ class ClangResourceDirBuilder : public ClangRuntimesBuilderBase {
   // The results of compiling the CRT `begin` and `end` files.
   ErrorOr<Success> crt_begin_result_;
   ErrorOr<Success> crt_end_result_;
+
+  // The include paths used during the compilation of the builtins.
+  llvm::SmallVector<std::filesystem::path> include_paths_;
 
   // The archive builder for the builtins archive in the resource directory.
   std::optional<ArchiveBuilder> archive_;

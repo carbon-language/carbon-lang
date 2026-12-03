@@ -16,7 +16,7 @@
 #include "toolchain/check/generic.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/member_access.h"
-#include "toolchain/check/name_ref.h"
+#include "toolchain/check/operator.h"
 #include "toolchain/check/pattern.h"
 #include "toolchain/check/pattern_match.h"
 #include "toolchain/check/pointer_dereference.h"
@@ -28,9 +28,47 @@
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/pattern.h"
+#include "toolchain/sem_ir/thunk.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
+
+// Adds and returns a new InstId that's equivalent to `inst_id`, but with
+// constant values substituted from `specific_id`. `inst_id` must not depend
+// on a binding pattern.
+//
+// TODO: Remove that restriction, and get rid of `ClonePattern`. The major
+// open question is when and how to create the binding inst that corresponds
+// to a binding pattern cloned via this function. `ScopeStack`, and specifically
+// the compile-time binding stack, seems to require `SymbolicBinding`s to be
+// created at the same time as the corresponding `SymbolicBindingPattern`s, but
+// that would require this function to traverse through the dependencies of
+// `inst_id` looking for binding patterns in order to eagerly create the
+// corresponding bindings, which would defeat much of the purpose of this
+// "shallow" approach to cloning.
+static auto CloneInstId(Context& context, SemIR::SpecificId specific_id,
+                        SemIR::InstId inst_id) -> SemIR::InstId {
+  if (!inst_id.has_value()) {
+    return SemIR::InstId::None;
+  }
+
+  return GetOrAddInst<SemIR::SpecificConstant>(
+      context, SemIR::LocId(inst_id),
+      {.type_id = SemIR::GetTypeOfInstInSpecific(context.sem_ir(), specific_id,
+                                                 inst_id),
+       .inst_id = inst_id,
+       .specific_id = specific_id});
+}
+
+static auto CloneTypeInstId(Context& context, SemIR::SpecificId specific_id,
+                            SemIR::TypeInstId inst_id) -> SemIR::TypeInstId {
+  if (!inst_id.has_value()) {
+    return SemIR::TypeInstId::None;
+  }
+
+  return context.types().GetAsTypeInstId(
+      CloneInstId(context, specific_id, inst_id));
+}
 
 // Adds a pattern instruction for a thunk, copying the location from an existing
 // instruction.
@@ -41,8 +79,9 @@ static auto RebuildPatternInst(Context& context, SemIR::InstId orig_inst_id,
   CARBON_CHECK(context.insts().Get(orig_inst_id).kind() == new_inst.kind(),
                "Rebuilt pattern with the wrong kind: {0} -> {1}",
                context.insts().Get(orig_inst_id), new_inst);
-  return AddPatternInst(context, SemIR::LocIdAndInst::UncheckedLoc(
-                                     SemIR::LocId(orig_inst_id), new_inst));
+  return AddInst(context,
+                 SemIR::LocIdAndInst::RuntimeVerified(
+                     context.sem_ir(), SemIR::LocId(orig_inst_id), new_inst));
 }
 
 // Wrapper to allow the type to be specified as a template argument for API
@@ -57,34 +96,38 @@ static auto RebuildPatternInst(Context& context, SemIR::InstId orig_inst_id,
 // `new_pattern_type_id`.
 static auto CloneBindingPattern(Context& context, SemIR::InstId pattern_id,
                                 SemIR::AnyBindingPattern pattern,
-                                SemIR::TypeId new_pattern_type_id)
+                                SemIR::TypeId new_pattern_type_id,
+                                SemIR::SpecificId specific_id)
     -> SemIR::InstId {
   auto entity_name = context.entity_names().Get(pattern.entity_name_id);
   CARBON_CHECK((pattern.kind == SemIR::SymbolicBindingPattern::Kind) ==
                entity_name.bind_index().has_value());
-  CARBON_CHECK((pattern.kind == SemIR::FormBindingPattern::Kind) ==
-               entity_name.form_id.has_value());
-  if (pattern.kind == SemIR::FormBindingPattern::Kind) {
-    context.TODO(pattern_id, "Support for cloning form bindings");
-    return SemIR::ErrorInst::InstId;
-  }
   // Get the transformed type of the binding.
   if (new_pattern_type_id == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::InstId;
   }
-  auto type_inst_id = context.types()
-                          .GetAs<SemIR::PatternType>(new_pattern_type_id)
-                          .scrutinee_type_inst_id;
-  auto type_id = context.types().GetTypeIdForTypeInstId(type_inst_id);
-  auto type_expr_region_id = context.sem_ir().expr_regions().Add(
-      {.block_ids = {SemIR::InstBlockId::Empty}, .result_id = type_inst_id});
-
+  pattern.type_id = new_pattern_type_id;
+  auto phase = BindingPhase::Runtime;
+  if (pattern.kind == SemIR::SymbolicBindingPattern::Kind) {
+    phase = entity_name.is_template ? BindingPhase::Template
+                                    : BindingPhase::Symbolic;
+  }
+  // The type of the clone is the result of substitution, so the type as
+  // written in the original declaration no longer describes it.
+  pattern.entity_name_id = AddBindingEntityName(
+      context, entity_name.name_id,
+      /*type_inst_id=*/SemIR::TypeInstId::None,
+      /*form_id=*/SemIR::InstId::None, entity_name.is_unused, phase);
+  if (pattern.kind == SemIR::WrapperBindingPattern::Kind) {
+    // Now that we're inside the binding pattern, we can use CloneInstId.
+    pattern.subpattern_id =
+        CloneInstId(context, specific_id, pattern.subpattern_id);
+  }
   // Rebuild the binding pattern.
   return AddBindingPattern(
-             context, SemIR::LocId(pattern_id), entity_name.name_id, type_id,
-             /*form_id=*/SemIR::ConstantId::None, type_expr_region_id,
-             pattern.kind, entity_name.is_template,
-             /*is_unused=*/false)
+             context, SemIR::LocId(pattern_id), SemIR::ExprRegionId::None,
+             SemIR::ExtractScrutineeType(context.sem_ir(), new_pattern_type_id),
+             pattern)
       .pattern_id;
 }
 
@@ -102,25 +145,25 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
                                           inst_id);
   };
 
+  auto pattern_const_id = SemIR::GetConstantValueInSpecific(
+      context.sem_ir(), specific_id, pattern_id);
+  pattern_id = context.constant_values().GetInstId(pattern_const_id);
   auto pattern = context.insts().Get(pattern_id);
 
   // Decompose the pattern. The forms we allow for patterns in a function
   // parameter list are currently fairly restrictive.
-
-  // Optional parameter pattern.
-  auto [param, param_id] = context.insts().TryUnwrap(
-      pattern, pattern_id, &SemIR::AnyParamPattern::subpattern_id);
+  // Optional var parameter pattern.
+  auto [var_param, var_param_id] = context.insts().TryUnwrap(
+      pattern, pattern_id, &SemIR::VarParamPattern::subpattern_id);
 
   // Finally, either a binding pattern or a return slot pattern.
   auto new_pattern_id = SemIR::InstId::None;
   if (auto binding = pattern.TryAs<SemIR::AnyBindingPattern>()) {
-    new_pattern_id = CloneBindingPattern(context, pattern_id, *binding,
-                                         get_type(pattern_id));
+    auto type_id = get_type(pattern_id);
+    new_pattern_id = CloneBindingPattern(context, pattern_id, *binding, type_id,
+                                         specific_id);
   } else if (auto return_slot = pattern.TryAs<SemIR::ReturnSlotPattern>()) {
-    new_pattern_id = RebuildPatternInst<SemIR::ReturnSlotPattern>(
-        context, pattern_id,
-        {.type_id = get_type(pattern_id),
-         .type_inst_id = SemIR::TypeInstId::None});
+    new_pattern_id = CloneInstId(context, specific_id, pattern_id);
   } else {
     CARBON_CHECK(pattern.Is<SemIR::ErrorInst>(),
                  "Unexpected pattern {0} in function signature", pattern);
@@ -128,13 +171,11 @@ static auto ClonePattern(Context& context, SemIR::SpecificId specific_id,
   }
 
   // Rebuild parameter.
-  if (param) {
-    new_pattern_id = RebuildPatternInst<SemIR::AnyParamPattern>(
-        context, param_id,
-        {.kind = param->kind,
-         .type_id = get_type(param_id),
-         .subpattern_id = new_pattern_id,
-         .index = param->index});
+  if (var_param && new_pattern_id != SemIR::ErrorInst::InstId) {
+    new_pattern_id = RebuildPatternInst<SemIR::VarParamPattern>(
+        context, var_param_id,
+        {.type_id = context.insts().Get(new_pattern_id).type_id(),
+         .subpattern_id = new_pattern_id});
   }
 
   return new_pattern_id;
@@ -152,29 +193,6 @@ static auto ClonePatternBlock(Context& context, SemIR::SpecificId specific_id,
       });
 }
 
-static auto CloneInstId(Context& context, SemIR::SpecificId specific_id,
-                        SemIR::InstId inst_id) -> SemIR::InstId {
-  if (!inst_id.has_value()) {
-    return SemIR::InstId::None;
-  }
-
-  return GetOrAddInst<SemIR::SpecificConstant>(
-      context, SemIR::LocId(inst_id),
-      {.type_id = SemIR::TypeType::TypeId,
-       .inst_id = inst_id,
-       .specific_id = specific_id});
-}
-
-static auto CloneTypeInstId(Context& context, SemIR::SpecificId specific_id,
-                            SemIR::TypeInstId inst_id) -> SemIR::TypeInstId {
-  if (!inst_id.has_value()) {
-    return SemIR::TypeInstId::None;
-  }
-
-  return context.types().GetAsTypeInstId(
-      CloneInstId(context, specific_id, inst_id));
-}
-
 static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
                               SemIR::FunctionId signature_id,
                               SemIR::SpecificId signature_specific_id,
@@ -190,20 +208,21 @@ static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
       context, signature_specific_id, signature.implicit_param_patterns_id);
   auto param_patterns_id = ClonePatternBlock(context, signature_specific_id,
                                              signature.param_patterns_id);
-  auto return_patterns_id = ClonePatternBlock(context, signature_specific_id,
-                                              signature.return_patterns_id);
+  auto return_pattern_id =
+      ClonePattern(context, signature_specific_id, signature.return_pattern_id);
   auto return_type_inst_id = CloneTypeInstId(context, signature_specific_id,
                                              signature.return_type_inst_id);
   auto return_form_inst_id = CloneInstId(context, signature_specific_id,
                                          signature.return_form_inst_id);
-  auto self_param_id = FindSelfPattern(context, implicit_param_patterns_id);
-  auto pattern_block_id = context.pattern_block_stack().Pop();
+  auto self_param_id =
+      FindSelfPattern(context, implicit_param_patterns_id, param_patterns_id);
 
   // Perform callee-side pattern matching to rebuild the parameter list.
   context.inst_block_stack().Push();
-  auto [call_param_patterns_id, call_params_id] =
-      CalleePatternMatch(context, implicit_param_patterns_id, param_patterns_id,
-                         return_patterns_id);
+  auto match_results =
+      CalleePatternMatch(context, loc_id, implicit_param_patterns_id,
+                         param_patterns_id, return_pattern_id);
+  auto pattern_block_id = context.pattern_block_stack().Pop();
   auto decl_block_id = context.inst_block_stack().Pop();
 
   // Create the `FunctionDecl` instruction.
@@ -229,11 +248,12 @@ static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
               .first_owning_decl_id = SemIR::InstId::None,
           },
           {
-              .call_param_patterns_id = call_param_patterns_id,
-              .call_params_id = call_params_id,
+              .call_param_patterns_id = match_results.call_param_patterns_id,
+              .call_params_id = match_results.call_params_id,
+              .call_param_ranges = match_results.param_ranges,
               .return_type_inst_id = return_type_inst_id,
               .return_form_inst_id = return_form_inst_id,
-              .return_patterns_id = return_patterns_id,
+              .return_pattern_id = return_pattern_id,
               .virtual_modifier = callee.virtual_modifier,
               .virtual_index = callee.virtual_index,
               .evaluation_mode = signature.evaluation_mode,
@@ -248,66 +268,51 @@ static auto HasDeclaredReturnType(Context& context,
   return context.functions().Get(function_id).return_type_inst_id.has_value();
 }
 
-// Build an expression that names the value matched by a pattern.
-static auto BuildPatternRef(Context& context,
-                            llvm::ArrayRef<SemIR::InstId> arg_ids,
-                            SemIR::InstId pattern_id) -> SemIR::InstId {
-  auto pattern = context.insts().Get(pattern_id);
-
-  auto pattern_ref_id = SemIR::InstId::None;
-  if (auto value_param = pattern.TryAs<SemIR::AnyParamPattern>();
-      value_param.has_value() &&
-      value_param->kind != SemIR::OutParamPattern::Kind) {
-    pattern_ref_id = arg_ids[value_param->index.index];
-  } else {
-    if (pattern_id != SemIR::ErrorInst::InstId) {
-      context.TODO(
-          pattern_id,
-          "don't know how to build reference to this pattern in thunk");
-    }
-    return SemIR::ErrorInst::InstId;
-  }
-
-  return pattern_ref_id;
-}
-
 auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
                       SemIR::FunctionId function_id,
+                      llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
                       llvm::ArrayRef<SemIR::InstId> call_arg_ids,
-                      SemIR::InstId callee_id) -> SemIR::InstId {
+                      SemIR::InstId callee_id,
+                      SemIR::TypeId override_self_type_id) -> SemIR::InstId {
   auto& function = context.functions().Get(function_id);
 
-  llvm::SmallVector<SemIR::InstId> args;
+  auto [args_vec, ignored_call_args] =
+      ThunkPatternMatch(context, loc_id, param_pattern_ids, call_arg_ids);
+  llvm::ArrayRef<SemIR::InstId> args = args_vec;
 
-  // If we have a self parameter, form `self.<callee_id>`.
-  if (function.self_param_id.has_value()) {
-    auto self_arg_id =
-        BuildPatternRef(context, call_arg_ids, function.self_param_id);
-    if (IsCppConstructorOrNonMethodOperator(context, callee_id)) {
-      // When calling a C++ constructor to implement `Copy`, or calling a C++
-      // non-method operator to implement a Carbon operator, the interface has a
-      // `self` parameter but C++ models that parameter as an explicit argument
-      // instead, so add the `self` to the argument list instead in that case.
-      args.push_back(self_arg_id);
-    } else {
-      callee_id =
-          PerformCompoundMemberAccess(context, loc_id, self_arg_id, callee_id);
-    }
+  if (override_self_type_id.has_value()) {
+    args_vec.front() = UnsafeUndoConvert(context, loc_id, args_vec.front(),
+                                         override_self_type_id);
   }
 
-  // Form an argument list.
-  for (auto pattern_id :
-       context.inst_blocks().Get(function.param_patterns_id)) {
-    args.push_back(BuildPatternRef(context, call_arg_ids, pattern_id));
+  // If we have a self parameter, form `self.<callee_id>` if needed.
+  // When calling a C++ constructor to implement `Copy`, or calling a C++
+  // non-method operator to implement a Carbon operator, the interface has a
+  // `self` parameter but C++ models that parameter as an explicit argument
+  // instead, so add the `self` to the argument list instead in that case.
+  if (function.self_param_id.has_value() &&
+      !IsCppConstructorOrNonMethod(context, callee_id)) {
+    callee_id = PerformCompoundMemberAccess(context, loc_id,
+                                            args.consume_front(), callee_id);
   }
 
-  return PerformCall(context, loc_id, callee_id, args);
+  // We treat this as an operator call because it's a call that's synthesized
+  // by the toolchain, not written by the user.
+  return PerformCall(context, loc_id, callee_id, args,
+                     /*is_desugared=*/true);
 }
 
 // Build a call to a function that forwards the arguments of the enclosing
-// function, for use when constructing a thunk.
+// function, for use when constructing a thunk. `param_pattern_ids` contains the
+// parameter patterns of `function_id`. If `override_self_type_id` is not
+// `None`, `callee_id` refers to a virtual function override declared in the
+// given type.
 static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
-                           SemIR::InstId callee_id) -> SemIR::InstId {
+                           SemIR::InstId callee_id,
+                           llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
+                           llvm::ArrayRef<SemIR::InstId> call_arg_ids,
+                           SemIR::TypeId override_self_type_id)
+    -> SemIR::InstId {
   auto& function = context.functions().Get(function_id);
 
   // Build a `NameRef` naming the callee, and a `SpecificConstant` if needed.
@@ -317,21 +322,24 @@ static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
   callee_id = BuildNameRef(context, loc_id, function.name_id, callee_id,
                            callee_type.specific_id);
 
-  // Build a reference to each parameter for use as call arguments.
-  llvm::SmallVector<SemIR::InstId> call_args;
-  auto call_params = context.inst_blocks().Get(function.call_params_id);
-  call_args.reserve(call_params.size());
-  for (auto call_param_id : call_params) {
-    // Use a pretty name for the `name_ref`. While it's suspicious to use a
-    // pretty name in the IR like this, the only reason we include a name at all
-    // here is to make the formatted SemIR more readable.
-    auto call_param = context.insts().GetAs<SemIR::AnyParam>(call_param_id);
-    call_args.push_back(BuildNameRef(context, SemIR::LocId(call_param_id),
-                                     call_param.pretty_name_id, call_param_id,
-                                     SemIR::SpecificId::None));
-  }
+  return PerformThunkCall(context, loc_id, function_id, param_pattern_ids,
+                          call_arg_ids, callee_id, override_self_type_id);
+}
 
-  return PerformThunkCall(context, loc_id, function_id, call_args, callee_id);
+static auto StartThunkFunctionDefinition(Context& context,
+                                         SemIR::FunctionId function_id,
+                                         SemIR::InstId thunk_id,
+                                         SemIR::InstId callee_id) {
+  // The check below produces diagnostics referring to the signature, so also
+  // note the callee.
+  Diagnostics::ContextScope diagnostic_context(
+      &context.emitter(), [&](DiagnosticBuilder& builder) {
+        CARBON_DIAGNOSTIC_LABEL(ThunkCallee,
+                                "while building thunk calling this function");
+        builder.Attach(callee_id, ThunkCallee);
+      });
+
+  StartFunctionDefinition(context, thunk_id, function_id);
 }
 
 // Given a declaration of a thunk and the function that it should call, build
@@ -340,38 +348,32 @@ static auto BuildThunkDefinition(Context& context,
                                  SemIR::FunctionId signature_id,
                                  SemIR::FunctionId function_id,
                                  SemIR::InstId thunk_id,
-                                 SemIR::InstId callee_id) {
-  // TODO: Improve the diagnostics produced here. Specifically, it would likely
-  // be better for the primary error message to be that we tried to produce a
-  // thunk because of a type mismatch, but couldn't, with notes explaining
-  // why, rather than the primary error message being whatever went wrong
-  // building the thunk.
-
-  {
-    // The check below produces diagnostics referring to the signature, so also
-    // note the callee.
-    Diagnostics::AnnotationScope annot_scope(
-        &context.emitter(), [&](DiagnosticBuilder& builder) {
-          CARBON_DIAGNOSTIC(ThunkCallee, Note,
-                            "while building thunk calling this function");
-          builder.Note(callee_id, ThunkCallee);
-        });
-
-    StartFunctionDefinition(context, thunk_id, function_id);
-  }
+                                 SemIR::InstId callee_id,
+                                 SemIR::TypeId override_self_type_id) -> void {
+  StartThunkFunctionDefinition(context, function_id, thunk_id, callee_id);
 
   // The checks below produce diagnostics pointing at the callee, so also note
   // the signature.
-  Diagnostics::AnnotationScope annot_scope(
+  Diagnostics::ContextScope diagnostic_context(
       &context.emitter(), [&](DiagnosticBuilder& builder) {
-        CARBON_DIAGNOSTIC(
-            ThunkSignature, Note,
+        CARBON_DIAGNOSTIC_LABEL(
+            ThunkSignature,
             "while building thunk to match the signature of this function");
-        builder.Note(context.functions().Get(signature_id).first_owning_decl_id,
-                     ThunkSignature);
+        builder.Attach(
+            context.functions().Get(signature_id).first_owning_decl_id,
+            ThunkSignature);
       });
 
-  auto call_id = BuildThunkCall(context, function_id, callee_id);
+  const auto& function = context.functions().Get(function_id);
+  llvm::ArrayRef<SemIR::InstId> param_pattern_ids;
+  if (function.param_patterns_id.has_value()) {
+    param_pattern_ids = context.inst_blocks().Get(function.param_patterns_id);
+  }
+  auto call_param_ids = context.inst_blocks().Get(function.call_params_id);
+
+  auto call_id =
+      BuildThunkCall(context, function_id, callee_id, param_pattern_ids,
+                     call_param_ids, override_self_type_id);
   if (HasDeclaredReturnType(context, function_id)) {
     BuildReturnWithExpr(context, SemIR::LocId(callee_id), call_id);
   } else {
@@ -382,31 +384,91 @@ static auto BuildThunkDefinition(Context& context,
   FinishFunctionDefinition(context, function_id);
 }
 
+auto BuildThunkDefinitionForExport(Context& context,
+                                   SemIR::FunctionId thunk_function_id,
+                                   SemIR::FunctionId callee_function_id,
+                                   SemIR::InstId thunk_id,
+                                   SemIR::InstId callee_id,
+                                   bool export_as_constructor) -> void {
+  auto& thunk_function = context.functions().Get(thunk_function_id);
+  auto& callee_function = context.functions().Get(callee_function_id);
+
+  StartThunkFunctionDefinition(context, thunk_function_id, thunk_id, callee_id);
+
+  const bool thunk_has_return_param =
+      callee_function.return_type_inst_id != SemIR::TypeInstId::None;
+
+  llvm::ArrayRef<SemIR::InstId> param_pattern_ids;
+  if (thunk_function.param_patterns_id.has_value()) {
+    param_pattern_ids =
+        context.inst_blocks().Get(thunk_function.param_patterns_id);
+  }
+  llvm::ArrayRef<SemIR::InstId> call_param_ids(
+      context.inst_blocks().Get(thunk_function.call_params_id));
+
+  // If the thunk has an explicit output parameter, it is not passed to the
+  // callee function. The output parameter is normally last, but comes first
+  // for constructors.
+  auto out_param_id = SemIR::InstId::None;
+  if (thunk_has_return_param) {
+    if (export_as_constructor) {
+      param_pattern_ids.consume_front();
+      out_param_id = call_param_ids.consume_front();
+    } else {
+      param_pattern_ids.consume_back();
+      out_param_id = call_param_ids.consume_back();
+    }
+  }
+
+  auto call_id = BuildThunkCall(context, thunk_function_id, callee_id,
+                                param_pattern_ids, call_param_ids,
+                                /*override_self_type_id=*/SemIR::TypeId::None);
+  if (out_param_id.has_value()) {
+    SemIR::LocId loc_id(out_param_id);
+    auto init_id = InitializeExisting(context, loc_id, out_param_id, call_id,
+                                      /*for_return=*/true);
+    AddInst(context, loc_id,
+            SemIR::Assign{
+                .lhs_id = out_param_id,
+                .rhs_id = init_id,
+            });
+  } else {
+    DiscardExpr(context, call_id);
+  }
+
+  BuildReturnWithNoExpr(context, SemIR::LocId(callee_id));
+
+  FinishFunctionDefinition(context, thunk_function_id);
+}
+
 auto BuildThunkDefinition(Context& context,
                           DeferredDefinitionWorklist::DefineThunk&& task)
     -> void {
   context.scope_stack().Restore(std::move(task.scope));
 
   BuildThunkDefinition(context, task.info.signature_id, task.info.function_id,
-                       task.info.decl_id, task.info.callee_id);
+                       task.info.decl_id, task.info.callee_id,
+                       task.info.override_self_type_id);
 
   context.scope_stack().Pop();
 }
 
 auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
                 SemIR::SpecificId signature_specific_id,
-                SemIR::InstId callee_id, bool defer_definition)
-    -> SemIR::InstId {
+                SemIR::TypeId override_self_type_id, SemIR::InstId callee_id,
+                bool defer_definition) -> SemIR::InstId {
   auto callee = SemIR::GetCalleeAsFunction(context.sem_ir(), callee_id);
 
   // Check whether we can use the given function without a thunk.
-  // TODO: For virtual functions, we want different rules for checking `self`.
   // TODO: This is too strict; for example, we should not compare parameter
   // names here.
-  if (CheckFunctionTypeMatches(
+  if (context.functions().Get(callee.function_id).special_function_kind !=
+          SemIR::Function::SpecialFunctionKind::HasCppThunk &&
+      !override_self_type_id.has_value() &&
+      CheckFunctionTypeMatches(
           context, context.functions().Get(callee.function_id),
           context.functions().Get(signature_id), signature_specific_id,
-          /*check_syntax=*/false, /*check_self=*/true, /*diagnose=*/false)) {
+          /*check_syntax=*/false, /*diagnose=*/false)) {
     return callee_id;
   }
 
@@ -420,7 +482,9 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
   // thunk, and always convert the result of the wrapped call to the return type
   // of the thunk.
   if (!HasDeclaredReturnType(context, signature_id) &&
-      HasDeclaredReturnType(context, callee.function_id)) {
+      HasDeclaredReturnType(context, callee.function_id) &&
+      context.functions().Get(callee.function_id).name_id !=
+          SemIR::NameId::CppOperator) {
     bool success = CheckFunctionReturnTypeMatches(
         context, context.functions().Get(callee.function_id),
         context.functions().Get(signature_id), signature_specific_id);
@@ -432,14 +496,22 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
   context.scope_stack().PushForDeclName();
 
   // We can't use the function directly. Build a thunk.
-  // TODO: Check for and diagnose obvious reasons why this will fail, such as
-  // arity mismatch, before trying to build the thunk.
-  auto [function_id, thunk_id] =
+  // TODO: Before building the thunk, check for and diagnose any reasons why
+  // that would fail. Diagnostics emitted while building the thunk aren't
+  // meaningful to users, because they point to errors in code that the user
+  // didn't write (and doesn't have a correct location).
+  auto [function_id, thunk_inst_id] =
       CloneFunctionDecl(context, SemIR::LocId(callee_id), signature_id,
                         signature_specific_id, callee.function_id);
 
+  auto thunk_id = context.sem_ir().thunks().Add(
+      {.callee_id = callee_id,
+       .signature_id = signature_id,
+       .specific_id = signature_specific_id,
+       .override_self_type_id = override_self_type_id});
+
   // Track that this function is a thunk.
-  context.functions().Get(function_id).SetThunk(callee_id);
+  context.functions().Get(function_id).SetThunk(thunk_id);
 
   if (defer_definition) {
     // Register the thunk to be defined when we reach the end of the enclosing
@@ -449,16 +521,49 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
         context, {
                      .signature_id = signature_id,
                      .function_id = function_id,
-                     .decl_id = thunk_id,
+                     .decl_id = thunk_inst_id,
                      .callee_id = callee_id,
+                     .override_self_type_id = override_self_type_id,
                  });
   } else {
-    BuildThunkDefinition(context, signature_id, function_id, thunk_id,
-                         callee_id);
+    BuildThunkDefinition(context, signature_id, function_id, thunk_inst_id,
+                         callee_id, override_self_type_id);
     context.scope_stack().Pop();
   }
 
-  return thunk_id;
+  return thunk_inst_id;
+}
+
+auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
+                       const SemIR::Class& class_info) -> SemIR::FunctionId {
+  // Create a new function declaration.
+  auto thunk_name_id = SemIR::NameId::ForIdentifier(
+      context.identifiers().Add("__destroy_thunk"));
+  auto [thunk_inst_id, thunk_function_id] =
+      MakeGeneratedFunctionDecl(context, loc_id,
+                                {.parent_scope_id = class_info.scope_id,
+                                 .name_id = thunk_name_id,
+                                 .self_type_id = class_info.self_type_id});
+
+  auto& thunk_function = context.functions().Get(thunk_function_id);
+  thunk_function.SetThunk(SemIR::ThunkId::None);
+
+  context.scope_stack().PushForDeclName();
+  StartFunctionDefinition(context, thunk_inst_id, thunk_function_id);
+
+  // Get `self` arg.
+  auto params = context.inst_blocks().Get(thunk_function.call_params_id);
+  auto self_inst_id = params[0];
+
+  // Build the function body. This calls the `Destroy` operator on `self`.
+  auto destroy_inst_id = BuildSelfDestructCall(context, self_inst_id);
+  DiscardExpr(context, destroy_inst_id);
+  BuildReturnWithNoExpr(context, loc_id);
+
+  FinishFunctionDefinition(context, thunk_function_id);
+  context.scope_stack().Pop();
+
+  return thunk_function_id;
 }
 
 }  // namespace Carbon::Check

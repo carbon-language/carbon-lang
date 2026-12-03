@@ -6,6 +6,7 @@
 #define CARBON_TOOLCHAIN_BASE_INT_H_
 
 #include "common/check.h"
+#include "common/hashing_llvm.h"
 #include "llvm/ADT/APInt.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/base/canonical_value_store.h"
@@ -125,9 +126,9 @@ class IntId : public Printable<IntId> {
   auto Print(llvm::raw_ostream& out) const -> void {
     out << Label << "(";
     if (is_embedded_value()) {
-      out << "value: " << AsValue();
+      out << "value=" << AsValue();
     } else if (is_index()) {
-      out << "index: " << AsIndex();
+      out << "index=" << AsIndex();
     } else {
       CARBON_CHECK(!has_value());
       out << "<none>";
@@ -232,6 +233,9 @@ inline constexpr int32_t IntId::NoneIndex = None.AsIndex();
 // an array of `APInt` values and represented as an index in the ID.
 class IntStore {
  public:
+  // We rely on `APInt` values having a minimum bit width.
+  static constexpr int MinAPWidth = 64;
+
   // The maximum supported bit width of an integer type.
   // TODO: Pick a maximum size and document it in the design. For now
   // we use 2^^23, because that's the largest size that LLVM supports.
@@ -370,8 +374,6 @@ class IntStore {
     using IdBase::IdBase;
   };
 
-  static constexpr int MinAPWidth = 64;
-
   static auto MakeIndexOrNone(int index) -> IntId {
     CARBON_DCHECK(index >= 0 && index <= IntId::NoneIndex);
     return IntId(IntId::ZeroIndexId - index);
@@ -430,6 +432,9 @@ class IntStore {
 
 inline constexpr IntStore::APIntId IntStore::APIntId::None(
     IntId::None.AsIndex());
+
+extern template class CanonicalValueStore<IntStore::APIntId, llvm::APInt>;
+extern template class ValueStore<IntStore::APIntId, llvm::APInt>;
 
 }  // namespace Carbon
 

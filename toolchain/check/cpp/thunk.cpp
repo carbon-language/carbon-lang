@@ -14,6 +14,9 @@
 #include "toolchain/check/context.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/cpp/context.h"
+#include "toolchain/check/cpp/import.h"
+#include "toolchain/check/cpp/location.h"
 #include "toolchain/check/literal.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
@@ -22,6 +25,39 @@
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
+
+// Generate and return a function:
+// `void* operator new(__SIZE_TYPE__, void*) noexcept`.
+static auto GeneratePlacementNewFunctionDecl(clang::ASTContext& context)
+    -> clang::FunctionDecl* {
+  clang::QualType size_type = context.getSizeType();
+  clang::QualType void_ptr_type = context.VoidPtrTy;
+
+  auto ext_info = clang::FunctionProtoType::ExtProtoInfo();
+  ext_info.ExceptionSpec.Type = clang::EST_BasicNoexcept;
+
+  clang::QualType function_type = context.getFunctionType(
+      void_ptr_type, {size_type, void_ptr_type}, ext_info);
+
+  clang::DeclarationName name =
+      context.DeclarationNames.getCXXOperatorName(clang::OO_New);
+
+  clang::FunctionDecl* function_decl = clang::FunctionDecl::Create(
+      context, context.getTranslationUnitDecl(), clang::SourceLocation(),
+      clang::SourceLocation(), name, function_type,
+      /*TInfo=*/nullptr, clang::SC_None);
+
+  clang::ParmVarDecl* size_param = clang::ParmVarDecl::Create(
+      context, function_decl, clang::SourceLocation(), clang::SourceLocation(),
+      nullptr, size_type, nullptr, clang::SC_None, nullptr);
+  clang::ParmVarDecl* ptr_param = clang::ParmVarDecl::Create(
+      context, function_decl, clang::SourceLocation(), clang::SourceLocation(),
+      nullptr, void_ptr_type, nullptr, clang::SC_None, nullptr);
+
+  function_decl->setParams({size_param, ptr_param});
+  CARBON_CHECK(function_decl->isReservedGlobalPlacementOperator());
+  return function_decl;
+}
 
 // Returns the GlobalDecl to use to represent the given function declaration.
 // TODO: Refactor with `Lower::CreateGlobalDecl`.
@@ -39,24 +75,48 @@ static auto GetGlobalDecl(const clang::FunctionDecl* decl)
 // Returns the C++ thunk mangled name given the callee function.
 static auto GenerateThunkMangledName(
     clang::MangleContext& mangle_context,
-    const clang::FunctionDecl& callee_function_decl,
-    SemIR::ClangDeclKey::Signature::Kind signature_kind, int num_params)
-    -> std::string {
+    const clang::FunctionDecl* callee_function_decl,
+    const SemIR::ClangDeclSignature& signature) -> std::string {
   RawStringOstream mangled_name_stream;
-  mangle_context.mangleName(GetGlobalDecl(&callee_function_decl),
-                            mangled_name_stream);
-  switch (signature_kind) {
-    case SemIR::ClangDeclKey::Signature::Normal:
+  if (callee_function_decl != nullptr) {
+    mangle_context.mangleName(GetGlobalDecl(callee_function_decl),
+                              mangled_name_stream);
+  }
+  switch (signature.kind) {
+    case SemIR::ClangDeclSignature::Normal:
       mangled_name_stream << ".carbon_thunk";
       break;
-    case SemIR::ClangDeclKey::Signature::TuplePattern:
+    case SemIR::ClangDeclSignature::TuplePattern:
       mangled_name_stream << ".carbon_thunk_tuple";
       break;
   }
 
-  if (num_params !=
-      static_cast<int>(callee_function_decl.getNumNonObjectParams())) {
-    mangled_name_stream << num_params;
+  // Append passing modes.
+  // TODO: Pick one "likely" set of passing modes for the function and omit the
+  // suffix for that signature.
+  mangled_name_stream << ".";
+  auto append_mode = [&](SemIR::ClangDeclSignature::PassingMode mode) {
+    switch (mode) {
+      case SemIR::ClangDeclSignature::PassingMode::ByValue:
+        mangled_name_stream << "_";
+        break;
+      case SemIR::ClangDeclSignature::PassingMode::ByVar:
+        mangled_name_stream << "v";
+        break;
+      case SemIR::ClangDeclSignature::PassingMode::ByRef:
+        mangled_name_stream << "r";
+        break;
+    }
+  };
+
+  // If there is no decl, the callee is a function pointer, which we treat as
+  // the thunk's `self` parameter.
+  if (callee_function_decl == nullptr ||
+      IsObjectMemberFunction(*callee_function_decl)) {
+    append_mode(signature.self_passing_mode);
+  }
+  for (auto mode : signature.passing_modes) {
+    append_mode(mode);
   }
 
   return mangled_name_stream.TakeStr();
@@ -105,99 +165,94 @@ static auto IsSimpleAbiType(clang::ASTContext& ast_context,
   return false;
 }
 
-namespace {
-// Information about the callee of a thunk.
-struct CalleeFunctionInfo {
-  explicit CalleeFunctionInfo(clang::FunctionDecl* decl,
-                              SemIR::ClangDeclKey::Signature signature)
-      : decl(decl),
-        signature_kind(signature.kind),
-        num_params(signature.num_params +
-                   decl->hasCXXExplicitFunctionObjectParameter()) {
-    auto& ast_context = decl->getASTContext();
-    const auto* method_decl = dyn_cast<clang::CXXMethodDecl>(decl);
-    bool is_ctor = isa<clang::CXXConstructorDecl>(decl);
-    has_object_parameter = method_decl && !method_decl->isStatic() && !is_ctor;
-    if (has_object_parameter && method_decl->isImplicitObjectMemberFunction()) {
-      implicit_object_parameter_type =
-          method_decl->getFunctionObjectParameterReferenceType();
+CppCalleeFunctionInfo::CppCalleeFunctionInfo(
+    Context& context, clang::FunctionDecl* decl,
+    SemIR::ClangDeclSignatureId signature_id)
+    : decl(decl),
+      decl_name(decl->getDeclName()),
+      clang_loc(decl->getLocation()),
+      sem_ir_loc(AddImportIRInst(context.sem_ir(), clang_loc)),
+      function_type(decl->getType()->getAs<clang::FunctionProtoType>()),
+      signature_id(signature_id),
+      signature(&context.clang_decl_signatures().Get(signature_id)),
+      num_callee_params(signature->num_params +
+                        decl->hasCXXExplicitFunctionObjectParameter()) {
+  auto& ast_context = decl->getASTContext();
+  const auto* method_decl = dyn_cast<clang::CXXMethodDecl>(decl);
+  bool is_ctor = isa<clang::CXXConstructorDecl>(decl);
+  if (IsObjectMemberFunction(*decl)) {
+    self_param_type = method_decl->getFunctionObjectParameterReferenceType();
+    if (method_decl->isImplicitObjectMemberFunction()) {
+      self_param_kind = SelfParamKind::ImplicitObjectParam;
+    } else {
+      self_param_kind = SelfParamKind::ExplicitObjectParam;
     }
-    effective_return_type =
-        is_ctor ? ast_context.getCanonicalTagType(method_decl->getParent())
-                : decl->getReturnType();
-    has_simple_return_type = IsSimpleAbiType(ast_context, effective_return_type,
-                                             /*for_parameter=*/false);
+  } else {
+    self_param_kind = SelfParamKind::None;
   }
+  effective_return_type =
+      is_ctor ? ast_context.getCanonicalTagType(method_decl->getParent())
+              : decl->getReturnType();
+  has_simple_return_type = IsSimpleAbiType(ast_context, effective_return_type,
+                                           /*for_parameter=*/false);
+}
 
-  // Returns whether this callee has an implicit `this` parameter.
-  auto has_implicit_object_parameter() const -> bool {
-    return !implicit_object_parameter_type.isNull();
+CppCalleeFunctionInfo::CppCalleeFunctionInfo(
+    Context& context, const clang::Type* function_pointer_type)
+    : self_param_kind(SelfParamKind::FunctionPointer),
+      decl(nullptr),
+      decl_name(&context.ast_context().Idents.get("__invoke")),
+      clang_loc(),
+      sem_ir_loc(SemIR::LocId::None),
+      function_type(function_pointer_type->getPointeeType()
+                        ->getAs<clang::FunctionProtoType>()),
+      signature_id(SemIR::ClangDeclSignatureId::None),
+      signature(nullptr),
+      num_callee_params(function_type->getNumParams()),
+      self_param_type(function_pointer_type, 0),
+      effective_return_type(function_type->getReturnType()),
+      has_simple_return_type(IsSimpleAbiType(context.ast_context(),
+                                             effective_return_type,
+                                             /*for_parameter=*/false)) {
+  SemIR::ClangDeclSignature local_signature;
+  local_signature.kind = SemIR::ClangDeclSignature::Normal;
+  local_signature.num_params =
+      static_cast<int32_t>(function_type->getNumParams());
+  local_signature.self_passing_mode =
+      SemIR::ClangDeclSignature::PassingMode::ByValue;
+  local_signature.passing_modes.assign(
+      local_signature.num_params,
+      SemIR::ClangDeclSignature::PassingMode::ByValue);
+  signature_id =
+      context.clang_decl_signatures().Add(std::move(local_signature));
+  signature = &context.clang_decl_signatures().Get(signature_id);
+}
+
+auto CppCalleeFunctionInfo::GetCalleeParamIdentifier(int i) const
+    -> clang::IdentifierInfo* {
+  switch (self_param_kind) {
+    case SelfParamKind::FunctionPointer:
+      return nullptr;
+    default:
+      return decl->getParamDecl(i)->getIdentifier();
   }
+}
 
-  // Returns whether this callee has an explicit `this` parameter.
-  auto has_explicit_object_parameter() const -> bool {
-    return has_object_parameter && !has_implicit_object_parameter();
+auto CppCalleeFunctionInfo::GetCalleeParamLocation(int i) const
+    -> clang::SourceLocation {
+  switch (self_param_kind) {
+    case SelfParamKind::FunctionPointer:
+      return {};
+    default:
+      return decl->getParamDecl(i)->getLocation();
   }
+}
 
-  // Returns the number of parameters the thunk should have.
-  auto num_thunk_params() const -> unsigned {
-    return has_implicit_object_parameter() + num_params +
-           !has_simple_return_type;
-  }
-
-  // Returns the thunk parameter index corresponding to a given callee parameter
-  // index.
-  auto GetThunkParamIndex(unsigned callee_param_index) const -> unsigned {
-    return has_implicit_object_parameter() + callee_param_index;
-  }
-
-  // Returns the thunk parameter index corresponding to the parameter that holds
-  // the address of the return value.
-  auto GetThunkReturnParamIndex() const -> unsigned {
-    CARBON_CHECK(!has_simple_return_type);
-    return has_implicit_object_parameter() + num_params;
-  }
-
-  // The callee function.
-  clang::FunctionDecl* decl;
-
-  // The kind of function signature being imported.
-  SemIR::ClangDeclKey::Signature::Kind signature_kind;
-
-  // The number of explicit parameters to import. This may be less than the
-  // number of parameters that the function has if default arguments are being
-  // used.
-  int num_params;
-
-  // Whether the callee has an object parameter, which might be explicit or
-  // implicit.
-  bool has_object_parameter;
-
-  // If the callee has an implicit object parameter, the type of that parameter,
-  // which will always be a reference type. Otherwise a null type.
-  clang::QualType implicit_object_parameter_type;
-
-  // The return type that the callee has when viewed from Carbon. This is the
-  // C++ return type, except that constructors return the class type in Carbon
-  // and return void in Clang's AST.
-  clang::QualType effective_return_type;
-
-  // Whether the callee has a simple return type, that we can return directly.
-  // If not, we'll return through an out parameter instead.
-  bool has_simple_return_type;
-};
-}  // namespace
-
-auto IsCppThunkRequired(Context& context, const SemIR::Function& function)
-    -> bool {
-  if (!function.clang_decl_id.has_value()) {
-    return false;
-  }
-
-  const auto& decl_info = context.clang_decls().Get(function.clang_decl_id);
-  auto* decl = cast<clang::FunctionDecl>(decl_info.key.decl);
-  if (decl_info.key.signature.kind != SemIR::ClangDeclKey::Signature::Normal ||
-      decl_info.key.signature.num_params !=
+auto IsCppThunkRequired(Context& context,
+                        const CppCalleeFunctionInfo& callee_info) -> bool {
+  auto* decl = cast<clang::FunctionDecl>(callee_info.decl);
+  if (callee_info.signature->kind != SemIR::ClangDeclSignature::Normal ||
+      callee_info.signature->num_params !=
           static_cast<int>(decl->getNumNonObjectParams())) {
     // We require a thunk if the number of parameters we want isn't all of them.
     // This happens if default arguments are in use, or (eventually) when
@@ -205,15 +260,16 @@ auto IsCppThunkRequired(Context& context, const SemIR::Function& function)
     return true;
   }
 
-  CalleeFunctionInfo callee_info(decl, decl_info.key.signature);
   if (!callee_info.has_simple_return_type) {
     return true;
   }
 
   auto& ast_context = context.ast_context();
-  if (callee_info.has_implicit_object_parameter() &&
-      !IsSimpleAbiType(ast_context, callee_info.implicit_object_parameter_type,
-                       /*for_parameter=*/true)) {
+  if (!callee_info.self_param_type.isNull() &&
+      (!IsSimpleAbiType(ast_context, callee_info.self_param_type,
+                        /*for_parameter=*/true) ||
+       callee_info.signature->self_passing_mode ==
+           SemIR::ClangDeclSignature::PassingMode::ByVar)) {
     return true;
   }
 
@@ -221,7 +277,9 @@ auto IsCppThunkRequired(Context& context, const SemIR::Function& function)
       decl->getType()->castAs<clang::FunctionProtoType>();
   for (int i : llvm::seq(decl->getNumParams())) {
     if (!IsSimpleAbiType(ast_context, function_type->getParamType(i),
-                         /*for_parameter=*/true)) {
+                         /*for_parameter=*/true) ||
+        callee_info.signature->GetPassingMode(i) ==
+            SemIR::ClangDeclSignature::PassingMode::ByVar) {
       return true;
     }
   }
@@ -258,19 +316,17 @@ static auto GetThunkParameterType(clang::ASTContext& ast_context,
 
 // Creates the thunk parameter types given the callee function.
 static auto BuildThunkParameterTypes(clang::ASTContext& ast_context,
-                                     CalleeFunctionInfo callee_info)
+                                     CppCalleeFunctionInfo callee_info)
     -> llvm::SmallVector<clang::QualType> {
   llvm::SmallVector<clang::QualType> thunk_param_types;
   thunk_param_types.reserve(callee_info.num_thunk_params());
-  if (callee_info.has_implicit_object_parameter()) {
-    thunk_param_types.push_back(callee_info.implicit_object_parameter_type);
+  if (callee_info.callee_param_to_carbon_param_offset() > 0) {
+    thunk_param_types.push_back(callee_info.self_param_type);
   }
 
-  const auto* function_type =
-      callee_info.decl->getType()->castAs<clang::FunctionProtoType>();
-  for (int i : llvm::seq(callee_info.num_params)) {
-    thunk_param_types.push_back(
-        GetThunkParameterType(ast_context, function_type->getParamType(i)));
+  for (int i : llvm::seq(callee_info.num_callee_params)) {
+    thunk_param_types.push_back(GetThunkParameterType(
+        ast_context, callee_info.function_type->getParamType(i)));
   }
 
   if (!callee_info.has_simple_return_type) {
@@ -284,11 +340,10 @@ static auto BuildThunkParameterTypes(clang::ASTContext& ast_context,
 
 // Returns the thunk parameters using the callee function parameter identifiers.
 static auto BuildThunkParameters(clang::ASTContext& ast_context,
-                                 CalleeFunctionInfo callee_info,
+                                 CppCalleeFunctionInfo callee_info,
+                                 clang::SourceLocation clang_loc,
                                  clang::FunctionDecl* thunk_function_decl)
     -> llvm::SmallVector<clang::ParmVarDecl*> {
-  clang::SourceLocation clang_loc = callee_info.decl->getLocation();
-
   const auto* thunk_function_proto_type =
       thunk_function_decl->getType()->castAs<clang::FunctionProtoType>();
 
@@ -296,7 +351,7 @@ static auto BuildThunkParameters(clang::ASTContext& ast_context,
   unsigned num_thunk_params = thunk_function_decl->getNumParams();
   thunk_params.reserve(num_thunk_params);
 
-  if (callee_info.has_implicit_object_parameter()) {
+  if (callee_info.callee_param_to_carbon_param_offset() > 0) {
     clang::ParmVarDecl* thunk_param =
         clang::ParmVarDecl::Create(ast_context, thunk_function_decl, clang_loc,
                                    clang_loc, &ast_context.Idents.get("this"),
@@ -305,23 +360,24 @@ static auto BuildThunkParameters(clang::ASTContext& ast_context,
     thunk_params.push_back(thunk_param);
   }
 
-  for (int i : llvm::seq(callee_info.num_params)) {
+  for (int i : llvm::seq(callee_info.num_callee_params)) {
     clang::ParmVarDecl* thunk_param = clang::ParmVarDecl::Create(
         ast_context, thunk_function_decl, clang_loc, clang_loc,
-        callee_info.decl->getParamDecl(i)->getIdentifier(),
+        callee_info.GetCalleeParamIdentifier(i),
         thunk_function_proto_type->getParamType(
-            callee_info.GetThunkParamIndex(i)),
+            i + callee_info.callee_param_to_carbon_param_offset()),
         nullptr, clang::SC_None, nullptr);
     thunk_params.push_back(thunk_param);
   }
 
   if (!callee_info.has_simple_return_type) {
-    clang::ParmVarDecl* thunk_param =
-        clang::ParmVarDecl::Create(ast_context, thunk_function_decl, clang_loc,
-                                   clang_loc, &ast_context.Idents.get("return"),
-                                   thunk_function_proto_type->getParamType(
-                                       callee_info.GetThunkReturnParamIndex()),
-                                   nullptr, clang::SC_None, nullptr);
+    int thunk_return_index = callee_info.num_callee_params +
+                             callee_info.callee_param_to_carbon_param_offset();
+    clang::ParmVarDecl* thunk_param = clang::ParmVarDecl::Create(
+        ast_context, thunk_function_decl, clang_loc, clang_loc,
+        &ast_context.Idents.get("return"),
+        thunk_function_proto_type->getParamType(thunk_return_index), nullptr,
+        clang::SC_None, nullptr);
     thunk_params.push_back(thunk_param);
   }
 
@@ -371,12 +427,12 @@ static auto GetDeclNameForThunk(clang::ASTContext& ast_context,
 // Returns the thunk function declaration given the callee function and the
 // thunk parameter types.
 static auto CreateThunkFunctionDecl(
-    Context& context, CalleeFunctionInfo callee_info,
+    Context& context, CppCalleeFunctionInfo callee_info,
+    clang::SourceLocation clang_loc,
     llvm::ArrayRef<clang::QualType> thunk_param_types) -> clang::FunctionDecl* {
   clang::ASTContext& ast_context = context.ast_context();
-  clang::SourceLocation clang_loc = callee_info.decl->getLocation();
   clang::DeclarationName name =
-      GetDeclNameForThunk(ast_context, callee_info.decl->getDeclName());
+      GetDeclNameForThunk(ast_context, callee_info.decl_name);
 
   auto ext_proto_info = clang::FunctionProtoType::ExtProtoInfo();
   clang::QualType thunk_function_type = ast_context.getFunctionType(
@@ -385,27 +441,26 @@ static auto CreateThunkFunctionDecl(
       thunk_param_types, ext_proto_info);
 
   clang::DeclContext* decl_context = ast_context.getTranslationUnitDecl();
-  // TODO: Thunks should not have external linkage, consider using `SC_Static`.
-  clang::FunctionDecl* thunk_function_decl =
-      clang::FunctionDecl::Create(ast_context, decl_context, clang_loc,
-                                  clang_loc, name, thunk_function_type,
-                                  /*TInfo=*/nullptr, clang::SC_Extern);
+  clang::FunctionDecl* thunk_function_decl = clang::FunctionDecl::Create(
+      ast_context, decl_context, clang_loc, clang_loc, name,
+      thunk_function_type, /*TInfo=*/nullptr, clang::SC_None,
+      /*UsesFPIntrin=*/false, /*isInlineSpecified=*/true);
   decl_context->addDecl(thunk_function_decl);
 
-  thunk_function_decl->setParams(
-      BuildThunkParameters(ast_context, callee_info, thunk_function_decl));
+  thunk_function_decl->setParams(BuildThunkParameters(
+      ast_context, callee_info, clang_loc, thunk_function_decl));
 
-  // Set always_inline.
+  // Force the thunk to be inlined and discarded.
   thunk_function_decl->addAttr(
       clang::AlwaysInlineAttr::CreateImplicit(ast_context));
+  thunk_function_decl->addAttr(
+      clang::InternalLinkageAttr::CreateImplicit(ast_context));
 
   // Set asm("<callee function mangled name>.carbon_thunk").
   thunk_function_decl->addAttr(clang::AsmLabelAttr::CreateImplicit(
       ast_context,
-      GenerateThunkMangledName(
-          context.cpp_context()->clang_mangle_context(), *callee_info.decl,
-          callee_info.signature_kind,
-          callee_info.num_params - callee_info.has_explicit_object_parameter()),
+      GenerateThunkMangledName(context.cpp_context()->clang_mangle_context(),
+                               callee_info.decl, *callee_info.signature),
       clang_loc));
 
   // Set function declaration type source info.
@@ -418,11 +473,10 @@ static auto CreateThunkFunctionDecl(
 // Builds a reference to the given parameter thunk. If `type` is specified, that
 // is the callee parameter type that's being held by the parameter, and
 // conversions will be performed as necessary to recover a value of that type.
-static auto BuildThunkParamRef(clang::Sema& sema,
-                               clang::FunctionDecl* thunk_function_decl,
-                               unsigned thunk_index,
-                               clang::QualType type = clang::QualType())
-    -> clang::Expr* {
+static auto BuildThunkParamRef(
+    clang::Sema& sema, clang::FunctionDecl* thunk_function_decl,
+    unsigned thunk_index, SemIR::ClangDeclSignature::PassingMode passing_mode,
+    clang::QualType type = clang::QualType()) -> clang::Expr* {
   clang::ParmVarDecl* thunk_param =
       thunk_function_decl->getParamDecl(thunk_index);
   clang::SourceLocation clang_loc = thunk_param->getLocation();
@@ -437,15 +491,10 @@ static auto BuildThunkParamRef(clang::Sema& sema,
     call_arg = deref_result.get();
   }
 
-  // Cast to an rvalue when initializing an rvalue reference. The validity of
-  // the initialization of the reference should be validated by the caller of
-  // the thunk.
-  //
-  // TODO: Consider inserting a cast to an rvalue in more cases. Note that we
-  // currently pass pointers to non-temporary objects as the argument when
-  // calling a thunk, so we'll need to either change that or generate
-  // different thunks depending on whether we're moving from each parameter.
-  if (!type.isNull() && type->isRValueReferenceType()) {
+  // Cast to an xvalue when using pass-by-`var` or when initializing an rvalue
+  // reference (which might be passed by value if it's const-qualified).
+  if (passing_mode == SemIR::ClangDeclSignature::PassingMode::ByVar ||
+      (!type.isNull() && type->isRValueReferenceType())) {
     call_arg = clang::ImplicitCastExpr::Create(
         sema.getASTContext(), call_arg->getType(), clang::CK_NoOp, call_arg,
         nullptr, clang::ExprValueKind::VK_XValue, clang::FPOptionsOverride());
@@ -457,27 +506,28 @@ static auto BuildThunkParamRef(clang::Sema& sema,
 // given callee parameter index.
 static auto BuildParamRefForCalleeArg(clang::Sema& sema,
                                       clang::FunctionDecl* thunk_function_decl,
-                                      CalleeFunctionInfo callee_info,
+                                      CppCalleeFunctionInfo callee_info,
                                       unsigned callee_index) -> clang::Expr* {
-  unsigned thunk_index = callee_info.GetThunkParamIndex(callee_index);
+  unsigned thunk_index =
+      callee_index + callee_info.callee_param_to_carbon_param_offset();
   return BuildThunkParamRef(
       sema, thunk_function_decl, thunk_index,
-      callee_info.decl->getParamDecl(callee_index)->getType());
+      callee_info.signature->GetPassingMode(callee_index),
+      callee_info.function_type->getParamType(callee_index));
 }
 
 // Builds an argument list for the callee function by creating suitable uses of
 // the corresponding thunk parameters.
 static auto BuildCalleeArgs(clang::Sema& sema,
                             clang::FunctionDecl* thunk_function_decl,
-                            CalleeFunctionInfo callee_info)
+                            CppCalleeFunctionInfo callee_info)
     -> llvm::SmallVector<clang::Expr*> {
   llvm::SmallVector<clang::Expr*> call_args;
-  // The object parameter is always passed as `self`, not in the callee argument
-  // list, so the first argument corresponds to the second parameter if there is
-  // an explicit object parameter and the first parameter otherwise.
-  int first_param = callee_info.has_explicit_object_parameter();
-  call_args.reserve(callee_info.num_params - first_param);
-  for (unsigned callee_index : llvm::seq(first_param, callee_info.num_params)) {
+  call_args.reserve(callee_info.num_callee_params -
+                    callee_info.callee_arg_to_callee_param_offset());
+  for (unsigned callee_index :
+       llvm::seq(callee_info.callee_arg_to_callee_param_offset(),
+                 callee_info.num_callee_params)) {
     call_args.push_back(BuildParamRefForCalleeArg(sema, thunk_function_decl,
                                                   callee_info, callee_index));
   }
@@ -487,41 +537,56 @@ static auto BuildCalleeArgs(clang::Sema& sema,
 // Builds the thunk function body which calls the callee function using the call
 // args and returns the callee function return value. Returns nullptr on
 // failure.
-static auto BuildThunkBody(clang::Sema& sema,
+static auto BuildThunkBody(CppContext& cpp_context, clang::Sema& sema,
+                           clang::SourceLocation clang_loc,
                            clang::FunctionDecl* thunk_function_decl,
-                           CalleeFunctionInfo callee_info)
+                           CppCalleeFunctionInfo callee_info)
     -> clang::StmtResult {
   // TODO: Consider building a CompoundStmt holding our created statement to
   // make our result more closely resemble a real C++ function.
 
-  clang::SourceLocation clang_loc = callee_info.decl->getLocation();
-
   // If the callee has an object parameter, build a member access expression as
   // the callee. Otherwise, build a regular reference to the function.
   clang::ExprResult callee;
-  if (callee_info.has_object_parameter) {
-    auto* object_param_ref =
-        BuildThunkParamRef(sema, thunk_function_decl, 0,
-                           callee_info.has_explicit_object_parameter()
-                               ? callee_info.decl->getParamDecl(0)->getType()
-                               : clang::QualType());
-    constexpr bool IsArrow = false;
-    auto object =
-        sema.PerformMemberExprBaseConversion(object_param_ref, IsArrow);
-    if (object.isInvalid()) {
-      return clang::StmtError();
+  switch (callee_info.self_param_kind) {
+    case CppCalleeFunctionInfo::SelfParamKind::ExplicitObjectParam:
+    case CppCalleeFunctionInfo::SelfParamKind::ImplicitObjectParam: {
+      clang::QualType object_param_type =
+          cast<clang::CXXMethodDecl>(callee_info.decl)
+              ->getFunctionObjectParameterReferenceType();
+      auto* object_param_ref = BuildThunkParamRef(
+          sema, thunk_function_decl, /*thunk_index=*/0,
+          callee_info.signature->self_passing_mode, object_param_type);
+      constexpr bool IsArrow = false;
+      auto object =
+          sema.PerformMemberExprBaseConversion(object_param_ref, IsArrow);
+      if (object.isInvalid()) {
+        return clang::StmtError();
+      }
+      callee = sema.BuildMemberExpr(
+          object.get(), IsArrow, clang_loc, clang::NestedNameSpecifierLoc(),
+          clang::SourceLocation(), callee_info.decl,
+          clang::DeclAccessPair::make(callee_info.decl, clang::AS_public),
+          /*HadMultipleCandidates=*/false,
+          clang::DeclarationNameInfo(callee_info.decl->getDeclName(),
+                                     clang_loc),
+          sema.getASTContext().BoundMemberTy, clang::VK_PRValue,
+          clang::OK_Ordinary);
+      break;
     }
-    callee = sema.BuildMemberExpr(
-        object.get(), IsArrow, clang_loc, clang::NestedNameSpecifierLoc(),
-        clang::SourceLocation(), callee_info.decl,
-        clang::DeclAccessPair::make(callee_info.decl, clang::AS_public),
-        /*HadMultipleCandidates=*/false, clang::DeclarationNameInfo(),
-        sema.getASTContext().BoundMemberTy, clang::VK_PRValue,
-        clang::OK_Ordinary);
-  } else if (!isa<clang::CXXConstructorDecl>(callee_info.decl)) {
-    callee =
-        sema.BuildDeclRefExpr(callee_info.decl, callee_info.decl->getType(),
-                              clang::VK_PRValue, clang_loc);
+    case CppCalleeFunctionInfo::SelfParamKind::FunctionPointer:
+      callee = BuildThunkParamRef(sema, thunk_function_decl, 0,
+                                  callee_info.signature->self_passing_mode,
+                                  callee_info.self_param_type);
+      break;
+    case CppCalleeFunctionInfo::SelfParamKind::None:
+      if (isa<clang::CXXConstructorDecl>(callee_info.decl)) {
+        break;
+      }
+      callee =
+          sema.BuildDeclRefExpr(callee_info.decl, callee_info.decl->getType(),
+                                clang::VK_PRValue, clang_loc);
+      break;
   }
 
   if (callee.isInvalid()) {
@@ -533,7 +598,8 @@ static auto BuildThunkBody(clang::Sema& sema,
       BuildCalleeArgs(sema, thunk_function_decl, callee_info);
 
   clang::ExprResult call;
-  if (auto info = clang::getConstructorInfo(callee_info.decl);
+  if (auto info = callee_info.decl ? clang::getConstructorInfo(callee_info.decl)
+                                   : clang::ConstructorInfo{};
       info.Constructor) {
     // In C++, there are no direct calls to constructors, only initialization,
     // so we need to type-check and build the call ourselves.
@@ -561,45 +627,51 @@ static auto BuildThunkBody(clang::Sema& sema,
     return sema.BuildReturnStmt(clang_loc, call.get());
   }
 
-  auto* return_object_addr = BuildThunkParamRef(
-      sema, thunk_function_decl, callee_info.GetThunkReturnParamIndex());
+  int return_thunk_index = callee_info.num_callee_params +
+                           callee_info.callee_param_to_carbon_param_offset();
+  auto* return_object_addr =
+      BuildThunkParamRef(sema, thunk_function_decl, return_thunk_index,
+                         SemIR::ClangDeclSignature::PassingMode::ByValue);
   auto return_type = callee_info.effective_return_type.getNonReferenceType();
   auto* return_type_info =
       sema.Context.getTrivialTypeSourceInfo(return_type, clang_loc);
-  auto placement_new = sema.BuildCXXNew(
-      clang_loc, /*UseGlobal=*/true, clang_loc, {return_object_addr}, clang_loc,
-      /*TypeIdParens=*/clang::SourceRange(), return_type, return_type_info,
-      /*ArraySize=*/std::nullopt, clang_loc, call.get());
+
+  auto* placement_new_decl = cpp_context.placement_new_decl();
+  if (!placement_new_decl) {
+    placement_new_decl = GeneratePlacementNewFunctionDecl(sema.getASTContext());
+    cpp_context.set_placement_new_decl(placement_new_decl);
+  }
+  sema.MarkFunctionReferenced(clang_loc, placement_new_decl);
+  clang::ImplicitAllocationParameters params(return_type,
+                                             clang::TypeAwareAllocationMode::No,
+                                             clang::AlignedAllocationMode::No);
+  clang::SourceRange range(clang_loc, clang_loc);
+  auto* placement_new = clang::CXXNewExpr::Create(
+      sema.getASTContext(), /*IsGlobalNew*/ true, placement_new_decl,
+      /*OperatorDelete*/ nullptr, params, /*UsualArrayDeleteWantsSize*/ false,
+      {return_object_addr},
+      /*TypeIdParens=*/clang::SourceRange(), /*ArraySize=*/std::nullopt,
+      clang::CXXNewInitializationStyle::Parens, call.get(),
+      sema.getASTContext().getPointerType(return_type), return_type_info, range,
+      range);
   return sema.ActOnExprStmt(placement_new, /*DiscardedValue=*/true);
 }
 
-auto BuildCppThunk(Context& context, const SemIR::Function& callee_function)
+auto BuildCppThunk(Context& context, const CppCalleeFunctionInfo& callee_info)
     -> clang::FunctionDecl* {
-  auto clang_decl_key =
-      context.clang_decls().Get(callee_function.clang_decl_id).key;
-  clang::FunctionDecl* callee_function_decl =
-      clang_decl_key.decl->getAsFunction();
-  CARBON_CHECK(callee_function_decl);
-
-  // TODO: The signature kind doesn't affect the thunk that we build, so we
-  // shouldn't consider it here. However, to do that, we would need to cache the
-  // thunks we build so that we don't build the same thunk multiple times if
-  // it's used with multiple different signature kinds.
-  CalleeFunctionInfo callee_info(callee_function_decl,
-                                 clang_decl_key.signature);
-
   // Build the thunk function declaration.
   auto thunk_param_types =
       BuildThunkParameterTypes(context.ast_context(), callee_info);
-  clang::FunctionDecl* thunk_function_decl =
-      CreateThunkFunctionDecl(context, callee_info, thunk_param_types);
+  clang::FunctionDecl* thunk_function_decl = CreateThunkFunctionDecl(
+      context, callee_info, callee_info.clang_loc, thunk_param_types);
 
   // Build the thunk function body.
   clang::Sema& sema = context.clang_sema();
   clang::Sema::ContextRAII context_raii(sema, thunk_function_decl);
   sema.ActOnStartOfFunctionDef(nullptr, thunk_function_decl);
   clang::StmtResult body =
-      BuildThunkBody(sema, thunk_function_decl, callee_info);
+      BuildThunkBody(*context.cpp_context(), sema, callee_info.clang_loc,
+                     thunk_function_decl, callee_info);
   sema.ActOnFinishFunctionBody(thunk_function_decl, body.get());
   if (body.isInvalid()) {
     return nullptr;
@@ -617,23 +689,22 @@ auto PerformCppThunkCall(Context& context, SemIR::LocId loc_id,
   auto& callee_function = context.functions().Get(callee_function_id);
   auto callee_function_params =
       context.inst_blocks().Get(callee_function.call_params_id);
-  auto callee_return_patterns =
-      context.inst_blocks().GetOrEmpty(callee_function.return_patterns_id);
+  auto num_callee_return_params =
+      callee_function.call_param_ranges.return_size();
 
   auto thunk_callee = GetCalleeAsFunction(context.sem_ir(), thunk_callee_id);
   auto& thunk_function = context.functions().Get(thunk_callee.function_id);
   auto thunk_function_params =
       context.inst_blocks().Get(thunk_function.call_params_id);
-  auto thunk_return_patterns =
-      context.inst_blocks().GetOrEmpty(thunk_function.return_patterns_id);
+  auto num_thunk_return_params = thunk_function.call_param_ranges.return_size();
 
   CARBON_CHECK(
-      callee_return_patterns.size() <= 1 && thunk_return_patterns.size() <= 1,
+      num_callee_return_params <= 1 && num_thunk_return_params <= 1,
       "TODO: generalize this logic to support multiple return patterns.");
 
   // Whether we need to pass a return address to the thunk as a final argument.
   bool thunk_takes_return_address =
-      !callee_return_patterns.empty() && thunk_return_patterns.empty();
+      num_callee_return_params > 0 && num_thunk_return_params == 0;
 
   // The number of arguments we should be acquiring in order to call the thunk.
   // This includes the return address parameters, if any.
@@ -654,9 +725,9 @@ auto PerformCppThunkCall(Context& context, SemIR::LocId loc_id,
   // TODO: The parameter should probably only be created if the return pattern
   // actually needs a return address to be passed in.
   thunk_function_params =
-      thunk_function_params.drop_back(thunk_return_patterns.size());
+      thunk_function_params.drop_back(num_thunk_return_params);
   callee_function_params =
-      callee_function_params.drop_back(callee_return_patterns.size());
+      callee_function_params.drop_back(num_callee_return_params);
 
   // We assume that the call parameters exactly match the parameter patterns for
   // both the thunk and the callee. This is guaranteed even when we generate a

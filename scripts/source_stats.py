@@ -1,4 +1,9 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --script
+
+# /// script
+# requires-python = ">=3.12"
+# ///
+
 
 """Script to compute statistics about source code."""
 
@@ -11,15 +16,16 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """
 
 import argparse
-from alive_progress import alive_bar  # type:ignore
 import math
-from multiprocessing import Pool
 import re
-import termplotlib as tpl  # type:ignore
+from collections import Counter
+from dataclasses import asdict, dataclass, field
+from multiprocessing import Pool
 from pathlib import Path
 from typing import Optional
-from dataclasses import dataclass, field, asdict
-from collections import Counter
+
+import termplotlib as tpl  # type: ignore
+from alive_progress import alive_bar  # type: ignore
 
 BLANK_RE = re.compile(r"\s*")
 COMMENT_RE = re.compile(r"\s*///*\s*")
@@ -227,8 +233,7 @@ IDs: %(identifiers)d"""
         + stats.keywords
         + stats.identifiers
     )
-    print(
-        f"""
+    print(f"""
 Fraction of blank lines: {stats.blank_lines / stats.lines}
 Fraction of comment lines: {stats.comment_lines / stats.lines}
 
@@ -239,8 +244,7 @@ Fraction float literals: {stats.float_literals / tokens}
 Fraction symbols: {stats.symbols / tokens}
 Fraction keywords: {stats.keywords / tokens}
 Fraction IDs: {stats.identifiers / tokens}
-    """
-    )
+    """)
 
     def print_histogram(
         title: str, data: dict[int, int], column_format: str

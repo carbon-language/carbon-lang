@@ -11,6 +11,7 @@
 #include "llvm/ADT/Sequence.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/Support/SaveAndRestore.h"
+#include "llvm/Support/TypeName.h"
 #include "toolchain/base/fixed_size_value_store.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/base/shared_value_stores.h"
@@ -24,6 +25,7 @@
 #include "toolchain/sem_ir/formatter_chunks.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/inst_categories.h"
 #include "toolchain/sem_ir/name_scope.h"
 #include "toolchain/sem_ir/typed_insts.h"
 #include "toolchain/sem_ir/vtable.h"
@@ -52,12 +54,14 @@ static auto GetTentativeScopes(const SemIR::File& sem_ir)
 }
 
 Formatter::Formatter(
-    const File* sem_ir, int total_ir_count,
+    const File* sem_ir, const SemIR::ShortFileNameStore* short_file_names,
+    const SemIR::GetInstNamersStore& inst_namers,
     Parse::GetTreeAndSubtreesFn get_tree_and_subtrees,
     const FixedSizeValueStore<CheckIRId, bool>* include_ir_in_dumps,
     bool use_dump_sem_ir_ranges)
     : sem_ir_(sem_ir),
-      inst_namer_(sem_ir_, total_ir_count),
+      short_file_names_(short_file_names),
+      inst_namer_(inst_namers.Get(sem_ir->check_ir_id())()),
       get_tree_and_subtrees_(get_tree_and_subtrees),
       include_ir_in_dumps_(include_ir_in_dumps),
       use_dump_sem_ir_ranges_(use_dump_sem_ir_ranges),
@@ -96,7 +100,8 @@ Formatter::Formatter(
 }
 
 auto Formatter::Format() -> void {
-  out() << "--- " << sem_ir_->filename() << "\n";
+  out() << "--- " << sem_ir_->filename() << " = $"
+        << short_file_names_->Get(sem_ir_->check_ir_id()) << "\n";
 
   for (auto [scope_id, insts] : GetTentativeScopes(*sem_ir_)) {
     FormatTopLevelScope(scope_id, insts);
@@ -167,8 +172,11 @@ static auto IsDefinitionStart(Parse::NodeKind node_kind) -> bool {
     case Parse::NodeKind::ChoiceDefinitionStart:
     case Parse::NodeKind::ClassDefinitionStart:
     case Parse::NodeKind::FunctionDefinitionStart:
+    case Parse::NodeKind::FunctionTerseDefinitionStart:
     case Parse::NodeKind::ImplDefinitionStart:
     case Parse::NodeKind::InterfaceDefinitionStart:
+    case Parse::NodeKind::LambdaDefinitionStart:
+    case Parse::NodeKind::LambdaTerseDefinitionStart:
     case Parse::NodeKind::NamedConstraintDefinitionStart:
       return true;
     default:
@@ -417,6 +425,7 @@ auto Formatter::FormatInterface(InterfaceId id, const Interface& interface_info)
     out() << "\n";
 
     FormatRequireImplsBlock(interface_info.require_impls_block_id);
+    FormatObserveBlock(interface_info.observe_block_id);
 
     CloseBrace();
   } else {
@@ -493,7 +502,7 @@ auto Formatter::FormatImpl(ImplId id, const Impl& impl_info) -> void {
   }
 
   PrepareToFormatDecl(impl_info.first_owning_decl_id);
-  FormatEntityStart("impl", impl_info, id);
+  FormatEntityStart(impl_info.is_final ? "final impl" : "impl", impl_info, id);
 
   llvm::SaveAndRestore impl_scope(scope_, inst_namer_.GetScopeFor(id));
 
@@ -514,6 +523,15 @@ auto Formatter::FormatImpl(ImplId id, const Impl& impl_info) -> void {
     out() << "!members:\n";
     if (impl_info.scope_id.has_value()) {
       FormatNameScope(impl_info.scope_id);
+    }
+
+    if (impl_info.match_first_id.has_value()) {
+      Indent();
+      out() << "match_first = position " << impl_info.match_first_position;
+      if (impl_info.match_first_is_final) {
+        out() << ", final";
+      }
+      out() << "\n";
     }
 
     Indent();
@@ -558,17 +576,37 @@ auto Formatter::FormatFunction(FunctionId id, const Function& fn) -> void {
 
   llvm::SaveAndRestore function_scope(scope_, inst_namer_.GetScopeFor(id));
 
-  FormatParamList(fn.call_params_id, fn.GetDeclaredReturnForm(*sem_ir_));
+  // The return type might not have been deduced if checking stopped early.
+  FormatFunctionSignature(fn.call_params_id,
+                          fn.call_param_ranges.return_begin(),
+                          fn.has_pending_deduced_return_type()
+                              ? InstId::None
+                              : fn.GetDeclaredReturnForm(*sem_ir_));
+  if (fn.has_deduced_return_type()) {
+    out() << " [deduced]";
+  }
 
-  if (fn.builtin_function_kind() != BuiltinFunctionKind::None) {
+  if (auto builtin_kind = fn.GetBuiltinFunctionKind(*sem_ir_);
+      builtin_kind != BuiltinFunctionKind::None) {
     out() << " = \""
-          << FormatEscaped(fn.builtin_function_kind().name(),
+          << FormatEscaped(builtin_kind.name(),
                            /*use_hex_escapes=*/true)
           << "\"";
   }
-  if (fn.thunk_decl_id().has_value()) {
+  if (fn.thunk_id().has_value()) {
     out() << " [thunk ";
-    FormatArg(fn.thunk_decl_id());
+    const auto& thunk_info = sem_ir_->thunks().Get(fn.thunk_id());
+    FormatArg(thunk_info.callee_id);
+    if (thunk_info.signature_id.has_value()) {
+      out() << " for ";
+      FormatName(sem_ir_->functions()
+                     .Get(thunk_info.signature_id)
+                     .first_owning_decl_id);
+      if (thunk_info.specific_id.has_value()) {
+        out() << ", ";
+        FormatName(thunk_info.specific_id);
+      }
+    }
     out() << "]";
   }
 
@@ -584,10 +622,13 @@ auto Formatter::FormatFunction(FunctionId id, const Function& fn) -> void {
       FormatCodeBlock(block_id);
     }
 
+    FormatObserveBlock(fn.observe_block_id);
+
     CloseBrace();
   } else {
     Semicolon();
   }
+
   out() << '\n';
 
   FormatEntityEnd(fn.generic_id);
@@ -616,7 +657,11 @@ auto Formatter::FormatSpecificRegion(const Generic& generic,
     }
     out() << " => ";
     if (specific_inst_id) {
-      FormatName(*specific_inst_id);
+      if (specific_inst_id->has_value()) {
+        FormatName(*specific_inst_id);
+      } else {
+        out() << "<not constant>";
+      }
     } else {
       out() << "<missing>";
     }
@@ -711,28 +756,23 @@ auto Formatter::FormatGenericEnd() -> void {
   out() << '\n';
 }
 
-auto Formatter::FormatParamList(InstBlockId params_id, InstId return_form_id)
-    -> void {
+auto Formatter::FormatFunctionSignature(InstBlockId params_id,
+                                        SemIR::CallParamIndex return_begin,
+                                        InstId return_form_id) -> void {
   if (!params_id.has_value()) {
     // TODO: This happens for imported functions, for which we don't currently
     // import the call parameters list.
     return;
   }
 
-  int return_param_index = -1;
-  if (return_form_id.has_value()) {
-    if (auto init_form = sem_ir_->insts().TryGetAs<InitForm>(return_form_id)) {
-      return_param_index = init_form->index.index;
-    }
-  }
-
   auto params = sem_ir_->inst_blocks().Get(params_id);
 
   out() << "(";
   llvm::ListSeparator sep;
-  for (auto [i, param_id] : llvm::enumerate(params)) {
-    if (static_cast<int>(i) == return_param_index) {
-      continue;
+  int i = 0;
+  for (auto param_id : params) {
+    if (return_begin.has_value() && i >= return_begin.index) {
+      break;
     }
 
     out() << sep;
@@ -744,6 +784,7 @@ auto Formatter::FormatParamList(InstBlockId params_id, InstId return_form_id)
       out() << "<unexpected out> ";
     }
     FormatNameAndForm(param_id, sem_ir_->insts().Get(param_id));
+    ++i;
   }
 
   out() << ")";
@@ -752,12 +793,12 @@ auto Formatter::FormatParamList(InstBlockId params_id, InstId return_form_id)
     out() << " -> ";
     auto return_form = sem_ir_->insts().Get(return_form_id);
     CARBON_KIND_SWITCH(return_form) {
-      case CARBON_KIND(InitForm init_form): {
-        auto param_id = params[init_form.index.index];
+      case CARBON_KIND(InitForm _): {
         out() << "out ";
-        FormatName(param_id);
+        FormatName(params[i]);
         out() << ": ";
-        FormatTypeOfInst(param_id);
+        FormatTypeOfInst(params[i]);
+        ++i;
         break;
       }
       case CARBON_KIND(RefForm ref_form): {
@@ -765,14 +806,31 @@ auto Formatter::FormatParamList(InstBlockId params_id, InstId return_form_id)
         FormatInstAsType(ref_form.type_component_inst_id);
         break;
       }
+      case CARBON_KIND(ValueForm val_form): {
+        out() << "val ";
+        FormatInstAsType(val_form.type_component_inst_id);
+        break;
+      }
       case CARBON_KIND(ErrorInst _): {
         FormatInstAsType(return_form_id);
+        break;
+      }
+      case CARBON_KIND(SymbolicBinding _): {
+        out() << "out ";
+        FormatName(params[i]);
+        out() << ":? ";
+        // A form isn't a type, but it's close enough for formatting purposes.
+        FormatInstAsType(return_form_id);
+        ++i;
         break;
       }
       default:
         CARBON_FATAL("Unexpected inst kind: {0}", return_form);
     }
   }
+  CARBON_CHECK(i == static_cast<int>(params.size()),
+               "`return_begin` and `return_form_id` imply different numbers of "
+               "return params.");
 }
 
 auto Formatter::FormatCodeBlock(InstBlockId block_id) -> void {
@@ -824,6 +882,9 @@ auto Formatter::FormatNameScope(NameScopeId id, llvm::StringRef label) -> void {
         break;
       case AccessKind::Private:
         out() << " [private]";
+        break;
+      case AccessKind::Hidden:
+        out() << " [hidden]";
         break;
     }
     out() << " = ";
@@ -1036,30 +1097,45 @@ auto Formatter::FormatNameAndForm(InstId inst_id, Inst inst) -> void {
   }
 }
 
-auto Formatter::FormatInstArgAndKind(Inst::ArgAndKind arg_and_kind) -> void {
-  GetFormatArgFn(arg_and_kind.kind())(*this, arg_and_kind.value());
+auto Formatter::FormatInstArgAndKind(IdAndKind arg_and_kind) -> void {
+  arg_and_kind.Dispatch<void>([this]<typename IdT>(IdT arg) {
+    if constexpr (requires { FormatArg(arg); }) {
+      FormatArg(arg);
+    } else if constexpr (std::is_same_v<IdT, IdAndKind::NoneType>) {
+      // Do nothing
+    } else {
+      CARBON_FATAL("Missing FormatArg for {0}", llvm::getTypeName<IdT>());
+    }
+  });
 }
 
 auto Formatter::FormatInstRhs(Inst inst) -> void {
   CARBON_KIND_SWITCH(inst) {
-    case InstKind::ArrayInit:
-    case InstKind::StructInit:
-    case InstKind::TupleInit: {
-      auto init = inst.As<AnyAggregateInit>();
+    case CARBON_KIND_ANY(AnyAggregateInit, init): {
       FormatArgs(init.elements_id);
       return;
     }
 
-    case InstKind::ImportRefLoaded:
-    case InstKind::ImportRefUnloaded:
-      FormatImportRefRhs(inst.As<AnyImportRef>());
+    case CARBON_KIND_ANY(AnyImportRef, import_ref): {
+      FormatImportRefRhs(import_ref);
       return;
+    }
 
-    case InstKind::OutParam:
-    case InstKind::RefParam:
-    case InstKind::ValueParam: {
-      auto param = inst.As<AnyParam>();
+    case CARBON_KIND_ANY(AnyParam, param): {
       FormatArgs(param.index);
+      // Omit pretty_name because it's an implementation detail of
+      // pretty-printing.
+      return;
+    }
+
+    case CARBON_KIND_ANY(AnyLeafParamPattern, _): {
+      // Omit pretty_name because it's an implementation detail of
+      // pretty-printing.
+      return;
+    }
+
+    case CARBON_KIND(VarParamPattern param): {
+      FormatArgs(param.subpattern_id);
       // Omit pretty_name because it's an implementation detail of
       // pretty-printing.
       return;
@@ -1140,7 +1216,7 @@ auto Formatter::FormatInstRhs(Inst inst) -> void {
       return;
     }
 
-    case InstKind::ImportCppDecl: {
+    case ImportCppDecl::Kind: {
       FormatImportCppDeclRhs();
       return;
     }
@@ -1198,8 +1274,9 @@ auto Formatter::FormatInstRhs(Inst inst) -> void {
     }
 
     case CARBON_KIND(Namespace ns): {
-      if (ns.import_id.has_value()) {
-        FormatArgs(ns.import_id, ns.name_scope_id);
+      auto import_id = sem_ir_->name_scopes().Get(ns.name_scope_id).import_id();
+      if (import_id.has_value()) {
+        FormatArgs(import_id, ns.name_scope_id);
       } else {
         FormatArgs(ns.name_scope_id);
       }
@@ -1229,11 +1306,6 @@ auto Formatter::FormatInstRhs(Inst inst) -> void {
       return;
     }
 
-    case InstKind::ReturnSlotPattern:
-      // No-op because type_id is the only semantically significant field,
-      // and it's handled separately.
-      return;
-
     case CARBON_KIND(SpliceBlock splice): {
       FormatArgs(splice.result_id);
       FormatTrailingBlock(splice.block_id);
@@ -1255,7 +1327,6 @@ auto Formatter::FormatInstRhs(Inst inst) -> void {
     }
 
     case CARBON_KIND(WhereExpr where): {
-      FormatArgs(where.period_self_id);
       FormatTrailingBlock(where.requirements_id);
       return;
     }
@@ -1307,31 +1378,21 @@ auto Formatter::FormatCallRhs(Call inst) -> void {
 
   llvm::ArrayRef<InstId> args = sem_ir_->inst_blocks().Get(inst.args_id);
 
-  // If there's a return argument, don't print it here, because it's printed on
-  // the LHS.
-  int return_arg_index = -1;
+  // If there are return arguments, don't print them here, because it's printed
+  // on the LHS.
+  auto explicit_end = SemIR::CallParamIndex::None;
   auto callee = GetCallee(*sem_ir_, inst.callee_id);
   if (auto* callee_function = std::get_if<CalleeFunction>(&callee)) {
-    auto function = sem_ir_->functions().Get(callee_function->function_id);
-    auto return_form_id = function.GetDeclaredReturnForm(
-        *sem_ir_, callee_function->resolved_specific_id);
-    if (return_form_id.has_value()) {
-      if (auto init_form =
-              sem_ir_->insts().TryGetAs<InitForm>(return_form_id)) {
-        auto type_id = sem_ir_->types().GetTypeIdForTypeInstId(
-            init_form->type_component_inst_id);
-        if (InitRepr::ForType(*sem_ir_, type_id).MightBeInPlace()) {
-          return_arg_index = init_form->index.index;
-        }
-      }
-    }
+    explicit_end = sem_ir_->functions()
+                       .Get(callee_function->function_id)
+                       .call_param_ranges.explicit_end();
   }
 
   llvm::ListSeparator sep;
   out() << '(';
   for (auto [i, inst_id] : llvm::enumerate(args)) {
-    if (static_cast<int>(i) == return_arg_index) {
-      continue;
+    if (explicit_end.has_value() && static_cast<int>(i) >= explicit_end.index) {
+      break;
     }
     out() << sep;
     FormatArg(inst_id);
@@ -1418,6 +1479,49 @@ auto Formatter::FormatRequireImpls(RequireImplsId id) -> void {
   CloseBrace();
 }
 
+auto Formatter::FormatObserve(ObserveId id) -> void {
+  out() << ' ';
+
+  const auto& observe = sem_ir_->observes().Get(id);
+  OpenBrace();
+  Indent();
+  out() << "observe ";
+  if (!observe.operations_id.has_value()) {
+    return;
+  }
+
+  auto first_operation = true;
+  for (auto operation_id :
+       sem_ir_->inst_blocks().GetOrEmpty(observe.operations_id)) {
+    CARBON_KIND_SWITCH(sem_ir_->insts().Get(operation_id)) {
+      case CARBON_KIND(ObserveEquivalent eq): {
+        if (first_operation) {
+          FormatArg(eq.lhs_id);
+          first_operation = false;
+        }
+        out() << " == ";
+        FormatArg(eq.rhs_id);
+        break;
+      }
+      case CARBON_KIND(ObserveImpls impls): {
+        if (first_operation) {
+          FormatArg(impls.lhs_id);
+          first_operation = false;
+        }
+        out() << " impls ";
+        FormatArg(impls.rhs_id);
+        break;
+      }
+      default: {
+        break;
+      }
+    }
+  }
+
+  out() << "\n";
+  CloseBrace();
+}
+
 auto Formatter::FormatRequireImplsBlock(RequireImplsBlockId block_id) -> void {
   IndentLabel();
   out() << "!requires:\n";
@@ -1428,6 +1532,21 @@ auto Formatter::FormatRequireImplsBlock(RequireImplsBlockId block_id) -> void {
     Indent();
     FormatArg(require_impls_id);
     FormatRequireImpls(require_impls_id);
+    out() << "\n";
+  }
+}
+
+auto Formatter::FormatObserveBlock(ObserveBlockId block_id) -> void {
+  if (!block_id.has_value() || block_id == ObserveBlockId::Empty) {
+    return;
+  }
+
+  IndentLabel();
+  out() << "!observes:\n";
+  for (auto observe_id : sem_ir_->observe_blocks().Get(block_id)) {
+    Indent();
+    FormatArg(observe_id);
+    FormatObserve(observe_id);
     out() << "\n";
   }
 }
@@ -1447,71 +1566,102 @@ auto Formatter::FormatArg(EntityNameId id) -> void {
   }
 }
 
-auto Formatter::FormatArg(FacetTypeId id) -> void {
-  const auto& info = sem_ir_->facet_types().Get(id);
+auto Formatter::FormatArg(DeclaredFacetTypeId id) -> void {
+  const auto& declared_facet_type = sem_ir_->declared_facet_types().Get(id);
   // Nothing output to indicate that this is a facet type since this is only
-  // used as the argument to a `facet_type` instruction.
+  // used as the argument to a `declared_facet_type` instruction.
   out() << "<";
 
+  auto format_specific = [&](SemIR::SpecificId specific_id) {
+    if (specific_id.has_value()) {
+      out() << ", ";
+      FormatName(specific_id);
+    }
+  };
+
   llvm::ListSeparator sep(" & ");
-  if (info.extend_constraints.empty() &&
-      info.extend_named_constraints.empty()) {
+  if (declared_facet_type.extend_constraints.empty() &&
+      declared_facet_type.extend_named_constraints.empty()) {
     out() << "type";
   } else {
-    for (auto extend : info.extend_constraints) {
+    for (auto extend : declared_facet_type.extend_constraints) {
       out() << sep;
       FormatName(extend.interface_id);
-      if (extend.specific_id.has_value()) {
-        out() << ", ";
-        FormatName(extend.specific_id);
-      }
+      format_specific(extend.specific_id);
     }
-    for (auto extend : info.extend_named_constraints) {
+    for (auto extend : declared_facet_type.extend_named_constraints) {
       out() << sep;
       FormatName(extend.named_constraint_id);
-      if (extend.specific_id.has_value()) {
-        out() << ", ";
-        FormatName(extend.specific_id);
-      }
+      format_specific(extend.specific_id);
     }
   }
 
-  if (info.other_requirements || !info.self_impls_constraints.empty() ||
-      !info.rewrite_constraints.empty()) {
+  if (declared_facet_type.other_requirements ||
+      !declared_facet_type.self_impls_constraints.empty() ||
+      !declared_facet_type.type_impls_interfaces.empty() ||
+      !declared_facet_type.type_impls_named_constraints.empty() ||
+      !declared_facet_type.rewrite_constraints.empty()) {
     out() << " where ";
     llvm::ListSeparator and_sep(" and ");
-    if (!info.self_impls_constraints.empty() ||
-        !info.self_impls_named_constraints.empty()) {
+    int num_self_impls =
+        declared_facet_type.self_impls_constraints.size() +
+        declared_facet_type.self_impls_named_constraints.size();
+    if (num_self_impls > 0) {
       out() << and_sep << ".Self impls ";
       llvm::ListSeparator amp_sep(" & ");
-      for (auto self_impls : info.self_impls_constraints) {
+      if (num_self_impls > 1) {
+        out() << "(";
+      }
+      for (auto self_impls : declared_facet_type.self_impls_constraints) {
         out() << amp_sep;
         FormatName(self_impls.interface_id);
-        if (self_impls.specific_id.has_value()) {
-          out() << ", ";
-          FormatName(self_impls.specific_id);
-        }
+        format_specific(self_impls.specific_id);
       }
-      for (auto self_impls : info.self_impls_named_constraints) {
+      for (auto self_impls : declared_facet_type.self_impls_named_constraints) {
         out() << amp_sep;
         FormatName(self_impls.named_constraint_id);
-        if (self_impls.specific_id.has_value()) {
-          out() << ", ";
-          FormatName(self_impls.specific_id);
-        }
+        format_specific(self_impls.specific_id);
+      }
+      if (num_self_impls > 1) {
+        out() << ")";
       }
     }
-    for (auto rewrite : info.rewrite_constraints) {
+    for (const auto& type_impls : declared_facet_type.type_impls_interfaces) {
+      out() << and_sep;
+      FormatName(type_impls.self_type);
+      out() << " impls ";
+      FormatName(type_impls.specific_interface.interface_id);
+      format_specific(type_impls.specific_interface.specific_id);
+    }
+    for (const auto& type_impls :
+         declared_facet_type.type_impls_named_constraints) {
+      out() << and_sep;
+      FormatName(type_impls.self_type);
+      out() << " impls ";
+      FormatName(type_impls.specific_named_constraint.named_constraint_id);
+      format_specific(type_impls.specific_named_constraint.specific_id);
+    }
+    for (auto rewrite : declared_facet_type.rewrite_constraints) {
       out() << and_sep;
       FormatArg(rewrite.lhs_id);
       out() << " = ";
       FormatArg(rewrite.rhs_id);
     }
-    if (info.other_requirements) {
+    if (declared_facet_type.other_requirements) {
       out() << and_sep << "TODO";
     }
   }
   out() << ">";
+}
+
+auto Formatter::FormatArg(FieldId id) -> void {
+  const auto& field = sem_ir_->fields().Get(id);
+  FormatName(field.name_id);
+  out() << ", " << field.index;
+  if (field.initializer_id.has_value()) {
+    out() << ", initializer = ";
+    out() << field.initializer_id;
+  }
 }
 
 auto Formatter::FormatArg(ImportIRId id) -> void {
@@ -1552,10 +1702,28 @@ auto Formatter::FormatArg(AbsoluteInstBlockId id) -> void {
   FormatArg(static_cast<InstBlockId>(id));
 }
 
+auto Formatter::FormatArg(ExprRegionId id) -> void {
+  const auto& region = sem_ir_->expr_regions().Get(id);
+
+  FormatArg(region.result_id);
+  out() << " in ";
+  OpenBrace();
+  for (auto [i, block_id] : llvm::enumerate(region.block_ids)) {
+    if (i != 0) {
+      IndentLabel();
+      FormatLabel(block_id);
+      out() << ":\n";
+    }
+
+    FormatCodeBlock(block_id);
+  }
+  CloseBrace();
+}
+
 auto Formatter::FormatArg(RealId id) -> void {
   // TODO: Format with a `.` when the exponent is near zero.
   const auto& real = sem_ir_->reals().Get(id);
-  real.mantissa.print(out(), /*isSigned=*/false);
+  real.mantissa.print(out(), /*isSigned=*/true);
   out() << (real.is_decimal ? 'e' : 'p') << real.exponent;
 }
 
@@ -1564,6 +1732,12 @@ auto Formatter::FormatArg(StringLiteralValueId id) -> void {
         << FormatEscaped(sem_ir_->string_literal_values().Get(id),
                          /*use_hex_escapes=*/true)
         << '"';
+}
+
+auto Formatter::FormatArg(ClangDeclId id) -> void { out() << id; }
+
+auto Formatter::FormatArg(ClangFunctionPointerTypeId id) -> void {
+  out() << id;
 }
 
 auto Formatter::FormatReturnSlotArg(InstId dest_id) -> void {
@@ -1591,6 +1765,9 @@ auto Formatter::FormatName(SpecificId id) -> void {
   const auto& specific = sem_ir_->specifics().Get(id);
   FormatName(specific.generic_id);
   FormatArg(specific.args_id);
+  if (specific.identified) {
+    out() << ":identified";
+  }
 }
 
 auto Formatter::FormatName(SpecificInterfaceId id) -> void {
@@ -1659,6 +1836,8 @@ auto Formatter::FormatTypeOfInst(InstId id) -> void {
   FormatConstant(sem_ir_->types().GetConstantId(type_id));
 }
 
+// TODO: Should this use shorthand file names instead of shorthand library
+// names?
 auto Formatter::GetImportIRLabel(ImportIRId id) -> std::string {
   CARBON_CHECK(id.has_value(),
                "Callers are responsible for checking `id.has_value`");

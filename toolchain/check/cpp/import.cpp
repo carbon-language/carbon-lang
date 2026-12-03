@@ -15,9 +15,13 @@
 #include "clang/AST/RecordLayout.h"
 #include "clang/AST/UnresolvedSet.h"
 #include "clang/AST/VTableBuilder.h"
+#include "clang/Basic/TargetInfo.h"
 #include "clang/Frontend/CompilerInvocation.h"
+#include "clang/Lex/MacroInfo.h"
+#include "clang/Lex/Preprocessor.h"
 #include "clang/Sema/Lookup.h"
 #include "clang/Sema/Overload.h"
+#include "clang/Sema/Sema.h"
 #include "common/check.h"
 #include "common/ostream.h"
 #include "common/raw_string_ostream.h"
@@ -40,6 +44,7 @@
 #include "toolchain/check/cpp/location.h"
 #include "toolchain/check/cpp/macros.h"
 #include "toolchain/check/cpp/thunk.h"
+#include "toolchain/check/cpp/type_mapping.h"
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/function.h"
@@ -57,6 +62,7 @@
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/sem_ir/clang_decl.h"
 #include "toolchain/sem_ir/class.h"
+#include "toolchain/sem_ir/cpp_domain.h"
 #include "toolchain/sem_ir/cpp_file.h"
 #include "toolchain/sem_ir/cpp_overload_set.h"
 #include "toolchain/sem_ir/function.h"
@@ -64,9 +70,16 @@
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/name_scope.h"
 #include "toolchain/sem_ir/pattern.h"
+#include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
+
+auto IsObjectMemberFunction(const clang::FunctionDecl& decl) -> bool {
+  const auto* method = dyn_cast<clang::CXXMethodDecl>(&decl);
+  return method && !method->isStatic() &&
+         !isa<clang::CXXConstructorDecl>(&decl);
+}
 
 // Adds the name to the scope with the given `access_kind` and `inst_id`.
 // `inst_id` must have a value.
@@ -80,32 +93,37 @@ static auto AddNameToScope(Context& context, SemIR::NameScopeId scope_id,
 }
 
 // Maps a Clang name to a Carbon `NameId`.
-static auto AddIdentifierName(Context& context, llvm::StringRef name)
+auto AddIdentifierName(Context& context, llvm::StringRef name)
     -> SemIR::NameId {
   return SemIR::NameId::ForIdentifier(context.identifiers().Add(name));
 }
 
-// Adds the given source location and an `ImportIRInst` referring to it in
-// `ImportIRId::Cpp`.
-static auto AddImportIRInst(SemIR::File& file,
-                            clang::SourceLocation clang_source_loc)
-    -> SemIR::ImportIRInstId {
-  SemIR::ClangSourceLocId clang_source_loc_id =
-      file.clang_source_locs().Add(clang_source_loc);
-  return file.import_ir_insts().Add(SemIR::ImportIRInst(clang_source_loc_id));
-}
-
 // Adds a namespace for the `Cpp` import and returns its `NameScopeId`.
-static auto AddNamespace(Context& context, PackageNameId cpp_package_id,
+static auto AddNamespace(Context& context,
                          llvm::ArrayRef<Parse::Tree::PackagingNames> imports)
     -> SemIR::NameScopeId {
+  if (imports.empty()) {
+    return AddImportNamespace(
+               context,
+               GetSingletonType(context, SemIR::NamespaceType::TypeInstId),
+               SemIR::NameId::Cpp, SemIR::NameScopeId::Package,
+               /*import_id=*/SemIR::InstId::None)
+        .name_scope_id;
+  }
+
+  PackageNameId package_id = imports.front().package_id;
+  CARBON_CHECK(
+      llvm::all_of(imports, [&](const Parse::Tree::PackagingNames& import) {
+        return import.package_id == package_id;
+      }));
+
   return AddImportNamespaceToScope(
              context,
              GetSingletonType(context, SemIR::NamespaceType::TypeInstId),
-             SemIR::NameId::ForPackageName(cpp_package_id),
+             SemIR::NameId::ForPackageName(package_id),
              SemIR::NameScopeId::Package,
              /*diagnose_duplicate_namespace=*/false,
-             [&]() {
+             [&] {
                return AddInst<SemIR::ImportCppDecl>(
                    context,
                    context.parse_tree().As<Parse::ImportDeclId>(
@@ -117,33 +135,240 @@ static auto AddNamespace(Context& context, PackageNameId cpp_package_id,
 
 auto ImportCpp(Context& context,
                llvm::ArrayRef<Parse::Tree::PackagingNames> imports,
-               llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
-               llvm::LLVMContext* llvm_context,
-               std::shared_ptr<clang::CompilerInvocation> invocation) -> void {
-  if (imports.empty()) {
-    // TODO: Consider always having a (non-null) AST even if there are no Cpp
-    // imports.
+               SemIR::CppDomain* domain) -> void {
+  // If there are no direct C++ imports and no shared domain covers this unit,
+  // there is nothing to import.
+  if (imports.empty() && !domain) {
     return;
   }
 
-  PackageNameId package_id = imports.front().package_id;
-  CARBON_CHECK(
-      llvm::all_of(imports, [&](const Parse::Tree::PackagingNames& import) {
-        return import.package_id == package_id;
-      }));
-
-  auto name_scope_id = AddNamespace(context, package_id, imports);
+  auto name_scope_id = AddNamespace(context, imports);
   SemIR::NameScope& name_scope = context.name_scopes().Get(name_scope_id);
   name_scope.set_is_closed_import(true);
 
-  if (GenerateAst(context, imports, fs, llvm_context, std::move(invocation))) {
-    name_scope.set_clang_decl_context_id(context.clang_decls().Add(
-        {.key = SemIR::ClangDeclKey(
-             context.ast_context().getTranslationUnitDecl()),
-         .inst_id = name_scope.inst_id()}));
+  if (domain && GenerateAst(context, imports, *domain)) {
+    name_scope.set_clang_decl_context_id(
+        context.clang_decls().Add(
+            {.key = SemIR::ClangDeclKey(
+                 context.ast_context().getTranslationUnitDecl()),
+             .inst_id = name_scope.inst_id(),
+             .is_imported = true}),
+        /*is_cpp_scope=*/true);
   } else {
     name_scope.set_has_error();
   }
+}
+
+// Returns whether the current context has any C++ imports. If not, produces a
+// suitable diagnostic.
+static auto CheckForCppContextForIndirectImport(Context& context,
+                                                SemIR::LocId loc_id) -> bool {
+  // TODO: We should perform cross-file imports by importing the C++ AST. For
+  // now we require the C++ declaration to already be imported into the
+  // destination file, and find the corresponding declaration there and import
+  // that.
+  if (!context.cpp_context()) {
+    context.TODO(
+        loc_id, "indirect import of C++ declaration with no direct Cpp import");
+    return false;
+  }
+  return true;
+}
+
+// NOLINTNEXTLINE(misc-no-recursion)
+static auto FindCorrespondingType(Context& context, SemIR::LocId loc_id,
+                                  clang::QualType type) -> clang::QualType;
+
+// Given a class template specialization in some C++ AST which is *not* expected
+// to be `context`, find the corresponding declaration in `context`, if there is
+// one.
+// NOLINTNEXTLINE(misc-no-recursion)
+static auto FindCorrespondingTemplateSpecialization(
+    Context& context, SemIR::LocId loc_id,
+    const clang::ClassTemplateSpecializationDecl* source_spec,
+    clang::ClassTemplateDecl* target_template) -> clang::Decl* {
+  const auto& args = source_spec->getTemplateArgs();
+  auto loc = GetCppLocation(context, loc_id);
+  clang::TemplateArgumentListInfo arg_list(loc, loc);
+  for (unsigned i = 0; i < args.size(); ++i) {
+    const auto& arg = args[i];
+    if (arg.getKind() == clang::TemplateArgument::Type) {
+      auto type = FindCorrespondingType(context, loc_id, arg.getAsType());
+      if (type.isNull()) {
+        return nullptr;
+      }
+      arg_list.addArgument(clang::TemplateArgumentLoc(
+          clang::TemplateArgument(type),
+          context.ast_context().getTrivialTypeSourceInfo(type, loc)));
+    } else {
+      return nullptr;
+    }
+  }
+
+  clang::TemplateName template_name(target_template);
+  auto clang_type = context.clang_sema().CheckTemplateIdType(
+      clang::ElaboratedTypeKeyword::None, template_name, loc, arg_list,
+      /*Scope=*/nullptr, /*ForNestedNameSpecifier=*/false);
+  if (!clang_type.isNull()) {
+    return clang_type->getAsCXXRecordDecl();
+  }
+  return nullptr;
+}
+
+// Given a declaration in some C++ AST which is *not* expected to be `context`,
+// find the corresponding declaration in `context`, if there is one.
+// TODO: Make this non-recursive, or remove it once we support importing C++
+// ASTs for cross file imports.
+// NOLINTNEXTLINE(misc-no-recursion)
+static auto FindCorrespondingDecl(Context& context, SemIR::LocId loc_id,
+                                  const clang::Decl* decl) -> clang::Decl* {
+  if (const auto* named_decl = dyn_cast<clang::NamedDecl>(decl)) {
+    auto* parent = dyn_cast_or_null<clang::DeclContext>(FindCorrespondingDecl(
+        context, loc_id, cast<clang::Decl>(named_decl->getDeclContext())));
+    if (!parent) {
+      return nullptr;
+    }
+    clang::DeclarationName name;
+    if (auto* identifier = named_decl->getDeclName().getAsIdentifierInfo()) {
+      name = &context.ast_context().Idents.get(identifier->getName());
+    } else {
+      // TODO: Handle more name kinds.
+      return nullptr;
+    }
+    auto decls = parent->lookup(name);
+    // TODO: If there are multiple results, try to pick the right one.
+    if (!decls.isSingleResult() ||
+        decls.front()->getKind() != named_decl->getKind()) {
+      if (const auto* source_spec =
+              dyn_cast<clang::ClassTemplateSpecializationDecl>(named_decl)) {
+        if (auto* target_template =
+                dyn_cast<clang::ClassTemplateDecl>(decls.front())) {
+          if (auto* result = FindCorrespondingTemplateSpecialization(
+                  context, loc_id, source_spec, target_template)) {
+            return result;
+          }
+        }
+      }
+      return nullptr;
+    }
+    return decls.front();
+  }
+
+  if (isa<clang::TranslationUnitDecl>(decl)) {
+    return context.ast_context().getTranslationUnitDecl();
+  }
+
+  return nullptr;
+}
+
+auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
+                                   const SemIR::File& file,
+                                   SemIR::ClangDeclId clang_decl_id)
+    -> std::optional<SemIR::ClangDeclKey> {
+  if (!CheckForCppContextForIndirectImport(context, loc_id)) {
+    return std::nullopt;
+  }
+  CARBON_CHECK(clang_decl_id.has_value());
+  auto key = file.clang_decls().Get(clang_decl_id).key;
+
+  // Easy case: files are from the same domain. We can just reuse the decl
+  // pointer.
+  if (context.sem_ir().cpp_file() && file.cpp_file() &&
+      context.sem_ir().cpp_file()->cpp_domain() ==
+          file.cpp_file()->cpp_domain()) {
+    if (key.signature_id.has_value()) {
+      key.signature_id = context.sem_ir().clang_decl_signatures().Add(
+          file.clang_decl_signatures().Get(key.signature_id));
+    }
+    if (ImportCppDecl(context, loc_id, key) != SemIR::ErrorInst::InstId) {
+      return key;
+    }
+    return std::nullopt;
+  }
+
+  const auto* decl = key.decl;
+  auto* corresponding = FindCorrespondingDecl(context, loc_id, decl);
+  if (!corresponding) {
+    // TODO: This needs a proper diagnostic.
+    context.TODO(
+        loc_id,
+        "use of imported C++ declaration with no corresponding local import");
+    return std::nullopt;
+  }
+
+  key.decl = corresponding;
+  return key;
+}
+
+// Given a type in some C++ AST which is *not* expected to be `context`,
+// find the corresponding type in `context`, if there is one.
+// NOLINTNEXTLINE(misc-no-recursion)
+static auto FindCorrespondingType(Context& context, SemIR::LocId loc_id,
+                                  clang::QualType type) -> clang::QualType {
+  if (type.isNull()) {
+    return clang::QualType();
+  }
+
+  if (const auto* builtin = type->getAs<clang::BuiltinType>()) {
+    switch (builtin->getKind()) {
+#define BUILTIN_TYPE(Id, SingletonId) \
+  case clang::BuiltinType::Id:        \
+    return context.ast_context().SingletonId;
+#include "clang/AST/BuiltinTypes.def"
+#undef BUILTIN_TYPE
+      default:
+        return clang::QualType();
+    }
+  }
+
+  if (const auto* record = type->getAs<clang::RecordType>()) {
+    const auto* decl = record->getDecl();
+    auto* corresponding_decl = FindCorrespondingDecl(context, loc_id, decl);
+    if (!corresponding_decl) {
+      return clang::QualType();
+    }
+    if (const auto* tag_decl = dyn_cast<clang::TagDecl>(corresponding_decl)) {
+      return context.ast_context().getTypeDeclType(
+          cast<clang::TypeDecl>(tag_decl));
+    }
+    return clang::QualType();
+  }
+
+  return clang::QualType();
+}
+
+auto ImportCppDeclFromFile(Context& context, SemIR::LocId loc_id,
+                           const SemIR::File& file,
+                           SemIR::ClangDeclId clang_decl_id)
+    -> SemIR::ConstantId {
+  auto key =
+      FindCorrespondingClangDeclKey(context, loc_id, file, clang_decl_id);
+  if (!key) {
+    return SemIR::ErrorInst::ConstantId;
+  }
+  auto imported_inst_id = ImportCppDecl(context, loc_id, *key);
+  auto imported_const_id = context.constant_values().Get(imported_inst_id);
+  if (!imported_const_id.is_constant()) {
+    context.TODO(loc_id, "imported C++ declaration is not constant");
+    return SemIR::ErrorInst::ConstantId;
+  }
+  return imported_const_id;
+}
+
+auto ImportCppConstantFromFile(Context& context, SemIR::LocId loc_id,
+                               const SemIR::File& file, SemIR::InstId inst_id)
+    -> SemIR::ConstantId {
+  if (!CheckForCppContextForIndirectImport(context, loc_id)) {
+    return SemIR::ErrorInst::ConstantId;
+  }
+
+  if (const auto* clang_decl = file.clang_decls().Lookup(inst_id)) {
+    auto clang_decl_id = file.clang_decls().LookupId(clang_decl->key);
+    return ImportCppDeclFromFile(context, loc_id, file, clang_decl_id);
+  }
+
+  context.TODO(loc_id, "indirect import of unsupported C++ declaration");
+  return SemIR::ErrorInst::ConstantId;
 }
 
 // Returns the Clang `DeclContext` for the given name scope. Return the
@@ -156,7 +381,7 @@ static auto GetDeclContext(Context& context, SemIR::NameScopeId scope_id)
   auto scope_clang_decl_context_id =
       context.name_scopes().Get(scope_id).clang_decl_context_id();
   return dyn_cast<clang::DeclContext>(
-      context.clang_decls().Get(scope_clang_decl_context_id).key.decl);
+      context.clang_decls().Get(scope_clang_decl_context_id).decl());
 }
 
 // Returns true if the given Clang declaration is the implicit injected class
@@ -177,8 +402,7 @@ static auto IsDeclInjectedClassName(Context& context,
 
   const SemIR::ClangDecl& clang_decl = context.clang_decls().Get(
       context.name_scopes().Get(scope_id).clang_decl_context_id());
-  const auto* scope_record_decl =
-      cast<clang::CXXRecordDecl>(clang_decl.key.decl);
+  const auto* scope_record_decl = cast<clang::CXXRecordDecl>(clang_decl.decl());
 
   const clang::ASTContext& ast_context = context.ast_context();
   CARBON_CHECK(ast_context.getCanonicalTagType(scope_record_decl) ==
@@ -216,10 +440,22 @@ static auto ClangLookupName(Context& context, SemIR::NameScopeId scope_id,
   return lookup;
 }
 
-// Returns whether `decl` already mapped to an instruction.
-static auto IsClangDeclImported(Context& context, SemIR::ClangDeclKey key)
-    -> bool {
-  return context.clang_decls().Lookup(key).has_value();
+namespace {
+// A key that identifies a C++ declaration to import. A `ClangDeclKey`
+// represents an ordinary clang declaration, and a `clang::Type*` represents
+// that function pointer type's notional `__invoke` method, which has no clang
+// declaration.
+using ImportKey = std::variant<SemIR::ClangDeclKey, const clang::Type*>;
+}  // namespace
+
+// Returns whether `key` already mapped to an instruction.
+static auto IsImported(Context& context, ImportKey key) -> bool {
+  CARBON_KIND_SWITCH(key) {
+    case CARBON_KIND(SemIR::ClangDeclKey decl_key):
+      return context.clang_decls().LookupId(decl_key).has_value();
+    case CARBON_KIND(const clang::Type* type):
+      return context.clang_function_pointer_types().Lookup(type).has_value();
+  }
 }
 
 // If `decl` already mapped to an instruction, returns that instruction.
@@ -227,9 +463,14 @@ static auto IsClangDeclImported(Context& context, SemIR::ClangDeclKey key)
 static auto LookupClangDeclInstId(Context& context, SemIR::ClangDeclKey key)
     -> SemIR::InstId {
   const auto& clang_decls = context.clang_decls();
-  if (auto context_clang_decl_id = clang_decls.Lookup(key);
+  if (auto context_clang_decl_id = clang_decls.LookupId(key);
       context_clang_decl_id.has_value()) {
-    return clang_decls.Get(context_clang_decl_id).inst_id;
+    const auto& clang_decl = clang_decls.Get(context_clang_decl_id);
+    if (clang_decl.var_storage_inst_id.has_value()) {
+      return clang_decl.var_storage_inst_id;
+    } else {
+      return clang_decls.Get(context_clang_decl_id).inst_id;
+    }
   }
   return SemIR::InstId::None;
 }
@@ -248,6 +489,9 @@ static auto GetParentDecl(clang::Decl* clang_decl) -> clang::Decl* {
 // was already imported.
 static auto GetParentNameScopeId(Context& context, clang::Decl* clang_decl)
     -> SemIR::NameScopeId {
+  if (clang_decl == nullptr) {
+    return SemIR::NameScopeId::Package;
+  }
   auto* parent_decl = GetParentDecl(clang_decl);
 
   if (auto* tag_decl = dyn_cast<clang::TagDecl>(parent_decl)) {
@@ -289,6 +533,7 @@ static auto ImportNamespaceDecl(Context& context,
                                 clang::NamespaceDecl* clang_decl)
     -> SemIR::InstId {
   auto key = SemIR::ClangDeclKey(clang_decl);
+
   // Check if the declaration is already mapped.
   if (SemIR::InstId existing_inst_id = LookupClangDeclInstId(context, key);
       existing_inst_id.has_value()) {
@@ -302,7 +547,9 @@ static auto ImportNamespaceDecl(Context& context,
   context.name_scopes()
       .Get(result.name_scope_id)
       .set_clang_decl_context_id(
-          context.clang_decls().Add({.key = key, .inst_id = result.inst_id}));
+          context.clang_decls().Add(
+              {.key = key, .inst_id = result.inst_id, .is_imported = true}),
+          /*is_cpp_scope=*/true);
   return result.inst_id;
 }
 
@@ -318,8 +565,8 @@ static auto BuildClassDecl(Context& context,
                                      .class_id = SemIR::ClassId::None,
                                      .decl_block_id = SemIR::InstBlockId::None};
   auto class_decl_id = AddPlaceholderImportedInstInNoBlock(
-      context,
-      MakeImportedLocIdAndInst(context, import_ir_inst_id, class_decl));
+      context, SemIR::LocIdAndInst::RuntimeVerified(
+                   context.sem_ir(), import_ir_inst_id, class_decl));
 
   SemIR::Class class_info = {
       {.name_id = name_id,
@@ -364,8 +611,8 @@ static auto ImportTagDecl(Context& context, clang::TagDecl* clang_decl)
 
   // TODO: The caller does the same lookup. Avoid doing it twice.
   auto key = SemIR::ClangDeclKey(clang_decl);
-  auto clang_decl_id =
-      context.clang_decls().Add({.key = key, .inst_id = class_inst_id});
+  auto clang_decl_id = context.clang_decls().Add(
+      {.key = key, .inst_id = class_inst_id, .is_imported = true});
 
   // Name lookup into the Carbon class looks in the C++ class definition.
   auto& class_info = context.classes().Get(class_id);
@@ -373,7 +620,7 @@ static auto ImportTagDecl(Context& context, clang::TagDecl* clang_decl)
       class_inst_id, SemIR::NameId::None, class_info.parent_scope_id);
   context.name_scopes()
       .Get(class_info.scope_id)
-      .set_clang_decl_context_id(clang_decl_id);
+      .set_clang_decl_context_id(clang_decl_id, /*is_cpp_scope=*/true);
 
   return class_inst_id;
 }
@@ -438,8 +685,8 @@ static auto ImportClassObjectRepr(Context& context, SemIR::ClassId class_id,
       clang_def->isAggregate()) {
     return context.types().GetAsTypeInstId(AddInst(
         context,
-        MakeImportedLocIdAndInst(
-            context, import_ir_inst_id,
+        SemIR::LocIdAndInst::RuntimeVerified(
+            context.sem_ir(), import_ir_inst_id,
             SemIR::StructType{.type_id = SemIR::TypeType::TypeId,
                               .fields_id = SemIR::StructTypeFieldsId::Empty})));
   }
@@ -447,18 +694,27 @@ static auto ImportClassObjectRepr(Context& context, SemIR::ClassId class_id,
   const auto& clang_layout =
       context.ast_context().getASTRecordLayout(clang_def);
 
-  llvm::SmallVector<uint64_t> layout;
+  llvm::SmallVector<SemIR::ObjectSize> layout;
   llvm::SmallVector<SemIR::StructTypeField> fields;
 
   static_assert(SemIR::CustomLayoutId::SizeIndex == 0);
-  layout.push_back(clang_layout.getSize().getQuantity());
+  layout.push_back(
+      SemIR::ObjectSize::Bytes(clang_layout.getSize().getQuantity()));
 
   static_assert(SemIR::CustomLayoutId::AlignIndex == 1);
-  layout.push_back(clang_layout.getAlignment().getQuantity());
+  layout.push_back(
+      SemIR::ObjectSize::Bytes(clang_layout.getAlignment().getQuantity()));
 
   static_assert(SemIR::CustomLayoutId::FirstFieldIndex == 2);
 
-  // TODO: Import vptr(s).
+  if (context.ast_context().getASTRecordLayout(clang_def).hasOwnVFPtr()) {
+    // Add a virtual function pointer to the beginning of the layout.
+    layout.push_back(SemIR::ObjectSize::Bytes(0));
+    fields.push_back(
+        {.name_id = SemIR::NameId::Vptr,
+         .type_inst_id = context.types().GetTypeInstId(
+             GetPointerType(context, SemIR::VtableType::TypeInstId))});
+  }
 
   // The kind of base class we've picked so far. These are ordered in increasing
   // preference order.
@@ -491,8 +747,8 @@ static auto ImportClassObjectRepr(Context& context, SemIR::ClassId class_id,
 
     auto base_decl_id = AddInst(
         context,
-        MakeImportedLocIdAndInst(
-            context, import_ir_inst_id,
+        SemIR::LocIdAndInst::RuntimeVerified(
+            context.sem_ir(), import_ir_inst_id,
             SemIR::BaseDecl{.type_id = GetUnboundElementType(
                                 context, class_type_inst_id, base_type_inst_id),
                             .base_type_inst_id = base_type_inst_id,
@@ -526,7 +782,7 @@ static auto ImportClassObjectRepr(Context& context, SemIR::ClassId class_id,
     auto base_offset = base.isVirtual()
                            ? clang_layout.getVBaseClassOffset(base_class)
                            : clang_layout.getBaseClassOffset(base_class);
-    layout.push_back(base_offset.getQuantity());
+    layout.push_back(SemIR::ObjectSize::Bytes(base_offset.getQuantity()));
     fields.push_back(
         {.name_id = SemIR::NameId::Base, .type_inst_id = base_type_inst_id});
   }
@@ -564,8 +820,16 @@ static auto ImportClassObjectRepr(Context& context, SemIR::ClassId class_id,
     }
 
     auto field_name_id = AddIdentifierName(context, field->getName());
+
+    BeginExprRegionForPattern(context);
+
     auto [field_type_inst_id, field_type_id] =
         ImportCppType(context, import_ir_inst_id, field->getType());
+
+    SemIR::ExprRegionId type_region_id =
+        ConsumeExprRegionForPattern(context, field_type_inst_id);
+    EndEmptyExprRegionForPattern(context);
+
     if (!field_type_inst_id.has_value()) {
       // TODO: For now, just skip over fields whose types we can't map.
       continue;
@@ -573,18 +837,26 @@ static auto ImportClassObjectRepr(Context& context, SemIR::ClassId class_id,
 
     // Create a field now, as we know the index to use.
     // TODO: Consider doing this lazily instead.
+    auto field_id =
+        context.fields().Add({.index = SemIR::ElementIndex(fields.size()),
+                              .name_id = field_name_id,
+                              // TODO: import initializers.
+                              .initializer_id = SemIR::InstId::None});
     auto field_decl_id = AddInst(
-        context, MakeImportedLocIdAndInst(
-                     context, import_ir_inst_id,
+        context, SemIR::LocIdAndInst::RuntimeVerified(
+                     context.sem_ir(), import_ir_inst_id,
                      SemIR::FieldDecl{
                          .type_id = GetUnboundElementType(
                              context, class_type_inst_id, field_type_inst_id),
-                         .name_id = field_name_id,
-                         .index = SemIR::ElementIndex(fields.size())}));
+                         .field_id = field_id,
+                         .type_region_id = type_region_id
+
+                     }));
     // The imported SemIR::FieldDecl represents the original declaration `decl`,
     // which is either the field or the indirect field declaration.
     auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(decl);
-    context.clang_decls().Add({.key = key, .inst_id = field_decl_id});
+    context.clang_decls().Add(
+        {.key = key, .inst_id = field_decl_id, .is_imported = true});
 
     // Compute the offset to the field that appears directly in the class.
     uint64_t offset = clang_layout.getFieldOffset(
@@ -599,20 +871,86 @@ static auto ImportClassObjectRepr(Context& context, SemIR::ClassId class_id,
       offset += inner_layout.getFieldOffset(inner_field->getFieldIndex());
     }
 
-    layout.push_back(
-        context.ast_context().toCharUnitsFromBits(offset).getQuantity());
+    layout.push_back(SemIR::ObjectSize::Bits(offset));
     fields.push_back(
         {.name_id = field_name_id, .type_inst_id = field_type_inst_id});
   }
 
   // TODO: Add a field to prevent tail padding reuse if necessary.
 
-  return AddTypeInst(context,
-                     MakeImportedLocIdAndInst<SemIR::CustomLayoutType>(
-                         context, import_ir_inst_id,
-                         {.type_id = SemIR::TypeType::TypeId,
-                          .fields_id = context.struct_type_fields().Add(fields),
-                          .layout_id = context.custom_layouts().Add(layout)}));
+  return AddTypeInst(
+      context, SemIR::LocIdAndInst::RuntimeVerified(
+                   context.sem_ir(), import_ir_inst_id,
+                   SemIR::CustomLayoutType{
+                       .type_id = SemIR::TypeType::TypeId,
+                       .fields_id = context.struct_type_fields().Add(fields),
+                       .layout_id = context.custom_layouts().Add(layout)}));
+}
+
+// Returns the passing mode to use for a given virtual function's object
+// parameter.
+static auto GetVirtualFunctionSelfPassingMode(
+    const clang::CXXMethodDecl* method_decl)
+    -> SemIR::ClangDeclSignature::PassingMode {
+  if (method_decl->getMethodQualifiers().hasConst()) {
+    // Map these signatures to pass-by-value:
+    //
+    //   virtual void f() const;
+    //   virtual void f() const&;
+    //   virtual void f() const&&;
+    //
+    // In each case, we expect `self` to not be modified.
+    return SemIR::ClangDeclSignature::PassingMode::ByValue;
+  }
+
+  // Map anything else to pass-by-reference. This includes `&&`-qualified
+  // functions, which we can't map to pass-by-var since that would perform a
+  // slicing copy at the call site, which would be disastrous for a virtual
+  // function call.
+  // TODO: Find a better way to handle such cases, perhaps with a library type
+  // representing a `&&` parameter.
+  return SemIR::ClangDeclSignature::PassingMode::ByRef;
+}
+
+// Returns the passing mode to use for a virtual function parameter of the given
+// type.
+static auto GetVirtualFunctionParamPassingMode(clang::QualType type)
+    -> SemIR::ClangDeclSignature::PassingMode {
+  if (type->isReferenceType() &&
+      type.getNonReferenceType().isConstQualified()) {
+    // For `const &`, `const &&`, use pass by value.
+    return SemIR::ClangDeclSignature::PassingMode::ByValue;
+  }
+
+  if (type->isLValueReferenceType()) {
+    // For non-const `&`, use pass by reference.
+    return SemIR::ClangDeclSignature::PassingMode::ByRef;
+  }
+
+  // Map everything else to pass by var. That's the closest match we have to C++
+  // parameter semantics, and is necessary to support parameters that are passed
+  // by move.
+  return SemIR::ClangDeclSignature::PassingMode::ByVar;
+}
+
+auto MakeVirtualFunctionSignature(Context& context,
+                                  const clang::CXXMethodDecl* method_decl)
+    -> SemIR::ClangDeclSignatureId {
+  SemIR::ClangDeclSignature signature = {
+      .kind = SemIR::ClangDeclSignature::Normal,
+      // Include all parameters. Virtual calls do not support using default
+      // arguments.
+      .num_params = static_cast<int32_t>(method_decl->getNumNonObjectParams()),
+      .self_passing_mode = GetVirtualFunctionSelfPassingMode(method_decl),
+  };
+  signature.passing_modes.reserve(signature.num_params);
+  for (auto i : llvm::seq(signature.num_params)) {
+    const auto* param = method_decl->getNonObjectParameter(i);
+    signature.passing_modes.push_back(
+        GetVirtualFunctionParamPassingMode(param->getType()));
+  }
+
+  return context.clang_decl_signatures().Add(signature);
 }
 
 // Creates a Carbon class definition based on the information in the given Clang
@@ -630,15 +968,79 @@ static auto BuildClassDefinition(Context& context,
 
   class_info.inheritance_kind = GetInheritanceKind(clang_def);
 
+  class_info.is_dynamic = clang_def->isDynamicClass();
+
   // Compute the class's object representation.
   auto object_repr_id = ImportClassObjectRepr(
       context, class_id, import_ir_inst_id, class_inst_id, clang_def);
-  class_info.complete_type_witness_id = AddInst(
-      context,
-      MakeImportedLocIdAndInst<SemIR::CompleteTypeWitness>(
-          context, import_ir_inst_id,
-          {.type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
-           .object_repr_type_inst_id = object_repr_id}));
+  class_info.complete_type_witness_id =
+      AddInst(context, SemIR::LocIdAndInst::RuntimeVerified(
+                           context.sem_ir(), import_ir_inst_id,
+                           SemIR::CompleteTypeWitness{
+                               .type_id = GetSingletonType(
+                                   context, SemIR::WitnessType::TypeInstId),
+                               .object_repr_type_inst_id = object_repr_id}));
+
+  if (class_info.is_dynamic) {
+    llvm::SmallVector<SemIR::InstId> vtable;
+    auto& vtable_context = *cast<clang::ItaniumVTableContext>(
+        context.ast_context().getVTableContext());
+    const auto& vtable_layout = vtable_context.getVTableLayout(clang_def);
+    auto vtable_components = vtable_layout.vtable_components();
+    vtable.reserve(vtable_components.size());
+    for (const auto& vtable_component : vtable_components) {
+      if (vtable_component.getKind() !=
+          clang::VTableComponent::CK_FunctionPointer) {
+        continue;
+      }
+      const auto* method_decl = vtable_component.getFunctionDecl();
+      auto virtual_index = vtable_context.getMethodVTableIndex(method_decl);
+      if (virtual_index >= vtable.size()) {
+        vtable.resize(virtual_index + 1, SemIR::InstId::None);
+      }
+      vtable[virtual_index] = ImportCppFunctionDecl(
+          context, SemIR::LocId(import_ir_inst_id),
+          const_cast<clang::CXXMethodDecl*>(method_decl),
+          MakeVirtualFunctionSignature(context, method_decl));
+    }
+    auto vtable_id = context.vtables().Add(
+        {{.class_id = class_id,
+          .virtual_functions_id = context.inst_blocks().Add(vtable),
+          .carbon_native_vtable = false}});
+    auto vptr_type_id = GetPointerType(context, SemIR::VtableType::TypeInstId);
+    class_info.vtable_decl_id =
+        AddInst(context, SemIR::LocIdAndInst::RuntimeVerified(
+                             context.sem_ir(), import_ir_inst_id,
+                             SemIR::VtableDecl{.type_id = vptr_type_id,
+                                               .vtable_id = vtable_id}));
+  }
+
+  // Import friend declarations.
+  for (const auto* f : clang_def->friends()) {
+    if (const auto* type_source_info = f->getFriendType()) {
+      auto [friend_type_inst_id, friend_type_id] =
+          ImportCppType(context, SemIR::LocId(import_ir_inst_id),
+                        type_source_info->getType());
+
+      if (!friend_type_id.has_value()) {
+        // TODO: For now, just skip over friends whose types we can't map.
+        continue;
+      }
+
+      class_info.friend_scopes.Insert(
+          context.types().GetConstantId(friend_type_id));
+    } else {
+      auto* friend_decl = f->getFriendDecl();
+      // TODO: support function friend decls.
+      if (!friend_decl->isFunctionOrFunctionTemplate()) {
+        auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(friend_decl);
+        auto inst_id =
+            ImportCppDecl(context, SemIR::LocId(import_ir_inst_id), key);
+
+        class_info.friend_scopes.Insert(context.constant_values().Get(inst_id));
+      }
+    }
+  }
 
   class_info.body_block_id = context.inst_block_stack().Pop();
 }
@@ -656,12 +1058,13 @@ static auto ImportEnumObjectRepresentation(
   auto int_kind = int_type->isSignedIntegerType() ? SemIR::IntKind::Signed
                                                   : SemIR::IntKind::Unsigned;
   auto bit_width_id = GetOrAddInst(
-      context, MakeImportedLocIdAndInst<SemIR::IntValue>(
-                   context, import_ir_inst_id,
-                   {.type_id = GetSingletonType(
-                        context, SemIR::IntLiteralType::TypeInstId),
-                    .int_id = context.ints().AddUnsigned(llvm::APInt(
-                        64, context.ast_context().getIntWidth(int_type)))}));
+      context, SemIR::LocIdAndInst::RuntimeVerified(
+                   context.sem_ir(), import_ir_inst_id,
+                   SemIR::IntValue{
+                       .type_id = GetSingletonType(
+                           context, SemIR::IntLiteralType::TypeInstId),
+                       .int_id = context.ints().AddUnsigned(llvm::APInt(
+                           64, context.ast_context().getIntWidth(int_type)))}));
   return context.types().GetAsTypeInstId(
       GetOrAddInst(context, SemIR::LocIdAndInst::NoLoc(SemIR::IntType{
                                 .type_id = SemIR::TypeType::TypeId,
@@ -690,15 +1093,16 @@ static auto BuildEnumDefinition(Context& context,
   auto object_repr_id =
       ImportEnumObjectRepresentation(context, import_ir_inst_id, enum_decl);
   class_info.adapt_id = AddInst(
-      context, MakeImportedLocIdAndInst(
-                   context, import_ir_inst_id,
+      context, SemIR::LocIdAndInst::RuntimeVerified(
+                   context.sem_ir(), import_ir_inst_id,
                    SemIR::AdaptDecl{.adapted_type_inst_id = object_repr_id}));
-  class_info.complete_type_witness_id = AddInst(
-      context,
-      MakeImportedLocIdAndInst<SemIR::CompleteTypeWitness>(
-          context, import_ir_inst_id,
-          {.type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
-           .object_repr_type_inst_id = object_repr_id}));
+  class_info.complete_type_witness_id =
+      AddInst(context, SemIR::LocIdAndInst::RuntimeVerified(
+                           context.sem_ir(), import_ir_inst_id,
+                           SemIR::CompleteTypeWitness{
+                               .type_id = GetSingletonType(
+                                   context, SemIR::WitnessType::TypeInstId),
+                               .object_repr_type_inst_id = object_repr_id}));
 
   class_info.body_block_id = context.inst_block_stack().Pop();
 }
@@ -708,7 +1112,7 @@ static auto ImportEnumConstantDecl(Context& context,
                                    clang::EnumConstantDecl* enumerator_decl)
     -> SemIR::InstId {
   auto key = SemIR::ClangDeclKey(enumerator_decl);
-  CARBON_CHECK(!IsClangDeclImported(context, key));
+  CARBON_CHECK(!IsImported(context, key));
 
   // Find the enclosing enum type.
   auto enum_key = SemIR::ClangDeclKey(
@@ -721,17 +1125,19 @@ static auto ImportEnumConstantDecl(Context& context,
   auto import_ir_inst_id =
       AddImportIRInst(context.sem_ir(), enumerator_decl->getLocation());
   auto inst_id = AddInstInNoBlock(
-      context,
-      MakeImportedLocIdAndInst<SemIR::IntValue>(
-          context, import_ir_inst_id, {.type_id = type_id, .int_id = int_id}));
+      context, SemIR::LocIdAndInst::RuntimeVerified(
+                   context.sem_ir(), import_ir_inst_id,
+                   SemIR::IntValue{.type_id = type_id, .int_id = int_id}));
   context.imports().push_back(inst_id);
-  context.clang_decls().Add({.key = key, .inst_id = inst_id});
+  context.clang_decls().Add(
+      {.key = key, .inst_id = inst_id, .is_imported = true});
   return inst_id;
 }
 
 // Mark the given `key` as failed in `clang_decls`.
 static auto MarkFailedDecl(Context& context, SemIR::ClangDeclKey key) {
-  context.clang_decls().Add({.key = key, .inst_id = SemIR::ErrorInst::InstId});
+  context.clang_decls().Add(
+      {.key = key, .inst_id = SemIR::ErrorInst::InstId, .is_imported = true});
 }
 
 // Creates an integer type of the given size.
@@ -750,17 +1156,48 @@ static auto MakeCppCompatType(Context& context, SemIR::LocId loc_id,
       LookupNameInCore(context, loc_id, {CoreIdentifier::CppCompat, name}));
 }
 
-// Maps a C++ builtin integer type to a Carbon `Core.CppCompat` type.
-static auto MapBuiltinCppCompatIntegerType(Context& context,
-                                           unsigned int cpp_width,
-                                           unsigned int carbon_width,
-                                           CoreIdentifier cpp_compat_name)
-    -> TypeExpr {
-  if (cpp_width != carbon_width) {
-    return TypeExpr::None;
+auto GetIntNType(const clang::ASTContext& ast_context, unsigned width,
+                 bool is_signed) -> clang::QualType {
+  const auto& target_info = ast_context.getTargetInfo();
+
+  // Work around Clang's getIntTypeForBitwidth being broken in various targets.
+  auto target_type = clang::TargetInfo::IntType::NoInt;
+  if (width == 64) {
+    target_type =
+        is_signed ? target_info.getInt64Type() : target_info.getUInt64Type();
+  } else if (width == 16) {
+    target_type =
+        is_signed ? target_info.getInt16Type() : target_info.getUInt16Type();
+  } else {
+    target_type = target_info.getIntTypeByWidth(width, is_signed);
   }
 
-  return MakeCppCompatType(context, Parse::NodeId::None, cpp_compat_name);
+  switch (target_type) {
+    case clang::TargetInfo::NoInt:
+      // Call getIntTypeForBitwidth to pick up its i128 handling.
+      return ast_context.getIntTypeForBitwidth(width, is_signed);
+
+    case clang::TargetInfo::SignedChar:
+      return ast_context.SignedCharTy;
+    case clang::TargetInfo::UnsignedChar:
+      return ast_context.UnsignedCharTy;
+    case clang::TargetInfo::SignedShort:
+      return ast_context.ShortTy;
+    case clang::TargetInfo::UnsignedShort:
+      return ast_context.UnsignedShortTy;
+    case clang::TargetInfo::SignedInt:
+      return ast_context.IntTy;
+    case clang::TargetInfo::UnsignedInt:
+      return ast_context.UnsignedIntTy;
+    case clang::TargetInfo::SignedLong:
+      return ast_context.LongTy;
+    case clang::TargetInfo::UnsignedLong:
+      return ast_context.UnsignedLongTy;
+    case clang::TargetInfo::SignedLongLong:
+      return ast_context.LongLongTy;
+    case clang::TargetInfo::UnsignedLongLong:
+      return ast_context.UnsignedLongLongTy;
+  }
 }
 
 // Maps a C++ builtin integer type to a Carbon type.
@@ -771,7 +1208,10 @@ static auto MapBuiltinIntegerType(Context& context, SemIR::LocId loc_id,
   clang::ASTContext& ast_context = context.ast_context();
   unsigned width = ast_context.getIntWidth(qual_type);
   bool is_signed = type.isSignedInteger();
-  auto int_n_type = ast_context.getIntTypeForBitwidth(width, is_signed);
+
+  // Check whether the type is `intN_t` or `uintN_t`, and if so, map it to `iN`
+  // or `uN` respectively.
+  auto int_n_type = GetIntNType(ast_context, width, is_signed);
   if (clang::ASTContext::hasSameType(qual_type, int_n_type)) {
     TypeExpr type_expr =
         MakeIntType(context, context.ints().Add(width), is_signed);
@@ -785,26 +1225,41 @@ static auto MapBuiltinIntegerType(Context& context, SemIR::LocId loc_id,
     }
     return type_expr;
   }
-  if (clang::ASTContext::hasSameType(qual_type, ast_context.CharTy)) {
-    return ExprAsType(context, Parse::NodeId::None,
-                      MakeCharTypeLiteral(context, Parse::NodeId::None));
-  }
-  if (clang::ASTContext::hasSameType(qual_type, ast_context.LongTy)) {
-    return MapBuiltinCppCompatIntegerType(context, width, 32,
-                                          CoreIdentifier::Long32);
-  }
-  if (clang::ASTContext::hasSameType(qual_type, ast_context.UnsignedLongTy)) {
-    return MapBuiltinCppCompatIntegerType(context, width, 32,
-                                          CoreIdentifier::ULong32);
-  }
-  if (clang::ASTContext::hasSameType(qual_type, ast_context.LongLongTy)) {
-    return MapBuiltinCppCompatIntegerType(context, width, 64,
-                                          CoreIdentifier::LongLong64);
-  }
-  if (clang::ASTContext::hasSameType(qual_type,
-                                     ast_context.UnsignedLongLongTy)) {
-    return MapBuiltinCppCompatIntegerType(context, width, 64,
-                                          CoreIdentifier::ULongLong64);
+
+  // Handle special cases for types that don't map to `iN` or `uN`.
+  switch (type.getKind()) {
+    case clang::BuiltinType::Char_S:
+    case clang::BuiltinType::Char_U:
+      return ExprAsType(context, Parse::NodeId::None,
+                        MakeCharTypeLiteral(context, Parse::NodeId::None));
+    case clang::BuiltinType::Long:
+      if (width == 32) {
+        return MakeCppCompatType(context, loc_id, CoreIdentifier::Long32);
+      }
+      if (width == 64) {
+        return MakeCppCompatType(context, loc_id, CoreIdentifier::Long64);
+      }
+      break;
+    case clang::BuiltinType::ULong:
+      if (width == 32) {
+        return MakeCppCompatType(context, loc_id, CoreIdentifier::ULong32);
+      }
+      if (width == 64) {
+        return MakeCppCompatType(context, loc_id, CoreIdentifier::ULong64);
+      }
+      break;
+    case clang::BuiltinType::LongLong:
+      if (width == 64) {
+        return MakeCppCompatType(context, loc_id, CoreIdentifier::LongLong64);
+      }
+      break;
+    case clang::BuiltinType::ULongLong:
+      if (width == 64) {
+        return MakeCppCompatType(context, loc_id, CoreIdentifier::ULongLong64);
+      }
+      break;
+    default:
+      break;
   }
   return TypeExpr::None;
 }
@@ -877,7 +1332,8 @@ static auto MapTagType(Context& context, const clang::TagType& type)
     if (auto* record_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl)) {
       auto custom_type = LookupCustomRecordType(context, record_decl);
       if (custom_type.inst_id.has_value()) {
-        context.clang_decls().Add({.key = key, .inst_id = custom_type.inst_id});
+        context.clang_decls().Add(
+            {.key = key, .inst_id = custom_type.inst_id, .is_imported = true});
         return custom_type;
       }
     }
@@ -894,6 +1350,21 @@ static auto MapTagType(Context& context, const clang::TagType& type)
       .type_id = context.types().GetTypeIdForTypeInstId(record_type_inst_id)};
 }
 
+static auto MapFunctionPointerType(Context& context, SemIR::LocId /*loc_id*/,
+                                   clang::QualType type) -> TypeExpr {
+  CARBON_CHECK(type->isFunctionPointerType() ||
+               type->isMemberFunctionPointerType());
+
+  auto clang_type_id = context.clang_function_pointer_types().Lookup(
+      type.getCanonicalType().getTypePtr());
+  CARBON_CHECK(clang_type_id.has_value());
+
+  // TODO: wrap the pointer type in `Optional` unless it was marked
+  // non-nullable.
+  return TypeExpr::ForUnsugared(
+      context, GetCppFunctionPointerType(context, clang_type_id));
+}
+
 // Maps a C++ type that is not a wrapper type such as a pointer to a Carbon
 // type.
 // TODO: Support more types.
@@ -905,6 +1376,10 @@ static auto MapNonWrapperType(Context& context, SemIR::LocId loc_id,
 
   if (const auto* tag_type = type->getAs<clang::TagType>()) {
     return MapTagType(context, *tag_type);
+  }
+
+  if (type->isFunctionPointerType() || type->isMemberFunctionPointerType()) {
+    return MapFunctionPointerType(context, loc_id, type);
   }
 
   CARBON_CHECK(!type.hasQualifiers() && !type->isPointerType(),
@@ -961,11 +1436,11 @@ static auto MakeOptionalType(Context& context, SemIR::LocId loc_id,
   return ExprAsType(context, loc_id, call_id);
 }
 
-// Maps a C++ pointer type to a Carbon pointer type.
-static auto MapPointerType(Context& context, SemIR::LocId loc_id,
-                           clang::QualType type, TypeExpr pointee_type_expr)
-    -> TypeExpr {
-  CARBON_CHECK(type->isPointerType());
+// Maps a C++ object pointer type to a Carbon pointer type.
+static auto MapObjectPointerType(Context& context, SemIR::LocId loc_id,
+                                 clang::QualType type,
+                                 TypeExpr pointee_type_expr) -> TypeExpr {
+  CARBON_CHECK(type->isObjectPointerType());
 
   bool optional =
       !IsClangTypeNonNull(type) &&
@@ -996,6 +1471,26 @@ static auto MapReferenceType(Context& context, clang::QualType type,
   return TypeExpr::ForUnsugared(context, pointer_type_id);
 }
 
+// Maps a C++ array type to a Carbon array type, `Core.Array(T, N)`.
+static auto MapArrayType(Context& context, SemIR::LocId loc_id,
+                         const clang::ArrayType* array_type,
+                         TypeExpr element_type_expr) -> TypeExpr {
+  if (const auto* constant_array_type =
+          llvm::dyn_cast<clang::ConstantArrayType>(array_type)) {
+    auto bound_const_id = TryEvalInst(
+        context,
+        SemIR::IntValue{.type_id = GetSingletonType(
+                            context, SemIR::IntLiteralType::TypeInstId),
+                        .int_id = context.ints().AddUnsigned(
+                            constant_array_type->getSize())});
+    auto bound_inst_id = context.constant_values().GetInstId(bound_const_id);
+    return MakeArrayType(context, loc_id, element_type_expr.inst_id,
+                         bound_inst_id);
+  }
+
+  return TypeExpr::None;
+}
+
 // Maps a C++ type to a Carbon type. `type` should not be canonicalized because
 // we check for pointer nullability and nullability will be lost by
 // canonicalization.
@@ -1007,10 +1502,12 @@ static auto MapType(Context& context, SemIR::LocId loc_id, clang::QualType type)
     clang::QualType orig_type = type;
     if (type.hasQualifiers()) {
       type = ClangGetUnqualifiedTypePreserveNonNull(context, type);
-    } else if (type->isPointerType()) {
+    } else if (type->isObjectPointerType()) {
       type = type->getPointeeType();
     } else if (type->isReferenceType()) {
       type = type.getNonReferenceType();
+    } else if (const auto* array_type = type->getAsArrayTypeUnsafe()) {
+      type = array_type->getElementType();
     } else {
       break;
     }
@@ -1027,10 +1524,12 @@ static auto MapType(Context& context, SemIR::LocId loc_id, clang::QualType type)
 
     if (wrapper.hasQualifiers()) {
       mapped = MapQualifiedType(context, wrapper, mapped);
-    } else if (wrapper->isPointerType()) {
-      mapped = MapPointerType(context, loc_id, wrapper, mapped);
+    } else if (wrapper->isObjectPointerType()) {
+      mapped = MapObjectPointerType(context, loc_id, wrapper, mapped);
     } else if (wrapper->isReferenceType()) {
       mapped = MapReferenceType(context, wrapper, mapped);
+    } else if (const auto* array_type = wrapper->getAsArrayTypeUnsafe()) {
+      mapped = MapArrayType(context, loc_id, array_type, mapped);
     } else {
       CARBON_FATAL("Unexpected wrapper type {0}", wrapper.getAsString());
     }
@@ -1044,10 +1543,22 @@ namespace {
 struct ParameterTypeInfo {
   // The type to use for the Carbon parameter.
   TypeExpr type;
-  // Whether to build a `ref` pattern.
-  bool want_ref_pattern;
+  ParamPatternKind kind;
 };
 }  // namespace
+
+// Maps a C++ parameter passing mode to a Carbon pattern kind.
+static auto GetParamPatternKindForPassingMode(
+    SemIR::ClangDeclSignature::PassingMode mode) -> ParamPatternKind {
+  switch (mode) {
+    case SemIR::ClangDeclSignature::PassingMode::ByValue:
+      return ParamPatternKind::Value;
+    case SemIR::ClangDeclSignature::PassingMode::ByVar:
+      return ParamPatternKind::Var;
+    case SemIR::ClangDeclSignature::PassingMode::ByRef:
+      return ParamPatternKind::Ref;
+  }
+}
 
 // Given the type of a C++ function parameter, returns information about the
 // type to use for the corresponding Carbon parameter.
@@ -1055,75 +1566,48 @@ struct ParameterTypeInfo {
 // Note that if the parameter has a type for which `IsSimpleAbiType` returns
 // true, we must produce a parameter type that has the same calling convention
 // as the C++ type.
-static auto MapParameterType(Context& context, SemIR::LocId loc_id,
-                             clang::QualType param_type) -> ParameterTypeInfo {
-  ParameterTypeInfo info = {.type = TypeExpr::None, .want_ref_pattern = false};
-
-  // Perform some custom mapping for parameters of reference type:
-  //
-  //   * `T& x` -> `ref x: T`.
-  //   * `const T& x` -> `x: T`.
-  //   * `T&& x` -> `x: T`.
-  //
-  // TODO: For the `&&` mapping, we allow an rvalue reference to bind to a
-  // durable reference expression. This should not be allowed.
+static auto MapParameterType(
+    Context& context, SemIR::LocId loc_id, clang::QualType param_type,
+    SemIR::ClangDeclSignature::PassingMode passing_mode) -> ParameterTypeInfo {
   if (param_type->isReferenceType()) {
-    clang::QualType pointee_type = param_type->getPointeeType();
-    if (param_type->isLValueReferenceType()) {
-      if (pointee_type.isConstQualified()) {
-        // TODO: Consider only doing this if `const` is the only qualifier. For
-        // now, any other qualifier will fail when mapping the type.
-        auto split_type = pointee_type.getSplitUnqualifiedType();
-        split_type.Quals.removeConst();
-        pointee_type = context.ast_context().getQualifiedType(split_type);
-      } else {
-        // The reference will map to a `ref` pattern.
-        info.want_ref_pattern = true;
-      }
-    }
-    param_type = pointee_type;
+    // TODO: For now, we only remove `const`; any other qualifier will fail when
+    // mapping the type.
+    auto split_type =
+        param_type.getNonReferenceType().getSplitUnqualifiedType();
+    split_type.Quals.removeConst();
+    param_type = context.ast_context().getQualifiedType(split_type);
   }
-
-  info.type = MapType(context, loc_id, param_type);
-  return info;
+  return {.type = MapType(context, loc_id, param_type),
+          .kind = GetParamPatternKindForPassingMode(passing_mode)};
 }
 
-// Returns a block for the implicit parameters of the given function
-// declaration. Because function templates are not yet supported, this currently
-// only contains the `self` parameter. On error, produces a diagnostic and
-// returns None.
-static auto MakeImplicitParamPatternsBlockId(
-    Context& context, SemIR::LocId loc_id,
-    const clang::FunctionDecl& clang_decl) -> SemIR::InstBlockId {
-  const auto* method_decl = dyn_cast<clang::CXXMethodDecl>(&clang_decl);
-  if (!method_decl || method_decl->isStatic() ||
-      isa<clang::CXXConstructorDecl>(clang_decl)) {
-    return SemIR::InstBlockId::Empty;
-  }
+// Creates a Carbon parameter pattern for a C++ parameter with the given type,
+// passing mode, and parameter name. Returns the IDs of the pattern inst and
+// the inst representing the parameter type.
+static auto MakeParamPattern(
+    Context& context, SemIR::LocId loc_id, SemIR::LocId param_loc_id,
+    clang::QualType type, SemIR::ClangDeclSignature::PassingMode passing_mode,
+    SemIR::NameId name_id) -> std::pair<SemIR::InstId, SemIR::TypeInstId> {
+  // Mark the start of a region of insts, needed for the type expression
+  // created later with the call of `ConsumeExprRegionForPattern()`.
+  BeginExprRegionForPattern(context);
 
-  // Build a `self` parameter from the object parameter.
-  BeginSubpattern(context);
-
-  clang::QualType param_type =
-      method_decl->getFunctionObjectParameterReferenceType();
-  auto param_info = MapParameterType(context, loc_id, param_type);
+  auto param_info = MapParameterType(context, loc_id, type, passing_mode);
   auto [type_inst_id, type_id] = param_info.type;
   SemIR::ExprRegionId type_expr_region_id =
-      EndSubpatternAsExpr(context, type_inst_id);
+      ConsumeExprRegionForPattern(context, type_inst_id);
+
+  EndEmptyExprRegionForPattern(context);
 
   if (!type_id.has_value()) {
-    context.TODO(loc_id,
-                 llvm::formatv("Unsupported: object parameter type: {0}",
-                               param_type.getAsString()));
-    return SemIR::InstBlockId::None;
+    context.TODO(loc_id, llvm::formatv("Unsupported: parameter type: {0}",
+                                       type.getAsString()));
+    return {SemIR::ErrorInst::InstId, SemIR::ErrorInst::TypeInstId};
   }
 
-  // TODO: Fill in a location once available.
-  auto pattern_id = AddParamPattern(context, loc_id, SemIR::NameId::SelfValue,
-                                    type_expr_region_id, type_id,
-                                    param_info.want_ref_pattern);
-
-  return context.inst_blocks().Add({pattern_id});
+  return {AddParamPattern(context, param_loc_id, name_id, type_expr_region_id,
+                          type_id, param_info.kind),
+          type_inst_id};
 }
 
 // Returns a block id for the explicit parameters of the given function
@@ -1134,23 +1618,39 @@ static auto MakeImplicitParamPatternsBlockId(
 // TODO: Consider refactoring to extract and reuse more logic from
 // `HandleAnyBindingPattern()`.
 static auto MakeParamPatternsBlockId(Context& context, SemIR::LocId loc_id,
-                                     const clang::FunctionDecl& clang_decl,
-                                     SemIR::ClangDeclKey::Signature signature)
+                                     const CppCalleeFunctionInfo& function_info)
     -> SemIR::InstBlockId {
+  // The `self` parameter of a method is the first entry in the explicit
+  // parameter list. Build it (if any) first, then the remaining explicit
+  // parameters.
   llvm::SmallVector<SemIR::InstId> param_ids;
   llvm::SmallVector<SemIR::InstId> param_type_ids;
-  param_ids.reserve(signature.num_params);
-  param_type_ids.reserve(signature.num_params);
-  CARBON_CHECK(static_cast<int>(clang_decl.getNumNonObjectParams()) >=
-                   signature.num_params,
-               "Function has fewer parameters than requested: {0} < {1}",
-               clang_decl.getNumNonObjectParams(), signature.num_params);
-  const auto* function_type =
-      clang_decl.getType()->castAs<clang::FunctionProtoType>();
-  for (int i : llvm::seq(signature.num_params)) {
-    const auto* param = clang_decl.getNonObjectParameter(i);
-    clang::QualType orig_param_type = function_type->getParamType(
-        clang_decl.hasCXXExplicitFunctionObjectParameter() + i);
+  param_ids.reserve(function_info.num_carbon_params());
+  param_type_ids.reserve(function_info.num_carbon_params());
+  if (function_info.carbon_has_self_param()) {
+    // TODO: Use a location associated with the object parameter instead of the
+    // location of the function as a whole.
+    auto [self_param_pattern_id, _] = MakeParamPattern(
+        context, loc_id, function_info.sem_ir_loc,
+        function_info.self_param_type,
+        function_info.signature->self_passing_mode, SemIR::NameId::SelfValue);
+    if (self_param_pattern_id == SemIR::ErrorInst::InstId) {
+      return SemIR::InstBlockId::None;
+    }
+    param_ids.push_back(self_param_pattern_id);
+    // We don't push to param_type_ids because the self parameter can't be part
+    // of a parameter tuple, which is the only case where we use param_type_ids.
+  }
+  // The signature parameters always exclude the self parameter, like the callee
+  // args, so we can use the callee args offset to index into the signature
+  // params.
+  for (auto signature_index :
+       llvm::seq(function_info.num_callee_params -
+                 function_info.callee_arg_to_callee_param_offset())) {
+    int callee_index =
+        signature_index + function_info.callee_arg_to_callee_param_offset();
+    clang::QualType orig_param_type =
+        function_info.function_type->getParamType(callee_index);
 
     // The parameter type is decayed but hasn't necessarily had its qualifiers
     // removed.
@@ -1158,59 +1658,44 @@ static auto MakeParamPatternsBlockId(Context& context, SemIR::LocId loc_id,
     clang::QualType param_type =
         ClangGetUnqualifiedTypePreserveNonNull(context, orig_param_type);
 
-    // Mark the start of a region of insts, needed for the type expression
-    // created later with the call of `EndSubpatternAsExpr()`.
-    BeginSubpattern(context);
-    auto param_info = MapParameterType(context, loc_id, param_type);
-    auto [type_inst_id, type_id] = param_info.type;
-    // Type expression of the binding pattern - a single-entry/single-exit
-    // region that allows control flow in the type expression e.g. fn F(x: if C
-    // then i32 else i64).
-    SemIR::ExprRegionId type_expr_region_id =
-        EndSubpatternAsExpr(context, type_inst_id);
-
-    if (!type_id.has_value()) {
-      context.TODO(loc_id, llvm::formatv("Unsupported: parameter type: {0}",
-                                         orig_param_type.getAsString()));
-      return SemIR::InstBlockId::None;
+    SemIR::NameId name_id = SemIR::NameId::Underscore;
+    if (auto* identifier_info =
+            function_info.GetCalleeParamIdentifier(callee_index)) {
+      name_id = AddIdentifierName(context, identifier_info->getName());
     }
 
-    llvm::StringRef param_name = param->getName();
-    SemIR::NameId name_id =
-        param_name.empty()
-            // Translate an unnamed parameter to an underscore to
-            // match Carbon's naming of unnamed/unused function params.
-            ? SemIR::NameId::Underscore
-            : AddIdentifierName(context, param_name);
-
-    SemIR::LocId param_loc_id =
-        AddImportIRInst(context.sem_ir(), param->getLocation());
+    SemIR::ImportIRInstId param_loc_id = AddImportIRInst(
+        context.sem_ir(), function_info.GetCalleeParamLocation(callee_index));
 
     // TODO: Add template support.
-    SemIR::InstId pattern_id =
-        AddParamPattern(context, param_loc_id, name_id, type_expr_region_id,
-                        type_id, param_info.want_ref_pattern);
+    auto [pattern_id, type_inst_id] = MakeParamPattern(
+        context, loc_id, param_loc_id, param_type,
+        function_info.signature->GetPassingMode(signature_index), name_id);
+    if (pattern_id == SemIR::ErrorInst::InstId) {
+      return SemIR::InstBlockId::None;
+    }
     param_ids.push_back(pattern_id);
     param_type_ids.push_back(type_inst_id);
   }
 
-  switch (signature.kind) {
-    case SemIR::ClangDeclKey::Signature::Normal: {
+  switch (function_info.signature->kind) {
+    case SemIR::ClangDeclSignature::Normal: {
       // Use the converted parameter list as-is.
       break;
     }
 
-    case SemIR::ClangDeclKey::Signature::TuplePattern: {
+    case SemIR::ClangDeclSignature::TuplePattern: {
       // Replace the parameters with a single tuple pattern containing the
       // converted parameter list.
+      CARBON_CHECK(!function_info.carbon_has_self_param());
       auto param_block_id = context.inst_blocks().Add(param_ids);
       auto tuple_pattern_type_id =
           GetPatternType(context, GetTupleType(context, param_type_ids));
-      SemIR::InstId pattern_id = AddPatternInst(
-          context,
-          SemIR::LocIdAndInst::UncheckedLoc(
-              loc_id, SemIR::TuplePattern{.type_id = tuple_pattern_type_id,
-                                          .elements_id = param_block_id}));
+      SemIR::InstId pattern_id = AddInst(
+          context, SemIR::LocIdAndInst::RuntimeVerified(
+                       context.sem_ir(), function_info.sem_ir_loc,
+                       SemIR::TuplePattern{.type_id = tuple_pattern_type_id,
+                                           .elements_id = param_block_id}));
       param_ids = {pattern_id};
       break;
     }
@@ -1224,13 +1709,11 @@ static auto MakeParamPatternsBlockId(Context& context, SemIR::LocId loc_id,
 // are treated as returning a class instance.
 // TODO: Support more return types.
 static auto GetReturnTypeExpr(Context& context, SemIR::LocId loc_id,
-                              clang::FunctionDecl* clang_decl)
+                              const CppCalleeFunctionInfo& function_info)
     -> Context::FormExpr {
   auto make_init_form = [&](SemIR::TypeInstId type_component_inst_id) {
-    SemIR::InitForm inst = {
-        .type_id = SemIR::FormType::TypeId,
-        .type_component_inst_id = type_component_inst_id,
-        .index = context.full_pattern_stack().NextCallParamIndex()};
+    SemIR::InitForm inst = {.type_id = SemIR::FormType::TypeId,
+                            .type_component_inst_id = type_component_inst_id};
     return context.constant_values().GetInstId(TryEvalInst(context, inst));
   };
   auto make_ref_form = [&](SemIR::TypeInstId type_component_inst_id) {
@@ -1238,7 +1721,7 @@ static auto GetReturnTypeExpr(Context& context, SemIR::LocId loc_id,
                            .type_component_inst_id = type_component_inst_id};
     return context.constant_values().GetInstId(TryEvalInst(context, inst));
   };
-  clang::QualType orig_ret_type = clang_decl->getReturnType();
+  clang::QualType orig_ret_type = function_info.function_type->getReturnType();
   if (!orig_ret_type->isVoidType()) {
     bool is_reference = orig_ret_type->isReferenceType();
     if (is_reference) {
@@ -1262,7 +1745,8 @@ static auto GetReturnTypeExpr(Context& context, SemIR::LocId loc_id,
     return result;
   }
 
-  auto* ctor = dyn_cast<clang::CXXConstructorDecl>(clang_decl);
+  auto* ctor =
+      dyn_cast_if_present<clang::CXXConstructorDecl>(function_info.decl);
   if (!ctor) {
     // void.
     return {.form_inst_id = SemIR::InstId::None,
@@ -1284,7 +1768,7 @@ static auto GetReturnTypeExpr(Context& context, SemIR::LocId loc_id,
 struct ReturnInfo {
   SemIR::TypeInstId return_type_inst_id;
   SemIR::InstId return_form_inst_id;
-  SemIR::InstBlockId return_patterns_id;
+  SemIR::InstId return_pattern_id;
 };
 
 // Returns information about the declared return type of the given function
@@ -1292,52 +1776,55 @@ struct ReturnInfo {
 // and the returned return_type_inst_id will be `SemIR::ErrorInst::InstId`.
 // Constructors are treated as returning a class instance.
 static auto GetReturnInfo(Context& context, SemIR::LocId loc_id,
-                          clang::FunctionDecl* clang_decl) -> ReturnInfo {
+                          const CppCalleeFunctionInfo& function_info)
+    -> ReturnInfo {
   auto [form_inst_id, type_inst_id, type_id] =
-      GetReturnTypeExpr(context, loc_id, clang_decl);
+      GetReturnTypeExpr(context, loc_id, function_info);
   if (!form_inst_id.has_value()) {
     // void.
     return {.return_type_inst_id = SemIR::TypeInstId::None,
             .return_form_inst_id = SemIR::InstId::None,
-            .return_patterns_id = SemIR::InstBlockId::None};
+            .return_pattern_id = SemIR::InstId::None};
   }
   if (form_inst_id == SemIR::ErrorInst::InstId) {
     return {.return_type_inst_id = SemIR::ErrorInst::TypeInstId,
             .return_form_inst_id = SemIR::ErrorInst::InstId,
-            .return_patterns_id = SemIR::InstBlockId::None};
+            .return_pattern_id = SemIR::InstId::None};
   }
   auto pattern_type_id = GetPatternType(context, type_id);
-  clang::SourceLocation return_type_loc =
-      clang_decl->getReturnTypeSourceRange().getBegin();
-  if (return_type_loc.isInvalid()) {
-    // TODO: While `getReturnTypeSourceRange()` should work, it seems broken for
-    // trailing return type. See
-    // https://github.com/llvm/llvm-project/issues/162649. Until this is fixed,
-    // we fallback to `getTypeSpecStartLoc()`.
-    return_type_loc = clang_decl->getTypeSpecStartLoc();
+  clang::SourceLocation return_type_loc;
+  if (function_info.decl != nullptr) {
+    return_type_loc = function_info.decl->getReturnTypeSourceRange().getBegin();
+    if (return_type_loc.isInvalid()) {
+      // TODO: While `getReturnTypeSourceRange()` should work, it seems broken
+      // for trailing return type. See
+      // https://github.com/llvm/llvm-project/issues/162649. Until this is
+      // fixed, we fallback to `getTypeSpecStartLoc()`.
+      return_type_loc = function_info.decl->getTypeSpecStartLoc();
+    }
   }
   SemIR::ImportIRInstId return_type_import_ir_inst_id =
       AddImportIRInst(context.sem_ir(), return_type_loc);
-  auto return_patterns_id = SemIR::InstBlockId::Empty;
+  auto return_pattern_id = SemIR::InstId::None;
   if (auto init_form =
           context.insts().TryGetAs<SemIR::InitForm>(form_inst_id)) {
-    SemIR::InstId return_slot_pattern_id = AddPatternInst(
-        context, MakeImportedLocIdAndInst(
-                     context, return_type_import_ir_inst_id,
-                     SemIR::ReturnSlotPattern({.type_id = pattern_type_id,
-                                               .type_inst_id = type_inst_id})));
-    auto param_pattern_id = AddPatternInst(
-        context,
-        MakeImportedLocIdAndInst(
-            context, return_type_import_ir_inst_id,
-            SemIR::OutParamPattern({.type_id = pattern_type_id,
-                                    .subpattern_id = return_slot_pattern_id,
-                                    .index = init_form->index})));
-    return_patterns_id = context.inst_blocks().Add({param_pattern_id});
+    auto param_pattern_id = AddInst(
+        context, SemIR::LocIdAndInst::RuntimeVerified(
+                     context.sem_ir(), return_type_import_ir_inst_id,
+                     SemIR::OutParamPattern(
+                         {.type_id = pattern_type_id,
+                          .pretty_name_id = SemIR::NameId::ReturnSlot})));
+    return_pattern_id =
+        AddInst(context,
+                SemIR::LocIdAndInst::RuntimeVerified(
+                    context.sem_ir(), return_type_import_ir_inst_id,
+                    SemIR::ReturnSlotPattern({.type_id = pattern_type_id,
+                                              .subpattern_id = param_pattern_id,
+                                              .type_inst_id = type_inst_id})));
   }
   return {.return_type_inst_id = type_inst_id,
           .return_form_inst_id = form_inst_id,
-          .return_patterns_id = return_patterns_id};
+          .return_pattern_id = return_pattern_id};
 }
 
 namespace {
@@ -1349,9 +1836,10 @@ struct FunctionSignatureInsts {
   SemIR::InstBlockId param_patterns_id;
   SemIR::TypeInstId return_type_inst_id;
   SemIR::InstId return_form_inst_id;
-  SemIR::InstBlockId return_patterns_id;
+  SemIR::InstId return_pattern_id;
   SemIR::InstBlockId call_param_patterns_id;
   SemIR::InstBlockId call_params_id;
+  SemIR::Function::CallParamIndexRanges param_ranges;
 };
 }  // namespace
 
@@ -1363,51 +1851,49 @@ struct FunctionSignatureInsts {
 // parameter type. `signature` specifies how to convert the C++ function
 // signature to the Carbon function signature.
 static auto CreateFunctionSignatureInsts(
-    Context& context, SemIR::LocId loc_id, clang::FunctionDecl* clang_decl,
-    SemIR::ClangDeclKey::Signature signature)
+    Context& context, SemIR::LocId loc_id,
+    const CppCalleeFunctionInfo& function_info)
     -> std::optional<FunctionSignatureInsts> {
-  context.full_pattern_stack().PushFullPattern(
-      FullPatternStack::Kind::ImplicitParamList);
-  std::optional pop = llvm::scope_exit(
-      [&context] { context.full_pattern_stack().PopFullPattern(); });
-  auto implicit_param_patterns_id =
-      MakeImplicitParamPatternsBlockId(context, loc_id, *clang_decl);
-  if (!implicit_param_patterns_id.has_value()) {
-    return std::nullopt;
-  }
-  context.full_pattern_stack().EndImplicitParamList();
+  context.full_pattern_stack().StartExplicitParamList();
   auto param_patterns_id =
-      MakeParamPatternsBlockId(context, loc_id, *clang_decl, signature);
+      MakeParamPatternsBlockId(context, loc_id, function_info);
   if (!param_patterns_id.has_value()) {
     return std::nullopt;
   }
-  auto [return_type_inst_id, return_form_inst_id, return_patterns_id] =
-      GetReturnInfo(context, loc_id, clang_decl);
+  context.full_pattern_stack().EndExplicitParamList();
+
+  auto [return_type_inst_id, return_form_inst_id, return_pattern_id] =
+      GetReturnInfo(context, loc_id, function_info);
   if (return_type_inst_id == SemIR::ErrorInst::TypeInstId) {
     return std::nullopt;
   }
-  pop.reset();
 
-  auto [call_param_patterns_id, call_params_id] =
-      CalleePatternMatch(context, implicit_param_patterns_id, param_patterns_id,
-                         return_patterns_id);
+  // C++ functions have no implicit parameters. Use `None` rather than an empty
+  // block so that the signature matches a Carbon function with no implicit
+  // parameter list.
+  auto match_results =
+      CalleePatternMatch(context, loc_id, SemIR::InstBlockId::None,
+                         param_patterns_id, return_pattern_id);
 
-  return {{.implicit_param_patterns_id = implicit_param_patterns_id,
+  return {{.implicit_param_patterns_id = SemIR::InstBlockId::None,
            .param_patterns_id = param_patterns_id,
            .return_type_inst_id = return_type_inst_id,
            .return_form_inst_id = return_form_inst_id,
-           .return_patterns_id = return_patterns_id,
-           .call_param_patterns_id = call_param_patterns_id,
-           .call_params_id = call_params_id}};
+           .return_pattern_id = return_pattern_id,
+           .call_param_patterns_id = match_results.call_param_patterns_id,
+           .call_params_id = match_results.call_params_id,
+           .param_ranges = match_results.param_ranges}};
 }
 
 // Returns the Carbon function name for the given function.
-static auto GetFunctionName(Context& context, clang::FunctionDecl* clang_decl)
+static auto GetFunctionName(Context& context,
+                            const CppCalleeFunctionInfo& function_info)
     -> SemIR::NameId {
-  switch (clang_decl->getDeclName().getNameKind()) {
+  clang::DeclarationName decl_name = function_info.decl_name;
+  switch (decl_name.getNameKind()) {
     case clang::DeclarationName::CXXConstructorName: {
       auto key = SemIR::ClangDeclKey(
-          cast<clang::CXXConstructorDecl>(clang_decl)->getParent());
+          cast<clang::CXXConstructorDecl>(function_info.decl)->getParent());
       return context.classes()
           .Get(context.insts()
                    .GetAs<SemIR::ClassDecl>(LookupClangDeclInstId(context, key))
@@ -1425,29 +1911,28 @@ static auto GetFunctionName(Context& context, clang::FunctionDecl* clang_decl)
     }
 
     default: {
-      return AddIdentifierName(context, clang_decl->getName());
+      CARBON_CHECK(decl_name.isIdentifier());
+      return AddIdentifierName(context,
+                               decl_name.getAsIdentifierInfo()->getName());
     }
   }
 }
 
-// Creates a `FunctionDecl` and a `Function` without C++ thunk information.
-// Returns std::nullopt on failure.
+// Creates a `FunctionDecl` and a `Function` that represents the given C++
+// callee in Carbon, but does not create an ABI thunk for it, or add it to
+// clang_decls. Returns the ID of the `FunctionDecl`, or `std::nullopt` on
+// failure.
 //
-// The given Clang declaration is assumed to:
+// The given callee is assumed to:
 // * Have not been imported before.
 // * Be of supported type (ignoring parameters).
-//
-// `signature` specifies how to convert the C++ function signature to the Carbon
-// function signature.
 static auto ImportFunction(Context& context, SemIR::LocId loc_id,
-                           SemIR::ImportIRInstId import_ir_inst_id,
-                           clang::FunctionDecl* clang_decl,
-                           SemIR::ClangDeclKey::Signature signature)
-    -> std::optional<SemIR::FunctionId> {
+                           const CppCalleeFunctionInfo& function_info)
+    -> std::optional<SemIR::InstId> {
   StartFunctionSignature(context);
 
   auto function_params_insts =
-      CreateFunctionSignatureInsts(context, loc_id, clang_decl, signature);
+      CreateFunctionSignatureInsts(context, loc_id, function_info);
 
   auto [pattern_block_id, decl_block_id] =
       FinishFunctionSignature(context, /*check_unused=*/false);
@@ -1458,7 +1943,8 @@ static auto ImportFunction(Context& context, SemIR::LocId loc_id,
 
   auto virtual_modifier = SemIR::Function::VirtualModifier::None;
   int32_t virtual_index = -1;
-  if (auto* method_decl = dyn_cast<clang::CXXMethodDecl>(clang_decl)) {
+  if (auto* method_decl =
+          dyn_cast_if_present<clang::CXXMethodDecl>(function_info.decl)) {
     if (method_decl->size_overridden_methods()) {
       virtual_modifier = SemIR::Function::VirtualModifier::Override;
     } else if (method_decl->isVirtual()) {
@@ -1466,19 +1952,37 @@ static auto ImportFunction(Context& context, SemIR::LocId loc_id,
     }
     if (virtual_modifier != SemIR::Function::VirtualModifier::None) {
       // TODO: Add support for Microsoft/non-Itanium vtables.
+      clang::GlobalDecl decl;
+      if (auto* dtor_decl = dyn_cast<clang::CXXDestructorDecl>(method_decl)) {
+        // TODO: Do we want the index of the complete or base destructor?
+        decl = clang::GlobalDecl(dtor_decl, clang::Dtor_Complete);
+      } else {
+        decl = clang::GlobalDecl(method_decl);
+      }
       virtual_index = dyn_cast<clang::ItaniumVTableContext>(
                           context.ast_context().getVTableContext())
-                          ->getMethodVTableIndex(method_decl);
+                          ->getMethodVTableIndex(decl);
+    }
+  }
+
+  SemIR::FunctionFields::EvaluationMode evaluation_mode =
+      SemIR::FunctionFields::EvaluationMode::None;
+  if (function_info.decl != nullptr) {
+    if (function_info.decl->isConsteval()) {
+      evaluation_mode = SemIR::FunctionFields::EvaluationMode::MustEval;
+    } else if (function_info.decl->isConstexpr()) {
+      evaluation_mode = SemIR::FunctionFields::EvaluationMode::Eval;
     }
   }
 
   auto [decl_id, function_id] = MakeFunctionDecl(
-      context, import_ir_inst_id, decl_block_id, /*build_generic=*/false,
+      context, function_info.sem_ir_loc, decl_block_id, /*build_generic=*/false,
       /*is_definition=*/false,
       SemIR::Function{
           {
-              .name_id = GetFunctionName(context, clang_decl),
-              .parent_scope_id = GetParentNameScopeId(context, clang_decl),
+              .name_id = GetFunctionName(context, function_info),
+              .parent_scope_id =
+                  GetParentNameScopeId(context, function_info.decl),
               .generic_id = SemIR::GenericId::None,
               .first_param_node_id = Parse::NodeId::None,
               .last_param_node_id = Parse::NodeId::None,
@@ -1496,22 +2000,56 @@ static auto ImportFunction(Context& context, SemIR::LocId loc_id,
               .call_param_patterns_id =
                   function_params_insts->call_param_patterns_id,
               .call_params_id = function_params_insts->call_params_id,
+              .call_param_ranges = function_params_insts->param_ranges,
               .return_type_inst_id = function_params_insts->return_type_inst_id,
               .return_form_inst_id = function_params_insts->return_form_inst_id,
-              .return_patterns_id = function_params_insts->return_patterns_id,
+              .return_pattern_id = function_params_insts->return_pattern_id,
               .virtual_modifier = virtual_modifier,
               .virtual_index = virtual_index,
+              .evaluation_mode = evaluation_mode,
               .self_param_id = FindSelfPattern(
-                  context, function_params_insts->implicit_param_patterns_id),
+                  context, function_params_insts->implicit_param_patterns_id,
+                  function_params_insts->param_patterns_id),
           }});
   context.imports().push_back(decl_id);
+  return decl_id;
+}
 
-  context.functions().Get(function_id).clang_decl_id =
-      context.clang_decls().Add(
-          {.key = SemIR::ClangDeclKey::ForFunctionDecl(clang_decl, signature),
-           .inst_id = decl_id});
+// Given a C++ callee and its imported Carbon function (as produced by
+// `ImportFunction`), this builds a simple-ABI thunk that invokes the callee,
+// and defines the imported function as calling it.
+static auto DefineAsThunkCall(Context& context, SemIR::LocId loc_id,
+                              const CppCalleeFunctionInfo& callee_info,
+                              SemIR::Function& function) -> void {
+  clang::FunctionDecl* thunk_clang_decl = BuildCppThunk(context, callee_info);
+  if (thunk_clang_decl == nullptr) {
+    return;
+  }
+  SemIR::ClangDeclSignature thunk_signature;
+  thunk_signature.kind = SemIR::ClangDeclSignature::Normal;
+  thunk_signature.num_params =
+      static_cast<int32_t>(thunk_clang_decl->getNumParams());
+  thunk_signature.passing_modes.assign(
+      thunk_signature.num_params,
+      SemIR::ClangDeclSignature::PassingMode::ByValue);
+  SemIR::ClangDeclSignatureId thunk_signature_id =
+      context.clang_decl_signatures().Add(std::move(thunk_signature));
 
-  return function_id;
+  CppCalleeFunctionInfo thunk_callee_info(context, thunk_clang_decl,
+                                          thunk_signature_id);
+  auto thunk_decl_id = ImportFunction(context, loc_id, thunk_callee_info);
+  if (thunk_decl_id == std::nullopt) {
+    return;
+  }
+  context.clang_decls().Add({.key = SemIR::ClangDeclKey::ForFunctionDecl(
+                                 thunk_clang_decl, thunk_signature_id),
+                             .inst_id = *thunk_decl_id,
+                             .is_imported = true});
+  auto thunk_function_id =
+      context.insts().GetAs<SemIR::FunctionDecl>(*thunk_decl_id).function_id;
+  auto& thunk_function = context.functions().Get(thunk_function_id);
+  thunk_function.SetCppThunk(function.first_owning_decl_id);
+  function.SetHasCppThunk(*thunk_decl_id);
 }
 
 // Imports a C++ function, returning a corresponding Carbon function.
@@ -1521,9 +2059,9 @@ static auto ImportFunction(Context& context, SemIR::LocId loc_id,
 // the trailing parameters.
 static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
                                clang::FunctionDecl* clang_decl,
-                               SemIR::ClangDeclKey::Signature signature)
+                               SemIR::ClangDeclSignatureId signature_id)
     -> SemIR::InstId {
-  auto key = SemIR::ClangDeclKey::ForFunctionDecl(clang_decl, signature);
+  auto key = SemIR::ClangDeclKey::ForFunctionDecl(clang_decl, signature_id);
 
   // Check if the declaration is already mapped.
   if (SemIR::InstId existing_inst_id = LookupClangDeclInstId(context, key);
@@ -1544,38 +2082,28 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  auto import_ir_inst_id =
-      AddImportIRInst(context.sem_ir(), clang_decl->getLocation());
-
   CARBON_CHECK(clang_decl->getFunctionType()->isFunctionProtoType(),
                "Not Prototype function (non-C++ code)");
-  auto function_id =
-      ImportFunction(context, loc_id, import_ir_inst_id, clang_decl, signature);
-  if (!function_id) {
+  CppCalleeFunctionInfo callee_info(context, clang_decl, key.signature_id);
+  auto function_decl_id = ImportFunction(context, loc_id, callee_info);
+  if (!function_decl_id) {
     MarkFailedDecl(context, key);
     return SemIR::ErrorInst::InstId;
   }
+  context.clang_decls().Add(
+      {.key = key, .inst_id = *function_decl_id, .is_imported = true});
 
-  SemIR::Function& function_info = context.functions().Get(*function_id);
-  if (IsCppThunkRequired(context, function_info)) {
-    Diagnostics::AnnotationScope annotate_diagnostics(
+  auto function_id =
+      context.insts().GetAs<SemIR::FunctionDecl>(*function_decl_id).function_id;
+  SemIR::Function& imported_function = context.functions().Get(function_id);
+  if (IsCppThunkRequired(context, callee_info)) {
+    Diagnostics::ContextScope diagnostic_context(
         &context.emitter(), [&](auto& builder) {
-          CARBON_DIAGNOSTIC(InCppThunk, Note,
-                            "in thunk for C++ function used here");
-          builder.Note(loc_id, InCppThunk);
+          CARBON_DIAGNOSTIC_LABEL(InCppThunk,
+                                  "in thunk for C++ function used here");
+          builder.Attach(loc_id, InCppThunk);
         });
-
-    if (clang::FunctionDecl* thunk_clang_decl =
-            BuildCppThunk(context, function_info)) {
-      if (auto thunk_function_id = ImportFunction(
-              context, loc_id, import_ir_inst_id, thunk_clang_decl,
-              {.num_params =
-                   static_cast<int32_t>(thunk_clang_decl->getNumParams())})) {
-        SemIR::InstId thunk_function_decl_id =
-            context.functions().Get(*thunk_function_id).first_owning_decl_id;
-        function_info.SetHasCppThunk(thunk_function_decl_id);
-      }
-    }
+    DefineAsThunkCall(context, loc_id, callee_info, imported_function);
   } else {
     // Inform Clang that the function has been referenced. This will trigger
     // instantiation if needed.
@@ -1586,7 +2114,7 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
     if (clang_decl->isTrivial()) {
       // Trivial destructors map to a "no_op" builtin.
       if (isa<clang::CXXDestructorDecl>(clang_decl)) {
-        function_info.SetBuiltinFunction(SemIR::BuiltinFunctionKind::NoOp);
+        imported_function.SetBuiltinFunction(SemIR::BuiltinFunctionKind::NoOp);
       }
       // TODO: Should we model a trivial default constructor as performing
       // value-initialization (zero-initializing all fields) or
@@ -1596,16 +2124,79 @@ static auto ImportFunctionDecl(Context& context, SemIR::LocId loc_id,
     }
   }
 
-  return function_info.first_owning_decl_id;
+  return *function_decl_id;
+}
+
+// Imports a C++ function pointer type, and prepares to import its `__invoke`
+// function. The function itself must be imported separately with
+// `ImportFunctionPointerInvoke` when it's called, because that requires the
+// types in the signature to be complete.
+static auto ImportFunctionPointer(Context& context,
+                                  const clang::Type* pointer_type)
+    -> SemIR::InstId {
+  CARBON_CHECK(pointer_type->isFunctionPointerType() ||
+               pointer_type->isMemberFunctionPointerType());
+  // Allocate an ID for the function pointer type and return it.
+  pointer_type = clang::QualType(pointer_type, /*Quals=*/0)
+                     .getCanonicalType()
+                     .getTypePtr();
+  auto clang_type_id =
+      context.clang_function_pointer_types().Lookup(pointer_type);
+  if (!clang_type_id.has_value()) {
+    clang_type_id = context.clang_function_pointer_types().Add(
+        {.clang_type = pointer_type,
+         .decl_id = SemIR::InstId::None,
+         .function_id = SemIR::FunctionId::None});
+  }
+  return context.types().GetTypeInstId(
+      GetCppFunctionPointerType(context, clang_type_id));
+}
+
+auto ImportFunctionPointerInvoke(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ClangFunctionPointerTypeId clang_type_id)
+    -> SemIR::ClangFunctionPointerTypeInfo {
+  const auto& info = context.clang_function_pointer_types().Get(clang_type_id);
+  if (info.decl_id.has_value()) {
+    return info;
+  }
+  if (info.clang_type->isMemberFunctionPointerType()) {
+    context.TODO(loc_id,
+                 "invoking a C++ member function pointer is unsupported");
+  }
+  Diagnostics::ContextScope diagnostic_context(
+      &context.emitter(), [&](auto& builder) {
+        CARBON_DIAGNOSTIC_LABEL(
+            InCppFunctionPointerThunk,
+            "in thunk for C++ function pointer type used here");
+        builder.Attach(loc_id, InCppFunctionPointerThunk);
+      });
+
+  CppCalleeFunctionInfo callee_info(context, info.clang_type);
+  SemIR::ClangFunctionPointerTypeInfo result = {
+      .clang_type = info.clang_type,
+      .decl_id = SemIR::ErrorInst::InstId,
+      .function_id = SemIR::FunctionId::None};
+  auto function_decl_id = ImportFunction(context, loc_id, callee_info);
+  if (function_decl_id.has_value()) {
+    result.decl_id = *function_decl_id;
+    result.function_id = context.insts()
+                             .GetAs<SemIR::FunctionDecl>(*function_decl_id)
+                             .function_id;
+    DefineAsThunkCall(context, loc_id, callee_info,
+                      context.functions().Get(result.function_id));
+  }
+  context.clang_function_pointer_types().Update(clang_type_id, result);
+  return result;
 }
 
 namespace {
 // An item to be imported in an import worklist.
 // TODO: If worklists ever become particularly large, consider changing this
-// to use a `PointerIntPair`.
+// to use a `PointerUnion` and/or `PointerIntPair`.
 struct ImportItem {
   // A declaration that we want to import.
-  SemIR::ClangDeclKey decl_key;
+  ImportKey key;
   // Whether we have added `decl`'s dependencies to the worklist.
   bool added_dependencies;
 };
@@ -1613,20 +2204,27 @@ struct ImportItem {
 using ImportWorklist = llvm::SmallVector<ImportItem>;
 }  // namespace
 
-// Adds the given declaration to our list of declarations to import.
-static auto AddDependentDecl(Context& context, SemIR::ClangDeclKey decl,
-                             ImportWorklist& worklist) -> void {
-  if (!IsClangDeclImported(context, decl)) {
-    worklist.push_back({.decl_key = decl, .added_dependencies = false});
+// Adds the given declaration to the worklist. As an optimization, does nothing
+// if the declaration has already been imported.
+static auto PushDecl(Context& context, SemIR::ClangDeclKey decl,
+                     ImportWorklist& worklist) -> void {
+  if (!IsImported(context, decl)) {
+    worklist.push_back({.key = decl, .added_dependencies = false});
   }
 }
 
-// Finds all decls that need to be imported before importing the given type and
-// adds them to the given set.
-static auto AddDependentUnimportedTypeDecls(Context& context,
-                                            clang::QualType type,
-                                            ImportWorklist& worklist) -> void {
+// Adds the declarations that the given type directly depends on to the
+// worklist.
+static auto PushType(Context& context, clang::QualType type,
+                     ImportWorklist& worklist) -> void {
   while (true) {
+    if (type->isFunctionPointerType() || type->isMemberFunctionPointerType()) {
+      const clang::Type* type_ptr = type.getCanonicalType().getTypePtr();
+      if (!IsImported(context, type_ptr)) {
+        worklist.push_back({.key = type_ptr, .added_dependencies = false});
+      }
+      return;
+    }
     if (type->isPointerType() || type->isReferenceType()) {
       type = type->getPointeeType();
     } else if (const clang::ArrayType* array_type =
@@ -1638,51 +2236,68 @@ static auto AddDependentUnimportedTypeDecls(Context& context,
   }
 
   if (const auto* tag_type = type->getAs<clang::TagType>()) {
-    AddDependentDecl(context, SemIR::ClangDeclKey(tag_type->getDecl()),
-                     worklist);
+    PushDecl(context, SemIR::ClangDeclKey(tag_type->getDecl()), worklist);
   }
 }
 
-// Finds all decls that need to be imported before importing the given function
-// and adds them to the given set.
-static auto AddDependentUnimportedFunctionDecls(
-    Context& context, const clang::FunctionDecl& clang_decl,
-    SemIR::ClangDeclKey::Signature signature, ImportWorklist& worklist)
+// Finds all decls that need to be imported before importing the given type,
+// which must be a `FunctionProtoType`, and adds them to the worklist. If
+// `num_params` is non-negative, only the first `num_params` parameter types
+// will be added.
+static auto AddUnimportedDependenciesForFunctionType(Context& context,
+                                                     clang::QualType type,
+                                                     int num_params,
+                                                     ImportWorklist& worklist)
     -> void {
-  const auto* function_type =
-      clang_decl.getType()->castAs<clang::FunctionProtoType>();
-  for (int i : llvm::seq(clang_decl.hasCXXExplicitFunctionObjectParameter() +
-                         signature.num_params)) {
-    AddDependentUnimportedTypeDecls(context, function_type->getParamType(i),
-                                    worklist);
+  const auto* function_type = type->castAs<clang::FunctionProtoType>();
+  if (num_params < 0) {
+    num_params = function_type->getNumParams();
   }
-  AddDependentUnimportedTypeDecls(context, clang_decl.getReturnType(),
-                                  worklist);
+  for (int i : llvm::seq(num_params)) {
+    PushType(context, function_type->getParamType(i), worklist);
+  }
+  PushType(context, function_type->getReturnType(), worklist);
 }
 
 // Finds all decls that need to be imported before importing the given
-// declaration and adds them to the given set.
-static auto AddDependentUnimportedDecls(Context& context,
-                                        SemIR::ClangDeclKey key,
-                                        ImportWorklist& worklist) -> void {
-  clang::Decl* clang_decl = key.decl;
-  if (auto* clang_function_decl = clang_decl->getAsFunction()) {
-    AddDependentUnimportedFunctionDecls(context, *clang_function_decl,
-                                        key.signature, worklist);
-  } else if (auto* type_decl = dyn_cast<clang::TypeDecl>(clang_decl)) {
-    if (!isa<clang::TagDecl>(clang_decl)) {
-      AddDependentUnimportedTypeDecls(
-          context, type_decl->getASTContext().getTypeDeclType(type_decl),
-          worklist);
+// declaration and adds them to the worklist.
+static auto AddUnimportedDependencies(Context& context, ImportKey key,
+                                      ImportWorklist& worklist) -> void {
+  CARBON_KIND_SWITCH(key) {
+    case CARBON_KIND(SemIR::ClangDeclKey decl_key): {
+      clang::Decl* clang_decl = decl_key.decl;
+      if (auto* clang_function_decl = clang_decl->getAsFunction()) {
+        const auto& signature =
+            context.clang_decl_signatures().Get(decl_key.signature_id);
+        int num_params =
+            clang_function_decl->hasCXXExplicitFunctionObjectParameter() +
+            signature.num_params;
+        AddUnimportedDependenciesForFunctionType(
+            context, clang_function_decl->getType(), num_params, worklist);
+      } else if (auto* type_decl = dyn_cast<clang::TypeDecl>(clang_decl)) {
+        if (!isa<clang::TagDecl>(clang_decl)) {
+          PushType(context,
+                   type_decl->getASTContext().getTypeDeclType(type_decl),
+                   worklist);
+        }
+      } else if (auto* var_decl = dyn_cast<clang::VarDecl>(clang_decl)) {
+        PushType(context, var_decl->getType(), worklist);
+      }
+      auto* parent = GetParentDecl(clang_decl);
+      if (llvm::isa_and_nonnull<clang::TagDecl, clang::NamespaceDecl,
+                                clang::TranslationUnitDecl>(parent)) {
+        PushDecl(context, SemIR::ClangDeclKey::ForNonFunctionDecl(parent),
+                 worklist);
+      }
+      break;
     }
-  } else if (auto* var_decl = dyn_cast<clang::VarDecl>(clang_decl)) {
-    AddDependentUnimportedTypeDecls(context, var_decl->getType(), worklist);
-  }
-  auto* parent = GetParentDecl(clang_decl);
-  if (llvm::isa_and_nonnull<clang::TagDecl, clang::NamespaceDecl,
-                            clang::TranslationUnitDecl>(parent)) {
-    AddDependentDecl(context, SemIR::ClangDeclKey::ForNonFunctionDecl(parent),
-                     worklist);
+    case CARBON_KIND(const clang::Type* type): {
+      if (type->isFunctionPointerType()) {
+        AddUnimportedDependenciesForFunctionType(
+            context, type->getPointeeType(), -1, worklist);
+      }
+      break;
+    }
   }
 }
 
@@ -1732,12 +2347,11 @@ static auto ImportVarDecl(Context& context, SemIR::LocId loc_id,
                                           .pattern_id = pattern_id}});
   context.imports().push_back(var_storage_inst_id);
 
-  // Register the variable so we don't create it again, and track the
-  // corresponding declaration to use for mangling.
-  auto clang_decl_id = context.clang_decls().Add(
-      {.key = SemIR::ClangDeclKey(var_decl), .inst_id = var_storage_inst_id});
-  context.cpp_global_names().Add({.key = {.entity_name_id = entity_name_id},
-                                  .clang_decl_id = clang_decl_id});
+  // Register the variable so we don't create it again.
+  context.clang_decls().Add({.key = SemIR::ClangDeclKey(var_decl),
+                             .inst_id = pattern_id,
+                             .var_storage_inst_id = var_storage_inst_id,
+                             .is_imported = true});
 
   // Inform Clang that the variable has been referenced.
   context.clang_sema().MarkVariableReferenced(GetCppLocation(context, loc_id),
@@ -1764,13 +2378,15 @@ static auto ImportTemplateDecl(Context& context,
   SemIR::StructValue value = {.type_id = SemIR::TypeId::None,
                               .elements_id = SemIR::InstBlockId::Empty};
   auto inst_id = AddPlaceholderImportedInstInNoBlock(
-      context, MakeImportedLocIdAndInst(context, import_loc_id, value));
+      context, SemIR::LocIdAndInst::RuntimeVerified(context.sem_ir(),
+                                                    import_loc_id, value));
 
   // Create a type for the constant value.
   auto name_id = context.entity_names().Add(
       {.name_id = AddIdentifierName(context, template_decl->getName()),
        .parent_scope_id = GetParentNameScopeId(context, template_decl)});
-  auto decl_id = context.clang_decls().Add({.key = key, .inst_id = inst_id});
+  auto decl_id = context.clang_decls().Add(
+      {.key = key, .inst_id = inst_id, .is_imported = true});
   value.type_id = GetCppTemplateNameType(context, name_id, decl_id);
 
   // Update the value with its type.
@@ -1781,53 +2397,73 @@ static auto ImportTemplateDecl(Context& context,
 // Imports a declaration from Clang to Carbon. Returns the instruction for the
 // new Carbon declaration, which will be an ErrorInst on failure. Assumes all
 // dependencies have already been imported.
-static auto ImportDeclAfterDependencies(Context& context, SemIR::LocId loc_id,
-                                        SemIR::ClangDeclKey key)
-    -> SemIR::InstId {
-  clang::Decl* clang_decl = key.decl;
-  if (auto* clang_function_decl = clang_decl->getAsFunction()) {
-    return ImportFunctionDecl(context, loc_id, clang_function_decl,
-                              key.signature);
-  }
-  if (auto* clang_namespace_decl = dyn_cast<clang::NamespaceDecl>(clang_decl)) {
-    return ImportNamespaceDecl(context, clang_namespace_decl);
-  }
-  if (auto* type_decl = dyn_cast<clang::TypeDecl>(clang_decl)) {
-    auto type = clang_decl->getASTContext().getTypeDeclType(type_decl);
-    auto type_inst_id = MapType(context, loc_id, type).inst_id;
-    if (!type_inst_id.has_value()) {
-      context.TODO(AddImportIRInst(context.sem_ir(), type_decl->getLocation()),
-                   llvm::formatv("Unsupported: Type declaration: {0}",
-                                 type.getAsString()));
+static auto ImportAfterDependencies(Context& context, SemIR::LocId loc_id,
+                                    ImportKey key) -> SemIR::InstId {
+  CARBON_KIND_SWITCH(key) {
+    case CARBON_KIND(SemIR::ClangDeclKey decl_key): {
+      clang::Decl* clang_decl = decl_key.decl;
+      if (auto* clang_function_decl = clang_decl->getAsFunction()) {
+        return ImportFunctionDecl(context, loc_id, clang_function_decl,
+                                  decl_key.signature_id);
+      }
+      if (auto* clang_namespace_decl =
+              dyn_cast<clang::NamespaceDecl>(clang_decl)) {
+        return ImportNamespaceDecl(context, clang_namespace_decl);
+      }
+      if (auto* type_decl = dyn_cast<clang::TypeDecl>(clang_decl)) {
+        auto type = clang_decl->getASTContext().getTypeDeclType(type_decl);
+        auto type_inst_id = MapType(context, loc_id, type).inst_id;
+        if (!type_inst_id.has_value()) {
+          context.TODO(
+              AddImportIRInst(context.sem_ir(), type_decl->getLocation()),
+              llvm::formatv("Unsupported: Type declaration: {0}",
+                            type.getAsString()));
+          return SemIR::ErrorInst::InstId;
+        }
+        context.clang_decls().Add(
+            {.key = decl_key, .inst_id = type_inst_id, .is_imported = true});
+        return type_inst_id;
+      }
+      if (isa<clang::FieldDecl, clang::IndirectFieldDecl>(clang_decl)) {
+        // Usable fields get imported as a side effect of importing the class.
+        if (SemIR::InstId existing_inst_id =
+                LookupClangDeclInstId(context, decl_key);
+            existing_inst_id.has_value()) {
+          return existing_inst_id;
+        }
+        context.TODO(
+            AddImportIRInst(context.sem_ir(), clang_decl->getLocation()),
+            "Unsupported: field declaration has unhandled type or kind");
+        return SemIR::ErrorInst::InstId;
+      }
+      if (auto* enum_const_decl =
+              dyn_cast<clang::EnumConstantDecl>(clang_decl)) {
+        return ImportEnumConstantDecl(context, enum_const_decl);
+      }
+      if (auto* var_decl = dyn_cast<clang::VarDecl>(clang_decl)) {
+        return ImportVarDecl(context, loc_id, var_decl);
+      }
+      if (auto* template_decl = dyn_cast<clang::TemplateDecl>(clang_decl)) {
+        return ImportTemplateDecl(context, template_decl);
+      }
+
+      context.TODO(AddImportIRInst(context.sem_ir(), clang_decl->getLocation()),
+                   llvm::formatv("Unsupported: Declaration type {0}",
+                                 clang_decl->getDeclKindName()));
       return SemIR::ErrorInst::InstId;
     }
-    context.clang_decls().Add({.key = key, .inst_id = type_inst_id});
-    return type_inst_id;
-  }
-  if (isa<clang::FieldDecl, clang::IndirectFieldDecl>(clang_decl)) {
-    // Usable fields get imported as a side effect of importing the class.
-    if (SemIR::InstId existing_inst_id = LookupClangDeclInstId(context, key);
-        existing_inst_id.has_value()) {
-      return existing_inst_id;
-    }
-    context.TODO(AddImportIRInst(context.sem_ir(), clang_decl->getLocation()),
-                 "Unsupported: field declaration has unhandled type or kind");
-    return SemIR::ErrorInst::InstId;
-  }
-  if (auto* enum_const_decl = dyn_cast<clang::EnumConstantDecl>(clang_decl)) {
-    return ImportEnumConstantDecl(context, enum_const_decl);
-  }
-  if (auto* var_decl = dyn_cast<clang::VarDecl>(clang_decl)) {
-    return ImportVarDecl(context, loc_id, var_decl);
-  }
-  if (auto* template_decl = dyn_cast<clang::TemplateDecl>(clang_decl)) {
-    return ImportTemplateDecl(context, template_decl);
-  }
+    case CARBON_KIND(const clang::Type* type): {
+      if (type->isFunctionPointerType() ||
+          type->isMemberFunctionPointerType()) {
+        return ImportFunctionPointer(context, type);
+      }
 
-  context.TODO(AddImportIRInst(context.sem_ir(), clang_decl->getLocation()),
-               llvm::formatv("Unsupported: Declaration type {0}",
-                             clang_decl->getDeclKindName()));
-  return SemIR::ErrorInst::InstId;
+      context.TODO(loc_id,
+                   llvm::formatv("Unsupported: type {0}",
+                                 clang::QualType(type, 0).getAsString()));
+      return SemIR::ErrorInst::InstId;
+    }
+  }
 }
 
 // Attempts to import a set of declarations. Returns `false` if an error was
@@ -1843,7 +2479,7 @@ static auto ImportDeclSet(Context& context, SemIR::LocId loc_id,
       // adding the item to the worklist, but it might have been added to the
       // worklist twice before the first time we visited it. For example, this
       // happens for `fn F(a: Cpp.T, b: Cpp.T)`.
-      if (IsClangDeclImported(context, item.decl_key)) {
+      if (IsImported(context, item.key)) {
         worklist.pop_back();
         continue;
       }
@@ -1851,17 +2487,17 @@ static auto ImportDeclSet(Context& context, SemIR::LocId loc_id,
       // First time visiting this declaration (preorder): add its dependencies
       // to the work list.
       item.added_dependencies = true;
-      AddDependentUnimportedDecls(context, item.decl_key, worklist);
+      AddUnimportedDependencies(context, item.key, worklist);
     } else {
       // Second time visiting this declaration (postorder): its dependencies are
       // already imported, so we can import it now.
-      auto decl_key = worklist.pop_back_val().decl_key;
-      auto inst_id = ImportDeclAfterDependencies(context, loc_id, decl_key);
+      auto decl_key = worklist.pop_back_val().key;
+      auto inst_id = ImportAfterDependencies(context, loc_id, decl_key);
       CARBON_CHECK(inst_id.has_value());
       if (inst_id == SemIR::ErrorInst::InstId) {
         return false;
       }
-      CARBON_CHECK(IsClangDeclImported(context, decl_key));
+      CARBON_CHECK(IsImported(context, decl_key));
     }
   }
 
@@ -1872,7 +2508,7 @@ auto ImportCppDecl(Context& context, SemIR::LocId loc_id,
                    SemIR::ClangDeclKey key) -> SemIR::InstId {
   // Collect dependencies by walking the dependency graph in depth-first order.
   ImportWorklist worklist;
-  AddDependentDecl(context, key, worklist);
+  PushDecl(context, key, worklist);
   if (!ImportDeclSet(context, loc_id, worklist)) {
     return SemIR::ErrorInst::InstId;
   }
@@ -1883,7 +2519,7 @@ auto ImportCppType(Context& context, SemIR::LocId loc_id, clang::QualType type)
     -> TypeExpr {
   // Collect dependencies by walking the dependency graph in depth-first order.
   ImportWorklist worklist;
-  AddDependentUnimportedTypeDecls(context, type, worklist);
+  PushType(context, type, worklist);
   if (!ImportDeclSet(context, loc_id, worklist)) {
     return {.inst_id = SemIR::ErrorInst::TypeInstId,
             .type_id = SemIR::ErrorInst::TypeId};
@@ -1932,7 +2568,7 @@ static auto LookupBuiltinName(Context& context, SemIR::LocId loc_id,
   const clang::ASTContext& ast_context = context.ast_context();
 
   // List of types based on
-  // https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p5448.md#details
+  // https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p005448-carbon-c-interop-primitive-types.md#details
   auto builtin_type =
       llvm::StringSwitch<clang::QualType>(*name)
           .Case("signed_char", ast_context.SignedCharTy)
@@ -1974,7 +2610,7 @@ auto ImportCppOverloadSet(
     Context& context, SemIR::LocId loc_id, SemIR::NameScopeId scope_id,
     SemIR::NameId name_id, clang::CXXRecordDecl* naming_class,
     clang::UnresolvedSet<4>&& overload_set,
-    clang::OverloadCandidateSet::OperatorRewriteInfo operator_rewrite_info)
+    SemIR::CppOverloadSet::OperatorRewriteInfo operator_rewrite_info)
     -> SemIR::InstId {
   SemIR::CppOverloadSetId overload_set_id = context.cpp_overload_sets().Add(
       SemIR::CppOverloadSet{.name_id = name_id,
@@ -2084,10 +2720,10 @@ static auto IsIncompleteClass(Context& context, SemIR::NameScopeId scope_id)
 // TODO: Add support for other macro types and non-integer literal values.
 static auto ImportMacro(Context& context, SemIR::LocId loc_id,
                         SemIR::NameScopeId scope_id, SemIR::NameId name_id,
+                        clang::IdentifierInfo* identifier_info,
                         clang::MacroInfo* macro_info)
     -> SemIR::ScopeLookupResult {
-  auto inst_id =
-      TryEvaluateMacroToConstant(context, loc_id, name_id, macro_info);
+  auto inst_id = TryEvaluateMacro(context, loc_id, identifier_info, macro_info);
   if (inst_id == SemIR::ErrorInst::InstId) {
     return SemIR::ScopeLookupResult::MakeNotFound();
   }
@@ -2135,11 +2771,11 @@ auto GetClangIdentifierInfo(Context& context, SemIR::NameId name_id)
 auto ImportNameFromCpp(Context& context, SemIR::LocId loc_id,
                        SemIR::NameScopeId scope_id, SemIR::NameId name_id)
     -> SemIR::ScopeLookupResult {
-  Diagnostics::AnnotationScope annotate_diagnostics(
+  Diagnostics::ContextScope diagnostic_context(
       &context.emitter(), [&](auto& builder) {
-        CARBON_DIAGNOSTIC(InCppNameLookup, Note,
-                          "in `Cpp` name lookup for `{0}`", SemIR::NameId);
-        builder.Note(loc_id, InCppNameLookup, name_id);
+        CARBON_DIAGNOSTIC_LABEL(
+            InCppNameLookup, "in `Cpp` name lookup for `{0}`", SemIR::NameId);
+        builder.Attach(loc_id, InCppNameLookup, name_id);
       });
   if (IsIncompleteClass(context, scope_id)) {
     return SemIR::ScopeLookupResult::MakeError();
@@ -2153,7 +2789,8 @@ auto ImportNameFromCpp(Context& context, SemIR::LocId loc_id,
 
   if (clang::MacroInfo* macro_info =
           LookupMacro(context, scope_id, identifier_info)) {
-    return ImportMacro(context, loc_id, scope_id, name_id, macro_info);
+    return ImportMacro(context, loc_id, scope_id, name_id, identifier_info,
+                       macro_info);
   }
   auto lookup = ClangLookupName(context, scope_id, identifier_info);
   if (!lookup) {
@@ -2201,7 +2838,7 @@ auto ImportClassDefinitionForClangDecl(Context& context,
   CARBON_CHECK(cpp_file);
 
   auto* clang_decl =
-      cast<clang::TagDecl>(context.clang_decls().Get(clang_decl_id).key.decl);
+      cast<clang::TagDecl>(context.clang_decls().Get(clang_decl_id).decl());
   auto class_inst_id = context.types().GetAsTypeInstId(
       context.classes().Get(class_id).first_owning_decl_id);
 
@@ -2236,17 +2873,9 @@ auto GetAsClangVarDecl(Context& context, SemIR::InstId inst_id)
     -> clang::VarDecl* {
   if (const auto& var_storage =
           context.insts().TryGetAs<SemIR::VarStorage>(inst_id)) {
-    auto var_name_id = SemIR::GetFirstBindingNameFromPatternId(
-        context.sem_ir(), var_storage->pattern_id);
-    if (auto cpp_global_var_id = context.sem_ir().cpp_global_vars().Lookup(
-            {.entity_name_id = var_name_id});
-        cpp_global_var_id.has_value()) {
-      SemIR::ClangDeclId clang_decl_id = context.sem_ir()
-                                             .cpp_global_vars()
-                                             .Get(cpp_global_var_id)
-                                             .clang_decl_id;
-      return cast<clang::VarDecl>(
-          context.clang_decls().Get(clang_decl_id).key.decl);
+    if (const auto* clang_decl =
+            context.clang_decls().Lookup(var_storage->pattern_id)) {
+      return cast<clang::VarDecl>(clang_decl->decl());
     }
   }
 

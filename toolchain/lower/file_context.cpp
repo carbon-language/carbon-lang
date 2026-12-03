@@ -9,23 +9,25 @@
 #include <string>
 #include <utility>
 
+#include "clang/AST/BaseSubobject.h"
 #include "clang/CodeGen/ModuleBuilder.h"
 #include "common/check.h"
 #include "common/pretty_stack_trace_function.h"
 #include "common/vlog.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/Sequence.h"
+#include "llvm/IR/Instructions.h"
 #include "llvm/Linker/Linker.h"
 #include "llvm/Transforms/Utils/BasicBlockUtils.h"
 #include "llvm/Transforms/Utils/ModuleUtils.h"
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/diagnostics/renderer.h"
 #include "toolchain/lower/clang_global_decl.h"
 #include "toolchain/lower/constant.h"
 #include "toolchain/lower/function_context.h"
-#include "toolchain/lower/mangler.h"
 #include "toolchain/lower/options.h"
 #include "toolchain/lower/specific_coalescer.h"
-#include "toolchain/sem_ir/absolute_node_id.h"
+#include "toolchain/sem_ir/absolute_node_ref.h"
 #include "toolchain/sem_ir/diagnostic_loc_converter.h"
 #include "toolchain/sem_ir/entry_point.h"
 #include "toolchain/sem_ir/expr_info.h"
@@ -36,8 +38,10 @@
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/inst_categories.h"
 #include "toolchain/sem_ir/inst_kind.h"
+#include "toolchain/sem_ir/mangler.h"
 #include "toolchain/sem_ir/pattern.h"
 #include "toolchain/sem_ir/stringify.h"
+#include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Lower {
@@ -60,12 +64,9 @@ FileContext::FileContext(Context& context, const SemIR::File& sem_ir,
                          llvm::SmallVector<SemIR::SpecificId>()),
       coalescer_(vlog_stream_, sem_ir.specifics()),
       vtables_(decltype(vtables_)::MakeForOverwrite(sem_ir.vtables())),
-      specific_vtables_(sem_ir.specifics(), nullptr) {
-  // Initialization that relies on invariants of the class.
-  cpp_code_generator_ = cpp_file() ? cpp_file()->GetCodeGenerator() : nullptr;
-  CARBON_CHECK(
-      !cpp_code_generator_ ||
-      (&cpp_code_generator_->GetModule()->getContext() == &llvm_context()));
+      specific_vtables_(sem_ir.specifics(), nullptr),
+      mangler_(sem_ir, context.total_ir_count(),
+               context.mangle_string_fingerprint()) {
   CARBON_CHECK(!sem_ir.has_errors(),
                "Generating LLVM IR from invalid SemIR::File is unsupported.");
 }
@@ -75,7 +76,8 @@ auto FileContext::PrepareToLower() -> void {
   // Lower all types that were required to be complete.
   for (auto type_id : sem_ir_->types().complete_types()) {
     if (type_id.index >= 0) {
-      types_.Set(type_id, BuildType(sem_ir_->types().GetTypeInstId(type_id)));
+      types_.Set(type_id,
+                 BuildType(*this, sem_ir_->types().GetTypeInstId(type_id)));
     }
   }
 
@@ -113,36 +115,26 @@ auto FileContext::LowerDefinitions() -> void {
   // Lower global variable definitions.
   // TODO: Storing both a `constants_` array and a separate `global_variables_`
   // map is redundant.
-  for (auto inst_id :
-       sem_ir().inst_blocks().Get(sem_ir().top_inst_block_id())) {
-    // Only `VarStorage` indicates a global variable declaration in the
-    // top instruction block.
-    if (auto var = sem_ir().insts().TryGetAs<SemIR::VarStorage>(inst_id)) {
-      // Get the global variable declaration. We created this when lowering the
-      // constant unless the variable is unnamed, in which case we need to
-      // create it now.
-      llvm::GlobalVariable* llvm_var = nullptr;
-      if (auto const_id = sem_ir().constant_values().Get(inst_id);
-          const_id.is_constant()) {
-        llvm_var = cast<llvm::GlobalVariable>(GetConstant(const_id, inst_id));
-      } else {
-        // We should never be emitting a definition for a C++ global variable.
-        llvm_var = BuildNonCppGlobalVariableDecl(*var);
-      }
+  LowerGlobalVariables(sem_ir().top_inst_block_id());
 
-      // Convert the declaration of this variable into a definition by adding an
-      // initializer.
-      global_variables_.Insert(inst_id, llvm_var);
-      llvm_var->setInitializer(
-          llvm::Constant::getNullValue(llvm_var->getValueType()));
+  // Lower static class variable definitions.
+  for (const auto& class_info : sem_ir().classes().values()) {
+    auto inst_block_id = class_info.body_block_id;
+    if (inst_block_id.has_value()) {
+      LowerGlobalVariables(inst_block_id);
     }
   }
 
+  // Lower any additional global variables defined outside of the top block.
+  LowerGlobalVariables(SemIR::InstBlockId::ExtraGlobalVariables);
+
   // Lower function definitions.
   for (auto [id, fn_info] : sem_ir_->functions().enumerate()) {
-    // If we created a declaration and the function definition is not imported,
-    // build a definition.
+    // If we created a declaration and the function definition is needed but not
+    // imported, build a definition.
     if (functions_.Get(id) && fn_info.definition_id.has_value() &&
+        fn_info.special_function_kind !=
+            SemIR::Function::SpecialFunctionKind::CppFunctionPointerThunk &&
         !sem_ir().insts().GetImportSource(fn_info.definition_id).has_value()) {
       BuildFunctionDefinition(id);
     }
@@ -152,21 +144,59 @@ auto FileContext::LowerDefinitions() -> void {
   // variables.
   if (auto global_ctor_id = sem_ir().global_ctor_id();
       global_ctor_id.has_value()) {
-    auto llvm_function = BuildFunctionDecl(global_ctor_id);
-    functions_.Set(global_ctor_id, llvm_function);
+    // This is basically an inlined and specialized version of
+    // `BuildFunctionDecl` because global_ctor is a bit special (it has no
+    // declarations, for one thing).
+    // TODO: Consider making the global ctor not a function at all, but a
+    // special block.
+    auto function_type_info = BuildFunctionTypeInfo(
+        {{this, global_ctor_id, SemIR::SpecificId::None}});
+    std::string mangled_name = "_C__global_init.";
+    auto package_id = sem_ir().package_id();
+    if (auto ident_id = package_id.AsIdentifierId(); ident_id.has_value()) {
+      mangled_name += sem_ir().identifiers().Get(ident_id);
+    } else {
+      mangled_name += package_id.AsSpecialName();
+    }
+
+    auto* llvm_function = llvm_module().getFunction(mangled_name);
+
+    if (!llvm_function) {
+      llvm_function = llvm::Function::Create(function_type_info.type,
+                                             llvm::Function::InternalLinkage,
+                                             mangled_name, llvm_module());
+      CARBON_CHECK(llvm_function->getName() == mangled_name,
+                   "Mangled name collision: {0}", mangled_name);
+    }
+    FunctionInfo function_info = {
+        .type = function_type_info.type,
+        .di_type = function_type_info.di_type,
+        .lowered_param_indices =
+            std::move(function_type_info.lowered_param_indices),
+        .unused_param_indices =
+            std::move(function_type_info.unused_param_indices),
+        .llvm_function = llvm_function,
+        .return_kind = function_type_info.return_kind,
+        .inexact = function_type_info.inexact};
+    functions_.Set(global_ctor_id, function_info);
+
     const auto& global_ctor = sem_ir().functions().Get(global_ctor_id);
     BuildFunctionBody(global_ctor_id, SemIR::SpecificId::None, global_ctor,
                       *this, global_ctor);
-    llvm::appendToGlobalCtors(llvm_module(), llvm_function->llvm_function,
+    llvm::appendToGlobalCtors(llvm_module(), llvm_function,
                               /*Priority=*/0);
   }
 }
 
 auto FileContext::Finalize() -> void {
-  if (cpp_code_generator_) {
+  // TODO: This is an ugly way to check if we're supposed to finalize this code
+  // generator. Context::Finalize should finalize its own code generator, but
+  // doesn't have a reference to its `ASTContext`.
+  if (cpp_file() &&
+      cpp_file()->code_generator() == context().cpp_code_generator()) {
     // Clang code generation should not actually modify the AST, but isn't
     // const-correct.
-    cpp_code_generator_->HandleTranslationUnit(
+    cpp_file()->code_generator()->HandleTranslationUnit(
         const_cast<clang::ASTContext&>(cpp_file()->ast_context()));
   }
 
@@ -247,359 +277,79 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
   return global_variable;
 }
 
-auto FileContext::GetOrCreateFunctionInfo(SemIR::FunctionId function_id,
-                                          SemIR::SpecificId specific_id)
-    -> std::optional<FunctionInfo>& {
+auto FileContext::GetOrCreateFunctionInfo(
+    SemIR::FunctionId function_id, SemIR::SpecificId specific_id,
+    FileContext* fallback_file, SemIR::FunctionId fallback_function_id,
+    SemIR::SpecificId fallback_specific_id) -> std::optional<FunctionInfo>& {
   // If we have already lowered a declaration of this function, just return it.
+  // TODO: If the existing declaration is inexact, and we now have a fallback,
+  // we should try again.
   auto& result = GetFunctionInfo(function_id, specific_id);
   if (!result) {
-    result = BuildFunctionDecl(function_id, specific_id);
+    result = BuildFunctionDecl(function_id, specific_id, fallback_file,
+                               fallback_function_id, fallback_specific_id);
   }
   return result;
 }
 
-// State machine for building a FunctionTypeInfo from SemIR.
-//
-// The main difficulty this class encapsulates is that each abstraction level
-// has different expectations about how the return is reflected in the parameter
-// list.
-// - In SemIR, if the function has an initializing return form, it has a
-//   corresponding output parameter at the end of the parameter list.
-// - In LLVM IR, if the SemIR has an output parameter _and_ that parameter's
-//   type has an in-place initializing representation, we emit a corresponding
-//   `sret` output parameter (and the function's return type is void). By
-//   convention the output parameter goes at the start of the parameter list.
-// - In LLVM debug info, the list of parameter types always starts with the
-//   return type (which doubles as the type of the return parameter, if there
-//   is one).
-//
-// Furthermore, SemIR is designed to eventually support compound return forms,
-// in which case there can be multiple output parameters for different pieces of
-// the return form, but it's not yet clear how we will lower such functions.
-class FileContext::FunctionTypeInfoBuilder {
- public:
-  // Creates a FunctionTypeInfoBuilder that uses the given FileContext, and
-  // the given specific of the function.
-  FunctionTypeInfoBuilder(FileContext* context, SemIR::SpecificId specific_id)
-      : context_(*context), specific_id_(specific_id) {}
-
-  // Retrieves various features of `function`'s type useful for constructing the
-  // `llvm::Type` and `llvm::DISubroutineType` for the `llvm::Function`. If any
-  // part of the type can't be manifest (eg: incomplete return or parameter
-  // types), then the result is as if the type was `void()`. Should only be
-  // called once on a given builder.
-  auto Build(const SemIR::Function& function) && -> FunctionTypeInfo;
-
- private:
-  // By convention, state transition methods return false to indicate that
-  // `Abort` was called. As a convenience, that applies even to methods that
-  // never call `Abort`, and to `Abort` itself, so that their callers can easily
-  // propagate the failure.
-
-  // Resets the builder to the fallback state `void()`. This puts the builder in
-  // a state where Finalize can be called, and no other operation should be
-  // called.
-  auto Abort() -> bool {
-    lowered_param_pattern_ids_.clear();
-    param_types_.clear();
-    param_di_types_.clear();
-    return_type_ = nullptr;
-    SetReturnByCopy(SemIR::TypeId::None);
-    return false;
-  }
-
-  // Handles the function's return form. The argument can be None, indicating
-  // that there was no explicitly declared return form.
-  //
-  // This should be called before HandleParameter. It delegates to exactly one
-  // of SetReturnByCopy, SetReturnByReference, SetReturnInPlace, or Abort, and
-  // returns false if Abort was called.
-  auto HandleReturnForm(SemIR::InstId return_form_inst_id) -> bool;
-
-  // Records that the LLVM function returns by copy, with type `return_type_id`.
-  // `return_type_id` can be `None`, which is treated as equivalent to the
-  // default return type `()`.
-  auto SetReturnByCopy(SemIR::TypeId return_type_id) -> bool {
-    CARBON_CHECK(return_type_ == nullptr);
-    CARBON_CHECK(param_di_types_.empty());
-    auto lowered_return_types = GetLoweredTypes(return_type_id);
-    return_type_ = lowered_return_types.llvm_ir_type;
-    param_di_types_.push_back(lowered_return_types.llvm_di_type);
-    return true;
-  }
-
-  // Records that the LLVM function returns by reference, with type
-  // `return_type_id`.
-  auto SetReturnByReference(SemIR::TypeId /*return_type_id*/) -> bool {
-    return_type_ =
-        llvm::PointerType::get(context_.llvm_context(), /*AddressSpace=*/0);
-    // TODO: replace this with a reference type.
-    param_di_types_.push_back(
-        context_.context().di_builder().createPointerType(nullptr, 8));
-    return true;
-  }
-
-  // Records that the LLVM function returns in place, with type
-  // `return_type_id`.
-  auto SetReturnInPlace(SemIR::TypeId return_type_id) -> bool {
-    return_type_ = llvm::Type::getVoidTy(context_.llvm_context());
-    sret_type_ = context_.GetType(return_type_id);
-    // We don't add to param_di_types_ because that will be handled by the
-    // loop over the SemIR parameters.
-    return true;
-  }
-
-  // Handles the given `Call` parameter, which must be a *ParamPattern inst.
-  // This should be called on parameter patterns in the order that they should
-  // appear in the LLVM IR parameter list, so in particular it should be called
-  // on the `OutParamPattern` (if any) first. It should be called on all `Call`
-  // parameters; it will determine which parameters belong in the LLVM IR
-  // parameter list.
-  //
-  // This delegates to exactly one of AddLoweredParam, IgnoreParam, or Abort,
-  // and returns false if Abort was called.
-  auto HandleParameter(SemIR::InstId param_pattern_id) -> bool;
-
-  // Records that the given parameter pattern is lowered to the given
-  // IR and DI types.
-  auto AddLoweredParam(SemIR::InstId param_pattern_id, LoweredTypes param_types)
-      -> bool {
-    lowered_param_pattern_ids_.push_back(param_pattern_id);
-    param_types_.push_back(param_types.llvm_ir_type);
-    param_di_types_.push_back(param_types.llvm_di_type);
-    return true;
-  }
-
-  // Records that the given parameter pattern is not lowered to an LLVM
-  // parameter.
-  auto IgnoreParam(SemIR::InstId param_pattern_id) -> bool {
-    unused_param_pattern_ids_.push_back(param_pattern_id);
-    return true;
-  }
-
-  // Builds and returns a FunctionTypeInfo from the accumulated information.
-  auto Finalize() -> FunctionTypeInfo;
-
-  // Returns LLVM IR and DI types for the given SemIR type. This is not a state
-  // transition. It mostly delegates to context_.GetTypeAndDIType, but treats
-  // TypeId::None as equivalent to the unit type, and uses an untyped pointer as
-  // a placeholder DI type if context_ doesn't provide one.
-  auto GetLoweredTypes(SemIR::TypeId type_id) -> LoweredTypes;
-
-  FileContext& context_;
-  const SemIR::SpecificId specific_id_;
-
-  // The types of the parameters in the LLVM IR function. Each one corresponds
-  // to a SemIR `Call` parameter, but some `Call` parameters may be omitted
-  // (e.g. if they are stateless) or reordered (e.g. the return parameter, if
-  // any, always goes first).
-  llvm::SmallVector<llvm::Type*> param_types_;
-
-  // The LLLVM DI representation of the parameter list. As required by LLVM DI
-  // convention, this starts with the function's return type, and ends with the
-  // DI representations of param_types_ (in the same order). Note that those
-  // two ranges may overlap: if the first element of param_types_ represents
-  // a return parameter, the first element of param_di_types_ corresponds to it
-  // while also representing the return type.
-  llvm::SmallVector<llvm::Metadata*> param_di_types_;
-
-  // The SemIR function's `Call` param patterns that correspond to param_types_,
-  // in the same order.
-  llvm::SmallVector<SemIR::InstId> lowered_param_pattern_ids_;
-
-  // Any `Call` param patterns that aren't present in
-  // reordered_param_pattern_ids_.
-  llvm::SmallVector<SemIR::InstId> unused_param_pattern_ids_;
-
-  // The `index` member of the SemIR function's return parameter, or -1 if it
-  // has no return parameter. Note that even if the SemIR function has a return
-  // parameter, the LLVM IR function might not.
-  int semir_return_param_index_ = -1;
-
-  // The LLVM function's return type.
-  llvm::Type* return_type_ = nullptr;
-
-  // If not null, the LLVM function's first parameter should have a `sret`
-  // attribute with this type.
-  llvm::Type* sret_type_ = nullptr;
-};
-
-auto FileContext::FunctionTypeInfoBuilder::Build(
-    const SemIR::Function& function) && -> FunctionTypeInfo {
-  // TODO: For the `Run` entry point, remap return type to i32 if it doesn't
-  // return a value.
-
-  auto call_param_pattern_ids =
-      context_.sem_ir().inst_blocks().Get(function.call_param_patterns_id);
-  lowered_param_pattern_ids_.reserve(call_param_pattern_ids.size());
-  param_types_.reserve(call_param_pattern_ids.size());
-  param_di_types_.reserve(call_param_pattern_ids.size());
-
-  if (!HandleReturnForm(function.return_form_inst_id)) {
-    return Finalize();
-  }
-  if (semir_return_param_index_ >= 0) {
-    CARBON_CHECK(semir_return_param_index_ ==
-                     static_cast<int>(call_param_pattern_ids.size()) - 1,
-                 "Unexpected parameter order");
-    // Handle the return parameter first, because it goes first in the LLVM
-    // convention. We remove it from call_param_pattern_ids so we don't revisit
-    // it in the subsequent loop.
-    if (!HandleParameter(call_param_pattern_ids.consume_back())) {
-      return Finalize();
-    }
-  }
-  for (auto param_pattern_id : call_param_pattern_ids) {
-    if (!HandleParameter(param_pattern_id)) {
-      return Finalize();
-    }
-  }
-
-  return Finalize();
-}
-
-auto FileContext::FunctionTypeInfoBuilder::HandleReturnForm(
-    SemIR::InstId return_form_inst_id) -> bool {
-  if (!return_form_inst_id.has_value()) {
-    return SetReturnByCopy(SemIR::TypeId::None);
-  }
-
-  auto return_form_const_id = SemIR::GetConstantValueInSpecific(
-      context_.sem_ir(), specific_id_, return_form_inst_id);
-  auto return_form_inst = context_.sem_ir().insts().Get(
-      context_.sem_ir().constant_values().GetInstId(return_form_const_id));
-  CARBON_KIND_SWITCH(return_form_inst) {
-    case CARBON_KIND(SemIR::InitForm init_form): {
-      CARBON_CHECK(
-          std::exchange(semir_return_param_index_, init_form.index.index) == -1,
-          "TODO: Generalize this to support compound return forms");
-      auto return_type_id =
-          context_.sem_ir().types().GetTypeIdForTypeConstantId(
-              SemIR::GetConstantValueInSpecific(
-                  context_.sem_ir(), specific_id_,
-                  init_form.type_component_inst_id));
-      switch (
-          SemIR::InitRepr::ForType(context_.sem_ir(), return_type_id).kind) {
-        case SemIR::InitRepr::InPlace: {
-          return SetReturnInPlace(return_type_id);
-        }
-        case SemIR::InitRepr::ByCopy: {
-          return SetReturnByCopy(return_type_id);
-        }
-        case SemIR::InitRepr::None:
-          return SetReturnByCopy(SemIR::TypeId::None);
-        case SemIR::InitRepr::Dependent:
-        case SemIR::InitRepr::Incomplete:
-        case SemIR::InitRepr::Abstract:
-          return Abort();
+auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
+    -> void {
+  for (auto inst_id : sem_ir().inst_blocks().Get(inst_block_id)) {
+    // `VarStorage` indicates a global variable declaration.
+    if (auto var = sem_ir().insts().TryGetAs<SemIR::VarStorage>(inst_id)) {
+      // Get the global variable declaration. We created this when lowering the
+      // constant unless the variable is unnamed, in which case we need to
+      // create it now.
+      llvm::GlobalVariable* llvm_var = nullptr;
+      if (auto const_id = sem_ir().constant_values().Get(inst_id);
+          const_id.is_constant()) {
+        llvm_var = cast<llvm::GlobalVariable>(GetConstant(const_id, inst_id));
+      } else {
+        // We should never be emitting a definition for a C++ global variable.
+        llvm_var = BuildNonCppGlobalVariableDecl(*var);
       }
-    }
-    case CARBON_KIND(SemIR::RefForm ref_form): {
-      auto return_type_id =
-          context_.sem_ir().types().GetTypeIdForTypeConstantId(
-              SemIR::GetConstantValueInSpecific(
-                  context_.sem_ir(), specific_id_,
-                  ref_form.type_component_inst_id));
-      return SetReturnByReference(return_type_id);
-    }
-    default:
-      CARBON_FATAL("Unexpected inst kind: {0}", return_form_inst);
-  }
-}
 
-auto FileContext::FunctionTypeInfoBuilder::HandleParameter(
-    SemIR::InstId param_pattern_id) -> bool {
-  auto param_pattern = context_.sem_ir().insts().Get(param_pattern_id);
-  auto param_type_id = ExtractScrutineeType(
-      context_.sem_ir(),
-      SemIR::GetTypeOfInstInSpecific(context_.sem_ir(), specific_id_,
-                                     param_pattern_id));
-
-  // Returns the appropriate LoweredTypes for reference-like parameters.
-  auto ref_lowered_types = [&]() -> LoweredTypes {
-    return {.llvm_ir_type = llvm::PointerType::get(context_.llvm_context(),
-                                                   /*AddressSpace=*/0),
-            // TODO: replace this with a reference type.
-            .llvm_di_type = GetLoweredTypes(param_type_id).llvm_di_type};
-  };
-
-  CARBON_CHECK(
-      !param_type_id.AsConstantId().is_symbolic(),
-      "Found symbolic type id after resolution when lowering type {0}.",
-      param_pattern.type_id());
-  CARBON_KIND_SWITCH(param_pattern) {
-    case SemIR::RefParamPattern::Kind:
-    case SemIR::VarParamPattern::Kind: {
-      return AddLoweredParam(param_pattern_id, ref_lowered_types());
+      // Convert the declaration of this variable into a definition by adding an
+      // initializer.
+      global_variables_.Insert(inst_id, llvm_var);
+      llvm_var->setInitializer(
+          llvm::Constant::getNullValue(llvm_var->getValueType()));
+      continue;
     }
-    case SemIR::OutParamPattern::Kind: {
-      switch (SemIR::InitRepr::ForType(context_.sem_ir(), param_type_id).kind) {
-        case SemIR::InitRepr::InPlace:
-          return AddLoweredParam(param_pattern_id, ref_lowered_types());
-        case SemIR::InitRepr::ByCopy:
-        case SemIR::InitRepr::None:
-          return IgnoreParam(param_pattern_id);
-        case SemIR::InitRepr::Dependent:
-        case SemIR::InitRepr::Incomplete:
-        case SemIR::InitRepr::Abstract:
-          return Abort();
+
+    // A non-constant global `let` binding is placed outside `__global_init`
+    // only if its initializer is constant. In that case, statically initialize
+    // its global storage rather than initializing it in `__global_init`.
+    if (auto binding =
+            sem_ir().insts().TryGetAs<SemIR::WrapperBinding>(inst_id)) {
+      const auto& entity_name =
+          sem_ir().entity_names().Get(binding->entity_name_id);
+      if (entity_name.name_id == SemIR::NameId::Underscore ||
+          sem_ir().constant_values().Get(inst_id).is_constant()) {
+        continue;
       }
-    }
-    case SemIR::ValueParamPattern::Kind: {
-      switch (auto value_rep =
-                  SemIR::ValueRepr::ForType(context_.sem_ir(), param_type_id);
-              value_rep.kind) {
-        case SemIR::ValueRepr::Unknown:
-          return Abort();
-        case SemIR::ValueRepr::Dependent:
-          CARBON_FATAL("Lowering function parameter with dependent type: {0}",
-                       param_pattern);
-        case SemIR::ValueRepr::None:
-          return IgnoreParam(param_pattern_id);
-        case SemIR::ValueRepr::Copy:
-        case SemIR::ValueRepr::Custom:
-        case SemIR::ValueRepr::Pointer: {
-          if (value_rep.type_id.has_value()) {
-            return AddLoweredParam(param_pattern_id,
-                                   GetLoweredTypes(value_rep.type_id));
-          } else {
-            return IgnoreParam(param_pattern_id);
-          }
-        }
+      auto value_const_id = sem_ir().constant_values().Get(binding->value_id);
+      if (!value_const_id.is_concrete()) {
+        // TODO: Support non-constant `let` bindings in generic classes.
+        continue;
       }
+      auto* llvm_var = GetOrCreateGlobalBinding(inst_id);
+      if (!llvm_var) {
+        // The absence of a variable indicates that no storage is required for
+        // this value -- that is, it has an empty value representation.
+        continue;
+      }
+      // For a type with a pointer value representation, the lowered constant
+      // is the object representation, which is what the global holds.
+      auto* init =
+          constants_.Get(sem_ir().constant_values().GetInstId(value_const_id));
+      CARBON_CHECK(init->getType() == llvm_var->getValueType(),
+                   "Constant initializer type mismatch for {0}", *binding);
+      llvm_var->setInitializer(init);
+      // A value binding is immutable.
+      llvm_var->setConstant(true);
     }
-    default:
-      CARBON_FATAL("Unexpected inst kind: {0}", param_pattern);
   }
-}
-
-auto FileContext::FunctionTypeInfoBuilder::Finalize() -> FunctionTypeInfo {
-  CARBON_CHECK(!param_di_types_.empty());
-  auto& di_builder = context_.context().di_builder();
-  return {.type = llvm::FunctionType::get(return_type_, param_types_,
-                                          /*isVarArg=*/false),
-          .di_type = di_builder.createSubroutineType(
-              di_builder.getOrCreateTypeArray(param_di_types_),
-              llvm::DINode::FlagZero),
-          .lowered_param_pattern_ids = std::move(lowered_param_pattern_ids_),
-          .unused_param_pattern_ids = std::move(unused_param_pattern_ids_),
-          .sret_type = sret_type_};
-}
-
-auto FileContext::FunctionTypeInfoBuilder::GetLoweredTypes(
-    SemIR::TypeId type_id) -> LoweredTypes {
-  if (!type_id.has_value()) {
-    return {.llvm_ir_type = llvm::Type::getVoidTy(context_.llvm_context()),
-            .llvm_di_type = nullptr};
-  }
-  auto result = context_.GetTypeAndDIType(type_id);
-  if (result.llvm_di_type == nullptr) {
-    // TODO: figure out what type should go here, or ensure this doesn't
-    // happen.
-    result.llvm_di_type =
-        context_.context().di_builder().createPointerType(nullptr, 8);
-  }
-  return result;
 }
 
 auto FileContext::HandleReferencedCppFunction(clang::FunctionDecl* cpp_decl)
@@ -608,12 +358,54 @@ auto FileContext::HandleReferencedCppFunction(clang::FunctionDecl* cpp_decl)
   // so that code generation (`CodeGenModule::EmitGlobal()`) would see this
   // function name (`CodeGenModule::getMangledName()`), and will generate
   // its definition.
-  auto* function_address = dyn_cast<llvm::Function>(
-      cpp_code_generator_->GetAddrOfGlobal(CreateGlobalDecl(cpp_decl),
-                                           /*isForDefinition=*/false));
+  // TODO: This code generator can be for the wrong AST if we're not using
+  // --share-cpp-ast.
+  auto* function_address =
+      dyn_cast<llvm::Function>(context().cpp_code_generator()->GetAddrOfGlobal(
+          CreateGlobalDecl(cpp_decl),
+          /*isForDefinition=*/false));
   CARBON_CHECK(function_address);
 
   return function_address;
+}
+
+auto FileContext::GetCppThunkLLVMFunction(
+    const FunctionTypeInfo& function_type_info, clang::FunctionDecl* cpp_decl)
+    -> llvm::Function* {
+  // Ask Clang for its function for the thunk, creating its declaration if it
+  // doesn't exist yet. Clang names it based on the thunk's asm label, which
+  // may differ from Carbon's name for it in the IR (for example, `\01`-prefixed
+  // on targets with a global symbol prefix). Using Clang's function means that
+  // C++ calls to the thunk refer to its definition in the IR.
+  // TODO: This code generator can be for the wrong AST if we're not using
+  // --share-cpp-ast.
+  auto* llvm_function =
+      dyn_cast<llvm::Function>(context().cpp_code_generator()->GetAddrOfGlobal(
+          CreateGlobalDecl(cpp_decl), /*isForDefinition=*/false));
+  CARBON_CHECK(llvm_function);
+
+  // The thunk takes all of its parameters by reference, so Clang should lower
+  // them the same way we do. However, some C++ ABIs return `this` from
+  // constructors; `BuildFunctionBody` handles that.
+  auto* cpp_type = llvm_function->getFunctionType();
+  auto* carbon_type = function_type_info.type;
+  CARBON_CHECK(llvm::equal(cpp_type->params(), carbon_type->params()),
+               "C++ thunk parameter types don't match: {0} vs {1}", *cpp_type,
+               *carbon_type);
+  CARBON_CHECK(
+      cpp_type->getReturnType() == carbon_type->getReturnType() ||
+          (carbon_type->getReturnType()->isVoidTy() &&
+           llvm_function->hasParamAttribute(0, llvm::Attribute::Returned)),
+      "C++ thunk return types don't match: {0} vs {1}", *cpp_type,
+      *carbon_type);
+  CARBON_CHECK(function_type_info.sret_type == nullptr,
+               "C++ thunks return through an explicit output parameter");
+
+  for (auto [name_id, arg] : llvm::zip_equal(function_type_info.param_name_ids,
+                                             llvm_function->args())) {
+    arg.setName(sem_ir().names().GetIRBaseName(name_id));
+  }
+  return llvm_function;
 }
 
 auto FileContext::HandleReferencedSpecificFunction(
@@ -639,21 +431,36 @@ auto FileContext::HandleReferencedSpecificFunction(
 auto FileContext::GetOrCreateLLVMFunction(
     const FunctionTypeInfo& function_type_info, SemIR::FunctionId function_id,
     SemIR::SpecificId specific_id) -> llvm::Function* {
+  const auto& function = sem_ir().functions().Get(function_id);
+
   // If this is a C++ function, tell Clang that we referenced it.
-  if (auto clang_decl_id = sem_ir().functions().Get(function_id).clang_decl_id;
-      clang_decl_id.has_value()) {
-    CARBON_CHECK(!specific_id.has_value(),
-                 "Specific functions cannot have C++ definitions");
-    return HandleReferencedCppFunction(
-        sem_ir().clang_decls().Get(clang_decl_id).key.decl->getAsFunction());
+  // The global_ctor function can't be a C++ function (but doesn't have any
+  // decl_id so it doesn't fall out naturally from the handling below)
+  if (function_id != sem_ir().global_ctor_id()) {
+    if (const auto* clang_decl =
+            sem_ir().clang_decls().Lookup(function.first_decl_id())) {
+      if (clang_decl->is_imported) {
+        CARBON_CHECK(!specific_id.has_value(),
+                     "Specific functions cannot have C++ definitions");
+        return HandleReferencedCppFunction(clang_decl->decl()->getAsFunction());
+      }
+      if (function.special_function_kind ==
+          SemIR::Function::SpecialFunctionKind::CppThunk) {
+        CARBON_CHECK(!specific_id.has_value(),
+                     "Specific functions cannot be C++ thunks");
+        return GetCppThunkLLVMFunction(function_type_info,
+                                       clang_decl->decl()->getAsFunction());
+      }
+    }
   }
 
-  Mangler m(*this);
-  std::string mangled_name = m.Mangle(function_id, specific_id);
+  std::string mangled_name = mangler_.Mangle(function_id, specific_id);
   if (auto* existing = llvm_module().getFunction(mangled_name)) {
     // We might have already lowered this function while lowering a different
     // file. That's OK.
-    // TODO: Check-fail or maybe diagnose if the two LLVM functions are not
+    // TODO: If the prior function was inexact and the new one is not, we should
+    // lower this new one and replace the existing function with it.
+    // TODO: CHECK-fail or maybe diagnose if the two LLVM functions are not
     // produced by declarations of the same Carbon function. Name collisions
     // between non-private members of the same library should have been
     // diagnosed by check if detected, but it's not clear that check will
@@ -669,27 +476,16 @@ auto FileContext::GetOrCreateLLVMFunction(
                                      function_type_info.type);
   }
 
-  // TODO: For an imported inline function, consider generating an
-  // `available_externally` definition.
-  auto linkage = specific_id.has_value() ? llvm::Function::LinkOnceODRLinkage
-                                         : llvm::Function::ExternalLinkage;
-  if (function_id == sem_ir().global_ctor_id()) {
-    // The global constructor name would collide with global constructors for
-    // other files in the same package, so use an internal linkage symbol.
-    linkage = llvm::Function::InternalLinkage;
-  }
-
-  auto* llvm_function = llvm::Function::Create(function_type_info.type, linkage,
+  auto* llvm_function = llvm::Function::Create(function_type_info.type,
+                                               llvm::Function::ExternalLinkage,
                                                mangled_name, llvm_module());
   CARBON_CHECK(llvm_function->getName() == mangled_name,
                "Mangled name collision: {0}", mangled_name);
 
   // Set up parameters and the return slot.
-  for (auto [inst_id, arg] :
-       llvm::zip_equal(function_type_info.lowered_param_pattern_ids,
-                       llvm_function->args())) {
-    arg.setName(sem_ir().names().GetIRBaseName(
-        SemIR::GetPrettyNameFromPatternId(sem_ir(), inst_id)));
+  for (auto [name_id, arg] : llvm::zip_equal(function_type_info.param_name_ids,
+                                             llvm_function->args())) {
+    arg.setName(sem_ir().names().GetIRBaseName(name_id));
   }
   if (function_type_info.sret_type != nullptr) {
     auto& return_arg = *llvm_function->args().begin();
@@ -701,7 +497,10 @@ auto FileContext::GetOrCreateLLVMFunction(
 }
 
 auto FileContext::BuildFunctionDecl(SemIR::FunctionId function_id,
-                                    SemIR::SpecificId specific_id)
+                                    SemIR::SpecificId specific_id,
+                                    FileContext* fallback_file,
+                                    SemIR::FunctionId fallback_function_id,
+                                    SemIR::SpecificId fallback_specific_id)
     -> std::optional<FunctionInfo> {
   const auto& function = sem_ir().functions().Get(function_id);
 
@@ -712,7 +511,8 @@ auto FileContext::BuildFunctionDecl(SemIR::FunctionId function_id,
   }
 
   // Don't lower builtins.
-  if (function.builtin_function_kind() != SemIR::BuiltinFunctionKind::None) {
+  if (function.GetBuiltinFunctionKind(sem_ir()) !=
+      SemIR::BuiltinFunctionKind::None) {
     return std::nullopt;
   }
 
@@ -727,18 +527,28 @@ auto FileContext::BuildFunctionDecl(SemIR::FunctionId function_id,
   // TODO: Consider tracking whether the function has been used, and only
   // lowering it if it's needed.
 
+  FunctionInContext func_infos[] = {
+      {this, function_id, specific_id},
+      {fallback_file, fallback_function_id, fallback_specific_id}};
   auto function_type_info =
-      FunctionTypeInfoBuilder(this, specific_id).Build(function);
-  auto* llvm_function =
-      GetOrCreateLLVMFunction(function_type_info, function_id, specific_id);
+      BuildFunctionTypeInfo(llvm::ArrayRef(func_infos, fallback_file ? 2 : 1));
+  llvm::Function* llvm_function = nullptr;
+  // If we're calling a function pointer, we don't need an LLVM function.
+  if (function.special_function_kind !=
+      SemIR::Function::SpecialFunctionKind::CppFunctionPointerThunk) {
+    llvm_function =
+        GetOrCreateLLVMFunction(function_type_info, function_id, specific_id);
+  }
 
   return {{.type = function_type_info.type,
            .di_type = function_type_info.di_type,
-           .lowered_param_pattern_ids =
-               std::move(function_type_info.lowered_param_pattern_ids),
-           .unused_param_pattern_ids =
-               std::move(function_type_info.unused_param_pattern_ids),
-           .llvm_function = llvm_function}};
+           .lowered_param_indices =
+               std::move(function_type_info.lowered_param_indices),
+           .unused_param_indices =
+               std::move(function_type_info.unused_param_indices),
+           .llvm_function = llvm_function,
+           .return_kind = function_type_info.return_kind,
+           .inexact = function_type_info.inexact}};
 }
 
 // Find the file and function ID describing the definition of a function.
@@ -797,8 +607,8 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
         &context().tree_and_subtrees_getters(), &sem_ir());
     auto converted =
         converter.Convert(SemIR::LocId(declaration_function.definition_id),
-                          /*token_only=*/false);
-    converted.loc.FormatLocation(output);
+                          Parse::LocExtent::Subtree);
+    output << Diagnostics::FormatLocation(converted.loc) << ": ";
     output << "Lowering function ";
     if (specific_id.has_value()) {
       output << SemIR::StringifySpecific(sem_ir(), specific_id);
@@ -808,7 +618,7 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     }
     output << "\n";
     // Crash output has a tab indent; try to indent slightly past that.
-    converted.loc.FormatSnippet(output, /*indent=*/10);
+    Diagnostics::PrintSnippet(output, converted.loc, /*indent=*/10);
   });
 
   // Note that `definition_function` is potentially from a different SemIR::File
@@ -820,6 +630,9 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
   auto function_info = GetFunctionInfo(function_id, specific_id);
   CARBON_CHECK(function_info && function_info->llvm_function,
                "Attempting to define function that was not declared");
+  CARBON_CHECK(!function_info->inexact,
+               "Attempting to emit definition of inexact function: {0}",
+               *function_info->llvm_function);
 
   const auto& body_block_ids = definition_function.body_block_ids;
   CARBON_DCHECK(!body_block_ids.empty(),
@@ -832,6 +645,31 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     // can deduplicate specifics from different files.
     AddLoweredSpecificForGeneric(declaration_function.generic_id, specific_id);
   }
+
+  // Set the linkage for the definition.
+  auto linkage = llvm::Function::ExternalLinkage;
+  if (function_id == sem_ir().global_ctor_id()) {
+    // The global constructor name would collide with global constructors for
+    // other files in the same package, so use an internal linkage symbol.
+    linkage = llvm::Function::InternalLinkage;
+  } else if (specific_id.has_value()) {
+    // Specific functions are emitted in each file they are referenced in.
+    linkage = llvm::Function::LinkOnceODRLinkage;
+  } else if (declaration_function.special_function_kind ==
+             SemIR::Function::SpecialFunctionKind::CppThunk) {
+    // A C++ thunk that we define wraps a Carbon function for use from C++. It
+    // is emitted in each file that exposes the function to C++.
+    linkage = llvm::Function::LinkOnceODRLinkage;
+  } else if (declaration_function.special_function_kind ==
+                 SemIR::Function::SpecialFunctionKind::Generated ||
+             declaration_function.special_function_kind ==
+                 SemIR::Function::SpecialFunctionKind::Thunk) {
+    // TODO: Emit custom witness functions and thunks in files where they're
+    // called instead of in files where they're defined. That should allow
+    // LinkOnceODRLinkage.
+    linkage = llvm::Function::WeakODRLinkage;
+  }
+  function_info->llvm_function->setLinkage(linkage);
 
   // Set attributes on the function definition.
   {
@@ -848,6 +686,8 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
       // Otherwise, always inline thunks.
       if (definition_function.special_function_kind ==
           SemIR::Function::SpecialFunctionKind::Thunk) {
+        // TODO: emit the thunk as an alias instead of a separate function,
+        // when that would be correct.
         attr_builder.addAttribute(llvm::Attribute::AlwaysInline);
       }
 
@@ -865,37 +705,26 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
 
   auto* subprogram = BuildDISubprogram(declaration_function, *function_info);
   FunctionContext function_lowering(
-      definition_context, function_info->llvm_function, *this, specific_id,
-      coalescer_.InitializeFingerprintForSpecific(specific_id), subprogram,
-      vlog_stream_);
+      definition_context, function_info->llvm_function, *this, function_id,
+      specific_id, coalescer_.InitializeFingerprintForSpecific(specific_id),
+      subprogram, vlog_stream_);
 
   auto call_param_ids = definition_ir.inst_blocks().GetOrEmpty(
       definition_function.call_params_id);
 
-  // Returns the AnyParam inst with the same index as param_pattern_id
-  // (which must be an AnyParamPattern).
-  auto param_for_param_pattern =
-      [&](SemIR::InstId param_pattern_id) -> SemIR::InstId {
-    auto sem_ir_index = sem_ir()
-                            .insts()
-                            .GetAs<SemIR::AnyParamPattern>(param_pattern_id)
-                            .index.index;
-    return call_param_ids[sem_ir_index];
-  };
-
   // Add local variables for the parameters.
-  for (auto [llvm_index, param_pattern_id] :
-       llvm::enumerate(function_info->lowered_param_pattern_ids)) {
+  for (auto [llvm_index, index] :
+       llvm::enumerate(function_info->lowered_param_indices)) {
     function_lowering.SetLocal(
-        param_for_param_pattern(param_pattern_id),
+        call_param_ids[index.index],
         function_info->llvm_function->getArg(llvm_index));
   }
 
   // Add local variables for the SemIR parameters that aren't LLVM parameters.
   // These shouldn't actually be used, so they're set to poison values.
-  for (auto [llvm_index, param_pattern_id] :
-       llvm::enumerate(function_info->unused_param_pattern_ids)) {
-    auto param_id = param_for_param_pattern(param_pattern_id);
+  for (auto [llvm_index, index] :
+       llvm::enumerate(function_info->unused_param_indices)) {
+    auto param_id = call_param_ids[index.index];
     function_lowering.SetLocal(
         param_id,
         llvm::PoisonValue::get(function_lowering.GetTypeOfInst(param_id)));
@@ -922,6 +751,7 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     function_lowering.LowerBlockContents(block_id);
   };
 
+  CARBON_CHECK(function_lowering.llvm_function().isDeclaration());
   lower_block(decl_block_id);
 
   // If the decl block is empty, reuse it as the first body block. We don't do
@@ -941,12 +771,29 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
     lower_block(block_id);
   }
 
+  // Some C++ ABIs return `this` from constructors. If Clang's declaration of a
+  // C++ thunk does that, return the parameter it marks as `returned` instead
+  // of returning nothing.
+  if (declaration_function.special_function_kind ==
+          SemIR::Function::SpecialFunctionKind::CppThunk &&
+      !function_info->llvm_function->getReturnType()->isVoidTy() &&
+      function_info->type->getReturnType()->isVoidTy()) {
+    auto* this_arg = function_info->llvm_function->getArg(0);
+    for (auto& llvm_block : *function_info->llvm_function) {
+      auto* ret = dyn_cast<llvm::ReturnInst>(llvm_block.getTerminator());
+      if (ret && !ret->getReturnValue()) {
+        llvm::ReturnInst::Create(llvm_context(), this_arg, ret->getIterator());
+        ret->eraseFromParent();
+      }
+    }
+  }
+
   // LLVM requires that the entry block has no predecessors.
   auto* entry_block = &function_info->llvm_function->getEntryBlock();
   if (entry_block->hasNPredecessorsOrMore(1)) {
     auto* new_entry_block = llvm::BasicBlock::Create(
         llvm_context(), "entry", function_info->llvm_function, entry_block);
-    llvm::BranchInst::Create(entry_block, new_entry_block);
+    llvm::UncondBrInst::Create(entry_block, new_entry_block);
   }
 
   // Emit fingerprint accumulated inside the function context.
@@ -960,14 +807,27 @@ auto FileContext::BuildDISubprogram(const SemIR::Function& function,
   if (!context().di_compile_unit()) {
     return nullptr;
   }
-  auto name = sem_ir().names().GetAsStringIfIdentifier(function.name_id);
-  CARBON_CHECK(name, "Unexpected special name for function: {0}",
-               function.name_id);
+  llvm::StringRef name = "";
+  if (function.name_id.has_value()) {
+    auto maybe_name =
+        sem_ir().names().GetAsStringIfIdentifier(function.name_id);
+    CARBON_CHECK(maybe_name, "Unexpected special name for function: {0}",
+                 function.name_id);
+    name = *maybe_name;
+  }
   auto loc = GetLocForDI(function.definition_id);
   llvm::DISubroutineType* subroutine_type = function_info.di_type;
+  // A function named by Clang from an asm label has a `\01` marker followed
+  // by the target's global prefix, if any. Use the unprefixed name, matching
+  // other functions.
+  llvm::StringRef linkage_name = function_info.llvm_function->getName();
+  if (linkage_name.consume_front("\1")) {
+    if (char global_prefix = llvm_module().getDataLayout().getGlobalPrefix()) {
+      linkage_name.consume_front(llvm::StringRef(&global_prefix, 1));
+    }
+  }
   auto* subprogram = context().di_builder().createFunction(
-      context().di_compile_unit(), *name,
-      function_info.llvm_function->getName(),
+      context().di_compile_unit(), name, linkage_name,
       /*File=*/context().di_builder().createFile(loc.filename, ""),
       /*LineNo=*/loc.line_number, subroutine_type,
       /*ScopeLine=*/0, llvm::DINode::FlagZero,
@@ -985,205 +845,24 @@ auto FileContext::BuildDISubprogram(const SemIR::Function& function,
   return subprogram;
 }
 
-// BuildTypeForInst is used to construct types for FileContext::BuildType below.
-// Implementations return the LLVM type for the instruction. This first overload
-// is the fallback handler for non-type instructions.
-template <typename InstT>
-  requires(InstT::Kind.is_type() == SemIR::InstIsType::Never)
-static auto BuildTypeForInst(FileContext& /*context*/, InstT inst)
-    -> FileContext::LoweredTypes {
-  CARBON_FATAL("Cannot use inst as type: {0}", inst);
-}
-
-template <typename InstT>
-  requires(InstT::Kind.is_symbolic_when_type())
-static auto BuildTypeForInst(FileContext& context, InstT /*inst*/)
-    -> FileContext::LoweredTypes {
-  // Treat non-monomorphized symbolic types as opaque.
-  return {llvm::StructType::get(context.llvm_context()), nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& context, SemIR::ArrayType inst)
-    -> FileContext::LoweredTypes {
-  return {llvm::ArrayType::get(
-              context.GetType(context.sem_ir().types().GetTypeIdForTypeInstId(
-                  inst.element_type_inst_id)),
-              *context.sem_ir().GetArrayBoundValue(inst.bound_id)),
-          nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& context, SemIR::BoolType /*inst*/)
-    -> FileContext::LoweredTypes {
-  // TODO: We may want to have different representations for `bool` storage
-  // (`i8`) versus for `bool` values (`i1`).
-  return {llvm::Type::getInt1Ty(context.llvm_context()), nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& context, SemIR::ClassType inst)
-    -> FileContext::LoweredTypes {
-  auto object_repr_id = context.sem_ir()
-                            .classes()
-                            .Get(inst.class_id)
-                            .GetObjectRepr(context.sem_ir(), inst.specific_id);
-  return context.GetTypeAndDIType(object_repr_id);
-}
-
-template <typename InstT>
-  requires(SemIR::Internal::HasInstCategory<SemIR::AnyQualifiedType, InstT>)
-static auto BuildTypeForInst(FileContext& context, InstT inst)
-    -> FileContext::LoweredTypes {
-  return {context.GetType(
-              context.sem_ir().types().GetTypeIdForTypeInstId(inst.inner_id)),
-          nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& context, SemIR::CustomLayoutType inst)
-    -> FileContext::LoweredTypes {
-  auto layout = context.sem_ir().custom_layouts().Get(inst.layout_id);
-  return {llvm::ArrayType::get(llvm::Type::getInt8Ty(context.llvm_context()),
-                               layout[SemIR::CustomLayoutId::SizeIndex]),
-          nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& context,
-                             SemIR::ImplWitnessAssociatedConstant inst)
-    -> FileContext::LoweredTypes {
-  return {context.GetType(inst.type_id), nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& /*context*/,
-                             SemIR::ErrorInst /*inst*/)
-    -> FileContext::LoweredTypes {
-  // This is a complete type but uses of it should never be lowered.
-  return {nullptr, nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& context, SemIR::FloatType inst)
-    -> FileContext::LoweredTypes {
-  return {llvm::Type::getFloatingPointTy(context.llvm_context(),
-                                         inst.float_kind.Semantics()),
-          nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& context, SemIR::IntType inst)
-    -> FileContext::LoweredTypes {
-  auto width_inst =
-      context.sem_ir().insts().TryGetAs<SemIR::IntValue>(inst.bit_width_id);
-  CARBON_CHECK(width_inst, "Can't lower int type with symbolic width");
-  auto width = context.sem_ir().ints().Get(width_inst->int_id).getZExtValue();
-  return {llvm::IntegerType::get(context.llvm_context(), width),
-          context.context().di_builder().createBasicType(
-              "int", width,
-              inst.int_kind.is_signed() ? llvm::dwarf::DW_ATE_signed
-                                        : llvm::dwarf::DW_ATE_unsigned)};
-}
-
-static auto BuildTypeForInst(FileContext& context, SemIR::PointerType /*inst*/)
-    -> FileContext::LoweredTypes {
-  return {llvm::PointerType::get(context.llvm_context(), /*AddressSpace=*/0),
-          nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& /*context*/,
-                             SemIR::PatternType /*inst*/)
-    -> FileContext::LoweredTypes {
-  CARBON_FATAL("Unexpected pattern type in lowering");
-}
-
-static auto BuildTypeForInst(FileContext& context, SemIR::StructType inst)
-    -> FileContext::LoweredTypes {
-  auto fields = context.sem_ir().struct_type_fields().Get(inst.fields_id);
-  llvm::SmallVector<llvm::Type*> subtypes;
-  subtypes.reserve(fields.size());
-  for (auto field : fields) {
-    subtypes.push_back(context.GetType(
-        context.sem_ir().types().GetTypeIdForTypeInstId(field.type_inst_id)));
-  }
-  return {llvm::StructType::get(context.llvm_context(), subtypes), nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& context, SemIR::TupleType inst)
-    -> FileContext::LoweredTypes {
-  // TODO: Investigate special-casing handling of empty tuples so that they
-  // can be collectively replaced with LLVM's void, particularly around
-  // function returns. LLVM doesn't allow declaring variables with a void
-  // type, so that may require significant special casing.
-  auto elements = context.sem_ir().inst_blocks().Get(inst.type_elements_id);
-  llvm::SmallVector<llvm::Type*> subtypes;
-  subtypes.reserve(elements.size());
-  for (auto type_id : context.sem_ir().types().GetBlockAsTypeIds(elements)) {
-    subtypes.push_back(context.GetType(type_id));
-  }
-  return {llvm::StructType::get(context.llvm_context(), subtypes), nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& context, SemIR::TypeType /*inst*/)
-    -> FileContext::LoweredTypes {
-  return {context.GetTypeType(), nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& context, SemIR::FormType /*inst*/)
-    -> FileContext::LoweredTypes {
-  return {context.GetFormType(), nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& context, SemIR::VtableType /*inst*/)
-    -> FileContext::LoweredTypes {
-  return {llvm::Type::getVoidTy(context.llvm_context()), nullptr};
-}
-
-static auto BuildTypeForInst(FileContext& context,
-                             SemIR::SpecificFunctionType /*inst*/)
-    -> FileContext::LoweredTypes {
-  return {llvm::PointerType::get(context.llvm_context(), 0), nullptr};
-}
-
-template <typename InstT>
-  requires(InstT::Kind.template IsAnyOf<
-           SemIR::AssociatedEntityType, SemIR::AutoType, SemIR::BoundMethodType,
-           SemIR::CharLiteralType, SemIR::CppOverloadSetType,
-           SemIR::CppTemplateNameType, SemIR::FacetType,
-           SemIR::FloatLiteralType, SemIR::FunctionType,
-           SemIR::FunctionTypeWithSelfType, SemIR::GenericClassType,
-           SemIR::GenericInterfaceType, SemIR::GenericNamedConstraintType,
-           SemIR::InstType, SemIR::IntLiteralType, SemIR::NamespaceType,
-           SemIR::RequireSpecificDefinitionType, SemIR::UnboundElementType,
-           SemIR::WhereExpr, SemIR::WitnessType>())
-static auto BuildTypeForInst(FileContext& context, InstT /*inst*/)
-    -> FileContext::LoweredTypes {
-  // Return an empty struct as a placeholder.
-  // TODO: Should we model an interface as a witness table, or an associated
-  // entity as an index?
-  return {llvm::StructType::get(context.llvm_context()), nullptr};
-}
-
-auto FileContext::BuildType(SemIR::InstId inst_id) -> LoweredTypes {
-  // Use overload resolution to select the implementation, producing compile
-  // errors when BuildTypeForInst isn't defined for a given instruction.
-  CARBON_KIND_SWITCH(sem_ir_->insts().Get(inst_id)) {
-#define CARBON_SEM_IR_INST_KIND(Name)     \
-  case CARBON_KIND(SemIR::Name inst): {   \
-    return BuildTypeForInst(*this, inst); \
-  }
-#include "toolchain/sem_ir/inst_kind.def"
-  }
-}
-
 auto FileContext::BuildGlobalVariableDecl(SemIR::VarStorage var_storage)
     -> llvm::Constant* {
-  auto var_name_id =
-      SemIR::GetFirstBindingNameFromPatternId(sem_ir(), var_storage.pattern_id);
-  if (auto cpp_global_var_id =
-          sem_ir().cpp_global_vars().Lookup({.entity_name_id = var_name_id});
-      cpp_global_var_id.has_value()) {
-    SemIR::ClangDeclId clang_decl_id =
-        sem_ir().cpp_global_vars().Get(cpp_global_var_id).clang_decl_id;
-    CARBON_CHECK(clang_decl_id.has_value(),
-                 "CppGlobalVar should have a clang_decl_id");
-    return cpp_code_generator_->GetAddrOfGlobal(
-        cast<clang::VarDecl>(
-            sem_ir().clang_decls().Get(clang_decl_id).key.decl),
+  // Check if an llvm::GlobalVariable already exists and use it if so.
+  //
+  // This happens for C++ variables imported into Carbon. It also
+  // happens when a Carbon variable is exported and used from C++; code
+  // generation for the C++ code may have already created an
+  // llvm::GlobalVariable.
+  if (const auto* clang_decl =
+          sem_ir().clang_decls().Lookup(var_storage.pattern_id)) {
+    // TODO: This code generator can be for the wrong AST if we're not using
+    // --share-cpp-ast.
+    auto* constant = context().cpp_code_generator()->GetAddrOfGlobal(
+        CreateGlobalDecl(cast<clang::NamedDecl>(clang_decl->decl())),
         /*isForDefinition=*/false);
+    if (constant) {
+      return constant;
+    }
   }
 
   return BuildNonCppGlobalVariableDecl(var_storage);
@@ -1191,8 +870,7 @@ auto FileContext::BuildGlobalVariableDecl(SemIR::VarStorage var_storage)
 
 auto FileContext::BuildNonCppGlobalVariableDecl(SemIR::VarStorage var_storage)
     -> llvm::GlobalVariable* {
-  Mangler m(*this);
-  auto mangled_name = m.MangleGlobalVariable(var_storage.pattern_id);
+  auto mangled_name = mangler_.MangleGlobalVariable(var_storage.pattern_id);
   auto linkage = llvm::GlobalVariable::ExternalLinkage;
 
   // If the variable doesn't have an externally-visible name, demote it to
@@ -1205,6 +883,19 @@ auto FileContext::BuildNonCppGlobalVariableDecl(SemIR::VarStorage var_storage)
           ("var.anon" + inst_namer_->GetUnscopedNameFor(var_storage.pattern_id))
               .str();
     }
+  } else if (auto* existing = llvm_module().getNamedGlobal(mangled_name)) {
+    // We might have already declared this variable while lowering a different
+    // file, such as when lowering a specific of a generic function from the
+    // file that defines the variable. Reuse that declaration rather than
+    // creating a new one, which LLVM would rename to avoid the collision.
+    //
+    // TODO: CHECK-fail or maybe diagnose if the two LLVM variables are not
+    // produced by declarations of the same Carbon variable. Name collisions
+    // between non-private members of the same library should have been
+    // diagnosed by check if detected, but it's not clear that check will
+    // always be able to see this problem. In theory, name collisions could
+    // also occur due to fingerprint collision.
+    return existing;
   }
 
   auto* type = GetType(var_storage.type_id);
@@ -1213,31 +904,93 @@ auto FileContext::BuildNonCppGlobalVariableDecl(SemIR::VarStorage var_storage)
                                   /*Initializer=*/nullptr, mangled_name);
 }
 
-auto FileContext::GetLocForDI(SemIR::InstId inst_id) -> Context::LocForDI {
-  auto abs_node_id = GetAbsoluteNodeId(sem_ir_, SemIR::LocId(inst_id)).back();
-
-  if (abs_node_id.check_ir_id() == SemIR::CheckIRId::Cpp) {
-    // TODO: Consider asking our cpp_code_generator to map the location to a
-    // debug location, in order to use Clang's rules for (eg) macro handling.
-    auto loc =
-        sem_ir().clang_source_locs().Get(abs_node_id.clang_source_loc_id());
-    auto presumed_loc =
-        sem_ir().cpp_file()->source_manager().getPresumedLoc(loc);
-    return {.filename = presumed_loc.getFilename(),
-            .line_number = static_cast<int32_t>(presumed_loc.getLine()),
-            .column_number = static_cast<int32_t>(presumed_loc.getColumn())};
+auto FileContext::GetOrCreateGlobalBinding(SemIR::InstId binding_inst_id)
+    -> llvm::GlobalVariable* {
+  if (auto result = global_bindings_.Lookup(binding_inst_id)) {
+    return result.value();
   }
 
-  return context().GetLocForDI(abs_node_id);
+  auto binding = sem_ir().insts().GetAs<SemIR::WrapperBinding>(binding_inst_id);
+  llvm::Type* type = nullptr;
+  if (SemIR::IsRefCategory(SemIR::GetExprCategory(sem_ir(), binding_inst_id))) {
+    type = llvm::PointerType::get(llvm_context(), /*AddressSpace=*/0);
+  } else {
+    auto value_rep = SemIR::ValueRepr::ForType(sem_ir(), binding.type_id);
+    switch (value_rep.kind) {
+      case SemIR::ValueRepr::Unknown:
+      case SemIR::ValueRepr::Dependent:
+        CARBON_FATAL("Unexpected incomplete or dependent global binding: {0}",
+                     binding);
+      case SemIR::ValueRepr::None:
+        global_bindings_.Insert(binding_inst_id, nullptr);
+        return nullptr;
+      case SemIR::ValueRepr::Copy:
+        type = GetType(value_rep.type_id);
+        break;
+      case SemIR::ValueRepr::Pointer:
+        type = GetType(sem_ir().GetPointeeType(value_rep.type_id));
+        break;
+      case SemIR::ValueRepr::Custom:
+        CARBON_FATAL("TODO: Support global binding with custom value repr");
+    }
+  }
+
+  auto mangled_name =
+      mangler_.MangleGlobalBinding(binding.entity_name_id, binding_inst_id);
+  auto linkage = llvm::GlobalVariable::ExternalLinkage;
+  if (mangled_name.empty()) {
+    // If the variable doesn't have an externally-visible name, demote it to
+    // internal linkage and invent a plausible name that shouldn't collide with
+    // any of our real manglings.
+    linkage = llvm::GlobalVariable::InternalLinkage;
+    if (inst_namer_) {
+      mangled_name =
+          ("let.anon" + inst_namer_->GetUnscopedNameFor(binding_inst_id)).str();
+    }
+  }
+
+  auto* global_var = new llvm::GlobalVariable(
+      llvm_module(), type, /*isConstant=*/false, linkage,
+      /*Initializer=*/nullptr, mangled_name);
+  global_bindings_.Insert(binding_inst_id, global_var);
+  return global_var;
+}
+
+auto FileContext::GetLocForDI(SemIR::InstId inst_id) -> Context::LocForDI {
+  auto abs_node_ref = GetAbsoluteNodeRef(sem_ir_, SemIR::LocId(inst_id)).back();
+  return context().GetLocForDI(abs_node_ref);
 }
 
 auto FileContext::BuildVtable(const SemIR::Vtable& vtable,
                               SemIR::SpecificId specific_id)
-    -> llvm::GlobalVariable* {
+    -> llvm::Constant* {
   const auto& class_info = sem_ir().classes().Get(vtable.class_id);
+  if (!vtable.carbon_native_vtable) {
+    // Find the clang decl corresponding to this vtable and specific. For
+    // generic classes this will be a `ClassTemplateSpecializationDecl`,
+    // otherwise it will be a regular `CXXRecordDecl`.
+    auto lookup_id = SemIR::InstId::None;
+    if (class_info.generic_id.has_value()) {
+      SemIR::ClassType class_type{SemIR::TypeType::TypeId, vtable.class_id,
+                                  specific_id};
+      auto const_id = sem_ir().constants().Get(class_type);
+      lookup_id = sem_ir().constant_values().GetInstId(const_id);
+    } else {
+      lookup_id = class_info.first_decl_id();
+    }
+    const auto* clang_decl = sem_ir().clang_decls().Lookup(lookup_id);
+    CARBON_CHECK(clang_decl, "Missing Clang declaration for class {0}",
+                 class_info.name_id);
+    auto* cxx_record_decl = cast<clang::CXXRecordDecl>(clang_decl->key.decl);
+    // TODO: This code generator can be for the wrong AST if we're not using
+    // --share-cpp-ast.
+    return context().cpp_code_generator()->GetAddrOfVTable(
+        clang::BaseSubobject(cxx_record_decl,
+                             clang::CharUnits::fromQuantity(0)),
+        cxx_record_decl);
+  }
 
-  Mangler m(*this);
-  std::string mangled_name = m.MangleVTable(class_info, specific_id);
+  std::string mangled_name = mangler_.MangleVTable(class_info, specific_id);
 
   if (sem_ir()
           .insts()

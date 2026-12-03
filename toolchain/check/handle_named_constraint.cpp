@@ -7,6 +7,7 @@
 #include "toolchain/check/handle.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/interface.h"
+#include "toolchain/check/merge.h"
 #include "toolchain/check/modifiers.h"
 #include "toolchain/check/type.h"
 #include "toolchain/sem_ir/ids.h"
@@ -69,17 +70,11 @@ static auto BuildNamedConstraintDecl(Context& context,
   SemIR::ScopeLookupResult lookup_result =
       context.decl_name_stack().LookupOrAddName(
           name_context, decl_inst_id, introducer.modifier_set.GetAccessKind());
-  if (auto existing_decl = TryGetExistingDecl(context, name, lookup_result,
-                                              constraint_info, is_definition)) {
-    auto existing_constraint_decl =
-        existing_decl->As<SemIR::NamedConstraintDecl>();
-    constraint_decl.named_constraint_id =
-        existing_constraint_decl.named_constraint_id;
-    constraint_decl.type_id = existing_constraint_decl.type_id;
-    // TODO: If the new declaration is a definition, keep its parameter
-    // and implicit parameter lists rather than the ones from the
-    // previous declaration.
-
+  if (TryMergeRedecl(context, name_context, lookup_result,
+                     MergeRedeclEntityInfo<SemIR::NamedConstraint>{
+                         .new_entity_decl = constraint_decl,
+                         .new_entity = constraint_info},
+                     is_definition)) {
     auto prev_decl_generic_id = context.named_constraints()
                                     .Get(constraint_decl.named_constraint_id)
                                     .generic_id;
@@ -184,7 +179,7 @@ auto HandleParseNode(Context& context,
   constraint_info.body_block_with_self_id =
       context.inst_block_stack().PeekOrAdd();
 
-  context.require_impls_stack().PushArray();
+  context.require_impls_stack().Push(named_constraint_id);
 
   context.node_stack().Push(node_id, named_constraint_id);
   return true;
@@ -199,8 +194,8 @@ auto HandleParseNode(Context& context,
   context.inst_block_stack().Pop();
 
   auto require_impls_block_id = context.require_impls_blocks().Add(
-      context.require_impls_stack().PeekArray());
-  context.require_impls_stack().PopArray();
+      context.require_impls_stack().PeekTop());
+  context.require_impls_stack().Pop();
 
   auto& constraint_info = context.named_constraints().Get(named_constraint_id);
   if (!constraint_info.complete) {

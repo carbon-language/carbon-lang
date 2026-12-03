@@ -84,6 +84,9 @@ they have an associated error. An exception is that the main test file may omit
 
 ## Content replacement
 
+<!-- TODO: Re-enable once rumdl's bugs with complex nested lists are fixed. -->
+<!-- rumdl-disable -->
+
 Some keywords can be inserted for content:
 
 -   ```
@@ -144,7 +147,7 @@ content (comment markers don't allow `[[`).
 
 Settings in files are provided in comments, similar to `FileCheck` syntax.
 `bazel run :file_test -- --autoupdate` automatically constructs compatible
-CHECK:STDOUT: and CHECK:STDERR: lines.
+`CHECK:STDOUT:` and `CHECK:STDERR:` lines.
 
 Supported comment markers are:
 
@@ -184,7 +187,8 @@ Supported comment markers are:
     -   `%s`
 
         Replaced with the list of files. Currently only allowed as a standalone
-        argument, not a substring.
+        argument, not a substring. (The added arguments can be customized by
+        overriding `FileTestBase::AddArgsForFilename`.)
 
     -   `%t`
 
@@ -193,10 +197,11 @@ Supported comment markers are:
     -   `%{identifier}`
 
         Replaces some implementation-specific identifier with a value. (Mappings
-        provided by way of an optional `MyFileTest::GetArgReplacements`)
+        can be provided by overriding `FileTestBase::GetArgReplacement`.)
 
     `ARGS` can be specified at most once. If not provided, the `FileTestBase`
-    child is responsible for providing default arguments.
+    child is responsible for providing default arguments by overriding
+    `FileTestBase::GetDefaultArgs`.
 
 -   ```
     // EXTRA-ARGS: <arguments>
@@ -279,6 +284,13 @@ Supported comment markers are:
     Output line matchers may contain `[[@LINE+offset]` and `{{regex}}` syntaxes,
     similar to `FileCheck`.
 
+    When the file uses an `AUTOUPDATE-SPLIT`, only `CHECK` lines in that split
+    are matchers; elsewhere they are ordinary content. This is what allows a
+    split to hold a test file that itself contains `CHECK` lines, as the
+    language server's SemIR tests do. Note that such a split still can't contain
+    a `// ---` line, which would split the enclosing file; write the `/`
+    characters as `[[@0x2f]]` to avoid that.
+
 -   ```
     // TIP: <tip>
     ```
@@ -286,6 +298,8 @@ Supported comment markers are:
     Tips like this are added by autoupdate, for example providing commands to
     run the test directly. Tips have no impact on validation; the marker informs
     autoupdate that it can update or remove them as needed.
+
+<!-- rumdl-enable -->
 
 <!--
 {% endraw %}

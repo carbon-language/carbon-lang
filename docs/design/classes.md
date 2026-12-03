@@ -30,13 +30,17 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Assignment and initialization](#assignment-and-initialization)
     -   [Operations performed field-wise](#operations-performed-field-wise)
 -   [Nominal class types](#nominal-class-types)
-    -   [Fields](#fields)
+    -   [Member variables](#member-variables)
+        -   [Fields](#fields)
+        -   [Static member variables](#static-member-variables)
+        -   [Initializers](#initializers)
+        -   [Syntax](#syntax)
     -   [Forward declaration](#forward-declaration)
     -   [`Self`](#self)
     -   [Construction](#construction)
         -   [Assignment](#assignment)
     -   [Member functions](#member-functions)
-        -   [Class functions](#class-functions)
+        -   [Non-methods](#non-methods)
         -   [Methods](#methods)
         -   [Deferred member function definitions](#deferred-member-function-definitions)
         -   [Name lookup in classes](#name-lookup-in-classes)
@@ -47,12 +51,15 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Inheritance](#inheritance)
         -   [Virtual methods](#virtual-methods)
             -   [Virtual modifier keywords](#virtual-modifier-keywords)
+            -   [Signature differences in overrides](#signature-differences-in-overrides)
         -   [Subtyping](#subtyping)
         -   [`Self` refers to the current type](#self-refers-to-the-current-type)
         -   [Constructors](#constructors)
             -   [Partial class type](#partial-class-type)
             -   [Usage](#usage)
         -   [Assignment with inheritance](#assignment-with-inheritance)
+    -   [Compatible types](#compatible-types)
+        -   [Adapters](#adapters)
     -   [Destructors](#destructors)
     -   [Access control](#access-control)
         -   [Private access](#private-access)
@@ -69,7 +76,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
         -   [Discussion](#discussion)
     -   [Inheritance](#inheritance-1)
         -   [C++ abstract base classes interoperating with object-safe interfaces](#c-abstract-base-classes-interoperating-with-object-safe-interfaces)
-        -   [Overloaded methods](#overloaded-methods)
+        -   [Overloaded member functions](#overloaded-member-functions)
         -   [Interop with C++ inheritance](#interop-with-c-inheritance)
             -   [Virtual base classes](#virtual-base-classes)
     -   [Mixins](#mixins-1)
@@ -114,8 +121,8 @@ constant value.
 The use cases for classes include both cases motivated by C++ interop, and cases
 that we expect to be included in idiomatic Carbon-only code.
 
-**This design currently only attempts to address the "data classes" and
-"encapsulated types" use cases.** Addressing the "interface as base class",
+**This design currently only attempts to address the "data classes",
+"encapsulated types", and "interface as base class" use cases.** Addressing the
 "interop with C++ multiple inheritance" and "mixin" use cases is future work.
 
 ### Data classes
@@ -642,7 +649,7 @@ class types when:
     same field names.
 
 For example, since
-[comparison between `i32` and `u32` is defined](/proposals/p0702.md#built-in-comparisons-and-implicit-conversions),
+[comparison between `i32` and `u32` is defined](/proposals/p000702-comparison-operators.md#built-in-comparisons-and-implicit-conversions),
 equality comparison between values of types `{.x: i32, .y: i32}` and
 `{.y: u32, .x: u32}` is as well. Equality and inequality comparisons compare
 fields using the field order of the left-hand operand and stop once the outcome
@@ -695,37 +702,81 @@ Declarations within a class should generally have the same syntax as
 declarations that occur in other contexts. For example, member functions are
 introduced with `fn`.
 
-### Fields
+### Member variables
 
-Fields of a nominal class type are declared with `var`:
+_Member variables_ are any `var`s declared within a class context (or in the
+future, potentially an interface or `impl` context).
 
-```
+#### Fields
+
+Instance member variables, or _fields_, are declared with `var`. They are
+associated with instances of the class, and determine the data layout of those
+instances.
+
+#### Static member variables
+
+Non-instance member variables, or _static member variables_, are declared with
+`static var`. They are associated with the type itself rather than instances of
+the type, and have static storage duration.
+
+**Future work:** We should have a specific design for _storage duration_ in
+Carbon, and that should clarify what _static storage duration_ means. The intent
+is that it matches the general definition of
+[static variables](https://en.wikipedia.org/wiki/Static_variable).
+
+```carbon
 class TextLabel {
   var x: i32;
   var y: i32;
+
+  // Static member variable.
+  static var count: i32;
 
   var text: String = "default";
 }
 ```
 
-Notice that this is subtly different from the meaning of `var` in other
-contexts: it declares an
-[instance variable](https://en.wikipedia.org/wiki/Instance_variable), not just a
-variable in the class's scope.
+Static member variable declarations are always definitions, similar to the
+current rules for global variables.
 
-> **Open question:** Is there a way to declare class variables (scoped to the
-> class, not an instance)?
+**Future work:** We should add support for forward declaring static member
+variables and defining them later, including in an `impl` file. But ideally we
+should do that together with analogous support for global variables and using a
+cohesive set of rules.
 
-In a field declaration, an initializer (such as `= "default"` above) specifies
-the default value of the field, and will be ignored if another value is supplied
-for that field when constructing an instance of the class. Defaults must be
-constants whose value can be determined at compile time.
+#### Initializers
+
+In both field and static member variable declarations, an initializer (such as
+`= "default"` above) specifies the default or initial value. For a field, it
+will be ignored if another value is supplied for that field when constructing an
+instance of the class, and the default must be a constant whose value can be
+determined at compile time. For a static member variable, the initializer has
+the same behavior as an initializer of a global variable.
+
+In all cases, the initializer expression is deferred and processed as-if it
+appeared immediately after the end of the outermost enclosing class, similar to
+[member function definitions](#deferred-member-function-definitions).
+
+**Open question:** For a generic class, we will need to decide the rules for
+whether a static member variable's initializer is evaluated and storage created
+for it. That could occur for any specific of the class we monomorphize? Or only
+specifics of the static member variable that are referenced? Answering this is
+left as future work.
+
+#### Syntax
 
 The pattern in a field declaration must be a run-time binding pattern, so the
 full syntax is:
 
 _field-declaration_ ::= `var` _identifier_ `:` _expression_ [ `=` _expression_
 ] `;`
+
+Static member variable declarations provide the more general
+[_variable pattern_ syntax](values.md#binding-patterns-and-local-variables-with-let-and-var)
+based on the [`var` pattern modifier](pattern_matching.md#var):
+
+_static-member-variable-declaration_ ::= `static` `var` _pattern_ [
+`=` _expression_ ] `;`
 
 ### Forward declaration
 
@@ -751,12 +802,49 @@ class GraphNode {
 // `GraphNode` is first complete here.
 ```
 
-**Open question:** What is specifically allowed and forbidden with an incomplete
-type has not yet been decided.
+Class modifiers (`abstract`, `base`, `final`) exist only on the
+definition, not on the forward declaration, while access modifiers (`private`
+and `protected`) must match.
+
+An incomplete type cannot be used as the target of an `extend` declaration (such
+as `extend base: T` or `extend adapt T`), as the target type must be complete to
+allow name lookup into it.
+
+The combination of a forward declaration and a definition is allowed in type
+scopes. This includes both member functions and member types.
+
+For example:
+
+```carbon
+class C {
+  class D;
+
+  fn F() -> D;
+
+  class D {
+    fn G() -> Self { return C.F(); }
+
+    var x: i32;
+  }
+
+  fn F() -> D { return {.x = 42}; }
+}
+```
+
+This is necessary because type bodies are not automatically moved out-of-line,
+unlike function bodies.
 
 > **TODO:** Document that qualified names can be looked up in an incomplete
 > type, as adopted in
-> [p5087: Qualified lookup into types being defined](/proposals/p5087.md).
+> [#5087: Qualified lookup into types being defined](/proposals/p005087-qualified-lookup-into-types-being-defined.md).
+
+**Open question:** What else is specifically allowed and forbidden with an
+incomplete type has not yet been decided.
+
+> References:
+>
+> -   ["Modifier keywords" in proposal #3762](/proposals/p003762-merging-forward-declarations.md#modifier-keywords)
+> -   ["Type scopes may contain both a forward declaration and definition" in proposal #3762](/proposals/p003762-merging-forward-declarations.md#type-scopes-may-contain-both-a-forward-declaration-and-definition)
 
 ### `Self`
 
@@ -854,64 +942,68 @@ tl = {.x = 5, .y = 6};
 
 ### Member functions
 
-Member functions can either be class functions or methods. Class functions are
-members of the type, while methods can only be called on instances.
+We consider all functions declared within a class, interface, or `impl` to be
+_member functions_. They are declared using `fn` and in the same way as normal
+functions, but within a class body. Member functions can also be instance
+_methods_ when their first explicit parameter is `self` as
+[described below](#methods).
 
-#### Class functions
+Member functions are members of the type, and may be accessed using dot `.`
+member access on the type. The behavior of member access on an instance depends
+on whether the function is a method as described below.
 
-A class function is like a
-[C++ static member function](https://en.cppreference.com/w/cpp/language/static#Static_member_functions),
-and is declared like a function at file scope. The declaration can include a
-definition of the function body, or that definition can be provided out of line
-after the class definition is finished. A common use is for constructor
-functions.
+Member functions may be defined lexically inline, or may be forward declared
+within the class and defined after the class definition. The body of a lexically
+inline member function is
+[processed in a deferred manner](#deferred-member-function-definitions).
 
-```
+#### Non-methods
+
+Member functions that aren't methods don't use any special syntax. They don't
+take a `self` parameter and so are regular functions, and work similarly to
+[C++ static member functions](https://en.cppreference.com/w/cpp/language/static#Static_member_functions).
+A common use is for constructor functions (sometimes called factory functions).
+
+```carbon
 class Point {
-  fn Origin() -> Self {
-    return {.x = 0, .y = 0};
-  }
-  fn CreateCentered() -> Self;
-
-  var x: i32;
-  var y: i32;
-}
-
-fn Point.CreateCentered() -> Self {
-  return {.x = ScreenWidth() / 2, .y = ScreenHeight() / 2};
+  // No `self` parameter, so it's a regular, non-instance function.
+ fn Origin() -> Self {
+   return {.x = 0, .y = 0};
+ }
 }
 ```
 
-Class functions are members of the type, and may be accessed as using dot `.`
-member access either the type or any instance.
+Member access naming these functions on an instance of a type behaves the same
+as member access on the type itself.
 
-```
-var p1: Point = Point.Origin();
-var p2: Point = p1.CreateCentered();
+```carbon
+var a: Point = Point.CreateCentered();
+// OK, `a` is evaluated and its value is discarded.
+var b: Point = a.CreateCentered();
 ```
 
 #### Methods
 
 [Method](<https://en.wikipedia.org/wiki/Method_(computer_programming)>)
-declarations are distinguished from [class function](#class-functions)
-declarations by having a `self` parameter in square brackets `[`...`]` before
-the explicit parameter list in parens `(`...`)`. There is no implicit member
-access in methods, so inside the method body members are accessed through the
-`self` parameter. Methods may be written lexically inline or after the class
-declaration.
+declarations are member functions distinguished by having a `self` parameter as
+the first parameter in the explicit parameter list using parens `(`...`)`. The
+type in the binding syntax for the `self` parameter, typically `: Self`, is
+optional and if omitted defaults to `Self`. There is no implicit member access
+in methods, so inside the method body members are accessed through the `self`
+parameter.
 
 ```carbon
 class Circle {
-  fn Diameter[self: Self]() -> f32 {
+  fn Diameter(self) -> f32 {
     return self.radius * 2;
   }
-  fn Expand[ref self: Self](distance: f32);
+  fn Expand(ref self, distance: f32);
 
   var center: Point;
   var radius: f32;
 }
 
-fn Circle.Expand[ref self: Self](distance: f32) {
+fn Circle.Expand(ref self, distance: f32) {
   self.radius += distance;
 }
 
@@ -924,20 +1016,31 @@ Assert(Math.Abs(c.Diameter() - 4.0) < 0.001);
 -   Methods are called using the dot `.` member syntax, `c.Diameter()` and
     `c.Expand(`...`)`.
 -   `Diameter` computes and returns the diameter of the circle without modifying
-    the `Circle` instance. This is signified using `[self: Self]` in the method
+    the `Circle` instance. This is signified using `self` in the method
     declaration.
 -   `c.Expand(`...`)` does modify the value of `c`. This is signified using
-    `[ref self: Self]` in the method declaration.
+    `ref self` in the method declaration.
 
-The pattern '`ref self:` _type_' means "the argument must be a
-[reference expression](/docs/design/values.md#reference-expressions), and must
-match the pattern '`self:` _type_'".
+The pattern `ref self` means "the argument must be a
+[reference expression](/docs/design/values.md#reference-expressions)".
+
+Because methods are modeled as functions with an explicit `self` parameter, they
+can also be called directly by way of the type name without using dot-notation:
+
+```carbon
+var d: f32 = Circle.Diameter(c);
+```
 
 If the method declaration also includes
 [deduced compile-time parameters](/docs/design/generics/overview.md#deduced-parameters),
-the `self` parameter must be in the same list in square brackets `[`...`]`. The
-`self` parameter may appear in any position in that list, as long as it appears
-after any names needed to describe its type.
+they appear in square brackets `[`...`]` as usual, while `self` remains the
+first parameter in the parens `(`...`)`:
+
+```carbon
+class Wrapper(T: type) {
+  fn Print[U: type](self, x: U);
+}
+```
 
 #### Deferred member function definitions
 
@@ -949,7 +1052,7 @@ For example, given a class with inline function definitions:
 
 ```carbon
 class Point {
-  fn Distance[self: Self]() -> f32 {
+  fn Distance(self) -> f32 {
     return Math.Sqrt(self.x * self.x + self.y * self.y);
   }
 
@@ -966,14 +1069,14 @@ These are all parsed as if they were defined outside the class scope:
 
 ```carbon
 class Point {
-  fn Distance[self: Self]() -> f32;
+  fn Distance(self) -> f32;
   fn Make(x: f32, y: f32) -> Point;
 
   var x: f32;
   var y: f32;
 }
 
-fn Point.Distance[self: Self]() -> f32 {
+fn Point.Distance(self) -> f32 {
   return Math.Sqrt(self.x * self.x + self.y * self.y);
 }
 
@@ -995,7 +1098,7 @@ For example:
 
 ```carbon
 class Square {
-  fn GetArea[self: Self]() -> f32 {
+  fn GetArea(self) -> f32 {
     // ✅ OK: performs name lookup on `self`.
     return self.size * self.size;
     // ❌ Error: finds `Square.size`, but an instance is required.
@@ -1009,7 +1112,7 @@ class Square {
     return self.(size) * self.(size);
   }
 
-  fn GetDoubled[self: Self]() -> Square {
+  fn GetDoubled(self) -> Square {
     // ✅ OK: performs name lookup on `Square` for `Create`.
     return Square.Make(self.size);
     // ✅ OK: performs unqualified name lookup within class scope for `Create`.
@@ -1081,7 +1184,7 @@ interface would then be part of our
 [strategy for defining how other interfaces are implemented for data classes](#interfaces-implemented-for-data-classes).
 
 **References:** Rationale for this approach is given in proposal
-[#722](/proposals/p0722.md#nominal-data-class).
+[#722](/proposals/p000722-nominal-classes-and-methods.md#nominal-data-class).
 
 ### Member type
 
@@ -1103,17 +1206,19 @@ class, but other kinds of type declarations, like choice types, are allowed.
 
 ### Let
 
-Other type constants can be defined using a `let` declaration:
+Other type constants can be defined using a `let` declaration with a `template`
+phase modifier:
 
 ```
 class MyClass {
-  let Pi:! f32 = 3.141592653589793;
-  let IndexType:! type = i32;
+  let template Pi: f32 = 3.141592653589793;
+  let template IndexType: type = i32;
 }
 ```
 
-The `:!` indicates that this is defining a compile-time constant, and so does
-not affect the storage of instances of that class.
+> **TODO**: This use of `let` and `template` is one we want to replace with a
+> better construct. There is nothing "templated" about the code using these, and
+> so that modifier isn't a good one even though it is the one available.
 
 ### Alias
 
@@ -1167,6 +1272,19 @@ class FinalDerived {
 // may not extend `FinalDerived` since not declared `base` or `abstract`.
 ```
 
+An `extend base` declaration requires the specified base class to be complete at
+the point where the declaration is written, to allow name lookup to search into
+the base class.
+
+```
+base class Incomplete;
+
+class InvalidDerived {
+  // ❌ Forbidden: `Incomplete` is not complete.
+  extend base: Incomplete;
+}
+```
+
 An _[abstract class](https://en.wikipedia.org/wiki/Abstract_type)_ or _abstract
 base class_ is a base class that may not be instantiated.
 
@@ -1197,18 +1315,16 @@ A base class may define
 methods whose implementation may be overridden in a derived class.
 
 Only methods defined in the scope of the class definition may be virtual, not
-any defined in
 [out-of-line interface `impl` declarations](/docs/design/generics/details.md#out-of-line-impl).
 Interface methods may be implemented using virtual methods when the
 [impl is inline](/docs/design/generics/details.md#inline-impl), and calls to
 those methods by way of the interface will do virtual dispatch just like a
 direct call to the method does.
 
-[Class functions](#class-functions) may not be declared virtual. Neither may
-functions with [compile-time parameters](/docs/design/generics/overview.md),
-whether those are `template` or checked, explicit or deduced. Compile-time
-parameters on the enclosing scope are allowed, though, so generic classes may
-have virtual methods.
+Functions with [compile-time parameters](/docs/design/generics/overview.md) may
+not be virtual, whether those are `template` or checked, explicit or deduced.
+Compile-time parameters on the enclosing scope are allowed, though, so generic
+classes may have virtual methods.
 
 ##### Virtual modifier keywords
 
@@ -1217,7 +1333,7 @@ declaration before `fn`.
 
 ```
 base class MyBaseClass {
-  virtual fn Overridable[self: Self]() -> i32 { return 7; }
+  virtual fn Overridable(self) -> i32 { return 7; }
 }
 ```
 
@@ -1262,6 +1378,74 @@ methods with the same name in the base class, virtual methods must be declared
 after the `extend base` declaration when present in a class definition. This
 simplifies the compiler, and follows the
 [information accumulation principle](/docs/project/principles/information_accumulation.md).
+
+It is an error for a class with a custom value representation to declare or
+implement a virtual function that passes `self` by value.
+
+##### Signature differences in overrides
+
+An `override` function can be used directly in the derived class if it has the
+same signature as in the base class, except with the derived class as the type
+of `self`. Otherwise, a thunk is generated that differs from the declaration in
+the base class by replacing the type of `self` with the derived class.
+
+When a virtual function is used directly in a
+base class and not overridden in the derived class, it is also used directly in
+the derived class, even though its declared `self` parameter does not have a
+matching type.
+
+```carbon
+base class B {
+  // No thunk used.
+  virtual fn F[ref self: B]();
+  virtual fn G[ref self: B]();
+}
+base class C {
+  extend B;
+  // No thunk used: `self` has expected type `C`.
+  override fn F[ref self: C]();
+  // Uses a thunk due to unexpected `self` type.
+  override fn G[ref self: B]();
+}
+class D {
+  // No thunk for `F`, because no thunk was used in `C`.
+  // Uses thunk for `F`, because thunk was used in `C`.
+  extend C;
+}
+```
+
+Note that this supports covariant return types automatically, as well as any
+other case where the return value from the derived class function can be
+implicitly converted to the base class function's return type. However, an
+`impl fn` doesn't introduce a new name lookup result, so the return type of a
+call expression is always that of the `virtual fn`, which means this feature is
+not useful.
+
+This matches the approach used for
+[`impl` members that implement `interface` members](/docs/design/generics/details.md#impl-members-vs-interface-members).
+
+> **Future work:** It might be useful to allow a declaration to both implement
+> an existing virtual function and introduce a new one. This would allow
+> introducing functions with covariant return types that work as expected. This
+> could be achieved with syntax such as:
+>
+> ```carbon
+> base class A {
+>   virtual fn Clone[self: Self]() -> A*;
+> }
+> base class B {
+>   virtual override fn Clone[self: Self]() -> B*;
+> }
+> ```
+>
+> Here, a call to `b->Clone()` would find `B.Clone` rather than `A.Clone`, and
+> so would have return type `B*`. The downside is that the vtable for `B` would
+> have two `Clone` slots, for `A.Clone` and `B.Clone`, whereas a covariant
+> return in C++ would only need a single vtable slot to express the same thing.
+
+> References:
+>
+> -   ["`virtual` functions" in proposal #3763](/proposals/p003763-matching-redeclarations.md#virtual-functions)
 
 #### Subtyping
 
@@ -1311,23 +1495,23 @@ class that uses `Self` in the declaration in the base class, only the type of
 
 ```
 base class B1 {
-  virtual fn F[self: Self](x: Self) -> Self;
+  virtual fn F(self, x: Self) -> Self;
   // Means exactly the same thing as:
-  //   virtual fn F[self: B1](x: B1) -> B1;
+  //   virtual fn F(self: B1, x: B1) -> B1;
 }
 
 class D1 {
   extend base: B1;
   // ❌ Illegal:
-  //   override fn F[self: Self](x: Self) -> Self;
+  //   override fn F(self, x: Self) -> Self;
   // since that would mean the same thing as:
-  //   override fn F[self: Self](x: D1) -> D1;
+  //   override fn F(self, x: D1) -> D1;
   // and `D1` is a different type than `B1`.
 
   // ✅ Allowed: Parameter and return types
   //  of `F` match declaration in `B1`.
-  override fn F[self: Self](x: B1) -> B1;
-  // Or: override fn F[self: D1](x: B1) -> B1;
+  override fn F(self, x: B1) -> B1;
+  // Or: override fn F(self: D1, x: B1) -> B1;
 }
 ```
 
@@ -1337,17 +1521,17 @@ calling the derived implementation, as in:
 
 ```
 base class B2 {
-  virtual fn Clone[self: Self]() -> Self*;
+  virtual fn Clone(self) -> Self*;
   // Means exactly the same thing as:
-  //   virtual fn Clone[self: B2]() -> B2*;
+  //   virtual fn Clone(self: B2) -> B2*;
 }
 
 class D2 {
   extend base: B2;
   // ✅ Allowed
-  override fn Clone[self: Self]() -> Self*;
+  override fn Clone(self) -> Self*;
   // Means the same thing as:
-  //   override fn Clone[self: D2]() -> D2*;
+  //   override fn Clone(self: D2) -> D2*;
   // which is allowed since `D2*` is a
   // subtype of `B2*`.
 }
@@ -1361,9 +1545,9 @@ constructor functions should return the constructed value without copying, as in
 proposal
 [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257).
 This means either
-[creating the object in the return statement itself](/proposals/p0257.md#function-returns-and-initialization),
+[creating the object in the return statement itself](/proposals/p000257-initialization-of-memory-and-variables.md#function-returns-and-initialization),
 or in
-[a `returned var` declaration](/proposals/p0257.md#declared-returned-variable).
+[a `returned var` declaration](/proposals/p000257-initialization-of-memory-and-variables.md#declared-returned-variable).
 As before, instances can be created by casting a struct value into the class
 type, this time with a `.base` member to initialize the members of the immediate
 base type.
@@ -1568,6 +1752,103 @@ implement it for final types. However, following the
 we allow users to also implement assignment on extensible classes, even though
 it can lead to [slicing](https://en.wikipedia.org/wiki/Object_slicing).
 
+### Compatible types
+
+Two types are compatible if they have the same notional set of values and
+represent those values in the same way, even if they expose different APIs. The
+representation of a type describes how the values of that type are represented
+as a sequence of bits in memory. The set of values of a type includes properties
+that the compiler can't directly see, such as invariants that the type
+maintains.
+
+We can't just say two types are compatible based on structural reasons. Instead,
+we have specific constructs that create compatible types from existing types in
+ways that encourage preserving the programmer's intended semantics and
+invariants, such as implementing the API of the new type by calling (public)
+methods of the original API, instead of accessing any private implementation
+details.
+
+Casting a value between compatible types is safe without any dynamic checks or
+danger of [object slicing](https://en.wikipedia.org/wiki/Object_slicing).
+
+#### Adapters
+
+An adapter creates a new type compatible with an existing type, but with a
+different API. Adapters are defined by using the `adapt` keyword inside a
+`class` definition:
+
+```carbon
+class Song {
+  fn Title(self) -> String;
+}
+class SongByTitle {
+  adapt Song;
+}
+```
+
+The rules for adapters are:
+
+-   You can add any declaration that you could add to a class except for
+    declarations that would change the representation of the type. This means
+    you can add methods, functions, interface implementations, and aliases, but
+    not fields, base classes, or virtual functions. The specific implementations
+    of virtual functions are part of the type representation, and so no virtual
+    functions may be overridden in an adapter either.
+-   The adapted type is compatible with the original type, and that relationship
+    is an equivalence class, so `Song`, `SongByTitle`, and any other adapters of
+    `Song` end up compatible with each other.
+-   Since adapted types are compatible with the original type, you may
+    explicitly cast between them, but there is no implicit conversion between
+    these types.
+
+Inside an adapter, the `Self` type matches the adapter. Members of the original
+type may be accessed by a cast:
+
+```carbon
+class SongByTitle {
+  adapt Song;
+  fn Less(self, rhs: Self) -> bool {
+    return (self as Song).Title() < (rhs as Song).Title();
+  }
+}
+```
+
+An adapter can also preserve the API and interface implementations of the
+original type using `extend adapt`. For details on how an extending adapter
+implements interfaces that are implemented for the adapted type, as well as
+applications of adapters to generics, see
+[Adapting types](/docs/design/generics/details.md#adapting-types) in the
+generics design.
+
+**Comparison with other languages:** This is similar to the Rust idiom called
+"newtype", which is used to implement traits on types while avoiding
+[coherence](/docs/design/generics/terminology.md#coherence) problems, see
+[here](https://doc.rust-lang.org/book/ch19-03-advanced-traits.html#using-the-newtype-pattern-to-implement-external-traits-on-external-types)
+and
+[here](https://github.com/Ixrec/rust-orphan-rules#user-content-why-are-the-orphan-rules-controversial).
+Rust's mechanism doesn't directly support reusing implementations, though some
+of that is provided by macros defined in libraries.
+
+Rust also uses the newtype idiom to create types with additional invariants or
+other information encoded in the type
+([1](https://doc.rust-lang.org/rust-by-example/generics/new_types.html),
+[2](https://doc.rust-lang.org/book/ch19-04-advanced-types.html#using-the-newtype-pattern-for-type-safety-and-abstraction),
+[3](https://www.worthe-it.co.za/blog/2020-10-31-newtype-pattern-in-rust.html)).
+This is used to record in the type system that some data has passed validation
+checks, like `ValidDate` with the same data layout as `Date`. Or to record the
+units associated with a value, such as `Seconds` versus `Milliseconds` or `Feet`
+versus `Meters`.
+
+> **Future work:** We should have some way of restricting the casts between a
+> type and an adapter to address this use case. One possibility would be to add
+> the keyword `private` before `adapt`, so you might write `extend private adapt
+> Date;`.
+
+Haskell has a [`newtype` feature](https://wiki.haskell.org/Newtype) as well.
+Haskell's feature doesn't directly support reusing implementations either, but
+the most popular compiler provides it as
+[an extension](https://ghc.gitlab.haskell.org/ghc/doc/users_guide/exts/newtype_deriving.html).
+
 ### Destructors
 
 Every non-abstract type is _destructible_, meaning has a defined destructor
@@ -1577,7 +1858,7 @@ the `destroy` method:
 
 ```carbon
 class MyClass {
-  fn destroy[self: Self]() { ... }
+  fn destroy(self) { ... }
 }
 ```
 
@@ -1586,12 +1867,12 @@ or:
 ```carbon
 class MyClass {
   // Can modify `self` in the body.
-  fn destroy[ref self: Self]() { ... }
+  fn destroy(ref self) { ... }
 }
 ```
 
 If a class has no `destroy` method, it gets the default destructor, which is
-equivalent to `fn destroy[self: Self] { }`.
+equivalent to `fn destroy(self) { }`.
 
 The destructor for a class is run before the destructors of its data members.
 The data members are destroyed in reverse order of declaration. Derived classes
@@ -1609,9 +1890,9 @@ Destructors may be declared in class scope and then defined out-of-line:
 
 ```carbon
 class MyClass {
-  fn destroy[ref self: Self]();
+  fn destroy(ref self);
 }
-fn MyClass.destroy[ref self: Self]() { ... }
+fn MyClass.destroy(ref self) { ... }
 ```
 
 It is illegal to delete an instance of a derived class through a pointer to one
@@ -1623,12 +1904,12 @@ must be `override`:
 
 ```carbon
 base class MyBaseClass {
-  virtual fn destroy[ref self: Self]() { ... }
+  virtual fn destroy(ref self) { ... }
 }
 
 class MyDerivedClass {
   extend base: MyBaseClass;
-  override fn destroy[ref self: Self]() { ... }
+  override fn destroy(ref self) { ... }
 }
 ```
 
@@ -1649,8 +1930,8 @@ the destructor is virtual or non-virtual, determines which
     actually pointing to a derived class.
 
 **Note:** The names `Deletable` and `Destructible` are
-[**placeholders**](/proposals/p1154.md#type-of-type-naming) since they do not
-conform to the decision on
+[**placeholders**](/proposals/p001154-destructors.md#type-of-type-naming) since
+they do not conform to the decision on
 [question-for-leads issue #1058: "How should interfaces for core functionality be named?"](https://github.com/carbon-language/carbon-lang/issues/1058).
 
 | Class    | Destructor  | `Concrete` | `Deletable` | `Destructible` |
@@ -1678,24 +1959,23 @@ call the `UnsafeDelete` method instead. Note that you may not call
 ```
 interface Allocator {
   // ...
-  fn Delete[T:! Deletable, ref self: Self](p: T*);
-  fn UnsafeDelete[T:! Destructible, ref self: Self](p: T*);
+  fn Delete[T: Deletable](ref self, p: T*);
+  fn UnsafeDelete[T: Destructible](ref self, p: T*);
 }
 ```
 
 To pass a pointer to a base class without a virtual destructor to a
 checked-generic function expecting a `Deletable` type, use the
-`UnsafeAllowDelete`
-[type adapter](/docs/design/generics/details.md#adapting-types).
+`UnsafeAllowDelete` [type adapter](#adapters).
 
 ```
-class UnsafeAllowDelete(T:! Concrete) {
+class UnsafeAllowDelete(T: Concrete) {
   extend adapt T;
   impl as Deletable {}
 }
 
 // Example usage:
-fn RequiresDeletable[T:! Deletable](p: T*);
+fn RequiresDeletable[T: Deletable](p: T*);
 var x: MyExtensible;
 RequiresDeletable(&x as UnsafeAllowDelete(MyExtensible)*);
 ```
@@ -1728,18 +2008,18 @@ could potentially fail must be performed before the destructor is called.
 Unhandled failure during a destructor call will abort the program.
 
 **Future work:** Allow or require destructors to be declared as taking
-`[var self: Self]`.
+`(var self: Self)`.
 
 **Alternatives considered:**
 
--   [Types implement destructor interface](/proposals/p1154.md#types-implement-destructor-interface)
--   [Prevent virtual function calls in destructors](/proposals/p1154.md#prevent-virtual-function-calls-in-destructors)
--   [Allow functions to act as destructors](/proposals/p1154.md#allow-functions-to-act-as-destructors)
--   [Allow private destructors](/proposals/p1154.md#allow-private-destructors)
--   [Allow multiple conditional destructors](/proposals/p1154.md#allow-multiple-conditional-destructors)
--   [Don't distinguish safe and unsafe delete operations](/proposals/p1154.md#dont-distinguish-safe-and-unsafe-delete-operations)
--   [Don't allow unsafe delete](/proposals/p1154.md#dont-allow-unsafe-delete)
--   [Allow final destructors](/proposals/p1154.md#allow-final-destructors)
+-   [Types implement destructor interface](/proposals/p001154-destructors.md#types-implement-destructor-interface)
+-   [Prevent virtual function calls in destructors](/proposals/p001154-destructors.md#prevent-virtual-function-calls-in-destructors)
+-   [Allow functions to act as destructors](/proposals/p001154-destructors.md#allow-functions-to-act-as-destructors)
+-   [Allow private destructors](/proposals/p001154-destructors.md#allow-private-destructors)
+-   [Allow multiple conditional destructors](/proposals/p001154-destructors.md#allow-multiple-conditional-destructors)
+-   [Don't distinguish safe and unsafe delete operations](/proposals/p001154-destructors.md#dont-distinguish-safe-and-unsafe-delete-operations)
+-   [Don't allow unsafe delete](/proposals/p001154-destructors.md#dont-allow-unsafe-delete)
+-   [Allow final destructors](/proposals/p001154-destructors.md#allow-final-destructors)
 
 ### Access control
 
@@ -1781,7 +2061,7 @@ and [D](https://wiki.dlang.org/Access_specifiers_and_visibility).
 **References:** Proposal
 [#561: Basic classes](https://github.com/carbon-language/carbon-lang/pull/561)
 included the decision that
-[members default to publicly accessible](/proposals/p0561.md#access-control)
+[members default to publicly accessible](/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md#access-control)
 originally asked in issue
 [#665](https://github.com/carbon-language/carbon-lang/issues/665).
 
@@ -1792,7 +2072,7 @@ As in C++, `private` means only accessible to members of the class and any
 
 ```carbon
 class Point {
-  fn Distance[self: Self]() -> f32;
+  fn Distance(self) -> f32;
   // These are only accessible to members of `Point`.
   private var x: f32;
   private var y: f32;
@@ -1808,7 +2088,7 @@ C++ and is more orthogonal.
 **Future work:** `private` will give the member internal linkage unless it needs
 to be external because it is used in an inline method or template. We may in the
 future
-[add a way to specify internal linkage explicitly](/proposals/p0722.md#specifying-linkage-as-part-of-the-access-modifier).
+[add a way to specify internal linkage explicitly](/proposals/p000722-nominal-classes-and-methods.md#specifying-linkage-as-part-of-the-access-modifier).
 
 **Open questions:** Using `private` to mean "restricted to this class" matches
 C++. Other languages support restricting to different scopes:
@@ -1830,13 +2110,13 @@ derived classes, and any [friends](#friends).
 ```
 base class MyBaseClass {
   protected fn HelperClassFunction(x: i32) -> i32;
-  protected fn HelperMethod[self: Self](x: i32) -> i32;
+  protected fn HelperMethod(self, x: i32) -> i32;
   protected var data: i32;
 }
 
 class MyDerivedClass {
   extend base: MyBaseClass;
-  fn UsesProtected[ref self: Self]() {
+  fn UsesProtected(ref self) {
     // Can access protected members in derived class
     var x: i32 = HelperClassFunction(3);
     self.data = self.HelperMethod(x);
@@ -2004,12 +2284,12 @@ different type than `DynPtr(MyInterface)` since the receiver input to the
 function members of the vtable for the former does not match those in the
 witness table for the latter.
 
-#### Overloaded methods
+#### Overloaded member functions
 
-We allow a derived class to define a [class function](#class-functions) with the
-same name as a class function in the base class. For example, we expect it to be
-pretty common to have a constructor function named `Create` at all levels of the
-type hierarchy.
+We allow a derived class to define a member function with the same name as a
+member function in the base class when neither are methods. For example, we
+expect it to be common to have a constructor function named `Make` at all levels
+of the type hierarchy.
 
 Beyond that, we may want some rules or restrictions about defining methods in a
 derived class with the same name as a base class method without overriding it.
@@ -2217,98 +2497,117 @@ the type of `U.x`."
 
 -   [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257)
 
-    -   [Require compile-time-proven initialization](/proposals/p0257.md#require-compile-time-proven-initialization)
-    -   [C and C++ uninitialized](/proposals/p0257.md#c-and-c-uninitialized)
-    -   [Allow passing unformed objects to parameters or returning them?](/proposals/p0257.md#allow-passing-unformed-objects-to-parameters-or-returning-them)
-    -   [Allow assigning an unformed object to another unformed object?](/proposals/p0257.md#allow-assigning-an-unformed-object-to-another-unformed-object)
-    -   [Fully destructive move (Rust)](/proposals/p0257.md#fully-destructive-move-rust)
-    -   [Completely non-destructive move (C++)](/proposals/p0257.md#completely-non-destructive-move-c)
-    -   [Named return variable in place of a return type](/proposals/p0257.md#named-return-variable-in-place-of-a-return-type)
-    -   [Allow unformed members](/proposals/p0257.md#allow-unformed-members)
+    -   [Require compile-time-proven initialization](/proposals/p000257-initialization-of-memory-and-variables.md#require-compile-time-proven-initialization)
+    -   [C and C++ uninitialized](/proposals/p000257-initialization-of-memory-and-variables.md#c-and-c-uninitialized)
+    -   [Allow passing unformed objects to parameters or returning them?](/proposals/p000257-initialization-of-memory-and-variables.md#allow-passing-unformed-objects-to-parameters-or-returning-them)
+    -   [Allow assigning an unformed object to another unformed object?](/proposals/p000257-initialization-of-memory-and-variables.md#allow-assigning-an-unformed-object-to-another-unformed-object)
+    -   [Fully destructive move (Rust)](/proposals/p000257-initialization-of-memory-and-variables.md#fully-destructive-move-rust)
+    -   [Completely non-destructive move (C++)](/proposals/p000257-initialization-of-memory-and-variables.md#completely-non-destructive-move-c)
+    -   [Named return variable in place of a return type](/proposals/p000257-initialization-of-memory-and-variables.md#named-return-variable-in-place-of-a-return-type)
+    -   [Allow unformed members](/proposals/p000257-initialization-of-memory-and-variables.md#allow-unformed-members)
 
 -   [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/pull/561)
 
     -   [Early proposal #98](https://github.com/carbon-language/carbon-lang/pull/98)
-    -   [Interfaces implemented for anonymous data classes](/proposals/p0561.md#interfaces-implemented-for-anonymous-data-classes)
-    -   [Access control](/proposals/p0561.md#access-control)
-    -   [Introducer for structural data class types](/proposals/p0561.md#introducer-for-structural-data-class-types)
-    -   [Terminology](/proposals/p0561.md#terminology)
+    -   [Interfaces implemented for anonymous data classes](/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md#interfaces-implemented-for-anonymous-data-classes)
+    -   [Access control](/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md#access-control)
+    -   [Introducer for structural data class types](/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md#introducer-for-structural-data-class-types)
+    -   [Terminology](/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md#terminology)
 
 -   [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/pull/722)
 
-    -   [Method syntax](/proposals/p0722.md#method-syntax)
-    -   [Marking mutating methods at the call site](/proposals/p0722.md#marking-mutating-methods-at-the-call-site)
-    -   [Differences between functions and methods](/proposals/p0722.md#differences-between-functions-and-methods)
-    -   [Specifying linkage as part of the access modifier](/proposals/p0722.md#specifying-linkage-as-part-of-the-access-modifier)
-    -   [Nominal data class](/proposals/p0722.md#nominal-data-class)
-    -   [Let constants](/proposals/p0722.md#let-constants)
+    -   [Method syntax](/proposals/p000722-nominal-classes-and-methods.md#method-syntax)
+    -   [Marking mutating methods at the call site](/proposals/p000722-nominal-classes-and-methods.md#marking-mutating-methods-at-the-call-site)
+    -   [Differences between functions and methods](/proposals/p000722-nominal-classes-and-methods.md#differences-between-functions-and-methods)
+    -   [Specifying linkage as part of the access modifier](/proposals/p000722-nominal-classes-and-methods.md#specifying-linkage-as-part-of-the-access-modifier)
+    -   [Nominal data class](/proposals/p000722-nominal-classes-and-methods.md#nominal-data-class)
+    -   [Let constants](/proposals/p000722-nominal-classes-and-methods.md#let-constants)
+
+-   [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/pull/731)
+
+    -   [`adaptor` instead of `adapter`](/proposals/p000731-generics-details-2-adapters-associated-types-parameterized-interfaces.md#adaptor-instead-of-adapter)
 
 -   [#777: Inheritance](https://github.com/carbon-language/carbon-lang/pull/777)
 
-    -   [Classes are final by default](/proposals/p0777.md#classes-are-final-by-default)
-    -   [Allow keywords to be written when they would have no effect](/proposals/p0777.md#allow-keywords-to-be-written-when-they-would-have-no-effect)
-    -   [Different virtual override keywords](/proposals/p0777.md#different-virtual-override-keywords)
-    -   [Different virtual override keyword placement](/proposals/p0777.md#different-virtual-override-keyword-placement)
-    -   [Final methods](/proposals/p0777.md#final-methods)
-    -   [Constructors](/proposals/p0777.md#constructors)
-    -   [Implicit abstract classes](/proposals/p0777.md#implicit-abstract-classes)
-    -   [No extensible objects with non-virtual destructors](/proposals/p0777.md#no-extensible-objects-with-non-virtual-destructors)
-    -   [Separate "exact" and "or derived" variations on types](/proposals/p0777.md#separate-exact-and-or-derived-variations-on-types)
-    -   [Separate "exact" and "or derived" variations on pointers](/proposals/p0777.md#separate-exact-and-or-derived-variations-on-pointers)
+    -   [Classes are final by default](/proposals/p000777-inheritance.md#classes-are-final-by-default)
+    -   [Allow keywords to be written when they would have no effect](/proposals/p000777-inheritance.md#allow-keywords-to-be-written-when-they-would-have-no-effect)
+    -   [Different virtual override keywords](/proposals/p000777-inheritance.md#different-virtual-override-keywords)
+    -   [Different virtual override keyword placement](/proposals/p000777-inheritance.md#different-virtual-override-keyword-placement)
+    -   [Final methods](/proposals/p000777-inheritance.md#final-methods)
+    -   [Constructors](/proposals/p000777-inheritance.md#constructors)
+    -   [Implicit abstract classes](/proposals/p000777-inheritance.md#implicit-abstract-classes)
+    -   [No extensible objects with non-virtual destructors](/proposals/p000777-inheritance.md#no-extensible-objects-with-non-virtual-destructors)
+    -   [Separate "exact" and "or derived" variations on types](/proposals/p000777-inheritance.md#separate-exact-and-or-derived-variations-on-types)
+    -   [Separate "exact" and "or derived" variations on pointers](/proposals/p000777-inheritance.md#separate-exact-and-or-derived-variations-on-pointers)
 
 -   [#875: Principle: Information accumulation](https://github.com/carbon-language/carbon-lang/pull/875)
 
     -   Allow information to be used before it is provided
-        [globally](/proposals/p0875.md#strict-global-consistency),
-        [within a file](/proposals/p0875.md#context-sensitive-local-consistency),
+        [globally](/proposals/p000875-principle-information-accumulation.md#strict-global-consistency),
+        [within a file](/proposals/p000875-principle-information-accumulation.md#context-sensitive-local-consistency),
         or
-        [within a top-level declaration](/proposals/p0875.md#top-down-with-minimally-deferred-type-checking).
-    -   [Do not allow inline method bodies to use members before they are declared](/proposals/p0875.md#strict-top-down)
-    -   [Do not allow separate declaration and definition](/proposals/p0875.md#disallow-separate-declaration-and-definition)
+        [within a top-level declaration](/proposals/p000875-principle-information-accumulation.md#top-down-with-minimally-deferred-type-checking).
+    -   [Do not allow inline method bodies to use members before they are declared](/proposals/p000875-principle-information-accumulation.md#strict-top-down)
+    -   [Do not allow separate declaration and definition](/proposals/p000875-principle-information-accumulation.md#disallow-separate-declaration-and-definition)
 
 -   [#981: Implicit conversions for aggregates](https://github.com/carbon-language/carbon-lang/pull/981)
 
-    -   [Field order is not significant](/proposals/p0981.md#field-order-is-not-significant)
-    -   [Different field orders are incompatible](/proposals/p0981.md#different-field-orders-are-incompatible)
-    -   [Explicit instead of implicit conversions](/proposals/p0981.md#explicit-instead-of-implicit-conversions)
+    -   [Field order is not significant](/proposals/p000981-implicit-conversions-for-aggregates.md#field-order-is-not-significant)
+    -   [Different field orders are incompatible](/proposals/p000981-implicit-conversions-for-aggregates.md#different-field-orders-are-incompatible)
+    -   [Explicit instead of implicit conversions](/proposals/p000981-implicit-conversions-for-aggregates.md#explicit-instead-of-implicit-conversions)
 
 -   [#1154: Destructors](https://github.com/carbon-language/carbon-lang/pull/1154)
 
-    -   [Types implement destructor interface](/proposals/p1154.md#types-implement-destructor-interface)
-    -   [Prevent virtual function calls in destructors](/proposals/p1154.md#prevent-virtual-function-calls-in-destructors)
-    -   [Allow functions to act as destructors](/proposals/p1154.md#allow-functions-to-act-as-destructors)
-    -   [Allow private destructors](/proposals/p1154.md#allow-private-destructors)
-    -   [Allow multiple conditional destructors](/proposals/p1154.md#allow-multiple-conditional-destructors)
-    -   [Facet type naming](/proposals/p1154.md#type-of-type-naming)
-    -   [Other approaches to extensible classes without vtables](/proposals/p1154.md#other-approaches-to-extensible-classes-without-vtables)
+    -   [Types implement destructor interface](/proposals/p001154-destructors.md#types-implement-destructor-interface)
+    -   [Prevent virtual function calls in destructors](/proposals/p001154-destructors.md#prevent-virtual-function-calls-in-destructors)
+    -   [Allow functions to act as destructors](/proposals/p001154-destructors.md#allow-functions-to-act-as-destructors)
+    -   [Allow private destructors](/proposals/p001154-destructors.md#allow-private-destructors)
+    -   [Allow multiple conditional destructors](/proposals/p001154-destructors.md#allow-multiple-conditional-destructors)
+    -   [Facet type naming](/proposals/p001154-destructors.md#type-of-type-naming)
+    -   [Other approaches to extensible classes without vtables](/proposals/p001154-destructors.md#other-approaches-to-extensible-classes-without-vtables)
 
 -   [#2107: Clarify rules around `Self` and `.Self`](https://github.com/carbon-language/carbon-lang/pull/2107)
 
-    -   [`Self` not a keyword](/proposals/p2107.md#self-not-a-keyword)
-    -   [Make `Self` a member of all types](/proposals/p2107.md#make-self-a-member-of-all-types)
-    -   [`where` operator could be associative](/proposals/p2107.md#where-operator-could-be-associative)
+    -   [`Self` not a keyword](/proposals/p002107-clarify-rules-around-self-and-self.md#self-not-a-keyword)
+    -   [Make `Self` a member of all types](/proposals/p002107-clarify-rules-around-self-and-self.md#make-self-a-member-of-all-types)
+    -   [`where` operator could be associative](/proposals/p002107-clarify-rules-around-self-and-self.md#where-operator-could-be-associative)
 
 -   [#2287: Allow unqualified name lookup for class members](https://github.com/carbon-language/carbon-lang/pull/2287)
 
-    -   [No unqualified lookup when defining outside a scope](/proposals/p2287.md#no-unqualified-lookup-when-defining-outside-a-scope)
+    -   [No unqualified lookup when defining outside a scope](/proposals/p002287-allow-unqualified-name-lookup.md#no-unqualified-lookup-when-defining-outside-a-scope)
 
 -   [#2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/pull/2760)
 
-    -   [Use `extends` instead of `extend`](/proposals/p2760.md#use-extends-instead-of-extend)
-    -   [List base class in class declaration](/proposals/p2760.md#list-base-class-in-class-declaration)
+    -   [Use `extends` instead of `extend`](/proposals/p002760-consistent-class-and-interface-syntax.md#use-extends-instead-of-extend)
+    -   [List base class in class declaration](/proposals/p002760-consistent-class-and-interface-syntax.md#list-base-class-in-class-declaration)
+    -   [Continue to use `adapter` or `adaptor` instead of `adapt`](/proposals/p002760-consistent-class-and-interface-syntax.md#continue-to-use-adapter-or-adaptor-instead-of-adapt)
+    -   [Use some other syntax for extending adapters](/proposals/p002760-consistent-class-and-interface-syntax.md#use-some-other-syntax-for-extending-adapters)
 
 -   [#5017: Destructor syntax](https://github.com/carbon-language/carbon-lang/pull/5017)
 
-    -   [Destructor syntax options](/proposals/p5017.md#destructor-syntax-options)
-    -   [Destructor name options](/proposals/p5017.md#destructor-name-options)
+    -   [Destructor syntax options](/proposals/p005017-destructor-syntax.md#destructor-syntax-options)
+    -   [Destructor name options](/proposals/p005017-destructor-syntax.md#destructor-name-options)
 
 -   [#6008: Replace `impl fn` with `override fn`](https://github.com/carbon-language/carbon-lang/pull/6008)
+
+-   [#7016: Updating `self` syntax and adding `static` fields](https://github.com/carbon-language/carbon-lang/pull/7016)
+
+    -   [Don't put `self` in either parameter list](/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md#dont-put-self-in-either-parameter-list)
+    -   [`self` syntax in the deduced parameter list `[]`](/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md#self-syntax-in-the-deduced-parameter-list-)
+    -   [`class` modifier for non-instance member variables and functions](/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md#class-modifier-for-non-instance-member-variables-and-functions)
+    -   [Alternative keywords for non-instance member variables](/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md#alternative-keywords-for-non-instance-member-variables)
+        -   [`shared`](/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md#shared)
+        -   [`global`](/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md#global)
+    -   [`static` for non-instance member functions](/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md#static-for-non-instance-member-functions)
+    -   [`static` for package- and namespace-scope variables](/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md#static-for-package--and-namespace-scope-variables)
+    -   [Distinct `method` introducer](/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md#distinct-method-introducer)
 
 ## References
 
 -   [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257)
 -   [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/pull/561)
 -   [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/pull/722)
+-   [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/pull/731)
 -   [#777: Inheritance](https://github.com/carbon-language/carbon-lang/pull/777)
 -   [#875: Principle: Information accumulation](https://github.com/carbon-language/carbon-lang/pull/875)
 -   [#981: Implicit conversions for aggregates](https://github.com/carbon-language/carbon-lang/pull/981)
@@ -2316,4 +2615,7 @@ the type of `U.x`."
 -   [#2107: Clarify rules around `Self` and `.Self`](https://github.com/carbon-language/carbon-lang/pull/2107)
 -   [#2287: Allow unqualified name lookup for class members](https://github.com/carbon-language/carbon-lang/pull/2287)
 -   [#2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/pull/2760)
+-   [#3762: Merging forward declarations](https://github.com/carbon-language/carbon-lang/pull/3762)
+-   [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/pull/3763)
 -   [#5017: Destructor syntax](https://github.com/carbon-language/carbon-lang/pull/5017)
+-   [#7016: Updating `self` syntax and adding `static` fields](https://github.com/carbon-language/carbon-lang/pull/7016)

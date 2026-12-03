@@ -17,7 +17,7 @@ namespace Carbon::Check {
 Context::Context(DiagnosticEmitterBase* emitter,
                  Parse::GetTreeAndSubtreesFn tree_and_subtrees_getter,
                  SemIR::File* sem_ir, int imported_ir_count, int total_ir_count,
-                 llvm::raw_ostream* vlog_stream)
+                 llvm::raw_ostream* vlog_stream, bool mangle_string_fingerprint)
     : emitter_(emitter),
       tree_and_subtrees_getter_(tree_and_subtrees_getter),
       sem_ir_(sem_ir),
@@ -33,13 +33,15 @@ Context::Context(DiagnosticEmitterBase* emitter,
       deferred_definition_worklist_(vlog_stream),
       generic_region_stack_(vlog_stream),
       vtable_stack_("vtable_stack_", *sem_ir, vlog_stream),
-      check_ir_map_(CheckIRToImpportIRStore::MakeWithExplicitSize(
+      check_ir_map_(CheckIRToImportIRStore::MakeWithExplicitSize(
           total_ir_count_, SemIR::ImportIRId::None)),
       global_init_(this),
       region_stack_([this](SemIR::LocId loc_id, std::string label) {
         TODO(loc_id, label);
       }),
-      core_identifiers_(&identifiers()) {
+      core_identifiers_(&identifiers()),
+      mangle_string_fingerprint_(mangle_string_fingerprint),
+      identified_facet_types_(sem_ir->check_ir_id()) {
   // Prepare fields which relate to the number of IRs available for import.
   import_irs().Reserve(imported_ir_count);
   import_ir_constant_values_.reserve(imported_ir_count);
@@ -73,12 +75,14 @@ auto Context::VerifyOnFinish() const -> void {
   vtable_stack_.VerifyOnFinish();
   region_stack_.VerifyOnFinish();
   CARBON_CHECK(impl_lookup_stack_.empty());
+  CARBON_CHECK(declaring_impl_decls_.empty());
+  CARBON_CHECK(eval_impl_lookup_to_identified_witness_ == 0);
   CARBON_CHECK(return_form_expr_ == std::nullopt);
+  CARBON_CHECK(impl_definition_stack_.empty());
 
 #ifndef NDEBUG
   if (auto verify = sem_ir_->Verify(); !verify.ok()) {
-    CARBON_FATAL("{0}Built invalid semantics IR: {1}\n", sem_ir_,
-                 verify.error());
+    CARBON_FATAL("Built invalid SemIR: {0}\n", verify.error());
   }
 #endif
 }

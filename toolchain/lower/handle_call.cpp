@@ -269,7 +269,7 @@ static auto StoreArrayAsStdInitializerList(FunctionContext& context,
       context.GetTypeIdOfInst(array_inst_id);
   auto array_type = array_type_file->types().GetAs<SemIR::ArrayType>(
       array_type_file->types().GetObjectRepr(array_type_id));
-  auto array_bound = array_type_file->GetArrayBoundValue(array_type.bound_id);
+  auto array_bound = array_type_file->GetZExtIntValue(array_type.bound_id);
   CARBON_CHECK(array_bound, "Array type with non-constant bound");
 
   // Store the array pointer in the first element of the initializer list.
@@ -329,6 +329,12 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
 
     case SemIR::BuiltinFunctionKind::NoOp:
       return;
+
+    case SemIR::BuiltinFunctionKind::MakeUninitialized: {
+      context.SetLocal(inst_id,
+                       llvm::PoisonValue::get(context.GetTypeOfInst(inst_id)));
+      return;
+    }
 
     case SemIR::BuiltinFunctionKind::PrimitiveCopy:
       context.SetLocal(inst_id, context.GetValue(arg_ids[0]));
@@ -405,6 +411,7 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
       return;
     }
 
+    case SemIR::BuiltinFunctionKind::ArrayMakeType:
     case SemIR::BuiltinFunctionKind::BoolMakeType:
     case SemIR::BuiltinFunctionKind::CharLiteralMakeType:
     case SemIR::BuiltinFunctionKind::FloatLiteralMakeType:
@@ -423,6 +430,33 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
                        CreateExtOrTrunc(context, context.GetValue(arg_ids[0]),
                                         context.GetTypeOfInst(inst_id),
                                         IsSignedInt(context, arg_ids[0])));
+      return;
+    }
+    case SemIR::BuiltinFunctionKind::IntConvertFloat: {
+      auto* operand = context.GetValue(arg_ids[0]);
+      auto* dest_type = context.GetTypeOfInst(inst_id);
+      bool is_signed = IsSignedInt(context, arg_ids[0]);
+      context.SetLocal(
+          inst_id, is_signed
+                       ? context.builder().CreateSIToFP(operand, dest_type)
+                       : context.builder().CreateUIToFP(operand, dest_type));
+      return;
+    }
+    case SemIR::BuiltinFunctionKind::FloatConvert: {
+      auto* operand = context.GetValue(arg_ids[0]);
+      auto* dest_type = context.GetTypeOfInst(inst_id);
+      context.SetLocal(inst_id,
+                       context.builder().CreateFPCast(operand, dest_type));
+      return;
+    }
+    case SemIR::BuiltinFunctionKind::FloatConvertInt: {
+      auto* operand = context.GetValue(arg_ids[0]);
+      auto* dest_type = context.GetTypeOfInst(inst_id);
+      bool is_signed = IsSignedInt(context, inst_id);
+      context.SetLocal(
+          inst_id, is_signed
+                       ? context.builder().CreateFPToSI(operand, dest_type)
+                       : context.builder().CreateFPToUI(operand, dest_type));
       return;
     }
 
@@ -541,9 +575,22 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
       return;
     }
 
-    case SemIR::BuiltinFunctionKind::CharConvertChecked:
+    case SemIR::BuiltinFunctionKind::CharLiteralAdd:
+    case SemIR::BuiltinFunctionKind::CharLiteralConvertChar:
+    case SemIR::BuiltinFunctionKind::CharLiteralConvertInt:
+    case SemIR::BuiltinFunctionKind::CharLiteralEq:
+    case SemIR::BuiltinFunctionKind::CharLiteralGreater:
+    case SemIR::BuiltinFunctionKind::CharLiteralGreaterEq:
+    case SemIR::BuiltinFunctionKind::CharLiteralLess:
+    case SemIR::BuiltinFunctionKind::CharLiteralLessEq:
+    case SemIR::BuiltinFunctionKind::CharLiteralNeq:
+    case SemIR::BuiltinFunctionKind::CharLiteralSubChar:
+    case SemIR::BuiltinFunctionKind::CharLiteralSubInt:
     case SemIR::BuiltinFunctionKind::FloatConvertChecked:
-    case SemIR::BuiltinFunctionKind::IntConvertChecked: {
+    case SemIR::BuiltinFunctionKind::IntAddCharLiteral:
+    case SemIR::BuiltinFunctionKind::IntConvertCharLiteral:
+    case SemIR::BuiltinFunctionKind::IntConvertChecked:
+    case SemIR::BuiltinFunctionKind::IntConvertFloatChecked: {
       // TODO: Check this statically.
       CARBON_CHECK(builtin_kind.IsCompTimeOnly(
           context.sem_ir(), arg_ids,
@@ -585,9 +632,8 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
 
 static auto HandleVirtualCall(FunctionContext& context,
                               llvm::ArrayRef<llvm::Value*> args,
-                              const SemIR::File* callee_file,
                               const SemIR::Function& function,
-                              const SemIR::CalleeFunction& callee_function)
+                              const FunctionInfo& function_info)
     -> llvm::CallInst* {
   CARBON_CHECK(!args.empty(),
                "Virtual functions must have at least one parameter");
@@ -603,12 +649,10 @@ static auto HandleVirtualCall(FunctionContext& context,
   auto* i32_type = llvm::IntegerType::getInt32Ty(context.llvm_context());
   auto* pointer_type =
       llvm::PointerType::get(context.llvm_context(), /* address space */ 0);
-  auto function_info =
-      context.GetFileContext(callee_file)
-          .GetOrCreateFunctionInfo(callee_function.function_id,
-                                   callee_function.resolved_specific_id);
   llvm::Value* virtual_fn;
-  if (function.clang_decl_id.has_value()) {
+  const auto* clang_decl =
+      context.sem_ir().clang_decls().Lookup(function.first_decl_id());
+  if (clang_decl && clang_decl->is_imported) {
     // Use absolute vtables for clang interop - the itanium vtable contains
     // function pointers.
     auto* virtual_function_pointer_address = context.builder().CreateGEP(
@@ -634,7 +678,7 @@ static auto HandleVirtualCall(FunctionContext& context,
          llvm::ConstantInt::get(
              i32_type, static_cast<uint64_t>(function.virtual_index) * 4)});
   }
-  return context.builder().CreateCall(function_info->type, virtual_fn, args);
+  return context.builder().CreateCall(function_info.type, virtual_fn, args);
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
@@ -649,10 +693,15 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
   // list.
   FunctionContext::InstInFile callee = {.file = &context.sem_ir(),
                                         .inst_id = inst.callee_id};
-  if (auto bound_method = context.sem_ir().insts().TryGetAs<SemIR::BoundMethod>(
-          callee.inst_id)) {
+  if (auto bound_method = SemIR::TryGetCalleeAsBoundMethod(
+          context.sem_ir(), callee.inst_id, SemIR::SpecificId::None)) {
     callee.inst_id = bound_method->function_decl_id;
   }
+
+  // Find the callee that the call instruction was type-checked against. This
+  // determines the meaning of the `arg_ids`.
+  auto inst_callee_function =
+      SemIR::GetCalleeAsFunction(*callee.file, callee.inst_id);
 
   // Map to the callee in the specific. This might be in a different file than
   // the one we're currently lowering.
@@ -662,7 +711,9 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
         callee.inst_id);
     callee.file = const_file;
     callee.inst_id = const_file->constant_values().GetInstIdIfValid(const_id);
-    CARBON_CHECK(callee.inst_id.has_value());
+    CARBON_CHECK(callee.inst_id.has_value(),
+                 "Missing callee lowering call to {0}",
+                 context.sem_ir().insts().Get(inst.callee_id));
   }
 
   auto callee_function =
@@ -674,29 +725,46 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
                                       callee_function.function_id,
                                       callee_function.resolved_specific_id);
 
-  if (auto builtin_kind = function.builtin_function_kind();
+  if (auto builtin_kind = function.GetBuiltinFunctionKind(*callee.file);
       builtin_kind != SemIR::BuiltinFunctionKind::None) {
     HandleBuiltinCall(context, inst_id, builtin_kind, arg_ids);
     return;
   }
 
-  auto& function_info =
+  // Get the function info for the callee. If the callee has incomplete types,
+  // fall back to using the information from the call instruction.
+  const auto& function_info =
       context.GetFileContext(callee.file)
           .GetOrCreateFunctionInfo(callee_function.function_id,
-                                   callee_function.resolved_specific_id);
+                                   callee_function.resolved_specific_id,
+                                   &context.GetFileContext(&context.sem_ir()),
+                                   inst_callee_function.function_id,
+                                   inst_callee_function.resolved_specific_id);
+  CARBON_CHECK(!function_info->inexact,
+               "Attempting to emit call to inexact function: {0}",
+               *function_info->llvm_function);
 
   // Lower args in the LLVM parameter order, rather than the SemIR parameter
   // order.
   std::vector<llvm::Value*> args;
-  for (auto param_pattern_id : function_info->lowered_param_pattern_ids) {
-    auto sem_ir_index = callee.file->insts()
-                            .GetAs<SemIR::AnyParamPattern>(param_pattern_id)
-                            .index.index;
-    args.push_back(context.GetValue(arg_ids[sem_ir_index]));
+  bool args_ok = true;
+  // TODO: We should be able to use function_info->type unconditionally, but
+  // that seems to sometimes have the wrong value for C++ thunks.
+  auto* callee_type = function_info->llvm_function != nullptr
+                          ? function_info->llvm_function->getFunctionType()
+                          : function_info->type;
+  for (auto index : function_info->lowered_param_indices) {
+    args.push_back(context.GetValue(arg_ids[index.index]));
+
+    if (args.size() > callee_type->getNumParams() ||
+        callee_type->getParamType(args.size() - 1) != args.back()->getType()) {
+      args_ok = false;
+    }
   }
+  args_ok &= args.size() == callee_type->getNumParams();
 
   llvm::CallInst* call;
-  if (function.virtual_modifier == SemIR::Function::VirtualModifier::None) {
+  if (function.virtual_index == -1) {
     auto* llvm_callee = function_info->llvm_function;
     auto describe_call = [&] {
       RawStringOstream out;
@@ -712,12 +780,18 @@ auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
       llvm_callee->print(out);
       return out.TakeStr();
     };
-    CARBON_CHECK(llvm_callee->arg_size() == args.size(),
-                 "Argument count mismatch: {0}", describe_call());
-    call = context.builder().CreateCall(llvm_callee, args);
+    CARBON_CHECK(args_ok, "Argument mismatch: {0}", describe_call());
+    if (function.special_function_kind ==
+        SemIR::Function::SpecialFunctionKind::CppFunctionPointerThunk) {
+      llvm::ArrayRef<llvm::Value*> args_ref = args;
+      llvm::Value* callee_ptr = args_ref.consume_front();
+      call =
+          context.builder().CreateCall(function_info->type, callee_ptr, args);
+    } else {
+      call = context.builder().CreateCall(llvm_callee, args);
+    }
   } else {
-    call = HandleVirtualCall(context, args, callee.file, function,
-                             callee_function);
+    call = HandleVirtualCall(context, args, function, *function_info);
   }
 
   context.SetLocal(inst_id, call);

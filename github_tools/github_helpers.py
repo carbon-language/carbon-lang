@@ -10,13 +10,13 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 """
 
 import argparse
-from collections.abc import Generator
 import os
-from typing import Optional
+from collections.abc import Generator
+from typing import Any, Optional, cast
 
 # https://pypi.org/project/gql/
-import gql  # type: ignore
-import gql.transport.requests  # type: ignore
+import gql
+import gql.transport.requests
 
 _ENV_TOKEN = "GITHUB_ACCESS_TOKEN"
 
@@ -55,16 +55,23 @@ class Client:
         )
         self._client = gql.Client(transport=transport)
 
-    def execute(self, query: str) -> dict:
+    def execute(
+        self, query: str, variable_values: Optional[dict[str, Any]] = None
+    ) -> dict[str, Any]:
         """Runs a query."""
-        return self._client.execute(gql.gql(query))  # type: ignore
+        return cast(
+            dict[str, Any],
+            self._client.execute(
+                gql.gql(query), variable_values=variable_values
+            ),
+        )
 
     def execute_and_paginate(
         self,
         query: str,
         path: tuple[str, ...],
-        first_page: Optional[dict] = None,
-    ) -> Generator[dict, None, None]:
+        first_page: Optional[dict[str, Any]] = None,
+    ) -> Generator[dict[str, Any], None, None]:
         """Runs a query with pagination.
 
         Arguments:

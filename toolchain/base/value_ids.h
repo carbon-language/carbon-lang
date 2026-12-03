@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_BASE_VALUE_IDS_H_
 #define CARBON_TOOLCHAIN_BASE_VALUE_IDS_H_
 
+#include <string>
+
 #include "common/check.h"
 #include "common/ostream.h"
 #include "llvm/ADT/APInt.h"
@@ -25,11 +27,11 @@ namespace Carbon {
 // TODO: Address this by using a different representation in SemIR.
 struct Real : public Printable<Real> {
   auto Print(llvm::raw_ostream& output_stream) const -> void {
-    mantissa.print(output_stream, /*isSigned=*/false);
+    mantissa.print(output_stream, /*isSigned=*/true);
     output_stream << "*" << (is_decimal ? "10" : "2") << "^" << exponent;
   }
 
-  // The mantissa, represented as an unsigned integer.
+  // The mantissa, represented as a signed integer.
   llvm::APInt mantissa;
 
   // The exponent, represented as a signed integer.

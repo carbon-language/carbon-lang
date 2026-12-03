@@ -52,15 +52,15 @@ left-to-right with all of them.
 Its semantics are defined in terms of the following interfaces:
 
 ```
-interface IndexWith(SubscriptType:! type) {
-  let ElementType:! type;
-  fn At[bound self: Self](subscript: SubscriptType) -> val ElementType;
-  fn Ref[bound ref self: Self](subscript: SubscriptType) -> ref ElementType;
+interface IndexWith(SubscriptType: type) {
+  let ElementType: type;
+  fn At(self, subscript: SubscriptType) -> val ElementType;
+  fn Ref(ref self, subscript: SubscriptType) -> ref ElementType;
 }
 
-interface IndirectIndexWith(SubscriptType:! type) {
+interface IndirectIndexWith(SubscriptType: type) {
   require Self impls IndexWith(SubscriptType);
-  fn Ref[bound self: Self](subscript: SubscriptType) -> ref ElementType;
+  fn Ref(self, subscript: SubscriptType) -> ref ElementType;
 }
 ```
 
@@ -81,13 +81,13 @@ implement `IndirectIndexWith(I)`:
 
 ```
 final impl forall
-    [SubscriptType:! type, T:! IndirectIndexWith(SubscriptType)]
+    [SubscriptType: type, T: IndirectIndexWith(SubscriptType)]
     T as IndexWith(SubscriptType) {
   where ElementType = T.(IndirectIndexWith(SubscriptType).ElementType);
-  fn At[bound self: Self](subscript: SubscriptType) -> val ElementType {
+  fn At(self, subscript: SubscriptType) -> val ElementType {
     return self.(IndirectIndexWith(SubscriptType).Ref)(index);
   }
-  fn Ref[bound ref self: Self](subscript: SubscriptType) -> ref ElementType {
+  fn Ref(ref self, subscript: SubscriptType) -> ref ElementType {
     return self.(IndirectIndexWith(SubscriptType).Ref)(index);
   }
 }
@@ -101,11 +101,11 @@ its own definitions of `IndexWith.At` and `IndexWith.Ref`.
 An array type could implement subscripting like so:
 
 ```
-class Array(template T:! type) {
+class Array(template T: type, template N: i64) {
   impl as IndexWith(like i64) {
-    let ElementType:! type = T;
-    fn At[bound self: Self](subscript: i64) -> val T;
-    fn Ref[bound ref self: Self](subscript: i64) -> ref T;
+    let ElementType: type = T;
+    fn At(self, subscript: i64) -> val T;
+    fn Ref(ref self, subscript: i64) -> ref T;
   }
 }
 ```
@@ -113,21 +113,21 @@ class Array(template T:! type) {
 And a type such as `std::span` could look like this:
 
 ```
-class Span(T:! type) {
+class Span(T: type) {
   impl as IndirectIndexWith(like i64) {
-    let ElementType:! type = T;
-    fn Ref[bound ref self: Self](subscript: i64) -> ref T;
+    let ElementType: type = T;
+    fn Ref(ref self, subscript: i64) -> ref T;
   }
 }
 ```
 
 ## Alternatives considered
 
--   [Different subscripting syntaxes](/proposals/p2274.md#different-subscripting-syntaxes)
--   [Multiple indices](/proposals/p2274.md#multiple-indices)
--   [Read-only subscripting](/proposals/p2274.md#read-only-subscripting)
--   [Rvalue-only subscripting](/proposals/p2274.md#rvalue-only-subscripting)
--   [Map-like subscripting](/proposals/p2274.md#map-like-subscripting)
+-   [Different subscripting syntaxes](/proposals/p002274-subscript-syntax-and-semantics.md#different-subscripting-syntaxes)
+-   [Multiple indices](/proposals/p002274-subscript-syntax-and-semantics.md#multiple-indices)
+-   [Read-only subscripting](/proposals/p002274-subscript-syntax-and-semantics.md#read-only-subscripting)
+-   [Rvalue-only subscripting](/proposals/p002274-subscript-syntax-and-semantics.md#rvalue-only-subscripting)
+-   [Map-like subscripting](/proposals/p002274-subscript-syntax-and-semantics.md#map-like-subscripting)
 
 ## References
 
@@ -135,3 +135,7 @@ class Span(T:! type) {
     [#2274: Subscript syntax and semantics](https://github.com/carbon-language/carbon-lang/pull/2274)
 -   Proposal
     [#2006: Values, variables, and pointers](https://github.com/carbon-language/carbon-lang/pull/2006)
+-   Proposal
+    [#5434: `ref` parameters, arguments, returns and `val` returns](https://github.com/carbon-language/carbon-lang/pull/5434)
+-   Proposal
+    [#8110: Remove `bound`](https://github.com/carbon-language/carbon-lang/pull/8110)

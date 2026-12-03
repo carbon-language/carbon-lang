@@ -24,6 +24,10 @@ auto HandleParseNode(Context& context, Parse::IfExprIfId node_id) -> bool {
   auto else_block_id = AddDominatedBlockAndBranch(context, if_node);
 
   // Start emitting the `then` block.
+  // TODO: Track the condition on the scope stack so that it can be associated
+  // with any cleanups that are registered within this arm of the `if`. We want
+  // to conditionalize the cleanups so they run in the same cases where the
+  // corresponding `if` arm was taken.
   context.inst_block_stack().Pop();
   context.inst_block_stack().Push(then_block_id);
   context.region_stack().AddToRegion(then_block_id, node_id);
@@ -37,9 +41,8 @@ auto HandleParseNode(Context& context, Parse::IfExprIfId node_id) -> bool {
 static auto DecayIntLiteralToSizedInt(Context& context, Parse::NodeId node_id,
                                       SemIR::InstId operand_id)
     -> SemIR::InstId {
-  if (context.types().GetTypeInstId(
-          context.insts().Get(operand_id).type_id()) ==
-      SemIR::IntLiteralType::TypeInstId) {
+  if (context.types().Is<SemIR::IntLiteralType>(
+          context.insts().Get(operand_id).type_id())) {
     operand_id = ConvertToValueOfType(
         context, node_id, operand_id,
         MakeIntType(context, node_id, SemIR::IntKind::Signed,

@@ -44,6 +44,36 @@
 
 namespace Carbon {
 
+ClangRuntimesBuilderBase::ClangRuntimesBuilderBase(
+    ClangRunner* clang, llvm::ThreadPoolInterface* threads,
+    const Runtimes::Cache::Features& features)
+    : clang_(clang),
+      vlog_stream_(clang_->vlog_stream_),
+      tasks_(*threads),
+      target_triple_(features.target),
+      target_flag_(llvm::formatv("--target={0}", target_triple_.str())),
+      result_(Error("Did not finish building the runtime!")) {
+  if (!features.cpu.empty() || !features.tune_cpu.empty() ||
+      !features.target_features.empty()) {
+    target_args_.push_back("--start-no-unused-arguments");
+    if (!features.cpu.empty()) {
+      target_args_.append({"-Xclang", "-target-cpu", "-Xclang", features.cpu,
+                           "-Xclangas", "-target-cpu", "-Xclangas",
+                           features.cpu});
+    }
+    if (!features.tune_cpu.empty()) {
+      target_args_.append(
+          {"-Xclang", "-tune-cpu", "-Xclang", features.tune_cpu});
+    }
+    for (const std::string& feature : features.target_features) {
+      target_args_.append({"-Xclang", "-target-feature", "-Xclang", feature,
+                           "-Xclangas", "-target-feature", "-Xclangas",
+                           feature});
+    }
+    target_args_.push_back("--end-no-unused-arguments");
+  }
+}
+
 auto ClangRuntimesBuilderBase::ArchiveBuilder::Setup(Latch::Handle latch_handle)
     -> void {
   // `NewArchiveMember` isn't default constructable unfortunately, so we have to
@@ -189,9 +219,12 @@ auto ClangRuntimesBuilderBase::ArchiveBuilder::CompileMember(
   }
 
   // Collect the additional required flags and dynamic flags for this builder.
+  args.push_back("-c");
+  args.push_back(builder_->target_flag_);
+  for (const std::string& target_arg : builder_->target_args_) {
+    args.push_back(target_arg);
+  }
   args.append({
-      "-c",
-      builder_->target_flag_,
       "-o",
       obj_path.native(),
       src_path.native(),
@@ -233,9 +266,9 @@ auto ClangRuntimesBuilderBase::ArchiveBuilder::CompileMember(
 template <Runtimes::Component Component>
   requires IsClangArchiveRuntimes<Component>
 ClangArchiveRuntimesBuilder<Component>::ClangArchiveRuntimesBuilder(
-    ClangRunner* clang, llvm::ThreadPoolInterface* threads,
-    llvm::Triple target_triple, Runtimes* runtimes)
-    : ClangRuntimesBuilderBase(clang, threads, std::move(target_triple)) {
+    ClangRunner* clang, llvm::ThreadPoolInterface* threads, Runtimes* runtimes,
+    const Runtimes::Cache::Features& features)
+    : ClangRuntimesBuilderBase(clang, threads, features) {
   // Ensure we're on a platform where we _can_ build a working runtime.
   if (target_triple_.isOSWindows()) {
     result_ =
@@ -282,7 +315,7 @@ ClangArchiveRuntimesBuilder<Component>::ClangArchiveRuntimesBuilder(
                   "Invalid runtimes component for an archive runtime builder.");
   }
 
-  archive_.emplace(this, archive_path_, installation().runtimes_root(),
+  archive_.emplace(this, archive_path_, installation().root(),
                    CollectSrcFiles(), CollectCflags());
   tasks_.async([this]() mutable { Setup(); });
 }
@@ -374,10 +407,26 @@ auto ClangArchiveRuntimesBuilder<Component>::Finish() -> void {
 template class ClangArchiveRuntimesBuilder<Runtimes::LibUnwind>;
 template class ClangArchiveRuntimesBuilder<Runtimes::Libcxx>;
 
+auto ClangResourceDirBuilder::GetDarwinOsSuffix(llvm::Triple target_triple)
+    -> llvm::StringRef {
+  switch (target_triple.getOS()) {
+    case llvm::Triple::IOS:
+      return target_triple.isSimulatorEnvironment() ? "iossim" : "ios";
+    case llvm::Triple::WatchOS:
+      return target_triple.isSimulatorEnvironment() ? "watchossim" : "watchos";
+    case llvm::Triple::TvOS:
+      return target_triple.isSimulatorEnvironment() ? "tvossim" : "tvos";
+    case llvm::Triple::XROS:
+      return target_triple.isSimulatorEnvironment() ? "xrossim" : "xros";
+    default:
+      return "osx";
+  }
+}
+
 ClangResourceDirBuilder::ClangResourceDirBuilder(
-    ClangRunner* clang, llvm::ThreadPoolInterface* threads,
-    llvm::Triple target_triple, Runtimes* runtimes)
-    : ClangRuntimesBuilderBase(clang, threads, std::move(target_triple)),
+    ClangRunner* clang, llvm::ThreadPoolInterface* threads, Runtimes* runtimes,
+    const Runtimes::Cache::Features& features)
+    : ClangRuntimesBuilderBase(clang, threads, features),
       crt_begin_result_(Error("Never built CRT begin file!")),
       crt_end_result_(Error("Never built CRT end file!")) {
   // Ensure we're on a platform where we _can_ build a working runtime.
@@ -400,66 +449,59 @@ ClangResourceDirBuilder::ClangResourceDirBuilder(
   }
 
   runtimes_builder_ = std::get<Runtimes::Builder>(std::move(build_dir));
-  lib_path_ = std::filesystem::path("lib") / target_triple_.str();
-  archive_.emplace(this, lib_path_ / "libclang_rt.builtins.a",
-                   installation().runtimes_root(),
-                   CollectBuiltinsSrcFiles(), /*cflags=*/
-                   llvm::SmallVector<llvm::StringRef>{
-                       "-no-canonical-prefixes",
-                       "-O3",
-                       "-fPIC",
-                       "-ffreestanding",
-                       "-fno-builtin",
-                       "-fomit-frame-pointer",
-                       "-fvisibility=hidden",
-                       "-w",
-                   });
+  lib_path_ = std::filesystem::path("lib");
+  std::filesystem::path builtins_name = "libclang_rt.builtins.a";
+  if (target_triple_.isOSDarwin()) {
+    // Darwin targets don't use the full triple, and don't include the
+    // architecture in the resource directory naming structure.
+    //
+    // TODO: We should add support for embedded Darwin as well which uses a
+    // different layout.
+    lib_path_ /= "darwin";
+
+    // Darwin targets also use a custom naming convention for the builtins
+    // archive.
+    builtins_name =
+        llvm::formatv("libclang_rt.{0}.a", GetDarwinOsSuffix(target_triple_))
+            .str();
+  } else {
+    lib_path_ /= target_triple_.str();
+  }
+
+  // TODO: Currently, we only need a single include path to see headers inside
+  // the `builtins` directory. However, we're anticipating needing more, for
+  // example to support SipHash. If that need doesn't materialize, we should
+  // simplify this to a single path instead of a vector.
+  include_paths_.push_back(installation().runtimes_root() / "builtins");
+
+  llvm::SmallVector<llvm::StringRef> copts = {
+      "-no-canonical-prefixes",
+      "-w",
+  };
+  llvm::append_range(copts, RuntimesBuildInfo::BuiltinsCopts);
+  for (const auto& include_path : include_paths_) {
+    copts.append({"-I", include_path.native()});
+  }
+  archive_.emplace(this, lib_path_ / builtins_name, installation().root(),
+                   CollectBuiltinsSrcFiles(), copts);
   tasks_.async([this]() { Setup(); });
 }
 
 auto ClangResourceDirBuilder::CollectBuiltinsSrcFiles()
     -> llvm::SmallVector<llvm::StringRef> {
   llvm::SmallVector<llvm::StringRef> src_files;
-  auto append_src_files =
-      [&](auto input_srcs,
-          llvm::function_ref<bool(llvm::StringRef)> filter_out = {}) {
-        for (llvm::StringRef input_src : input_srcs) {
-          if (!input_src.ends_with(".c") && !input_src.ends_with(".S")) {
-            // Not a compiled file.
-            continue;
-          }
-          if (filter_out && filter_out(input_src)) {
-            // Filtered out.
-            continue;
-          }
-
-          src_files.push_back(input_src);
-        }
-      };
-  append_src_files(llvm::ArrayRef(RuntimesBuildInfo::BuiltinsGenericSrcs));
-  append_src_files(llvm::ArrayRef(RuntimesBuildInfo::BuiltinsBf16Srcs));
-  if (target_triple_.isArch64Bit()) {
-    append_src_files(llvm::ArrayRef(RuntimesBuildInfo::BuiltinsTfSrcs));
-  }
-  auto filter_out_chkstk = [&](llvm::StringRef src) {
-    return !target_triple_.isOSWindows() || !src.ends_with("chkstk.S");
-  };
   if (target_triple_.isAArch64()) {
-    append_src_files(llvm::ArrayRef(RuntimesBuildInfo::BuiltinsAarch64Srcs),
-                     filter_out_chkstk);
+    llvm::append_range(src_files, RuntimesBuildInfo::BuiltinsAarch64Srcs);
   } else if (target_triple_.isX86()) {
-    append_src_files(llvm::ArrayRef(RuntimesBuildInfo::BuiltinsX86ArchSrcs));
     if (target_triple_.isArch64Bit()) {
-      append_src_files(llvm::ArrayRef(RuntimesBuildInfo::BuiltinsX86_64Srcs),
-                       filter_out_chkstk);
+      llvm::append_range(src_files, RuntimesBuildInfo::BuiltinsX86_64Srcs);
     } else {
       // TODO: This should be turned into a nice user-facing diagnostic about an
       // unsupported target.
       CARBON_CHECK(
           target_triple_.isArch32Bit(),
           "The Carbon toolchain doesn't currently support 16-bit x86.");
-      append_src_files(llvm::ArrayRef(RuntimesBuildInfo::BuiltinsI386Srcs),
-                       filter_out_chkstk);
+      llvm::append_range(src_files, RuntimesBuildInfo::BuiltinsI386Srcs);
     }
   } else {
     // TODO: This should be turned into a nice user-facing diagnostic about an
@@ -467,6 +509,10 @@ auto ClangResourceDirBuilder::CollectBuiltinsSrcFiles()
     CARBON_FATAL("Target architecture is not supported: {0}",
                  target_triple_.str());
   }
+
+  // Only compile source files, not headers.
+  llvm::erase_if(src_files,
+                 [](llvm::StringRef file) { return file.ends_with(".h"); });
   return src_files;
 }
 
@@ -533,7 +579,7 @@ auto ClangResourceDirBuilder::BuildCrtFile(llvm::StringRef src_file)
       (src_file == RuntimesBuildInfo::CrtBegin ? "clang_rt.crtbegin.o"
                                                : "clang_rt.crtend.o");
   std::filesystem::path src_path =
-      installation().runtimes_root() / std::string_view(src_file);
+      installation().root() / std::string_view(src_file);
   CARBON_VLOG("Building `{0}' from `{1}`...\n", out_path, src_path);
 
   llvm::SmallVector<llvm::StringRef> copts = {
@@ -541,6 +587,9 @@ auto ClangResourceDirBuilder::BuildCrtFile(llvm::StringRef src_file)
       "-w",
       target_flag_,
   };
+  for (const std::string& target_arg : target_args_) {
+    copts.push_back(target_arg);
+  }
   llvm::append_range(copts, RuntimesBuildInfo::CrtCopts);
   copts.append({
       "-c",

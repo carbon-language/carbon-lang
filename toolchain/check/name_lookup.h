@@ -33,6 +33,11 @@ struct LookupResult {
 
   // The result from the lookup in the scope.
   SemIR::ScopeLookupResult scope_result;
+
+  // If the result was found in a lexical scope, the index of that scope.
+  // `None` if the result was found in a non-lexical scope, such as a namespace
+  // or class, or wasn't found.
+  ScopeIndex lexical_scope_index = ScopeIndex::None;
 };
 
 // Information about an access.
@@ -64,6 +69,21 @@ auto LookupUnqualifiedName(Context& context, SemIR::LocId loc_id,
                            SemIR::NameId name_id, bool required = true)
     -> LookupResult;
 
+// Prepares the result of a name lookup to be used as an expression in the
+// current scope. Name lookup doesn't check or build access to non-constant
+// entities; callers that use the result as a value should call this first.
+//
+// If the result names a non-constant entity, checks that it can be referenced
+// from the current position and, if needed, replaces the target with an
+// instruction that accesses it, such as a `GlobalRef` for a global binding.
+//
+// Returns `true` if the lookup result is usable, `false` if an error has been
+// diagnosed by either name lookup or by this function and no name reference
+// should be built.
+auto TryGetLookupResultInCurrentScope(Context& context, SemIR::LocId loc_id,
+                                      SemIR::NameId name_id,
+                                      LookupResult& result) -> bool;
+
 // Performs a name lookup in a specified scope, returning the referenced
 // `InstId`. Does not look into extended scopes. Returns `InstId::None` if the
 // name is not found.
@@ -89,11 +109,22 @@ auto LookupNameInExactScope(Context& context, SemIR::LocId loc_id,
 // needs to know the self-type in order to produce a correct specific scope in
 // the result.
 //
+// When `extended_scope` is true, it indicates the scopes are being added from
+// an `extend` relationship to another scope. The extended scopes are required
+// to be complete when that relationship is established, and should not be
+// checked again in this call. This prevents a dependency on a name lookup into
+// an interface/constraint on a nested extended scope being complete, as that
+// introduces a symbolic dependency on `Self` which is incorrect from outside
+// the interface/constraint.
+//
 // Returns `false` if not a scope. On invalid scopes, prints a diagnostic, but
-// still updates `*scopes` and returns `true`.
+// still updates `*scopes` and returns `true`. Note that this means callers
+// should check if `LookupScope::name_scope_id` has a value before using
+// elements of `scopes`, even when `true` is returned.
 auto AppendLookupScopesForConstant(Context& context, SemIR::LocId loc_id,
                                    SemIR::ConstantId lookup_const_id,
                                    SemIR::ConstantId self_type_const_id,
+                                   bool extended_scope,
                                    llvm::SmallVector<LookupScope>* scopes)
     -> bool;
 
