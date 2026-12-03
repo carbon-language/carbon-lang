@@ -12,6 +12,7 @@
 #include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
 #include "toolchain/sem_ir/generic.h"
+#include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
@@ -42,17 +43,7 @@ auto FacetTypeFromNamedConstraint(Context& context,
           .declared_facet_type_id = declared_facet_type_id};
 }
 
-auto GetImplWitnessAccessWithoutSubstitution(const SemIR::File& sem_ir,
-                                             SemIR::InstId inst_id)
-    -> SemIR::InstId {
-  if (auto inst = sem_ir.insts().TryGetAs<SemIR::ImplWitnessAccessSubstituted>(
-          inst_id)) {
-    return inst->impl_witness_access_id;
-  }
-  return inst_id;
-}
-
-// A mapping of each associated constant (represented as `ImplWitnessAccess`) to
+// A mapping of each associated constant (represented as `RewriteTarget`) to
 // its value (represented as an `InstId`). Used to track rewrite constraints,
 // with the LHS mapping to the resolved value of the RHS.
 class AccessRewriteValues {
@@ -67,33 +58,30 @@ class AccessRewriteValues {
     SemIR::InstId inst_id;
   };
 
-  auto InsertNotRewritten(Context& context, SemIR::RewriteTarget target,
+  auto InsertNotRewritten(Context& context, SemIR::RewriteTarget rewrite,
                           SemIR::InstId inst_id) -> void {
-    map_.Insert(
-        Key{context.constant_values().Get(target.witness_id), target.index},
-        {NotRewritten, inst_id});
-  }
-  auto InsertNotRewritten(Context& context, SemIR::ImplWitnessAccess access,
-                          SemIR::InstId inst_id) -> void {
-    map_.Insert(
-        Key{context.constant_values().Get(access.witness_id), access.index},
-        {NotRewritten, inst_id});
+    auto target = GetWhereStackRewriteTarget(context, rewrite);
+    map_.Insert(KeyFromWhereStackTarget(context, target),
+                {NotRewritten, inst_id});
   }
 
   // Finds and returns a pointer into the cache for an associated constant. The
   // pointer will be invalidated by mutating the cache. Returns `nullptr` if
-  // `access` is not found.
-  auto FindRef(Context& context, SemIR::RewriteTarget target) -> Value* {
-    auto result = map_.Lookup(
-        Key{context.constant_values().Get(target.witness_id), target.index});
+  // `target` is not found.
+  auto FindRef(Context& context, SemIR::RewriteTarget rewrite) -> Value* {
+    auto target = GetWhereStackRewriteTarget(context, rewrite);
+    auto result = map_.Lookup(KeyFromWhereStackTarget(context, target));
     if (!result) {
       return nullptr;
     }
     return &result.value();
   }
   auto FindRef(Context& context, SemIR::ImplWitnessAccess access) -> Value* {
-    auto result = map_.Lookup(
-        Key{context.constant_values().Get(access.witness_id), access.index});
+    auto target = TryGetWhereStackRewriteTarget(context, access);
+    if (!target) {
+      return nullptr;
+    }
+    auto result = map_.Lookup(KeyFromWhereStackTarget(context, *target));
     if (!result) {
       return nullptr;
     }
@@ -116,13 +104,29 @@ class AccessRewriteValues {
   }
 
  private:
+  // The first value is None if the access is into `.Self`. This is done to
+  // normalize all `.Self` to the same value, regardless of their type. It is
+  // the self of the access otherwise, as we can resolve a facet type after
+  // substituting all `.Self`.
+  using Key = std::tuple<SemIR::ConstantId, SemIR::SpecificInterfaceId,
+                         SemIR::ElementIndex>;
+
+  auto KeyFromWhereStackTarget(Context& context,
+                               Context::WhereStackEntry::Target target) -> Key {
+    auto self_const_id =
+        IsPeriodSelf(context,
+                     context.constant_values().GetInstId(target.period_self))
+            ? SemIR::ConstantId::None
+            : target.period_self;
+    return {self_const_id, target.interface, target.index};
+  }
+
   // Try avoid heap allocations in the common case where there are a small
   // number of rewrite rules referring to each other by keeping up to 16 on
   // the stack.
   //
   // TODO: Revisit if 16 is an appropriate number when we can measure how deep
   // rewrite constraint chains go in practice.
-  using Key = std::pair<SemIR::ConstantId, SemIR::ElementIndex>;
   Map<Key, Value, 16> map_;
 };
 
@@ -183,16 +187,6 @@ class SubstImplWitnessAccessCallbacks : public SubstInstCallbacks {
         // There's no ImplWitnessAccess that we care about inside this
         // instruction.
         return SubstResult::FullySubstituted;
-      }
-      if (auto subst =
-              context().insts().TryGetAs<SemIR::ImplWitnessAccessSubstituted>(
-                  rhs_inst_id)) {
-        // The reference to an associated constant was eagerly replaced with the
-        // value of an earlier rewrite constraint, but may need further
-        // substitution if it contains an `ImplWitnessAccess`.
-        rhs_inst_id = subst->value_id;
-        substs_in_progress_.push_back(rhs_inst_id);
-        return SubstResult::SubstAgain;
       }
       // SubstOperands will result in a Rebuild or ReuseUnchanged callback, so
       // push the non-ImplWitnessAccess to get proper bracketing, allowing us
@@ -311,12 +305,13 @@ class SubstImplWitnessAccessCallbacks : public SubstInstCallbacks {
   // The location of the rewrite constraints as a whole.
   SemIR::LocId loc_id_;
   // Tracks the resolved value of each rewrite constraint, keyed by the
-  // `ImplWitnessAccess` of the associated constant on the LHS of the
-  // constraint. The value of each associated constant may be changed during
-  // substitution, replaced with a fully resolved value for the RHS. This allows
-  // us to cache work; when a value for an associated constant is found once it
-  // can be reused cheaply, avoiding exponential runtime when rewrite rules
-  // refer to each other in ways that create exponential references.
+  // interface and index of an associated constant from the `RewriteTarget` on
+  // the LHS of the constraint. The value of each associated constant may be
+  // changed during substitution, replaced with a fully resolved value for the
+  // RHS. This allows us to cache work; when a value for an associated constant
+  // is found once it can be reused cheaply, avoiding exponential runtime when
+  // rewrite rules refer to each other in ways that create exponential
+  // references.
   AccessRewriteValues* rewrite_values_;
   // A stack of instructions being replaced in Subst(). When it's an associated
   // constant, then it represents the constant value is being determined,
@@ -389,9 +384,8 @@ auto ResolveFacetTypeRewriteConstraints(
           // constant values, and have no locations. We'd need to store a
           // location along with them in the rewrite constraints.
           context.emitter().Emit(loc_id, AssociatedConstantWithDifferentValues,
-                                 GetImplWitnessAccessWithoutSubstitution(
-                                     context.sem_ir(), constraint.lhs_id),
-                                 source_order1, source_order2);
+                                 constraint.lhs_id, source_order1,
+                                 source_order2);
         }
         return false;
       }

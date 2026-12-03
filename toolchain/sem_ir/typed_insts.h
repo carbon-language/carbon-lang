@@ -1164,6 +1164,24 @@ struct ImplWitnessAccess {
   ElementIndex index;
 };
 
+// Indicates which interface is being targeted for a rewrite constraint.
+struct RewriteTargetPayload {
+  static constexpr auto Kind =
+      InstKind::RewriteTargetPayload.Define<Parse::NodeId>(
+          {.ir_name = "rewrite_target_payload",
+           .constant_kind = InstConstantKind::SymbolicOnly,
+           .implied_period_self = true,
+           .is_lowered = false});
+
+  TypeId type_id;
+  InstId query_self_inst_id;
+  SpecificInterfaceId query_specific_interface_id;
+};
+
+using RewriteTargetPayloadType =
+    SingletonTypeInst<InstKind::RewriteTargetPayloadType,
+                      "<rewrite_target_payload>">;
+
 // The target of a rewrite constraint, pointing to an associated constant.
 // Appears on the LHS of a rewrite.
 struct RewriteTarget {
@@ -1174,28 +1192,10 @@ struct RewriteTarget {
        .is_lowered = false});
 
   TypeId type_id;
-  InstId witness_id;
+  // A RewriteTargetPayload instruction, which is eventually converted to a
+  // witness when RewriteTarget is converted to an ImplWitnessAccess.
+  InstId payload_id;
   ElementIndex index;
-};
-
-// A substituted value to use in place of an ImplWitnessAccess (which comes from
-// the RHS of a rewrite constraint in the same facet type), while preserving the
-// original reference to an associated constant as an ImplWitnessAccess. This
-// allows the substitution to occur on the LHS of rewrite constraints without
-// losing what is being rewritten by them.
-struct ImplWitnessAccessSubstituted {
-  static constexpr auto Kind =
-      InstKind::ImplWitnessAccessSubstituted.Define<Parse::NodeId>(
-          {.ir_name = "impl_witness_access_substituted",
-           .is_type = InstIsType::Maybe,
-           .constant_kind = InstConstantKind::SymbolicOnly,
-           .is_lowered = false});
-
-  TypeId type_id;
-  // The ImplWitnessAccess instruction that this was created from.
-  InstId impl_witness_access_id;
-  // The value instruction to use in place of the ImplWitnessAccess.
-  InstId value_id;
 };
 
 // An instruction that just points to an associated constant, which exists to
