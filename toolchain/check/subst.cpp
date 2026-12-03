@@ -5,6 +5,7 @@
 #include "toolchain/check/subst.h"
 
 #include <concepts>
+#include <tuple>
 #include <utility>
 
 #include "common/concepts.h"
@@ -230,6 +231,19 @@ static auto PushTypedOperand(Context& context, Worklist& worklist,
   // TODO: Process other requirements as well.
 }
 
+template <typename BundleT>
+static auto PushTypedOperand(Context& context, Worklist& worklist,
+                             SemIR::BundleId<BundleT> bundle_id) -> void {
+  if (!bundle_id.has_value()) {
+    return;
+  }
+  std::apply(
+      [&](auto... fields) {
+        (..., PushTypedOperand(context, worklist, fields));
+      },
+      context.bundles().GetAsTuple(bundle_id));
+}
+
 // Pushes the specified operand onto the worklist.
 static auto PushOperand(Context& context, Worklist& worklist,
                         SemIR::IdAndKind arg) -> void {
@@ -443,6 +457,26 @@ static auto PopTypedOperand(Context& context, Worklist& worklist,
   }
   new_declared_facet_type.Canonicalize();
   return context.declared_facet_types().Add(new_declared_facet_type);
+}
+
+template <typename BundleT>
+static auto PopTypedOperand(Context& context, Worklist& worklist,
+                            SemIR::BundleId<BundleT> bundle_id,
+                            SubstInstCallbacks& callbacks)
+    -> SemIR::BundleId<BundleT> {
+  if (!bundle_id.has_value()) {
+    return bundle_id;
+  }
+  auto bundle_tuple = context.bundles().GetAsTuple(bundle_id);
+  [&]<size_t... Is>(std::index_sequence<Is...>) {
+    constexpr size_t N = sizeof...(Is);
+    (...,
+     (std::get<N - 1 - Is>(bundle_tuple) = PopTypedOperand(
+          context, worklist, std::get<N - 1 - Is>(bundle_tuple), callbacks)));
+  }(std::make_index_sequence<std::tuple_size_v<decltype(bundle_tuple)>>{});
+  auto new_bundle = std::apply(
+      [](auto... fields) { return BundleT{fields...}; }, bundle_tuple);
+  return context.bundles().AddCanonical(new_bundle);
 }
 
 // Pops the specified operand from the worklist and returns it.

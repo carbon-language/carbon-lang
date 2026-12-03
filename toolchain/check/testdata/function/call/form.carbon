@@ -1013,9 +1013,9 @@ fn G() {
 // CHECK:STDOUT:   %.2e1: <instruction> = out_form_param_pattern_action %Fm [template]
 // CHECK:STDOUT:   %.05fee9.2: %pattern_type.177 = splice_inst %.2e1 [template]
 // CHECK:STDOUT:   %return.patt.94bfcb.2: %pattern_type.177 = return_slot_pattern %.05fee9.2, %.42f [template]
-// CHECK:STDOUT:   %.0c9: <instruction> = callee_pattern_match_action %.481d89.1, call_param0 [template]
+// CHECK:STDOUT:   %.0c9: <instruction> = callee_pattern_match_action %.481d89.2, call_param0 [template]
 // CHECK:STDOUT:   %.59eb0c.2: %.42f = splice_inst %.0c9 [template]
-// CHECK:STDOUT:   %.ed0: <instruction> = callee_pattern_match_action %.05fee9.1, call_param1 [template]
+// CHECK:STDOUT:   %.ed0: <instruction> = callee_pattern_match_action %.05fee9.2, call_param1 [template]
 // CHECK:STDOUT:   %.4d6629.2: %.42f = splice_inst %.ed0 [template]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
@@ -1067,8 +1067,12 @@ fn G() {
 // CHECK:STDOUT:     %return.param_patt.2999fd.2: %pattern_type.d94 = out_param_pattern [concrete = %return.param_patt.2999fd.1]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.2999fd.1, %i32 [concrete]
-// CHECK:STDOUT:   %.c443: %i32 = splice_inst %.0c9 [template]
-// CHECK:STDOUT:   %.26e: %i32 = splice_inst %.ed0 [template]
+// CHECK:STDOUT:   %inst.ref_param.426619.1: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %v.param.fa27e1.1: ref %i32 = ref_param call_param0
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.out_param: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %return.param: ref %i32 = out_param call_param1
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %F.specific_fn.aed: <specific function> = specific_function %F, @F(%.0b3) [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
@@ -1091,6 +1095,12 @@ fn G() {
 // CHECK:STDOUT:     %.b71e7d.2: %pattern_type.d94 = ref_return_pattern [concrete = %.b71e7d.1]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %return.patt.2c5: %pattern_type.d94 = return_slot_pattern %.b71e7d.1, %i32 [concrete]
+// CHECK:STDOUT:   %inst.ref_param.426619.2: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %v.param.fa27e1.2: ref %i32 = ref_param call_param0
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.ref_return: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.4e9: ref %i32 = ref_return
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %F.specific_fn.503: <specific function> = specific_function %F, @F(%.30e) [concrete]
 // CHECK:STDOUT:   %z.patt: %pattern_type.d94 = value_binding_pattern z [concrete]
 // CHECK:STDOUT:   %.acd: Core.Form = value_form %i32 [concrete]
@@ -1104,6 +1114,12 @@ fn G() {
 // CHECK:STDOUT:     %.45b17a.2: %pattern_type.d94 = value_return_pattern [concrete = %.45b17a.1]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %return.patt.f8b: %pattern_type.d94 = return_slot_pattern %.45b17a.1, %i32 [concrete]
+// CHECK:STDOUT:   %inst.value_param: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %v.param.b6d: %i32 = value_param call_param0
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %inst.value_return: <instruction> = inst_value [concrete] {
+// CHECK:STDOUT:     %.391: %i32 = value_return
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %F.specific_fn.efd: <specific function> = specific_function %F, @F(%.acd) [concrete]
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
@@ -1190,9 +1206,9 @@ fn G() {
 // CHECK:STDOUT:   %.loc6_37.3: <instruction> = out_form_param_pattern_action %Fm.ref.loc6_41 [template]
 // CHECK:STDOUT:   %.loc6_37.4: @F.%pattern_type (%pattern_type.177) = splice_inst %.loc6_37.3 [template = %.loc6_37.4 (constants.%.05fee9.1)]
 // CHECK:STDOUT:   %return.patt.loc6_37.2: @F.%pattern_type (%pattern_type.177) = return_slot_pattern %.loc6_37.4, %.loc6_33.1 [template = %return.patt.loc6_37.2 (constants.%return.patt.94bfcb.1)]
-// CHECK:STDOUT:   %.loc6_30.5: <instruction> = callee_pattern_match_action constants.%.481d89.1, call_param0 [template]
+// CHECK:STDOUT:   %.loc6_30.5: <instruction> = callee_pattern_match_action %.loc6_30.4, call_param0 [template]
 // CHECK:STDOUT:   %.loc6_30.6: @F.%.loc6_33.1 (%.42f) = splice_inst %.loc6_30.5 [template = %.loc6_30.6 (constants.%.59eb0c.1)]
-// CHECK:STDOUT:   %.loc6_37.5: <instruction> = callee_pattern_match_action constants.%.05fee9.1, call_param1 [template]
+// CHECK:STDOUT:   %.loc6_37.5: <instruction> = callee_pattern_match_action %.loc6_37.4, call_param1 [template]
 // CHECK:STDOUT:   %.loc6_37.6: @F.%.loc6_33.1 (%.42f) = splice_inst %.loc6_37.5 [template = %.loc6_37.6 (constants.%.4d6629.1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
@@ -1319,10 +1335,10 @@ fn G() {
 // CHECK:STDOUT:   %.loc6_37.3 => constants.%inst.out_param_pattern
 // CHECK:STDOUT:   %.loc6_37.4 => constants.%return.param_patt.2999fd.1
 // CHECK:STDOUT:   %return.patt.loc6_37.2 => constants.%return.patt.6fa
-// CHECK:STDOUT:   %.loc6_30.5 => constants.%.0c9
-// CHECK:STDOUT:   %.loc6_30.6 => constants.%.c443
-// CHECK:STDOUT:   %.loc6_37.5 => constants.%.ed0
-// CHECK:STDOUT:   %.loc6_37.6 => constants.%.26e
+// CHECK:STDOUT:   %.loc6_30.5 => constants.%inst.ref_param.426619.1
+// CHECK:STDOUT:   %.loc6_30.6 => <not constant>
+// CHECK:STDOUT:   %.loc6_37.5 => constants.%inst.out_param
+// CHECK:STDOUT:   %.loc6_37.6 => <not constant>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.f8a
@@ -1339,10 +1355,10 @@ fn G() {
 // CHECK:STDOUT:   %.loc6_37.3 => constants.%inst.ref_return_pattern
 // CHECK:STDOUT:   %.loc6_37.4 => constants.%.b71e7d.1
 // CHECK:STDOUT:   %return.patt.loc6_37.2 => constants.%return.patt.2c5
-// CHECK:STDOUT:   %.loc6_30.5 => constants.%.0c9
-// CHECK:STDOUT:   %.loc6_30.6 => constants.%.c443
-// CHECK:STDOUT:   %.loc6_37.5 => constants.%.ed0
-// CHECK:STDOUT:   %.loc6_37.6 => constants.%.26e
+// CHECK:STDOUT:   %.loc6_30.5 => constants.%inst.ref_param.426619.2
+// CHECK:STDOUT:   %.loc6_30.6 => <not constant>
+// CHECK:STDOUT:   %.loc6_37.5 => constants.%inst.ref_return
+// CHECK:STDOUT:   %.loc6_37.6 => <not constant>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.f8a
@@ -1359,10 +1375,10 @@ fn G() {
 // CHECK:STDOUT:   %.loc6_37.3 => constants.%inst.value_return_pattern
 // CHECK:STDOUT:   %.loc6_37.4 => constants.%.45b17a.1
 // CHECK:STDOUT:   %return.patt.loc6_37.2 => constants.%return.patt.f8b
-// CHECK:STDOUT:   %.loc6_30.5 => constants.%.0c9
-// CHECK:STDOUT:   %.loc6_30.6 => constants.%.c443
-// CHECK:STDOUT:   %.loc6_37.5 => constants.%.ed0
-// CHECK:STDOUT:   %.loc6_37.6 => constants.%.26e
+// CHECK:STDOUT:   %.loc6_30.5 => constants.%inst.value_param
+// CHECK:STDOUT:   %.loc6_30.6 => <not constant>
+// CHECK:STDOUT:   %.loc6_37.5 => constants.%inst.value_return
+// CHECK:STDOUT:   %.loc6_37.6 => <not constant>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.f8a
