@@ -124,6 +124,17 @@ class RebuildGenericConstantInEvalBlockCallbacks : public SubstInstCallbacks {
     return SubstResult::SubstOperands;
   }
 
+  auto SubstMetaInst(SemIR::InstId& inst_id) -> SubstResult override {
+    auto const_id = context().constant_values().GetAttached(inst_id);
+    if (const_id.has_value() &&
+        context().constant_values().IsAttached(const_id) &&
+        context().constant_values().GetSymbolicConstant(const_id).generic_id ==
+            context().generic_region_stack().PeekPendingGeneric().generic_id) {
+      return SubstResult::FullySubstituted;
+    }
+    return Subst(inst_id);
+  }
+
   // Build a new instruction in the eval block corresponding to the given
   // constant.
   auto Rebuild(SemIR::InstId orig_inst_id, SemIR::Inst new_inst)

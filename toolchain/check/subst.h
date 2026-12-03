@@ -59,6 +59,12 @@ class SubstInstCallbacks {
   // substitution step is complete.
   virtual auto Subst(SemIR::InstId& inst_id) -> SubstResult = 0;
 
+  // Performs any needed substitution into a meta-instruction operand of an
+  // action. By default this delegates to `Subst`.
+  virtual auto SubstMetaInst(SemIR::InstId& inst_id) -> SubstResult {
+    return Subst(inst_id);
+  }
+
   // Rebuilds the type of an instruction from the substituted type instruction.
   // By default this builds the unattached type described by the given type ID.
   virtual auto RebuildType(SemIR::TypeInstId type_inst_id) const

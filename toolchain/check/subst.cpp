@@ -71,11 +71,13 @@ struct WorklistItem {
   bool is_repeated : 1;
   // Whether the inst should skip being subst'd.
   bool skip : 1;
+  // Whether this instruction is a `MetaInstId` operand of an action.
+  bool is_meta : 1;
   // The index of the worklist item to process after we finish updating this
   // one. For the final child of an instruction, this is the parent. For any
   // other child, this is the index of the next child of the parent. For the
   // root, this is -1.
-  int next_index : 29;
+  int next_index : 28;
 };
 
 // A list of instructions that we're currently in the process of substituting
@@ -87,6 +89,7 @@ class Worklist {
                          .is_expanded = false,
                          .is_repeated = false,
                          .skip = false,
+                         .is_meta = false,
                          .next_index = -1});
   }
 
@@ -94,12 +97,14 @@ class Worklist {
   auto size() -> int { return worklist_.size(); }
   auto back() -> WorklistItem& { return worklist_.back(); }
 
-  auto Push(SemIR::InstId inst_id, bool skip = false) -> void {
+  auto Push(SemIR::InstId inst_id, bool skip = false, bool is_meta = false)
+      -> void {
     CARBON_CHECK(inst_id.has_value());
     worklist_.push_back({.inst_id = inst_id,
                          .is_expanded = false,
                          .is_repeated = false,
                          .skip = skip,
+                         .is_meta = is_meta,
                          .next_index = static_cast<int>(worklist_.size() + 1)});
     CARBON_CHECK(worklist_.back().next_index > 0, "Constant too large.");
   }
@@ -131,14 +136,25 @@ static auto PushTypedOperand(Context& /*context*/, Worklist& worklist,
 
 template <typename IdT>
   requires SemIR::Internal::IsIdKindType<IdT> &&
-           std::same_as<IdT, SemIR::InstBlockId>
+           std::same_as<IdT, SemIR::MetaInstId>
+static auto PushTypedOperand(Context& /*context*/, Worklist& worklist,
+                             IdT inst_id) -> void {
+  if (inst_id.has_value()) {
+    worklist.Push(inst_id, /*skip=*/false, /*is_meta=*/true);
+  }
+}
+
+template <typename IdT>
+  requires SemIR::Internal::IsIdKindType<IdT> &&
+           SameAsOneOf<IdT, SemIR::InstBlockId, SemIR::MetaInstBlockId>
 static auto PushTypedOperand(Context& context, Worklist& worklist,
                              IdT inst_block_id) -> void {
   if (!inst_block_id.has_value()) {
     return;
   }
+  constexpr bool IsMeta = std::same_as<IdT, SemIR::MetaInstBlockId>;
   for (auto inst_id : context.inst_blocks().Get(inst_block_id)) {
-    worklist.Push(inst_id);
+    worklist.Push(inst_id, /*skip=*/false, /*is_meta=*/IsMeta);
   }
 }
 
@@ -225,6 +241,11 @@ static auto PushOperand(Context& context, Worklist& worklist,
 static auto ExpandOperands(Context& context, Worklist& worklist,
                            SemIR::InstId inst_id, bool skip_type) -> void {
   auto inst = context.insts().Get(inst_id);
+  if (inst.Is<SemIR::InstValue>()) {
+    // An `InstValue` wraps an already-instantiated concrete instruction or
+    // block, not a symbolic operand to substitute into.
+    return;
+  }
   if (inst.type_id().has_value()) {
     worklist.Push(context.types().GetTypeInstId(inst.type_id()), skip_type);
   }
@@ -241,7 +262,7 @@ static auto PopTypedOperand(Context& /*context*/, Worklist& /*worklist*/,
 
 template <typename IdT>
   requires SemIR::Internal::IsIdKindType<IdT> &&
-           SameAsOneOf<IdT, SemIR::InstId, SemIR::TypeInstId>
+           SameAsOneOf<IdT, SemIR::InstId, SemIR::TypeInstId, SemIR::MetaInstId>
 static auto PopTypedOperand(Context& context, Worklist& worklist, IdT inst_id,
                             SubstInstCallbacks& /*callbacks*/) -> IdT {
   if (!inst_id.has_value()) {
@@ -256,7 +277,7 @@ static auto PopTypedOperand(Context& context, Worklist& worklist, IdT inst_id,
 
 template <typename IdT>
   requires SemIR::Internal::IsIdKindType<IdT> &&
-           std::same_as<IdT, SemIR::InstBlockId>
+           SameAsOneOf<IdT, SemIR::InstBlockId, SemIR::MetaInstBlockId>
 static auto PopTypedOperand(Context& context, Worklist& worklist,
                             IdT old_inst_block_id,
                             SubstInstCallbacks& /*callbacks*/) -> IdT {
@@ -510,7 +531,8 @@ auto SubstInst(Context& context, SemIR::InstId inst_id,
     bool skip_type = false;
     auto result = SubstInstCallbacks::SubstResult::FullySubstituted;
     if (!item.skip) {
-      result = callbacks.Subst(item.inst_id);
+      result = item.is_meta ? callbacks.SubstMetaInst(item.inst_id)
+                            : callbacks.Subst(item.inst_id);
     }
     switch (result) {
       case SubstInstCallbacks::SubstResult::FullySubstituted:
@@ -520,7 +542,7 @@ auto SubstInst(Context& context, SemIR::InstId inst_id,
         item.is_repeated = true;
 
         // This modifies `worklist` which invalidates `item`.
-        worklist.Push(item.inst_id);
+        worklist.Push(item.inst_id, /*skip=*/false, item.is_meta);
         worklist.back().next_index = index;
         index = worklist.size() - 1;
         continue;
