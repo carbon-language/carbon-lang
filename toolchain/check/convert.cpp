@@ -807,9 +807,6 @@ static auto ConvertStructToStructOrClass(
   auto& sem_ir = context.sem_ir();
   auto src_elem_fields = sem_ir.struct_type_fields().Get(src_type.fields_id);
   auto dest_elem_fields = sem_ir.struct_type_fields().Get(dest_type.fields_id);
-  auto dest_vptr_index = GetVptrFieldIndex(dest_elem_fields);
-  auto dest_elem_fields_size =
-      dest_elem_fields.size() - (dest_vptr_index.has_value() ? 1 : 0);
 
   auto value_loc_id = GetInstLocationOrFallback(context, value_id, loc_id);
 
@@ -866,14 +863,16 @@ static auto ConvertStructToStructOrClass(
   // of the source.
   // TODO: Annotate diagnostics coming from here with the element index.
   auto new_block =
-      (literal.has_value() && !dest_vptr_index.has_value() &&
+      (literal.has_value() &&
+       !GetVptrFieldIndex(dest_elem_fields).has_value() &&
        context.inst_blocks().Get(literal.elems_id).size() ==
-           dest_elem_fields_size)
+           dest_elem_fields.size())
           ? SemIR::CopyOnWriteInstBlock(&sem_ir, literal.elems_id)
           : SemIR::CopyOnWriteInstBlock(
                 &sem_ir, SemIR::CopyOnWriteInstBlock::UninitializedBlock{
                              dest_elem_fields.size()});
-  for (auto [i, dest_field] : llvm::enumerate(dest_elem_fields)) {
+  for (auto [dest_field_index, dest_field] :
+       llvm::enumerate(dest_elem_fields)) {
     if (dest_field.name_id == SemIR::NameId::Vptr) {
       if constexpr (!ToClass) {
         CARBON_FATAL("Only classes should have vptrs.");
@@ -881,11 +880,11 @@ static auto ConvertStructToStructOrClass(
       target.storage_access_block->InsertHere();
       auto vptr_type_id =
           context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id);
-      auto dest_id =
-          AddInst<SemIR::ClassElementAccess>(context, value_loc_id,
-                                             {.type_id = vptr_type_id,
-                                              .base_id = target.storage_id,
-                                              .index = SemIR::ElementIndex(i)});
+      auto dest_id = AddInst<SemIR::ClassElementAccess>(
+          context, value_loc_id,
+          {.type_id = vptr_type_id,
+           .base_id = target.storage_id,
+           .index = SemIR::ElementIndex(dest_field_index)});
       auto vtable_ptr_id = SemIR::InstId::None;
       if (vtable_class_type) {
         vtable_ptr_id =
@@ -904,12 +903,12 @@ static auto ConvertStructToStructOrClass(
                                                  {.type_id = vptr_type_id,
                                                   .src_id = vtable_ptr_id,
                                                   .dest_id = dest_id});
-      new_block.Set(i, init_id);
+      new_block.Set(dest_field_index, init_id);
       continue;
     }
 
     // Find the matching source field.
-    auto src_field_index = i;
+    auto src_field_index = dest_field_index;
     bool found = true;
     if (src_type.fields_id != dest_type.fields_id) {
       if (auto lookup = src_field_indexes.Lookup(dest_field.name_id)) {
@@ -938,11 +937,6 @@ static auto ConvertStructToStructOrClass(
 
       // TODO: This call recurses back into conversion. Switch to an iterative
       // approach.
-      auto dest_field_index = src_field_index;
-      if (dest_vptr_index.has_value() &&
-          static_cast<int32_t>(src_field_index) >= dest_vptr_index.index) {
-        dest_field_index += 1;
-      }
       init_id = ConvertAggregateElement<SemIR::StructAccess, TargetAccessInstT>(
           context, value_loc_id, value_id, src_field.type_inst_id, literal,
           inner_kind, target.storage_id, dest_field_type_inst_id,
@@ -990,7 +984,7 @@ static auto ConvertStructToStructOrClass(
            .source_id = init_id});
     }
 
-    new_block.Set(i, init_id);
+    new_block.Set(dest_field_index, init_id);
   }
 
   bool is_init = target.is_initializer();
