@@ -481,6 +481,18 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       context.emitter().Emit(inst_id, ImplAccessMemberBeforeSet);
       return ConstantEvalResult::Error;
     }
+    case SemIR::ImplSelfWitness::Kind: {
+      if (!context.where_stack().empty()) {
+        if (auto target = TryGetWhereStackRewriteTarget(context, inst)) {
+          if (auto result =
+                  context.where_stack().Peek().rewrites.Lookup(*target)) {
+            return ConstantEvalResult::Existing(
+                context.constant_values().Get(result.value()));
+          }
+        }
+      }
+      break;
+    }
     case CARBON_KIND(SemIR::LookupImplWitness witness): {
       // If the witness is symbolic but has a self type that is a FacetType, it
       // can pull rewrite values from the self's facet type. If the access is
@@ -506,6 +518,16 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
           search_facet = witness.query_self_inst_id;
         } else {
           break;
+        }
+      }
+
+      if (!context.where_stack().empty()) {
+        if (auto target = TryGetWhereStackRewriteTarget(context, inst)) {
+          if (auto result =
+                  context.where_stack().Peek().rewrites.Lookup(*target)) {
+            return ConstantEvalResult::Existing(
+                context.constant_values().Get(result.value()));
+          }
         }
       }
       break;

@@ -341,7 +341,7 @@ interface M { let X: type; let Y: type; let Z: type; }
 // CHECK:STDERR: ->     │ fn F(unused generic T: M where .X = .Y and .Y = .X and .Z = ()) {}
 // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                        ┗━━┫ error: found cycle in facet type constraint for
-// CHECK:STDERR:        ·                           ┃        `.(M.Y)`
+// CHECK:STDERR:        ·                           ┃        `.(M.X)`
 // CHECK:STDERR:        ·                           ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -365,7 +365,7 @@ interface J {
 // CHECK:STDERR: ->     │ fn G(unused generic T: I & J where .X1 = .X3 and .X2 = .X1 and .X3 = .X2) {}
 // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                        ┗━━┫ error: found cycle in facet type constraint for
-// CHECK:STDERR:        ·                           ┃        `.(J.X3)`
+// CHECK:STDERR:        ·                           ┃        `.(I.X1)`
 // CHECK:STDERR:        ·                           ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -384,7 +384,7 @@ interface I {
 // CHECK:STDERR:        ╭─┤ fail_indirect_cycle.carbon:[[@LINE+7]]:17
 // CHECK:STDERR: ->     │ fn F(generic T: I where .X1 = .X2* and .X2 = .X1*);
 // CHECK:STDERR:        ·                 ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.X2)`
+// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.X1)`
 // CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -610,7 +610,7 @@ interface Z {
 // CHECK:STDERR: ->     │ fn F(unused generic T: Z where .T0 = .T1 and .T1 = .T0 and .T2 = .T3) {}
 // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                        ┗━━┫ error: found cycle in facet type constraint for
-// CHECK:STDERR:        ·                           ┃        `.(Z.T1)`
+// CHECK:STDERR:        ·                           ┃        `.(Z.T0)`
 // CHECK:STDERR:        ·                           ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -633,7 +633,7 @@ interface Z {
 // CHECK:STDERR: ->     │ ...unused generic T: Z where .T0 = .T1 and .T1 = (.T2, .T3) and .T2 = .T4 and...
 // CHECK:STDERR:        ·                      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                      ┗━━┫ error: found cycle in facet type constraint for
-// CHECK:STDERR:        ·                         ┃        `.(Z.T3)`
+// CHECK:STDERR:        ·                         ┃        `.(Z.T1)`
 // CHECK:STDERR:        ·                         ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -643,7 +643,7 @@ fn F(unused generic T: Z where .T0 = .T1 and .T1 = (.T2, .T3) and .T2 = .T4 and 
 // CHECK:STDERR: ->     │ ...unused generic T: Z where .T0 = .T1 and .T1 = (.T2, .T3) and .T2 = .T4 and...
 // CHECK:STDERR:        ·                      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                      ┗━━┫ error: found cycle in facet type constraint for
-// CHECK:STDERR:        ·                         ┃        `.(Z.T1)`
+// CHECK:STDERR:        ·                         ┃        `.(Z.T3)`
 // CHECK:STDERR:        ·                         ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -795,9 +795,8 @@ fn F(unused generic T: I & J where .I1 = .J1.I2) {}
 // CHECK:STDOUT:       %.Self.as_type.loc17_49: type = facet_access_type %.Self.ref.loc17_49 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %.loc17_49: type = converted %.Self.ref.loc17_49, %.Self.as_type.loc17_49 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %X.ref.loc17_49: %M.assoc_type = name_ref X, @X.%assoc0 [concrete = constants.%assoc0]
-// CHECK:STDOUT:       %impl.elem0.loc17_49.1: type = impl_witness_access constants.%M.lookup_impl_witness.302, element0 [symbolic_self = constants.%impl.elem0.c8a]
-// CHECK:STDOUT:       %impl.elem0.subst.loc17_49.1: type = impl_witness_access_substituted %impl.elem0.loc17_49.1, %impl.elem1.loc17_37.1 [symbolic_self = constants.%impl.elem1.e1e]
-// CHECK:STDOUT:       %rewrite.loc17_47.1 = requirement_rewrite %impl.elem1.loc17_44.1, %impl.elem0.subst.loc17_49.1 [concrete]
+// CHECK:STDOUT:       %impl.elem0.loc17_49.1: type = impl_witness_access constants.%M.lookup_impl_witness.302, element0 [symbolic_self = constants.%impl.elem1.e1e]
+// CHECK:STDOUT:       %rewrite.loc17_47.1 = requirement_rewrite %impl.elem1.loc17_44.1, %impl.elem0.loc17_49.1 [concrete]
 // CHECK:STDOUT:       %.Self.ref.loc17_56: %M.type = name_ref .Self, %.Self.frozen.loc17_26 [symbolic_self = constants.%.Self.frozen.3f0]
 // CHECK:STDOUT:       %.Self.as_type.loc17_56: type = facet_access_type %.Self.ref.loc17_56 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %.loc17_56: type = converted %.Self.ref.loc17_56, %.Self.as_type.loc17_56 [symbolic_self = constants.%.Self.frozen.as_type]
@@ -811,15 +810,13 @@ fn F(unused generic T: I & J where .I1 = .J1.I2) {}
 // CHECK:STDOUT:       %rewrite.loc17_35.2 = requirement_rewrite %impl.elem0.loc17_32.2, %impl.elem1.loc17_37.2 [concrete]
 // CHECK:STDOUT:       %impl.elem1.loc17_44.2: type = impl_witness_access constants.%M.lookup_impl_witness.a56, element1 [symbolic_self = constants.%impl.elem1.700]
 // CHECK:STDOUT:       %impl.elem0.loc17_49.2: type = impl_witness_access constants.%M.lookup_impl_witness.a56, element0 [symbolic_self = constants.%impl.elem0.b9a]
-// CHECK:STDOUT:       %impl.elem1.loc17_37.3: type = impl_witness_access constants.%M.lookup_impl_witness.a56, element1 [symbolic_self = constants.%impl.elem1.700]
-// CHECK:STDOUT:       %impl.elem0.subst.loc17_49.2: type = impl_witness_access_substituted %impl.elem0.loc17_49.2, %impl.elem1.loc17_37.3 [symbolic_self = constants.%impl.elem1.700]
-// CHECK:STDOUT:       %rewrite.loc17_47.2 = requirement_rewrite %impl.elem1.loc17_44.2, %impl.elem0.subst.loc17_49.2 [concrete]
+// CHECK:STDOUT:       %rewrite.loc17_47.2 = requirement_rewrite %impl.elem1.loc17_44.2, %impl.elem0.loc17_49.2 [concrete]
 // CHECK:STDOUT:       %impl.elem2.loc17_56.2: type = impl_witness_access constants.%M.lookup_impl_witness.a56, element2 [symbolic_self = constants.%impl.elem2.f19]
 // CHECK:STDOUT:       %rewrite.loc17_59.2 = requirement_rewrite %impl.elem2.loc17_56.2, %.loc17_62.2 [concrete]
 // CHECK:STDOUT:       %.loc17_26.2: type = where_expr [concrete = <error>] {
 // CHECK:STDOUT:         %base_facet_type = requirement_base_facet_type %M.ref [concrete]
 // CHECK:STDOUT:         %rewrite.loc17_35.2 = requirement_rewrite %impl.elem0.loc17_32.2, %impl.elem1.loc17_37.2 [concrete]
-// CHECK:STDOUT:         %rewrite.loc17_47.2 = requirement_rewrite %impl.elem1.loc17_44.2, %impl.elem0.subst.loc17_49.2 [concrete]
+// CHECK:STDOUT:         %rewrite.loc17_47.2 = requirement_rewrite %impl.elem1.loc17_44.2, %impl.elem0.loc17_49.2 [concrete]
 // CHECK:STDOUT:         %rewrite.loc17_59.2 = requirement_rewrite %impl.elem2.loc17_56.2, %.loc17_62.2 [concrete]
 // CHECK:STDOUT:       }
 // CHECK:STDOUT:     }

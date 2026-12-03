@@ -1396,6 +1396,7 @@ fn G(generic _: Z where .Z1 = {} and .Z2 = NeedY(.Self)) {}
 // CHECK:STDOUT:   %I_where.type.478: type = facet_type <@I, @I(%.Self.c86) where %impl.elem0.517 = %empty_tuple.type> [symbolic_self]
 // CHECK:STDOUT:   %.Self.37d: %I.type.4a1 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %I.lookup_impl_witness.0a4: <witness> = lookup_impl_witness %.Self.37d, @I, @I(%.Self.c86) [symbolic_self]
+// CHECK:STDOUT:   %.Self.as_type: type = facet_access_type %.Self.37d [symbolic_self]
 // CHECK:STDOUT:   %impl.elem0.f1e: type = impl_witness_access %I.lookup_impl_witness.0a4, element0 [symbolic_self]
 // CHECK:STDOUT:   %I_where.type.c05: type = facet_type <@I, @I(%.Self.c86) where %impl.elem0.f1e = %empty_tuple.type> [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.c64: type = pattern_type %I_where.type.c05 [symbolic_self]
@@ -1619,6 +1620,11 @@ fn G(generic _: Z where .Z1 = {} and .Z2 = NeedY(.Self)) {}
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %I.type => constants.%I.type.4a1
 // CHECK:STDOUT:   %Self.loc4_22.2 => constants.%Self.cb1
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @I(constants.%.Self.as_type):identified {
+// CHECK:STDOUT:   %T.patt.loc4_14.2 => constants.%T.patt.a4c
+// CHECK:STDOUT:   %T.loc4_14.1 => constants.%.Self.as_type
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @I.WithSelf(constants.%.Self.c86, constants.%Self.81f) {

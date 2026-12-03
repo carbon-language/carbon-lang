@@ -89,6 +89,10 @@ auto ThawPeriodSelf(Context& context, SemIR::InstId inst_id) -> SemIR::InstId;
 auto FreezePeriodSelf(Context& context, SemIR::ConstantId const_id)
     -> SemIR::ConstantId;
 
+auto TryGetWhereStackRewriteTarget(Context& context,
+                                   SemIR::ImplWitnessAccess access)
+    -> std::optional<Context::WhereStackEntry::Target>;
+
 }  // namespace Carbon::Check
 
 #endif  // CARBON_TOOLCHAIN_CHECK_PERIOD_SELF_H_
