@@ -84,9 +84,7 @@ class B(T: type) {
   private var a: A = {};
 }
 
-fn MakeB() -> B(A) {
-  return {};
-}
+fn MakeB() -> B(A);
 
 inline Cpp '''
 void F() {
