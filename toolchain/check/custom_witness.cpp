@@ -183,9 +183,6 @@ class DestroyFormatWitnessContext {
   // Returns `std::nullopt` if `SubobjectDestroy` or `Destroy` can't be found.
   static auto PrepareForLookup(Context& context, SemIR::LocId loc_id)
       -> std::optional<DestroyFormatWitnessContext> {
-    context.inst_block_stack().Push();
-    StartGenericDecl(context);
-
     auto subobject_destroy_interface_id =
         GetCoreInterfaceId(context, loc_id, CoreIdentifier::SubobjectDestroy);
     if (!subobject_destroy_interface_id.has_value()) {
@@ -285,7 +282,10 @@ class DestroyFormatWitnessContext {
             .interface_id = subobject_destroy_interface_id,
             .specific_id = SemIR::SpecificId::None},
         destroy_interface_{.interface_id = destroy_interface_id,
-                           .specific_id = SemIR::SpecificId::None} {}
+                           .specific_id = SemIR::SpecificId::None} {
+    context.inst_block_stack().Push();
+    StartGenericDecl(context);
+  }
 };
 }  // namespace
 
