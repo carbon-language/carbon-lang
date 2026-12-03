@@ -26,6 +26,7 @@ def main() -> None:
     actionlint = scripts_utils.get_release(scripts_utils.Release.ACTIONLINT)
     repo_root = Path(__file__).resolve().parents[1]
     if (repo_root / ".git").exists():
+        # Does not return.
         os.execv(actionlint, [actionlint, *sys.argv[1:]])
 
     # actionlint requires a `.git` entry alongside `.github/workflows` to
