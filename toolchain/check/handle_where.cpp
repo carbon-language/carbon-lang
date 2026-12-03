@@ -147,9 +147,8 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
             context, node_id, context.constant_values().Get(rewrite.lhs_id));
         auto access = context.constant_values().GetInstAs<SemIR::RewriteTarget>(
             frozen_access);
-        if (auto target = TryGetWhereStackRewriteTarget(context, access)) {
-          context.where_stack().Peek().rewrites.Insert(*target, rewrite.rhs_id);
-        }
+        auto target = GetWhereStackRewriteTarget(context, access);
+        context.where_stack().Peek().rewrites.Insert(target, rewrite.rhs_id);
       }
     }
 
@@ -321,7 +320,8 @@ auto HandleParseNode(Context& context, Parse::RequirementEqualId node_id)
   context.args_type_info_stack().AddInstId(AddInst<SemIR::RequirementRewrite>(
       context, node_id, {.lhs_id = lhs_id, .rhs_id = rhs_id}));
 
-  if (lhs_id != SemIR::ErrorInst::InstId) {
+  auto lhs_const_inst_id = context.constant_values().GetConstantInstId(lhs_id);
+  if (lhs_const_inst_id != SemIR::ErrorInst::InstId) {
     // Track the value of the rewrite so further constraints can use it
     // immediately, before they are evaluated. This happens directly where the
     // `ImplWitnessAccess` that refers to the rewrite constraint would have been
@@ -330,10 +330,10 @@ auto HandleParseNode(Context& context, Parse::RequirementEqualId node_id)
     // Note that the where_stack rewrites need to be frozen. Since this
     // expression is inside of facet type construction, it will already be
     // frozen.
-    auto access = context.insts().GetAs<SemIR::RewriteTarget>(lhs_id);
-    if (auto target = TryGetWhereStackRewriteTarget(context, access)) {
-      context.where_stack().Peek().rewrites.Insert(*target, rhs_id);
-    }
+    auto access =
+        context.insts().GetAs<SemIR::RewriteTarget>(lhs_const_inst_id);
+    auto target = GetWhereStackRewriteTarget(context, access);
+    context.where_stack().Peek().rewrites.Insert(target, rhs_id);
   }
   return true;
 }

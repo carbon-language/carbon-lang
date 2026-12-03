@@ -452,6 +452,16 @@ auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
   return context.constant_values().Get(inst_id);
 }
 
+auto GetWhereStackRewriteTarget(Context& context, SemIR::RewriteTarget rewrite)
+    -> Context::WhereStackEntry::Target {
+  auto payload =
+      context.insts().GetAs<SemIR::RewriteTargetPayload>(rewrite.payload_id);
+  return Context::WhereStackEntry::Target{
+      .period_self = context.constant_values().Get(payload.query_self_inst_id),
+      .interface = payload.query_specific_interface_id,
+      .index = rewrite.index};
+}
+
 auto TryGetWhereStackRewriteTarget(Context& context,
                                    SemIR::ImplWitnessAccess access)
     -> std::optional<Context::WhereStackEntry::Target> {
@@ -465,6 +475,11 @@ auto TryGetWhereStackRewriteTarget(Context& context,
       break;
     }
     case CARBON_KIND(SemIR::LookupImplWitness witness): {
+      self = witness.query_self_inst_id;
+      interface = witness.query_specific_interface_id;
+      break;
+    }
+    case CARBON_KIND(SemIR::IdentifiedWitness witness): {
       self = witness.query_self_inst_id;
       interface = witness.query_specific_interface_id;
       break;
@@ -483,39 +498,6 @@ auto TryGetWhereStackRewriteTarget(Context& context,
       .period_self = context.constant_values().Get(self),
       .interface = interface,
       .index = access.index};
-}
-
-auto TryGetWhereStackRewriteTarget(Context& context,
-                                   SemIR::RewriteTarget rewrite)
-    -> std::optional<Context::WhereStackEntry::Target> {
-  auto self = SemIR::InstId::None;
-  auto interface = SemIR::SpecificInterfaceId::None;
-
-  CARBON_KIND_SWITCH(context.insts().Get(rewrite.witness_id)) {
-    case CARBON_KIND(SemIR::ImplSelfWitness witness): {
-      self = witness.period_self;
-      interface = witness.specific_interface_id;
-      break;
-    }
-    case CARBON_KIND(SemIR::LookupImplWitness witness): {
-      self = witness.query_self_inst_id;
-      interface = witness.query_specific_interface_id;
-      break;
-    }
-    case SemIR::CustomWitness::Kind:
-      return {};
-    case SemIR::ImplWitness::Kind:
-      return {};
-    case SemIR::ErrorInst::Kind:
-      return {};
-    default:
-      CARBON_FATAL("unexpected witness in access {0}",
-                   context.insts().Get(rewrite.witness_id));
-  }
-  return Context::WhereStackEntry::Target{
-      .period_self = context.constant_values().Get(self),
-      .interface = interface,
-      .index = rewrite.index};
 }
 
 }  // namespace Carbon::Check

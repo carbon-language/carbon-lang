@@ -242,6 +242,7 @@ CARBON_DIAGNOSTIC_KIND(IncompleteTypeInFunctionReturnType)
 CARBON_DIAGNOSTIC_KIND(IncompleteTypeInMemberAccess)
 CARBON_DIAGNOSTIC_KIND(IncompleteTypeInMemberAccessOfFacet)
 CARBON_DIAGNOSTIC_KIND(IncompleteTypeInMonomorphization)
+CARBON_DIAGNOSTIC_KIND(IncompleteTypeInRewriteTarget)
 CARBON_DIAGNOSTIC_KIND(IncompleteTypeInValueConversion)
 CARBON_DIAGNOSTIC_KIND(PeriodSelfUnidentifiedFacetType)
 CARBON_DIAGNOSTIC_KIND(QualifiedDeclInIncompleteClassScope)
@@ -547,6 +548,9 @@ CARBON_DIAGNOSTIC_KIND(AliasRequiresConstantValue)
 CARBON_DIAGNOSTIC_KIND(ImplsOnNonFacetType)
 CARBON_DIAGNOSTIC_KIND(WhereOnNonFacetType)
 CARBON_DIAGNOSTIC_KIND(WhereWithoutDesignator)
+
+// Facet type construction.
+CARBON_DIAGNOSTIC_KIND(RewriteNotDesignator)
 
 // Facet type resolution.
 CARBON_DIAGNOSTIC_KIND(AssociatedConstantNotConstantAfterConversion)
