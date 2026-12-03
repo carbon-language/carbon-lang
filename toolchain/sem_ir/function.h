@@ -257,6 +257,8 @@ inline constexpr FunctionFields::CallParamIndexRanges
     FunctionFields::CallParamIndexRanges::Empty;
 
 // A function. See EntityWithParamsBase regarding the inheritance here.
+// See toolchain/docs/check/pattern_matching.md for the parameter and return
+// representation.
 struct Function : public EntityWithParamsBase,
                   public FunctionFields,
                   public Printable<Function> {

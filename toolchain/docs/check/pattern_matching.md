@@ -19,6 +19,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [Parser-driven pattern block pushing](#parser-driven-pattern-block-pushing)
 -   [Function parameters](#function-parameters)
     -   [`Call` parameters and arguments](#call-parameters-and-arguments)
+    -   [Signature storage in `SemIR::Function`](#signature-storage-in-semirfunction)
     -   [Caller and callee matching](#caller-and-callee-matching)
     -   [The return slot](#the-return-slot)
 
@@ -347,6 +348,47 @@ an object of type `(i32, i32)`, corresponding to both `y` and `z`. On the other
 hand, `H` has 3 `Call` parameters: values corresponding to `x` and `y`, and a
 reference corresponding to `z`.
 
+### Signature storage in `SemIR::Function`
+
+`SemIR::Function` keeps both the source-level parameter patterns and the
+flattened parameters that the caller and callee use. Start with the source
+patterns when reasoning about the declaration, and with the flattened lists
+when reasoning about a `Call`.
+
+-   `pattern_block_id` is the block of pattern instructions. The
+    `implicit_param_patterns_id` and `param_patterns_id` blocks point to the
+    roots for the implicit and explicit parameters, respectively.
+-   `return_form_inst_id` describes how the result is returned, and
+    `return_type_inst_id` is its type component. `return_pattern_id` points to
+    the return pattern, when present, rather than to storage from any particular
+    call. For a deduced return type, the checker fills in this information
+    once the return type is known.
+-   `CalleePatternMatch` traverses the implicit, explicit, and return patterns
+    in order. It collects the `*ParamPattern` instructions in
+    `call_param_patterns_id` and their matching `*Param` instructions in
+    `call_params_id`. The two blocks use the same indices, and
+    `call_param_ranges` splits them into the implicit, explicit, and return
+    ranges. Function imports retain the `Call` parameter patterns but omit
+    `call_params_id`, which represents instructions used by the definition.
+
+For example, consider this function:
+
+```carbon
+fn Select(generic T: type, unused value: T, flag: bool) -> i32 {
+  if (flag) {
+    return 1;
+  }
+  return 0;
+}
+```
+
+`param_patterns_id` has three roots, for `T`, `value`, and `flag`. The explicit
+`Call` parameter range has only two entries, for `value` and `flag`. In
+`Select(i32, 7, true)`, checking binds `T` to `i32` at compile time, so only
+`7` and `true` become `Call` arguments. The return still has a pattern, but
+`i32` is returned directly, so the caller passes no return-storage argument.
+See [the return slot](#the-return-slot) for the distinction.
+
 ### Caller and callee matching
 
 The `Call` parameters define the API boundary between the caller and callee at
@@ -374,38 +416,27 @@ the `Call` argument list, and we use that as the scrutinee of the
 
 ### The return slot
 
-If a function has a declared return type, the function takes an additional
-`Call` parameter, which points to the storage that should be initialized with
-the return value. This `Call` parameter is represented as `ReturnSlotPattern`
-instruction with an `OutParamPattern` instruction as a subpattern. The
-`ReturnSlotPattern` also represents the return type declaration itself, such as
-in `FunctionFields`. The SemIR that matches these patterns consists of a
-`ReturnSlot` instruction, which binds the special name `NameId::ReturnSlot` to
-the `OutParam` instruction representing the storage passed by the caller.
+`return_pattern_id` points to a `ReturnSlotPattern` when the function has a
+known explicit or deduced return type. Its subpattern depends on the return
+form:
 
-This structure is analogous to the handling of an ordinary by-value parameter,
-which is represented in the `Call` parameters as an `WrapperBindingPattern`
-instruction with a `ValueParamPattern` subpattern, and in the pattern-matching
-SemIR as a `ValueBinding` instruction that binds the parameter name to the
-`ValueParam` instruction representing the argument passed by the caller.
+-   The initializing form, as in `-> i32`, has an `OutParamPattern` that
+    contributes an `OutParam` to the callee's return parameter range. If the
+    result is initialized in place, the caller passes the storage to
+    initialize. Formatted SemIR prints that argument as `to` on the left of
+    the call, rather than in the argument list. A result returned directly
+    still has these SemIR instructions but has no corresponding return-storage
+    argument in the `Call`.
+-   The reference and value forms, as in `-> ref i32` and `-> val i32`, have a
+    `RefReturnPattern` or `ValueReturnPattern` instead. Neither contributes a
+    return `Call` parameter or takes a return-storage argument.
 
-Note that if the return type does not have an in-place value representation
-(meaning that the return value should not be passed in memory), these
-instructions will all still be generated, but the SemIR for `return` statements
-will not access the `ReturnSlot`, and the `Call` argument list will not contain
-an argument corresponding to the `OutParamPattern` (and so it will be one
-element shorter than the `Call` parameter list). However, the
-`ReturnSlotPattern` is still used, in its other role as a representation of the
-return type declaration. This leads to a potentially confusing situation, where
-the term "return slot" sometimes refers to the `ReturnSlotPattern` (for example
-in `FunctionFields::return_slot_pattern`), which is present for any function
-with a declared return type, and sometimes refers to the actual storage provided
-by the caller (for example in `ReturnTypeInfo::has_return_slot`), which is
-present only if the return type has an in-place value representation.
+Callee pattern matching binds the special name `NameId::ReturnSlot` to a
+`ReturnSlot` instruction describing how the result is provided. The presence of
+a `ReturnSlotPattern` describes the function's signature, not whether a
+particular call supplies storage.
 
 > **TODO:** When the return type isn't in-place, the `OutParamPattern` should
-> probably not be in the `Call` parameter list (for consistency with the `Call`
-> argument list), and possibly the `OutParamPattern`, `OutParam`, and
-> `ReturnSlot` instructions should not be emitted in the first place.
-> Furthermore, we should find a way to resolve the inconsistent "return slot"
-> terminology.
+> probably not be in the `Call` parameter list for consistency with the
+> `Call` argument list. The checker may not need to emit the corresponding
+> `OutParam` and `ReturnSlot` instructions either.
