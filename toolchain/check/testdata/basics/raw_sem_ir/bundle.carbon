@@ -22,11 +22,11 @@ fn F(generic Form: Core.Form) ->? Form;
 // CHECK:STDOUT:     name0:           F
 // CHECK:STDOUT:     name1:           Form
 // CHECK:STDOUT:   import_irs:
-// CHECK:STDOUT:     'import_ir(Local)': {decl_id: inst<none>, is_export: false}
+// CHECK:STDOUT:     'import_ir(Local)': {decl_id: inst<none>, is_export: false, sem_ir: bundle.carbon}
 // CHECK:STDOUT:     'import_ir(ApiForImpl)': {decl_id: inst<none>, is_export: false}
 // CHECK:STDOUT:     'import_ir(Cpp)':  {decl_id: inst<none>, is_export: false}
-// CHECK:STDOUT:     import_ir70000003: {decl_id: inst7000000F, is_export: false}
-// CHECK:STDOUT:     import_ir70000004: {decl_id: inst7000000F, is_export: false}
+// CHECK:STDOUT:     import_ir70000003: {decl_id: inst7000000F, is_export: false, sem_ir: min_prelude/form.carbon}
+// CHECK:STDOUT:     import_ir70000004: {decl_id: inst7000000F, is_export: false, sem_ir: min_prelude/parts/form.carbon}
 // CHECK:STDOUT:   import_ir_insts:
 // CHECK:STDOUT:     import_ir_inst0: {ir_id: import_ir70000004, inst_id: inst50000021}
 // CHECK:STDOUT:   clang_decls:     {}

@@ -362,9 +362,11 @@ Advantage:
 
 -   More clearly demarcates the intended semantics of `bool` as a truth value
     rather than as a number.
+
 -   Avoids making a choice as to whether `true` should map to 1 (zero-extension)
     or -1 (sign-extension).
     -   But there is a strong established convention of using 1.
+
 -   Such conversions are a known source of bugs, especially when performed
     implicitly. `as` conversions will likely be fairly common and routine in
     Carbon code due to their use in generics. As such, they may be written

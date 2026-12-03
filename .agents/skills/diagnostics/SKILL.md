@@ -70,8 +70,10 @@ declared in `kind.def` **MUST** be mapped to **one and only one** C++ macro
 declaration (`CARBON_DIAGNOSTIC` or `CARBON_DIAGNOSTIC_ON_SCOPE`).
 
 -   **DO NOT** duplicate diagnostic definitions across different locations.
+
 -   The C++ representation of the diagnostic is a static/global constant of type
     `DiagnosticBase<Args...>`.
+
 -   **Local Scope (Recommended)**: If the diagnostic is unique to a single
     block/function body, declare it **locally** inside the function body
     adjacent to its `Emit` trigger:
@@ -87,6 +89,7 @@ declaration (`CARBON_DIAGNOSTIC` or `CARBON_DIAGNOSTIC_ON_SCOPE`).
 -   **File Scope**: If the diagnostic is shared among multiple functions inside
     the _same_ file, declare it at **file scope** inside the anonymous namespace
     of the `.cpp` file.
+
 -   **Global Scope**: If a diagnostic (such as a shared helper label) is reused
     _across different physical files_, define it in a shared header (e.g.
     context/check helpers) and mark it `extern` where applicable, ensuring the
@@ -272,6 +275,7 @@ Carbon strictly enforces testing coverage at build-time.
     [coverage_test.cpp](../../../toolchain/diagnostics/coverage_test.cpp))
     **MUST** be verified by at least one testcase file inside
     `toolchain/*/testdata/`.
+
 2.  **Stderr Checklist Matchers**: The testcase split verifying the diagnostic
     must catch it using standard CHECK matchers, explicitly tracking the
     matching enum tag in standard error comments:
@@ -284,6 +288,7 @@ Carbon strictly enforces testing coverage at build-time.
 3.  **Build Enforcement**: Failing to provide a diagnostic test check matcher
     triggers a failure on the target test
     `//toolchain/diagnostics:coverage_test`.
+
 4.  **Label Enforcement**: A label is declared where it is attached rather than
     in a central registry, so `coverage_test` has no list of labels to compare a
     matched name against and leaves any name that isn't a kind alone.

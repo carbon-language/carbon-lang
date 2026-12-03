@@ -14,6 +14,7 @@
 #include "llvm/ADT/StringRef.h"
 #include "llvm/ADT/iterator_range.h"
 #include "llvm/Support/Allocator.h"
+#include "llvm/Support/Compiler.h"
 #include "llvm/Support/raw_ostream.h"
 #include "toolchain/base/index_base.h"
 #include "toolchain/base/mem_usage.h"
@@ -79,6 +80,7 @@ struct CommentData {
   // Whether this is a _trailing_ comment: one that follows other content on its
   // line, rather than being the only non-whitespace on the line. Trailing
   // comments are never coalesced with adjacent comments.
+  LLVM_PREFERRED_TYPE(bool)
   uint32_t is_trailing : 1;
 };
 static_assert(sizeof(CommentData) == 8, "CommentData should pack to 8 bytes");

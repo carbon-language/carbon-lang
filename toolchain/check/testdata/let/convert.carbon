@@ -55,8 +55,8 @@ fn G() {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %tuple.type.531: type = tuple_type (type, type, type) [concrete]
-// CHECK:STDOUT:   %tuple.0a8: %tuple.type.531 = tuple_value (%i32, %i32, %i32) [concrete]
+// CHECK:STDOUT:   %tuple.type.48d: type = tuple_type (type, type, type) [concrete]
+// CHECK:STDOUT:   %tuple.489: %tuple.type.48d = tuple_value (%i32, %i32, %i32) [concrete]
 // CHECK:STDOUT:   %tuple.type.abc: type = tuple_type (%i32, %i32, %i32) [concrete]
 // CHECK:STDOUT:   %pattern_type.c97: type = pattern_type %tuple.type.abc [concrete]
 // CHECK:STDOUT:   %w.patt: %pattern_type.c97 = value_binding_pattern w [concrete]
@@ -78,7 +78,7 @@ fn G() {
 // CHECK:STDOUT:     %i32.loc8_11: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %i32.loc8_16: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %i32.loc8_21: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %.loc8_24.2: %tuple.type.531 = tuple_literal (%i32.loc8_11, %i32.loc8_16, %i32.loc8_21) [concrete = constants.%tuple.0a8]
+// CHECK:STDOUT:     %.loc8_24.2: %tuple.type.48d = tuple_literal (%i32.loc8_11, %i32.loc8_16, %i32.loc8_21) [concrete = constants.%tuple.489]
 // CHECK:STDOUT:     %.loc8_24.3: type = converted %.loc8_24.2, constants.%tuple.type.abc [concrete = constants.%tuple.type.abc]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %w: %tuple.type.abc = wrapper_binding w, %.loc8_28.4

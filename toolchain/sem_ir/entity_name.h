@@ -5,10 +5,12 @@
 #ifndef CARBON_TOOLCHAIN_SEM_IR_ENTITY_NAME_H_
 #define CARBON_TOOLCHAIN_SEM_IR_ENTITY_NAME_H_
 
+#include <cstdint>
 #include <type_traits>
 
 #include "common/hashing.h"
 #include "common/set.h"
+#include "llvm/Support/Compiler.h"
 #include "toolchain/base/value_store.h"
 #include "toolchain/sem_ir/clang_decl.h"
 #include "toolchain/sem_ir/ids.h"
@@ -69,18 +71,21 @@ struct EntityName : public Printable<EntityName> {
   // them for other kinds of `EntityName`.
 
   // The bind_index() value, unwrapped so it can be stored in a bit-field.
-  // The flag bit-fields below use `unsigned` (matching this 32-bit storage
+  // The flag bit-fields below use `uint32_t` (matching this 32-bit storage
   // unit) so MSVC ABI packs all four fields into one 32-bit word with no
   // padding bits.
   int32_t bind_index_value : 29 = CompileTimeBindIndex::None.index;
   // Whether this binding is a template parameter.
-  unsigned is_template : 1 = false;
+  LLVM_PREFERRED_TYPE(bool)
+  uint32_t is_template : 1 = false;
   // Whether this binding is marked unused.
-  unsigned is_unused : 1 = false;
+  LLVM_PREFERRED_TYPE(bool)
+  uint32_t is_unused : 1 = false;
   // Whether this binding is a `.Self` symbolic binding, within the scope of the
   // `.Self` name during facet type under construction. Such bindings cannot be
   // replaced during identify.
-  unsigned is_frozen_period_self : 1 = false;
+  LLVM_PREFERRED_TYPE(bool)
+  uint32_t is_frozen_period_self : 1 = false;
 
   // The declared form of the binding. This is guaranteed to be set for
   // `:?` bindings, and may be set for other binding kinds as well.
@@ -136,6 +141,9 @@ struct EntityNameStore
   // `EntityName`s will return the same `EntityNameId`.
   auto MakeCanonical(EntityNameId id) -> EntityNameId;
 
+  auto CollectMemUsage(MemUsage& mem_usage, llvm::StringRef label) const
+      -> void;
+
  private:
   class KeyContext;
 
@@ -165,6 +173,14 @@ inline auto EntityNameStore::AddCanonical(EntityName name) -> EntityNameId {
 
 inline auto EntityNameStore::MakeCanonical(EntityNameId id) -> EntityNameId {
   return canonical_ids_.Insert(id, KeyContext(this)).key();
+}
+
+inline auto EntityNameStore::CollectMemUsage(MemUsage& mem_usage,
+                                             llvm::StringRef label) const
+    -> void {
+  ValueStore::CollectMemUsage(mem_usage, label);
+  mem_usage.Collect(MemUsage::ConcatLabel(label, "canonical_ids_"),
+                    canonical_ids_, KeyContext(this));
 }
 
 }  // namespace Carbon::SemIR

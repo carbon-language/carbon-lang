@@ -66,6 +66,18 @@ cc_binary(
     ],
 )
 
+cc_library(
+    name = "mem_usage_counters",
+    testonly = 1,
+    hdrs = ["mem_usage_counters.h"],
+    deps = [
+        "//common:check",
+        "//toolchain/base:mem_usage",
+        "@google_benchmark//:benchmark",
+        "@llvm-project//llvm:Support",
+    ],
+)
+
 cc_binary(
     name = "compile_benchmark",
     testonly = 1,
@@ -73,14 +85,17 @@ cc_binary(
     # The subprocess benchmarks execute the installed toolchain binaries.
     data = ["//toolchain/install:install_data"],
     deps = [
+        ":mem_usage_counters",
         ":source_gen_lib",
         "//common:all_llvm_targets",
+        "//common:check",
         "//common:filesystem",
         "//testing/base:benchmark_helpers",
         "//testing/base:benchmark_main",
         "//testing/base:global_exe_path",
         "//toolchain/base:install_paths",
         "//toolchain/base:install_paths_test_helpers",
+        "//toolchain/base:mem_usage",
         "//toolchain/driver",
         "//toolchain/driver:clang_runner",
         "//toolchain/testing:compile_helper",
@@ -108,6 +123,7 @@ cc_binary(
     testonly = 1,
     srcs = ["prelude_benchmark.cpp"],
     deps = [
+        ":mem_usage_counters",
         "//common:all_llvm_targets",
         "//common:check",
         "//testing/base:benchmark_helpers",

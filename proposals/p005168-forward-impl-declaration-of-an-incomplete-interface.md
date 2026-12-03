@@ -168,18 +168,23 @@ gives similar flexibility without the downsides.
     either _forward declarations_ (which generally end with a semicolon `;`) or
     _definitions_ (which generally end with a body enclosed in curly braces
     `{`...`}`).
+
 -   We say an entity is _declared_ by the first declaration textually in the
     source. If that declaration is a definition, we say the entity is declared
     at the point the body begins (at the open curly `{`).
+
 -   We say an entity is _defined_ once the body of its definition is started (at
     the open curly `{`). We allow name lookup into an entity once it is defined.
     See
     [proposal #5087: Qualified lookup into types being defined](https://github.com/carbon-language/carbon-lang/pull/5087).
+
 -   We say an entity is _complete_ at the end of its definition (at the close
     curly `}`).
+
 -   We say a facet type is _identified_ if all the interfaces it references are
     declared and all of its named constraints are complete. An identified facet
     type is associated with a known set of interfaces.
+
 -   An _implied constraint_ is a condition that must hold if a type is used in a
     given type expression, which we enforce in some way other than checking that
     the condition holds at that point. For example:
@@ -207,8 +212,10 @@ gives similar flexibility without the downsides.
 
     -   We generally require that there always be a way to explicitly declare
         constraints so implied constraints are not needed.
+
     -   Implied constraints allow declarations to be more concise, particularly
         we hope that common requirements can be omitted since they are implied.
+
     -   Implied constraints are also a tool we can choose to use to say that a
         requirement on a parameter can be enforced at a later point. In this
         example,

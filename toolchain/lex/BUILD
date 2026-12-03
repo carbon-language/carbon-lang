@@ -346,6 +346,7 @@ cc_library(
         "//common:check",
         "//toolchain/base:int",
         "//toolchain/base:value_ids",
+        "@llvm-project//llvm:Support",
     ],
 )
 
