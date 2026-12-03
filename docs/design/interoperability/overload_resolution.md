@@ -130,7 +130,7 @@ fn CallF() {
   //     // call C++ function template specialization
   //   }
   // This is then called using the Carbon rules for function calls.
-  F(&n);
+  Cpp.F(&n);
 
   // C++ overload resolution rules pick F(int32_t).
   // This is converted to a synthesized Carbon function:
@@ -138,7 +138,7 @@ fn CallF() {
   //     // call C++ function
   //   }
   // The call is then rejected in Carbon because i64 can't be converted to i32.
-  F(n);
+  Cpp.F(n);
 }
 ```
 
