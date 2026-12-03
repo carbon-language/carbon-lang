@@ -126,8 +126,8 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %ptr: type = ptr_type %T [symbolic]
 // CHECK:STDOUT:   %.cb6: Core.Form = init_form %ptr [symbolic]
@@ -154,7 +154,7 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %F.decl.loc4: %F.type = fn_decl @F [concrete = constants.%F] {
-// CHECK:STDOUT:     %T.patt.loc6: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc6: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4 (constants.%T.patt)]
 // CHECK:STDOUT:     %return.param_patt.loc6: @F.%pattern_type (%pattern_type.4f4) = out_param_pattern [symbolic = %return.param_patt.loc4 (constants.%return.param_patt)]
 // CHECK:STDOUT:     %return.patt.loc6: @F.%pattern_type (%pattern_type.4f4) = return_slot_pattern %return.param_patt.loc6, %ptr.loc6 [symbolic = %return.patt.loc4 (constants.%return.patt)]
 // CHECK:STDOUT:   } {
@@ -170,7 +170,7 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT:     %return.loc4: ref @F.%ptr.loc4_27.1 (%ptr) = return_slot %return.param.loc4
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %F.decl.loc6: %F.type = fn_decl @F [concrete = constants.%F] {
-// CHECK:STDOUT:     %T.patt.loc6: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc6: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4 (constants.%T.patt)]
 // CHECK:STDOUT:     %return.param_patt.loc6: @F.%pattern_type (%pattern_type.4f4) = out_param_pattern [symbolic = %return.param_patt.loc4 (constants.%return.param_patt)]
 // CHECK:STDOUT:     %return.patt.loc6: @F.%pattern_type (%pattern_type.4f4) = return_slot_pattern %return.param_patt.loc6, %ptr.loc6 [symbolic = %return.patt.loc4 (constants.%return.patt)]
 // CHECK:STDOUT:   } {
@@ -188,7 +188,7 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @F(%T.loc4_15.2: type) {
-// CHECK:STDOUT:   %T.patt.loc4: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4 (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt.loc4: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc4_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc4_15.1 (constants.%T)]
 // CHECK:STDOUT:   %ptr.loc4_27.1: type = ptr_type %T.loc4_15.1 [symbolic = %ptr.loc4_27.1 (constants.%ptr)]
 // CHECK:STDOUT:   %.loc4_27.1: Core.Form = init_form %ptr.loc4_27.1 [symbolic = %.loc4_27.1 (constants.%.cb6)]
@@ -229,10 +229,10 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %U.patt: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic]
+// CHECK:STDOUT:   %U.patt: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic]
 // CHECK:STDOUT:   %U: type = symbolic_binding U, 1 [symbolic]
 // CHECK:STDOUT:   %ptr.e8f: type = ptr_type %T [symbolic]
 // CHECK:STDOUT:   %.cb6: Core.Form = init_form %ptr.e8f [symbolic]
@@ -265,8 +265,8 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %F.decl.loc4: %F.type.eb3ec9.1 = fn_decl @F.loc4 [concrete = constants.%F.7088cc.1] {
-// CHECK:STDOUT:     %T.patt.loc4_15.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_15.2 (constants.%T.patt)]
-// CHECK:STDOUT:     %U.patt.loc4_32.1: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc4_32.2 (constants.%U.patt)]
+// CHECK:STDOUT:     %T.patt.loc4_15.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_15.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %U.patt.loc4_32.1: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc4_32.2 (constants.%U.patt)]
 // CHECK:STDOUT:     %return.param_patt.loc4_44.1: @F.loc4.%pattern_type (%pattern_type.4f4) = out_param_pattern [symbolic = %return.param_patt.loc4_44.2 (constants.%return.param_patt.27f)]
 // CHECK:STDOUT:     %return.patt.loc4_40.1: @F.loc4.%pattern_type (%pattern_type.4f4) = return_slot_pattern %return.param_patt.loc4_44.1, %ptr.loc4_44.2 [symbolic = %return.patt.loc4_40.2 (constants.%return.patt.d67)]
 // CHECK:STDOUT:   } {
@@ -287,8 +287,8 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT:     %return: ref @F.loc4.%ptr.loc4_44.1 (%ptr.e8f) = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %F.decl.loc18: %F.type.eb3ec9.2 = fn_decl @F.loc18 [concrete = constants.%F.7088cc.2] {
-// CHECK:STDOUT:     %T.patt.loc18_15.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc18_15.2 (constants.%T.patt)]
-// CHECK:STDOUT:     %U.patt.loc18_32.1: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc18_32.2 (constants.%U.patt)]
+// CHECK:STDOUT:     %T.patt.loc18_15.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc18_15.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %U.patt.loc18_32.1: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc18_32.2 (constants.%U.patt)]
 // CHECK:STDOUT:     %return.param_patt.loc18_44.1: @F.loc18.%pattern_type (%pattern_type.423) = out_param_pattern [symbolic = %return.param_patt.loc18_44.2 (constants.%return.param_patt.534)]
 // CHECK:STDOUT:     %return.patt.loc18_40.1: @F.loc18.%pattern_type (%pattern_type.423) = return_slot_pattern %return.param_patt.loc18_44.1, %ptr.loc18_44.2 [symbolic = %return.patt.loc18_40.2 (constants.%return.patt.669)]
 // CHECK:STDOUT:   } {
@@ -311,9 +311,9 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @F.loc4(%T.loc4_15.2: type, %U.loc4_32.2: type) {
-// CHECK:STDOUT:   %T.patt.loc4_15.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_15.2 (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt.loc4_15.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc4_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc4_15.1 (constants.%T)]
-// CHECK:STDOUT:   %U.patt.loc4_32.2: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc4_32.2 (constants.%U.patt)]
+// CHECK:STDOUT:   %U.patt.loc4_32.2: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc4_32.2 (constants.%U.patt)]
 // CHECK:STDOUT:   %U.loc4_32.1: type = symbolic_binding U, 1 [symbolic = %U.loc4_32.1 (constants.%U)]
 // CHECK:STDOUT:   %ptr.loc4_44.1: type = ptr_type %T.loc4_15.1 [symbolic = %ptr.loc4_44.1 (constants.%ptr.e8f)]
 // CHECK:STDOUT:   %.loc4_44.1: Core.Form = init_form %ptr.loc4_44.1 [symbolic = %.loc4_44.1 (constants.%.cb6)]
@@ -325,9 +325,9 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @F.loc18(%T.loc18_15.2: type, %U.loc18_32.2: type) {
-// CHECK:STDOUT:   %T.patt.loc18_15.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc18_15.2 (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt.loc18_15.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc18_15.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc18_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc18_15.1 (constants.%T)]
-// CHECK:STDOUT:   %U.patt.loc18_32.2: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc18_32.2 (constants.%U.patt)]
+// CHECK:STDOUT:   %U.patt.loc18_32.2: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc18_32.2 (constants.%U.patt)]
 // CHECK:STDOUT:   %U.loc18_32.1: type = symbolic_binding U, 1 [symbolic = %U.loc18_32.1 (constants.%U)]
 // CHECK:STDOUT:   %ptr.loc18_44.1: type = ptr_type %U.loc18_32.1 [symbolic = %ptr.loc18_44.1 (constants.%ptr.18e)]
 // CHECK:STDOUT:   %.loc18_44.1: Core.Form = init_form %ptr.loc18_44.1 [symbolic = %.loc18_44.1 (constants.%.6d8)]
@@ -375,10 +375,10 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt.3a0: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %U.patt.cb8: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic]
+// CHECK:STDOUT:   %U.patt.29f: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic]
 // CHECK:STDOUT:   %U.091: type = symbolic_binding U, 1 [symbolic]
 // CHECK:STDOUT:   %ptr.e8f: type = ptr_type %T.67d [symbolic]
 // CHECK:STDOUT:   %.cb6: Core.Form = init_form %ptr.e8f [symbolic]
@@ -387,9 +387,9 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT:   %return.patt.d67: %pattern_type.4f4 = return_slot_pattern %return.param_patt.27f, %ptr.e8f [symbolic]
 // CHECK:STDOUT:   %F.type.eb3ec9.1: type = fn_type @F.loc4 [concrete]
 // CHECK:STDOUT:   %F.7088cc.1: %F.type.eb3ec9.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %U.patt.3a0: %pattern_type.9a5 = symbolic_binding_pattern U, 0 [symbolic]
+// CHECK:STDOUT:   %U.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic]
 // CHECK:STDOUT:   %U.67d: type = symbolic_binding U, 0 [symbolic]
-// CHECK:STDOUT:   %T.patt.cb8: %pattern_type.9a5 = symbolic_binding_pattern T, 1 [symbolic]
+// CHECK:STDOUT:   %T.patt.29f: %pattern_type.e48 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %T.091: type = symbolic_binding T, 1 [symbolic]
 // CHECK:STDOUT:   %ptr.18e: type = ptr_type %T.091 [symbolic]
 // CHECK:STDOUT:   %.6d8: Core.Form = init_form %ptr.18e [symbolic]
@@ -415,8 +415,8 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %F.decl.loc4: %F.type.eb3ec9.1 = fn_decl @F.loc4 [concrete = constants.%F.7088cc.1] {
-// CHECK:STDOUT:     %T.patt.loc4_15.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_15.2 (constants.%T.patt.3a0)]
-// CHECK:STDOUT:     %U.patt.loc4_32.1: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc4_32.2 (constants.%U.patt.cb8)]
+// CHECK:STDOUT:     %T.patt.loc4_15.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_15.2 (constants.%T.patt.a4c)]
+// CHECK:STDOUT:     %U.patt.loc4_32.1: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc4_32.2 (constants.%U.patt.29f)]
 // CHECK:STDOUT:     %return.param_patt.loc4_44.1: @F.loc4.%pattern_type (%pattern_type.4f4) = out_param_pattern [symbolic = %return.param_patt.loc4_44.2 (constants.%return.param_patt.27f)]
 // CHECK:STDOUT:     %return.patt.loc4_40.1: @F.loc4.%pattern_type (%pattern_type.4f4) = return_slot_pattern %return.param_patt.loc4_44.1, %ptr.loc4_44.2 [symbolic = %return.patt.loc4_40.2 (constants.%return.patt.d67)]
 // CHECK:STDOUT:   } {
@@ -437,8 +437,8 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT:     %return: ref @F.loc4.%ptr.loc4_44.1 (%ptr.e8f) = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %F.decl.loc18: %F.type.eb3ec9.2 = fn_decl @F.loc18 [concrete = constants.%F.7088cc.2] {
-// CHECK:STDOUT:     %U.patt.loc18_22.1: %pattern_type.9a5 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc18_22.2 (constants.%U.patt.3a0)]
-// CHECK:STDOUT:     %T.patt.loc18_39.1: %pattern_type.9a5 = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc18_39.2 (constants.%T.patt.cb8)]
+// CHECK:STDOUT:     %U.patt.loc18_22.1: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc18_22.2 (constants.%U.patt.a4c)]
+// CHECK:STDOUT:     %T.patt.loc18_39.1: %pattern_type.e48 = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc18_39.2 (constants.%T.patt.29f)]
 // CHECK:STDOUT:     %return.param_patt.loc18_51.1: @F.loc18.%pattern_type (%pattern_type.423) = out_param_pattern [symbolic = %return.param_patt.loc18_51.2 (constants.%return.param_patt.534)]
 // CHECK:STDOUT:     %return.patt.loc18_47.1: @F.loc18.%pattern_type (%pattern_type.423) = return_slot_pattern %return.param_patt.loc18_51.1, %ptr.loc18_51.2 [symbolic = %return.patt.loc18_47.2 (constants.%return.patt.669)]
 // CHECK:STDOUT:   } {
@@ -461,9 +461,9 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @F.loc4(%T.loc4_15.2: type, %U.loc4_32.2: type) {
-// CHECK:STDOUT:   %T.patt.loc4_15.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_15.2 (constants.%T.patt.3a0)]
+// CHECK:STDOUT:   %T.patt.loc4_15.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_15.2 (constants.%T.patt.a4c)]
 // CHECK:STDOUT:   %T.loc4_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc4_15.1 (constants.%T.67d)]
-// CHECK:STDOUT:   %U.patt.loc4_32.2: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc4_32.2 (constants.%U.patt.cb8)]
+// CHECK:STDOUT:   %U.patt.loc4_32.2: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc4_32.2 (constants.%U.patt.29f)]
 // CHECK:STDOUT:   %U.loc4_32.1: type = symbolic_binding U, 1 [symbolic = %U.loc4_32.1 (constants.%U.091)]
 // CHECK:STDOUT:   %ptr.loc4_44.1: type = ptr_type %T.loc4_15.1 [symbolic = %ptr.loc4_44.1 (constants.%ptr.e8f)]
 // CHECK:STDOUT:   %.loc4_44.1: Core.Form = init_form %ptr.loc4_44.1 [symbolic = %.loc4_44.1 (constants.%.cb6)]
@@ -475,9 +475,9 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @F.loc18(%U.loc18_22.2: type, %T.loc18_39.2: type) {
-// CHECK:STDOUT:   %U.patt.loc18_22.2: %pattern_type.9a5 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc18_22.2 (constants.%U.patt.3a0)]
+// CHECK:STDOUT:   %U.patt.loc18_22.2: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc18_22.2 (constants.%U.patt.a4c)]
 // CHECK:STDOUT:   %U.loc18_22.1: type = symbolic_binding U, 0 [symbolic = %U.loc18_22.1 (constants.%U.67d)]
-// CHECK:STDOUT:   %T.patt.loc18_39.2: %pattern_type.9a5 = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc18_39.2 (constants.%T.patt.cb8)]
+// CHECK:STDOUT:   %T.patt.loc18_39.2: %pattern_type.e48 = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc18_39.2 (constants.%T.patt.29f)]
 // CHECK:STDOUT:   %T.loc18_39.1: type = symbolic_binding T, 1 [symbolic = %T.loc18_39.1 (constants.%T.091)]
 // CHECK:STDOUT:   %ptr.loc18_51.1: type = ptr_type %T.loc18_39.1 [symbolic = %ptr.loc18_51.1 (constants.%ptr.18e)]
 // CHECK:STDOUT:   %.loc18_51.1: Core.Form = init_form %ptr.loc18_51.1 [symbolic = %.loc18_51.1 (constants.%.6d8)]
@@ -497,9 +497,9 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F.loc4(constants.%T.67d, constants.%U.091) {
-// CHECK:STDOUT:   %T.patt.loc4_15.2 => constants.%T.patt.3a0
+// CHECK:STDOUT:   %T.patt.loc4_15.2 => constants.%T.patt.a4c
 // CHECK:STDOUT:   %T.loc4_15.1 => constants.%T.67d
-// CHECK:STDOUT:   %U.patt.loc4_32.2 => constants.%U.patt.cb8
+// CHECK:STDOUT:   %U.patt.loc4_32.2 => constants.%U.patt.29f
 // CHECK:STDOUT:   %U.loc4_32.1 => constants.%U.091
 // CHECK:STDOUT:   %ptr.loc4_44.1 => constants.%ptr.e8f
 // CHECK:STDOUT:   %.loc4_44.1 => constants.%.cb6
@@ -509,9 +509,9 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F.loc18(constants.%U.67d, constants.%T.091) {
-// CHECK:STDOUT:   %U.patt.loc18_22.2 => constants.%U.patt.3a0
+// CHECK:STDOUT:   %U.patt.loc18_22.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc18_22.1 => constants.%U.67d
-// CHECK:STDOUT:   %T.patt.loc18_39.2 => constants.%T.patt.cb8
+// CHECK:STDOUT:   %T.patt.loc18_39.2 => constants.%T.patt.29f
 // CHECK:STDOUT:   %T.loc18_39.1 => constants.%T.091
 // CHECK:STDOUT:   %ptr.loc18_51.1 => constants.%ptr.18e
 // CHECK:STDOUT:   %.loc18_51.1 => constants.%.6d8
@@ -525,10 +525,10 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt.3a0: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %U.patt.cb8: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic]
+// CHECK:STDOUT:   %U.patt.29f: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic]
 // CHECK:STDOUT:   %U.091: type = symbolic_binding U, 1 [symbolic]
 // CHECK:STDOUT:   %ptr.e8f8f9.1: type = ptr_type %T.67d [symbolic]
 // CHECK:STDOUT:   %.cb6cb9.1: Core.Form = init_form %ptr.e8f8f9.1 [symbolic]
@@ -537,9 +537,9 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT:   %return.patt.d67681.1: %pattern_type.4f4b84.1 = return_slot_pattern %return.param_patt.27f587.1, %ptr.e8f8f9.1 [symbolic]
 // CHECK:STDOUT:   %F.type.eb3ec9.1: type = fn_type @F.loc4 [concrete]
 // CHECK:STDOUT:   %F.7088cc.1: %F.type.eb3ec9.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %U.patt.3a0: %pattern_type.9a5 = symbolic_binding_pattern U, 0 [symbolic]
+// CHECK:STDOUT:   %U.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic]
 // CHECK:STDOUT:   %U.67d: type = symbolic_binding U, 0 [symbolic]
-// CHECK:STDOUT:   %T.patt.cb8: %pattern_type.9a5 = symbolic_binding_pattern T, 1 [symbolic]
+// CHECK:STDOUT:   %T.patt.29f: %pattern_type.e48 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %T.091: type = symbolic_binding T, 1 [symbolic]
 // CHECK:STDOUT:   %ptr.e8f8f9.2: type = ptr_type %U.67d [symbolic]
 // CHECK:STDOUT:   %.cb6cb9.2: Core.Form = init_form %ptr.e8f8f9.2 [symbolic]
@@ -565,8 +565,8 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %F.decl.loc4: %F.type.eb3ec9.1 = fn_decl @F.loc4 [concrete = constants.%F.7088cc.1] {
-// CHECK:STDOUT:     %T.patt.loc4_15.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_15.2 (constants.%T.patt.3a0)]
-// CHECK:STDOUT:     %U.patt.loc4_32.1: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc4_32.2 (constants.%U.patt.cb8)]
+// CHECK:STDOUT:     %T.patt.loc4_15.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_15.2 (constants.%T.patt.a4c)]
+// CHECK:STDOUT:     %U.patt.loc4_32.1: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc4_32.2 (constants.%U.patt.29f)]
 // CHECK:STDOUT:     %return.param_patt.loc4_44.1: @F.loc4.%pattern_type (%pattern_type.4f4b84.1) = out_param_pattern [symbolic = %return.param_patt.loc4_44.2 (constants.%return.param_patt.27f587.1)]
 // CHECK:STDOUT:     %return.patt.loc4_40.1: @F.loc4.%pattern_type (%pattern_type.4f4b84.1) = return_slot_pattern %return.param_patt.loc4_44.1, %ptr.loc4_44.2 [symbolic = %return.patt.loc4_40.2 (constants.%return.patt.d67681.1)]
 // CHECK:STDOUT:   } {
@@ -587,8 +587,8 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT:     %return: ref @F.loc4.%ptr.loc4_44.1 (%ptr.e8f8f9.1) = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %F.decl.loc18: %F.type.eb3ec9.2 = fn_decl @F.loc18 [concrete = constants.%F.7088cc.2] {
-// CHECK:STDOUT:     %U.patt.loc18_15.1: %pattern_type.9a5 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc18_15.2 (constants.%U.patt.3a0)]
-// CHECK:STDOUT:     %T.patt.loc18_32.1: %pattern_type.9a5 = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc18_32.2 (constants.%T.patt.cb8)]
+// CHECK:STDOUT:     %U.patt.loc18_15.1: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc18_15.2 (constants.%U.patt.a4c)]
+// CHECK:STDOUT:     %T.patt.loc18_32.1: %pattern_type.e48 = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc18_32.2 (constants.%T.patt.29f)]
 // CHECK:STDOUT:     %return.param_patt.loc18_44.1: @F.loc18.%pattern_type (%pattern_type.4f4b84.2) = out_param_pattern [symbolic = %return.param_patt.loc18_44.2 (constants.%return.param_patt.27f587.2)]
 // CHECK:STDOUT:     %return.patt.loc18_40.1: @F.loc18.%pattern_type (%pattern_type.4f4b84.2) = return_slot_pattern %return.param_patt.loc18_44.1, %ptr.loc18_44.2 [symbolic = %return.patt.loc18_40.2 (constants.%return.patt.d67681.2)]
 // CHECK:STDOUT:   } {
@@ -611,9 +611,9 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @F.loc4(%T.loc4_15.2: type, %U.loc4_32.2: type) {
-// CHECK:STDOUT:   %T.patt.loc4_15.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_15.2 (constants.%T.patt.3a0)]
+// CHECK:STDOUT:   %T.patt.loc4_15.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_15.2 (constants.%T.patt.a4c)]
 // CHECK:STDOUT:   %T.loc4_15.1: type = symbolic_binding T, 0 [symbolic = %T.loc4_15.1 (constants.%T.67d)]
-// CHECK:STDOUT:   %U.patt.loc4_32.2: %pattern_type.9a5 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc4_32.2 (constants.%U.patt.cb8)]
+// CHECK:STDOUT:   %U.patt.loc4_32.2: %pattern_type.e48 = symbolic_binding_pattern U, 1 [symbolic = %U.patt.loc4_32.2 (constants.%U.patt.29f)]
 // CHECK:STDOUT:   %U.loc4_32.1: type = symbolic_binding U, 1 [symbolic = %U.loc4_32.1 (constants.%U.091)]
 // CHECK:STDOUT:   %ptr.loc4_44.1: type = ptr_type %T.loc4_15.1 [symbolic = %ptr.loc4_44.1 (constants.%ptr.e8f8f9.1)]
 // CHECK:STDOUT:   %.loc4_44.1: Core.Form = init_form %ptr.loc4_44.1 [symbolic = %.loc4_44.1 (constants.%.cb6cb9.1)]
@@ -625,9 +625,9 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @F.loc18(%U.loc18_15.2: type, %T.loc18_32.2: type) {
-// CHECK:STDOUT:   %U.patt.loc18_15.2: %pattern_type.9a5 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc18_15.2 (constants.%U.patt.3a0)]
+// CHECK:STDOUT:   %U.patt.loc18_15.2: %pattern_type.e48 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc18_15.2 (constants.%U.patt.a4c)]
 // CHECK:STDOUT:   %U.loc18_15.1: type = symbolic_binding U, 0 [symbolic = %U.loc18_15.1 (constants.%U.67d)]
-// CHECK:STDOUT:   %T.patt.loc18_32.2: %pattern_type.9a5 = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc18_32.2 (constants.%T.patt.cb8)]
+// CHECK:STDOUT:   %T.patt.loc18_32.2: %pattern_type.e48 = symbolic_binding_pattern T, 1 [symbolic = %T.patt.loc18_32.2 (constants.%T.patt.29f)]
 // CHECK:STDOUT:   %T.loc18_32.1: type = symbolic_binding T, 1 [symbolic = %T.loc18_32.1 (constants.%T.091)]
 // CHECK:STDOUT:   %ptr.loc18_44.1: type = ptr_type %U.loc18_15.1 [symbolic = %ptr.loc18_44.1 (constants.%ptr.e8f8f9.2)]
 // CHECK:STDOUT:   %.loc18_44.1: Core.Form = init_form %ptr.loc18_44.1 [symbolic = %.loc18_44.1 (constants.%.cb6cb9.2)]
@@ -647,9 +647,9 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F.loc4(constants.%T.67d, constants.%U.091) {
-// CHECK:STDOUT:   %T.patt.loc4_15.2 => constants.%T.patt.3a0
+// CHECK:STDOUT:   %T.patt.loc4_15.2 => constants.%T.patt.a4c
 // CHECK:STDOUT:   %T.loc4_15.1 => constants.%T.67d
-// CHECK:STDOUT:   %U.patt.loc4_32.2 => constants.%U.patt.cb8
+// CHECK:STDOUT:   %U.patt.loc4_32.2 => constants.%U.patt.29f
 // CHECK:STDOUT:   %U.loc4_32.1 => constants.%U.091
 // CHECK:STDOUT:   %ptr.loc4_44.1 => constants.%ptr.e8f8f9.1
 // CHECK:STDOUT:   %.loc4_44.1 => constants.%.cb6cb9.1
@@ -659,9 +659,9 @@ fn F(generic U: type, generic T: type) -> U* {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F.loc18(constants.%U.67d, constants.%T.091) {
-// CHECK:STDOUT:   %U.patt.loc18_15.2 => constants.%U.patt.3a0
+// CHECK:STDOUT:   %U.patt.loc18_15.2 => constants.%U.patt.a4c
 // CHECK:STDOUT:   %U.loc18_15.1 => constants.%U.67d
-// CHECK:STDOUT:   %T.patt.loc18_32.2 => constants.%T.patt.cb8
+// CHECK:STDOUT:   %T.patt.loc18_32.2 => constants.%T.patt.29f
 // CHECK:STDOUT:   %T.loc18_32.1 => constants.%T.091
 // CHECK:STDOUT:   %ptr.loc18_44.1 => constants.%ptr.e8f8f9.2
 // CHECK:STDOUT:   %.loc18_44.1 => constants.%.cb6cb9.2

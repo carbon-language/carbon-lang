@@ -31,8 +31,8 @@ constraint C {
 // CHECK:STDOUT:   %And.type: type = fn_type @And [concrete]
 // CHECK:STDOUT:   %And: %And.type = struct_value () [concrete]
 // CHECK:STDOUT:   %C.type: type = facet_type <@C> [concrete]
-// CHECK:STDOUT:   %Self.d87: %C.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.d87 [symbolic]
+// CHECK:STDOUT:   %Self.752: %C.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.752 [symbolic]
 // CHECK:STDOUT:   %facet_type: type = facet_type <@I & @J> [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -41,7 +41,7 @@ constraint C {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: constraint @C {
-// CHECK:STDOUT:   %Self: %C.type = symbolic_binding Self, 0 [symbolic = constants.%Self.d87]
+// CHECK:STDOUT:   %Self: %C.type = symbolic_binding Self, 0 [symbolic = constants.%Self.752]
 // CHECK:STDOUT:   %C.WithSelf.decl = constraint_with_self_decl @C [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
@@ -54,7 +54,7 @@ constraint C {
 // CHECK:STDOUT:     %J.ref: type = name_ref J, file.%J.decl [concrete = constants.%J.type]
 // CHECK:STDOUT:     %And.call: init type = call %And.ref(%I.ref, %J.ref) [concrete = constants.%facet_type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc21: init type = specific_constant @C.WithSelf.Self.as_type.impls.facet_type.require.%And.call, @C.WithSelf.Self.as_type.impls.facet_type.require(constants.%Self.d87) [concrete = constants.%facet_type]
+// CHECK:STDOUT:   %.loc21: init type = specific_constant @C.WithSelf.Self.as_type.impls.facet_type.require.%And.call, @C.WithSelf.Self.as_type.impls.facet_type.require(constants.%Self.752) [concrete = constants.%facet_type]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = %Self
@@ -73,14 +73,14 @@ constraint C {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic require @C.WithSelf.Self.as_type.impls.facet_type.require(@C.%Self: %C.type) {
-// CHECK:STDOUT:   %Self: %C.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.d87)]
+// CHECK:STDOUT:   %Self: %C.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.752)]
 // CHECK:STDOUT:   %Self.as_type.loc21_18.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc21_18.2 (constants.%Self.as_type)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C.WithSelf(constants.%Self.d87) {}
+// CHECK:STDOUT: specific @C.WithSelf(constants.%Self.752) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C.WithSelf.Self.as_type.impls.facet_type.require(constants.%Self.d87) {
-// CHECK:STDOUT:   %Self => constants.%Self.d87
+// CHECK:STDOUT: specific @C.WithSelf.Self.as_type.impls.facet_type.require(constants.%Self.752) {
+// CHECK:STDOUT:   %Self => constants.%Self.752
 // CHECK:STDOUT:   %Self.as_type.loc21_18.2 => constants.%Self.as_type
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

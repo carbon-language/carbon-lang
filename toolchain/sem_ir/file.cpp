@@ -226,6 +226,8 @@ auto File::CollectMemUsage(MemUsage& mem_usage, llvm::StringRef label) const
                     named_constraints_);
   mem_usage.Collect(MemUsage::ConcatLabel(label, "require_impls_"),
                     require_impls_);
+  mem_usage.Collect(MemUsage::ConcatLabel(label, "require_impls_blocks_"),
+                    require_impls_blocks_);
   mem_usage.Collect(MemUsage::ConcatLabel(label, "observes_"), observes_);
   mem_usage.Collect(MemUsage::ConcatLabel(label, "observe_blocks_"),
                     observe_blocks_);

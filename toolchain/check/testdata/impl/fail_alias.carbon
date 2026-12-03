@@ -42,7 +42,7 @@ impl AC as AI {}
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %.b7f: <witness> = impl_self_witness %C, @I [symbolic_self]
-// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness @C.as.I.impl.e103db.1.%I.impl_witness_table [concrete]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness @C.as.I.impl.acf129.1.%I.impl_witness_table [concrete]
 // CHECK:STDOUT:   %I.facet: %I.type = facet_value %C, (%I.impl_witness) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -59,16 +59,16 @@ impl AC as AI {}
 // CHECK:STDOUT:   %AI: type = alias_binding AI, %I.ref [concrete = constants.%I.type]
 // CHECK:STDOUT:   %C.ref: type = name_ref C, %C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %AC: type = alias_binding AC, %C.ref [concrete = constants.%C]
-// CHECK:STDOUT:   impl_decl @C.as.I.impl.e103db.1 [concrete] {} {
+// CHECK:STDOUT:   impl_decl @C.as.I.impl.acf129.1 [concrete] {} {
 // CHECK:STDOUT:     %AC.ref: type = name_ref AC, file.%AC [concrete = constants.%C]
 // CHECK:STDOUT:     %AI.ref: type = name_ref AI, file.%AI [concrete = constants.%I.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc21: <witness> = impl_self_witness @C.as.I.impl.e103db.1.%AC.ref, @I [symbolic_self = constants.%.b7f]
-// CHECK:STDOUT:   impl_decl @C.as.I.impl.e103db.2 [concrete] {} {
+// CHECK:STDOUT:   %.loc21: <witness> = impl_self_witness @C.as.I.impl.acf129.1.%AC.ref, @I [symbolic_self = constants.%.b7f]
+// CHECK:STDOUT:   impl_decl @C.as.I.impl.acf129.2 [concrete] {} {
 // CHECK:STDOUT:     %AC.ref: type = name_ref AC, file.%AC [concrete = constants.%C]
 // CHECK:STDOUT:     %AI.ref: type = name_ref AI, file.%AI [concrete = constants.%I.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc33: <witness> = impl_self_witness @C.as.I.impl.e103db.2.%AC.ref, @I [symbolic_self = constants.%.b7f]
+// CHECK:STDOUT:   %.loc33: <witness> = impl_self_witness @C.as.I.impl.acf129.2.%AC.ref, @I [symbolic_self = constants.%.b7f]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I {
@@ -82,8 +82,8 @@ impl AC as AI {}
 // CHECK:STDOUT: !requires:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: impl @C.as.I.impl.e103db.1: %AC.ref as %AI.ref {
-// CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (), @C.as.I.impl.e103db.1 [concrete]
+// CHECK:STDOUT: impl @C.as.I.impl.acf129.1: %AC.ref as %AI.ref {
+// CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (), @C.as.I.impl.acf129.1 [concrete]
 // CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -91,7 +91,7 @@ impl AC as AI {}
 // CHECK:STDOUT:   witness = %I.impl_witness
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: impl @C.as.I.impl.e103db.2: %AC.ref as %AI.ref {
+// CHECK:STDOUT: impl @C.as.I.impl.acf129.2: %AC.ref as %AI.ref {
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   extend %AI.ref
 // CHECK:STDOUT:   witness = <error>

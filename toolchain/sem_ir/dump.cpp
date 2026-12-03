@@ -399,6 +399,16 @@ LLVM_DUMP_METHOD auto Dump(const File& file, ImplId impl_id) -> std::string {
   return out.TakeStr();
 }
 
+LLVM_DUMP_METHOD auto Dump(const File& file, ImportIRId import_ir_id)
+    -> std::string {
+  RawStringOstream out;
+  out << import_ir_id;
+  if (import_ir_id.has_value()) {
+    out << ": " << file.import_irs().Get(import_ir_id);
+  }
+  return out.TakeStr();
+}
+
 LLVM_DUMP_METHOD auto Dump(const File& file, ImportIRInstId import_inst_id)
     -> std::string {
   RawStringOstream out;

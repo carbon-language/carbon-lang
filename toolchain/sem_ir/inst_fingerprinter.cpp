@@ -569,7 +569,11 @@ struct Worklist {
     };
     add_constraints(facet_type.extend_constraints);
     add_constraints(facet_type.self_impls_constraints);
+    add_constraints(facet_type.extend_named_constraints);
+    add_constraints(facet_type.self_impls_named_constraints);
     add_constraints(facet_type.rewrite_constraints);
+    add_constraints(facet_type.type_impls_interfaces);
+    add_constraints(facet_type.type_impls_named_constraints);
     AddInteger(facet_type.other_requirements);
   }
 
@@ -603,6 +607,11 @@ struct Worklist {
       return;
     }
     Add(sem_ir->specific_interfaces().Get(specific_interface_id));
+  }
+
+  auto Add(SpecificNamedConstraint specific_constraint) -> void {
+    Add(specific_constraint.named_constraint_id);
+    Add(specific_constraint.specific_id);
   }
 
   auto Add(const llvm::APInt& value) -> void { store->AddAPInt(value); }
