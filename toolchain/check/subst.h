@@ -88,14 +88,18 @@ class SubstInstCallbacks {
   // Builds a new constant by evaluating `new_inst`, and returns its `InstId`.
   //
   // This can be used to implement `Rebuild` in straightforward cases.
-  auto RebuildNewInst(SemIR::LocId loc_id, SemIR::Inst new_inst) const
-      -> SemIR::InstId;
+  auto RebuildNewInst(SemIR::InstId orig_inst_id, SemIR::LocId loc_id,
+                      SemIR::Inst new_inst) const -> SemIR::InstId;
 
   template <typename InstT>
-  auto RebuildNewInst(SemIR::LocId loc_id, InstT new_inst) const
-      -> SemIR::InstId {
-    return RebuildNewInst(loc_id, static_cast<SemIR::Inst>(new_inst));
+  auto RebuildNewInst(SemIR::InstId orig_inst_id, SemIR::LocId loc_id,
+                      InstT new_inst) const -> SemIR::InstId {
+    return RebuildNewInst(orig_inst_id, loc_id,
+                          static_cast<SemIR::Inst>(new_inst));
   }
+
+  auto GetLocIdForRebuildInst(SemIR::InstId orig_inst_id,
+                              SemIR::LocId loc_id) const -> SemIR::LocId;
 
  private:
   Context* context_;

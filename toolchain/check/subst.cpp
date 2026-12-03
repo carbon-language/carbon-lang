@@ -45,17 +45,44 @@ auto SubstInstCallbacks::RebuildSpecific(SemIR::SpecificId orig_specific_id,
                                         identified);
 }
 
-auto SubstInstCallbacks::RebuildNewInst(SemIR::LocId loc_id,
+auto SubstInstCallbacks::RebuildNewInst(SemIR::InstId orig_inst_id,
+                                        SemIR::LocId loc_id,
                                         SemIR::Inst new_inst) const
     -> SemIR::InstId {
-  auto const_id =
-      EvalOrAddInst(context(), SemIR::LocIdAndInst::RuntimeVerified(
-                                   context().sem_ir(), loc_id, new_inst));
+  auto const_id = EvalOrAddInst(
+      context(), SemIR::LocIdAndInst::RuntimeVerified(
+                     context().sem_ir(),
+                     GetLocIdForRebuildInst(orig_inst_id, loc_id), new_inst));
   CARBON_CHECK(const_id.has_value(),
                "Substitution into constant produced non-constant");
   CARBON_CHECK(const_id.is_constant(),
                "Substitution into constant produced runtime value");
   return context().constant_values().GetInstId(const_id);
+}
+
+auto SubstInstCallbacks::GetLocIdForRebuildInst(SemIR::InstId orig_inst_id,
+                                                SemIR::LocId loc_id) const
+    -> SemIR::LocId {
+  // If the instruction had a location, preserve it for the new instruction.
+  if (orig_inst_id.has_value()) {
+    auto canon_loc_id = context().insts().GetCanonicalLocId(orig_inst_id);
+    if (canon_loc_id.has_value()) {
+      return canon_loc_id.AsDesugared();
+    }
+  }
+
+  // If the new location is a NodeId kind, desugar it, which allows us to attach
+  // it to any inst kind.
+  loc_id = context().insts().GetCanonicalLocId(loc_id);
+  if (loc_id.kind() == SemIR::LocId::Kind::NodeId) {
+    return loc_id.AsDesugared();
+  }
+
+  // Imported locations cannot be desugared, and we CHECK that we attach
+  // imported locations only to the insts that were imported from there. So
+  // we can't provide any location when we're substituting at an import
+  // location.
+  return SemIR::LocId::None;
 }
 
 namespace {
@@ -564,9 +591,9 @@ class SubstConstantCallbacks final : public SubstInstCallbacks {
   }
 
   // Rebuilds an instruction by building a new constant.
-  auto Rebuild(SemIR::InstId /*old_inst_id*/, SemIR::Inst new_inst)
+  auto Rebuild(SemIR::InstId orig_inst_id, SemIR::Inst new_inst)
       -> SemIR::InstId override {
-    return RebuildNewInst(loc_id_, new_inst);
+    return RebuildNewInst(orig_inst_id, loc_id_, new_inst);
   }
 
  private:

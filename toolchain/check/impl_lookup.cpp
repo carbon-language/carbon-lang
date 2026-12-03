@@ -294,7 +294,7 @@ static auto ThawPeriodSelfInRequiredImpl(Context& context, SemIR::LocId loc_id,
                                          SemIR::SpecificInterface interface)
     -> std::pair<SemIR::ConstantId, SemIR::SpecificInterface> {
   auto self_inst_id = context.constant_values().GetInstId(self_facet);
-  self_inst_id = ThawPeriodSelf(context, self_inst_id);
+  self_inst_id = ThawPeriodSelf(context, loc_id, self_inst_id);
   self_facet = context.constant_values().Get(self_inst_id);
 
   if (interface.specific_id.has_value()) {
@@ -302,7 +302,7 @@ static auto ThawPeriodSelfInRequiredImpl(Context& context, SemIR::LocId loc_id,
     llvm::SmallVector<SemIR::InstId> args(
         context.inst_blocks().Get(specific.args_id));
     for (auto& arg_id : args) {
-      arg_id = ThawPeriodSelf(context, arg_id);
+      arg_id = ThawPeriodSelf(context, loc_id, arg_id);
     }
     interface.specific_id =
         MakeSpecific(context, loc_id, specific.generic_id, args);
