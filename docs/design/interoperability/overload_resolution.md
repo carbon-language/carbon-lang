@@ -220,11 +220,11 @@ overload resolution.
 
 ## Alternatives considered
 
--   [Use the Carbon rules alone](/proposals/p6825.md#use-the-carbon-rules-alone)
+-   [Use the Carbon rules alone](/proposals/p006825-c-interop-for-overloaded-functions-and-function-templates.md#use-the-carbon-rules-alone)
     -   For template argument deduction
     -   For viability of overload candidates
     -   For ranking overload candidates
--   [Use the C++ rules alone](/proposals/p6825.md#use-the-c-rules-alone)
+-   [Use the C++ rules alone](/proposals/p006825-c-interop-for-overloaded-functions-and-function-templates.md#use-the-c-rules-alone)
 
 ## References
 

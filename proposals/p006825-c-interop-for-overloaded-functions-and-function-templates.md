@@ -115,7 +115,7 @@ behaves predictably and safely.
 
 See the
 [future work section of the C++ overload resolution design](/docs/design/interoperability/overload_resolution.md#future-work),
-including modeling a C++ overload set via an
+including modeling a C++ overload set with an
 [implementation of the `Call` interface](/docs/design/interoperability/overload_resolution.md#implementation-of-the-call-interface).
 
 ## Alternatives considered
