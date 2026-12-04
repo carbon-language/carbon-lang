@@ -359,9 +359,9 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %pattern_type.9a3: type = pattern_type %facet_type.723 [symbolic]
 // CHECK:STDOUT:   %T.patt.0e7: %pattern_type.9a3 = symbolic_binding_pattern T, 2 [symbolic]
 // CHECK:STDOUT:   %T.e70: %facet_type.723 = symbolic_binding T, 2 [symbolic]
-// CHECK:STDOUT:   %pattern_type.56e: type = pattern_type %Result.as_type [symbolic]
-// CHECK:STDOUT:   %result.param_patt.d4b: %pattern_type.56e = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %result.patt.e58357.1: %pattern_type.56e = wrapper_binding_pattern result, %result.param_patt.d4b [symbolic]
+// CHECK:STDOUT:   %pattern_type.56eaf4.1: type = pattern_type %Result.as_type [symbolic]
+// CHECK:STDOUT:   %result.param_patt.d4b: %pattern_type.56eaf4.1 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %result.patt.e58357.1: %pattern_type.56eaf4.1 = wrapper_binding_pattern result, %result.param_patt.d4b [symbolic]
 // CHECK:STDOUT:   %T.as_type.378: type = facet_access_type %T.e70 [symbolic]
 // CHECK:STDOUT:   %pattern_type.064: type = pattern_type %T.as_type.378 [symbolic]
 // CHECK:STDOUT:   %x.param_patt.065: %pattern_type.064 = value_param_pattern [symbolic]
@@ -1211,8 +1211,8 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %pattern_type.805: type = pattern_type %facet_type.255 [symbolic]
 // CHECK:STDOUT:   %T.patt.1ed: %pattern_type.805 = symbolic_binding_pattern T, 1 [symbolic]
 // CHECK:STDOUT:   %T.717: %facet_type.255 = symbolic_binding T, 1 [symbolic]
-// CHECK:STDOUT:   %y.param_patt.640: %pattern_type.56e = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %y.patt.d82: %pattern_type.56e = wrapper_binding_pattern y, %y.param_patt.640 [symbolic]
+// CHECK:STDOUT:   %y.param_patt.640: %pattern_type.56eaf4.1 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %y.patt.d82: %pattern_type.56eaf4.1 = wrapper_binding_pattern y, %y.param_patt.640 [symbolic]
 // CHECK:STDOUT:   %T.as_type.c4c: type = facet_access_type %T.717 [symbolic]
 // CHECK:STDOUT:   %pattern_type.290: type = pattern_type %T.as_type.c4c [symbolic]
 // CHECK:STDOUT:   %x.param_patt.504: %pattern_type.290 = value_param_pattern [symbolic]
@@ -1869,7 +1869,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %pattern_type.loc123 => constants.%pattern_type.9a3
 // CHECK:STDOUT:   %T.patt.loc123_4.2 => constants.%T.patt.0e7
 // CHECK:STDOUT:   %T.loc123_4.1 => constants.%T.e70
-// CHECK:STDOUT:   %pattern_type.loc124_16 => constants.%pattern_type.56e
+// CHECK:STDOUT:   %pattern_type.loc124_16 => constants.%pattern_type.56eaf4.1
 // CHECK:STDOUT:   %result.param_patt.loc124_16.2 => constants.%result.param_patt.d4b
 // CHECK:STDOUT:   %result.patt.loc124_16.2 => constants.%result.patt.e58357.1
 // CHECK:STDOUT:   %T.as_type.loc124_29.1 => constants.%T.as_type.378
@@ -1898,7 +1898,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %pattern_type.loc134 => constants.%pattern_type.264
 // CHECK:STDOUT:   %T.patt.loc134_4.2 => constants.%T.patt.23f
 // CHECK:STDOUT:   %T.loc134_4.1 => constants.%T.e26
-// CHECK:STDOUT:   %pattern_type.loc135_16 => constants.%pattern_type.56e
+// CHECK:STDOUT:   %pattern_type.loc135_16 => constants.%pattern_type.56eaf4.1
 // CHECK:STDOUT:   %result.param_patt.loc135_16.2 => constants.%result.param_patt.d4b
 // CHECK:STDOUT:   %result.patt.loc135_16.2 => constants.%result.patt.e58357.1
 // CHECK:STDOUT:   %T.as_type.loc135_29.1 => constants.%T.as_type.b5a
@@ -1927,7 +1927,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %pattern_type.loc145 => constants.%pattern_type.087
 // CHECK:STDOUT:   %T.patt.loc145_4.2 => constants.%T.patt.f60
 // CHECK:STDOUT:   %T.loc145_4.1 => constants.%T.014
-// CHECK:STDOUT:   %pattern_type.loc146_16 => constants.%pattern_type.56e
+// CHECK:STDOUT:   %pattern_type.loc146_16 => constants.%pattern_type.56eaf4.1
 // CHECK:STDOUT:   %result.param_patt.loc146_16.2 => constants.%result.param_patt.d4b
 // CHECK:STDOUT:   %result.patt.loc146_16.2 => constants.%result.patt.e58357.1
 // CHECK:STDOUT:   %T.as_type.loc146_29.1 => constants.%T.as_type.452
@@ -1956,7 +1956,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %pattern_type.loc156 => constants.%pattern_type.7a0
 // CHECK:STDOUT:   %T.patt.loc156_4.2 => constants.%T.patt.0b2
 // CHECK:STDOUT:   %T.loc156_4.1 => constants.%T.d2d
-// CHECK:STDOUT:   %pattern_type.loc157_16 => constants.%pattern_type.56e
+// CHECK:STDOUT:   %pattern_type.loc157_16 => constants.%pattern_type.56eaf4.1
 // CHECK:STDOUT:   %result.param_patt.loc157_16.2 => constants.%result.param_patt.d4b
 // CHECK:STDOUT:   %result.patt.loc157_16.2 => constants.%result.patt.e58357.1
 // CHECK:STDOUT:   %T.as_type.loc157_29.1 => constants.%T.as_type.2bc
@@ -1985,7 +1985,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %pattern_type.loc167 => constants.%pattern_type.b23
 // CHECK:STDOUT:   %T.patt.loc167_4.2 => constants.%T.patt.a04
 // CHECK:STDOUT:   %T.loc167_4.1 => constants.%T.48a
-// CHECK:STDOUT:   %pattern_type.loc168_16 => constants.%pattern_type.56e
+// CHECK:STDOUT:   %pattern_type.loc168_16 => constants.%pattern_type.56eaf4.1
 // CHECK:STDOUT:   %result.param_patt.loc168_16.2 => constants.%result.param_patt.d4b
 // CHECK:STDOUT:   %result.patt.loc168_16.2 => constants.%result.patt.e58357.1
 // CHECK:STDOUT:   %T.as_type.loc168_29.1 => constants.%T.as_type.b31
@@ -4028,7 +4028,7 @@ fn CallNamedConstraints(a: Cpp.Int32, b: Cpp.Int32) {
 // CHECK:STDOUT:   %pattern_type.loc293 => constants.%pattern_type.805
 // CHECK:STDOUT:   %T.patt.loc293_4.2 => constants.%T.patt.1ed
 // CHECK:STDOUT:   %T.loc293_4.1 => constants.%T.717
-// CHECK:STDOUT:   %pattern_type.loc294_11 => constants.%pattern_type.56e
+// CHECK:STDOUT:   %pattern_type.loc294_11 => constants.%pattern_type.56eaf4.1
 // CHECK:STDOUT:   %y.param_patt.loc294_11.2 => constants.%y.param_patt.640
 // CHECK:STDOUT:   %y.patt.loc294_11.2 => constants.%y.patt.d82
 // CHECK:STDOUT:   %T.as_type.loc294_24.1 => constants.%T.as_type.c4c
