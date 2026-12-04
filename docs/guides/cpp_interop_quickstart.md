@@ -23,9 +23,8 @@ toolchain:
 CARBON=/path/to/unpacked/toolchain/bin/carbon
 output_dir=$(mktemp -d)
 
-"$CARBON" compile --output="$output_dir/round_trip.o" \
+"$CARBON" build --output="$output_dir/round_trip" \
   examples/interop/cpp/round_trip.carbon
-"$CARBON" link --output="$output_dir/round_trip" "$output_dir/round_trip.o"
 "$output_dir/round_trip"
 ```
 
