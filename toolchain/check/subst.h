@@ -87,7 +87,8 @@ class SubstInstCallbacks {
 
   // Builds a new constant by evaluating `new_inst`, and returns its `InstId`.
   //
-  // This can be used to implement `Rebuild` in straightforward cases.
+  // This can be used to implement `Rebuild` in straightforward cases. The
+  // `new_inst` should have the same kind as the original.
   auto RebuildNewInst(SemIR::InstId orig_inst_id, SemIR::LocId loc_id,
                       SemIR::Inst new_inst) const -> SemIR::InstId;
 
@@ -98,6 +99,8 @@ class SubstInstCallbacks {
                           static_cast<SemIR::Inst>(new_inst));
   }
 
+  // The the location to use for a rebuilt instruction. Assumes the new
+  // instruction has the same kind as the original.
   auto GetLocIdForRebuildInst(SemIR::InstId orig_inst_id,
                               SemIR::LocId loc_id) const -> SemIR::LocId;
 

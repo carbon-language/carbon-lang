@@ -49,6 +49,10 @@ auto SubstInstCallbacks::RebuildNewInst(SemIR::InstId orig_inst_id,
                                         SemIR::LocId loc_id,
                                         SemIR::Inst new_inst) const
     -> SemIR::InstId {
+  // If the inst kind differs, GetLocIdForRebuildInst() may do the wrong thing.
+  CARBON_CHECK(context().insts().Get(orig_inst_id).kind() == new_inst.kind(),
+               "RebuildNewInst for a different inst kind. Use AddInst helpers "
+               "to construct a new inst kind.");
   auto const_id = EvalOrAddInst(
       context(), SemIR::LocIdAndInst::RuntimeVerified(
                      context().sem_ir(),
@@ -64,11 +68,9 @@ auto SubstInstCallbacks::GetLocIdForRebuildInst(SemIR::InstId orig_inst_id,
                                                 SemIR::LocId loc_id) const
     -> SemIR::LocId {
   // If the instruction had a location, preserve it for the new instruction.
-  if (orig_inst_id.has_value()) {
-    auto canon_loc_id = context().insts().GetCanonicalLocId(orig_inst_id);
-    if (canon_loc_id.has_value()) {
-      return canon_loc_id.AsDesugared();
-    }
+  auto canon_loc_id = context().insts().GetCanonicalLocId(orig_inst_id);
+  if (canon_loc_id.has_value()) {
+    return canon_loc_id.AsDesugared();
   }
 
   // If the new location is a NodeId kind, desugar it, which allows us to attach
