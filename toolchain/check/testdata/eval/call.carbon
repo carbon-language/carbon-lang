@@ -65,6 +65,22 @@ eval fn F() -> i32;
 // CHECK:STDERR:
 var a: array(i32, F()) = (0, 1, 2);
 
+// --- fail_call_eval_fn_missing_return.carbon
+
+library "[[@TEST_NAME]]";
+
+// CHECK:STDERR:        ╭─┤ fail_call_eval_fn_missing_return.carbon:[[@LINE+8]]:20
+// CHECK:STDERR: ->     │ eval fn E() -> () {}
+// CHECK:STDERR:        ·                    ┳
+// CHECK:STDERR:        ·                    ┗━━┫ error: missing `return` at end of function with declared
+// CHECK:STDERR:        ·                       ┃        return type
+// CHECK:STDERR:        ·                       ┃        [MissingReturnStatement]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+eval fn E() -> () {}
+
+let x: () = E();
+
 // --- param_and_return.carbon
 
 library "[[@TEST_NAME]]";

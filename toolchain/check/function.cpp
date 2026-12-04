@@ -857,6 +857,12 @@ auto CheckFunctionReturnOnFinish(Context& context, Parse::NodeId node_id,
           "missing `return` at end of function with declared return type");
       context.emitter().Emit(LocIdForDiagnostics::TokenOnly(node_id),
                              MissingReturnStatement);
+      // Still terminate the block, returning an error, so that later
+      // processing such as compile-time evaluation of the function doesn't
+      // fall off the end of the body.
+      AddReturnInstWithCleanups(context, node_id,
+                                {.expr_id = SemIR::ErrorInst::InstId,
+                                 .dest_id = SemIR::InstId::None});
     } else {
       AddReturnInstWithCleanups(context, node_id);
     }
