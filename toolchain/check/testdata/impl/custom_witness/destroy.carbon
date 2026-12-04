@@ -10,6 +10,9 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/impl/custom_witness/destroy.carbon
 
+// Most tests are in `destruction/nontrivial` and `destruction/trivial` because they require integration
+// testing.
+
 // --- destroy_type.carbon
 library "[[@TEST_NAME]]";
 
@@ -61,23 +64,6 @@ class C(T: type) {}
 
 fn F() {
   // This looks for a Destroy witness for a class type.
-  C({}) as Core.Destroy;
-}
-
-// --- fail_destroy_incomplete_class.carbon
-library "[[@TEST_NAME]]";
-
-class C(T: type);
-
-fn F() {
-  // This looks for a Destroy witness for an incomplete class type.
-  // CHECK:STDERR:        ╭─┤ fail_destroy_incomplete_class.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   C({}) as Core.Destroy;
-  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·    ┗━━┫ error: cannot convert type `C({})` into type implementing `Core.Destroy`
-  // CHECK:STDERR:        ·       ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   C({}) as Core.Destroy;
 }
 
@@ -155,6 +141,210 @@ fn H() {
   TestSameFacetValue(F(), G());
 }
 
+// --- fail_incomplete_class.carbon
+library "[[@TEST_NAME]]";
+
+class Incomplete;
+
+fn Test() {
+  // CHECK:STDERR:        ╭─┤ fail_incomplete_class.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Incomplete as Core.Destroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Incomplete` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Incomplete as Core.Destroy;
+}
+
+// --- fail_symbolic_type.carbon
+library "[[@TEST_NAME]]";
+
+fn Test(generic T: type) {
+  // CHECK:STDERR:        ╭─┤ fail_symbolic_type.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   T as Core.Destroy;
+  // CHECK:STDERR:        ·   ━━━━━┳━━━━━━━━━━━
+  // CHECK:STDERR:        ·        ┗━━┫ error: cannot convert type `T` into type implementing `Core.Destroy`
+  // CHECK:STDERR:        ·           ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  T as Core.Destroy;
+}
+
+// --- fail_associated_entity.carbon
+library "[[@TEST_NAME]]";
+
+interface I {
+  fn F();
+}
+
+alias AssociatedEntityType = typeof(I.F);
+
+fn Test() {
+  // CHECK:STDERR:        ╭─┤ fail_associated_entity.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   AssociatedEntityType as Core.Destroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `AssociatedEntityType` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  AssociatedEntityType as Core.Destroy;
+}
+
+// --- fail_function_with_self_type.carbon
+library "[[@TEST_NAME]]";
+
+interface I { fn F(self); }
+impl () as I { fn F(unused self) {} }
+alias FunctionTypeWithSelfType = typeof((() as I).F);
+
+fn Test() {
+  // CHECK:STDERR:        ╭─┤ fail_function_with_self_type.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   FunctionTypeWithSelfType as Core.Destroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `FunctionTypeWithSelfType` into type
+  // CHECK:STDERR:        ·      ┃        implementing `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  FunctionTypeWithSelfType as Core.Destroy;
+}
+
+// --- fail_generic_interface.carbon
+library "[[@TEST_NAME]]";
+
+interface GenericInterface(T: type) {}
+alias GenericInterfaceType = typeof(GenericInterface);
+
+fn Test() {
+  // CHECK:STDERR:        ╭─┤ fail_generic_interface.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   GenericInterfaceType as Core.Destroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `GenericInterfaceType` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  GenericInterfaceType as Core.Destroy;
+}
+
+// --- fail_generic_named_constraint.carbon
+library "[[@TEST_NAME]]";
+
+constraint GenericClass(T: type) {}
+alias GenericNamedConstraintType = typeof(GenericClass);
+
+fn Test() {
+  // CHECK:STDERR:        ╭─┤ fail_generic_named_constraint.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   GenericNamedConstraintType as Core.Destroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `GenericNamedConstraintType` into type
+  // CHECK:STDERR:        ·      ┃        implementing `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  GenericNamedConstraintType as Core.Destroy;
+}
+
+// --- fail_namespace.carbon
+library "[[@TEST_NAME]]";
+
+namespace N;
+alias NamespaceType = typeof(N);
+
+fn Test() {
+  // CHECK:STDERR:        ╭─┤ fail_namespace.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   NamespaceType as Core.Destroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `NamespaceType` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  NamespaceType as Core.Destroy;
+}
+
+// --- fail_parameterised_class.carbon
+library "[[@TEST_NAME]]";
+
+class GenericClass(T: type) {}
+alias ParameterizedClassType = typeof(GenericClass);
+
+fn Test() {
+  // CHECK:STDERR:        ╭─┤ fail_parameterised_class.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   ParameterizedClassType as Core.Destroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `ParameterizedClassType` into type
+  // CHECK:STDERR:        ·      ┃        implementing `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  ParameterizedClassType as Core.Destroy;
+}
+
+// --- fail_tuple_access_with_facet_type_first.carbon
+library "[[@TEST_NAME]]";
+
+class HasTrivialDestruction {}
+
+fn Test(generic T: (type, HasTrivialDestruction)) {
+  alias TupleAccessFirst = T.0;
+  // CHECK:STDERR:        ╭─┤ fail_tuple_access_with_facet_type_first.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   TupleAccessFirst as Core.Destroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `TupleAccessFirst` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  TupleAccessFirst as Core.Destroy;
+}
+
+// --- fail_tuple_access_with_facet_type_second.carbon
+library "[[@TEST_NAME]]";
+
+// TODO: add `TupleAccess` to `IsBuiltinWithTrivialDestruction`.
+
+class HasTrivialDestruction {}
+
+fn Test(generic T: (HasTrivialDestruction, type)) {
+  alias TupleAccessSecond = T.1;
+  // CHECK:STDERR:        ╭─┤ fail_tuple_access_with_facet_type_second.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   TupleAccessSecond as Core.Destroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `TupleAccessSecond` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  TupleAccessSecond as Core.Destroy;
+}
+
+// --- fail_unbound_element.carbon
+library "[[@TEST_NAME]]";
+
+class HasTrivialDestruction {}
+
+class C {
+  var x: HasTrivialDestruction;
+}
+
+alias UnboundElementType = typeof(C.x);
+
+fn Test() {
+  // CHECK:STDERR:        ╭─┤ fail_unbound_element.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   UnboundElementType as Core.Destroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `UnboundElementType` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  UnboundElementType as Core.Destroy;
+}
+
 // --- fail_destroy_impl_used_before_definition.carbon
 library "[[@TEST_NAME]]";
 
@@ -162,36 +352,22 @@ class C {}
 
 impl C as Core.DestroyImpl;
 
-fn CheckTypeImplsDestroy(unused T: Core.Destroy) {}
-
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_used_before_definition.carbon:[[@LINE+26]]:25
-  // CHECK:STDERR:        │ fn CheckTypeImplsDestroy(unused T: Core.Destroy) {}
-  // CHECK:STDERR:        ·                                 ───────┬───────
-  // CHECK:STDERR:        ·                                        ╰──┤ initializing function parameter
-  // CHECK:STDERR:        ·                                           │ [InCallToFunctionParam]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   CheckTypeImplsDestroy((C,));
-  // CHECK:STDERR:        ·                         ┳━━━
-  // CHECK:STDERR:        ·                         ┗━━┫ error: accessing member from impl before it has a
-  // CHECK:STDERR:        ·                            ┃        defined value
-  // CHECK:STDERR:        ·                            ┃        [ImplAccessMemberBeforeSet]
+  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_used_before_definition.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR: ->     │   (C,) as Core.Destroy;
+  // CHECK:STDERR:        ·   ━━━━━━━━━━┳━━━━━━━━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: accessing member from impl before it has a defined value
+  // CHECK:STDERR:        ·                ┃        [ImplAccessMemberBeforeSet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_used_before_definition.carbon:[[@LINE+13]]:25
-  // CHECK:STDERR:        │ fn CheckTypeImplsDestroy(unused T: Core.Destroy) {}
-  // CHECK:STDERR:        ·                                 ───────┬───────
-  // CHECK:STDERR:        ·                                        ╰──┤ initializing function parameter
-  // CHECK:STDERR:        ·                                           │ [InCallToFunctionParam]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   CheckTypeImplsDestroy((C,));
-  // CHECK:STDERR:        ·                         ┳━━━
-  // CHECK:STDERR:        ·                         ┗━━┫ error: cannot convert type `(C,)` into type
-  // CHECK:STDERR:        ·                            ┃        implementing `Core.Destroy`
-  // CHECK:STDERR:        ·                            ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_used_before_definition.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   (C,) as Core.Destroy;
+  // CHECK:STDERR:        ·   ━━┳━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `(C,)` into type implementing `Core.Destroy`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  CheckTypeImplsDestroy((C,));
+  (C,) as Core.Destroy;
 }
 
 impl C as Core.DestroyImpl {
@@ -217,57 +393,86 @@ class C {
   impl as Core.DestroyImpl {}
 }
 
-fn CheckTypeImplsDestroy(unused T: Core.Destroy) {}
-
-fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_missing_op.carbon:[[@LINE+13]]:25
-  // CHECK:STDERR:        │ fn CheckTypeImplsDestroy(unused T: Core.Destroy) {}
-  // CHECK:STDERR:        ·                                 ───────┬───────
-  // CHECK:STDERR:        ·                                        ╰──┤ initializing function parameter
-  // CHECK:STDERR:        ·                                           │ [InCallToFunctionParam]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR: ->     │   CheckTypeImplsDestroy((C,));
-  // CHECK:STDERR:        ·                         ┳━━━
-  // CHECK:STDERR:        ·                         ┗━━┫ error: cannot convert type `(C,)` into type
-  // CHECK:STDERR:        ·                            ┃        implementing `Core.Destroy`
-  // CHECK:STDERR:        ·                            ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  CheckTypeImplsDestroy((C,));
-}
-
-// --- fail_todo_prelude_without_destroy_impl.carbon
-// A `Core` library with `SubobjectDestroy` and `DestroyImpl`, but no impl of
-// `DestroyImpl`. Its name starts with `prelude` so that it doesn't import the
-// prelude.
+// --- fail_todo_prelude_without_destroy_blanket_impl.carbon
 package Core library "[[@TEST_NAME]]";
+
+// `Destroy` is missing its blanket impl, so `GetDestroyFormat` can't
+// determine the destroy format for types that should have trivial
+// destruction.
+//
+// TODO: signal that the blanket impl is missing instead of MissingImplForCoreDestroyOp.
 
 interface SubobjectDestroy {
   fn Op(ref self);
 }
 
+// TODO: rename to `TrivialDestroy` when `require impls` adds a witness table entry.
 interface DestroyImpl {
   fn Op(ref self);
 }
 
-class C {}
+constraint Destroy {
+  extend require impls DestroyImpl;
+  require impls SubobjectDestroy;
+}
+
+// TODO: rename to `TrivialDestroy` when `require impls` adds a witness table entry.
+interface TrivialDestroyImpl {}
+
+constraint TrivialDestroy {
+  extend require impls TrivialDestroyImpl;
+  require impls Destroy;
+}
+
+class NoDestroy {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_prelude_without_destroy_impl.carbon:[[@LINE+16]]:3
-  // CHECK:STDERR: ->     │   (C,) as SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: `inst7A000052` declares a custom implementation for
+  // CHECK:STDERR:        ╭─┤ fail_todo_prelude_without_destroy_blanket_impl.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR: ->     │   NoDestroy as Destroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `inst6100007C` declares a custom implementation for
   // CHECK:STDERR:        ·      ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
   // CHECK:STDERR:        ·      ┃        [MissingImplForCoreDestroyOp]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_prelude_without_destroy_impl.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   (C,) as SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: `inst7A000051` declares a custom implementation for
-  // CHECK:STDERR:        ·      ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
-  // CHECK:STDERR:        ·      ┃        [MissingImplForCoreDestroyOp]
+  // CHECK:STDERR:        ╭─┤ fail_todo_prelude_without_destroy_blanket_impl.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   NoDestroy as Destroy;
+  // CHECK:STDERR:        ·   ━━┳━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `NoDestroy` into type implementing `Destroy`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  (C,) as SubobjectDestroy;
+  NoDestroy as Destroy;
+}
+
+// --- todo_fail_prelude_without_trivial_destroy_interface.carbon
+package Core library "[[@TEST_NAME]]";
+
+// `TrivialDestroy` is missing, so `GetDestroyFormat` can't determine the
+// destroy format for types that should have trivial destruction.
+//
+// TODO: add diagnostic.
+
+interface SubobjectDestroy {
+  fn Op(ref self);
+}
+
+// TODO: rename to `TrivialDestroy` when `require impls` adds a witness table entry.
+interface DestroyImpl {
+  fn Op(ref self);
+}
+
+impl forall [T: SubobjectDestroy] T as DestroyImpl {
+  fn Op(ref self) = "no_op";
+}
+
+constraint Destroy {
+  extend require impls DestroyImpl;
+  require impls SubobjectDestroy;
+}
+
+class NoDestroy {}
+
+fn F() {
+  NoDestroy as Destroy;
 }
