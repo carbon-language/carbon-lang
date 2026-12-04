@@ -145,10 +145,11 @@ class FileContext {
     return context().GetLiteralAsValue();
   }
 
-  // Returns a value for the given constant. If specified, `use_inst_id` is the
+  // Returns the value representation of a constant, or its address in object
+  // representation if `as_object` is true. If specified, `use_inst_id` is the
   // instruction that is using this constant.
-  auto GetConstant(SemIR::ConstantId const_id, SemIR::InstId use_inst_id)
-      -> llvm::Value*;
+  auto GetConstant(SemIR::ConstantId const_id, SemIR::InstId use_inst_id,
+                   bool as_object = false) -> llvm::Value*;
 
   auto GetVtable(SemIR::VtableId vtable_id, SemIR::SpecificId specific_id)
       -> llvm::Constant* {
@@ -315,6 +316,10 @@ class FileContext {
 
   // Maps global variables to their lowered variant.
   Map<SemIR::InstId, llvm::GlobalVariable*> global_variables_;
+
+  // Storage for constant object representations that differ from their value
+  // representations. When the layouts agree, both use `global_variables_`.
+  Map<SemIR::InstId, llvm::GlobalVariable*> constant_objects_;
 
   // Maps non-constant global/static `let` bindings (`WrapperBinding`) to their
   // lowered global storage.

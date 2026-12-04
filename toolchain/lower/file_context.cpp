@@ -207,13 +207,13 @@ auto FileContext::Finalize() -> void {
 }
 
 auto FileContext::GetConstant(SemIR::ConstantId const_id,
-                              SemIR::InstId use_inst_id) -> llvm::Value* {
+                              SemIR::InstId use_inst_id, bool as_object)
+    -> llvm::Value* {
   auto const_inst_id = sem_ir().constant_values().GetInstId(const_id);
   auto* const_value = constants_.Get(const_inst_id);
 
-  // For value expressions and initializing expressions, the value produced by
-  // a constant instruction is a value representation of the constant. For
-  // initializing expressions, `FinishInit` will perform a copy if needed.
+  // Constant expressions and initializers can have the same canonical
+  // instruction. The caller specifies whether it needs the object layout.
   switch (auto cat = SemIR::GetExprCategory(sem_ir(), const_inst_id)) {
     case SemIR::ExprCategory::Value:
     case SemIR::ExprCategory::ReprInitializing:
@@ -237,13 +237,23 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
 
   auto value_rep = SemIR::ValueRepr::ForType(
       sem_ir(), sem_ir().insts().Get(const_inst_id).type_id());
-  if (value_rep.kind != SemIR::ValueRepr::Pointer) {
+  const bool by_pointer = value_rep.kind == SemIR::ValueRepr::Pointer;
+  if (!by_pointer && !as_object) {
     return const_value;
   }
 
-  // The value representation is a pointer. Generate a variable to hold the
-  // value, or find and reuse an existing one.
-  if (auto result = global_variables().Lookup(const_inst_id)) {
+  auto* value_storage_type =
+      by_pointer ? GetType(sem_ir().GetPointeeType(value_rep.type_id))
+                 : nullptr;
+  auto* storage_type = as_object ? const_value->getType() : value_storage_type;
+
+  // Aggregate constants are lowered with inline elements in object layout.
+  // Don't register an object global as a value global when the value layout
+  // requires different element representations.
+  auto& globals = as_object && storage_type != value_storage_type
+                      ? constant_objects_
+                      : global_variables_;
+  if (auto result = globals.Lookup(const_inst_id)) {
     return result.value();
   }
 
@@ -269,11 +279,11 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
   llvm::StringRef sep = (use_name[0] == '.') ? "" : ".";
 
   auto* global_variable = new llvm::GlobalVariable(
-      llvm_module(), GetType(sem_ir().GetPointeeType(value_rep.type_id)),
+      llvm_module(), storage_type,
       /*isConstant=*/true, llvm::GlobalVariable::InternalLinkage, const_value,
       const_name + sep + use_name);
 
-  global_variables_.Insert(const_inst_id, global_variable);
+  globals.Insert(const_inst_id, global_variable);
   return global_variable;
 }
 

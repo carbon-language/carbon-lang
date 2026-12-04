@@ -292,14 +292,23 @@ auto FunctionContext::InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
   switch (GetInitRepr(type).kind) {
     case SemIR::InitRepr::None:
       break;
-    case SemIR::InitRepr::InPlace:
-      if (IsConstant(source_id)) {
-        // When initializing from a constant, emission of the source doesn't
-        // initialize the destination. Copy the constant value instead.
+    case SemIR::InitRepr::InPlace: {
+      auto [const_ir, const_id] = GetConstantValueInSpecific(
+          specific_sem_ir(), specific_id_, sem_ir(), source_id);
+      if (const_id.is_constant()) {
+        // A constant initializer has not written to the destination. Copy its
+        // object representation, which can differ from its value
+        // representation.
+        CARBON_CHECK(const_id.is_concrete());
+        auto* source = GetFileContext(const_ir).GetConstant(
+            const_id, const_ir == &sem_ir() ? source_id : SemIR::InstId::None,
+            /*as_object=*/true);
+        AddGlobalToCurrentFingerprint(source);
         // TODO: If the type is small, emit a store rather than a memcpy.
-        CopyValue(type, source_id, dest_id);
+        CopyObject(type, source, GetValue(dest_id));
       }
       break;
+    }
     case SemIR::InitRepr::ByCopy:
       CopyValue(type, source_id, dest_id);
       break;
