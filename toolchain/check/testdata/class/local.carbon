@@ -47,17 +47,17 @@ class A {
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %i32.builtin: type = int_type signed, %int_32 [concrete]
 // CHECK:STDOUT:   %B: type = class_type @B [concrete]
-// CHECK:STDOUT:   %.d31: Core.Form = init_form %B [concrete]
-// CHECK:STDOUT:   %pattern_type.6f2: type = pattern_type %B [concrete]
-// CHECK:STDOUT:   %return.param_patt.6ad: %pattern_type.6f2 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %return.patt.f2b: %pattern_type.6f2 = return_slot_pattern %return.param_patt.6ad, %B [concrete]
+// CHECK:STDOUT:   %.c21: Core.Form = init_form %B [concrete]
+// CHECK:STDOUT:   %pattern_type.bda: type = pattern_type %B [concrete]
+// CHECK:STDOUT:   %return.param_patt.184: %pattern_type.bda = out_param_pattern [concrete]
+// CHECK:STDOUT:   %return.patt.db2: %pattern_type.bda = return_slot_pattern %return.param_patt.184, %B [concrete]
 // CHECK:STDOUT:   %B.Make.type: type = fn_type @B.Make [concrete]
 // CHECK:STDOUT:   %B.Make: %B.Make.type = struct_value () [concrete]
 // CHECK:STDOUT:   %B.elem: type = unbound_element_type %B, %i32 [concrete]
 // CHECK:STDOUT:   %struct_type.n.4d4: type = struct_type {.n: %i32} [concrete]
 // CHECK:STDOUT:   %complete_type.31e: <witness> = complete_type_witness %struct_type.n.4d4 [concrete]
-// CHECK:STDOUT:   %b.patt: %pattern_type.6f2 = ref_binding_pattern b [concrete]
-// CHECK:STDOUT:   %b.var_patt: %pattern_type.6f2 = var_pattern %b.patt [concrete]
+// CHECK:STDOUT:   %b.patt: %pattern_type.bda = ref_binding_pattern b [concrete]
+// CHECK:STDOUT:   %b.var_patt: %pattern_type.bda = var_pattern %b.patt [concrete]
 // CHECK:STDOUT:   %int_1.5b8: Core.IntLiteral = int_value 1 [concrete]
 // CHECK:STDOUT:   %struct_type.n.44a: type = struct_type {.n: Core.IntLiteral} [concrete]
 // CHECK:STDOUT:   %struct: %struct_type.n.44a = struct_value (%int_1.5b8) [concrete]
@@ -145,11 +145,11 @@ class A {
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @B {
 // CHECK:STDOUT:   %B.Make.decl: %B.Make.type = fn_decl @B.Make [concrete = constants.%B.Make] {
-// CHECK:STDOUT:     %return.param_patt: %pattern_type.6f2 = out_param_pattern [concrete = constants.%return.param_patt.6ad]
-// CHECK:STDOUT:     %return.patt: %pattern_type.6f2 = return_slot_pattern %return.param_patt, %Self.ref.loc18 [concrete = constants.%return.patt.f2b]
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.bda = out_param_pattern [concrete = constants.%return.param_patt.184]
+// CHECK:STDOUT:     %return.patt: %pattern_type.bda = return_slot_pattern %return.param_patt, %Self.ref.loc18 [concrete = constants.%return.patt.db2]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %Self.ref.loc18: type = name_ref Self, constants.%B [concrete = constants.%B]
-// CHECK:STDOUT:     %.loc18: Core.Form = init_form %Self.ref.loc18 [concrete = constants.%.d31]
+// CHECK:STDOUT:     %.loc18: Core.Form = init_form %Self.ref.loc18 [concrete = constants.%.c21]
 // CHECK:STDOUT:     %return.param: ref %B = out_param call_param0
 // CHECK:STDOUT:     %return: ref %B = return_slot %return.param
 // CHECK:STDOUT:   }
@@ -202,8 +202,8 @@ class A {
 // CHECK:STDOUT:   %Self.ref.loc19: type = name_ref Self, constants.%B [concrete = constants.%B]
 // CHECK:STDOUT:   %b: ref %B = wrapper_binding b, %return.param
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %b.patt: %pattern_type.6f2 = ref_binding_pattern b [concrete = constants.%b.patt]
-// CHECK:STDOUT:     %b.var_patt: %pattern_type.6f2 = var_pattern %b.patt [concrete = constants.%b.var_patt]
+// CHECK:STDOUT:     %b.patt: %pattern_type.bda = ref_binding_pattern b [concrete = constants.%b.patt]
+// CHECK:STDOUT:     %b.var_patt: %pattern_type.bda = var_pattern %b.patt [concrete = constants.%b.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc19_23: %B = acquire_value %b
 // CHECK:STDOUT:   return %.loc19_23 to %return.param

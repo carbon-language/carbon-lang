@@ -385,10 +385,10 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:   %Nested.type: type = fn_type @Nested, @Outer(%T.67d) [symbolic]
 // CHECK:STDOUT:   %Nested: %Nested.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %t_type.patt: %pattern_type.e48 = value_binding_pattern t_type [concrete]
-// CHECK:STDOUT:   %require_complete.9cd: <witness> = require_complete_type %LocalClass [symbolic]
-// CHECK:STDOUT:   %pattern_type.16b: type = pattern_type %LocalClass [symbolic]
-// CHECK:STDOUT:   %c_val.patt: %pattern_type.16b = ref_binding_pattern c_val [symbolic]
-// CHECK:STDOUT:   %c_val.var_patt: %pattern_type.16b = var_pattern %c_val.patt [symbolic]
+// CHECK:STDOUT:   %require_complete.688: <witness> = require_complete_type %LocalClass [symbolic]
+// CHECK:STDOUT:   %pattern_type.94e: type = pattern_type %LocalClass [symbolic]
+// CHECK:STDOUT:   %c_val.patt: %pattern_type.94e = ref_binding_pattern c_val [symbolic]
+// CHECK:STDOUT:   %c_val.var_patt: %pattern_type.94e = var_pattern %c_val.patt [symbolic]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %LocalClass.val: %LocalClass = struct_value () [symbolic]
 // CHECK:STDOUT:   %a.patt: %pattern_type.d94 = value_binding_pattern a [concrete]
@@ -459,10 +459,10 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T.67d)]
 // CHECK:STDOUT:   %LocalClass: type = class_type @LocalClass, @LocalClass(%T) [symbolic = %LocalClass (constants.%LocalClass)]
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %LocalClass [symbolic = %require_complete (constants.%require_complete.9cd)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %LocalClass [symbolic = %pattern_type (constants.%pattern_type.16b)]
-// CHECK:STDOUT:   %c_val.patt.loc33_21.2: @Nested.%pattern_type (%pattern_type.16b) = ref_binding_pattern c_val [symbolic = %c_val.patt.loc33_21.2 (constants.%c_val.patt)]
-// CHECK:STDOUT:   %c_val.var_patt.loc33_5.2: @Nested.%pattern_type (%pattern_type.16b) = var_pattern %c_val.patt.loc33_21.2 [symbolic = %c_val.var_patt.loc33_5.2 (constants.%c_val.var_patt)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %LocalClass [symbolic = %require_complete (constants.%require_complete.688)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %LocalClass [symbolic = %pattern_type (constants.%pattern_type.94e)]
+// CHECK:STDOUT:   %c_val.patt.loc33_21.2: @Nested.%pattern_type (%pattern_type.94e) = ref_binding_pattern c_val [symbolic = %c_val.patt.loc33_21.2 (constants.%c_val.patt)]
+// CHECK:STDOUT:   %c_val.var_patt.loc33_5.2: @Nested.%pattern_type (%pattern_type.94e) = var_pattern %c_val.patt.loc33_21.2 [symbolic = %c_val.var_patt.loc33_5.2 (constants.%c_val.var_patt)]
 // CHECK:STDOUT:   %LocalClass.val: @Nested.%LocalClass (%LocalClass) = struct_value () [symbolic = %LocalClass.val (constants.%LocalClass.val)]
 // CHECK:STDOUT:   %LocalHelper.type: type = fn_type @LocalHelper, @Outer(%T) [symbolic = %LocalHelper.type (constants.%LocalHelper.type)]
 // CHECK:STDOUT:   %LocalHelper: @Nested.%LocalHelper.type (%LocalHelper.type) = struct_value () [symbolic = %LocalHelper (constants.%LocalHelper)]
@@ -488,8 +488,8 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %c_val: ref @Nested.%LocalClass (%LocalClass) = wrapper_binding c_val, %c_val.var
 // CHECK:STDOUT:     name_binding_decl {
-// CHECK:STDOUT:       %c_val.patt.loc33_21.1: @Nested.%pattern_type (%pattern_type.16b) = ref_binding_pattern c_val [symbolic = %c_val.patt.loc33_21.2 (constants.%c_val.patt)]
-// CHECK:STDOUT:       %c_val.var_patt.loc33_5.1: @Nested.%pattern_type (%pattern_type.16b) = var_pattern %c_val.patt.loc33_21.1 [symbolic = %c_val.var_patt.loc33_5.2 (constants.%c_val.var_patt)]
+// CHECK:STDOUT:       %c_val.patt.loc33_21.1: @Nested.%pattern_type (%pattern_type.94e) = ref_binding_pattern c_val [symbolic = %c_val.patt.loc33_21.2 (constants.%c_val.patt)]
+// CHECK:STDOUT:       %c_val.var_patt.loc33_5.1: @Nested.%pattern_type (%pattern_type.94e) = var_pattern %c_val.patt.loc33_21.1 [symbolic = %c_val.var_patt.loc33_5.2 (constants.%c_val.var_patt)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %.loc35_39: @Nested.%LocalHelper.type (%LocalHelper.type) = specific_constant @Outer.%LocalHelper.decl, @Outer(constants.%T.67d) [symbolic = %LocalHelper (constants.%LocalHelper)]
 // CHECK:STDOUT:     %LocalHelper.ref: @Nested.%LocalHelper.type (%LocalHelper.type) = name_ref LocalHelper, %.loc35_39 [symbolic = %LocalHelper (constants.%LocalHelper)]
@@ -550,8 +550,8 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T => constants.%T.67d
 // CHECK:STDOUT:   %LocalClass => constants.%LocalClass
-// CHECK:STDOUT:   %require_complete => constants.%require_complete.9cd
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.16b
+// CHECK:STDOUT:   %require_complete => constants.%require_complete.688
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.94e
 // CHECK:STDOUT:   %c_val.patt.loc33_21.2 => constants.%c_val.patt
 // CHECK:STDOUT:   %c_val.var_patt.loc33_5.2 => constants.%c_val.var_patt
 // CHECK:STDOUT:   %LocalClass.val => constants.%LocalClass.val

@@ -161,6 +161,12 @@ static auto IsMoveEquivalentToCopy(clang::QualType type) {
     return true;
   }
 
+  // A viable overload can take a record type whose definition hasn't been
+  // loaded yet. Conservatively allow for a move without inspecting it.
+  if (!record_decl->hasDefinition()) {
+    return false;
+  }
+
   // - The move constructor is defaulted and deleted or non-existent, in
   //   which case overload resolution for a move will call the copy
   //   constructor.

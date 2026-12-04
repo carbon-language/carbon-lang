@@ -53,6 +53,30 @@ static auto GetClangDeclContextForScope(Context& context,
   return cast<clang::DeclContext>(decl);
 }
 
+// Give each local class a distinct, hidden function context in Clang. A static
+// function keeps the class local without requiring a C++ declaration for the
+// enclosing Carbon function. Include the SemIR file ID because several files
+// can share one Clang AST.
+static auto CreateLocalClassDeclContext(Context& context,
+                                        const SemIR::Class& class_info)
+    -> clang::FunctionDecl* {
+  auto& ast = context.ast_context();
+  auto loc = GetCppLocation(context, SemIR::LocId(class_info.first_decl_id()));
+  llvm::SmallString<64> name = llvm::formatv(
+      "__carbon_local_class_{}_{}", context.sem_ir().check_ir_id().index,
+      class_info.first_decl_id().index);
+  auto* tu = ast.getTranslationUnitDecl();
+  auto* function = clang::FunctionDecl::Create(
+      ast, tu, loc, loc, &ast.Idents.get(name),
+      ast.getFunctionType(ast.VoidTy, {},
+                          clang::FunctionProtoType::ExtProtoInfo()),
+      /*TInfo=*/nullptr, clang::SC_Static);
+  function->setImplicit();
+  function->clearIdentifierNamespace();
+  tu->addHiddenDecl(function);
+  return function;
+}
+
 // Exports a Carbon class into C++ as a class in the given `decl_context`.
 //
 // This does not check for an existing export of the class, nor does it add
@@ -390,8 +414,8 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   llvm::SmallVector<SemIR::NameScopeId> name_scope_ids_to_create;
 
   // Walk through the parent scopes, looking for one that's already mapped into
-  // C++. Package scopes have a mapping, but a lexical scope such as a function
-  // does not have a name scope to export.
+  // C++. For a class with no parent name scope, start with a synthetic
+  // function instead.
   clang::DeclContext* decl_context = nullptr;
   while (name_scope_id.has_value()) {
     // If this name scope was produced by importing a C++ declaration or has
@@ -409,6 +433,21 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       // Imported packages are exported as sub-namespaces of `::Carbon`, not of
       // the current package's sub-namespace.
       decl_context = context.cpp_context()->domain().carbon_namespace();
+      break;
+    }
+    if (!name_scope.parent_scope_id().has_value()) {
+      if (auto class_decl = context.insts().TryGetAs<SemIR::ClassDecl>(
+              name_scope.inst_id())) {
+        const auto& class_info = context.classes().Get(class_decl->class_id);
+        if (!class_info.generic_id.has_value()) {
+          // Reuse the same Clang record whether the local class is exported as
+          // a type or as the enclosing scope of one of its members.
+          decl_context = ExportAndCompleteClassToCpp(
+              context,
+              context.types().GetAs<SemIR::ClassType>(class_info.self_type_id));
+          name_scope_ids_to_create.pop_back();
+        }
+      }
       break;
     }
     name_scope_id = name_scope.parent_scope_id();
@@ -533,7 +572,9 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
   }
 
   auto* decl_context =
-      ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id);
+      class_info.parent_scope_id.has_value()
+          ? ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id)
+          : CreateLocalClassDeclContext(context, class_info);
   if (!decl_context) {
     return nullptr;
   }
@@ -560,7 +601,7 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
 auto ExportAndCompleteClassToCpp(Context& context, SemIR::ClassType class_type)
     -> clang::TagDecl* {
   auto* tag_decl = ExportClassToCpp(context, class_type);
-  if (tag_decl && context.cpp_context() &&
+  if (tag_decl && !tag_decl->isCompleteDefinition() && context.cpp_context() &&
       context.ast_context().getExternalSource()) {
     context.ast_context().getExternalSource()->CompleteType(tag_decl);
   }
@@ -1234,6 +1275,20 @@ static auto BuildCppFunctionDeclForNonGenericCarbonFn(Context& context,
   auto* decl_context = target.export_as_constructor
                            ? target.decl_context
                            : context.ast_context().getTranslationUnitDecl();
+  if (!target.export_as_constructor &&
+      llvm::any_of(cpp_param_types, [](clang::QualType type) {
+        return !clang::isExternalFormalLinkage(type->getLinkage());
+      })) {
+    // The function is defined by Carbon, not Clang. Use C language linkage
+    // so that Clang doesn't require a C++ definition for a function whose
+    // signature mentions a local type. The assembly label is unchanged.
+    auto clang_loc = GetCppLocation(context, loc_id);
+    auto* linkage = clang::LinkageSpecDecl::Create(
+        context.ast_context(), decl_context, clang_loc, clang_loc,
+        clang::LinkageSpecLanguageIDs::C, /*HasBraces=*/false);
+    decl_context->addHiddenDecl(linkage);
+    decl_context = linkage;
+  }
   auto* function_decl = BuildCppFunctionDecl(
       context, decl_context, loc_id, target.GetCppName(context),
       cpp_param_types, std::nullopt, cpp_return_type,

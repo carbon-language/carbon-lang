@@ -84,6 +84,11 @@ class Mangler {
                              const SemIR::EntityWithParamsBase& entity,
                              SemIR::SpecificId specific_id) -> void;
 
+  // Mangle a class name, including a discriminator for function-local classes.
+  auto MangleUnqualifiedClassName(llvm::raw_ostream& os,
+                                  const SemIR::Class& class_info,
+                                  SemIR::SpecificId specific_id) -> void;
+
   // Generates a mangled name using Clang mangling for imported C++ functions.
   auto MangleCppClang(const clang::NamedDecl* decl) -> std::string;
 

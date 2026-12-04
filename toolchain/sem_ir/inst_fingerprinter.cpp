@@ -458,7 +458,18 @@ struct Worklist {
   }
 
   auto Add(ClassId class_id) -> void {
-    AddEntity(sem_ir->classes().Get(class_id));
+    const auto& class_info = sem_ir->classes().Get(class_id);
+    AddEntity(class_info);
+    if (!class_info.parent_scope_id.has_value()) {
+      // As for unnamed functions, use the originating declaration to
+      // distinguish entities that lack a unique qualified name.
+      auto [canonical_ir, canonical_decl_id] =
+          GetCanonicalFileAndInstId(sem_ir, class_info.first_decl_id());
+      llvm::SaveAndRestore in_file(sem_ir, canonical_ir);
+      AddPackage(NameScopeId::Package);
+      AddLibrary(canonical_ir);
+      AddInteger(canonical_decl_id.index);
+    }
     // Imported C++ classes are not uniquely identified by their name and parent
     // scope, so we also include the Clang mangled type name, which is computed
     // on demand. The Clang type name is unique, as it is the canonical C++

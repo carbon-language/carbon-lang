@@ -64,7 +64,7 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
     auto [name_scope_id, specific_id, prefix] = names_to_render.pop_back_val();
     if (!name_scope_id.has_value()) {
       // TODO: Include something in the mangling to identify the scope for a
-      // function-local class, function, or similar. We may need to number
+      // function-local declaration. We may need to number
       // these within the enclosing function, as their name need not be unique.
       os << ":enclosed";
       continue;
@@ -112,7 +112,7 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
                  .specific_id = class_type.specific_id,
                  .prefix = '.'});
 
-            MangleUnqualifiedName(os, class_info, class_type.specific_id);
+            MangleUnqualifiedClassName(os, class_info, class_type.specific_id);
             break;
           }
           case SemIR::AutoType::Kind:
@@ -154,8 +154,8 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
         continue;
       }
       case CARBON_KIND(SemIR::ClassDecl class_decl): {
-        MangleUnqualifiedName(os, sem_ir().classes().Get(class_decl.class_id),
-                              specific_id);
+        MangleUnqualifiedClassName(
+            os, sem_ir().classes().Get(class_decl.class_id), specific_id);
         break;
       }
       case CARBON_KIND(SemIR::InterfaceDecl interface_decl): {
@@ -398,5 +398,15 @@ auto Mangler::MangleUnqualifiedName(llvm::raw_ostream& os,
                                     SemIR::SpecificId specific_id) -> void {
   MangleNameId(os, entity.name_id);
   MangleSpecificId(os, specific_id);
+}
+auto Mangler::MangleUnqualifiedClassName(llvm::raw_ostream& os,
+                                         const SemIR::Class& class_info,
+                                         SemIR::SpecificId specific_id)
+    -> void {
+  MangleUnqualifiedName(os, class_info, specific_id);
+  if (!class_info.parent_scope_id.has_value()) {
+    os << ".";
+    MangleFingerprint(os, &sem_ir(), class_info.first_decl_id());
+  }
 }
 }  // namespace Carbon::SemIR
