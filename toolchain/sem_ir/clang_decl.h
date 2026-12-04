@@ -64,6 +64,10 @@ struct ClangDeclSignature : public Printable<ClangDeclSignature> {
   // is one. Otherwise PassingMode::ByRef.
   PassingMode self_passing_mode = PassingMode::ByRef;
 
+  // Canonical unqualified receiver type for a call to an inherited C++
+  // method. Its thunk lets Clang adjust the receiver to the declaring base.
+  const clang::Type* inherited_receiver_type = nullptr;
+
   // The passing mode for each parameter. Excludes the (implicit or explicit)
   // object parameter, if there is one. This must be the same size as
   // `num_params`.
@@ -96,7 +100,7 @@ struct ClangDeclSignature : public Printable<ClangDeclSignature> {
   // Hashing for ClangDeclSignature.
   friend auto CarbonHashValue(const ClangDeclSignature& value) -> HashCode {
     Hasher hasher;
-    hasher.Hash(value.kind, value.num_params,
+    hasher.Hash(value.kind, value.num_params, value.inherited_receiver_type,
                 static_cast<int8_t>(value.self_passing_mode),
                 llvm::ArrayRef(value.passing_modes));
     return static_cast<HashCode>(hasher);

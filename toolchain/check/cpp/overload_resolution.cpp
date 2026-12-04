@@ -228,6 +228,24 @@ auto GetPassingModeForCppParameter(const clang::ImplicitConversionSequence& ics,
   CARBON_FATAL("Unexpected kind of implicit conversion sequence");
 }
 
+// Carbon can navigate a chain of single nonvirtual bases itself. Leave
+// adjustments across virtual or multiple inheritance to Clang.
+static auto NeedsCppReceiverAdjustment(clang::QualType receiver_type,
+                                       const clang::CXXRecordDecl* target)
+    -> bool {
+  auto* receiver = receiver_type->getAsCXXRecordDecl()->getDefinition();
+  while (receiver->getCanonicalDecl() != target->getCanonicalDecl()) {
+    if (receiver->getNumBases() != 1 || receiver->bases_begin()->isVirtual()) {
+      return true;
+    }
+    receiver = receiver->bases_begin()
+                   ->getType()
+                   ->getAsCXXRecordDecl()
+                   ->getDefinition();
+  }
+  return false;
+}
+
 // Computes the signature for a C++ function candidate based on the conversions
 // performed on the arguments.
 auto ComputeClangDeclSignatureFromBestViableFunction(
@@ -255,8 +273,20 @@ auto ComputeClangDeclSignatureFromBestViableFunction(
   }
 
   if (IsObjectMemberFunction(*candidate->Function)) {
+    const auto& conversion = candidate->Conversions[0];
     signature.self_passing_mode =
-        GetPassingModeForCppParameter(candidate->Conversions[0], self_expr);
+        GetPassingModeForCppParameter(conversion, self_expr);
+    // Keep an inherited method's original receiver until Clang forms the call.
+    // In particular, locating a virtual base needs a runtime adjustment.
+    const auto* method = cast<clang::CXXMethodDecl>(candidate->Function);
+    if (method->isImplicitObjectMemberFunction() && conversion.isStandard() &&
+        conversion.Standard.Second == clang::ICK_Derived_To_Base &&
+        NeedsCppReceiverAdjustment(self_expr->getType(), method->getParent())) {
+      signature.inherited_receiver_type = self_expr->getType()
+                                              .getCanonicalType()
+                                              .getUnqualifiedType()
+                                              .getTypePtr();
+    }
   }
 
   return context.clang_decl_signatures().Add(std::move(signature));

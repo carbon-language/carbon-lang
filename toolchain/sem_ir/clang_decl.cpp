@@ -25,6 +25,10 @@ auto ClangDeclSignature::Print(llvm::raw_ostream& out) const -> void {
       break;
   }
   out << ", num_params: " << num_params;
+  if (inherited_receiver_type) {
+    out << ", receiver: "
+        << clang::QualType(inherited_receiver_type, 0).getAsString();
+  }
 
   auto print_mode = [&](PassingMode mode) {
     switch (mode) {

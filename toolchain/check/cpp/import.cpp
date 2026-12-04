@@ -236,6 +236,9 @@ static auto FindCorrespondingDecl(Context& context, SemIR::LocId loc_id,
       return nullptr;
     }
     auto decls = parent->lookup(name);
+    if (decls.empty()) {
+      return nullptr;
+    }
     // TODO: If there are multiple results, try to pick the right one.
     if (!decls.isSingleResult() ||
         decls.front()->getKind() != named_decl->getKind()) {
@@ -271,32 +274,44 @@ auto FindCorrespondingClangDeclKey(Context& context, SemIR::LocId loc_id,
   CARBON_CHECK(clang_decl_id.has_value());
   auto key = file.clang_decls().Get(clang_decl_id).key;
 
-  // Easy case: files are from the same domain. We can just reuse the decl
-  // pointer.
-  if (context.sem_ir().cpp_file() && file.cpp_file() &&
-      context.sem_ir().cpp_file()->cpp_domain() ==
-          file.cpp_file()->cpp_domain()) {
-    if (key.signature_id.has_value()) {
-      key.signature_id = context.sem_ir().clang_decl_signatures().Add(
-          file.clang_decl_signatures().Get(key.signature_id));
+  bool same_domain = context.sem_ir().cpp_file() && file.cpp_file() &&
+                     context.sem_ir().cpp_file()->cpp_domain() ==
+                         file.cpp_file()->cpp_domain();
+  if (!same_domain) {
+    key.decl = FindCorrespondingDecl(context, loc_id, key.decl);
+    if (!key.decl) {
+      // TODO: This needs a proper diagnostic.
+      context.TODO(
+          loc_id,
+          "use of imported C++ declaration with no corresponding local import");
+      return std::nullopt;
     }
-    if (ImportCppDecl(context, loc_id, key) != SemIR::ErrorInst::InstId) {
-      return key;
+  }
+
+  if (key.signature_id.has_value()) {
+    auto signature = file.clang_decl_signatures().Get(key.signature_id);
+    if (!same_domain && signature.inherited_receiver_type) {
+      auto receiver = FindCorrespondingType(
+          context, loc_id,
+          clang::QualType(signature.inherited_receiver_type, 0));
+      if (receiver.isNull()) {
+        context.TODO(loc_id,
+                     "use of inherited C++ member with no corresponding local "
+                     "import of the receiver");
+        return std::nullopt;
+      }
+      signature.inherited_receiver_type =
+          receiver.getCanonicalType().getTypePtr();
     }
+    key.signature_id =
+        context.clang_decl_signatures().Add(std::move(signature));
+  }
+
+  if (same_domain &&
+      ImportCppDecl(context, loc_id, key) == SemIR::ErrorInst::InstId) {
     return std::nullopt;
   }
 
-  const auto* decl = key.decl;
-  auto* corresponding = FindCorrespondingDecl(context, loc_id, decl);
-  if (!corresponding) {
-    // TODO: This needs a proper diagnostic.
-    context.TODO(
-        loc_id,
-        "use of imported C++ declaration with no corresponding local import");
-    return std::nullopt;
-  }
-
-  key.decl = corresponding;
   return key;
 }
 
@@ -1943,8 +1958,10 @@ static auto ImportFunction(Context& context, SemIR::LocId loc_id,
 
   auto virtual_modifier = SemIR::Function::VirtualModifier::None;
   int32_t virtual_index = -1;
+  // The thunk for an inherited receiver performs virtual dispatch in C++.
   if (auto* method_decl =
-          dyn_cast_if_present<clang::CXXMethodDecl>(function_info.decl)) {
+          dyn_cast_if_present<clang::CXXMethodDecl>(function_info.decl);
+      method_decl && !function_info.signature->inherited_receiver_type) {
     if (method_decl->size_overridden_methods()) {
       virtual_modifier = SemIR::Function::VirtualModifier::Override;
     } else if (method_decl->isVirtual()) {

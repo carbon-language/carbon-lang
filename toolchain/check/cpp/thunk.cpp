@@ -91,6 +91,13 @@ static auto GenerateThunkMangledName(
       break;
   }
 
+  if (signature.inherited_receiver_type) {
+    mangled_name_stream << ".";
+    mangle_context.mangleCanonicalTypeName(
+        clang::QualType(signature.inherited_receiver_type, 0),
+        mangled_name_stream);
+  }
+
   // Append passing modes.
   // TODO: Pick one "likely" set of passing modes for the function and omit the
   // suffix for that signature.
@@ -188,6 +195,14 @@ CppCalleeFunctionInfo::CppCalleeFunctionInfo(
   bool is_ctor = isa<clang::CXXConstructorDecl>(decl);
   if (IsObjectMemberFunction(*decl)) {
     self_param_type = method_decl->getFunctionObjectParameterReferenceType();
+    if (signature->inherited_receiver_type) {
+      auto receiver = ast_context.getQualifiedType(
+          clang::QualType(signature->inherited_receiver_type, 0),
+          self_param_type.getNonReferenceType().getQualifiers());
+      self_param_type = self_param_type->isRValueReferenceType()
+                            ? ast_context.getRValueReferenceType(receiver)
+                            : ast_context.getLValueReferenceType(receiver);
+    }
     if (method_decl->isImplicitObjectMemberFunction()) {
       self_param_kind = SelfParamKind::ImplicitObjectParam;
     } else {
@@ -266,7 +281,8 @@ auto IsCppThunkRequired(Context& context,
     return true;
   }
 
-  if (!callee_info.has_simple_return_type) {
+  if (callee_info.signature->inherited_receiver_type ||
+      !callee_info.has_simple_return_type) {
     return true;
   }
 
@@ -557,12 +573,10 @@ static auto BuildThunkBody(CppContext& cpp_context, clang::Sema& sema,
   switch (callee_info.self_param_kind) {
     case CppCalleeFunctionInfo::SelfParamKind::ExplicitObjectParam:
     case CppCalleeFunctionInfo::SelfParamKind::ImplicitObjectParam: {
-      clang::QualType object_param_type =
-          cast<clang::CXXMethodDecl>(callee_info.decl)
-              ->getFunctionObjectParameterReferenceType();
-      auto* object_param_ref = BuildThunkParamRef(
-          sema, thunk_function_decl, /*thunk_index=*/0,
-          callee_info.signature->self_passing_mode, object_param_type);
+      auto* object_param_ref =
+          BuildThunkParamRef(sema, thunk_function_decl, /*thunk_index=*/0,
+                             callee_info.signature->self_passing_mode,
+                             callee_info.self_param_type);
       constexpr bool IsArrow = false;
       auto object =
           sema.PerformMemberExprBaseConversion(object_param_ref, IsArrow);
