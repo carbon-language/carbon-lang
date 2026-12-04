@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_CHECK_CHECK_H_
 #define CARBON_TOOLCHAIN_CHECK_CHECK_H_
 
+#include <memory>
+
 #include "clang/Frontend/CompilerInvocation.h"
 #include "common/ostream.h"
 #include "toolchain/base/shared_value_stores.h"
@@ -15,6 +17,10 @@
 #include "toolchain/sem_ir/file.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst_namer.h"
+
+namespace clang {
+class DependencyCollector;
+}  // namespace clang
 
 namespace Carbon::Check {
 
@@ -84,6 +90,9 @@ struct CheckParseTreesOptions {
 
   // Whether to share a single Clang ASTContext across all files.
   bool share_cpp_ast = false;
+
+  // If set, collects C++ inputs from each Clang compilation.
+  std::shared_ptr<clang::DependencyCollector> cpp_dependency_collector;
 };
 
 // Checks a group of parse trees. This will use imports to decide the order of

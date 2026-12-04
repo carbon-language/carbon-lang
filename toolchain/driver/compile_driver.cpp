@@ -11,13 +11,16 @@
 #include <system_error>
 #include <utility>
 
+#include "clang/Basic/MakeSupport.h"
 #include "clang/Basic/TargetOptions.h"
+#include "clang/Frontend/Utils.h"
 #include "common/error.h"
 #include "common/ostream.h"
 #include "common/pretty_stack_trace_function.h"
 #include "common/vlog.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/ScopeExit.h"
+#include "llvm/ADT/SmallString.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringRef.h"
@@ -27,7 +30,12 @@
 #include "llvm/Passes/OptimizationLevel.h"
 #include "llvm/Passes/PassBuilder.h"
 #include "llvm/Passes/StandardInstrumentations.h"
+#include "llvm/Support/FileSystem.h"
+#include "llvm/Support/FileUtilities.h"
+#include "llvm/Support/Path.h"
+#include "llvm/Support/Process.h"
 #include "llvm/Support/SaveAndRestore.h"
+#include "llvm/Support/raw_ostream.h"
 #include "llvm/Target/TargetMachine.h"
 #include "toolchain/base/clang_invocation.h"
 #include "toolchain/base/timings.h"
@@ -45,6 +53,123 @@
 #include "toolchain/source/source_buffer.h"
 
 namespace Carbon {
+
+namespace {
+
+// Collects both the Carbon sources and the files used by Clang. Use Clang's
+// collector to account for includes, modules, and files referenced by
+// directives such as __has_include and #embed.
+class CompileDependencies : public clang::DependencyCollector {
+ public:
+  explicit CompileDependencies(llvm::StringRef synthetic_cpp_input)
+      : synthetic_cpp_input_(synthetic_cpp_input) {}
+
+  auto AddCarbonSource(llvm::StringRef filename) -> void {
+    addDependency(filename);
+  }
+
+  auto needSystemDependencies() -> bool override { return true; }
+
+  auto sawDependency(llvm::StringRef filename, bool from_module, bool is_system,
+                     bool is_module_file, bool is_direct_module_import,
+                     bool is_missing) -> bool override {
+    // The Clang frontend starts from a synthetic source file. Do not list it
+    // or failed include lookups as prerequisites of the Carbon output.
+    return filename != synthetic_cpp_input_ && !is_missing &&
+           DependencyCollector::sawDependency(
+               filename, from_module, is_system, is_module_file,
+               is_direct_module_import, is_missing);
+  }
+
+ private:
+  llvm::StringRef synthetic_cpp_input_;
+};
+
+auto WriteDepfile(llvm::StringRef filename, llvm::StringRef output_filename,
+                  llvm::ArrayRef<std::string> dependencies) -> std::error_code {
+  // Devices and named pipes are sinks. Write to them without replacing them.
+  bool is_special = false;
+  if (auto ec = llvm::sys::fs::is_other(filename, is_special);
+      ec && ec != std::errc::no_such_file_or_directory) {
+    return ec;
+  }
+
+  int fd;
+  std::error_code ec;
+  llvm::SmallString<256> temp;
+  if (is_special) {
+    ec = llvm::sys::fs::openFileForWrite(filename, fd,
+                                         llvm::sys::fs::CD_OpenExisting);
+  } else {
+    // Randomize only the basename: '%' in the destination directory is literal.
+    llvm::SmallString<32> name;
+    do {
+      llvm::sys::fs::createUniquePath(".carbon-dep-%%%%%%%%%%%%", name,
+                                      /*MakeAbsolute=*/false);
+      temp = llvm::sys::path::parent_path(filename);
+      llvm::sys::path::append(temp, name);
+      ec = llvm::sys::fs::openFileForWrite(temp, fd,
+                                           llvm::sys::fs::CD_CreateNew);
+    } while (ec == std::errc::file_exists);
+  }
+  if (ec) {
+    return ec;
+  }
+  llvm::FileRemover remover(temp, /*deleteIt=*/!is_special);
+  llvm::raw_fd_ostream out(fd, /*shouldClose=*/false);
+  llvm::SmallString<256> target;
+  clang::quoteMakeTarget(output_filename, target);
+  clang::printMakeDependencyFile(out, {target.str().str()}, dependencies);
+  out.flush();
+  auto write_error = out.error();
+  out.clear_error();
+
+  // An error may first surface on close. Publish the temporary only after
+  // both operations succeed.
+  auto close_error = llvm::sys::Process::SafelyCloseFileDescriptor(fd);
+  if (write_error) {
+    return write_error;
+  }
+  if (close_error || is_special) {
+    return close_error;
+  }
+  if (auto ec = llvm::sys::fs::rename(temp, filename)) {
+    return ec;
+  }
+  remover.releaseFile();
+  return {};
+}
+
+auto SameOutputPath(llvm::StringRef a, llvm::StringRef b) -> bool {
+  if (llvm::sys::fs::equivalent(a, b)) {
+    return true;
+  }
+  llvm::SmallString<256> absolute_a(a);
+  llvm::SmallString<256> absolute_b(b);
+  if (llvm::sys::fs::make_absolute(absolute_a) ||
+      llvm::sys::fs::make_absolute(absolute_b)) {
+    return a == b;
+  }
+  llvm::sys::path::remove_dots(absolute_a, /*remove_dot_dot=*/true);
+  llvm::sys::path::remove_dots(absolute_b, /*remove_dot_dot=*/true);
+  return absolute_a == absolute_b;
+}
+
+auto ValidateDepfilePath(Diagnostics::NoLocEmitter& emitter,
+                         llvm::StringRef depfile, llvm::StringRef other_file)
+    -> bool {
+  if (!SameOutputPath(depfile, other_file)) {
+    return true;
+  }
+  CARBON_DIAGNOSTIC(CompileDepfilePathConflict, Error,
+                    "dependency file must differ from the input and output "
+                    "files (conflicts with `{0}`)",
+                    std::string);
+  emitter.Emit(CompileDepfilePathConflict, other_file.str());
+  return false;
+}
+
+}  // namespace
 
 CompilationUnit::CompilationUnit(
     SemIR::CheckIRId check_ir_id, int total_ir_count, DriverEnv* driver_env,
@@ -530,6 +655,12 @@ auto CompileDriver::Initialize(
                      llvm::map_range(options_->input_filenames, unit_builder));
   CARBON_CHECK(units_.size() == static_cast<size_t>(total_unit_count));
 
+  if (!options_->depfile_filename.empty() &&
+      !ValidateDepfilePath(driver_env.emitter, options_->depfile_filename,
+                           units_.back()->output_filename())) {
+    return false;
+  }
+
   // Add the cache to all units. This must be done after all units are created.
   cache_ = std::make_unique<MultiUnitCache>(options_, units_);
   for (auto& unit : units_) {
@@ -624,6 +755,15 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
   options.fuzzing = driver_env.fuzzing;
   options.mangle_string_fingerprint = options_->mangle_string_fingerprint;
   options.share_cpp_ast = options_->share_cpp_ast;
+  std::shared_ptr<CompileDependencies> dependencies;
+  if (!options_->depfile_filename.empty()) {
+    dependencies = std::make_shared<CompileDependencies>(
+        clang_invocation_->getFrontendOpts().Inputs[0].getFile());
+    for (const auto& unit : units_) {
+      dependencies->AddCarbonSource(unit->input_filename());
+    }
+    options.cpp_dependency_collector = dependencies;
+  }
   if (options.vlog_stream || options_->dump_sem_ir || options_->dump_cpp_ast ||
       options_->dump_raw_sem_ir) {
     options.include_in_dumps = &cache_->include_in_dumps();
@@ -666,6 +806,18 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
     return make_result();
   }
 
+  // Now that Clang has read its inputs, guard against overwriting a source
+  // or header with the dependency file.
+  if (dependencies &&
+      llvm::any_of(dependencies->getDependencies(), [&](const auto& path) {
+        return !ValidateDepfilePath(driver_env.emitter,
+                                    options_->depfile_filename, path);
+      })) {
+    auto result = make_result();
+    result.success = false;
+    return result;
+  }
+
   // Lower and optimize.
   for (const auto& unit : units_) {
     if (!unit->is_lowered()) {
@@ -693,7 +845,20 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
       unit->RunCodeGen();
     }
   }
-  return make_result();
+  auto result = make_result();
+  if (result.success && dependencies) {
+    if (auto ec = WriteDepfile(options_->depfile_filename,
+                               units_.back()->output_filename(),
+                               dependencies->getDependencies())) {
+      CARBON_DIAGNOSTIC(CompileDepfileWriteError, Error,
+                        "could not write dependency file `{0}`: {1}",
+                        std::string, std::string);
+      driver_env.emitter.Emit(CompileDepfileWriteError,
+                              options_->depfile_filename.str(), ec.message());
+      result.success = false;
+    }
+  }
+  return result;
 }
 
 }  // namespace Carbon

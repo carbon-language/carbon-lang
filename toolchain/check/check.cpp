@@ -523,7 +523,8 @@ auto CheckParseTrees(
       // TODO: Remove dependence on properties of the first unit here.
       if (auto cpp_domain = InitializeCppDomain(
               unit_infos.front().err_tracker, inputs, fs,
-              unit_infos.front().unit->llvm_context, clang_invocation)) {
+              unit_infos.front().unit->llvm_context, clang_invocation,
+              options.cpp_dependency_collector)) {
         cpp_domains.push_back(std::move(cpp_domain));
         for (auto& unit_info : unit_infos) {
           unit_info.cpp_domain = cpp_domains.back().get();
@@ -540,7 +541,8 @@ auto CheckParseTrees(
               {{.check_ir_id = unit_info.unit->sem_ir->check_ir_id(),
                 .filename = unit_info.unit->sem_ir->filename(),
                 .is_lowered = unit_info.unit->is_lowered}},
-              fs, unit_info.unit->llvm_context, clang_invocation)) {
+              fs, unit_info.unit->llvm_context, clang_invocation,
+              options.cpp_dependency_collector)) {
         cpp_domains.push_back(std::move(cpp_domain));
         unit_info.cpp_domain = cpp_domains.back().get();
       }

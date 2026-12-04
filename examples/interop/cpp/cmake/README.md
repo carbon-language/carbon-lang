@@ -15,10 +15,9 @@ The resulting executable prints `42`.
 
 -   An x86-64 Linux or WSL environment with CMake 3.20 or newer, Ninja, and a
     system C++ compiler with its linker and archiver.
--   An unpacked Carbon nightly and its system prerequisites. Use `bin/carbon`
-    from the unpacked installation. The example was tested with Carbon
-    `0.0.0-0.nightly.2026.12.03+94e8bc6`, CMake 3.28.3, Ninja 1.11.1, and
-    GCC 13.3.0 on WSL.
+-   A Carbon toolchain with `carbon compile --depfile` support and its system
+    prerequisites. Check `carbon compile --help` to see if your toolchain
+    supports the option.
 
 [Carbon getting started](https://docs.carbon-lang.dev/#getting-started)
 
@@ -51,22 +50,26 @@ logs. The original source is unchanged.
 | --- | --- |
 | Clean build | Ninja compiles the C++ library and Carbon object separately, then links them. CTest verifies `42`. |
 | Repeat the build | Ninja reports `no work to do`. |
-| Edit only `carbon_bridge.h` | Changing the inline adjustment from `2` to `3` recompiles the Carbon object and relinks the executable. The C++ archive is unchanged. CTest verifies `43`. |
-| Repeat the edited build | Ninja reports `no work to do` again. |
+| Edit an unrelated header | Ninja reports `no work to do`. |
+| Edit only `carbon_adjustment.h` | Changing the inline adjustment in this transitive header from `2` to `3` recompiles the Carbon object and relinks the executable. The C++ archive is unchanged. CTest verifies `43`. |
+| Add a new transitive include | Moving the adjustment into a new `late_adjustment.h` recompiles the Carbon object and relinks. The updated depfile lists the new header. CTest verifies `48`. |
+| Edit only `late_adjustment.h` | Ninja rebuilds the Carbon object and relinks without rebuilding the C++ archive. CTest verifies `49`. |
+| Repeat each edited build | Ninja reports `no work to do`. |
 
 ## Dependency tracking
 
-`main.carbon` imports `carbon_bridge.h`, which includes `legacy_math.h`.
-The Carbon compile rule lists both headers explicitly in `DEPENDS`. Add any
-new headers that affect Carbon compilation to that list. This example does
-not discover imported headers through a depfile. CMake tracks the C++
-target's includes through the C++ compiler, and the final link has an
-explicit dependency on the static library.
+`main.carbon` imports `carbon_bridge.h`, which includes both
+`carbon_adjustment.h` and `legacy_math.h`. The Carbon rule passes
+`--depfile=main.carbon.o.d` to `carbon compile`. Carbon emits the Carbon source
+and the C++ files used by Clang, including transitive headers, in Make-style
+syntax. Carbon atomically replaces the previous depfile after a successful
+write. CMake passes the file to Ninja through `DEPFILE`, so changing the
+C++ include graph does not require updating a header list in `CMakeLists.txt`.
+The C++ compiler separately tracks the C++ target's includes, and the final link
+has an explicit dependency on the static library.
 
-The bridge header is consumed only by the Carbon source, which lets the
-incremental test verify that a header edit updates the Carbon caller without
-rebuilding the C++ library. This sample demonstrates one workflow for the 0.1
-evaluation milestone. It is not a general CMake integration for Carbon.
+This sample demonstrates one workflow for the 0.1 evaluation milestone. It is
+not a general CMake integration for Carbon.
 
 [Carbon separate compilation](https://docs.carbon-lang.dev/proposals/p006333-cli-and-separate-compilation.html)
 ·

@@ -5,9 +5,7 @@
 #ifndef CARBON_EXAMPLES_INTEROP_CPP_CMAKE_CARBON_BRIDGE_H_
 #define CARBON_EXAMPLES_INTEROP_CPP_CMAKE_CARBON_BRIDGE_H_
 
+#include "carbon_adjustment.h"
 #include "legacy_math.h"
-
-// This header is imported by Carbon, but not included by legacy_math.cpp.
-inline int CarbonAdjustment() { return 2; }
 
 #endif  // CARBON_EXAMPLES_INTEROP_CPP_CMAKE_CARBON_BRIDGE_H_

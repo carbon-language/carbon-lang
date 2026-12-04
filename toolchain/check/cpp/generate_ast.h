@@ -19,6 +19,7 @@
 namespace clang {
 class CompilerInvocation;
 class CompilerInstance;
+class DependencyCollector;
 class Parser;
 class ExternalSemaSource;
 class CodeGenerator;
@@ -37,7 +38,8 @@ auto InitializeCppDomain(
     Diagnostics::Consumer& consumer, llvm::ArrayRef<SemIR::CppInputFile> inputs,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
     llvm::LLVMContext* llvm_context,
-    std::shared_ptr<clang::CompilerInvocation> base_invocation)
+    std::shared_ptr<clang::CompilerInvocation> base_invocation,
+    std::shared_ptr<clang::DependencyCollector> dependency_collector)
     -> std::unique_ptr<SemIR::CppDomain>;
 
 // Generates a Clang AST for the given C++ imports and sets it as the context's

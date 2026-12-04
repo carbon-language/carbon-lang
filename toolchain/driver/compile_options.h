@@ -99,6 +99,7 @@ struct CompileOptions {
   Check::CheckParseTreesOptions::DumpSemIRRanges dump_sem_ir_ranges;
 
   llvm::StringRef output_filename;
+  llvm::StringRef depfile_filename;
 
   bool asm_output = false;
   bool force_obj_output = false;

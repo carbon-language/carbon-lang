@@ -24,6 +24,11 @@ constexpr Kind UntestedKinds[] = {
     Kind::TestDiagnostic,
     Kind::TestDiagnosticOnScope,
 
+    // The dependency file behavior is checked in driver/driver_test.cpp.
+    Kind::CompileDepfilePathConflict,
+    Kind::CompileDepfileWriteError,
+    Kind::CompileInvalidDepfileOptions,
+
     // This states the problem for a `.Self` facet type that can't be
     // identified, on a path no test reaches.
     // TODO: Write a test that reaches it.

@@ -170,6 +170,19 @@ object output can be forced by enabling `--force-obj-output`.
 )""",
       },
       [&](auto& arg_b) { arg_b.Set(&output_filename); });
+  b.AddStringOption(
+      {
+          .name = "depfile",
+          .value_name = "FILE",
+          .help = R"""(
+Write a Make-style dependency file for the generated output. It includes the
+Carbon sources and the C++ files discovered by Clang, including transitive
+and system headers. This requires a single source file and code generation to
+a file. After a successful compilation, the completed dependency file
+atomically replaces any previous regular file at that path.
+)""",
+      },
+      [&](auto& arg_b) { arg_b.Set(&depfile_filename); });
   b.AddFlag(
       {
           .name = "asm-output",
@@ -442,6 +455,16 @@ auto CompileOptions::ValidatePhase(Diagnostics::NoLocEmitter& emitter) const
       "requested dumping {0} but compile phase is limited to `{1}`",
       std::string, std::string);
   using Phase = CompileOptions::Phase;
+  if (!depfile_filename.empty() &&
+      (phase != Phase::CodeGen || input_filenames.size() != 1 ||
+       input_filenames.front() == "-" || output_filename == "-" ||
+       depfile_filename == "-")) {
+    CARBON_DIAGNOSTIC(CompileInvalidDepfileOptions, Error,
+                      "--depfile requires a single file input, code generation "
+                      "to a file, and a dependency file name other than '-'");
+    emitter.Emit(CompileInvalidDepfileOptions);
+    return false;
+  }
   switch (phase) {
     case Phase::Lex:
       if (dump_parse_tree) {

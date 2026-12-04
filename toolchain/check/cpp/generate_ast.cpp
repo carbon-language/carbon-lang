@@ -982,7 +982,8 @@ auto InitializeCppDomain(
     Diagnostics::Consumer& consumer, llvm::ArrayRef<SemIR::CppInputFile> inputs,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
     llvm::LLVMContext* llvm_context,
-    std::shared_ptr<clang::CompilerInvocation> base_invocation)
+    std::shared_ptr<clang::CompilerInvocation> base_invocation,
+    std::shared_ptr<clang::DependencyCollector> dependency_collector)
     -> std::unique_ptr<SemIR::CppDomain> {
   std::shared_ptr<clang::CompilerInstance> clang_instance;
   llvm::IntrusiveRefCntPtr<clang::DiagnosticsEngine> diags;
@@ -1031,6 +1032,12 @@ auto InitializeCppDomain(
   clang_instance->createSourceManager();
   if (!clang_instance->createTarget()) {
     return nullptr;
+  }
+
+  // Register before Clang creates the preprocessor and the AST reader, so
+  // forced includes and inputs from serialized ASTs are also tracked.
+  if (dependency_collector) {
+    clang_instance->addDependencyCollector(std::move(dependency_collector));
   }
 
   GenerateASTAction action(inputs, llvm_context);

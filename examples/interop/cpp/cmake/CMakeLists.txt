@@ -13,16 +13,17 @@ target_compile_features(legacy_math PRIVATE cxx_std_17)
 
 set(carbon_source "${CMAKE_CURRENT_SOURCE_DIR}/main.carbon")
 set(carbon_object "${CMAKE_CURRENT_BINARY_DIR}/main.carbon.o")
+set(carbon_depfile "${carbon_object}.d")
 set(mixed_executable "${CMAKE_CURRENT_BINARY_DIR}/carbon_demo")
 
 add_custom_command(
   OUTPUT "${carbon_object}"
   COMMAND "${CARBON_EXECUTABLE}" compile
           "--clang-arg=-I${CMAKE_CURRENT_SOURCE_DIR}"
+          "--depfile=${carbon_depfile}"
           "--output=${carbon_object}" "${carbon_source}"
   DEPENDS "${CARBON_EXECUTABLE}" "${carbon_source}"
-          "${CMAKE_CURRENT_SOURCE_DIR}/carbon_bridge.h"
-          "${CMAKE_CURRENT_SOURCE_DIR}/legacy_math.h"
+  DEPFILE "${carbon_depfile}"
   COMMENT "Compiling the Carbon consumer"
   VERBATIM
 )

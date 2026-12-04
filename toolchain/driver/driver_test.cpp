@@ -7,6 +7,12 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#if defined(__unix__) || defined(__APPLE__)
+#include <sys/resource.h>
+
+#include <csignal>
+#endif
+
 #include <filesystem>
 #include <fstream>
 #include <optional>
@@ -210,6 +216,144 @@ TEST_F(DriverTest, StdoutOutput) {
   }
   EXPECT_TRUE(result->get()->isObject());
 }
+
+TEST_F(DriverTest, CompileDepfile) {
+  auto scope = ScopedTempWorkingDir();
+  ASSERT_TRUE(std::filesystem::create_directory("100%"));
+
+  MakeTestFile(R"carbon(
+    import Cpp library "direct.h";
+    fn Run() {}
+    )carbon",
+               "test.carbon");
+  MakeTestFile(
+      "#include \"nested header.h\"\n"
+      "#if 0\n"
+      "#include \"unused.h\"\n"
+      "#endif\n",
+      "direct.h");
+  MakeTestFile("", "nested header.h");
+  MakeTestFile("", "unused.h");
+
+  ASSERT_TRUE(driver_
+                  .RunCommand({"compile", "--no-prelude-import",
+                               "--clang-arg=-I.", "--depfile=100%/test.d",
+                               "--output=test result.o", "test.carbon"})
+                  .success)
+      << test_error_stream_.TakeStr();
+  EXPECT_THAT(Testing::ReadFile("100%/test.d"),
+              IsSuccess(StrEq("test\\ result.o: test.carbon direct.h "
+                              "nested\\ header.h\n")));
+
+  EXPECT_FALSE(
+      driver_
+          .RunCommand({"compile", "--no-prelude-import", "--clang-arg=-I.",
+                       "--depfile=direct.h", "test.carbon"})
+          .success);
+  EXPECT_THAT(test_error_stream_.TakeStr(),
+              HasSubstr("conflicts with `direct.h`"));
+  EXPECT_FALSE(std::filesystem::exists("test.o"));
+}
+
+TEST_F(DriverTest, CompileDepfileErrors) {
+  auto scope = ScopedTempWorkingDir();
+  auto file = MakeTestFile("fn Run() {}");
+  for (auto unsupported : {"--phase=check", "--output=-"}) {
+    EXPECT_FALSE(driver_
+                     .RunCommand({"compile", "--no-prelude-import",
+                                  "--depfile=test.d", unsupported, file})
+                     .success);
+    EXPECT_THAT(test_error_stream_.TakeStr(),
+                HasSubstr("--depfile requires a single file input"));
+    EXPECT_FALSE(std::filesystem::exists("test.d"));
+  }
+
+  EXPECT_FALSE(driver_
+                   .RunCommand({"compile", "--no-prelude-import",
+                                "--depfile=./test_file.o", file})
+                   .success);
+  EXPECT_THAT(
+      test_error_stream_.TakeStr(),
+      HasSubstr("dependency file must differ from the input and output"));
+  EXPECT_FALSE(std::filesystem::exists("test_file.o"));
+
+  EXPECT_FALSE(driver_
+                   .RunCommand({"compile", "--no-prelude-import",
+                                "--depfile=missing_dir/test.d", file})
+                   .success);
+  EXPECT_THAT(test_error_stream_.TakeStr(),
+              HasSubstr("could not write dependency file"));
+
+  auto bad_file = MakeTestFile(R"carbon(import Cpp library "missing.h";)carbon",
+                               "bad.carbon");
+  EXPECT_FALSE(driver_
+                   .RunCommand({"compile", "--no-prelude-import",
+                                "--depfile=test.d", bad_file})
+                   .success);
+  EXPECT_THAT(test_error_stream_.TakeStr(),
+              HasSubstr("'missing.h' file not found"));
+  EXPECT_FALSE(std::filesystem::exists("test.d"));
+}
+
+TEST_F(DriverTest, CompileDepfileRenameError) {
+  auto scope = ScopedTempWorkingDir();
+  auto file = MakeTestFile("fn Run() {}");
+  ASSERT_TRUE(std::filesystem::create_directories("deps/destination"));
+  EXPECT_FALSE(driver_
+                   .RunCommand({"compile", "--no-prelude-import",
+                                "--depfile=deps/destination", file})
+                   .success);
+  EXPECT_THAT(test_error_stream_.TakeStr(),
+              HasSubstr("could not write dependency file"));
+  // The target directory survived, and the temporary file was removed.
+  EXPECT_TRUE(std::filesystem::is_directory("deps/destination"));
+  EXPECT_TRUE(std::filesystem::remove("deps/destination"));
+  EXPECT_TRUE(std::filesystem::is_empty("deps"));
+}
+
+#if defined(RLIMIT_FSIZE) && defined(SIGXFSZ)
+TEST_F(DriverTest, CompileDepfileWriteErrorPreservesPreviousFile) {
+  auto scope = ScopedTempWorkingDir();
+  auto file = MakeTestFile("fn Run() {}");
+  ASSERT_TRUE(std::filesystem::create_directory("deps"));
+  constexpr char Previous[] = "previous.o: previous.carbon\n";
+  ASSERT_TRUE(std::ofstream("deps/test.d") << Previous);
+
+  {
+    // Limit regular files to one byte. Assembly goes to a device so only the
+    // dependency write hits the limit. Ignore SIGXFSZ to receive EFBIG.
+    struct sigaction ignore = {};
+    ignore.sa_handler = SIG_IGN;
+    sigemptyset(&ignore.sa_mask);
+    struct sigaction old_action;
+    ASSERT_EQ(sigaction(SIGXFSZ, &ignore, &old_action), 0);
+    auto restore_signal = llvm::scope_exit(
+        [&] { EXPECT_EQ(sigaction(SIGXFSZ, &old_action, nullptr), 0); });
+
+    struct rlimit old_limit;
+    ASSERT_EQ(getrlimit(RLIMIT_FSIZE, &old_limit), 0);
+    struct rlimit limit = {.rlim_cur = 1, .rlim_max = old_limit.rlim_max};
+    ASSERT_EQ(setrlimit(RLIMIT_FSIZE, &limit), 0);
+    auto restore_limit = llvm::scope_exit(
+        [&] { EXPECT_EQ(setrlimit(RLIMIT_FSIZE, &old_limit), 0); });
+
+    EXPECT_FALSE(
+        driver_
+            .RunCommand({"compile", "--no-prelude-import", "--asm-output",
+                         "--output=/dev/null", "--depfile=deps/test.d", file})
+            .success);
+  }
+
+  auto error = test_error_stream_.TakeStr();
+  EXPECT_THAT(error, HasSubstr("could not write dependency file"));
+  EXPECT_THAT(
+      error,
+      HasSubstr(std::make_error_code(std::errc::file_too_large).message()));
+  EXPECT_THAT(Testing::ReadFile("deps/test.d"), IsSuccess(StrEq(Previous)));
+  EXPECT_TRUE(std::filesystem::remove("deps/test.d"));
+  EXPECT_TRUE(std::filesystem::is_empty("deps"));
+}
+#endif
 
 TEST_F(DriverTest, LinkFileOutput) {
   auto scope = ScopedTempWorkingDir();
