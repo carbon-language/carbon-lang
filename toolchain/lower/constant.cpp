@@ -138,6 +138,84 @@ static auto PadToType(llvm::Constant* constant, llvm::Type* llvm_type)
       padded, constant, llvm::PoisonValue::get(padded->getElementType(1)));
 }
 
+auto FileContext::GetConstantValueStorage(SemIR::InstId const_inst_id,
+                                          SemIR::InstId use_inst_id,
+                                          SemIR::ValueRepr value_repr)
+    -> llvm::Constant* {
+  if (value_repr.aggregate_kind != SemIR::ValueRepr::ValueAggregate) {
+    return constants_.Get(const_inst_id);
+  }
+  if (auto result = constant_value_storage_.Lookup(const_inst_id)) {
+    return result.value();
+  }
+
+  struct WorkItem {
+    SemIR::InstId inst_id;
+    SemIR::ValueRepr value_repr;
+    bool build = false;
+  };
+
+  auto& sem_ir = this->sem_ir();
+  llvm::SmallVector<WorkItem> worklist = {{const_inst_id, value_repr}};
+  while (!worklist.empty()) {
+    auto item = worklist.pop_back_val();
+    if (constant_value_storage_.Lookup(item.inst_id)) {
+      continue;
+    }
+
+    auto storage_type_id = item.value_repr.type_id;
+    if (item.value_repr.kind == SemIR::ValueRepr::Pointer) {
+      storage_type_id = sem_ir.GetPointeeType(storage_type_id);
+    }
+    auto* storage_type = cast<llvm::StructType>(GetType(storage_type_id));
+    if (isa<llvm::PoisonValue>(constants_.Get(item.inst_id))) {
+      constant_value_storage_.Insert(item.inst_id,
+                                     llvm::PoisonValue::get(storage_type));
+      continue;
+    }
+
+    auto inst = sem_ir.insts().Get(item.inst_id);
+    auto refs = sem_ir.inst_blocks().Get(
+        inst.Is<SemIR::StructValue>()
+            ? inst.As<SemIR::StructValue>().elements_id
+            : inst.As<SemIR::TupleValue>().elements_id);
+    // Materialize the distinct value-layout payloads bottom-up so deeply
+    // nested aggregates don't recurse on the compiler's stack.
+    if (!item.build) {
+      item.build = true;
+      worklist.push_back(item);
+      for (auto ref : llvm::reverse(refs)) {
+        auto dep_id = sem_ir.constant_values().GetConstantInstId(ref);
+        auto dep_repr = SemIR::ValueRepr::ForType(
+            sem_ir, sem_ir.insts().Get(dep_id).type_id());
+        if (dep_repr.aggregate_kind == SemIR::ValueRepr::ValueAggregate) {
+          worklist.push_back({dep_id, dep_repr});
+        }
+      }
+      continue;
+    }
+
+    llvm::SmallVector<llvm::Constant*> elements;
+    elements.reserve(refs.size());
+    for (auto [index, ref] : llvm::enumerate(refs)) {
+      auto dep_id = sem_ir.constant_values().GetConstantInstId(ref);
+      auto dep_repr = SemIR::ValueRepr::ForType(
+          sem_ir, sem_ir.insts().Get(dep_id).type_id());
+      auto* field = dep_repr.aggregate_kind == SemIR::ValueRepr::ValueAggregate
+                        ? constant_value_storage_.Lookup(dep_id).value()
+                        : constants_.Get(dep_id);
+      if (dep_repr.kind == SemIR::ValueRepr::Pointer) {
+        field = GetOrCreateConstantGlobal(dep_id, use_inst_id, field,
+                                          /*object_only=*/false);
+      }
+      elements.push_back(PadToType(field, storage_type->getElementType(index)));
+    }
+    constant_value_storage_.Insert(
+        item.inst_id, llvm::ConstantStruct::get(storage_type, elements));
+  }
+  return constant_value_storage_.Lookup(const_inst_id).value();
+}
+
 // Emits an aggregate constant of LLVM type `Type` whose elements are the
 // contents of `refs_id`.
 template <typename ConstantType, typename Type>

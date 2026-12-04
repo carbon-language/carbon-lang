@@ -208,8 +208,12 @@ auto FunctionContext::GetValue(SemIR::InstId inst_id, bool require_value)
 
   // We can only pass on the InstId if it refers to the file in which the
   // constant value was provided.
+  auto use = SemIR::IsInitializerCategory(SemIR::GetExprCategory(
+                 sem_ir(), inst_id, &specific_sem_ir(), specific_id_))
+                 ? FileContext::ConstantUse::Initializer
+                 : FileContext::ConstantUse::Value;
   auto* global = GetFileContext(const_ir).GetConstant(
-      const_id, const_ir == &sem_ir() ? inst_id : SemIR::InstId::None);
+      const_id, const_ir == &sem_ir() ? inst_id : SemIR::InstId::None, use);
   AddGlobalToCurrentFingerprint(global);
   return global;
 }
@@ -302,7 +306,7 @@ auto FunctionContext::InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
         CARBON_CHECK(const_id.is_concrete());
         auto* source = GetFileContext(const_ir).GetConstant(
             const_id, const_ir == &sem_ir() ? source_id : SemIR::InstId::None,
-            /*as_object=*/true);
+            FileContext::ConstantUse::ObjectAddress);
         AddGlobalToCurrentFingerprint(source);
         // TODO: If the type is small, emit a store rather than a memcpy.
         CopyObject(type, source, GetValue(dest_id));

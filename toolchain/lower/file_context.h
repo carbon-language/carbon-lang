@@ -145,11 +145,14 @@ class FileContext {
     return context().GetLiteralAsValue();
   }
 
-  // Returns the value representation of a constant, or its address in object
-  // representation if `as_object` is true. If specified, `use_inst_id` is the
-  // instruction that is using this constant.
+  enum class ConstantUse { Value, Initializer, ObjectAddress };
+
+  // Returns a constant in the representation required by its use. A value
+  // uses the value representation, an initializer uses the object
+  // representation, and ObjectAddress always materializes the object in a
+  // global. If specified, `use_inst_id` identifies the use for naming.
   auto GetConstant(SemIR::ConstantId const_id, SemIR::InstId use_inst_id,
-                   bool as_object = false) -> llvm::Value*;
+                   ConstantUse use = ConstantUse::Value) -> llvm::Value*;
 
   auto GetVtable(SemIR::VtableId vtable_id, SemIR::SpecificId specific_id)
       -> llvm::Constant* {
@@ -210,6 +213,18 @@ class FileContext {
       SemIR::SpecificId specific_id = SemIR::SpecificId::None) -> void;
 
  private:
+  // Returns the constant payload in value layout, before adding any outer
+  // indirection needed by a pointer value representation.
+  auto GetConstantValueStorage(SemIR::InstId const_inst_id,
+                               SemIR::InstId use_inst_id,
+                               SemIR::ValueRepr value_repr) -> llvm::Constant*;
+
+  // Returns the immutable global holding the supplied constant payload.
+  auto GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
+                                 SemIR::InstId use_inst_id,
+                                 llvm::Constant* payload, bool object_only)
+      -> llvm::GlobalVariable*;
+
   // Lower global variables defined in `inst_block_id`.
   auto LowerGlobalVariables(SemIR::InstBlockId inst_block_id) -> void;
 
@@ -310,9 +325,11 @@ class FileContext {
       FixedSizeValueStore<SemIR::TypeId, LoweredTypes, Tag<SemIR::CheckIRId>>;
   LoweredTypeStore types_;
 
-  // Maps constants to their lowered values. Indexes are the `InstId` for
-  // constant instructions.
+  // Maps constant instructions to their lowered object representations.
   LoweredConstantStore constants_;
+
+  // Value-layout payloads for aggregate constants whose layouts differ.
+  Map<SemIR::InstId, llvm::Constant*> constant_value_storage_;
 
   // Maps global variables to their lowered variant.
   Map<SemIR::InstId, llvm::GlobalVariable*> global_variables_;

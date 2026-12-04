@@ -207,7 +207,7 @@ auto FileContext::Finalize() -> void {
 }
 
 auto FileContext::GetConstant(SemIR::ConstantId const_id,
-                              SemIR::InstId use_inst_id, bool as_object)
+                              SemIR::InstId use_inst_id, ConstantUse use)
     -> llvm::Value* {
   auto const_inst_id = sem_ir().constant_values().GetInstId(const_id);
   auto* const_value = constants_.Get(const_inst_id);
@@ -238,21 +238,35 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
   auto value_rep = SemIR::ValueRepr::ForType(
       sem_ir(), sem_ir().insts().Get(const_inst_id).type_id());
   const bool by_pointer = value_rep.kind == SemIR::ValueRepr::Pointer;
-  if (!by_pointer && !as_object) {
-    return const_value;
+  const bool object_only =
+      use != ConstantUse::Value &&
+      (!by_pointer ||
+       value_rep.aggregate_kind == SemIR::ValueRepr::ValueAggregate);
+  if (!by_pointer && use != ConstantUse::ObjectAddress) {
+    return use == ConstantUse::Value
+               ? GetConstantValueStorage(const_inst_id, use_inst_id, value_rep)
+               : const_value;
   }
 
-  auto* value_storage_type =
-      by_pointer ? GetType(sem_ir().GetPointeeType(value_rep.type_id))
-                 : nullptr;
-  auto* storage_type = as_object ? const_value->getType() : value_storage_type;
+  // Check for a previously materialized address before lowering its payload.
+  const auto& globals = object_only ? constant_objects_ : global_variables_;
+  if (auto result = globals.Lookup(const_inst_id)) {
+    return result.value();
+  }
+  return GetOrCreateConstantGlobal(
+      const_inst_id, use_inst_id,
+      use == ConstantUse::Value
+          ? GetConstantValueStorage(const_inst_id, use_inst_id, value_rep)
+          : const_value,
+      object_only);
+}
 
-  // Aggregate constants are lowered with inline elements in object layout.
-  // Don't register an object global as a value global when the value layout
-  // requires different element representations.
-  auto& globals = as_object && storage_type != value_storage_type
-                      ? constant_objects_
-                      : global_variables_;
+auto FileContext::GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
+                                            SemIR::InstId use_inst_id,
+                                            llvm::Constant* payload,
+                                            bool object_only)
+    -> llvm::GlobalVariable* {
+  auto& globals = object_only ? constant_objects_ : global_variables_;
   if (auto result = globals.Lookup(const_inst_id)) {
     return result.value();
   }
@@ -278,10 +292,26 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
   }
   llvm::StringRef sep = (use_name[0] == '.') ? "" : ".";
 
+  auto storage_type_id = sem_ir().insts().Get(const_inst_id).type_id();
+  if (!object_only) {
+    auto value_repr = SemIR::ValueRepr::ForType(sem_ir(), storage_type_id);
+    storage_type_id = sem_ir().GetPointeeType(value_repr.type_id);
+    CARBON_CHECK(payload->getType() == GetType(storage_type_id),
+                 "Invalid value layout for constant {0}", const_inst_id);
+  }
+
   auto* global_variable = new llvm::GlobalVariable(
-      llvm_module(), storage_type,
-      /*isConstant=*/true, llvm::GlobalVariable::InternalLinkage, const_value,
+      llvm_module(), payload->getType(),
+      /*isConstant=*/true, llvm::GlobalVariable::InternalLinkage, payload,
       const_name + sep + use_name);
+
+  // The LLVM type may be packed to preserve the offsets and size of the
+  // Carbon layout without expressing its alignment.
+  auto alignment = GetAlignment(storage_type_id);
+  if (alignment >
+      llvm_module().getDataLayout().getABITypeAlign(payload->getType())) {
+    global_variable->setAlignment(alignment);
+  }
 
   globals.Insert(const_inst_id, global_variable);
   return global_variable;
@@ -349,10 +379,20 @@ auto FileContext::LowerGlobalVariables(SemIR::InstBlockId inst_block_id)
         // this value -- that is, it has an empty value representation.
         continue;
       }
-      // For a type with a pointer value representation, the lowered constant
-      // is the object representation, which is what the global holds.
-      auto* init =
-          constants_.Get(sem_ir().constant_values().GetInstId(value_const_id));
+      auto value_inst_id = sem_ir().constant_values().GetInstId(value_const_id);
+      auto* init = constants_.Get(value_inst_id);
+      if (!SemIR::IsRefCategory(SemIR::GetExprCategory(sem_ir(), inst_id))) {
+        auto value_repr = SemIR::ValueRepr::ForType(sem_ir(), binding->type_id);
+        init = GetConstantValueStorage(value_inst_id, inst_id, value_repr);
+        auto storage_type_id = value_repr.kind == SemIR::ValueRepr::Pointer
+                                   ? sem_ir().GetPointeeType(value_repr.type_id)
+                                   : value_repr.type_id;
+        auto alignment = GetAlignment(storage_type_id);
+        if (alignment > llvm_module().getDataLayout().getABITypeAlign(
+                            llvm_var->getValueType())) {
+          llvm_var->setAlignment(alignment);
+        }
+      }
       CARBON_CHECK(init->getType() == llvm_var->getValueType(),
                    "Constant initializer type mismatch for {0}", *binding);
       llvm_var->setInitializer(init);
