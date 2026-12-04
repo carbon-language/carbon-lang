@@ -208,8 +208,7 @@ constraint N {
   extend require impls L where .W = {};
 }
 
-// TODO: .W has been given two different values ({} and .X), which should
-// be diagnosed.
+// TODO: .W has been given two different values, which should be diagnosed.
 fn F(unused generic T: N where .W = .X) {}
 
 // --- fail_todo_different_from_named_constraint_symbolic_in_named_constraint.carbon
@@ -224,8 +223,7 @@ constraint N {
   extend require impls L where .W = .X;
 }
 
-// TODO: .W has been given two different values ({} and .X), which should
-// be diagnosed.
+// TODO: .W has been given two different values, which should be diagnosed.
 // CHECK:STDERR:        ╭─┤ fail_todo_different_from_named_constraint_symbolic_in_named_constraint.carbon:[[@LINE+10]]:32
 // CHECK:STDERR: ->     │ fn F(unused generic T: N where .W = {}) {}
 // CHECK:STDERR:        ·                                ┳━
