@@ -157,10 +157,15 @@ class ConstantValueStore {
     CARBON_CHECK(insts_,
                  "Used ConstantValueStores must have an associated InstStore.");
     auto index = insts_->GetRawIndex(inst_id);
-    if (static_cast<size_t>(index) >= values_.size()) {
-      values_.Resize(index + 1, default_);
+    if (static_cast<size_t>(index) < values_.size()) {
+      values_.Get(inst_id) = const_id;
+      return;
     }
-    values_.Get(inst_id) = const_id;
+    // Append the constant directly. Only gaps before it need the default.
+    if (static_cast<size_t>(index) > values_.size()) {
+      values_.Resize(index, default_);
+    }
+    values_.Add(const_id);
   }
 
   // Gets the ID of the underlying constant inst for the given constant. Returns
