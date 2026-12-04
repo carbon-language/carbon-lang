@@ -1,0 +1,25 @@
+Subject: [PATCH] Order disconnected memory buffers in Clang's SourceManager
+
+Carbon interop creates independent in-memory C++ and Carbon source buffers.
+Compare their top-level FileIDs without changing their include hierarchy.
+This keeps original source locations available in overload diagnostics.
+
+diff --git a/clang/lib/Basic/SourceManager.cpp b/clang/lib/Basic/SourceManager.cpp
+--- a/clang/lib/Basic/SourceManager.cpp
++++ b/clang/lib/Basic/SourceManager.cpp
+@@ -2140,6 +2140,15 @@
+     return std::make_pair(true, LOffs.second < ROffs.second);
+   }
+ 
++  // Clients can inject independent memory buffers into the same translation
++  // unit. They have no common include ancestor, and adding a synthetic
++  // include would change diagnostics and preprocessor behavior. Order these
++  // roots by their local FileIDs, which reflect their creation order.
++  if (isLocalFileID(LOffs.first) && isLocalFileID(ROffs.first) &&
++      (!getFileEntryRefForID(LOffs.first) ||
++       !getFileEntryRefForID(ROffs.first)))
++    return std::make_pair(true, LOffs.first < ROffs.first);
++
+   llvm_unreachable("Unsortable locations found");
+ }
+ 
