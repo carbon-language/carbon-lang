@@ -390,10 +390,10 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   llvm::SmallVector<SemIR::NameScopeId> name_scope_ids_to_create;
 
   // Walk through the parent scopes, looking for one that's already mapped into
-  // C++. We already mapped the package scope to ::Carbon::<PackageName>, so we
-  // must find one.
+  // C++. Package scopes have a mapping, but a lexical scope such as a function
+  // does not have a name scope to export.
   clang::DeclContext* decl_context = nullptr;
-  while (true) {
+  while (name_scope_id.has_value()) {
     // If this name scope was produced by importing a C++ declaration or has
     // already been exported to C++, return the corresponding Clang declaration.
     if (auto* existing_decl_context =
@@ -412,11 +412,11 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       break;
     }
     name_scope_id = name_scope.parent_scope_id();
+  }
 
-    // TODO: What should happen if there's an intervening function scope?
-    CARBON_CHECK(
-        name_scope_id.has_value(),
-        "Reached the top level without finding a scope mapped into C++");
+  if (!decl_context) {
+    context.TODO(loc_id, "exporting function-local declarations to C++");
+    return nullptr;
   }
 
   // Create the name scopes in order, starting from the outermost one.
@@ -534,8 +534,14 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
 
   auto* decl_context =
       ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id);
+  if (!decl_context) {
+    return nullptr;
+  }
   auto* record_decl = ExportClassToCppInDeclContext(
       context, decl_context, class_info, class_type.specific_id);
+  if (!record_decl) {
+    return nullptr;
+  }
 
   auto key =
       SemIR::ClangDeclKey::ForNonFunctionDecl(cast<clang::Decl>(record_decl));
