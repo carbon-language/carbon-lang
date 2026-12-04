@@ -539,6 +539,30 @@ match_first { final impl () as Z {} }
 fn F(generic _: Z where .Z1 = ().(Z.Z1)) {}
 //@dump-sem-ir-end
 
+// --- access_through_symbolic_witness_and_symbolic_impl_witness.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+}
+interface Y {
+  let Y2: type;
+  let Y1: Z;
+}
+
+impl () as Z where .Z1 = {} {}
+
+// .Z1 is an access through a symbolic LookupImplWitness for Z. The self
+// of that witness is an access through `.Y1` which is a symbolic
+// LookupImplWitness for Y. Since we are inside `impl () as Y` that second
+// symbolic witness becomes an ImplSelfWitness that refers to this impl
+// declaration.
+impl () as Y where .Y1 impls Z and .Y2 = .Y1.Z1 and .Y1 = () {}
+
+fn F() -> ().(Y.Y2) {
+  return {};
+}
+
 // CHECK:STDOUT: --- access_assoc_fn.carbon = $access_assoc_fn
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
