@@ -321,8 +321,8 @@ class FileContext {
   // Maps global variables to their lowered variant.
   Map<SemIR::InstId, llvm::GlobalVariable*> global_variables_;
 
-  // Storage for constant object representations that differ from their value
-  // representations. When the layouts agree, both use `global_variables_`.
+  // Constant objects that cannot share a value global because their value
+  // representation is not a pointer or its pointee has a different layout.
   Map<SemIR::InstId, llvm::GlobalVariable*> constant_objects_;
 
   // Maps non-constant global/static `let` bindings (`WrapperBinding`) to their

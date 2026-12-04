@@ -304,7 +304,7 @@ auto FileContext::GetConstantObjectAddress(SemIR::ConstantId const_id,
   }
 
   // Reuse a value global only if it stores the same layout as the object.
-  auto* object_type = const_value->getType();
+  auto* object_type = GetType(sem_ir().insts().Get(const_inst_id).type_id());
   auto storage_type_id =
       TryGetConstantValueStorageType(sem_ir(), const_inst_id);
   bool use_value_global =
