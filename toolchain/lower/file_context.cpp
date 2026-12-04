@@ -231,65 +231,28 @@ static auto IsConstantReference(const SemIR::File& sem_ir,
   }
 }
 
-auto FileContext::GetConstantValueStorageType(SemIR::InstId const_inst_id)
-    -> llvm::Type* {
+// Returns the pointee type used to store an indirect constant value.
+static auto TryGetConstantValueStorageType(const SemIR::File& sem_ir,
+                                           SemIR::InstId const_inst_id)
+    -> SemIR::TypeId {
   auto value_rep = SemIR::ValueRepr::ForType(
-      sem_ir(), sem_ir().insts().Get(const_inst_id).type_id());
+      sem_ir, sem_ir.insts().Get(const_inst_id).type_id());
   return value_rep.kind == SemIR::ValueRepr::Pointer
-             ? GetType(sem_ir().GetPointeeType(value_rep.type_id))
-             : nullptr;
+             ? sem_ir.GetPointeeType(value_rep.type_id)
+             : SemIR::TypeId::None;
 }
 
-auto FileContext::GetConstant(SemIR::ConstantId const_id,
-                              SemIR::InstId use_inst_id) -> llvm::Value* {
-  auto const_inst_id = sem_ir().constant_values().GetInstId(const_id);
-  auto* const_value = constants_.Get(const_inst_id);
-  if (IsConstantReference(sem_ir(), const_inst_id)) {
-    return const_value;
-  }
-
-  if (auto* storage_type = GetConstantValueStorageType(const_inst_id)) {
-    return GetOrCreateConstantGlobal(const_inst_id, use_inst_id, storage_type,
-                                     const_value, global_variables_);
-  }
-  return const_value;
-}
-
-auto FileContext::GetConstantObjectAddress(SemIR::ConstantId const_id,
-                                           SemIR::InstId use_inst_id)
-    -> llvm::Value* {
-  auto const_inst_id = sem_ir().constant_values().GetInstId(const_id);
-  auto* const_value = constants_.Get(const_inst_id);
-  if (IsConstantReference(sem_ir(), const_inst_id)) {
-    return const_value;
-  }
-
-  // Reuse a value global only if it stores the same layout as the object.
-  auto* object_type = const_value->getType();
-  auto& globals = GetConstantValueStorageType(const_inst_id) == object_type
-                      ? global_variables_
-                      : constant_objects_;
-  return GetOrCreateConstantGlobal(const_inst_id, use_inst_id, object_type,
-                                   const_value, globals);
-}
-
-auto FileContext::GetOrCreateConstantGlobal(
-    SemIR::InstId const_inst_id, SemIR::InstId use_inst_id,
-    llvm::Type* storage_type, llvm::Constant* const_value,
-    Map<SemIR::InstId, llvm::GlobalVariable*>& globals)
-    -> llvm::GlobalVariable* {
-  if (auto result = globals.Lookup(const_inst_id)) {
-    return result.value();
-  }
-
+static auto GetConstantGlobalName(const SemIR::InstNamer* inst_namer,
+                                  SemIR::InstId const_inst_id,
+                                  SemIR::InstId use_inst_id) -> std::string {
   // Include both the name of the constant, if any, and the point of use in
   // the name of the variable.
   llvm::StringRef const_name;
   llvm::StringRef use_name;
-  if (inst_namer_) {
-    const_name = inst_namer_->GetUnscopedNameFor(const_inst_id);
+  if (inst_namer) {
+    const_name = inst_namer->GetUnscopedNameFor(const_inst_id);
     if (use_inst_id.has_value()) {
-      use_name = inst_namer_->GetUnscopedNameFor(use_inst_id);
+      use_name = inst_namer->GetUnscopedNameFor(use_inst_id);
     }
   }
 
@@ -303,12 +266,64 @@ auto FileContext::GetOrCreateConstantGlobal(
   }
   llvm::StringRef sep = (use_name[0] == '.') ? "" : ".";
 
-  auto* global_variable = new llvm::GlobalVariable(
-      llvm_module(), storage_type,
-      /*isConstant=*/true, llvm::GlobalVariable::InternalLinkage, const_value,
-      const_name + sep + use_name);
+  return (const_name + sep + use_name).str();
+}
 
-  globals.Insert(const_inst_id, global_variable);
+auto FileContext::GetConstant(SemIR::ConstantId const_id,
+                              SemIR::InstId use_inst_id) -> llvm::Value* {
+  auto const_inst_id = sem_ir().constant_values().GetInstId(const_id);
+  auto* const_value = constants_.Get(const_inst_id);
+  if (IsConstantReference(sem_ir(), const_inst_id)) {
+    return const_value;
+  }
+
+  auto storage_type_id =
+      TryGetConstantValueStorageType(sem_ir(), const_inst_id);
+  if (!storage_type_id.has_value()) {
+    return const_value;
+  }
+  if (auto result = global_variables_.Lookup(const_inst_id)) {
+    return result.value();
+  }
+
+  auto* global_variable = new llvm::GlobalVariable(
+      llvm_module(), GetType(storage_type_id), /*isConstant=*/true,
+      llvm::GlobalVariable::InternalLinkage, const_value,
+      GetConstantGlobalName(inst_namer_, const_inst_id, use_inst_id));
+  global_variables_.Insert(const_inst_id, global_variable);
+  return global_variable;
+}
+
+auto FileContext::GetConstantObjectAddress(SemIR::ConstantId const_id,
+                                           SemIR::InstId use_inst_id)
+    -> llvm::Value* {
+  auto const_inst_id = sem_ir().constant_values().GetInstId(const_id);
+  auto* const_value = constants_.Get(const_inst_id);
+  if (IsConstantReference(sem_ir(), const_inst_id)) {
+    return const_value;
+  }
+
+  // Reuse a value global only if it stores the same layout as the object.
+  auto* object_type = const_value->getType();
+  auto storage_type_id =
+      TryGetConstantValueStorageType(sem_ir(), const_inst_id);
+  bool use_value_global =
+      storage_type_id.has_value() && GetType(storage_type_id) == object_type;
+  if (auto result = use_value_global
+                        ? global_variables_.Lookup(const_inst_id)
+                        : constant_objects_.Lookup(const_inst_id)) {
+    return result.value();
+  }
+
+  auto* global_variable = new llvm::GlobalVariable(
+      llvm_module(), object_type, /*isConstant=*/true,
+      llvm::GlobalVariable::InternalLinkage, const_value,
+      GetConstantGlobalName(inst_namer_, const_inst_id, use_inst_id));
+  if (use_value_global) {
+    global_variables_.Insert(const_inst_id, global_variable);
+  } else {
+    constant_objects_.Insert(const_inst_id, global_variable);
+  }
   return global_variable;
 }
 

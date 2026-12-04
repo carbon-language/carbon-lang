@@ -214,17 +214,6 @@ class FileContext {
       SemIR::SpecificId specific_id = SemIR::SpecificId::None) -> void;
 
  private:
-  // Returns the LLVM type of the storage for an indirect value representation,
-  // or nullptr if the value does not use storage.
-  auto GetConstantValueStorageType(SemIR::InstId const_inst_id) -> llvm::Type*;
-
-  // Returns or creates the immutable global holding the supplied constant.
-  auto GetOrCreateConstantGlobal(
-      SemIR::InstId const_inst_id, SemIR::InstId use_inst_id,
-      llvm::Type* storage_type, llvm::Constant* const_value,
-      Map<SemIR::InstId, llvm::GlobalVariable*>& globals)
-      -> llvm::GlobalVariable*;
-
   // Lower global variables defined in `inst_block_id`.
   auto LowerGlobalVariables(SemIR::InstBlockId inst_block_id) -> void;
 
