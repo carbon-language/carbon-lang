@@ -300,9 +300,8 @@ auto FunctionContext::InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
         // object representation, which can differ from its value
         // representation.
         CARBON_CHECK(const_id.is_concrete());
-        auto* source = GetFileContext(const_ir).GetConstant(
-            const_id, const_ir == &sem_ir() ? source_id : SemIR::InstId::None,
-            /*as_object=*/true);
+        auto* source = GetFileContext(const_ir).GetConstantObjectAddress(
+            const_id, const_ir == &sem_ir() ? source_id : SemIR::InstId::None);
         AddGlobalToCurrentFingerprint(source);
         // TODO: If the type is small, emit a store rather than a memcpy.
         CopyObject(type, source, GetValue(dest_id));

@@ -206,24 +206,19 @@ auto FileContext::Finalize() -> void {
                                          specific_functions_);
 }
 
-auto FileContext::GetConstant(SemIR::ConstantId const_id,
-                              SemIR::InstId use_inst_id, bool as_object)
-    -> llvm::Value* {
-  auto const_inst_id = sem_ir().constant_values().GetInstId(const_id);
-  auto* const_value = constants_.Get(const_inst_id);
-
-  // Constant expressions and initializers can have the same canonical
-  // instruction. The caller specifies whether it needs the object layout.
-  switch (auto cat = SemIR::GetExprCategory(sem_ir(), const_inst_id)) {
+// Constant references already lower to their address. Constants for values
+// and initializers may need storage depending on how they are used.
+static auto IsConstantReference(const SemIR::File& sem_ir,
+                                SemIR::InstId const_inst_id) -> bool {
+  switch (auto cat = SemIR::GetExprCategory(sem_ir, const_inst_id)) {
     case SemIR::ExprCategory::Value:
     case SemIR::ExprCategory::ReprInitializing:
     case SemIR::ExprCategory::InPlaceInitializing:
-      break;
+      return false;
 
     case SemIR::ExprCategory::DurableRef:
     case SemIR::ExprCategory::EphemeralRef:
-      // Constant reference expressions lower to an address.
-      return const_value;
+      return true;
 
     case SemIR::ExprCategory::NotExpr:
     case SemIR::ExprCategory::Error:
@@ -232,27 +227,57 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
     case SemIR::ExprCategory::RefTagged:
     case SemIR::ExprCategory::Dependent:
       CARBON_FATAL("Unexpected category {0} for lowered constant {1}", cat,
-                   sem_ir().insts().Get(const_inst_id));
-  };
+                   sem_ir.insts().Get(const_inst_id));
+  }
+}
 
+auto FileContext::GetConstantValueStorageType(SemIR::InstId const_inst_id)
+    -> llvm::Type* {
   auto value_rep = SemIR::ValueRepr::ForType(
       sem_ir(), sem_ir().insts().Get(const_inst_id).type_id());
-  const bool by_pointer = value_rep.kind == SemIR::ValueRepr::Pointer;
-  if (!by_pointer && !as_object) {
+  return value_rep.kind == SemIR::ValueRepr::Pointer
+             ? GetType(sem_ir().GetPointeeType(value_rep.type_id))
+             : nullptr;
+}
+
+auto FileContext::GetConstant(SemIR::ConstantId const_id,
+                              SemIR::InstId use_inst_id) -> llvm::Value* {
+  auto const_inst_id = sem_ir().constant_values().GetInstId(const_id);
+  auto* const_value = constants_.Get(const_inst_id);
+  if (IsConstantReference(sem_ir(), const_inst_id)) {
     return const_value;
   }
 
-  auto* value_storage_type =
-      by_pointer ? GetType(sem_ir().GetPointeeType(value_rep.type_id))
-                 : nullptr;
-  auto* storage_type = as_object ? const_value->getType() : value_storage_type;
+  if (auto* storage_type = GetConstantValueStorageType(const_inst_id)) {
+    return GetOrCreateConstantGlobal(const_inst_id, use_inst_id, storage_type,
+                                     const_value, global_variables_);
+  }
+  return const_value;
+}
 
-  // Aggregate constants are lowered with inline elements in object layout.
-  // Don't register an object global as a value global when the value layout
-  // requires different element representations.
-  auto& globals = as_object && storage_type != value_storage_type
-                      ? constant_objects_
-                      : global_variables_;
+auto FileContext::GetConstantObjectAddress(SemIR::ConstantId const_id,
+                                           SemIR::InstId use_inst_id)
+    -> llvm::Value* {
+  auto const_inst_id = sem_ir().constant_values().GetInstId(const_id);
+  auto* const_value = constants_.Get(const_inst_id);
+  if (IsConstantReference(sem_ir(), const_inst_id)) {
+    return const_value;
+  }
+
+  // Reuse a value global only if it stores the same layout as the object.
+  auto* object_type = const_value->getType();
+  auto& globals = GetConstantValueStorageType(const_inst_id) == object_type
+                      ? global_variables_
+                      : constant_objects_;
+  return GetOrCreateConstantGlobal(const_inst_id, use_inst_id, object_type,
+                                   const_value, globals);
+}
+
+auto FileContext::GetOrCreateConstantGlobal(
+    SemIR::InstId const_inst_id, SemIR::InstId use_inst_id,
+    llvm::Type* storage_type, llvm::Constant* const_value,
+    Map<SemIR::InstId, llvm::GlobalVariable*>& globals)
+    -> llvm::GlobalVariable* {
   if (auto result = globals.Lookup(const_inst_id)) {
     return result.value();
   }

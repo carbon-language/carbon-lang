@@ -10,7 +10,7 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/lower/testdata/class/constant_aggregate.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/class/constant_aggregate.carbon
-
+// In-place copies of constants store the nested class inline.
 class Element {
   var value: i32;
 }

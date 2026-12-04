@@ -145,11 +145,15 @@ class FileContext {
     return context().GetLiteralAsValue();
   }
 
-  // Returns the value representation of a constant, or its address in object
-  // representation if `as_object` is true. If specified, `use_inst_id` is the
-  // instruction that is using this constant.
-  auto GetConstant(SemIR::ConstantId const_id, SemIR::InstId use_inst_id,
-                   bool as_object = false) -> llvm::Value*;
+  // Returns the value representation of a constant. If specified,
+  // `use_inst_id` identifies its use for naming.
+  auto GetConstant(SemIR::ConstantId const_id, SemIR::InstId use_inst_id)
+      -> llvm::Value*;
+
+  // Returns the address of a constant in object representation. If specified,
+  // `use_inst_id` identifies its use for naming.
+  auto GetConstantObjectAddress(SemIR::ConstantId const_id,
+                                SemIR::InstId use_inst_id) -> llvm::Value*;
 
   auto GetVtable(SemIR::VtableId vtable_id, SemIR::SpecificId specific_id)
       -> llvm::Constant* {
@@ -210,6 +214,17 @@ class FileContext {
       SemIR::SpecificId specific_id = SemIR::SpecificId::None) -> void;
 
  private:
+  // Returns the LLVM type of the storage for an indirect value representation,
+  // or nullptr if the value does not use storage.
+  auto GetConstantValueStorageType(SemIR::InstId const_inst_id) -> llvm::Type*;
+
+  // Returns or creates the immutable global holding the supplied constant.
+  auto GetOrCreateConstantGlobal(
+      SemIR::InstId const_inst_id, SemIR::InstId use_inst_id,
+      llvm::Type* storage_type, llvm::Constant* const_value,
+      Map<SemIR::InstId, llvm::GlobalVariable*>& globals)
+      -> llvm::GlobalVariable*;
+
   // Lower global variables defined in `inst_block_id`.
   auto LowerGlobalVariables(SemIR::InstBlockId inst_block_id) -> void;
 
