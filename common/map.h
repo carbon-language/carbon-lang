@@ -396,7 +396,9 @@ class Map : public RawHashtable::TableImpl<
   using KeyT = BaseT::KeyT;
   using ValueT = BaseT::ValueT;
 
-  Map() = default;
+  // A user-provided constructor prevents value-initialization from zeroing
+  // all the inline slots. The base initializes the occupancy metadata.
+  Map() : ImplT() {}
   Map(const Map& arg) = default;
   Map(Map&& arg) noexcept = default;
   auto operator=(const Map& arg) -> Map& = default;

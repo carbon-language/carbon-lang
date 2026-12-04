@@ -305,7 +305,9 @@ class Set : public RawHashtable::TableImpl<SetBase<InputKeyT, InputKeyContextT>,
  public:
   using KeyT = BaseT::KeyT;
 
-  Set() = default;
+  // A user-provided constructor prevents value-initialization from zeroing
+  // all the inline slots. The base initializes the occupancy metadata.
+  Set() : ImplT() {}
   Set(const Set& arg) = default;
   Set(Set&& arg) noexcept = default;
   auto operator=(const Set& arg) -> Set& = default;
