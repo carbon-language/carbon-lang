@@ -135,6 +135,16 @@ auto ClangDeclStore::Add(ClangDecl value) -> ClangDeclId {
   return id;
 }
 
+auto ClangDeclStore::RecordGenericCall(InstId callee_decl_id) -> void {
+  if (auto id = LookupId(callee_decl_id); id.has_value()) {
+    auto decl = Get(id);
+    if (decl.is_imported && !decl.called_from_generic) {
+      decl.called_from_generic = true;
+      values_.Update(id, decl);
+    }
+  }
+}
+
 auto ClangDeclStore::LookupId(ClangDeclKey key) const -> ClangDeclId {
   return values_.Lookup(key);
 }

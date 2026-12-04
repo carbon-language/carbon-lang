@@ -390,10 +390,12 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: %struct.A.38 = type { i32, i32 }
 // CHECK:STDOUT:
+// CHECK:STDOUT: $_C.cpp_local.Main.67656e657269635f6c6962._Z6make_av.carbon_thunk. = comdat any
+// CHECK:STDOUT:
 // CHECK:STDOUT: $_Z6make_av = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
-// CHECK:STDOUT: define internal void @_Z6make_av.carbon_thunk.(ptr noundef %return) #0 {
+// CHECK:STDOUT: define linkonce_odr hidden void @_C.cpp_local.Main.67656e657269635f6c6962._Z6make_av.carbon_thunk.(ptr noundef %return) #0 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !61
@@ -450,6 +452,8 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: %struct.A.41 = type { i32, i32 }
 // CHECK:STDOUT:
+// CHECK:STDOUT: $_C.cpp_local.Main.67656e657269635f6c6962._Z6make_av.carbon_thunk. = comdat any
+// CHECK:STDOUT:
 // CHECK:STDOUT: $_Z6make_av = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -463,14 +467,17 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define linkonce_odr i32 @_CMakeA.Main.084a2801e0f5d754({} %x) #0 !dbg !109 {
 // CHECK:STDOUT:   %1 = alloca [8 x i8], align 4, !dbg !114
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %1), !dbg !114
-// CHECK:STDOUT:   call void @_Z6make_av.carbon_thunk.(ptr %1), !dbg !115
+// CHECK:STDOUT:   call void @_C.cpp_local.Main.67656e657269635f6c6962._Z6make_av.carbon_thunk.(ptr %1), !dbg !115
 // CHECK:STDOUT:   %b = getelementptr inbounds nuw i8, ptr %1, i64 4, !dbg !117
 // CHECK:STDOUT:   %2 = load i32, ptr %b, align 4, !dbg !117
 // CHECK:STDOUT:   ret i32 %2, !dbg !118
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
-// CHECK:STDOUT: define internal void @_Z6make_av.carbon_thunk.(ptr noundef %return) #1 {
+// CHECK:STDOUT: define linkonce_odr hidden void @_C.cpp_local.Main.67656e657269635f6c6962._Z6make_av.carbon_thunk.(ptr noundef %return) #2 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !61
@@ -479,9 +486,6 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT:   store i64 %call, ptr %0, align 4
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
-// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
 // CHECK:STDOUT: define linkonce_odr dso_local i64 @_Z6make_av() #3 comdat {
@@ -496,8 +500,8 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
-// CHECK:STDOUT: attributes #2 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #3 = { inlinehint mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!101}

@@ -7,6 +7,8 @@
 
 #include <memory>
 
+#include "llvm/ADT/StringRef.h"
+
 namespace clang {
 class ASTContext;
 class CodeGenerator;
@@ -52,6 +54,11 @@ class CppFile {
   auto ast_context() const -> const clang::ASTContext&;
 
   auto mangle_context() const -> clang::MangleContext&;
+
+  // Create a separate Clang module for definitions needed in another object.
+  auto CreateCodeGenerator(llvm::StringRef module_name,
+                           llvm::LLVMContext& llvm_context) const
+      -> std::unique_ptr<clang::CodeGenerator>;
 
   auto llvm_context() const -> llvm::LLVMContext* { return llvm_context_; }
   auto code_generator() const -> clang::CodeGenerator* {

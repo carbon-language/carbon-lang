@@ -21,3 +21,19 @@ carbon_binary(
     name = "callback_test",
     srcs = ["callback_test.carbon"],
 )
+
+generic_cpp_call_srcs = [
+    "generic_cpp_call.carbon",
+    "generic_cpp_call_test.carbon",
+]
+
+carbon_binary(
+    name = "generic_cpp_call_test",
+    srcs = generic_cpp_call_srcs,
+)
+
+carbon_binary(
+    name = "generic_cpp_call_shared_ast_test",
+    srcs = generic_cpp_call_srcs,
+    flags = ["--share-cpp-ast"],
+)

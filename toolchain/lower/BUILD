@@ -45,6 +45,7 @@ cc_library(
         "constant.cpp",
         "constant.h",
         "context.cpp",
+        "cpp_functions.cpp",
         "file_context.cpp",
         "function_context.cpp",
         "specific_coalescer.cpp",

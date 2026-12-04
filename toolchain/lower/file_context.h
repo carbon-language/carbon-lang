@@ -63,6 +63,8 @@ class FileContext {
                        const SemIR::InstNamer* inst_namer,
                        llvm::raw_ostream* vlog_stream);
 
+  ~FileContext();
+
   // Prepares to lower code in this IR, by precomputing needed LLVM types,
   // constants, declarations, etc. Should only be called once, before we lower
   // anything in this file.
@@ -73,6 +75,10 @@ class FileContext {
 
   // Perform final cleanup tasks once all lowering has been completed.
   auto Finalize() -> void;
+
+  // Adds the C++ definitions used when specializing this file in another
+  // object.
+  auto LinkImportedCppFunctions() -> void;
 
   // Gets a callable's function. Returns nullptr for a builtin or a function we
   // have not lowered.
@@ -217,6 +223,15 @@ class FileContext {
   auto HandleReferencedCppFunction(clang::FunctionDecl* cpp_decl)
       -> llvm::Function*;
 
+  // Declares a C++ function for use in another object's specialization.
+  auto GetForeignCppFunction(clang::FunctionDecl* decl) -> llvm::Function*;
+
+  // Give local C++ definitions their cross-object identity in the provider.
+  auto ShareLocalCppFunctions() -> void;
+
+  // Returns the prefix for TU-local C++ entities in this library's API file.
+  auto CppLocalPrefix() -> llvm::StringRef;
+
   // Gets the LLVM function that Clang uses for a Carbon thunk exported to C++,
   // given the thunk's C++ declaration. The thunk's definition is lowered into
   // this function.
@@ -335,6 +350,14 @@ class FileContext {
       specific_vtables_;
 
   SemIR::Mangler mangler_;
+  std::string cpp_local_prefix_;
+
+  // C++ entry points for generic calls in this file's own module.
+  llvm::SmallVector<llvm::Function*> cpp_generic_functions_;
+
+  // Used when a different object needs C++ definitions from this file.
+  std::unique_ptr<clang::CodeGenerator> imported_cpp_codegen_;
+  llvm::SmallVector<llvm::Function*> imported_cpp_functions_;
 };
 
 }  // namespace Carbon::Lower

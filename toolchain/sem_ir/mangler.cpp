@@ -10,6 +10,7 @@
 #include "clang/Basic/TargetInfo.h"
 #include "clang/CodeGen/ModuleBuilder.h"
 #include "common/raw_string_ostream.h"
+#include "llvm/ADT/StringExtras.h"
 #include "llvm/IR/Module.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/sem_ir/entry_point.h"
@@ -292,6 +293,25 @@ auto Mangler::Mangle(SemIR::FunctionId function_id,
                      SemIR::SpecificId specific_id) -> std::string {
   RawStringOstream os;
   MangleImpl(function_id, specific_id, os);
+  return os.TakeStr();
+}
+
+auto Mangler::MangleCppLocalPrefix() -> std::string {
+  // There is one importable API file per library. Use its logical name so that
+  // separate invocations can use different filesystem paths to that file.
+  RawStringOstream os;
+  os << "_C.cpp_local.";
+  MangleInverseQualifiedNameScope(os, SemIR::NameScopeId::Package,
+                                  SemIR::SpecificId::None, '\0');
+  auto library_id = sem_ir().library_id();
+  if (library_id != SemIR::LibraryNameId::Default) {
+    // A library name is an arbitrary string and may contain symbol delimiters.
+    os << "."
+       << llvm::toHex(sem_ir().string_literal_values().Get(
+                          library_id.AsStringLiteralValueId()),
+                      /*LowerCase=*/true);
+  }
+  os << ".";
   return os.TakeStr();
 }
 

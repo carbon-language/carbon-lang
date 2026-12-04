@@ -34,14 +34,18 @@ Context::Context(
     llvm::LLVMContext* llvm_context,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs, bool want_debug_info,
     const Parse::GetTreeAndSubtreesStore* tree_and_subtrees_getters,
-    clang::CodeGenerator* cpp_code_generator, llvm::StringRef module_name,
-    int total_ir_count, Lower::OptimizationLevel opt_level,
-    bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream)
+    const SemIR::File& main_file, int total_ir_count,
+    Lower::OptimizationLevel opt_level, bool mangle_string_fingerprint,
+    llvm::raw_ostream* vlog_stream)
     : llvm_context_(llvm_context),
-      cpp_code_generator_(cpp_code_generator),
-      llvm_module_owner_(cpp_code_generator_ ? nullptr
-                                             : std::make_unique<llvm::Module>(
-                                                   module_name, *llvm_context)),
+      main_file_(main_file),
+      cpp_code_generator_(main_file.cpp_file()
+                              ? main_file.cpp_file()->code_generator()
+                              : nullptr),
+      llvm_module_owner_(cpp_code_generator_
+                             ? nullptr
+                             : std::make_unique<llvm::Module>(
+                                   main_file.filename(), *llvm_context)),
       llvm_module_(llvm_module_owner_ ? llvm_module_owner_.get()
                                       : cpp_code_generator_->GetModule()),
       file_system_(std::move(fs)),
@@ -82,9 +86,23 @@ auto Context::LowerPendingDefinitions() -> void {
 auto Context::Finalize() && -> std::unique_ptr<llvm::Module> {
   LowerPendingDefinitions();
 
+  if (cpp_code_generator_) {
+    // Clang does not modify the AST here but requires a mutable reference.
+    cpp_code_generator_->HandleTranslationUnit(
+        const_cast<clang::ASTContext&>(main_file_.cpp_file()->ast_context()));
+  }
+
   for (auto& file_context : file_contexts_.values()) {
     if (file_context) {
       file_context->Finalize();
+    }
+  }
+
+  // Linking may replace declarations that a FileContext still needs to
+  // finalize.
+  for (auto& file_context : file_contexts_.values()) {
+    if (file_context) {
+      file_context->LinkImportedCppFunctions();
     }
   }
 

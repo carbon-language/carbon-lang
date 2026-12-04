@@ -53,9 +53,9 @@ class Context {
       llvm::LLVMContext* llvm_context,
       llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs, bool want_debug_info,
       const Parse::GetTreeAndSubtreesStore* tree_and_subtrees_getters,
-      clang::CodeGenerator* code_generator, llvm::StringRef module_name,
-      int total_ir_count, Lower::OptimizationLevel opt_level,
-      bool mangle_string_fingerprint, llvm::raw_ostream* vlog_stream);
+      const SemIR::File& main_file, int total_ir_count,
+      Lower::OptimizationLevel opt_level, bool mangle_string_fingerprint,
+      llvm::raw_ostream* vlog_stream);
 
   // Gets or creates the `FileContext` for a given SemIR file. If an
   // `inst_namer` is specified the first time this is called for a file, it will
@@ -121,6 +121,8 @@ class Context {
   auto file_system() -> llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem>& {
     return file_system_;
   }
+  auto main_file() const -> const SemIR::File& { return main_file_; }
+
   auto cpp_code_generator() -> clang::CodeGenerator* {
     return cpp_code_generator_;
   }
@@ -156,6 +158,7 @@ class Context {
 
   // State for building the LLVM IR.
   llvm::LLVMContext* llvm_context_;
+  const SemIR::File& main_file_;
   clang::CodeGenerator* cpp_code_generator_;
   std::unique_ptr<llvm::Module> llvm_module_owner_;
   llvm::Module* llvm_module_;

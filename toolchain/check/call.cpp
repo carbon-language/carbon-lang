@@ -312,6 +312,19 @@ auto PerformCallToFunction(Context& context, SemIR::LocId loc_id,
   auto converted_args_id =
       ConvertCallArgs(context, loc_id, callee_function.self_id, arg_ids,
                       return_arg_id, callee, *callee_specific_id, is_desugared);
+  // A consumer can emit a specialization of a generic in an imported API.
+  // Remember which C++ functions may share TU-local state with that consumer.
+  if (context.sem_ir().cpp_file() &&
+      context.scope_stack().PeekSpecificId().has_value() &&
+      context.scope_stack().IsInFunctionScope() &&
+      !context.sem_ir().is_impl()) {
+    context.clang_decls().RecordGenericCall(
+        callee.special_function_kind ==
+                SemIR::Function::SpecialFunctionKind::HasCppThunk
+            ? callee.cpp_thunk_decl_id()
+            : callee.first_decl_id());
+  }
+
   switch (callee.special_function_kind) {
     case SemIR::Function::SpecialFunctionKind::Thunk: {
       // If we're about to form a direct call to a thunk, inline it.

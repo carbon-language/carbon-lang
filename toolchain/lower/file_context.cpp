@@ -71,6 +71,8 @@ FileContext::FileContext(Context& context, const SemIR::File& sem_ir,
                "Generating LLVM IR from invalid SemIR::File is unsupported.");
 }
 
+FileContext::~FileContext() = default;
+
 // TODO: Move this to lower.cpp.
 auto FileContext::PrepareToLower() -> void {
   // Lower all types that were required to be complete.
@@ -91,6 +93,13 @@ auto FileContext::PrepareToLower() -> void {
     if (function.evaluation_mode == SemIR::Function::EvaluationMode::MustEval) {
       // musteval functions are never lowered.
       continue;
+    }
+    if (&sem_ir() != &context().main_file()) {
+      if (auto* decl = sem_ir().clang_decls().Lookup(function.first_decl_id());
+          decl && decl->is_imported) {
+        // Request foreign C++ code only when this object actually calls it.
+        continue;
+      }
     }
     functions_.Set(id, BuildFunctionDecl(id));
   }
@@ -189,16 +198,7 @@ auto FileContext::LowerDefinitions() -> void {
 }
 
 auto FileContext::Finalize() -> void {
-  // TODO: This is an ugly way to check if we're supposed to finalize this code
-  // generator. Context::Finalize should finalize its own code generator, but
-  // doesn't have a reference to its `ASTContext`.
-  if (cpp_file() &&
-      cpp_file()->code_generator() == context().cpp_code_generator()) {
-    // Clang code generation should not actually modify the AST, but isn't
-    // const-correct.
-    cpp_file()->code_generator()->HandleTranslationUnit(
-        const_cast<clang::ASTContext&>(cpp_file()->ast_context()));
-  }
+  ShareLocalCppFunctions();
 
   // Find equivalent specifics (from the same generic), replace all uses and
   // remove duplicately lowered function definitions.
@@ -358,8 +358,6 @@ auto FileContext::HandleReferencedCppFunction(clang::FunctionDecl* cpp_decl)
   // so that code generation (`CodeGenModule::EmitGlobal()`) would see this
   // function name (`CodeGenModule::getMangledName()`), and will generate
   // its definition.
-  // TODO: This code generator can be for the wrong AST if we're not using
-  // --share-cpp-ast.
   auto* function_address =
       dyn_cast<llvm::Function>(context().cpp_code_generator()->GetAddrOfGlobal(
           CreateGlobalDecl(cpp_decl),
@@ -442,7 +440,15 @@ auto FileContext::GetOrCreateLLVMFunction(
       if (clang_decl->is_imported) {
         CARBON_CHECK(!specific_id.has_value(),
                      "Specific functions cannot have C++ definitions");
-        return HandleReferencedCppFunction(clang_decl->decl()->getAsFunction());
+        auto* decl = clang_decl->decl()->getAsFunction();
+        if (&sem_ir() != &context().main_file()) {
+          return GetForeignCppFunction(decl);
+        }
+        auto* fn = HandleReferencedCppFunction(decl);
+        if (clang_decl->called_from_generic) {
+          cpp_generic_functions_.push_back(fn);
+        }
+        return fn;
       }
       if (function.special_function_kind ==
           SemIR::Function::SpecialFunctionKind::CppThunk) {

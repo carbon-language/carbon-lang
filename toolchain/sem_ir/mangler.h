@@ -38,6 +38,10 @@ class Mangler {
   auto MangleWithPlatform(SemIR::FunctionId function_id,
                           SemIR::SpecificId specific_id) -> std::string;
 
+  // Prefix for C++ translation-unit-local names shared with specializations
+  // of generics defined in this API file.
+  auto MangleCppLocalPrefix() -> std::string;
+
   // Produce a deterministically unique mangled name for the given global
   // variable pattern, or an empty string if the variable doesn't bind any
   // names, in which case it can't be referenced from another file and should be

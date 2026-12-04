@@ -21,12 +21,10 @@ auto LowerToLLVM(
     const SemIR::File& sem_ir, int total_ir_count,
     SemIR::GetInstNamerFn get_inst_namer, const LowerToLLVMOptions& options)
     -> std::unique_ptr<llvm::Module> {
-  Context context(
-      &llvm_context, std::move(fs), options.want_debug_info,
-      &tree_and_subtrees_getters,
-      sem_ir.cpp_file() ? sem_ir.cpp_file()->code_generator() : nullptr,
-      sem_ir.filename(), total_ir_count, options.opt_level,
-      options.mangle_string_fingerprint, options.vlog_stream);
+  Context context(&llvm_context, std::move(fs), options.want_debug_info,
+                  &tree_and_subtrees_getters, sem_ir, total_ir_count,
+                  options.opt_level, options.mangle_string_fingerprint,
+                  options.vlog_stream);
 
   const SemIR::InstNamer* inst_namer = nullptr;
   if (options.generate_inst_names) {

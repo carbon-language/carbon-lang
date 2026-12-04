@@ -189,6 +189,9 @@ struct ClangDecl : public Printable<ClangDecl> {
   // created by exporting some Carbon declaration to C++.
   bool is_imported = false;
 
+  // A Carbon generic body can reference this function from another object.
+  bool called_from_generic = false;
+
   // Get the `clang::Decl` pointer.
   auto decl() const -> clang::Decl* { return key.decl; }
 
@@ -206,6 +209,9 @@ class ClangDeclStore {
 
   // Looks up a `ClangDecl` by `ClangDeclId`.
   auto Get(ClangDeclId id) const -> const ClangDecl& { return values_.Get(id); }
+
+  // Marks an imported C++ function called from a generic body.
+  auto RecordGenericCall(InstId callee_decl_id) -> void;
 
   // Looks up a `ClangDeclId` by `ClangDeclKey`.
   auto LookupId(ClangDeclKey key) const -> ClangDeclId;

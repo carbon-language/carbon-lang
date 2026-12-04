@@ -195,6 +195,7 @@ cc_library(
         "//toolchain/parse:tree",
         "@llvm-project//clang:ast",
         "@llvm-project//clang:basic",
+        "@llvm-project//clang:codegen",
         "@llvm-project//clang:frontend",
         "@llvm-project//clang:parse",
         "@llvm-project//clang:sema",

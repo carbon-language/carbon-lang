@@ -6,6 +6,7 @@
 
 #include "clang/AST/Mangle.h"
 #include "clang/Basic/Diagnostic.h"
+#include "clang/CodeGen/ModuleBuilder.h"
 #include "clang/Frontend/CompilerInstance.h"
 #include "common/check.h"
 
@@ -49,6 +50,14 @@ auto CppFile::ast_context() -> clang::ASTContext& {
 
 auto CppFile::ast_context() const -> const clang::ASTContext& {
   return clang_->getASTContext();
+}
+
+auto CppFile::CreateCodeGenerator(llvm::StringRef module_name,
+                                  llvm::LLVMContext& llvm_context) const
+    -> std::unique_ptr<clang::CodeGenerator> {
+  auto generator = clang::CreateLLVMCodeGen(*clang_, module_name, llvm_context);
+  generator->Initialize(clang_->getASTContext());
+  return generator;
 }
 
 auto CppFile::mangle_context() const -> clang::MangleContext& {
