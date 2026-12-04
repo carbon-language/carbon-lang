@@ -457,6 +457,40 @@ fn F(generic V: Z(.Self) where .Z0 impls NY(())
   {} as V.(Z(V).Z1).(Y.Y1).(X.X1);
 }
 
+// --- qualifers_not_skipped_in_access.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+}
+interface Y {
+  let Y1: Z;
+}
+class BadZ1;
+constraint YZ {
+  extend require impls Y;
+  extend require impls Z where .Z1 = BadZ1;
+}
+
+class A;
+class B;
+
+// `B.Y1.Z1` should resolve to `{}`
+impl A as Z where .Z1 = {} {}
+impl B as Y where .Y1 = A {}
+
+// This `T.Y1.Z1` lookup is symbolic. In the type of `T`, we see that
+// `T.Z1` is `BadZ1`. But we should not be finding `T.Z1` here.
+fn F(generic T: YZ, unused x: T.Y1.Z1) {}
+
+// Allow `B` to convert to `YZ`.
+impl B as Z where .Z1 = BadZ1 {}
+
+fn G() {
+  // Verify `B.Y1.Z1` resolved to `{}`.
+  F(B, {});
+}
+
 // --- fail_todo_find_access_value_in_facet_from_specific_interface.carbon
 library "[[@TEST_NAME]]";
 
