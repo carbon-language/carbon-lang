@@ -23,10 +23,12 @@
 #include "clang/Frontend/CompilerInstance.h"
 #include "clang/Frontend/FrontendOptions.h"
 #include "clang/Frontend/SSAFOptions.h"
+#include "clang/Frontend/Utils.h"
 #include "clang/Lex/DependencyDirectivesScanner.h"
 #include "clang/Lex/PreprocessorOptions.h"
 #include "clang/Sema/Sema.h"
 #include "common/check.h"
+#include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallString.h"
 #include "llvm/IR/LLVMContext.h"
 #include "llvm/IR/Module.h"
@@ -239,7 +241,22 @@ auto CppHostAction::RunCarbonCompile() -> bool {
           [](llvm::StringRef /*input*/) { return std::string(); })) {
     return false;
   }
-  return state_->compile_driver->Compile(*driver_env_).success;
+  auto result = state_->compile_driver->Compile(*driver_env_);
+  // Clang's preprocessor observes the C++ files. Add the Carbon files it
+  // didn't see, treating the installed prelude as system dependencies and
+  // omitting the synthetic host at the end of the compilation.
+  for (const auto& collector : clang_instance.getDependencyCollectors()) {
+    for (auto [i, unit] :
+         llvm::enumerate(state_->compile_driver->units().drop_back())) {
+      collector->maybeAddDependency(
+          llvm::sys::path::remove_leading_dotslash(unit->input_filename()),
+          /*FromModule=*/false,
+          /*IsSystem=*/i < state_->compile_driver->first_input_index(),
+          /*IsModuleFile=*/false, /*IsDirectModuleImport=*/false,
+          /*IsMissing=*/!unit->has_source());
+    }
+  }
+  return result.success;
 }
 
 // Returns whether the main file starts a C++20 module unit, either with a
