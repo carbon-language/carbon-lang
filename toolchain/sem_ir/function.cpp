@@ -18,43 +18,39 @@
 namespace Carbon::SemIR {
 
 namespace {
-struct UnwrappedCallee {
+struct InstInSpecific {
   const File* ir;
-  InstId callee_id;
-  SpecificId caller_specific_id;
+  InstId id;
+  const File* specific_ir;
+  SpecificId specific_id;
 };
 }  // namespace
 
-// Returns the callee operand with any splices unwrapped, along with the IR
-// containing it and the specific in which it should be evaluated.
-static auto UnwrapCalleeSplices(const File& callee_ir, InstId callee_id,
-                                const File& caller_specific_ir,
-                                SpecificId caller_specific_id)
-    -> UnwrappedCallee {
-  const File* ir = &callee_ir;
+// Returns the operand with any splices unwrapped, along with the IR containing
+// it and the specific in which it should be evaluated.
+static auto UnwrapSplices(InstInSpecific specific_inst) -> InstInSpecific {
   while (true) {
-    auto inst = ir->insts().Get(callee_id);
+    auto inst = specific_inst.ir->insts().Get(specific_inst.id);
     if (auto splice_inst = inst.TryAs<SpliceInst>()) {
       auto [inst_ir, inst_value_id] = GetConstantValueInSpecific(
-          caller_specific_ir, caller_specific_id, *ir, splice_inst->inst_id);
+          *specific_inst.specific_ir, specific_inst.specific_id,
+          *specific_inst.ir, splice_inst->inst_id);
       if (!inst_value_id.is_concrete()) {
         break;
       }
-      ir = inst_ir;
-      callee_id = ir->constant_values()
-                      .GetInstAs<SemIR::InstValue>(inst_value_id)
-                      .inst_id;
+      specific_inst.ir = inst_ir;
+      specific_inst.id = specific_inst.ir->constant_values()
+                             .GetInstAs<SemIR::InstValue>(inst_value_id)
+                             .inst_id;
       // The spliced instruction has already been refined into the specific.
-      caller_specific_id = SpecificId::None;
+      specific_inst.specific_id = SpecificId::None;
     } else if (auto splice_block = inst.TryAs<SpliceBlock>()) {
-      callee_id = splice_block->result_id;
+      specific_inst.id = splice_block->result_id;
     } else {
       break;
     }
   }
-  return {.ir = ir,
-          .callee_id = callee_id,
-          .caller_specific_id = caller_specific_id};
+  return specific_inst;
 }
 
 auto TryGetCalleeAsBoundMethod(const File& sem_ir, InstId callee_id,
@@ -63,9 +59,11 @@ auto TryGetCalleeAsBoundMethod(const File& sem_ir, InstId callee_id,
   // Step through splices before checking for a bound method. Unfortunately we
   // can't just look at the constant value of callee_id here, because bound
   // methods are non-constant if their `self` is, so we do a mini-eval here.
-  auto unwrapped =
-      UnwrapCalleeSplices(sem_ir, callee_id, sem_ir, caller_specific_id);
-  return unwrapped.ir->insts().TryGetAs<BoundMethod>(unwrapped.callee_id);
+  auto unwrapped = UnwrapSplices({.ir = &sem_ir,
+                                  .id = callee_id,
+                                  .specific_ir = &sem_ir,
+                                  .specific_id = caller_specific_id});
+  return unwrapped.ir->insts().TryGetAs<BoundMethod>(unwrapped.id);
 }
 
 auto GetCallee(const File& callee_ir, InstId callee_id,
@@ -76,33 +74,37 @@ auto GetCallee(const File& callee_ir, InstId callee_id,
                        .resolved_specific_id = SpecificId::None,
                        .self_type_id = InstId::None,
                        .self_id = InstId::None};
-  auto unwrapped = UnwrapCalleeSplices(callee_ir, callee_id, caller_specific_ir,
-                                       caller_specific_id);
+  auto unwrapped_inst = UnwrapSplices({.ir = &callee_ir,
+                                       .id = callee_id,
+                                       .specific_ir = &caller_specific_ir,
+                                       .specific_id = caller_specific_id});
   if (auto bound_method =
-          unwrapped.ir->insts().TryGetAs<BoundMethod>(unwrapped.callee_id)) {
+          unwrapped_inst.ir->insts().TryGetAs<BoundMethod>(unwrapped_inst.id)) {
     fn.self_id = bound_method->object_id;
-    unwrapped.callee_id = bound_method->function_decl_id;
+    unwrapped_inst.id = bound_method->function_decl_id;
   }
 
-  if (unwrapped.caller_specific_id.has_value()) {
+  if (unwrapped_inst.specific_id.has_value()) {
     auto [const_ir, const_id] = GetConstantValueInSpecific(
-        caller_specific_ir, unwrapped.caller_specific_id, *unwrapped.ir,
-        unwrapped.callee_id);
-    unwrapped.ir = const_ir;
-    unwrapped.callee_id =
-        unwrapped.ir->constant_values().GetInstIdIfValid(const_id);
-    CARBON_CHECK(unwrapped.callee_id.has_value(),
+        *unwrapped_inst.specific_ir, unwrapped_inst.specific_id,
+        *unwrapped_inst.ir, unwrapped_inst.id);
+    unwrapped_inst = {
+        .ir = const_ir,
+        .id = const_ir->constant_values().GetInstIdIfValid(const_id),
+        .specific_ir = const_ir,
+        .specific_id = SemIR::SpecificId::None};
+    CARBON_CHECK(unwrapped_inst.id.has_value(),
                  "Invalid callee id in a specific context");
   }
 
-  const File* ir = unwrapped.ir;
+  const File* ir = unwrapped_inst.ir;
   if (auto fn_ptr_type = ir->types().TryGetAs<CppFunctionPointerType>(
-          ir->insts().Get(unwrapped.callee_id).type_id())) {
+          ir->insts().Get(unwrapped_inst.id).type_id())) {
     return {ir, CalleeCppFunctionPointer{.function_type_id =
                                              fn_ptr_type->clang_type_id}};
   }
 
-  auto val_id = ir->constant_values().GetConstantInstId(unwrapped.callee_id);
+  auto val_id = ir->constant_values().GetConstantInstId(unwrapped_inst.id);
   if (!val_id.has_value()) {
     return {ir, CalleeNonFunction()};
   }
