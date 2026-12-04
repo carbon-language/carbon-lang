@@ -148,7 +148,7 @@ fn F() {
 // CHECK:STDOUT:   %true.loc23_62: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:   %.loc23_66: %tuple.type = tuple_literal (%true.loc23_56, %true.loc23_62) [concrete = constants.%tuple]
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %expr_patt.loc23_26: %pattern_type.831 = expr_pattern %.loc23_8 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc23_26: %pattern_type.831 = expr_pattern %.loc23_8 [concrete] in {
 // CHECK:STDOUT:       %true.loc23_11: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:       if %true.loc23_11 br !if.expr.then else br !if.expr.else
 // CHECK:STDOUT:
@@ -164,7 +164,7 @@ fn F() {
 // CHECK:STDOUT:       %.loc23_8: bool = block_arg !if.expr.result [concrete = constants.%true]
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %expr_patt.loc23_43: %pattern_type.831 = expr_pattern %.loc23_43 in [concrete] {
+// CHECK:STDOUT:     %expr_patt.loc23_43: %pattern_type.831 = expr_pattern %.loc23_43 [concrete] in {
 // CHECK:STDOUT:       %true.loc23_38: bool = bool_literal true [concrete = constants.%true]
 // CHECK:STDOUT:       %false.loc23_43: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:       if %true.loc23_38 br !and.rhs else br !.loc23(%false.loc23_43)

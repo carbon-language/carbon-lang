@@ -97,6 +97,9 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
+// CHECK:STDOUT:   expr_regions:
+// CHECK:STDOUT:     region60000000:  { result_id: inst60000015, block_ids: {inst_block6000000A}}
+// CHECK:STDOUT:     region60000001:  { result_id: inst6000001A, block_ids: {inst_block6000000C}}
 // CHECK:STDOUT:   declared_facet_types:
 // CHECK:STDOUT:     'declared_facet_type(Empty)': {}
 // CHECK:STDOUT:     declared_facet_type60000001: {extends interface: [interface60000000]}
@@ -366,6 +369,18 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       0
+// CHECK:STDOUT:   expr_regions:
+// CHECK:STDOUT:     region50000000:  { result_id: inst50000017, block_ids: {inst_block5000000A}}
+// CHECK:STDOUT:     region50000001:  { result_id: inst5000001C, block_ids: {inst_block5000000C}}
+// CHECK:STDOUT:     region50000002:  { result_id: inst5000002E, block_ids: {inst_block5000000F}}
+// CHECK:STDOUT:     region50000003:  { result_id: inst50000042, block_ids: {inst_block50000014}}
+// CHECK:STDOUT:     region50000004:  { result_id: inst50000057, block_ids: {inst_block50000017}}
+// CHECK:STDOUT:     region50000005:  { result_id: inst50000074, block_ids: {inst_block50000022}}
+// CHECK:STDOUT:     region50000006:  { result_id: inst50000084, block_ids: {inst_block50000024}}
+// CHECK:STDOUT:     region50000007:  { result_id: inst50000096, block_ids: {inst_block50000027}}
+// CHECK:STDOUT:     region50000008:  { result_id: inst500000D5, block_ids: {inst_block50000032}}
+// CHECK:STDOUT:     region50000009:  { result_id: inst500000EE, block_ids: {inst_block50000038}}
+// CHECK:STDOUT:     region5000000A:  { result_id: inst500000FA, block_ids: {inst_block5000003D}}
 // CHECK:STDOUT:   declared_facet_types:
 // CHECK:STDOUT:     'declared_facet_type(Empty)': {}
 // CHECK:STDOUT:     declared_facet_type50000001: {extends interface: [interface50000000]}

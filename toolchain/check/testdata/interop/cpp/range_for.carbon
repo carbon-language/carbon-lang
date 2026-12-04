@@ -1796,9 +1796,9 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.b0d0 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %field_decl.8f1: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.2 (%DefaultOptionalStorage.elem.6b8) = field_decl has_value, element1, %Core.import_ref.b0d0 in [concrete] {}
+// CHECK:STDOUT:   %field_decl.8f1: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.2 (%DefaultOptionalStorage.elem.6b8) = field_decl has_value, element1, %Core.import_ref.b0d0 [concrete] in {}
 // CHECK:STDOUT:   %Core.import_ref.92e = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %field_decl.04f: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.1 (%DefaultOptionalStorage.elem.0fb) = field_decl value, element0, %Core.import_ref.92e in [concrete] {}
+// CHECK:STDOUT:   %field_decl.04f: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.1 (%DefaultOptionalStorage.elem.0fb) = field_decl value, element0, %Core.import_ref.92e [concrete] in {}
 // CHECK:STDOUT:   %DiffMutableRange.decl: type = class_decl @DiffMutableRange [concrete = constants.%DiffMutableRange] {} {}
 // CHECK:STDOUT:   %DiffConstRange.decl: type = class_decl @DiffConstRange [concrete = constants.%DiffConstRange] {} {}
 // CHECK:STDOUT: }
@@ -2408,9 +2408,9 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %Iterate.impl_witness_table.f86 = impl_witness_table (%Core.import_ref.db0, %Core.import_ref.792, %Core.import_ref.68e, %Core.import_ref.84c), @T.as_type.as.Iterate.impl [concrete]
 // CHECK:STDOUT:   %OverloadValueType.decl: type = class_decl @OverloadValueType [concrete = constants.%OverloadValueType] {} {}
 // CHECK:STDOUT:   %Core.import_ref.b0d0 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %field_decl.8f1: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.2 (%DefaultOptionalStorage.elem.6b8) = field_decl has_value, element1, %Core.import_ref.b0d0 in [concrete] {}
+// CHECK:STDOUT:   %field_decl.8f1: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.2 (%DefaultOptionalStorage.elem.6b8) = field_decl has_value, element1, %Core.import_ref.b0d0 [concrete] in {}
 // CHECK:STDOUT:   %Core.import_ref.92e = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %field_decl.04f: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.1 (%DefaultOptionalStorage.elem.0fb) = field_decl value, element0, %Core.import_ref.92e in [concrete] {}
+// CHECK:STDOUT:   %field_decl.04f: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.1 (%DefaultOptionalStorage.elem.0fb) = field_decl value, element0, %Core.import_ref.92e [concrete] in {}
 // CHECK:STDOUT:   %Range.decl: type = class_decl @Range [concrete = constants.%Range] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -3704,9 +3704,9 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.b0d0 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %field_decl.8f1: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.2 (%DefaultOptionalStorage.elem.6b8) = field_decl has_value, element1, %Core.import_ref.b0d0 in [concrete] {}
+// CHECK:STDOUT:   %field_decl.8f1: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.2 (%DefaultOptionalStorage.elem.6b8) = field_decl has_value, element1, %Core.import_ref.b0d0 [concrete] in {}
 // CHECK:STDOUT:   %Core.import_ref.92e = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %field_decl.04f: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.1 (%DefaultOptionalStorage.elem.0fb) = field_decl value, element0, %Core.import_ref.92e in [concrete] {}
+// CHECK:STDOUT:   %field_decl.04f: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.1 (%DefaultOptionalStorage.elem.0fb) = field_decl value, element0, %Core.import_ref.92e [concrete] in {}
 // CHECK:STDOUT:   %ConstRange.decl: type = class_decl @ConstRange [concrete = constants.%ConstRange] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -4129,9 +4129,9 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.b0d0 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %field_decl.8f1: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.2 (%DefaultOptionalStorage.elem.6b8) = field_decl has_value, element1, %Core.import_ref.b0d0 in [concrete] {}
+// CHECK:STDOUT:   %field_decl.8f1: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.2 (%DefaultOptionalStorage.elem.6b8) = field_decl has_value, element1, %Core.import_ref.b0d0 [concrete] in {}
 // CHECK:STDOUT:   %Core.import_ref.92e = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %field_decl.04f: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.1 (%DefaultOptionalStorage.elem.0fb) = field_decl value, element0, %Core.import_ref.92e in [concrete] {}
+// CHECK:STDOUT:   %field_decl.04f: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.1 (%DefaultOptionalStorage.elem.0fb) = field_decl value, element0, %Core.import_ref.92e [concrete] in {}
 // CHECK:STDOUT:   %MutableRange.decl: type = class_decl @MutableRange [concrete = constants.%MutableRange] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -4546,9 +4546,9 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import_ref.b0d0 = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %field_decl.8f1: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.2 (%DefaultOptionalStorage.elem.6b8) = field_decl has_value, element1, %Core.import_ref.b0d0 in [concrete] {}
+// CHECK:STDOUT:   %field_decl.8f1: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.2 (%DefaultOptionalStorage.elem.6b8) = field_decl has_value, element1, %Core.import_ref.b0d0 [concrete] in {}
 // CHECK:STDOUT:   %Core.import_ref.92e = import_ref Core//prelude/types/optional, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %field_decl.04f: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.1 (%DefaultOptionalStorage.elem.0fb) = field_decl value, element0, %Core.import_ref.92e in [concrete] {}
+// CHECK:STDOUT:   %field_decl.04f: @DefaultOptionalStorage.%DefaultOptionalStorage.elem.1 (%DefaultOptionalStorage.elem.0fb) = field_decl value, element0, %Core.import_ref.92e [concrete] in {}
 // CHECK:STDOUT:   %MutableAndConstRange.decl: type = class_decl @MutableAndConstRange [concrete = constants.%MutableAndConstRange] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

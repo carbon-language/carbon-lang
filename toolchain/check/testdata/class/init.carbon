@@ -148,10 +148,10 @@ fn MakeReorder(n: i32, next: Class*) -> Class {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Class {
-// CHECK:STDOUT:   %field_decl.loc16: %Class.elem.9ad = field_decl n, element0, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc16: %Class.elem.9ad = field_decl n, element0, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc17: %Class.elem.8da = field_decl next, element1, %ptr in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc17: %Class.elem.8da = field_decl next, element1, %ptr [concrete] in {
 // CHECK:STDOUT:     %Class.ref: type = name_ref Class, file.%Class.decl [concrete = constants.%Class]
 // CHECK:STDOUT:     %ptr: type = ptr_type %Class.ref [concrete = constants.%ptr.7ee]
 // CHECK:STDOUT:   }

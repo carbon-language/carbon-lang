@@ -149,7 +149,7 @@ var x: typeof(undeclared);
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %d.var: ref %C = var_storage %d.var_patt [concrete]
-// CHECK:STDOUT:   %.loc9: type = type_of %c.ref in [concrete = constants.%C] {
+// CHECK:STDOUT:   %.loc9: type = type_of %c.ref [concrete = constants.%C] in {
 // CHECK:STDOUT:     %c.ref: ref %C = name_ref c, %c [concrete = %c.var]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %d: ref %C = wrapper_binding d, %d.var [concrete = %d.var]
@@ -188,7 +188,7 @@ var x: typeof(undeclared);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc7: type = type_of %C.ref in [concrete = type] {
+// CHECK:STDOUT:   %.loc7: type = type_of %C.ref [concrete = type] in {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
@@ -216,7 +216,7 @@ var x: typeof(undeclared);
 // CHECK:STDOUT:   %.loc10_35.2: init %C to %c.var = class_init () [concrete = constants.%C.val]
 // CHECK:STDOUT:   %.loc10_3: init %C = converted %.loc10_35.1, %.loc10_35.2 [concrete = constants.%C.val]
 // CHECK:STDOUT:   assign %c.var, %.loc10_3
-// CHECK:STDOUT:   %.loc10_30: type = type_of %Make.call in [concrete = constants.%C] {
+// CHECK:STDOUT:   %.loc10_30: type = type_of %Make.call [concrete = constants.%C] in {
 // CHECK:STDOUT:     %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
 // CHECK:STDOUT:     %.loc10_29: ref %C = temporary_storage
 // CHECK:STDOUT:     %Make.call: init %C to %.loc10_29 = call %Make.ref()
@@ -246,7 +246,7 @@ var x: typeof(undeclared);
 // CHECK:STDOUT: fn @F(%a.param: bool, %b.param: bool) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %true: bool = bool_literal true [concrete = constants.%true]
-// CHECK:STDOUT:   %.loc6_31: type = type_of %.loc6_26 in [concrete = bool] {
+// CHECK:STDOUT:   %.loc6_31: type = type_of %.loc6_26 [concrete = bool] in {
 // CHECK:STDOUT:     %a.ref: bool = name_ref a, %a
 // CHECK:STDOUT:     %false: bool = bool_literal false [concrete = constants.%false]
 // CHECK:STDOUT:     if %a.ref br !and.rhs else br !.loc6(%false)
@@ -277,7 +277,7 @@ var x: typeof(undeclared);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: %C) {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc10: type = type_of %c.ref in [concrete = constants.%C] {
+// CHECK:STDOUT:   %.loc10: type = type_of %c.ref [concrete = constants.%C] in {
 // CHECK:STDOUT:     %c.ref: %C = name_ref c, %c
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %G.ref: %C.G.type = name_ref G, @C.%C.G.decl [concrete = constants.%C.G]
@@ -326,7 +326,7 @@ var x: typeof(undeclared);
 // CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc5_7.2 [symbolic = %T.loc5_7.1 (constants.%T)]
 // CHECK:STDOUT:     %x: @G.%T.loc5_7.1 (%T) = wrapper_binding x, %x.param
 // CHECK:STDOUT:     %y.param: @G.%T.loc5_7.1 (%T) = value_param call_param1
-// CHECK:STDOUT:     %.loc5_39: type = type_of %x.ref in [symbolic = %T.loc5_7.1 (constants.%T)] {
+// CHECK:STDOUT:     %.loc5_39: type = type_of %x.ref [symbolic = %T.loc5_7.1 (constants.%T)] in {
 // CHECK:STDOUT:       %x.ref: @G.%T.loc5_7.1 (%T) = name_ref x, %x
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %y: @G.%T.loc5_7.1 (%T) = wrapper_binding y, %y.param

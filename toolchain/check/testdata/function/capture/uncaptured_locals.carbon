@@ -444,7 +444,7 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:       %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
 // CHECK:STDOUT:       %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %.loc31_34.1 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:     } {
-// CHECK:STDOUT:       %.loc31_34.1: type = type_of %local_var.ref in [concrete = constants.%i32] {
+// CHECK:STDOUT:       %.loc31_34.1: type = type_of %local_var.ref [concrete = constants.%i32] in {
 // CHECK:STDOUT:         %local_var.ref: ref %i32 = name_ref local_var, @Outer.%local_var
 // CHECK:STDOUT:       }
 // CHECK:STDOUT:       %.loc31_34.2: Core.Form = init_form %.loc31_34.1 [concrete = constants.%.0b3]
@@ -497,7 +497,7 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:     %LocalHelper.call: init %i32 = call %LocalHelper.specific_fn.loc35_39.1()
 // CHECK:STDOUT:     %.loc35_51.1: %i32 = value_of_initializer %LocalHelper.call
 // CHECK:STDOUT:     %.loc35_51.2: %i32 = converted %LocalHelper.call, %.loc35_51.1
-// CHECK:STDOUT:     %.loc35_35: type = type_of %local_let.ref in [concrete = constants.%i32] {
+// CHECK:STDOUT:     %.loc35_35: type = type_of %local_let.ref [concrete = constants.%i32] in {
 // CHECK:STDOUT:       %local_let.ref: %i32 = name_ref local_let, @Outer.%local_let
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %a: %i32 = wrapper_binding a, %.loc35_51.2
@@ -506,7 +506,7 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %global_let.global_ref: %i32 = global_ref file.%global_let
 // CHECK:STDOUT:     %global_let.ref: %i32 = name_ref global_let, %global_let.global_ref
-// CHECK:STDOUT:     %.loc37: type = type_of %p.ref in [concrete = constants.%i32] {
+// CHECK:STDOUT:     %.loc37: type = type_of %p.ref [concrete = constants.%i32] in {
 // CHECK:STDOUT:       %p.ref: %i32 = name_ref p, @Outer.%p
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %b: %i32 = wrapper_binding b, %global_let.ref

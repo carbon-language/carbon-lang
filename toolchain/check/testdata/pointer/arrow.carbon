@@ -86,7 +86,7 @@ fn Foo(ptr: C*) {
 // CHECK:STDOUT:     %Self.ref: type = name_ref Self, constants.%C [concrete = constants.%C]
 // CHECK:STDOUT:     %self: %C = wrapper_binding self, %self.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl: %C.elem = field_decl field, element0, %ptr in [concrete] {
+// CHECK:STDOUT:   %field_decl: %C.elem = field_decl field, element0, %ptr [concrete] in {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     %ptr: type = ptr_type %C.ref [concrete = constants.%ptr.6b6]
 // CHECK:STDOUT:   }

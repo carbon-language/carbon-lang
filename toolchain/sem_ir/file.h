@@ -66,7 +66,16 @@ namespace Carbon::SemIR {
 // should be used via a `SpliceBlock` inst. Otherwise, the region should be used
 // by branching to the entry block, and the last inst in the exit block will
 // likewise be a branch.
-struct ExprRegion {
+struct ExprRegion : public Printable<ExprRegion> {
+  auto Print(llvm::raw_ostream& out) const -> void {
+    out << "{ result_id: " << result_id << ", block_ids: {";
+    llvm::ListSeparator sep;
+    for (auto block_id : block_ids) {
+      out << sep << block_id;
+    }
+    out << "}}";
+  }
+
   llvm::SmallVector<InstBlockId> block_ids;
   InstId result_id;
 };

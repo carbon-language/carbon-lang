@@ -94,6 +94,7 @@ Example usage:
         "constraint": "SemIR::MakeNamedConstraintId",
         "declared_facet_type": "SemIR::MakeDeclaredFacetTypeId",
         "entity_name": "SemIR::MakeEntityNameId",
+        "expr_region": "SemIR::MakeExprRegionId",
         "function": "SemIR::MakeFunctionId",
         "generated_function": "SemIR::MakeGeneratedFunctionId",
         "generic": "SemIR::MakeGenericId",
@@ -122,8 +123,9 @@ Example usage:
             # dump output.
             print(m[1])
 
-    # Try to find a type + id from the input args. If not, the id will be passed
-    # through directly to C++, as it can be a variable name.
+        # Try to find a type + id from the input args. If not, the id will be
+        # passed through directly to C++, as it can be a variable name.
+
     found_id_type = False
 
     # Look for <type><id> as a single argument.
@@ -137,8 +139,8 @@ Example usage:
             print_dump(context, f"{make_id_fn}({id})")
             found_id_type = True
 
-    # Look for <type> <id> as two arguments. If there's no <id>, the <type>
-    # should just be treated as a variable name.
+        # Look for <type> <id> as two arguments. If there's no <id>, the <type>
+        # should just be treated as a variable name.
     if args[1] in id_types:
         if len(args) > 3:
             print_usage()

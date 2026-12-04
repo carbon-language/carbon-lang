@@ -554,6 +554,9 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
+// CHECK:STDOUT:   expr_regions:
+// CHECK:STDOUT:     region78000000:  { result_id: inst78000013, block_ids: {inst_block78000006}}
+// CHECK:STDOUT:     region78000001:  { result_id: inst7800001C, block_ids: {inst_block78000008}}
 // CHECK:STDOUT:   declared_facet_types:
 // CHECK:STDOUT:     'declared_facet_type(Empty)': {}
 // CHECK:STDOUT:     declared_facet_type78000001: {extends interface: [interface78000000]}
