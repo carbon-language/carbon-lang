@@ -4,6 +4,7 @@
 
 #include "toolchain/lower/context.h"
 
+#include "clang/Basic/CodeGenOptions.h"
 #include "clang/Basic/SourceManager.h"
 #include "clang/CodeGen/ModuleBuilder.h"
 #include "common/check.h"
@@ -116,12 +117,23 @@ auto Context::BuildDICompileUnit(llvm::StringRef module_name,
 auto Context::GetLocForDI(SemIR::AbsoluteNodeRef abs_node_id) -> LocForDI {
   if (abs_node_id.is_cpp()) {
     const SemIR::File* file = abs_node_id.file();
-    // TODO: Consider asking our cpp_code_generator to map the location to a
-    // debug location, in order to use Clang's rules for (eg) macro handling.
     auto loc = file->clang_source_locs()
                    .Get(abs_node_id.clang_source_loc_id())
                    .getBegin();
-    auto presumed_loc = file->cpp_file()->source_manager().getPresumedLoc(loc);
+    const auto& cpp_file = *file->cpp_file();
+    const auto& source_manager = cpp_file.source_manager();
+    const auto& options = cpp_file.codegen_options();
+    // Prefer the macro argument's location when Clang can resolve it within
+    // the configured depth. Otherwise use the expansion location.
+    // TODO: Share this policy with Clang's CGDebugInfo when its API allows it.
+    if (loc.isMacroID() && !options.DebugInfoMacroExpansionLoc) {
+      auto file_loc =
+          source_manager.getFileLoc(loc, options.DebugInfoMacroMaxDepth);
+      if (file_loc.isValid()) {
+        loc = file_loc;
+      }
+    }
+    auto presumed_loc = source_manager.getPresumedLoc(loc);
     return {
         .filename = presumed_loc.getFilename(),
         .line_number = static_cast<int32_t>(presumed_loc.getLine()),

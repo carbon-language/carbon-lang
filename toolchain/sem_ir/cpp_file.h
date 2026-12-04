@@ -10,6 +10,7 @@
 namespace clang {
 class ASTContext;
 class CodeGenerator;
+class CodeGenOptions;
 class CompilerInstance;
 class DiagnosticOptions;
 class DiagnosticsEngine;
@@ -37,6 +38,7 @@ class CppFile {
   ~CppFile();
 
   // Access to compilation options.
+  auto codegen_options() const -> const clang::CodeGenOptions&;
   auto diagnostic_options() const -> const clang::DiagnosticOptions&;
   auto lang_options() const -> const clang::LangOptions&;
 

@@ -80,12 +80,18 @@ fn F() {
 // Copy constructor
 // ============================================================================
 
+// The generated copy thunk should point at the constructor in the macro
+// argument, which is on a different line from the invocation.
+//
 // --- copy.h
+
+#define DECLARE(decl) decl
 
 class Copy {
  public:
   Copy();
-  Copy(const Copy&);
+  DECLARE(
+      Copy(const Copy&));
 
  private:
   int n;
@@ -609,9 +615,9 @@ fn Four() {
 // CHECK:STDOUT: !116 = !DILocation(line: 7, column: 3, scope: !110)
 // CHECK:STDOUT: !117 = !{!111}
 // CHECK:STDOUT: !118 = !DIFile(filename: "./copy.h", directory: "")
-// CHECK:STDOUT: !119 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.501fb3a8b162930b.Core:Copy.Cpp", scope: null, file: !118, line: 5, type: !107, spFlags: DISPFlagDefinition, unit: !105, retainedNodes: !122)
+// CHECK:STDOUT: !119 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.501fb3a8b162930b.Core:Copy.Cpp", scope: null, file: !118, line: 8, type: !107, spFlags: DISPFlagDefinition, unit: !105, retainedNodes: !122)
 // CHECK:STDOUT: !120 = !DILocalVariable(arg: 1, scope: !119, type: !23)
-// CHECK:STDOUT: !121 = !DILocation(line: 5, column: 3, scope: !119)
+// CHECK:STDOUT: !121 = !DILocation(line: 8, column: 7, scope: !119)
 // CHECK:STDOUT: !122 = !{!120}
 // CHECK:STDOUT: !123 = !{!"p1 _ZTS4Copy", !38, i64 0}
 // CHECK:STDOUT: !124 = !{!123, !123, i64 0}

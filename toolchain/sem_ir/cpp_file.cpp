@@ -23,6 +23,10 @@ CppFile::CppFile(std::shared_ptr<clang::CompilerInstance> clang,
 
 CppFile::~CppFile() = default;
 
+auto CppFile::codegen_options() const -> const clang::CodeGenOptions& {
+  return clang_->getCodeGenOpts();
+}
+
 auto CppFile::diagnostic_options() const -> const clang::DiagnosticOptions& {
   return clang_->getDiagnostics().getDiagnosticOptions();
 }
