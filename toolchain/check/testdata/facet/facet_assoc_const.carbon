@@ -1022,13 +1022,6 @@ constraint N2 { extend require impls I where .I2 = (); }
 constraint N3 { extend require impls I where .I3 = (); }
 constraint N4 { extend require impls I where .I4 = (); }
 
-// CHECK:STDERR:        ╭─┤ fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon:[[@LINE+7]]:18
-// CHECK:STDERR: ->     │ fn F1(generic _: N1 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = ...
-// CHECK:STDERR:        ·                  ━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I2)`
-// CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 fn F1(generic _: N1 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
 fn F2(generic _: N2 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
 fn F3(generic _: N3 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
@@ -1038,7 +1031,7 @@ class C1;
 // CHECK:STDERR:        ╭─┤ fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon:[[@LINE+7]]:12
 // CHECK:STDERR: ->     │ impl C1 as N1 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
 // CHECK:STDERR:        ·            ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I2)`
+// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I3)`
 // CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -1047,7 +1040,7 @@ class C2;
 // CHECK:STDERR:        ╭─┤ fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon:[[@LINE+7]]:12
 // CHECK:STDERR: ->     │ impl C2 as N2 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
 // CHECK:STDERR:        ·            ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I2)`
+// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I3)`
 // CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -1056,7 +1049,7 @@ class C3;
 // CHECK:STDERR:        ╭─┤ fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon:[[@LINE+7]]:12
 // CHECK:STDERR: ->     │ impl C3 as N3 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
 // CHECK:STDERR:        ·            ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I2)`
+// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I3)`
 // CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -1065,13 +1058,13 @@ class C4;
 // CHECK:STDERR:        ╭─┤ fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon:[[@LINE+7]]:12
 // CHECK:STDERR: ->     │ impl C4 as N4 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
 // CHECK:STDERR:        ·            ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I2)`
+// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I3)`
 // CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl C4 as N4 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
 
-// --- fail_todo_where_stack_key_collision_with_named_constraint.carbon
+// --- todo_fail_where_stack_key_collision_with_named_constraint.carbon
 library "[[@TEST_NAME]]";
 
 interface X { let X1: type; let X2: type; }
@@ -1083,16 +1076,8 @@ interface Y { let Y1: type; }
 // rewrite LHS into the `where_stack`, the query `.X2` (which evals to
 // `()`) through the named constraint can find an early rewrite of
 // `() = {}` in the stack and use that.
-// TODO: .Y1 should be () so the return works without an error. But we
-// should diagnose .X1 being given two different values (() and {}).
+// TODO: We should diagnose .X1 being given two different values (() and {}).
 fn F(generic T: N & Y where .X1 = {} and .Y1 = .X2) -> T.Y1 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_where_stack_key_collision_with_named_constraint.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   return ();
-  // CHECK:STDERR:        ·   ━━━━━┳━━━━
-  // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type `()` to `{}`
-  // CHECK:STDERR:        ·           ┃        [ConversionFailure]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return ();
 }
 
@@ -1117,7 +1102,7 @@ interface X { let X1: type; let X2: type; }
 // CHECK:STDERR:        ╭─┤ fail_unused_facet_type_cycle.carbon:[[@LINE+7]]:11
 // CHECK:STDERR: ->     │ alias A = X where .X1 = .X2 and .X2 = .X1;
 // CHECK:STDERR:        ·           ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(X.X2)`
+// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(X.X1)`
 // CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
