@@ -27,6 +27,9 @@ add_custom_command(
   VERBATIM
 )
 
+# Let Ninja compile the Carbon object while C++ builds the archive.
+add_custom_target(carbon_consumer_object DEPENDS "${carbon_object}")
+
 add_custom_command(
   OUTPUT "${mixed_executable}"
   COMMAND "${CARBON_EXECUTABLE}" link "--output=${mixed_executable}"
@@ -37,6 +40,7 @@ add_custom_command(
 )
 
 add_custom_target(carbon_demo_build ALL DEPENDS "${mixed_executable}")
+add_dependencies(carbon_demo_build carbon_consumer_object)
 
 enable_testing()
 add_test(
