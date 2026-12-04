@@ -5531,7 +5531,7 @@ auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
   ImportRefResolver resolver(&context, import_ir_id);
   auto import_ir_inst = resolver.import_ir().import_ir_insts().Get(id);
   auto local_ir_id = GetOrAddImportIR(
-      context, resolver.import_ir().import_irs().Get(import_ir_inst.ir_id()));
+      context, resolver.import_ir().import_irs().Get(import_ir_inst.ir_id()).sem_ir);
   return context.import_ir_insts().Add(
       SemIR::ImportIRInst(local_ir_id, import_ir_inst.inst_id()));
 }

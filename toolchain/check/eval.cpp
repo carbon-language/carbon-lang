@@ -281,7 +281,7 @@ class EvalContext {
   SemIR::LocId fallback_loc_id_;
   // The specific that we are evaluating within.
   SemIR::SpecificId local_specific_id_;
-  // The ID of the source IR, or `None` if the source IR is also the local IR.
+  // The ID of the source IR, or `Local` if the source IR is also the local IR.
   SemIR::ImportIRId import_ir_id_;
   // The source IR.
   const SemIR::File* source_ir_;
