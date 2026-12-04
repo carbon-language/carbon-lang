@@ -133,6 +133,19 @@ fn F() {
   var unused callback: Cpp.CallbackType = Cpp.ReturnCallback();
 }
 
+// --- multiple_ptrs.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp inline '''c++
+using A = void (*)(int);
+using B = void (*)(long);
+''';
+
+fn Test(a: Cpp.A, b: Cpp.B) {
+  a(0);
+  b(0);
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'relay_fn_ptr.carbon'
 // CHECK:STDOUT: source_filename = "relay_fn_ptr.carbon"
@@ -322,7 +335,7 @@ fn F() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %x.var), !dbg !59
 // CHECK:STDOUT:   %GetCallback.call = call ptr @_Z11GetCallbackv(), !dbg !60
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc6_41.3.temp), !dbg !61
-// CHECK:STDOUT:   %__invoke__carbon_thunk.call = call i32 @.carbon_thunk.__(ptr %GetCallback.call, ptr @float.239), !dbg !60
+// CHECK:STDOUT:   %__invoke__carbon_thunk.call = call i32 @__invoke._ZTSFifE.carbon_thunk.__(ptr %GetCallback.call, ptr @float.239), !dbg !60
 // CHECK:STDOUT:   store i32 %__invoke__carbon_thunk.call, ptr %x.var, align 4, !dbg !59
 // CHECK:STDOUT:   ret void, !dbg !63
 // CHECK:STDOUT: }
@@ -330,7 +343,7 @@ fn F() {
 // CHECK:STDOUT: declare noundef ptr @_Z11GetCallbackv() #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
-// CHECK:STDOUT: define internal noundef i32 @.carbon_thunk.__(ptr noundef %this, ptr noundef %0) #2 {
+// CHECK:STDOUT: define internal noundef i32 @__invoke._ZTSFifE.carbon_thunk.__(ptr noundef %this, ptr noundef %0) #2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %.addr = alloca ptr, align 8
@@ -568,7 +581,7 @@ fn F() {
 // CHECK:STDOUT:   %GetComplexCallback.call = call ptr @_Z18GetComplexCallbackv(), !dbg !108
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc6_58.1.temp), !dbg !109
 // CHECK:STDOUT:   call void @_ZN1CC1Ev.carbon_thunk.(ptr %.loc6_58.1.temp), !dbg !109
-// CHECK:STDOUT:   call void @.carbon_thunk.__(ptr %GetComplexCallback.call, ptr %.loc6_58.1.temp, ptr %x.var), !dbg !108
+// CHECK:STDOUT:   call void @__invoke._ZTSF1CS_E.carbon_thunk.__(ptr %GetComplexCallback.call, ptr %.loc6_58.1.temp, ptr %x.var), !dbg !108
 // CHECK:STDOUT:   ret void, !dbg !111
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -585,7 +598,7 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
-// CHECK:STDOUT: define internal void @.carbon_thunk.__(ptr noundef %this, ptr noundef %0, ptr noundef %return) #2 {
+// CHECK:STDOUT: define internal void @__invoke._ZTSF1CS_E.carbon_thunk.__(ptr noundef %this, ptr noundef %0, ptr noundef %return) #2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %.addr = alloca ptr, align 8
@@ -694,4 +707,80 @@ fn F() {
 // CHECK:STDOUT: !118 = !DILocation(line: 6, column: 3, scope: !117)
 // CHECK:STDOUT: !119 = !DILocation(line: 6, column: 43, scope: !117)
 // CHECK:STDOUT: !121 = !DILocation(line: 5, column: 1, scope: !117)
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'multiple_ptrs.carbon'
+// CHECK:STDOUT: source_filename = "multiple_ptrs.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define void @_CTest.Main(ptr %a, ptr %b) #0 !dbg !129 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   call void @__invoke._ZTSFviE.carbon_thunk.__(ptr %a, i32 0), !dbg !134
+// CHECK:STDOUT:   call void @__invoke._ZTSFvlE.carbon_thunk.__(ptr %b, i64 0), !dbg !135
+// CHECK:STDOUT:   ret void, !dbg !136
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
+// CHECK:STDOUT: define internal void @__invoke._ZTSFviE.carbon_thunk.__(ptr noundef %this, i32 noundef %0) #1 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %.addr = alloca i32, align 4
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !138
+// CHECK:STDOUT:   %1 = load ptr, ptr %this.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   %2 = load i32, ptr %.addr, align 4, !tbaa !138
+// CHECK:STDOUT:   call void %1(i32 noundef %2)
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
+// CHECK:STDOUT: define internal void @__invoke._ZTSFvlE.carbon_thunk.__(ptr noundef %this, i64 noundef %0) #1 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %this.addr = alloca ptr, align 8
+// CHECK:STDOUT:   %.addr = alloca i64, align 8
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   store i64 %0, ptr %.addr, align 8, !tbaa !140
+// CHECK:STDOUT:   %1 = load ptr, ptr %this.addr, align 8, !tbaa !65
+// CHECK:STDOUT:   %2 = load i64, ptr %.addr, align 8, !tbaa !140
+// CHECK:STDOUT:   call void %1(i64 noundef %2)
+// CHECK:STDOUT:   ret void
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!123}
+// CHECK:STDOUT: !llvm.module.flags = !{!17, !18, !19, !20, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!25}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !8 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !17 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !18 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !19 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !20 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !21 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !22 = !{!"omnipotent char", !21, i64 0}
+// CHECK:STDOUT: !23 = !{!"int", !22, i64 0}
+// CHECK:STDOUT: !24 = !{!"__libc_errno", !23, i64 0}
+// CHECK:STDOUT: !25 = !{!24, !23, i64 0}
+// CHECK:STDOUT: !64 = !{!"any pointer", !22, i64 0}
+// CHECK:STDOUT: !65 = !{!64, !64, i64 0}
+// CHECK:STDOUT: !80 = !{null, !8, !8}
+// CHECK:STDOUT: !81 = !DISubroutineType(types: !80)
+// CHECK:STDOUT: !122 = !DIFile(filename: "multiple_ptrs.carbon", directory: "")
+// CHECK:STDOUT: !123 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !122, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !129 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !122, line: 8, type: !81, spFlags: DISPFlagDefinition, unit: !123, retainedNodes: !137)
+// CHECK:STDOUT: !130 = !DILocalVariable(arg: 1, scope: !129, type: !8)
+// CHECK:STDOUT: !131 = !DILocalVariable(arg: 2, scope: !129, type: !8)
+// CHECK:STDOUT: !134 = !DILocation(line: 9, column: 3, scope: !129)
+// CHECK:STDOUT: !135 = !DILocation(line: 10, column: 3, scope: !129)
+// CHECK:STDOUT: !136 = !DILocation(line: 8, column: 1, scope: !129)
+// CHECK:STDOUT: !137 = !{!130, !131}
+// CHECK:STDOUT: !138 = !{!23, !23, i64 0}
+// CHECK:STDOUT: !139 = !{!"long", !22, i64 0}
+// CHECK:STDOUT: !140 = !{!139, !139, i64 0}
 // CHECK:STDOUT:

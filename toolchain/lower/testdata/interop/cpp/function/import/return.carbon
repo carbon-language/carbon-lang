@@ -462,8 +462,8 @@ fn Call(x: Cpp.D) -> Cpp.C {
 // CHECK:STDOUT: define internal void @_Z4Makev.carbon_thunk.(ptr noundef %return) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !184
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !184
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !192
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !192
 // CHECK:STDOUT:   call void @_Z4Makev(ptr dead_on_unwind writable sret(%struct.X) align 8 %0)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -474,6 +474,7 @@ fn Call(x: Cpp.D) -> Cpp.C {
 // CHECK:STDOUT:   %.loc9_27.1.temp = alloca [16 x i8], align 8, !dbg !174
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc9_27.1.temp), !dbg !174
 // CHECK:STDOUT:   call void @_Z4Makev.carbon_thunk.(ptr %.loc9_27.1.temp), !dbg !174
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b72fc5ace53216db(ptr %.loc9_27.1.temp), !dbg !174
 // CHECK:STDOUT:   ret void, !dbg !177
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -486,16 +487,24 @@ fn Call(x: Cpp.D) -> Cpp.C {
 // CHECK:STDOUT:   %_.var = alloca [16 x i8], align 8, !dbg !179
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !179
 // CHECK:STDOUT:   call void @_Z4Makev.carbon_thunk.(ptr %_.var), !dbg !180
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b72fc5ace53216db(ptr %_.var), !dbg !179
 // CHECK:STDOUT:   ret void, !dbg !182
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b72fc5ace53216db(ptr %t) #0 !dbg !184 {
+// CHECK:STDOUT:   call void @_ZN1XD1Ev(ptr %t), !dbg !188
+// CHECK:STDOUT:   ret void, !dbg !189
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_Z4Makev(ptr dead_on_unwind writable sret(%struct.X) align 8) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.b72fc5ace53216db, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
@@ -510,6 +519,8 @@ fn Call(x: Cpp.D) -> Cpp.C {
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
 // CHECK:STDOUT: !16 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !17 = !{null, !16}
+// CHECK:STDOUT: !18 = !DISubroutineType(types: !17)
 // CHECK:STDOUT: !35 = !{null}
 // CHECK:STDOUT: !36 = !DISubroutineType(types: !35)
 // CHECK:STDOUT: !147 = !{!"Simple C++ TBAA"}
@@ -536,8 +547,14 @@ fn Call(x: Cpp.D) -> Cpp.C {
 // CHECK:STDOUT: !179 = !DILocation(line: 13, column: 3, scope: !178)
 // CHECK:STDOUT: !180 = !DILocation(line: 13, column: 18, scope: !178)
 // CHECK:STDOUT: !182 = !DILocation(line: 12, column: 1, scope: !178)
-// CHECK:STDOUT: !183 = !{!"p1 _ZTS1X", !149, i64 0}
-// CHECK:STDOUT: !184 = !{!183, !183, i64 0}
+// CHECK:STDOUT: !183 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
+// CHECK:STDOUT: !184 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b72fc5ace53216db", scope: null, file: !183, line: 35, type: !18, spFlags: DISPFlagDefinition, unit: !165, retainedNodes: !190)
+// CHECK:STDOUT: !185 = !DILocalVariable(arg: 1, scope: !184, type: !16)
+// CHECK:STDOUT: !188 = !DILocation(line: 37, column: 5, scope: !184)
+// CHECK:STDOUT: !189 = !DILocation(line: 35, column: 1, scope: !184)
+// CHECK:STDOUT: !190 = !{!185}
+// CHECK:STDOUT: !191 = !{!"p1 _ZTS1X", !149, i64 0}
+// CHECK:STDOUT: !192 = !{!191, !191, i64 0}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'indirect_return_with_args.carbon'
@@ -549,10 +566,10 @@ fn Call(x: Cpp.D) -> Cpp.C {
 // CHECK:STDOUT: %class.C = type { i8 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CCall.Main(ptr sret({}) %return, ptr %x) #0 !dbg !192 {
+// CHECK:STDOUT: define void @_CCall.Main(ptr sret({}) %return, ptr %x) #0 !dbg !200 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_Z1f1D.carbon_thunk._(ptr %x, ptr %return), !dbg !198
-// CHECK:STDOUT:   ret void, !dbg !199
+// CHECK:STDOUT:   call void @_Z1f1D.carbon_thunk._(ptr %x, ptr %return), !dbg !206
+// CHECK:STDOUT:   ret void, !dbg !207
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
@@ -562,10 +579,10 @@ fn Call(x: Cpp.D) -> Cpp.C {
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %agg.tmp = alloca %class.D, align 1
 // CHECK:STDOUT:   %undef.agg.tmp = alloca %class.C, align 1
-// CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !202
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !204
-// CHECK:STDOUT:   %1 = load ptr, ptr %return.addr, align 8, !tbaa !204
-// CHECK:STDOUT:   %2 = load ptr, ptr %.addr, align 8, !tbaa !202
+// CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !210
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !212
+// CHECK:STDOUT:   %1 = load ptr, ptr %return.addr, align 8, !tbaa !212
+// CHECK:STDOUT:   %2 = load ptr, ptr %.addr, align 8, !tbaa !210
 // CHECK:STDOUT:   call void @_Z1f1D()
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -576,7 +593,7 @@ fn Call(x: Cpp.D) -> Cpp.C {
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #2 = { "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!187}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!195}
 // CHECK:STDOUT: !llvm.module.flags = !{!157, !158, !159, !160, !2, !3}
 // CHECK:STDOUT: !llvm.errno.tbaa = !{!163}
 // CHECK:STDOUT:
@@ -593,17 +610,17 @@ fn Call(x: Cpp.D) -> Cpp.C {
 // CHECK:STDOUT: !161 = !{!"int", !148, i64 0}
 // CHECK:STDOUT: !162 = !{!"__libc_errno", !161, i64 0}
 // CHECK:STDOUT: !163 = !{!162, !161, i64 0}
-// CHECK:STDOUT: !186 = !DIFile(filename: "indirect_return_with_args.carbon", directory: "")
-// CHECK:STDOUT: !187 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !186, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !188 = !{!16, !16}
-// CHECK:STDOUT: !189 = !DISubroutineType(types: !188)
-// CHECK:STDOUT: !192 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !186, line: 10, type: !189, spFlags: DISPFlagDefinition, unit: !187, retainedNodes: !200)
-// CHECK:STDOUT: !193 = !DILocalVariable(arg: 1, scope: !192, type: !16)
-// CHECK:STDOUT: !198 = !DILocation(line: 11, column: 10, scope: !192)
-// CHECK:STDOUT: !199 = !DILocation(line: 11, column: 3, scope: !192)
-// CHECK:STDOUT: !200 = !{!193}
-// CHECK:STDOUT: !201 = !{!"p1 _ZTS1D", !149, i64 0}
-// CHECK:STDOUT: !202 = !{!201, !201, i64 0}
-// CHECK:STDOUT: !203 = !{!"p1 _ZTS1C", !149, i64 0}
-// CHECK:STDOUT: !204 = !{!203, !203, i64 0}
+// CHECK:STDOUT: !194 = !DIFile(filename: "indirect_return_with_args.carbon", directory: "")
+// CHECK:STDOUT: !195 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !194, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !196 = !{!16, !16}
+// CHECK:STDOUT: !197 = !DISubroutineType(types: !196)
+// CHECK:STDOUT: !200 = distinct !DISubprogram(name: "Call", linkageName: "_CCall.Main", scope: null, file: !194, line: 10, type: !197, spFlags: DISPFlagDefinition, unit: !195, retainedNodes: !208)
+// CHECK:STDOUT: !201 = !DILocalVariable(arg: 1, scope: !200, type: !16)
+// CHECK:STDOUT: !206 = !DILocation(line: 11, column: 10, scope: !200)
+// CHECK:STDOUT: !207 = !DILocation(line: 11, column: 3, scope: !200)
+// CHECK:STDOUT: !208 = !{!201}
+// CHECK:STDOUT: !209 = !{!"p1 _ZTS1D", !149, i64 0}
+// CHECK:STDOUT: !210 = !{!209, !209, i64 0}
+// CHECK:STDOUT: !211 = !{!"p1 _ZTS1C", !149, i64 0}
+// CHECK:STDOUT: !212 = !{!211, !211, i64 0}
 // CHECK:STDOUT:
