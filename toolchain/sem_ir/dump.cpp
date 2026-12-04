@@ -189,6 +189,16 @@ auto DumpRequireImplsSummary(const File& file, RequireImplsId require_impls_id)
   return out.TakeStr();
 }
 
+LLVM_DUMP_METHOD auto Dump(const File& file, AliasId alias_id) -> std::string {
+  RawStringOstream out;
+  out << alias_id;
+  if (alias_id.has_value()) {
+    const auto& alias = file.aliases().Get(alias_id);
+    out << ": " << alias << DumpNameIfValid(file, alias.name_id);
+  }
+  return out.TakeStr();
+}
+
 LLVM_DUMP_METHOD auto Dump(const File& file, RawBundleId bundle_id)
     -> std::string {
   for (auto inst : file.insts().values()) {
@@ -703,6 +713,9 @@ LLVM_DUMP_METHOD auto Dump(const File& file, TypeId type_id) -> std::string {
 
 // Functions that can be used instead of the corresponding constructor, which is
 // unavailable during debugging.
+LLVM_DUMP_METHOD static auto MakeAliasId(int id) -> AliasId {
+  return AliasId(id);
+}
 LLVM_DUMP_METHOD static auto MakeBundleId(int id) -> RawBundleId {
   return RawBundleId(id);
 }

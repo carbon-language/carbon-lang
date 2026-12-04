@@ -49,6 +49,19 @@ choice Always(T: type) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: alias @Sunny = %.loc16_1.10 in {
+// CHECK:STDOUT:   %.loc16_1.1: %struct_type.discriminant = struct_literal (@Always.%.loc16_1.2) [concrete = constants.%struct]
+// CHECK:STDOUT:   %.loc16_1.2: ref @Always.%Always (%Always) = temporary_storage
+// CHECK:STDOUT:   %.loc16_1.3: ref %empty_tuple.type = class_element_access %.loc16_1.2, element0
+// CHECK:STDOUT:   %.loc16_1.4: init %empty_tuple.type to %.loc16_1.3 = tuple_init () [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc16_1.5: init %empty_tuple.type = converted @Always.%.loc16_1.2, %.loc16_1.4 [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc16_1.6: init %empty_tuple.type to %.loc16_1.3 = in_place_init %.loc16_1.5 [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc16_1.7: init @Always.%Always (%Always) to %.loc16_1.2 = class_init (%.loc16_1.6) [symbolic = @Always.%Always.val (constants.%Always.val)]
+// CHECK:STDOUT:   %.loc16_1.8: init @Always.%Always (%Always) = converted %.loc16_1.1, %.loc16_1.7 [symbolic = @Always.%Always.val (constants.%Always.val)]
+// CHECK:STDOUT:   %.loc16_1.9: ref @Always.%Always (%Always) = temporary %.loc16_1.2, %.loc16_1.8 [symbolic = @Always.%.loc16_1.3 (constants.%.f82)]
+// CHECK:STDOUT:   %.loc16_1.10: @Always.%Always (%Always) = acquire_value %.loc16_1.9 [symbolic = @Always.%Always.val (constants.%Always.val)]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: generic class @Always(%T.loc14_16.2: type) {
 // CHECK:STDOUT:   %T.patt.loc14_16.2: %pattern_type = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc14_16.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc14_16.1: type = symbolic_binding T, 0 [symbolic = %T.loc14_16.1 (constants.%T)]
@@ -57,29 +70,19 @@ choice Always(T: type) {
 // CHECK:STDOUT:   %Always: type = class_type @Always, @Always(%T.loc14_16.1) [symbolic = %Always (constants.%Always)]
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Always [symbolic = %require_complete (constants.%require_complete)]
 // CHECK:STDOUT:   %Always.val: @Always.%Always (%Always) = struct_value (constants.%empty_tuple) [symbolic = %Always.val (constants.%Always.val)]
-// CHECK:STDOUT:   %.loc16_1.13: ref @Always.%Always (%Always) = temporary invalid, %Always.val [symbolic = %.loc16_1.13 (constants.%.f82)]
+// CHECK:STDOUT:   %.loc16_1.3: ref @Always.%Always (%Always) = temporary invalid, %Always.val [symbolic = %.loc16_1.3 (constants.%.f82)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
 // CHECK:STDOUT:     %complete_type: <witness> = complete_type_witness constants.%struct_type.discriminant [concrete = constants.%complete_type]
 // CHECK:STDOUT:     %.loc16_1.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %empty_tuple: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc16_1.2: %empty_tuple.type = converted %.loc16_1.1, %empty_tuple [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:     %.loc16_1.3: %struct_type.discriminant = struct_literal (%.loc16_1.2) [concrete = constants.%struct]
-// CHECK:STDOUT:     %.loc16_1.4: ref @Always.%Always (%Always) = temporary_storage
-// CHECK:STDOUT:     %.loc16_1.5: ref %empty_tuple.type = class_element_access %.loc16_1.4, element0
-// CHECK:STDOUT:     %.loc16_1.6: init %empty_tuple.type to %.loc16_1.5 = tuple_init () [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:     %.loc16_1.7: init %empty_tuple.type = converted %.loc16_1.2, %.loc16_1.6 [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:     %.loc16_1.8: init %empty_tuple.type to %.loc16_1.5 = in_place_init %.loc16_1.7 [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:     %.loc16_1.9: init @Always.%Always (%Always) to %.loc16_1.4 = class_init (%.loc16_1.8) [symbolic = %Always.val (constants.%Always.val)]
-// CHECK:STDOUT:     %.loc16_1.10: init @Always.%Always (%Always) = converted %.loc16_1.3, %.loc16_1.9 [symbolic = %Always.val (constants.%Always.val)]
-// CHECK:STDOUT:     %.loc16_1.11: ref @Always.%Always (%Always) = temporary %.loc16_1.4, %.loc16_1.10 [symbolic = %.loc16_1.13 (constants.%.f82)]
-// CHECK:STDOUT:     %.loc16_1.12: @Always.%Always (%Always) = acquire_value %.loc16_1.11 [symbolic = %Always.val (constants.%Always.val)]
-// CHECK:STDOUT:     %Sunny: @Always.%Always (%Always) = alias_binding Sunny, %.loc16_1.12 [symbolic = %Always.val (constants.%Always.val)]
+// CHECK:STDOUT:     %Sunny.decl: @Always.%Always (%Always) = alias_decl @Sunny [symbolic = %Always.val (constants.%Always.val)]
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = constants.%Always
-// CHECK:STDOUT:     .Sunny = %Sunny
+// CHECK:STDOUT:     .Sunny = %Sunny.decl
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

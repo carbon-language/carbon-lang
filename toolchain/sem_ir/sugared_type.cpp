@@ -140,6 +140,11 @@ auto SugaredTypeFinder::FindSpelledType(InstId inst_id) -> TypeInstId {
         inst_id = LookThrough(inst.type_id(), name_ref.value_id);
         continue;
       }
+      case CARBON_KIND(AliasDecl alias_decl): {
+        inst_id = LookThrough(inst.type_id(),
+                              GetAliasTargetId(*sem_ir_, alias_decl.alias_id));
+        continue;
+      }
       case CARBON_KIND_ANY(AnyBinding, binding): {
         // Prefer the type as written in the declaration of the binding.
         auto declared_type_inst_id =

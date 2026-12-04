@@ -671,6 +671,11 @@ class Stringifier {
         "&", StepStack::ParenthesizedInst{inst.lvalue_id, Precedence::Prefix});
   }
 
+  auto StringifyInst(InstId /*inst_id*/, AliasDecl inst) -> void {
+    step_stack_->PushEntityName(sem_ir_->aliases().Get(inst.alias_id),
+                                SemIR::SpecificId::None);
+  }
+
   auto StringifyInst(InstId inst_id, ArrayIndex inst) -> void {
     if (auto const_inst_id = DesugarToConstantValueOrNone(*sem_ir_, inst_id);
         const_inst_id.has_value()) {
@@ -795,8 +800,7 @@ class Stringifier {
   }
 
   template <typename InstT>
-    requires(SameAsOneOf<InstT, AliasBinding, SymbolicBinding, WrapperBinding,
-                         ExportDecl>)
+    requires(SameAsOneOf<InstT, SymbolicBinding, WrapperBinding, ExportDecl>)
   auto StringifyInst(InstId /*inst_id*/, InstT inst) -> void {
     step_stack_->PushEntityNameId(inst.entity_name_id);
   }

@@ -65,6 +65,15 @@ auto GetOrAddInstWithSpecificConstantValue(Context& context,
 // Discard the information about the current generic entity. This should be
 // called instead of `FinishGenericDecl` if the corresponding `Generic` object
 // would not actually be used, or when recovering from an error.
+//
+// Warning: this will detach the constant values of insts that are dependent on
+// the discarded generic, but it does not modify the dependent insts themselves.
+// Consequently, insts in the discarded eval block can "leak" if they are
+// directly referenced in a dependent inst (this is ubiquitous with template
+// generics, but doesn't seem to happen with checked generics).
+//
+// TODO: Find a way to remove that warning, or turn it into more actionable
+// guidance and ensure that existing callers comply with it.
 auto DiscardGenericDecl(Context& context) -> void;
 
 // Finish processing a potentially generic declaration and produce a

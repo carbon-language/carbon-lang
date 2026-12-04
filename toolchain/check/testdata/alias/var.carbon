@@ -34,11 +34,15 @@ library "[[@TEST_NAME]]";
 fn F() -> () {
   var a: () = ();
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_local.carbon:[[@LINE+7]]:13
+  // CHECK:STDERR:        ╭─┤ fail_local.carbon:[[@LINE+11]]:13
+  // CHECK:STDERR:        │   var a: () = ();
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ declared here [UncapturedLocalDecl]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   alias b = a;
   // CHECK:STDERR:        ·             ┳
-  // CHECK:STDERR:        ·             ┗━━┫ error: alias refers to a runtime value
-  // CHECK:STDERR:        ·                ┃        [AliasRequiresConstantValue]
+  // CHECK:STDERR:        ·             ┗━━┫ error: cannot reference local `a` declared in enclosing scope
+  // CHECK:STDERR:        ·                ┃        [UncapturedLocal]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   alias b = a;
@@ -53,10 +57,13 @@ fn F() -> () {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: alias @b = %a.ref in {
+// CHECK:STDOUT:   %a.ref: ref %empty_tuple.type = name_ref a, file.%a [concrete = file.%a.var]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() -> out %return.param: %empty_tuple.type {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %a.ref: ref %empty_tuple.type = name_ref a, file.%a [concrete = file.%a.var]
-// CHECK:STDOUT:   %b: ref %empty_tuple.type = alias_binding b, %a.ref [concrete = file.%a.var]
+// CHECK:STDOUT:   %b.decl: ref %empty_tuple.type = alias_decl @b [concrete = file.%a.var]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -72,11 +79,12 @@ fn F() -> () {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: alias @b = <error> in {}
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() -> out %return.param: %empty_tuple.type {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %a.ref: ref %empty_tuple.type = name_ref a, %a
-// CHECK:STDOUT:   %b: <error> = alias_binding b, <error> [concrete = <error>]
+// CHECK:STDOUT:   %b.decl: <error> = alias_decl @b [concrete = <error>]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

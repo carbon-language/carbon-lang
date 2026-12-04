@@ -153,11 +153,16 @@ fn CallViaAlias(p: Point) -> i32 {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %.loc23: Core.Form = init_form %i32 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %p.param: %Point = value_param call_param0
-// CHECK:STDOUT:     %Point.ref.loc23: type = name_ref Point, file.%Point.decl [concrete = constants.%Point]
+// CHECK:STDOUT:     %Point.ref: type = name_ref Point, file.%Point.decl [concrete = constants.%Point]
 // CHECK:STDOUT:     %p: %Point = wrapper_binding p, %p.param
 // CHECK:STDOUT:     %return.param: ref %i32 = out_param call_param1
 // CHECK:STDOUT:     %return: ref %i32 = return_slot %return.param
 // CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @A = %Get.ref in {
+// CHECK:STDOUT:   %Point.ref: type = name_ref Point, file.%Point.decl [concrete = constants.%Point]
+// CHECK:STDOUT:   %Get.ref: %Point.Get.type = name_ref Get, @Point.%Point.Get.decl [concrete = constants.%Point.Get]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Point {
@@ -257,10 +262,8 @@ fn CallViaAlias(p: Point) -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @CallViaAlias(%p.param: %Point) -> out %return.param: %i32 {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %Point.ref.loc24: type = name_ref Point, file.%Point.decl [concrete = constants.%Point]
-// CHECK:STDOUT:   %Get.ref: %Point.Get.type = name_ref Get, @Point.%Point.Get.decl [concrete = constants.%Point.Get]
-// CHECK:STDOUT:   %A: %Point.Get.type = alias_binding A, %Get.ref [concrete = constants.%Point.Get]
-// CHECK:STDOUT:   %A.ref: %Point.Get.type = name_ref A, %A [concrete = constants.%Point.Get]
+// CHECK:STDOUT:   %A.decl: %Point.Get.type = alias_decl @A [concrete = constants.%Point.Get]
+// CHECK:STDOUT:   %A.ref: %Point.Get.type = name_ref A, %A.decl [concrete = constants.%Point.Get]
 // CHECK:STDOUT:   %p.ref: %Point = name_ref p, %p
 // CHECK:STDOUT:   %Point.Get.call: init %i32 = call %A.ref(%p.ref)
 // CHECK:STDOUT:   return %Point.Get.call

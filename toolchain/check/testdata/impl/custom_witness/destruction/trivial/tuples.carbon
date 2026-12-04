@@ -186,7 +186,7 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Test() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %Tuple.ref.loc8: %empty_tuple.type = name_ref Tuple, file.%Tuple [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %Tuple.ref.loc8: %empty_tuple.type = name_ref Tuple, file.%Tuple.decl [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:   %Core.ref.loc8: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %SubobjectDestroy.ref: type = name_ref SubobjectDestroy, imports.%Core.SubobjectDestroy [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %SubobjectDestroy.facet: %SubobjectDestroy.type = facet_value constants.%empty_tuple.type, (constants.%custom_witness.b80) [concrete = constants.%SubobjectDestroy.facet.fdf]
@@ -197,7 +197,7 @@ fn Test() {
 // CHECK:STDOUT:   %Make.call: init %empty_tuple.type = call %Make.ref()
 // CHECK:STDOUT:   assign %x.var, %Make.call
 // CHECK:STDOUT:   %.loc15_17.1: type = splice_block %.loc15_17.2 [concrete = constants.%empty_tuple.type] {
-// CHECK:STDOUT:     %Tuple.ref.loc15: %empty_tuple.type = name_ref Tuple, file.%Tuple [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:     %Tuple.ref.loc15: %empty_tuple.type = name_ref Tuple, file.%Tuple.decl [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc15_17.2: type = converted %Tuple.ref.loc15, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %x: ref %empty_tuple.type = wrapper_binding x, %x.var
@@ -252,7 +252,7 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Test() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %Tuple.ref.loc10: %tuple.type.315 = name_ref Tuple, file.%Tuple [concrete = constants.%tuple]
+// CHECK:STDOUT:   %Tuple.ref.loc10: %tuple.type.315 = name_ref Tuple, file.%Tuple.decl [concrete = constants.%tuple]
 // CHECK:STDOUT:   %Core.ref.loc10: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %SubobjectDestroy.ref: type = name_ref SubobjectDestroy, imports.%Core.SubobjectDestroy [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %SubobjectDestroy.facet: %SubobjectDestroy.type = facet_value constants.%tuple.type.1e7, (constants.%custom_witness.b80ef6.4) [concrete = constants.%SubobjectDestroy.facet.77f]
@@ -318,7 +318,7 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Test() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %Tuple.ref.loc10: %tuple.type.b33 = name_ref Tuple, file.%Tuple [concrete = constants.%tuple.168]
+// CHECK:STDOUT:   %Tuple.ref.loc10: %tuple.type.b33 = name_ref Tuple, file.%Tuple.decl [concrete = constants.%tuple.168]
 // CHECK:STDOUT:   %Core.ref.loc10: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %SubobjectDestroy.ref: type = name_ref SubobjectDestroy, imports.%Core.SubobjectDestroy [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %.loc10_9.1: type = converted constants.%tuple.a54, constants.%tuple.type.df2 [concrete = constants.%tuple.type.df2]

@@ -88,12 +88,15 @@ auto HandleInst(FunctionContext& context, SemIR::InstId /*inst_id*/,
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,
-                SemIR::AliasBinding inst) -> void {
+                SemIR::AliasDecl inst) -> void {
   if (IsNamespace(context, inst_id)) {
     return;
   }
 
-  context.SetLocal(inst_id, context.GetValue(inst.value_id));
+  // We don't need to lower the region because we only need its result, which is
+  // required to have a constant value
+  context.SetLocal(inst_id, context.GetValue(GetAliasTargetId(context.sem_ir(),
+                                                              inst.alias_id)));
 }
 
 auto HandleInst(FunctionContext& context, SemIR::InstId inst_id,

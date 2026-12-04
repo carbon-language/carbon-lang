@@ -48,20 +48,32 @@ var a_val: a = {.v = b_val.v};
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   package: <namespace> = namespace [concrete] {
 // CHECK:STDOUT:     .C = %C.decl
-// CHECK:STDOUT:     .a = %a
-// CHECK:STDOUT:     .b = %b
-// CHECK:STDOUT:     .c = %c
-// CHECK:STDOUT:     .d = %d
+// CHECK:STDOUT:     .a = %a.decl
+// CHECK:STDOUT:     .b = %b.decl
+// CHECK:STDOUT:     .c = %c.decl
+// CHECK:STDOUT:     .d = %d.decl
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
-// CHECK:STDOUT:   %C.ref: type = name_ref C, %C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %a: type = alias_binding a, %C.ref [concrete = constants.%C]
-// CHECK:STDOUT:   %a.ref: type = name_ref a, %a [concrete = constants.%C]
-// CHECK:STDOUT:   %b: type = alias_binding b, %a.ref [concrete = constants.%C]
-// CHECK:STDOUT:   %b.ref: type = name_ref b, %b [concrete = constants.%C]
-// CHECK:STDOUT:   %c: type = alias_binding c, %b.ref [concrete = constants.%C]
-// CHECK:STDOUT:   %c.ref: type = name_ref c, %c [concrete = constants.%C]
-// CHECK:STDOUT:   %d: type = alias_binding d, %c.ref [concrete = constants.%C]
+// CHECK:STDOUT:   %a.decl: type = alias_decl @a [concrete = constants.%C]
+// CHECK:STDOUT:   %b.decl: type = alias_decl @b [concrete = constants.%C]
+// CHECK:STDOUT:   %c.decl: type = alias_decl @c [concrete = constants.%C]
+// CHECK:STDOUT:   %d.decl: type = alias_decl @d [concrete = constants.%C]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @a = %C.ref in {
+// CHECK:STDOUT:   %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @b = %a.ref in {
+// CHECK:STDOUT:   %a.ref: type = name_ref a, file.%a.decl [concrete = constants.%C]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @c = %b.ref in {
+// CHECK:STDOUT:   %b.ref: type = name_ref b, file.%b.decl [concrete = constants.%C]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @d = %c.ref in {
+// CHECK:STDOUT:   %c.ref: type = name_ref c, file.%c.decl [concrete = constants.%C]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {
@@ -162,6 +174,14 @@ var a_val: a = {.v = b_val.v};
 // CHECK:STDOUT:     %a_val.var_patt: %pattern_type = var_pattern %a_val.patt [concrete = constants.%a_val.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @d = constants.%C [from "a.carbon"] in {}
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @c = constants.%C [from "a.carbon"] in {}
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @b = constants.%C [from "a.carbon"] in {}
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @a = constants.%C [from "a.carbon"] in {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C [from "a.carbon"] {
 // CHECK:STDOUT:   complete_type_witness = imports.%Main.import_ref.146

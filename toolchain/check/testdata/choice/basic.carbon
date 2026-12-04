@@ -123,33 +123,36 @@ let never: Never = {};
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: alias @Sunny = %.loc6_1.10 in {
+// CHECK:STDOUT:   %.loc6_1.1: %struct_type.discriminant = struct_literal (@Always.%.loc6_1.2) [concrete = constants.%struct]
+// CHECK:STDOUT:   %.loc6_1.2: ref %Always = temporary_storage
+// CHECK:STDOUT:   %.loc6_1.3: ref %empty_tuple.type = class_element_access %.loc6_1.2, element0
+// CHECK:STDOUT:   %.loc6_1.4: init %empty_tuple.type to %.loc6_1.3 = tuple_init () [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc6_1.5: init %empty_tuple.type = converted @Always.%.loc6_1.2, %.loc6_1.4 [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc6_1.6: init %empty_tuple.type to %.loc6_1.3 = in_place_init %.loc6_1.5 [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc6_1.7: init %Always to %.loc6_1.2 = class_init (%.loc6_1.6) [concrete = constants.%Always.val]
+// CHECK:STDOUT:   %.loc6_1.8: init %Always = converted %.loc6_1.1, %.loc6_1.7 [concrete = constants.%Always.val]
+// CHECK:STDOUT:   %.loc6_1.9: ref %Always = temporary %.loc6_1.2, %.loc6_1.8 [concrete = constants.%.302]
+// CHECK:STDOUT:   %.loc6_1.10: %Always = acquire_value %.loc6_1.9 [concrete = constants.%Always.val]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: class @Always {
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.discriminant [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %.loc6_1.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:   %.loc6_1.2: %empty_tuple.type = converted %.loc6_1.1, %empty_tuple [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc6_1.3: %struct_type.discriminant = struct_literal (%.loc6_1.2) [concrete = constants.%struct]
-// CHECK:STDOUT:   %.loc6_1.4: ref %Always = temporary_storage
-// CHECK:STDOUT:   %.loc6_1.5: ref %empty_tuple.type = class_element_access %.loc6_1.4, element0
-// CHECK:STDOUT:   %.loc6_1.6: init %empty_tuple.type to %.loc6_1.5 = tuple_init () [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc6_1.7: init %empty_tuple.type = converted %.loc6_1.2, %.loc6_1.6 [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc6_1.8: init %empty_tuple.type to %.loc6_1.5 = in_place_init %.loc6_1.7 [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc6_1.9: init %Always to %.loc6_1.4 = class_init (%.loc6_1.8) [concrete = constants.%Always.val]
-// CHECK:STDOUT:   %.loc6_1.10: init %Always = converted %.loc6_1.3, %.loc6_1.9 [concrete = constants.%Always.val]
-// CHECK:STDOUT:   %.loc6_1.11: ref %Always = temporary %.loc6_1.4, %.loc6_1.10 [concrete = constants.%.302]
-// CHECK:STDOUT:   %.loc6_1.12: %Always = acquire_value %.loc6_1.11 [concrete = constants.%Always.val]
-// CHECK:STDOUT:   %Sunny: %Always = alias_binding Sunny, %.loc6_1.12 [concrete = constants.%Always.val]
+// CHECK:STDOUT:   %Sunny.decl: %Always = alias_decl @Sunny [concrete = constants.%Always.val]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = constants.%Always
-// CHECK:STDOUT:   .Sunny = %Sunny
+// CHECK:STDOUT:   .Sunny = %Sunny.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Always.ref: type = name_ref Always, file.%Always.decl [concrete = constants.%Always]
-// CHECK:STDOUT:   %Sunny.ref: %Always = name_ref Sunny, @Always.%Sunny [concrete = constants.%Always.val]
+// CHECK:STDOUT:   %Sunny.ref: %Always = name_ref Sunny, @Always.%Sunny.decl [concrete = constants.%Always.val]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -257,116 +260,128 @@ let never: Never = {};
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: alias @Less = %.loc5_7.8 in {
+// CHECK:STDOUT:   %.loc5_7.1: %struct_type.discriminant = struct_literal (@Ordering.%.loc5_7.2) [concrete = constants.%struct.9be]
+// CHECK:STDOUT:   %impl.elem0: %.0d2 = impl_witness_access constants.%Copy.impl_witness.934, element0 [concrete = constants.%UInt.as.Copy.impl.Op.1cd]
+// CHECK:STDOUT:   %bound_method.loc5_7.1: <bound method> = bound_method @Ordering.%.loc5_7.2, %impl.elem0 [concrete = constants.%UInt.as.Copy.impl.Op.bound.87e]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @UInt.as.Copy.impl.Op(constants.%int_2.ecc) [concrete = constants.%UInt.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc5_7.2: <bound method> = bound_method @Ordering.%.loc5_7.2, %specific_fn [concrete = constants.%bound_method.50c]
+// CHECK:STDOUT:   %UInt.as.Copy.impl.Op.call: init %u2 = call %bound_method.loc5_7.2(@Ordering.%.loc5_7.2) [concrete = constants.%int_0.fdb]
+// CHECK:STDOUT:   %.loc5_7.2: ref %Ordering = temporary_storage
+// CHECK:STDOUT:   %.loc5_7.3: ref %u2 = class_element_access %.loc5_7.2, element0
+// CHECK:STDOUT:   %.loc5_7.4: init %u2 to %.loc5_7.3 = in_place_init %UInt.as.Copy.impl.Op.call [concrete = constants.%int_0.fdb]
+// CHECK:STDOUT:   %.loc5_7.5: init %Ordering to %.loc5_7.2 = class_init (%.loc5_7.4) [concrete = constants.%Ordering.val.cff]
+// CHECK:STDOUT:   %.loc5_7.6: init %Ordering = converted %.loc5_7.1, %.loc5_7.5 [concrete = constants.%Ordering.val.cff]
+// CHECK:STDOUT:   %.loc5_7.7: ref %Ordering = temporary %.loc5_7.2, %.loc5_7.6 [concrete = constants.%.51f]
+// CHECK:STDOUT:   %.loc5_7.8: %Ordering = acquire_value %.loc5_7.7 [concrete = constants.%Ordering.val.cff]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @Equivalent = %.loc6_13.8 in {
+// CHECK:STDOUT:   %.loc6_13.1: %struct_type.discriminant = struct_literal (@Ordering.%.loc6_13.2) [concrete = constants.%struct.a72]
+// CHECK:STDOUT:   %impl.elem0: %.0d2 = impl_witness_access constants.%Copy.impl_witness.934, element0 [concrete = constants.%UInt.as.Copy.impl.Op.1cd]
+// CHECK:STDOUT:   %bound_method.loc6_13.1: <bound method> = bound_method @Ordering.%.loc6_13.2, %impl.elem0 [concrete = constants.%UInt.as.Copy.impl.Op.bound.b23]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @UInt.as.Copy.impl.Op(constants.%int_2.ecc) [concrete = constants.%UInt.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc6_13.2: <bound method> = bound_method @Ordering.%.loc6_13.2, %specific_fn [concrete = constants.%bound_method.5b0]
+// CHECK:STDOUT:   %UInt.as.Copy.impl.Op.call: init %u2 = call %bound_method.loc6_13.2(@Ordering.%.loc6_13.2) [concrete = constants.%int_1.cd4]
+// CHECK:STDOUT:   %.loc6_13.2: ref %Ordering = temporary_storage
+// CHECK:STDOUT:   %.loc6_13.3: ref %u2 = class_element_access %.loc6_13.2, element0
+// CHECK:STDOUT:   %.loc6_13.4: init %u2 to %.loc6_13.3 = in_place_init %UInt.as.Copy.impl.Op.call [concrete = constants.%int_1.cd4]
+// CHECK:STDOUT:   %.loc6_13.5: init %Ordering to %.loc6_13.2 = class_init (%.loc6_13.4) [concrete = constants.%Ordering.val.168]
+// CHECK:STDOUT:   %.loc6_13.6: init %Ordering = converted %.loc6_13.1, %.loc6_13.5 [concrete = constants.%Ordering.val.168]
+// CHECK:STDOUT:   %.loc6_13.7: ref %Ordering = temporary %.loc6_13.2, %.loc6_13.6 [concrete = constants.%.6c9]
+// CHECK:STDOUT:   %.loc6_13.8: %Ordering = acquire_value %.loc6_13.7 [concrete = constants.%Ordering.val.168]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @Greater = %.loc7_10.8 in {
+// CHECK:STDOUT:   %.loc7_10.1: %struct_type.discriminant = struct_literal (@Ordering.%.loc7_10.2) [concrete = constants.%struct.675]
+// CHECK:STDOUT:   %impl.elem0: %.0d2 = impl_witness_access constants.%Copy.impl_witness.934, element0 [concrete = constants.%UInt.as.Copy.impl.Op.1cd]
+// CHECK:STDOUT:   %bound_method.loc7_10.1: <bound method> = bound_method @Ordering.%.loc7_10.2, %impl.elem0 [concrete = constants.%UInt.as.Copy.impl.Op.bound.c11]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @UInt.as.Copy.impl.Op(constants.%int_2.ecc) [concrete = constants.%UInt.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc7_10.2: <bound method> = bound_method @Ordering.%.loc7_10.2, %specific_fn [concrete = constants.%bound_method.b4a]
+// CHECK:STDOUT:   %UInt.as.Copy.impl.Op.call: init %u2 = call %bound_method.loc7_10.2(@Ordering.%.loc7_10.2) [concrete = constants.%int_2.830]
+// CHECK:STDOUT:   %.loc7_10.2: ref %Ordering = temporary_storage
+// CHECK:STDOUT:   %.loc7_10.3: ref %u2 = class_element_access %.loc7_10.2, element0
+// CHECK:STDOUT:   %.loc7_10.4: init %u2 to %.loc7_10.3 = in_place_init %UInt.as.Copy.impl.Op.call [concrete = constants.%int_2.830]
+// CHECK:STDOUT:   %.loc7_10.5: init %Ordering to %.loc7_10.2 = class_init (%.loc7_10.4) [concrete = constants.%Ordering.val.b35]
+// CHECK:STDOUT:   %.loc7_10.6: init %Ordering = converted %.loc7_10.1, %.loc7_10.5 [concrete = constants.%Ordering.val.b35]
+// CHECK:STDOUT:   %.loc7_10.7: ref %Ordering = temporary %.loc7_10.2, %.loc7_10.6 [concrete = constants.%.14c]
+// CHECK:STDOUT:   %.loc7_10.8: %Ordering = acquire_value %.loc7_10.7 [concrete = constants.%Ordering.val.b35]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @Incomparable = %.loc9_1.8 in {
+// CHECK:STDOUT:   %.loc9_1.1: %struct_type.discriminant = struct_literal (@Ordering.%.loc9_1.2) [concrete = constants.%struct.58e]
+// CHECK:STDOUT:   %impl.elem0: %.0d2 = impl_witness_access constants.%Copy.impl_witness.934, element0 [concrete = constants.%UInt.as.Copy.impl.Op.1cd]
+// CHECK:STDOUT:   %bound_method.loc9_1.1: <bound method> = bound_method @Ordering.%.loc9_1.2, %impl.elem0 [concrete = constants.%UInt.as.Copy.impl.Op.bound.579]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @UInt.as.Copy.impl.Op(constants.%int_2.ecc) [concrete = constants.%UInt.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc9_1.2: <bound method> = bound_method @Ordering.%.loc9_1.2, %specific_fn [concrete = constants.%bound_method.c6e]
+// CHECK:STDOUT:   %UInt.as.Copy.impl.Op.call: init %u2 = call %bound_method.loc9_1.2(@Ordering.%.loc9_1.2) [concrete = constants.%int_3.d95]
+// CHECK:STDOUT:   %.loc9_1.2: ref %Ordering = temporary_storage
+// CHECK:STDOUT:   %.loc9_1.3: ref %u2 = class_element_access %.loc9_1.2, element0
+// CHECK:STDOUT:   %.loc9_1.4: init %u2 to %.loc9_1.3 = in_place_init %UInt.as.Copy.impl.Op.call [concrete = constants.%int_3.d95]
+// CHECK:STDOUT:   %.loc9_1.5: init %Ordering to %.loc9_1.2 = class_init (%.loc9_1.4) [concrete = constants.%Ordering.val.40a]
+// CHECK:STDOUT:   %.loc9_1.6: init %Ordering = converted %.loc9_1.1, %.loc9_1.5 [concrete = constants.%Ordering.val.40a]
+// CHECK:STDOUT:   %.loc9_1.7: ref %Ordering = temporary %.loc9_1.2, %.loc9_1.6 [concrete = constants.%.7f3]
+// CHECK:STDOUT:   %.loc9_1.8: %Ordering = acquire_value %.loc9_1.7 [concrete = constants.%Ordering.val.40a]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: class @Ordering {
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.discriminant [concrete = constants.%complete_type.b66]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0.5c6]
-// CHECK:STDOUT:   %impl.elem0.loc5_7.1: %.aad = impl_witness_access constants.%ImplicitAs.impl_witness.0bf, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.cb8]
-// CHECK:STDOUT:   %bound_method.loc5_7.1: <bound method> = bound_method %int_0, %impl.elem0.loc5_7.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.17c]
-// CHECK:STDOUT:   %specific_fn.loc5_7.1: <specific function> = specific_function %impl.elem0.loc5_7.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_2.ecc) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc5_7.2: <bound method> = bound_method %int_0, %specific_fn.loc5_7.1 [concrete = constants.%bound_method.254]
+// CHECK:STDOUT:   %impl.elem0.loc5: %.aad = impl_witness_access constants.%ImplicitAs.impl_witness.0bf, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.cb8]
+// CHECK:STDOUT:   %bound_method.loc5_7.1: <bound method> = bound_method %int_0, %impl.elem0.loc5 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.17c]
+// CHECK:STDOUT:   %specific_fn.loc5: <specific function> = specific_function %impl.elem0.loc5, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_2.ecc) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc5_7.2: <bound method> = bound_method %int_0, %specific_fn.loc5 [concrete = constants.%bound_method.254]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc5: init %u2 = call %bound_method.loc5_7.2(%int_0) [concrete = constants.%int_0.fdb]
 // CHECK:STDOUT:   %.loc5_7.1: %u2 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc5 [concrete = constants.%int_0.fdb]
 // CHECK:STDOUT:   %.loc5_7.2: %u2 = converted %int_0, %.loc5_7.1 [concrete = constants.%int_0.fdb]
-// CHECK:STDOUT:   %.loc5_7.3: %struct_type.discriminant = struct_literal (%.loc5_7.2) [concrete = constants.%struct.9be]
-// CHECK:STDOUT:   %impl.elem0.loc5_7.2: %.0d2 = impl_witness_access constants.%Copy.impl_witness.934, element0 [concrete = constants.%UInt.as.Copy.impl.Op.1cd]
-// CHECK:STDOUT:   %bound_method.loc5_7.3: <bound method> = bound_method %.loc5_7.2, %impl.elem0.loc5_7.2 [concrete = constants.%UInt.as.Copy.impl.Op.bound.87e]
-// CHECK:STDOUT:   %specific_fn.loc5_7.2: <specific function> = specific_function %impl.elem0.loc5_7.2, @UInt.as.Copy.impl.Op(constants.%int_2.ecc) [concrete = constants.%UInt.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc5_7.4: <bound method> = bound_method %.loc5_7.2, %specific_fn.loc5_7.2 [concrete = constants.%bound_method.50c]
-// CHECK:STDOUT:   %UInt.as.Copy.impl.Op.call.loc5: init %u2 = call %bound_method.loc5_7.4(%.loc5_7.2) [concrete = constants.%int_0.fdb]
-// CHECK:STDOUT:   %.loc5_7.4: ref %Ordering = temporary_storage
-// CHECK:STDOUT:   %.loc5_7.5: ref %u2 = class_element_access %.loc5_7.4, element0
-// CHECK:STDOUT:   %.loc5_7.6: init %u2 to %.loc5_7.5 = in_place_init %UInt.as.Copy.impl.Op.call.loc5 [concrete = constants.%int_0.fdb]
-// CHECK:STDOUT:   %.loc5_7.7: init %Ordering to %.loc5_7.4 = class_init (%.loc5_7.6) [concrete = constants.%Ordering.val.cff]
-// CHECK:STDOUT:   %.loc5_7.8: init %Ordering = converted %.loc5_7.3, %.loc5_7.7 [concrete = constants.%Ordering.val.cff]
-// CHECK:STDOUT:   %.loc5_7.9: ref %Ordering = temporary %.loc5_7.4, %.loc5_7.8 [concrete = constants.%.51f]
-// CHECK:STDOUT:   %.loc5_7.10: %Ordering = acquire_value %.loc5_7.9 [concrete = constants.%Ordering.val.cff]
-// CHECK:STDOUT:   %Less: %Ordering = alias_binding Less, %.loc5_7.10 [concrete = constants.%Ordering.val.cff]
+// CHECK:STDOUT:   %Less.decl: %Ordering = alias_decl @Less [concrete = constants.%Ordering.val.cff]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1.5b8]
-// CHECK:STDOUT:   %impl.elem0.loc6_13.1: %.aad = impl_witness_access constants.%ImplicitAs.impl_witness.0bf, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.cb8]
-// CHECK:STDOUT:   %bound_method.loc6_13.1: <bound method> = bound_method %int_1, %impl.elem0.loc6_13.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f43]
-// CHECK:STDOUT:   %specific_fn.loc6_13.1: <specific function> = specific_function %impl.elem0.loc6_13.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_2.ecc) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc6_13.2: <bound method> = bound_method %int_1, %specific_fn.loc6_13.1 [concrete = constants.%bound_method.ace]
+// CHECK:STDOUT:   %impl.elem0.loc6: %.aad = impl_witness_access constants.%ImplicitAs.impl_witness.0bf, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.cb8]
+// CHECK:STDOUT:   %bound_method.loc6_13.1: <bound method> = bound_method %int_1, %impl.elem0.loc6 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.f43]
+// CHECK:STDOUT:   %specific_fn.loc6: <specific function> = specific_function %impl.elem0.loc6, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_2.ecc) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc6_13.2: <bound method> = bound_method %int_1, %specific_fn.loc6 [concrete = constants.%bound_method.ace]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc6: init %u2 = call %bound_method.loc6_13.2(%int_1) [concrete = constants.%int_1.cd4]
 // CHECK:STDOUT:   %.loc6_13.1: %u2 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc6 [concrete = constants.%int_1.cd4]
 // CHECK:STDOUT:   %.loc6_13.2: %u2 = converted %int_1, %.loc6_13.1 [concrete = constants.%int_1.cd4]
-// CHECK:STDOUT:   %.loc6_13.3: %struct_type.discriminant = struct_literal (%.loc6_13.2) [concrete = constants.%struct.a72]
-// CHECK:STDOUT:   %impl.elem0.loc6_13.2: %.0d2 = impl_witness_access constants.%Copy.impl_witness.934, element0 [concrete = constants.%UInt.as.Copy.impl.Op.1cd]
-// CHECK:STDOUT:   %bound_method.loc6_13.3: <bound method> = bound_method %.loc6_13.2, %impl.elem0.loc6_13.2 [concrete = constants.%UInt.as.Copy.impl.Op.bound.b23]
-// CHECK:STDOUT:   %specific_fn.loc6_13.2: <specific function> = specific_function %impl.elem0.loc6_13.2, @UInt.as.Copy.impl.Op(constants.%int_2.ecc) [concrete = constants.%UInt.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc6_13.4: <bound method> = bound_method %.loc6_13.2, %specific_fn.loc6_13.2 [concrete = constants.%bound_method.5b0]
-// CHECK:STDOUT:   %UInt.as.Copy.impl.Op.call.loc6: init %u2 = call %bound_method.loc6_13.4(%.loc6_13.2) [concrete = constants.%int_1.cd4]
-// CHECK:STDOUT:   %.loc6_13.4: ref %Ordering = temporary_storage
-// CHECK:STDOUT:   %.loc6_13.5: ref %u2 = class_element_access %.loc6_13.4, element0
-// CHECK:STDOUT:   %.loc6_13.6: init %u2 to %.loc6_13.5 = in_place_init %UInt.as.Copy.impl.Op.call.loc6 [concrete = constants.%int_1.cd4]
-// CHECK:STDOUT:   %.loc6_13.7: init %Ordering to %.loc6_13.4 = class_init (%.loc6_13.6) [concrete = constants.%Ordering.val.168]
-// CHECK:STDOUT:   %.loc6_13.8: init %Ordering = converted %.loc6_13.3, %.loc6_13.7 [concrete = constants.%Ordering.val.168]
-// CHECK:STDOUT:   %.loc6_13.9: ref %Ordering = temporary %.loc6_13.4, %.loc6_13.8 [concrete = constants.%.6c9]
-// CHECK:STDOUT:   %.loc6_13.10: %Ordering = acquire_value %.loc6_13.9 [concrete = constants.%Ordering.val.168]
-// CHECK:STDOUT:   %Equivalent: %Ordering = alias_binding Equivalent, %.loc6_13.10 [concrete = constants.%Ordering.val.168]
+// CHECK:STDOUT:   %Equivalent.decl: %Ordering = alias_decl @Equivalent [concrete = constants.%Ordering.val.168]
 // CHECK:STDOUT:   %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2.ecc]
-// CHECK:STDOUT:   %impl.elem0.loc7_10.1: %.aad = impl_witness_access constants.%ImplicitAs.impl_witness.0bf, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.cb8]
-// CHECK:STDOUT:   %bound_method.loc7_10.1: <bound method> = bound_method %int_2, %impl.elem0.loc7_10.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.ba7]
-// CHECK:STDOUT:   %specific_fn.loc7_10.1: <specific function> = specific_function %impl.elem0.loc7_10.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_2.ecc) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc7_10.2: <bound method> = bound_method %int_2, %specific_fn.loc7_10.1 [concrete = constants.%bound_method.49b]
+// CHECK:STDOUT:   %impl.elem0.loc7: %.aad = impl_witness_access constants.%ImplicitAs.impl_witness.0bf, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.cb8]
+// CHECK:STDOUT:   %bound_method.loc7_10.1: <bound method> = bound_method %int_2, %impl.elem0.loc7 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.ba7]
+// CHECK:STDOUT:   %specific_fn.loc7: <specific function> = specific_function %impl.elem0.loc7, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_2.ecc) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc7_10.2: <bound method> = bound_method %int_2, %specific_fn.loc7 [concrete = constants.%bound_method.49b]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc7: init %u2 = call %bound_method.loc7_10.2(%int_2) [concrete = constants.%int_2.830]
 // CHECK:STDOUT:   %.loc7_10.1: %u2 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc7 [concrete = constants.%int_2.830]
 // CHECK:STDOUT:   %.loc7_10.2: %u2 = converted %int_2, %.loc7_10.1 [concrete = constants.%int_2.830]
-// CHECK:STDOUT:   %.loc7_10.3: %struct_type.discriminant = struct_literal (%.loc7_10.2) [concrete = constants.%struct.675]
-// CHECK:STDOUT:   %impl.elem0.loc7_10.2: %.0d2 = impl_witness_access constants.%Copy.impl_witness.934, element0 [concrete = constants.%UInt.as.Copy.impl.Op.1cd]
-// CHECK:STDOUT:   %bound_method.loc7_10.3: <bound method> = bound_method %.loc7_10.2, %impl.elem0.loc7_10.2 [concrete = constants.%UInt.as.Copy.impl.Op.bound.c11]
-// CHECK:STDOUT:   %specific_fn.loc7_10.2: <specific function> = specific_function %impl.elem0.loc7_10.2, @UInt.as.Copy.impl.Op(constants.%int_2.ecc) [concrete = constants.%UInt.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc7_10.4: <bound method> = bound_method %.loc7_10.2, %specific_fn.loc7_10.2 [concrete = constants.%bound_method.b4a]
-// CHECK:STDOUT:   %UInt.as.Copy.impl.Op.call.loc7: init %u2 = call %bound_method.loc7_10.4(%.loc7_10.2) [concrete = constants.%int_2.830]
-// CHECK:STDOUT:   %.loc7_10.4: ref %Ordering = temporary_storage
-// CHECK:STDOUT:   %.loc7_10.5: ref %u2 = class_element_access %.loc7_10.4, element0
-// CHECK:STDOUT:   %.loc7_10.6: init %u2 to %.loc7_10.5 = in_place_init %UInt.as.Copy.impl.Op.call.loc7 [concrete = constants.%int_2.830]
-// CHECK:STDOUT:   %.loc7_10.7: init %Ordering to %.loc7_10.4 = class_init (%.loc7_10.6) [concrete = constants.%Ordering.val.b35]
-// CHECK:STDOUT:   %.loc7_10.8: init %Ordering = converted %.loc7_10.3, %.loc7_10.7 [concrete = constants.%Ordering.val.b35]
-// CHECK:STDOUT:   %.loc7_10.9: ref %Ordering = temporary %.loc7_10.4, %.loc7_10.8 [concrete = constants.%.14c]
-// CHECK:STDOUT:   %.loc7_10.10: %Ordering = acquire_value %.loc7_10.9 [concrete = constants.%Ordering.val.b35]
-// CHECK:STDOUT:   %Greater: %Ordering = alias_binding Greater, %.loc7_10.10 [concrete = constants.%Ordering.val.b35]
+// CHECK:STDOUT:   %Greater.decl: %Ordering = alias_decl @Greater [concrete = constants.%Ordering.val.b35]
 // CHECK:STDOUT:   %int_3: Core.IntLiteral = int_value 3 [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:   %impl.elem0.loc9_1.1: %.aad = impl_witness_access constants.%ImplicitAs.impl_witness.0bf, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.cb8]
-// CHECK:STDOUT:   %bound_method.loc9_1.1: <bound method> = bound_method %int_3, %impl.elem0.loc9_1.1 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.0c8]
-// CHECK:STDOUT:   %specific_fn.loc9_1.1: <specific function> = specific_function %impl.elem0.loc9_1.1, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_2.ecc) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc9_1.2: <bound method> = bound_method %int_3, %specific_fn.loc9_1.1 [concrete = constants.%bound_method.be3]
+// CHECK:STDOUT:   %impl.elem0.loc9: %.aad = impl_witness_access constants.%ImplicitAs.impl_witness.0bf, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.cb8]
+// CHECK:STDOUT:   %bound_method.loc9_1.1: <bound method> = bound_method %int_3, %impl.elem0.loc9 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.0c8]
+// CHECK:STDOUT:   %specific_fn.loc9: <specific function> = specific_function %impl.elem0.loc9, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_2.ecc) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc9_1.2: <bound method> = bound_method %int_3, %specific_fn.loc9 [concrete = constants.%bound_method.be3]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc9: init %u2 = call %bound_method.loc9_1.2(%int_3) [concrete = constants.%int_3.d95]
 // CHECK:STDOUT:   %.loc9_1.1: %u2 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call.loc9 [concrete = constants.%int_3.d95]
 // CHECK:STDOUT:   %.loc9_1.2: %u2 = converted %int_3, %.loc9_1.1 [concrete = constants.%int_3.d95]
-// CHECK:STDOUT:   %.loc9_1.3: %struct_type.discriminant = struct_literal (%.loc9_1.2) [concrete = constants.%struct.58e]
-// CHECK:STDOUT:   %impl.elem0.loc9_1.2: %.0d2 = impl_witness_access constants.%Copy.impl_witness.934, element0 [concrete = constants.%UInt.as.Copy.impl.Op.1cd]
-// CHECK:STDOUT:   %bound_method.loc9_1.3: <bound method> = bound_method %.loc9_1.2, %impl.elem0.loc9_1.2 [concrete = constants.%UInt.as.Copy.impl.Op.bound.579]
-// CHECK:STDOUT:   %specific_fn.loc9_1.2: <specific function> = specific_function %impl.elem0.loc9_1.2, @UInt.as.Copy.impl.Op(constants.%int_2.ecc) [concrete = constants.%UInt.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc9_1.4: <bound method> = bound_method %.loc9_1.2, %specific_fn.loc9_1.2 [concrete = constants.%bound_method.c6e]
-// CHECK:STDOUT:   %UInt.as.Copy.impl.Op.call.loc9: init %u2 = call %bound_method.loc9_1.4(%.loc9_1.2) [concrete = constants.%int_3.d95]
-// CHECK:STDOUT:   %.loc9_1.4: ref %Ordering = temporary_storage
-// CHECK:STDOUT:   %.loc9_1.5: ref %u2 = class_element_access %.loc9_1.4, element0
-// CHECK:STDOUT:   %.loc9_1.6: init %u2 to %.loc9_1.5 = in_place_init %UInt.as.Copy.impl.Op.call.loc9 [concrete = constants.%int_3.d95]
-// CHECK:STDOUT:   %.loc9_1.7: init %Ordering to %.loc9_1.4 = class_init (%.loc9_1.6) [concrete = constants.%Ordering.val.40a]
-// CHECK:STDOUT:   %.loc9_1.8: init %Ordering = converted %.loc9_1.3, %.loc9_1.7 [concrete = constants.%Ordering.val.40a]
-// CHECK:STDOUT:   %.loc9_1.9: ref %Ordering = temporary %.loc9_1.4, %.loc9_1.8 [concrete = constants.%.7f3]
-// CHECK:STDOUT:   %.loc9_1.10: %Ordering = acquire_value %.loc9_1.9 [concrete = constants.%Ordering.val.40a]
-// CHECK:STDOUT:   %Incomparable: %Ordering = alias_binding Incomparable, %.loc9_1.10 [concrete = constants.%Ordering.val.40a]
+// CHECK:STDOUT:   %Incomparable.decl: %Ordering = alias_decl @Incomparable [concrete = constants.%Ordering.val.40a]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = constants.%Ordering
-// CHECK:STDOUT:   .Less = %Less
-// CHECK:STDOUT:   .Equivalent = %Equivalent
-// CHECK:STDOUT:   .Greater = %Greater
-// CHECK:STDOUT:   .Incomparable = %Incomparable
+// CHECK:STDOUT:   .Less = %Less.decl
+// CHECK:STDOUT:   .Equivalent = %Equivalent.decl
+// CHECK:STDOUT:   .Greater = %Greater.decl
+// CHECK:STDOUT:   .Incomparable = %Incomparable.decl
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Ordering.ref.loc11: type = name_ref Ordering, file.%Ordering.decl [concrete = constants.%Ordering]
-// CHECK:STDOUT:   %Less.ref: %Ordering = name_ref Less, @Ordering.%Less [concrete = constants.%Ordering.val.cff]
+// CHECK:STDOUT:   %Less.ref: %Ordering = name_ref Less, @Ordering.%Less.decl [concrete = constants.%Ordering.val.cff]
 // CHECK:STDOUT:   %Ordering.ref.loc12: type = name_ref Ordering, file.%Ordering.decl [concrete = constants.%Ordering]
-// CHECK:STDOUT:   %Equivalent.ref: %Ordering = name_ref Equivalent, @Ordering.%Equivalent [concrete = constants.%Ordering.val.168]
+// CHECK:STDOUT:   %Equivalent.ref: %Ordering = name_ref Equivalent, @Ordering.%Equivalent.decl [concrete = constants.%Ordering.val.168]
 // CHECK:STDOUT:   %Ordering.ref.loc13: type = name_ref Ordering, file.%Ordering.decl [concrete = constants.%Ordering]
-// CHECK:STDOUT:   %Greater.ref: %Ordering = name_ref Greater, @Ordering.%Greater [concrete = constants.%Ordering.val.b35]
+// CHECK:STDOUT:   %Greater.ref: %Ordering = name_ref Greater, @Ordering.%Greater.decl [concrete = constants.%Ordering.val.b35]
 // CHECK:STDOUT:   %Ordering.ref.loc14: type = name_ref Ordering, file.%Ordering.decl [concrete = constants.%Ordering]
-// CHECK:STDOUT:   %Incomparable.ref: %Ordering = name_ref Incomparable, @Ordering.%Incomparable [concrete = constants.%Ordering.val.40a]
+// CHECK:STDOUT:   %Incomparable.ref: %Ordering = name_ref Incomparable, @Ordering.%Incomparable.decl [concrete = constants.%Ordering.val.40a]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

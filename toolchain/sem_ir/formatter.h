@@ -104,6 +104,9 @@ class Formatter {
   auto FormatTopLevelScope(InstNamer::ScopeId scope_id,
                            llvm::ArrayRef<InstId> block) -> void;
 
+  // Formats an alias.
+  auto FormatAlias(AliasId id, const Alias& alias) -> void;
+
   // Formats a full class.
   auto FormatClass(ClassId id, const Class& class_info) -> void;
 

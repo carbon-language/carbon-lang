@@ -47,19 +47,18 @@ alias a = A({});
 
 let v: a = {} as A({});
 
+// --- alias_to_constant_address.carbon
+library "[[@TEST_NAME]]";
+
+var a: () = ();
+//@dump-sem-ir-begin
+alias b = &a;
+//@dump-sem-ir-end
+
 // --- fail_control_flow.carbon
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR:        ╭─┤ fail_control_flow.carbon:[[@LINE+18]]:11
-// CHECK:STDERR: ->     │ alias a = true or false;
-// CHECK:STDERR:        ·           ━━━┳━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: semantics TODO:
-// CHECK:STDERR:        · ┃        `Control flow expressions are currently only supported inside functions.`
-// CHECK:STDERR:        · ┃        [SemanticsTodo]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_control_flow.carbon:[[@LINE+9]]:11
 // CHECK:STDERR: ->     │ alias a = true or false;
 // CHECK:STDERR:        ·           ━━━━━━┳━━━━━━
@@ -209,6 +208,40 @@ impl alias B = Class;
 // CHECK:STDERR:
 extern alias C = Class;
 
+// --- fail_self_reference.carbon
+library "[[@TEST_NAME]]";
+
+// CHECK:STDERR:        ╭─┤ fail_self_reference.carbon:[[@LINE+13]]:11
+// CHECK:STDERR: ->     │ alias A = A;
+// CHECK:STDERR:        ·           ┳
+// CHECK:STDERR:        ·           ┗━━┫ error: name `A` not found [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_self_reference.carbon:[[@LINE+7]]:11
+// CHECK:STDERR: ->     │ alias A = A;
+// CHECK:STDERR:        ·       ┬   ┳
+// CHECK:STDERR:        ·       │   ┗━━┫ error: name `A` used before it was declared [NameUseBeforeDecl]
+// CHECK:STDERR:        ·       ╰────────┤ declared here [NameUseBeforeDeclNote]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = A;
+
+// --- fail_shadowed_name.carbon
+library "[[@TEST_NAME]]";
+
+class A {}
+
+class B {
+  // CHECK:STDERR:        ╭─┤ fail_shadowed_name.carbon:[[@LINE+7]]:13
+  // CHECK:STDERR: ->     │   alias A = A;
+  // CHECK:STDERR:        ·         ┬   ┳
+  // CHECK:STDERR:        ·         │   ┗━━┫ error: name `A` used before it was declared [NameUseBeforeDecl]
+  // CHECK:STDERR:        ·         ╰────────┤ declared here [NameUseBeforeDeclNote]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  alias A = A;
+}
+
 // CHECK:STDOUT: --- alias.carbon = $alias
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -217,8 +250,11 @@ extern alias C = Class;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
-// CHECK:STDOUT:   %C.ref: type = name_ref C, %C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %c: type = alias_binding c, %C.ref [concrete = constants.%C]
+// CHECK:STDOUT:   %c.decl: type = alias_decl @c [concrete = constants.%C]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @c = %C.ref in {
+// CHECK:STDOUT:   %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {
@@ -240,17 +276,26 @@ extern alias C = Class;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
-// CHECK:STDOUT:   %C.ref: type = name_ref C, %C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %a: type = alias_binding a, %C.ref [concrete = constants.%C]
-// CHECK:STDOUT:   %a.ref: type = name_ref a, %a [concrete = constants.%C]
-// CHECK:STDOUT:   %b: type = alias_binding b, %a.ref [concrete = constants.%C]
-// CHECK:STDOUT:   %b.ref: type = name_ref b, %b [concrete = constants.%C]
-// CHECK:STDOUT:   %c: type = alias_binding c, %b.ref [concrete = constants.%C]
-// CHECK:STDOUT:   %c.ref: type = name_ref c, %c [concrete = constants.%C]
+// CHECK:STDOUT:   %a.decl: type = alias_decl @a [concrete = constants.%C]
+// CHECK:STDOUT:   %b.decl: type = alias_decl @b [concrete = constants.%C]
+// CHECK:STDOUT:   %c.decl: type = alias_decl @c [concrete = constants.%C]
+// CHECK:STDOUT:   %c.ref: type = name_ref c, %c.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %d: %C = wrapper_binding d, @__global_init.%.loc10_13.6
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %d.patt: %pattern_type = value_binding_pattern d [concrete = constants.%d.patt]
 // CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @a = %C.ref in {
+// CHECK:STDOUT:   %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @b = %a.ref in {
+// CHECK:STDOUT:   %a.ref: type = name_ref a, file.%a.decl [concrete = constants.%C]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @c = %b.ref in {
+// CHECK:STDOUT:   %b.ref: type = name_ref b, file.%b.decl [concrete = constants.%C]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {
@@ -276,11 +321,37 @@ extern alias C = Class;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
-// CHECK:STDOUT:   %A.ref: %A.type = name_ref A, %A.decl [concrete = constants.%A.generic]
+// CHECK:STDOUT:   %a.decl: type = alias_decl @a [concrete = constants.%A.e9e]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @a = %A in {
+// CHECK:STDOUT:   %A.ref: %A.type = name_ref A, file.%A.decl [concrete = constants.%A.generic]
 // CHECK:STDOUT:   %.loc7_14: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:   %.loc7_15: type = converted %.loc7_14, constants.%empty_struct_type [concrete = constants.%empty_struct_type]
 // CHECK:STDOUT:   %A: type = class_type @A, @A(constants.%empty_struct_type) [concrete = constants.%A.e9e]
-// CHECK:STDOUT:   %a: type = alias_binding a, %A [concrete = constants.%A.e9e]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @__global_init() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- alias_to_constant_address.carbon = $alias_to_constant_address
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
+// CHECK:STDOUT:   %ptr: type = ptr_type %empty_tuple.type [concrete]
+// CHECK:STDOUT:   %addr: %ptr = addr_of file.%a.var [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   %b.decl: %ptr = alias_decl @b [concrete = constants.%addr]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @b = %addr in {
+// CHECK:STDOUT:   %a.ref: ref %empty_tuple.type = name_ref a, file.%a [concrete = file.%a.var]
+// CHECK:STDOUT:   %addr: %ptr = addr_of %a.ref [concrete = constants.%addr]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {

@@ -60,7 +60,7 @@ let min: i32 = SubCharCharToI32('\u{0}', '\u{10FFFF}');
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
-// CHECK:STDOUT:   %IntLiteral.ref.loc24: type = name_ref IntLiteral, %IntLiteral [concrete = Core.IntLiteral]
+// CHECK:STDOUT:   %IntLiteral.ref.loc24: type = name_ref IntLiteral, %IntLiteral.decl [concrete = Core.IntLiteral]
 // CHECK:STDOUT:   %a: Core.IntLiteral = wrapper_binding a, @__global_init.%.loc24_53.2
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.dc0 = value_binding_pattern a [concrete = constants.%a.patt.b0e]
@@ -70,7 +70,7 @@ let min: i32 = SubCharCharToI32('\u{0}', '\u{10FFFF}');
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %b.patt: %pattern_type.d94 = value_binding_pattern b [concrete = constants.%b.patt.e34]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %IntLiteral.ref.loc26: type = name_ref IntLiteral, %IntLiteral [concrete = Core.IntLiteral]
+// CHECK:STDOUT:   %IntLiteral.ref.loc26: type = name_ref IntLiteral, %IntLiteral.decl [concrete = Core.IntLiteral]
 // CHECK:STDOUT:   %c: Core.IntLiteral = wrapper_binding c, @__global_init.%.loc26_53.2
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %c.patt: %pattern_type.dc0 = value_binding_pattern c [concrete = constants.%c.patt]

@@ -44,7 +44,10 @@ static auto GetImportName(const SemIR::File& import_sem_ir,
                           SemIR::Inst import_inst)
     -> std::pair<SemIR::NameId, SemIR::NameScopeId> {
   CARBON_KIND_SWITCH(import_inst) {
-    case SemIR::AliasBinding::Kind:
+    case CARBON_KIND(SemIR::AliasDecl alias_decl): {
+      return GetImportNameForEntity(
+          import_sem_ir.aliases().Get(alias_decl.alias_id));
+    }
     case SemIR::SymbolicBinding::Kind:
     case SemIR::WrapperBinding::Kind:
     case SemIR::ExportDecl::Kind: {

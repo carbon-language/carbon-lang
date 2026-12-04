@@ -117,10 +117,10 @@ class InstNamer {
 
   // Entities whose scopes get entries from `ScopeId`.
   using ScopeIdTypeEnum =
-      TypeEnum<AssociatedConstantId, ClassId, CppOverloadSetId, FunctionId,
-               ImplId, InterfaceId, InterfaceWithSelfId, NamedConstraintId,
-               NamedConstraintWithSelfId, ObserveId, RequireImplsId,
-               SpecificInterfaceId, VtableId>;
+      TypeEnum<AliasId, AssociatedConstantId, ClassId, CppOverloadSetId,
+               FunctionId, ImplId, InterfaceId, InterfaceWithSelfId,
+               NamedConstraintId, NamedConstraintWithSelfId, ObserveId,
+               RequireImplsId, SpecificInterfaceId, VtableId>;
 
   // Construct the instruction namer, and assign names to all instructions in
   // the provided file. `*sem_ir` must be complete.
@@ -132,7 +132,9 @@ class InstNamer {
     requires ScopeIdTypeEnum::Contains<IdT>
   auto GetScopeFor(IdT id) const -> ScopeId {
     int32_t index;
-    if constexpr (std::is_same_v<IdT, ClassId>) {
+    if constexpr (std::is_same_v<IdT, AliasId>) {
+      index = sem_ir_->aliases().GetRawIndex(id);
+    } else if constexpr (std::is_same_v<IdT, ClassId>) {
       index = sem_ir_->classes().GetRawIndex(id);
     } else if constexpr (std::is_same_v<IdT, CppOverloadSetId>) {
       index = sem_ir_->cpp_overload_sets().GetRawIndex(id);
@@ -261,6 +263,7 @@ class InstNamer {
   auto PushGeneric(ScopeId scope_id, GenericId generic_id) -> void;
 
   // Names an entity, and pushes processing of its blocks.
+  auto PushEntity(AliasId alias_id, ScopeId scope_id, Scope& scope) -> void;
   auto PushEntity(AssociatedConstantId associated_constant_id, ScopeId scope_id,
                   Scope& scope) -> void;
   auto PushEntity(ClassId class_id, ScopeId scope_id, Scope& scope) -> void;

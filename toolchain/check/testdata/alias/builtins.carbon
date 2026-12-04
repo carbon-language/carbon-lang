@@ -45,8 +45,11 @@ let a_test: bool = a;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
+// CHECK:STDOUT:   %a.decl: type = alias_decl @a [concrete = constants.%i32]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @a = %i32 in {
 // CHECK:STDOUT:   %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:   %a: type = alias_binding a, %i32 [concrete = constants.%i32]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- bool.carbon = $bool.2
@@ -56,8 +59,11 @@ let a_test: bool = a;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
+// CHECK:STDOUT:   %b.decl: type = alias_decl @b [concrete = bool]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @b = %.loc5 in {
 // CHECK:STDOUT:   %.loc5: type = type_literal bool [concrete = bool]
-// CHECK:STDOUT:   %b: type = alias_binding b, %.loc5 [concrete = bool]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- bool_value.carbon = $bool_value
@@ -70,8 +76,7 @@ let a_test: bool = a;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
-// CHECK:STDOUT:   %false: bool = bool_literal false [concrete = constants.%false]
-// CHECK:STDOUT:   %a: bool = alias_binding a, %false [concrete = constants.%false]
+// CHECK:STDOUT:   %a.decl: bool = alias_decl @a [concrete = constants.%false]
 // CHECK:STDOUT:   %.loc7: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:   %a_test: bool = wrapper_binding a_test, @__global_init.%a.ref
 // CHECK:STDOUT:   name_binding_decl {
@@ -79,9 +84,13 @@ let a_test: bool = a;
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: alias @a = %false in {
+// CHECK:STDOUT:   %false: bool = bool_literal false [concrete = constants.%false]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %a.ref: bool = name_ref a, file.%a [concrete = constants.%false]
+// CHECK:STDOUT:   %a.ref: bool = name_ref a, file.%a.decl [concrete = constants.%false]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

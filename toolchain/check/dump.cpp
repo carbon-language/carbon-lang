@@ -44,6 +44,11 @@ LLVM_DUMP_METHOD static auto Dump(const Context& context, Parse::NodeId node_id)
 }
 
 LLVM_DUMP_METHOD static auto Dump(const Context& context,
+                                  SemIR::AliasId alias_id) -> std::string {
+  return SemIR::Dump(context.sem_ir(), alias_id);
+}
+
+LLVM_DUMP_METHOD static auto Dump(const Context& context,
                                   SemIR::RawBundleId bundle_id) -> std::string {
   return SemIR::Dump(context.sem_ir(), bundle_id);
 }

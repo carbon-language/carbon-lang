@@ -162,6 +162,13 @@ class InstNamer::NamingContext {
     inst_namer_->PushBlockId(scope_id, block_id);
   }
 
+  // Pushes all instructions in an expression region, by ID.
+  auto PushExprRegionId(ScopeId scope_id, ExprRegionId region_id) -> void {
+    for (auto block_id : sem_ir().expr_regions().Get(region_id).block_ids) {
+      PushBlockId(scope_id, block_id);
+    }
+  }
+
   // Names the instruction as an entity. May push processing of the entity.
   template <typename EntityIdT>
   auto AddEntityNameAndMaybePush(EntityIdT id, llvm::StringRef suffix = "")
@@ -236,6 +243,10 @@ auto InstNamer::GetScopeIdOffset(ScopeIdTypeEnum id_enum) const -> int {
   switch (id_enum) {
     case ScopeIdTypeEnum::None:
       // `None` will be getting a full count of scopes.
+
+      offset += sem_ir_->aliases().size();
+      [[fallthrough]];
+    case ScopeIdTypeEnum::For<AliasId>:
 
       offset += sem_ir_->associated_constants().size();
       [[fallthrough]];
@@ -571,6 +582,15 @@ auto InstNamer::PushGeneric(ScopeId scope_id, GenericId generic_id) -> void {
   // Push blocks in reverse order.
   PushBlockId(scope_id, generic.definition_block_id);
   PushBlockId(scope_id, generic.decl_block_id);
+}
+
+auto InstNamer::PushEntity(AliasId alias_id, ScopeId scope_id, Scope& scope)
+    -> void {
+  const auto& alias = sem_ir_->aliases().Get(alias_id);
+  LocId alias_loc(alias.latest_decl_id());
+  scope.name = globals_.AllocateName(
+      *this, alias_loc, sem_ir_->names().GetIRBaseName(alias.name_id).str());
+  PushGeneric(scope_id, alias.generic_id);
 }
 
 auto InstNamer::PushEntity(AssociatedConstantId associated_constant_id,
@@ -987,6 +1007,13 @@ auto InstNamer::NamingContext::NameInst() -> void {
       AddInstName("array_type");
       return;
     }
+    case CARBON_KIND(AliasDecl inst): {
+      AddEntityNameAndMaybePush(inst.alias_id, ".decl");
+      auto alias_scope_id = inst_namer_->GetScopeFor(inst.alias_id);
+      PushExprRegionId(alias_scope_id,
+                       sem_ir().aliases().Get(inst.alias_id).target_region_id);
+      return;
+    }
     case CARBON_KIND(AssociatedConstantDecl inst): {
       AddEntityNameAndMaybePush(inst.assoc_const_id);
       PushBlockId(inst_namer_->GetScopeFor(inst.assoc_const_id),
@@ -1099,10 +1126,7 @@ auto InstNamer::NamingContext::NameInst() -> void {
       return;
     }
     case CARBON_KIND(ExprPattern inst): {
-      for (auto block_id :
-           sem_ir().expr_regions().Get(inst.expr_region_id).block_ids) {
-        PushBlockId(scope_id_, block_id);
-      }
+      PushExprRegionId(scope_id_, inst.expr_region_id);
       AddInstName("expr_patt");
       return;
     }
@@ -1171,10 +1195,7 @@ auto InstNamer::NamingContext::NameInst() -> void {
       return;
     }
     case CARBON_KIND(FieldDecl inst): {
-      for (auto block_id :
-           sem_ir().expr_regions().Get(inst.type_region_id).block_ids) {
-        PushBlockId(scope_id_, block_id);
-      }
+      PushExprRegionId(scope_id_, inst.type_region_id);
       AddInstName("field_decl");
       return;
     }
@@ -1562,10 +1583,7 @@ auto InstNamer::NamingContext::NameInst() -> void {
       return;
     }
     case CARBON_KIND(TypeOf inst): {
-      for (auto block_id :
-           sem_ir().expr_regions().Get(inst.operand_region_id).block_ids) {
-        PushBlockId(scope_id_, block_id);
-      }
+      PushExprRegionId(scope_id_, inst.operand_region_id);
       AddInstName("");
       return;
     }

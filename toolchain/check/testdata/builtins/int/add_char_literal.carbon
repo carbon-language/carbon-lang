@@ -102,7 +102,7 @@ let c: CharLiteral = AddIntChar(Negate(98), 'a');
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
-// CHECK:STDOUT:   %CharLiteral.ref: type = name_ref CharLiteral, %CharLiteral [concrete = Core.CharLiteral]
+// CHECK:STDOUT:   %CharLiteral.ref: type = name_ref CharLiteral, %CharLiteral.decl [concrete = Core.CharLiteral]
 // CHECK:STDOUT:   %a: Core.CharLiteral = wrapper_binding a, @__global_init.%.loc12_39.2
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.8c6 = value_binding_pattern a [concrete = constants.%a.patt]

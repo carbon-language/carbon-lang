@@ -48,6 +48,7 @@ auto DumpRequireImplsSummary(const File& file, RequireImplsId require_impls_id)
     -> std::string;
 
 auto Dump(const File& file) -> std::string;
+auto Dump(const File& file, AliasId alias_id) -> std::string;
 auto Dump(const File& file, RawBundleId bundle_id) -> std::string;
 auto Dump(const File& file, GeneratedFunctionId generated_function_id)
     -> std::string;

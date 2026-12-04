@@ -542,6 +542,13 @@ class C(T: type);
 // CHECK:STDERR:
 alias A(U: type) = C(U);
 
+// CHECK:STDERR:        ╭─┤ fail_todo_generic_alias_preserves_self.carbon:[[@LINE+7]]:29
+// CHECK:STDERR: ->     │ fn F(unused T: I where C == A(.Self)) {}
+// CHECK:STDERR:        ·                             ━━━━┳━━━
+// CHECK:STDERR:        ·                                 ┗━━┫ error: value of type `type` is not callable
+// CHECK:STDERR:        ·                                    ┃        [CallToNonCallable]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn F(unused T: I where C == A(.Self)) {}
 
 // --- fail_generic_alias_without_self.carbon
@@ -563,6 +570,13 @@ alias A(U: type) = C;
 
 // TODO: Once we can write a generic alias, this should become an error because
 // there is no constraint against `.Self`.
+// CHECK:STDERR:        ╭─┤ fail_generic_alias_without_self.carbon:[[@LINE+7]]:29
+// CHECK:STDERR: ->     │ fn F(unused T: I where C == A(.Self)) {}
+// CHECK:STDERR:        ·                             ━━━━┳━━━
+// CHECK:STDERR:        ·                                 ┗━━┫ error: value of type `type` is not callable
+// CHECK:STDERR:        ·                                    ┃        [CallToNonCallable]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn F(unused T: I where C == A(.Self)) {}
 
 // CHECK:STDOUT: --- success.carbon = $success

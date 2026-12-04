@@ -31,6 +31,7 @@ using IdKind = TypeEnum<
     // From sem_ir/ids.h.
     AbsoluteInstBlockId,
     AbsoluteInstId,
+    AliasId,
     AnyRawId,
     AssociatedConstantId,
     BoolValue,

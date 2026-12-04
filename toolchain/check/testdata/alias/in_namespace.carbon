@@ -61,10 +61,13 @@ fn F() -> {} {
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %NS: <namespace> = namespace [concrete] {
 // CHECK:STDOUT:     .C = <poisoned>
-// CHECK:STDOUT:     .a = %a
+// CHECK:STDOUT:     .a = %a.decl
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %C.ref: type = name_ref C, %C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %a: type = alias_binding a, %C.ref [concrete = constants.%C]
+// CHECK:STDOUT:   %a.decl: type = alias_decl @a [concrete = constants.%C]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @a = %C.ref in {
+// CHECK:STDOUT:   %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {

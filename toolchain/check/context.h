@@ -394,6 +394,10 @@ class Context {
     return identified_facet_types_;
   }
 
+  auto alias_name_stack() -> llvm::SmallVector<NameComponent>& {
+    return alias_name_stack_;
+  }
+
   // --------------------------------------------------------------------------
   // Directly expose SemIR::File data accessors for brevity in calls.
   // --------------------------------------------------------------------------
@@ -418,6 +422,7 @@ class Context {
     return sem_ir().generated_functions();
   }
   auto thunks() -> SemIR::ThunkStore& { return sem_ir().thunks(); }
+  auto aliases() -> SemIR::AliasStore& { return sem_ir().aliases(); }
   auto classes() -> SemIR::ClassStore& { return sem_ir().classes(); }
   auto fields() -> SemIR::FieldStore& { return sem_ir().fields(); }
   auto vtables() -> SemIR::VtableStore& { return sem_ir().vtables(); }
@@ -705,6 +710,15 @@ class Context {
 
   // Storage for identified facet types.
   IdentifiedFacetTypeStore identified_facet_types_;
+
+  // Stack of pending alias names. We need this to propagate information from
+  // the `=` (where we create the `Alias` object) to the end of the alias
+  // definition (where we add the alias to name lookup).
+  //
+  // TODO: see if there's a cleaner solution to this problem. In particular,
+  // can we add the alias to lookup at the `=` in some sort of tentative form,
+  // such that uses of it are diagnosed until the end of the alias definition?
+  llvm::SmallVector<NameComponent> alias_name_stack_;
 };
 
 inline constexpr Context::FormExpr Context::FormExpr::Error = {

@@ -129,6 +129,10 @@ auto Formatter::Format() -> void {
     FormatImpl(id, impl);
   }
 
+  for (const auto& [id, alias] : sem_ir_->aliases().enumerate()) {
+    FormatAlias(id, alias);
+  }
+
   for (const auto& [id, class_info] : sem_ir_->classes().enumerate()) {
     FormatClass(id, class_info);
   }
@@ -332,6 +336,21 @@ auto Formatter::FormatTopLevelScope(InstNamer::ScopeId scope_id,
   indent_ -= 2;
 
   chunks_.FormatChildContent(scope_chunk, [&] { out() << "}\n"; });
+}
+
+auto Formatter::FormatAlias(AliasId id, const Alias& alias) -> void {
+  if (!ShouldFormatEntity(alias)) {
+    return;
+  }
+
+  PrepareToFormatDecl(alias.first_owning_decl_id);
+  FormatEntityStart("alias", alias, id);
+
+  llvm::SaveAndRestore alias_scope(scope_, inst_namer_.GetScopeFor(id));
+  out() << " = ";
+  FormatArg(alias.target_region_id);
+  out() << "\n";
+  FormatEntityEnd(alias.generic_id);
 }
 
 auto Formatter::FormatClass(ClassId id, const Class& class_info) -> void {
@@ -1125,6 +1144,10 @@ auto Formatter::FormatInstArgAndKind(IdAndKind arg_and_kind) -> void {
 
 auto Formatter::FormatInstRhs(Inst inst) -> void {
   CARBON_KIND_SWITCH(inst) {
+    case CARBON_KIND(AliasDecl alias_decl): {
+      FormatArgs(alias_decl.alias_id);
+      return;
+    }
     case CARBON_KIND_ANY(AnyAggregateInit, init): {
       FormatArgs(init.elements_id);
       return;

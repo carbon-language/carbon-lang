@@ -50,23 +50,21 @@ impl AC as AI {}
 // CHECK:STDOUT:   package: <namespace> = namespace [concrete] {
 // CHECK:STDOUT:     .I = %I.decl
 // CHECK:STDOUT:     .C = %C.decl
-// CHECK:STDOUT:     .AI = %AI
-// CHECK:STDOUT:     .AC = %AC
+// CHECK:STDOUT:     .AI = %AI.decl
+// CHECK:STDOUT:     .AC = %AC.decl
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %I.decl: type = interface_decl @I [concrete = constants.%I.type] {} {}
 // CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
-// CHECK:STDOUT:   %I.ref: type = name_ref I, %I.decl [concrete = constants.%I.type]
-// CHECK:STDOUT:   %AI: type = alias_binding AI, %I.ref [concrete = constants.%I.type]
-// CHECK:STDOUT:   %C.ref: type = name_ref C, %C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %AC: type = alias_binding AC, %C.ref [concrete = constants.%C]
+// CHECK:STDOUT:   %AI.decl: type = alias_decl @AI [concrete = constants.%I.type]
+// CHECK:STDOUT:   %AC.decl: type = alias_decl @AC [concrete = constants.%C]
 // CHECK:STDOUT:   impl_decl @C.as.I.impl.acf129.1 [concrete] {} {
-// CHECK:STDOUT:     %AC.ref: type = name_ref AC, file.%AC [concrete = constants.%C]
-// CHECK:STDOUT:     %AI.ref: type = name_ref AI, file.%AI [concrete = constants.%I.type]
+// CHECK:STDOUT:     %AC.ref: type = name_ref AC, file.%AC.decl [concrete = constants.%C]
+// CHECK:STDOUT:     %AI.ref: type = name_ref AI, file.%AI.decl [concrete = constants.%I.type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc21: <witness> = impl_self_witness @C.as.I.impl.acf129.1.%AC.ref, @I [symbolic_self = constants.%.b7f]
 // CHECK:STDOUT:   impl_decl @C.as.I.impl.acf129.2 [concrete] {} {
-// CHECK:STDOUT:     %AC.ref: type = name_ref AC, file.%AC [concrete = constants.%C]
-// CHECK:STDOUT:     %AI.ref: type = name_ref AI, file.%AI [concrete = constants.%I.type]
+// CHECK:STDOUT:     %AC.ref: type = name_ref AC, file.%AC.decl [concrete = constants.%C]
+// CHECK:STDOUT:     %AI.ref: type = name_ref AI, file.%AI.decl [concrete = constants.%I.type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc33: <witness> = impl_self_witness @C.as.I.impl.acf129.2.%AC.ref, @I [symbolic_self = constants.%.b7f]
 // CHECK:STDOUT: }
@@ -95,6 +93,14 @@ impl AC as AI {}
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   extend %AI.ref
 // CHECK:STDOUT:   witness = <error>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @AI = %I.ref in {
+// CHECK:STDOUT:   %I.ref: type = name_ref I, file.%I.decl [concrete = constants.%I.type]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @AC = %C.ref in {
+// CHECK:STDOUT:   %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {

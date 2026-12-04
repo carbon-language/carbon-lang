@@ -258,7 +258,7 @@ fn Test() {
 // CHECK:STDOUT: fn @Test(%c.param: %C) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %BoundMethodType.ref.loc15: type = name_ref BoundMethodType, %BoundMethodType [concrete = <bound method>]
+// CHECK:STDOUT:   %BoundMethodType.ref.loc15: type = name_ref BoundMethodType, %BoundMethodType.decl [concrete = <bound method>]
 // CHECK:STDOUT:   %Core.ref.loc15: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %SubobjectDestroy.ref: type = name_ref SubobjectDestroy, imports.%Core.SubobjectDestroy [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %SubobjectDestroy.facet: %SubobjectDestroy.type = facet_value %BoundMethodType.ref.loc15, (constants.%custom_witness.b80) [concrete = constants.%SubobjectDestroy.facet.ba3]
@@ -266,10 +266,10 @@ fn Test() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %x.var: ref <bound method> = var_storage %x.var_patt
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, %Make.decl [concrete = constants.%Make]
-// CHECK:STDOUT:   %c.ref.loc22: %C = name_ref c, %c
-// CHECK:STDOUT:   %Make.call: init <bound method> = call %Make.ref(%c.ref.loc22)
+// CHECK:STDOUT:   %c.ref: %C = name_ref c, %c
+// CHECK:STDOUT:   %Make.call: init <bound method> = call %Make.ref(%c.ref)
 // CHECK:STDOUT:   assign %x.var, %Make.call
-// CHECK:STDOUT:   %BoundMethodType.ref.loc22: type = name_ref BoundMethodType, %BoundMethodType [concrete = <bound method>]
+// CHECK:STDOUT:   %BoundMethodType.ref.loc22: type = name_ref BoundMethodType, %BoundMethodType.decl [concrete = <bound method>]
 // CHECK:STDOUT:   %x: ref <bound method> = wrapper_binding x, %x.var
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.061 = ref_binding_pattern x [concrete = constants.%x.patt]
@@ -319,7 +319,7 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Test() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %BoundMethodType.ref.loc13: type = name_ref BoundMethodType, file.%BoundMethodType [concrete = <bound method>]
+// CHECK:STDOUT:   %BoundMethodType.ref.loc13: type = name_ref BoundMethodType, file.%BoundMethodType.decl [concrete = <bound method>]
 // CHECK:STDOUT:   %Core.ref.loc13: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %SubobjectDestroy.ref: type = name_ref SubobjectDestroy, imports.%Core.SubobjectDestroy [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %SubobjectDestroy.facet: %SubobjectDestroy.type = facet_value %BoundMethodType.ref.loc13, (constants.%custom_witness.b80) [concrete = constants.%SubobjectDestroy.facet.ba3]
@@ -329,7 +329,7 @@ fn Test() {
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
 // CHECK:STDOUT:   %Make.call: init <bound method> = call %Make.ref()
 // CHECK:STDOUT:   assign %x.var, %Make.call
-// CHECK:STDOUT:   %BoundMethodType.ref.loc20: type = name_ref BoundMethodType, file.%BoundMethodType [concrete = <bound method>]
+// CHECK:STDOUT:   %BoundMethodType.ref.loc20: type = name_ref BoundMethodType, file.%BoundMethodType.decl [concrete = <bound method>]
 // CHECK:STDOUT:   %x: ref <bound method> = wrapper_binding x, %x.var
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.061 = ref_binding_pattern x [concrete = constants.%x.patt]
@@ -379,7 +379,7 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Test() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %FormType.ref.loc18: type = name_ref FormType, file.%FormType [concrete = Core.Form]
+// CHECK:STDOUT:   %FormType.ref.loc18: type = name_ref FormType, file.%FormType.decl [concrete = Core.Form]
 // CHECK:STDOUT:   %Core.ref.loc18: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %SubobjectDestroy.ref: type = name_ref SubobjectDestroy, imports.%Core.SubobjectDestroy [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %SubobjectDestroy.facet: %SubobjectDestroy.type = facet_value %FormType.ref.loc18, (constants.%custom_witness.b80) [concrete = constants.%SubobjectDestroy.facet.8ab]
@@ -389,7 +389,7 @@ fn Test() {
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
 // CHECK:STDOUT:   %Make.call: init Core.Form = call %Make.ref()
 // CHECK:STDOUT:   assign %x.var, %Make.call
-// CHECK:STDOUT:   %FormType.ref.loc25: type = name_ref FormType, file.%FormType [concrete = Core.Form]
+// CHECK:STDOUT:   %FormType.ref.loc25: type = name_ref FormType, file.%FormType.decl [concrete = Core.Form]
 // CHECK:STDOUT:   %x: ref Core.Form = wrapper_binding x, %x.var
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.13f = ref_binding_pattern x [concrete = constants.%x.patt]
@@ -440,7 +440,7 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Test() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %FunctionType.ref.loc13: type = name_ref FunctionType, file.%FunctionType [concrete = constants.%F.type]
+// CHECK:STDOUT:   %FunctionType.ref.loc13: type = name_ref FunctionType, file.%FunctionType.decl [concrete = constants.%F.type]
 // CHECK:STDOUT:   %Core.ref.loc13: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %SubobjectDestroy.ref: type = name_ref SubobjectDestroy, imports.%Core.SubobjectDestroy [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %SubobjectDestroy.facet: %SubobjectDestroy.type = facet_value %FunctionType.ref.loc13, (constants.%custom_witness.b80) [concrete = constants.%SubobjectDestroy.facet.53d]
@@ -450,7 +450,7 @@ fn Test() {
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
 // CHECK:STDOUT:   %Make.call: init %F.type = call %Make.ref()
 // CHECK:STDOUT:   assign %x.var, %Make.call
-// CHECK:STDOUT:   %FunctionType.ref.loc20: type = name_ref FunctionType, file.%FunctionType [concrete = constants.%F.type]
+// CHECK:STDOUT:   %FunctionType.ref.loc20: type = name_ref FunctionType, file.%FunctionType.decl [concrete = constants.%F.type]
 // CHECK:STDOUT:   %x: ref %F.type = wrapper_binding x, %x.var
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.738 = ref_binding_pattern x [concrete = constants.%x.patt]
@@ -501,7 +501,7 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Test() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %FunctionType.ref.loc13: type = name_ref FunctionType, file.%FunctionType [concrete = constants.%C.M.type]
+// CHECK:STDOUT:   %FunctionType.ref.loc13: type = name_ref FunctionType, file.%FunctionType.decl [concrete = constants.%C.M.type]
 // CHECK:STDOUT:   %Core.ref.loc13: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %SubobjectDestroy.ref: type = name_ref SubobjectDestroy, imports.%Core.SubobjectDestroy [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %SubobjectDestroy.facet: %SubobjectDestroy.type = facet_value %FunctionType.ref.loc13, (constants.%custom_witness.b80) [concrete = constants.%SubobjectDestroy.facet.d09]
@@ -511,7 +511,7 @@ fn Test() {
 // CHECK:STDOUT:   %Make.ref: %Make.type = name_ref Make, file.%Make.decl [concrete = constants.%Make]
 // CHECK:STDOUT:   %Make.call: init %C.M.type = call %Make.ref()
 // CHECK:STDOUT:   assign %x.var, %Make.call
-// CHECK:STDOUT:   %FunctionType.ref.loc20: type = name_ref FunctionType, file.%FunctionType [concrete = constants.%C.M.type]
+// CHECK:STDOUT:   %FunctionType.ref.loc20: type = name_ref FunctionType, file.%FunctionType.decl [concrete = constants.%C.M.type]
 // CHECK:STDOUT:   %x: ref %C.M.type = wrapper_binding x, %x.var
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.bb7 = ref_binding_pattern x [concrete = constants.%x.patt]

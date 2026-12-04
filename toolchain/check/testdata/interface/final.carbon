@@ -588,6 +588,7 @@ fn Use() {
 // CHECK:STDOUT:   %I.impl_witness.0f47b6.2: <witness> = impl_witness @T.as_type.as.I.impl.%I.impl_witness_table, @T.as_type.as.I.impl(%V) [symbolic]
 // CHECK:STDOUT:   %I.facet.d2d562.2: %I.type = facet_value %V.as_type, (%I.impl_witness.0f47b6.2) [symbolic]
 // CHECK:STDOUT:   %B.174: type = class_type @B, @B(%I.facet.d2d562.2) [symbolic]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %B.174 [symbolic]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
 // CHECK:STDOUT:   %.b77: <witness> = impl_self_witness %D, @J [symbolic_self]
 // CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness @D.as.J.impl.%J.impl_witness_table [concrete]
@@ -598,6 +599,7 @@ fn Use() {
 // CHECK:STDOUT:   %.393: <witness> = impl_self_witness %D, @I [symbolic_self]
 // CHECK:STDOUT:   %I.impl_witness.17b: <witness> = impl_witness @T.as_type.as.I.impl.%I.impl_witness_table, @T.as_type.as.I.impl(%J.facet) [concrete]
 // CHECK:STDOUT:   %I.facet.580: %I.type = facet_value %D, (%I.impl_witness.17b) [concrete]
+// CHECK:STDOUT:   %B.5fd: type = class_type @B, @B(%I.facet.580) [concrete]
 // CHECK:STDOUT:   %I.WithSelf.F.type.9ce: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.580) [concrete]
 // CHECK:STDOUT:   %I.WithSelf.F.28c: %I.WithSelf.F.type.9ce = struct_value () [concrete]
 // CHECK:STDOUT:   %.e3e: type = fn_type_with_self_type %I.WithSelf.F.type.9ce, %I.facet.580 [concrete]
@@ -726,6 +728,35 @@ fn Use() {
 // CHECK:STDOUT:   witness = %J.impl_witness
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: generic alias @B1(@B.%U.loc9_10.2: %I.type) {
+// CHECK:STDOUT:   alias = %U.ref in {
+// CHECK:STDOUT:     %U.ref: %I.type = name_ref U, @B.%U.loc9_10.2 [symbolic = @B.%U.loc9_10.1 (constants.%U)]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: generic alias @C1.loc16(@C.%V.loc13_10.2: %J.type) {
+// CHECK:STDOUT:   alias = %B1.ref in {
+// CHECK:STDOUT:     %B.ref: %B.type = name_ref B, file.%B.decl [concrete = constants.%B.generic]
+// CHECK:STDOUT:     %V.ref: %J.type = name_ref V, @C.%V.loc13_10.2 [symbolic = @C.%V.loc13_10.1 (constants.%V)]
+// CHECK:STDOUT:     %V.as_type: type = facet_access_type %V.ref [symbolic = @C.%V.as_type (constants.%V.as_type)]
+// CHECK:STDOUT:     %I.facet: %I.type = facet_value %V.as_type, (constants.%I.impl_witness.0f47b6.2) [symbolic = @C.%I.facet (constants.%I.facet.d2d562.2)]
+// CHECK:STDOUT:     %.loc16_17: %I.type = converted %V.ref, %I.facet [symbolic = @C.%I.facet (constants.%I.facet.d2d562.2)]
+// CHECK:STDOUT:     %B: type = class_type @B, @B(constants.%I.facet.d2d562.2) [symbolic = @C.%B (constants.%B.174)]
+// CHECK:STDOUT:     %.loc16_18: %I.type = specific_constant @B.%B1.decl, @B(constants.%I.facet.d2d562.2) [symbolic = @C.%I.facet (constants.%I.facet.d2d562.2)]
+// CHECK:STDOUT:     %B1.ref: %I.type = name_ref B1, %.loc16_18 [symbolic = @C.%I.facet (constants.%I.facet.d2d562.2)]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @C1.loc26 = %C1.ref in {
+// CHECK:STDOUT:   %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
+// CHECK:STDOUT:   %D.ref: type = name_ref D, file.%D.decl [concrete = constants.%D]
+// CHECK:STDOUT:   %J.facet: %J.type = facet_value %D.ref, (constants.%J.impl_witness) [concrete = constants.%J.facet]
+// CHECK:STDOUT:   %.loc26_17: %J.type = converted %D.ref, %J.facet [concrete = constants.%J.facet]
+// CHECK:STDOUT:   %C: type = class_type @C, @C(constants.%J.facet) [concrete = constants.%C.e2c]
+// CHECK:STDOUT:   %.loc26_18: %I.type = specific_constant @C.%C1.decl, @C(constants.%J.facet) [concrete = constants.%I.facet.580]
+// CHECK:STDOUT:   %C1.ref: %I.type = name_ref C1, %.loc26_18 [concrete = constants.%I.facet.580]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: generic class @B(%U.loc9_10.2: %I.type) {
 // CHECK:STDOUT:   %U.patt.loc9_10.2: %pattern_type.f4e = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc9_10.2 (constants.%U.patt)]
 // CHECK:STDOUT:   %U.loc9_10.1: %I.type = symbolic_binding U, 0 [symbolic = %U.loc9_10.1 (constants.%U)]
@@ -733,16 +764,14 @@ fn Use() {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     %.loc10: %I.type = specific_constant %U.loc9_10.2, @B(constants.%U) [symbolic = constants.%U]
-// CHECK:STDOUT:     %U.ref: %I.type = name_ref U, %.loc10 [symbolic = constants.%U]
-// CHECK:STDOUT:     %B1: %I.type = alias_binding B1, %U.ref [symbolic = %U.loc9_10.1 (constants.%U)]
+// CHECK:STDOUT:     %B1.decl: %I.type = alias_decl @B1 [symbolic = %U.loc9_10.1 (constants.%U)]
 // CHECK:STDOUT:     %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = constants.%B.9f5
 // CHECK:STDOUT:     .U = <poisoned>
-// CHECK:STDOUT:     .B1 = %B1
+// CHECK:STDOUT:     .B1 = %B1.decl
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -751,21 +780,14 @@ fn Use() {
 // CHECK:STDOUT:   %V.loc13_10.1: %J.type = symbolic_binding V, 0 [symbolic = %V.loc13_10.1 (constants.%V)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %V.as_type.loc16_9: type = facet_access_type %V.loc13_10.1 [symbolic = %V.as_type.loc16_9 (constants.%V.as_type)]
+// CHECK:STDOUT:   %V.as_type: type = facet_access_type %V.loc13_10.1 [symbolic = %V.as_type (constants.%V.as_type)]
 // CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness @T.as_type.as.I.impl.%I.impl_witness_table, @T.as_type.as.I.impl(%V.loc13_10.1) [symbolic = %I.impl_witness (constants.%I.impl_witness.0f47b6.2)]
-// CHECK:STDOUT:   %I.facet.loc16_9: %I.type = facet_value %V.as_type.loc16_9, (%I.impl_witness) [symbolic = %I.facet.loc16_9 (constants.%I.facet.d2d562.2)]
+// CHECK:STDOUT:   %I.facet: %I.type = facet_value %V.as_type, (%I.impl_witness) [symbolic = %I.facet (constants.%I.facet.d2d562.2)]
+// CHECK:STDOUT:   %B: type = class_type @B, @B(%I.facet) [symbolic = %B (constants.%B.174)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %B [symbolic = %require_complete (constants.%require_complete)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     %B.ref: %B.type = name_ref B, file.%B.decl [concrete = constants.%B.generic]
-// CHECK:STDOUT:     %.loc16_16: %J.type = specific_constant %V.loc13_10.2, @C(constants.%V) [symbolic = constants.%V]
-// CHECK:STDOUT:     %V.ref: %J.type = name_ref V, %.loc16_16 [symbolic = constants.%V]
-// CHECK:STDOUT:     %V.as_type.loc16_17: type = facet_access_type %V.ref [symbolic = constants.%V.as_type]
-// CHECK:STDOUT:     %I.facet.loc16_17: %I.type = facet_value %V.as_type.loc16_17, (constants.%I.impl_witness.0f47b6.2) [symbolic = constants.%I.facet.d2d562.2]
-// CHECK:STDOUT:     %.loc16_17: %I.type = converted %V.ref, %I.facet.loc16_17 [symbolic = constants.%I.facet.d2d562.2]
-// CHECK:STDOUT:     %B: type = class_type @B, @B(constants.%I.facet.d2d562.2) [symbolic = constants.%B.174]
-// CHECK:STDOUT:     %.loc16_18: %I.type = specific_constant @B.%B1, @B(constants.%I.facet.d2d562.2) [symbolic = constants.%I.facet.d2d562.2]
-// CHECK:STDOUT:     %B1.ref: %I.type = name_ref B1, %.loc16_18 [symbolic = constants.%I.facet.d2d562.2]
-// CHECK:STDOUT:     %C1: %I.type = alias_binding C1, %B1.ref [symbolic = %I.facet.loc16_9 (constants.%I.facet.d2d562.2)]
+// CHECK:STDOUT:     %C1.decl: %I.type = alias_decl @C1.loc16 [symbolic = %I.facet (constants.%I.facet.d2d562.2)]
 // CHECK:STDOUT:     %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
@@ -773,7 +795,7 @@ fn Use() {
 // CHECK:STDOUT:     .Self = constants.%C.81f
 // CHECK:STDOUT:     .B = <poisoned>
 // CHECK:STDOUT:     .V = <poisoned>
-// CHECK:STDOUT:     .C1 = %C1
+// CHECK:STDOUT:     .C1 = %C1.decl
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -800,15 +822,8 @@ fn Use() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Use() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
-// CHECK:STDOUT:   %D.ref: type = name_ref D, file.%D.decl [concrete = constants.%D]
-// CHECK:STDOUT:   %J.facet: %J.type = facet_value %D.ref, (constants.%J.impl_witness) [concrete = constants.%J.facet]
-// CHECK:STDOUT:   %.loc26_17: %J.type = converted %D.ref, %J.facet [concrete = constants.%J.facet]
-// CHECK:STDOUT:   %C: type = class_type @C, @C(constants.%J.facet) [concrete = constants.%C.e2c]
-// CHECK:STDOUT:   %.loc26_18: %I.type = specific_constant @C.%C1, @C(constants.%J.facet) [concrete = constants.%I.facet.580]
-// CHECK:STDOUT:   %C1.ref.loc26: %I.type = name_ref C1, %.loc26_18 [concrete = constants.%I.facet.580]
-// CHECK:STDOUT:   %C1: %I.type = alias_binding C1, %C1.ref.loc26 [concrete = constants.%I.facet.580]
-// CHECK:STDOUT:   %C1.ref.loc30: %I.type = name_ref C1, %C1 [concrete = constants.%I.facet.580]
+// CHECK:STDOUT:   %C1.decl: %I.type = alias_decl @C1.loc26 [concrete = constants.%I.facet.580]
+// CHECK:STDOUT:   %C1.ref: %I.type = name_ref C1, %C1.decl [concrete = constants.%I.facet.580]
 // CHECK:STDOUT:   %I.ref: type = name_ref I, file.%I.decl [concrete = constants.%I.type]
 // CHECK:STDOUT:   %F.ref: %I.assoc_type = name_ref F, @I.WithSelf.%assoc0 [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %impl.elem0: %.e3e = impl_witness_access constants.%I.impl_witness.17b, element0 [concrete = constants.%T.as_type.as.I.impl.F.bdc]
@@ -858,10 +873,14 @@ fn Use() {
 // CHECK:STDOUT:   %U.loc9_10.1 => constants.%U
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: specific @B1(constants.%U) {}
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @C(constants.%V) {
 // CHECK:STDOUT:   %V.patt.loc13_10.2 => constants.%V.patt
 // CHECK:STDOUT:   %V.loc13_10.1 => constants.%V
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @C1.loc16(constants.%V) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @T.as_type.as.I.impl(constants.%V) {
 // CHECK:STDOUT:   %T.patt.loc7_21.2 => constants.%T.patt
@@ -887,9 +906,11 @@ fn Use() {
 // CHECK:STDOUT:   %V.loc13_10.1 => constants.%J.facet
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %V.as_type.loc16_9 => constants.%D
+// CHECK:STDOUT:   %V.as_type => constants.%D
 // CHECK:STDOUT:   %I.impl_witness => constants.%I.impl_witness.17b
-// CHECK:STDOUT:   %I.facet.loc16_9 => constants.%I.facet.580
+// CHECK:STDOUT:   %I.facet => constants.%I.facet.580
+// CHECK:STDOUT:   %B => constants.%B.5fd
+// CHECK:STDOUT:   %require_complete => constants.%complete_type
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @T.as_type.as.I.impl(constants.%J.facet) {
@@ -902,6 +923,13 @@ fn Use() {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T.as_type.as.I.impl.F.type => constants.%T.as_type.as.I.impl.F.type.927
 // CHECK:STDOUT:   %T.as_type.as.I.impl.F => constants.%T.as_type.as.I.impl.F.bdc
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @B(constants.%I.facet.580) {
+// CHECK:STDOUT:   %U.patt.loc9_10.2 => constants.%U.patt
+// CHECK:STDOUT:   %U.loc9_10.1 => constants.%I.facet.580
+// CHECK:STDOUT:
+// CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.580) {
@@ -959,6 +987,7 @@ fn Use() {
 // CHECK:STDOUT:   %UseI.type: type = fn_type @UseI [concrete]
 // CHECK:STDOUT:   %UseI: %UseI.type = struct_value () [concrete]
 // CHECK:STDOUT:   %C.25e4d4.2: type = class_type @C, @C(%T.93d) [symbolic]
+// CHECK:STDOUT:   %T.as_type.658: type = facet_access_type %T.93d [symbolic]
 // CHECK:STDOUT:   %I.WithSelf.F.type.0163a3.2: type = fn_type @I.WithSelf.F, @I.WithSelf(%T.93d) [symbolic]
 // CHECK:STDOUT:   %.ea3c36.2: type = fn_type_with_self_type %I.WithSelf.F.type.0163a3.2, %T.93d [symbolic]
 // CHECK:STDOUT:   %I.lookup_impl_witness.6d421a.2: <witness> = lookup_impl_witness %T.93d, @I [symbolic]
@@ -1121,31 +1150,36 @@ fn Use() {
 // CHECK:STDOUT:   witness = %J.impl_witness
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: generic alias @C1(@C.%U.loc9_10.2: %I.type) {
+// CHECK:STDOUT:   alias = %impl.elem0 in {
+// CHECK:STDOUT:     %U.ref: %I.type = name_ref U, @C.%U.loc9_10.2 [symbolic = @C.%U.loc9_10.1 (constants.%U)]
+// CHECK:STDOUT:     %U.as_type: type = facet_access_type %U.ref [symbolic = @C.%U.as_type (constants.%U.as_type)]
+// CHECK:STDOUT:     %.loc11: type = converted %U.ref, %U.as_type [symbolic = @C.%U.as_type (constants.%U.as_type)]
+// CHECK:STDOUT:     %F.ref: %I.assoc_type = name_ref F, @I.WithSelf.%assoc0 [concrete = constants.%assoc0]
+// CHECK:STDOUT:     %impl.elem0: @C.%.loc11 (%.ea3c36.1) = impl_witness_access constants.%I.lookup_impl_witness.6d421a.1, element0 [symbolic = @C.%impl.elem0 (constants.%impl.elem0.c0060b.1)]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: generic class @C(%U.loc9_10.2: %I.type) {
 // CHECK:STDOUT:   %U.patt.loc9_10.2: %pattern_type.f4e = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc9_10.2 (constants.%U.patt)]
 // CHECK:STDOUT:   %U.loc9_10.1: %I.type = symbolic_binding U, 0 [symbolic = %U.loc9_10.1 (constants.%U)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   %U.as_type: type = facet_access_type %U.loc9_10.1 [symbolic = %U.as_type (constants.%U.as_type)]
 // CHECK:STDOUT:   %I.WithSelf.F.type: type = fn_type @I.WithSelf.F, @I.WithSelf(%U.loc9_10.1) [symbolic = %I.WithSelf.F.type (constants.%I.WithSelf.F.type.0163a3.1)]
-// CHECK:STDOUT:   %.loc11_9: type = fn_type_with_self_type %I.WithSelf.F.type, %U.loc9_10.1 [symbolic = %.loc11_9 (constants.%.ea3c36.1)]
+// CHECK:STDOUT:   %.loc11: type = fn_type_with_self_type %I.WithSelf.F.type, %U.loc9_10.1 [symbolic = %.loc11 (constants.%.ea3c36.1)]
 // CHECK:STDOUT:   %I.lookup_impl_witness: <witness> = lookup_impl_witness %U.loc9_10.1, @I [symbolic = %I.lookup_impl_witness (constants.%I.lookup_impl_witness.6d421a.1)]
-// CHECK:STDOUT:   %impl.elem0.loc11_9: @C.%.loc11_9 (%.ea3c36.1) = impl_witness_access %I.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc11_9 (constants.%impl.elem0.c0060b.1)]
+// CHECK:STDOUT:   %impl.elem0: @C.%.loc11 (%.ea3c36.1) = impl_witness_access %I.lookup_impl_witness, element0 [symbolic = %impl.elem0 (constants.%impl.elem0.c0060b.1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     %.loc11_14: %I.type = specific_constant %U.loc9_10.2, @C(constants.%U) [symbolic = constants.%U]
-// CHECK:STDOUT:     %U.ref: %I.type = name_ref U, %.loc11_14 [symbolic = constants.%U]
-// CHECK:STDOUT:     %U.as_type: type = facet_access_type %U.ref [symbolic = constants.%U.as_type]
-// CHECK:STDOUT:     %.loc11_15: type = converted %U.ref, %U.as_type [symbolic = constants.%U.as_type]
-// CHECK:STDOUT:     %F.ref: %I.assoc_type = name_ref F, @I.WithSelf.%assoc0 [concrete = constants.%assoc0]
-// CHECK:STDOUT:     %impl.elem0.loc11_15: %.ea3c36.1 = impl_witness_access constants.%I.lookup_impl_witness.6d421a.1, element0 [symbolic = constants.%impl.elem0.c0060b.1]
-// CHECK:STDOUT:     %C1: @C.%.loc11_9 (%.ea3c36.1) = alias_binding C1, %impl.elem0.loc11_15 [symbolic = %impl.elem0.loc11_9 (constants.%impl.elem0.c0060b.1)]
+// CHECK:STDOUT:     %C1.decl: @C.%.loc11 (%.ea3c36.1) = alias_decl @C1 [symbolic = %impl.elem0 (constants.%impl.elem0.c0060b.1)]
 // CHECK:STDOUT:     %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = constants.%C.25e4d4.1
 // CHECK:STDOUT:     .U = <poisoned>
-// CHECK:STDOUT:     .C1 = %C1
+// CHECK:STDOUT:     .C1 = %C1.decl
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1188,7 +1222,7 @@ fn Use() {
 // CHECK:STDOUT:     %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:     %T.ref: %I.type = name_ref T, %T.loc14_18.2 [symbolic = %T.loc14_18.1 (constants.%T.93d)]
 // CHECK:STDOUT:     %C.loc14_28.1: type = class_type @C, @C(constants.%T.93d) [symbolic = %C.loc14_28.2 (constants.%C.25e4d4.2)]
-// CHECK:STDOUT:     %.loc14_29.1: @UseI.%.loc14_29.2 (%.ea3c36.2) = specific_constant @C.%C1, @C(constants.%T.93d) [symbolic = %impl.elem0 (constants.%impl.elem0.c0060b.2)]
+// CHECK:STDOUT:     %.loc14_29.1: @UseI.%.loc14_29.2 (%.ea3c36.2) = specific_constant @C.%C1.decl, @C(constants.%T.93d) [symbolic = %impl.elem0 (constants.%impl.elem0.c0060b.2)]
 // CHECK:STDOUT:     %C1.ref: @UseI.%.loc14_29.2 (%.ea3c36.2) = name_ref C1, %.loc14_29.1 [symbolic = %impl.elem0 (constants.%impl.elem0.c0060b.2)]
 // CHECK:STDOUT:     %specific_impl_fn.loc14_29.1: <specific function> = specific_impl_function %C1.ref, @I.WithSelf.F(constants.%T.93d) [symbolic = %specific_impl_fn.loc14_29.2 (constants.%specific_impl_fn)]
 // CHECK:STDOUT:     %I.WithSelf.F.call: init %empty_tuple.type = call %specific_impl_fn.loc14_29.1()
@@ -1273,6 +1307,8 @@ fn Use() {
 // CHECK:STDOUT:   %U.loc9_10.1 => constants.%U
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: specific @C1(constants.%U) {}
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @I.WithSelf(constants.%U) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%U
@@ -1290,10 +1326,11 @@ fn Use() {
 // CHECK:STDOUT:   %U.loc9_10.1 => constants.%T.93d
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   %U.as_type => constants.%T.as_type.658
 // CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.0163a3.2
-// CHECK:STDOUT:   %.loc11_9 => constants.%.ea3c36.2
+// CHECK:STDOUT:   %.loc11 => constants.%.ea3c36.2
 // CHECK:STDOUT:   %I.lookup_impl_witness => constants.%I.lookup_impl_witness.6d421a.2
-// CHECK:STDOUT:   %impl.elem0.loc11_9 => constants.%impl.elem0.c0060b.2
+// CHECK:STDOUT:   %impl.elem0 => constants.%impl.elem0.c0060b.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @I.WithSelf(constants.%T.93d) {}
@@ -1370,10 +1407,11 @@ fn Use() {
 // CHECK:STDOUT:   %U.loc9_10.1 => constants.%I.facet.580
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   %U.as_type => constants.%D
 // CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.9ce
-// CHECK:STDOUT:   %.loc11_9 => constants.%.e3e
+// CHECK:STDOUT:   %.loc11 => constants.%.e3e
 // CHECK:STDOUT:   %I.lookup_impl_witness => constants.%I.impl_witness.17b
-// CHECK:STDOUT:   %impl.elem0.loc11_9 => constants.%T.as_type.as.I.impl.F.bdc
+// CHECK:STDOUT:   %impl.elem0 => constants.%T.as_type.as.I.impl.F.bdc
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.580) {}
@@ -1612,35 +1650,41 @@ fn Use() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: generic alias @C1(@C.%U.loc9_10.2: %Y.type) {
+// CHECK:STDOUT:   alias = %impl.elem0.loc11_18 in {
+// CHECK:STDOUT:     %U.ref: %Y.type = name_ref U, @C.%U.loc9_10.2 [symbolic = @C.%U.loc9_10.1 (constants.%U)]
+// CHECK:STDOUT:     %U.as_type: type = facet_access_type %U.ref [symbolic = @C.%U.as_type (constants.%U.as_type)]
+// CHECK:STDOUT:     %.loc11_15: type = converted %U.ref, %U.as_type [symbolic = @C.%U.as_type (constants.%U.as_type)]
+// CHECK:STDOUT:     %Y1.ref: %Y.assoc_type = name_ref Y1, @Y1.%assoc0 [concrete = constants.%assoc0.c6b]
+// CHECK:STDOUT:     %impl.elem0.loc11_15: %L.type = impl_witness_access constants.%Y.lookup_impl_witness.0c1, element0 [symbolic = @C.%impl.elem0.loc11_15 (constants.%impl.elem0.d71)]
+// CHECK:STDOUT:     %as_type: type = facet_access_type %impl.elem0.loc11_15 [symbolic = @C.%as_type (constants.%as_type.f9c)]
+// CHECK:STDOUT:     %.loc11_18: type = converted %impl.elem0.loc11_15, %as_type [symbolic = @C.%as_type (constants.%as_type.f9c)]
+// CHECK:STDOUT:     %L1.ref: %L.assoc_type = name_ref L1, @L1.%assoc0 [concrete = constants.%assoc0.246]
+// CHECK:STDOUT:     %impl.elem0.loc11_18: type = impl_witness_access constants.%L.lookup_impl_witness, element0 [symbolic = @C.%impl.elem0.loc11_18 (constants.%impl.elem0.2f6)]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: generic class @C(%U.loc9_10.2: %Y.type) {
 // CHECK:STDOUT:   %U.patt.loc9_10.2: %pattern_type.edb = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc9_10.2 (constants.%U.patt)]
 // CHECK:STDOUT:   %U.loc9_10.1: %Y.type = symbolic_binding U, 0 [symbolic = %U.loc9_10.1 (constants.%U)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   %U.as_type: type = facet_access_type %U.loc9_10.1 [symbolic = %U.as_type (constants.%U.as_type)]
 // CHECK:STDOUT:   %Y.lookup_impl_witness: <witness> = lookup_impl_witness %U.loc9_10.1, @Y [symbolic = %Y.lookup_impl_witness (constants.%Y.lookup_impl_witness.0c1)]
-// CHECK:STDOUT:   %impl.elem0.loc11_9.1: %L.type = impl_witness_access %Y.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc11_9.1 (constants.%impl.elem0.d71)]
-// CHECK:STDOUT:   %L.lookup_impl_witness: <witness> = lookup_impl_witness %impl.elem0.loc11_9.1, @L [symbolic = %L.lookup_impl_witness (constants.%L.lookup_impl_witness)]
-// CHECK:STDOUT:   %impl.elem0.loc11_9.2: type = impl_witness_access %L.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc11_9.2 (constants.%impl.elem0.2f6)]
+// CHECK:STDOUT:   %impl.elem0.loc11_15: %L.type = impl_witness_access %Y.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc11_15 (constants.%impl.elem0.d71)]
+// CHECK:STDOUT:   %as_type: type = facet_access_type %impl.elem0.loc11_15 [symbolic = %as_type (constants.%as_type.f9c)]
+// CHECK:STDOUT:   %L.lookup_impl_witness: <witness> = lookup_impl_witness %impl.elem0.loc11_15, @L [symbolic = %L.lookup_impl_witness (constants.%L.lookup_impl_witness)]
+// CHECK:STDOUT:   %impl.elem0.loc11_18: type = impl_witness_access %L.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc11_18 (constants.%impl.elem0.2f6)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     %.loc11_14: %Y.type = specific_constant %U.loc9_10.2, @C(constants.%U) [symbolic = constants.%U]
-// CHECK:STDOUT:     %U.ref: %Y.type = name_ref U, %.loc11_14 [symbolic = constants.%U]
-// CHECK:STDOUT:     %U.as_type: type = facet_access_type %U.ref [symbolic = constants.%U.as_type]
-// CHECK:STDOUT:     %.loc11_15: type = converted %U.ref, %U.as_type [symbolic = constants.%U.as_type]
-// CHECK:STDOUT:     %Y1.ref: %Y.assoc_type = name_ref Y1, @Y1.%assoc0 [concrete = constants.%assoc0.c6b]
-// CHECK:STDOUT:     %impl.elem0.loc11_15: %L.type = impl_witness_access constants.%Y.lookup_impl_witness.0c1, element0 [symbolic = constants.%impl.elem0.d71]
-// CHECK:STDOUT:     %as_type: type = facet_access_type %impl.elem0.loc11_15 [symbolic = constants.%as_type.f9c]
-// CHECK:STDOUT:     %.loc11_18: type = converted %impl.elem0.loc11_15, %as_type [symbolic = constants.%as_type.f9c]
-// CHECK:STDOUT:     %L1.ref: %L.assoc_type = name_ref L1, @L1.%assoc0 [concrete = constants.%assoc0.246]
-// CHECK:STDOUT:     %impl.elem0.loc11_18: type = impl_witness_access constants.%L.lookup_impl_witness, element0 [symbolic = constants.%impl.elem0.2f6]
-// CHECK:STDOUT:     %C1: type = alias_binding C1, %impl.elem0.loc11_18 [symbolic = %impl.elem0.loc11_9.2 (constants.%impl.elem0.2f6)]
+// CHECK:STDOUT:     %C1.decl: type = alias_decl @C1 [symbolic = %impl.elem0.loc11_18 (constants.%impl.elem0.2f6)]
 // CHECK:STDOUT:     %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = constants.%C.47c
 // CHECK:STDOUT:     .U = <poisoned>
-// CHECK:STDOUT:     .C1 = %C1
+// CHECK:STDOUT:     .C1 = %C1.decl
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1663,7 +1707,7 @@ fn Use() {
 // CHECK:STDOUT:     %Y.facet.loc25_6.1: %Y.type = facet_value %T.as_type.loc25_6.1, (constants.%Y.lookup_impl_witness.2b5) [symbolic = %Y.facet.loc25_6.2 (constants.%Y.facet.d91)]
 // CHECK:STDOUT:     %.loc25_6: %Y.type = converted %T.ref, %Y.facet.loc25_6.1 [symbolic = %Y.facet.loc25_6.2 (constants.%Y.facet.d91)]
 // CHECK:STDOUT:     %C.loc25_6.1: type = class_type @C, @C(constants.%Y.facet.d91) [symbolic = %C.loc25_6.2 (constants.%C.633)]
-// CHECK:STDOUT:     %.loc25_7: type = specific_constant @C.%C1, @C(constants.%Y.facet.d91) [concrete = constants.%empty_tuple.type]
+// CHECK:STDOUT:     %.loc25_7: type = specific_constant @C.%C1.decl, @C(constants.%Y.facet.d91) [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:     %C1.ref: type = name_ref C1, %.loc25_7 [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -1700,6 +1744,8 @@ fn Use() {
 // CHECK:STDOUT:   %U.loc9_10.1 => constants.%U
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: specific @C1(constants.%U) {}
+// CHECK:STDOUT:
 // CHECK:STDOUT: specific @Y.WithSelf(constants.%U) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
@@ -1722,10 +1768,12 @@ fn Use() {
 // CHECK:STDOUT:   %U.loc9_10.1 => constants.%Y.facet.d91
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
+// CHECK:STDOUT:   %U.as_type => constants.%T.as_type.478
 // CHECK:STDOUT:   %Y.lookup_impl_witness => constants.%Y.lookup_impl_witness.2b5
-// CHECK:STDOUT:   %impl.elem0.loc11_9.1 => constants.%impl.elem0.f4b
+// CHECK:STDOUT:   %impl.elem0.loc11_15 => constants.%impl.elem0.f4b
+// CHECK:STDOUT:   %as_type => constants.%as_type.46e
 // CHECK:STDOUT:   %L.lookup_impl_witness => constants.%L.impl_witness.2f6
-// CHECK:STDOUT:   %impl.elem0.loc11_9.2 => constants.%empty_tuple.type
+// CHECK:STDOUT:   %impl.elem0.loc11_18 => constants.%empty_tuple.type
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @T.as_type.as.L.impl(constants.%M.facet) {
@@ -2028,6 +2076,30 @@ fn Use() {
 // CHECK:STDOUT:   witness = %J.impl_witness
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
+// CHECK:STDOUT: generic alias @B1(@B.%U.loc6_10.2: %I.type) {
+// CHECK:STDOUT:   alias = %U.ref in {
+// CHECK:STDOUT:     %U.ref: %I.type = name_ref U, @B.%U.loc6_10.2 [symbolic = @B.%U.loc6_10.1 (constants.%U)]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @D_As_I = %B1.ref in {
+// CHECK:STDOUT:   %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:   %I.ref: type = name_ref I, file.%I.decl.loc4 [concrete = constants.%I.type]
+// CHECK:STDOUT:   %G.ref: %I.assoc_type = name_ref G, @I.WithSelf.%assoc1 [concrete = constants.%assoc1]
+// CHECK:STDOUT:   %I.facet: %I.type = facet_value %C.ref, (constants.%I.impl_witness.ba3) [concrete = constants.%I.facet.a1c]
+// CHECK:STDOUT:   %.loc46_19: %I.type = converted %C.ref, %I.facet [concrete = constants.%I.facet.a1c]
+// CHECK:STDOUT:   %impl.elem1: %.f94 = impl_witness_access constants.%I.impl_witness.ba3, element1 [concrete = constants.%T.as_type.as.I.impl.G.378]
+// CHECK:STDOUT:   %D.ref: type = name_ref D, file.%D.decl [concrete = constants.%D]
+// CHECK:STDOUT:   %J.facet: %J.type = facet_value %D.ref, (constants.%J.impl_witness.739) [concrete = constants.%J.facet.30b]
+// CHECK:STDOUT:   %.loc46_27.1: %J.type = converted %D.ref, %J.facet [concrete = constants.%J.facet.30b]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem1, @T.as_type.as.I.impl.G(constants.%J.facet.97a, constants.%J.facet.30b) [concrete = constants.%T.as_type.as.I.impl.G.specific_fn]
+// CHECK:STDOUT:   %.loc46_27.2: ref %B.5fd = temporary_storage
+// CHECK:STDOUT:   %T.as_type.as.I.impl.G.call: init %B.5fd to %.loc46_27.2 = call %specific_fn()
+// CHECK:STDOUT:   %.loc46_27.3: ref %B.5fd = temporary %.loc46_27.2, %T.as_type.as.I.impl.G.call
+// CHECK:STDOUT:   %.loc46_28: %I.type = specific_constant @B.%B1.decl, @B(constants.%I.facet.580) [concrete = constants.%I.facet.580]
+// CHECK:STDOUT:   %B1.ref: %I.type = name_ref B1, %.loc46_28 [concrete = constants.%I.facet.580]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: generic class @B(%U.loc6_10.2: %I.type) {
 // CHECK:STDOUT:   %U.patt.loc6_10.2: %pattern_type.f4e = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc6_10.2 (constants.%U.patt)]
 // CHECK:STDOUT:   %U.loc6_10.1: %I.type = symbolic_binding U, 0 [symbolic = %U.loc6_10.1 (constants.%U)]
@@ -2035,16 +2107,14 @@ fn Use() {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     %.loc7: %I.type = specific_constant %U.loc6_10.2, @B(constants.%U) [symbolic = constants.%U]
-// CHECK:STDOUT:     %U.ref: %I.type = name_ref U, %.loc7 [symbolic = constants.%U]
-// CHECK:STDOUT:     %B1: %I.type = alias_binding B1, %U.ref [symbolic = %U.loc6_10.1 (constants.%U)]
+// CHECK:STDOUT:     %B1.decl: %I.type = alias_decl @B1 [symbolic = %U.loc6_10.1 (constants.%U)]
 // CHECK:STDOUT:     %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = constants.%B.9f5
 // CHECK:STDOUT:     .U = <poisoned>
-// CHECK:STDOUT:     .B1 = %B1
+// CHECK:STDOUT:     .B1 = %B1.decl
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2119,28 +2189,13 @@ fn Use() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Use() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %I.ref.loc46: type = name_ref I, file.%I.decl.loc4 [concrete = constants.%I.type]
-// CHECK:STDOUT:   %G.ref: %I.assoc_type = name_ref G, @I.WithSelf.%assoc1 [concrete = constants.%assoc1]
-// CHECK:STDOUT:   %I.facet: %I.type = facet_value %C.ref, (constants.%I.impl_witness.ba3) [concrete = constants.%I.facet.a1c]
-// CHECK:STDOUT:   %.loc46_19: %I.type = converted %C.ref, %I.facet [concrete = constants.%I.facet.a1c]
-// CHECK:STDOUT:   %impl.elem1: %.f94 = impl_witness_access constants.%I.impl_witness.ba3, element1 [concrete = constants.%T.as_type.as.I.impl.G.378]
-// CHECK:STDOUT:   %D.ref: type = name_ref D, file.%D.decl [concrete = constants.%D]
-// CHECK:STDOUT:   %J.facet: %J.type = facet_value %D.ref, (constants.%J.impl_witness.739) [concrete = constants.%J.facet.30b]
-// CHECK:STDOUT:   %.loc46_27.1: %J.type = converted %D.ref, %J.facet [concrete = constants.%J.facet.30b]
-// CHECK:STDOUT:   %specific_fn.loc46: <specific function> = specific_function %impl.elem1, @T.as_type.as.I.impl.G(constants.%J.facet.97a, constants.%J.facet.30b) [concrete = constants.%T.as_type.as.I.impl.G.specific_fn]
-// CHECK:STDOUT:   %.loc46_27.2: ref %B.5fd = temporary_storage
-// CHECK:STDOUT:   %T.as_type.as.I.impl.G.call: init %B.5fd to %.loc46_27.2 = call %specific_fn.loc46()
-// CHECK:STDOUT:   %.loc46_27.3: ref %B.5fd = temporary %.loc46_27.2, %T.as_type.as.I.impl.G.call
-// CHECK:STDOUT:   %.loc46_28: %I.type = specific_constant @B.%B1, @B(constants.%I.facet.580) [concrete = constants.%I.facet.580]
-// CHECK:STDOUT:   %B1.ref: %I.type = name_ref B1, %.loc46_28 [concrete = constants.%I.facet.580]
-// CHECK:STDOUT:   %D_As_I: %I.type = alias_binding D_As_I, %B1.ref [concrete = constants.%I.facet.580]
-// CHECK:STDOUT:   %D_As_I.ref: %I.type = name_ref D_As_I, %D_As_I [concrete = constants.%I.facet.580]
-// CHECK:STDOUT:   %I.ref.loc50: type = name_ref I, file.%I.decl.loc4 [concrete = constants.%I.type]
+// CHECK:STDOUT:   %D_As_I.decl: %I.type = alias_decl @D_As_I [concrete = constants.%I.facet.580]
+// CHECK:STDOUT:   %D_As_I.ref: %I.type = name_ref D_As_I, %D_As_I.decl [concrete = constants.%I.facet.580]
+// CHECK:STDOUT:   %I.ref: type = name_ref I, file.%I.decl.loc4 [concrete = constants.%I.type]
 // CHECK:STDOUT:   %F.ref: %I.assoc_type = name_ref F, @I.WithSelf.%assoc0 [concrete = constants.%assoc0]
 // CHECK:STDOUT:   %impl.elem0: %.e3e = impl_witness_access constants.%I.impl_witness.17b, element0 [concrete = constants.%T.as_type.as.I.impl.F.bdc]
-// CHECK:STDOUT:   %specific_fn.loc50: <specific function> = specific_function %impl.elem0, @T.as_type.as.I.impl.F(constants.%J.facet.30b) [concrete = constants.%T.as_type.as.I.impl.F.specific_fn]
-// CHECK:STDOUT:   %T.as_type.as.I.impl.F.call: init %empty_tuple.type = call %specific_fn.loc50()
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @T.as_type.as.I.impl.F(constants.%J.facet.30b) [concrete = constants.%T.as_type.as.I.impl.F.specific_fn]
+// CHECK:STDOUT:   %T.as_type.as.I.impl.F.call: init %empty_tuple.type = call %specific_fn()
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -2148,6 +2203,8 @@ fn Use() {
 // CHECK:STDOUT:   %U.patt.loc6_10.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc6_10.1 => constants.%U
 // CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @B1(constants.%U) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @J.WithSelf(constants.%Self.76c) {
 // CHECK:STDOUT: !definition:

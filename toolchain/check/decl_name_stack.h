@@ -15,6 +15,32 @@ namespace Carbon::Check {
 
 class Context;
 
+// Combines name information to produce a base struct for entity
+// construction.
+inline auto MakeEntityWithParamsBase(SemIR::NameScopeId parent_scope_id,
+                                     const NameComponent& name,
+                                     SemIR::InstId decl_id, bool is_extern,
+                                     SemIR::LibraryNameId extern_library)
+    -> SemIR::EntityWithParamsBase {
+  return {
+      .name_id = name.name_id,
+      .parent_scope_id = parent_scope_id,
+      .generic_id = SemIR::GenericId::None,
+      .first_param_node_id = name.first_param_node_id,
+      .last_param_node_id = name.last_param_node_id,
+      .pattern_block_id = name.pattern_block_id,
+      .implicit_param_patterns_id = name.implicit_param_patterns_id,
+      .param_patterns_id = name.param_patterns_id,
+      .is_extern = is_extern,
+      .extern_library_id = extern_library,
+      .non_owning_decl_id =
+          extern_library.has_value() ? decl_id : SemIR::InstId::None,
+      .first_owning_decl_id =
+          extern_library.has_value() ? SemIR::InstId::None : decl_id,
+      .return_specifier_node_id = name.return_specifier_node_id,
+  };
+}
+
 // Provides support and stacking for qualified declaration name handling.
 //
 // A qualified declaration name will consist of entries, which are `Name`s
@@ -93,27 +119,15 @@ class DeclNameStack {
 
     // Combines name information to produce a base struct for entity
     // construction.
+    //
+    // TODO: Migrate callers to the namespace-scope version of this method,
+    // and delete it.
     auto MakeEntityWithParamsBase(const NameComponent& name,
                                   SemIR::InstId decl_id, bool is_extern,
                                   SemIR::LibraryNameId extern_library) const
         -> SemIR::EntityWithParamsBase {
-      return {
-          .name_id = name.name_id,
-          .parent_scope_id = parent_scope_id,
-          .generic_id = SemIR::GenericId::None,
-          .first_param_node_id = name.first_param_node_id,
-          .last_param_node_id = name.last_param_node_id,
-          .pattern_block_id = name.pattern_block_id,
-          .implicit_param_patterns_id = name.implicit_param_patterns_id,
-          .param_patterns_id = name.param_patterns_id,
-          .is_extern = is_extern,
-          .extern_library_id = extern_library,
-          .non_owning_decl_id =
-              extern_library.has_value() ? decl_id : SemIR::InstId::None,
-          .first_owning_decl_id =
-              extern_library.has_value() ? SemIR::InstId::None : decl_id,
-          .return_specifier_node_id = name.return_specifier_node_id,
-      };
+      return Check::MakeEntityWithParamsBase(parent_scope_id, name, decl_id,
+                                             is_extern, extern_library);
     }
 
     // Returns any name collision found, or `None`. Requires a non-poisoned

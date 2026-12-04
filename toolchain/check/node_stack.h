@@ -433,6 +433,8 @@ class NodeStack {
       case Parse::NodeKind::ImplicitParamList:
       case Parse::NodeKind::WhileConditionStart:
         return Id::KindFor<SemIR::InstBlockId>();
+      case Parse::NodeKind::AliasInitializer:
+        return Id::KindFor<SemIR::AliasId>();
       case Parse::NodeKind::FunctionDefinitionStart:
       case Parse::NodeKind::FunctionTerseDefinitionStart:
       case Parse::NodeKind::BuiltinFunctionDefinitionStart:
@@ -491,7 +493,6 @@ class NodeStack {
       case Parse::NodeKind::InlineIntroducer:
         return Id::Kind::None;
       case Parse::NodeKind::AdaptIntroducer:
-      case Parse::NodeKind::AliasInitializer:
       case Parse::NodeKind::AliasIntroducer:
       case Parse::NodeKind::ArrayExprComma:
       case Parse::NodeKind::ArrayExprKeyword:

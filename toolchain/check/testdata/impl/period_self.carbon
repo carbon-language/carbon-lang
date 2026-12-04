@@ -385,17 +385,17 @@ library "[[@TEST_NAME]]";
 interface X {}
 interface Z { let Z1: type; let Z2: type; }
 impl forall [U: X] U as Z where .Z1 = {} and .Z2 = {} {}
-// CHECK:STDERR:        ╭─┤ fail_concrete_query_from_impl_decl_for_impl_target.carbon:[[@LINE+18]]:23
+// CHECK:STDERR:        ╭─┤ fail_concrete_query_from_impl_decl_for_impl_target.carbon:[[@LINE+18]]:28
 // CHECK:STDERR:        │ impl forall [U: X] U as Z where .Z1 = {} and .Z2 = {} {}
 // CHECK:STDERR:        · ───────────────────────────┬───────────────────────────
 // CHECK:STDERR:        ·                            ╰──┤ the use had selected the `impl` here
 // CHECK:STDERR:        ·                               │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ class C(U: X) { alias C1 = U.(Z.Z1); }
-// CHECK:STDERR:        ·                       ┳━
-// CHECK:STDERR:        ·                       ┗━━┫ error: found `impl` that would change the result of
-// CHECK:STDERR:        ·                          ┃        an earlier use of `() as Z`
-// CHECK:STDERR:        ·                          ┃        [PoisonedImplLookupConcreteResult]
+// CHECK:STDERR:        ·                            ┳━━━━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: found `impl` that would change the result
+// CHECK:STDERR:        ·                               ┃        of an earlier use of `() as Z`
+// CHECK:STDERR:        ·                               ┃        [PoisonedImplLookupConcreteResult]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │ impl () as Z where .Z1 = () and .Z2 = C(()).C1 {}
 // CHECK:STDERR:        · ──────────────┬─────────────────────────────────

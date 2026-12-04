@@ -19,7 +19,7 @@ alias ns = NS;
 // Aliases can't be used when declaring names.
 // CHECK:STDERR:        ╭─┤ fail_decl_in_alias.carbon:[[@LINE+13]]:4
 // CHECK:STDERR:        │ alias ns = NS;
-// CHECK:STDERR:        ·       ─┬
+// CHECK:STDERR:        · ───────┬──────
 // CHECK:STDERR:        ·        ╰──┤ referenced non-scope entity declared here
 // CHECK:STDERR:        ·           │ [QualifiedNameNonScopeEntity]
 // CHECK:STDERR:        ┆
@@ -82,12 +82,11 @@ fn ns.A() -> i32 { return 0; }
 // CHECK:STDOUT:   package: <namespace> = namespace [concrete] {
 // CHECK:STDOUT:     .Core = imports.%Core
 // CHECK:STDOUT:     .NS = %NS
-// CHECK:STDOUT:     .ns = %ns
+// CHECK:STDOUT:     .ns = %ns.decl
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %NS: <namespace> = namespace [concrete] {}
-// CHECK:STDOUT:   %NS.ref: <namespace> = name_ref NS, %NS [concrete = %NS]
-// CHECK:STDOUT:   %ns: <namespace> = alias_binding ns, %NS.ref [concrete = %NS]
+// CHECK:STDOUT:   %ns.decl: <namespace> = alias_decl @ns [concrete = %NS]
 // CHECK:STDOUT:   %A.decl: %A.type = fn_decl @A [concrete = constants.%A] {
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
 // CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %i32 [concrete = constants.%return.patt.6fa]
@@ -97,6 +96,10 @@ fn ns.A() -> i32 { return 0; }
 // CHECK:STDOUT:     %return.param: ref %i32 = out_param call_param0
 // CHECK:STDOUT:     %return: ref %i32 = return_slot %return.param
 // CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @ns = %NS.ref in {
+// CHECK:STDOUT:   %NS.ref: <namespace> = name_ref NS, file.%NS [concrete = file.%NS]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @A() -> out %return.param: %i32 {

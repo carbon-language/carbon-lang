@@ -151,15 +151,14 @@ struct AddrOfAction {
   MetaInstId lvalue_id;
 };
 
-// Binds a name as an alias. See AnyBinding for member documentation.
-struct AliasBinding {
-  static constexpr auto Kind = InstKind::AliasBinding.Define<Parse::NodeId>(
-      {.ir_name = "alias_binding",
-       .expr_category = ComputedExprCategory::SameAsSecondOperand});
+// Declares an alias.
+struct AliasDecl {
+  static constexpr auto Kind = InstKind::AliasDecl.Define<Parse::NodeId>(
+      {.ir_name = "alias_decl",
+       .expr_category = ComputedExprCategory::DependsOnOperands});
 
   TypeId type_id;
-  EntityNameId entity_name_id;
-  InstId value_id;
+  AliasId alias_id;
 };
 
 // An array indexing operation, such as `array[index]`. The type of `array_id`
