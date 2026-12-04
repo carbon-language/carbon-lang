@@ -293,15 +293,18 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
                                           function_decl->getCallResultType());
 }
 
-auto MaybeModifyCalleeForConstEval(const SemIR::File& sem_ir, SemIR::Call* call)
-    -> ModifiedCalleeArgs {
-  ModifiedCalleeArgs result = {.args = sem_ir.inst_blocks().Get(call->args_id)};
+auto GetCallForConstEval(const SemIR::File& sem_ir, SemIR::Call call,
+                         llvm::SmallVector<SemIR::InstId>* arg_storage)
+    -> GetCalleeForConstEvalResult {
+  GetCalleeForConstEvalResult result = {
+      .callee_id = call.callee_id,
+      .args = sem_ir.inst_blocks().Get(call.args_id)};
   clang::FunctionDecl* function_decl = nullptr;
   SemIR::InstId thunk_callee_inst_id = SemIR::InstId::None;
 
   // Check if the callee is a C++ thunk for a constexpr function. If so,
   // fill in `function_decl` and `thunk_callee_inst_id`.
-  auto callee = SemIR::GetCallee(sem_ir, call->callee_id);
+  auto callee = SemIR::GetCallee(sem_ir, call.callee_id);
   if (auto* callee_function = std::get_if<SemIR::CalleeFunction>(&callee)) {
     auto function = sem_ir.functions().Get(callee_function->function_id);
 
@@ -355,11 +358,10 @@ auto MaybeModifyCalleeForConstEval(const SemIR::File& sem_ir, SemIR::Call* call)
       }
     }
 
-    result.arg_storage.push_back(new_arg_inst_id);
+    arg_storage->push_back(new_arg_inst_id);
   }
 
-  call->callee_id = thunk_callee_inst_id;
-  result.args = result.arg_storage;
+  result = {.callee_id = thunk_callee_inst_id, .args = *arg_storage};
   return result;
 }
 

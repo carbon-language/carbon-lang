@@ -1083,7 +1083,7 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
   while (!work.empty()) {
     SelfImplsFacetType next_impls = work.pop_back_val();
     bool facet_type_extends = next_impls.extend;
-    auto self_const_id = GetCanonicalFacet(context, next_impls.self);
+    auto self_const_id = GetCanonicalFacet(context.sem_ir(), next_impls.self);
     const auto& declared_facet_type =
         context.declared_facet_types().Get(next_impls.declared_facet_type);
 

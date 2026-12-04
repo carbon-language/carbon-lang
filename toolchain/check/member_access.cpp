@@ -501,7 +501,8 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
                                 SemIR::InstId base_id, SemIR::NameId name_id,
                                 bool required) -> SemIR::InstId {
   // Unwrap the facet value in `base_id` if possible.
-  if (auto facet = TryGetCanonicalFacet(context, base_id); facet.has_value()) {
+  if (auto facet = TryGetCanonicalFacet(context.sem_ir(), base_id);
+      facet.has_value()) {
     base_id = facet;
   }
 
@@ -603,8 +604,8 @@ static auto PerformActionHelper(Context& context, SemIR::LocId loc_id,
   // facet's type (a FacetType) for names. According to the design, we shouldn't
   // need to do this, as the facet should have member names that directly name
   // members of the `impl`.
-  auto base_type_as_facet =
-      GetCanonicalFacet(context, context.types().GetTypeInstId(base_type_id));
+  auto base_type_as_facet = GetCanonicalFacet(
+      context.sem_ir(), context.types().GetTypeInstId(base_type_id));
   auto base_type_facet_type_id =
       context.insts().Get(base_type_as_facet).type_id();
   if (context.types().IsConstrainedFacetType(base_type_facet_type_id)) {

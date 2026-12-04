@@ -898,7 +898,7 @@ auto MakeSpecificWithInnerSelf(Context& context, SemIR::LocId loc_id,
   } else {
     // Use the canonical facet for self in order to produce fewer specifics.
     auto self_facet_inst_id = context.constant_values().GetInstId(
-        GetCanonicalFacet(context, self_facet));
+        GetCanonicalFacet(context.sem_ir(), self_facet));
     CARBON_CHECK(context.types().Is<SemIR::FacetType>(
         context.insts().Get(self_facet_inst_id).type_id()));
     args.push_back(self_facet_inst_id);

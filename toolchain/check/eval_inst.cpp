@@ -687,6 +687,7 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
   //     containing instructions to resolve specifics as needed. This would
   //     require us to build more generics, for contexts where we currently use
   //     Subst but could form a specific instead.
+  LoadImportRef(context, inst.inst_id);
   auto const_id = context.constant_values().GetAttached(inst.inst_id);
   if (const_id.has_value() && const_id.is_symbolic()) {
     const auto& symbolic_const =
@@ -764,6 +765,7 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
 auto EvalConstantInst(Context& context, SemIR::SpecificInst inst)
     -> ConstantEvalResult {
   // Pull the constant value out of the specific.
+  LoadImportRef(context, inst.inst_id);
   return ConstantEvalResult::Existing(SemIR::GetConstantValueInSpecific(
       context.sem_ir(), inst.specific_id, inst.inst_id));
 }
@@ -922,6 +924,7 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
     // variable.
     return ConstantEvalResult::NotConstant;
   }
+  LoadImportRef(context, inst.pattern_id);
 
   // A variable is constant if it's global.
   auto entity_name_id = SemIR::GetFirstBindingNameFromPatternId(

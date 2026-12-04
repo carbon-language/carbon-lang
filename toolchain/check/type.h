@@ -165,9 +165,9 @@ auto GetUnboundElementType(Context& context, SemIR::TypeInstId class_type_id,
 //
 // For all facets other than `<facet> as type`, the canonical inst from the
 // facet's constant value is returned.
-auto GetCanonicalFacet(Context& context, SemIR::InstId inst_id)
+auto GetCanonicalFacet(const SemIR::File& sem_ir, SemIR::InstId inst_id)
     -> SemIR::InstId;
-auto GetCanonicalFacet(Context& context, SemIR::ConstantId const_id)
+auto GetCanonicalFacet(const SemIR::File& sem_ir, SemIR::ConstantId const_id)
     -> SemIR::ConstantId;
 
 // If `inst_id` is a `facet as type`, return that canonical facet inside the
@@ -175,7 +175,7 @@ auto GetCanonicalFacet(Context& context, SemIR::ConstantId const_id)
 //
 // In particular, this returns None for non-canonical instructions if no
 // conversion was unwrapped, to preserve source locations in the caller.
-auto TryGetCanonicalFacet(Context& context, SemIR::InstId inst_id)
+auto TryGetCanonicalFacet(const SemIR::File& sem_ir, SemIR::InstId inst_id)
     -> SemIR::InstId;
 
 }  // namespace Carbon::Check

@@ -331,7 +331,7 @@ static auto IsPeriodSelfAccess(Context& context, SemIR::InstId inst_id)
   }
   if (auto lookup = context.insts().TryGetAs<SemIR::LookupImplWitness>(
           access->witness_id)) {
-    return IsPeriodSelf(context, lookup->query_self_inst_id);
+    return IsPeriodSelf(context.sem_ir(), lookup->query_self_inst_id);
   }
 
   return false;

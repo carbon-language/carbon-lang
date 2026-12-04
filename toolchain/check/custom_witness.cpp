@@ -295,7 +295,7 @@ static auto CanDestroyType(Context& context, SemIR::LocId loc_id,
                            SemIR::SpecificInterface query_specific_interface)
     -> DestroyFormat {
   auto inst_id = context.constant_values().GetInstId(
-      GetCanonicalFacet(context, query_self_const_id));
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
 
   if (IsBuiltinWithTrivialDestruction(context, inst_id)) {
     return DestroyFormat::Trivial;
@@ -786,8 +786,8 @@ auto BuildCustomWitness(Context& context, SemIR::LocId loc_id,
 auto AsCoreIdentifier(SemIR::CoreInterface core_interface) -> CoreIdentifier {
   switch (core_interface) {
 #define CARBON_SEM_IR_CORE_INTERFACE_EXCLUDE_UNKNOWN
-#define CARBON_SEM_IR_CORE_INTERFACE_KIND(Name) \
-  case SemIR::CoreInterface::Name:              \
+#define CARBON_SEM_IR_CORE_INTERFACE_KIND(Name)      \
+  case SemIR::CoreInterface::Name: \
     return CoreIdentifier::Name;
 #include "toolchain/sem_ir/core_interface_kind.def"
     case SemIR::CoreInterface::Unknown:

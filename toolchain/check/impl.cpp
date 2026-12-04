@@ -415,7 +415,7 @@ class SubstWithImplWitness : public SubstIdentifiedWitnessesCallbacks {
     // The impl `self_id` can be a FacetAccessType in generic impls. We need the
     // canonical facet to compare with a witness.
     auto impl_self = context().constant_values().Get(
-        GetCanonicalFacet(context(), impl_->self_id));
+        GetCanonicalFacet(context().sem_ir(), impl_->self_id));
     auto witness_self =
         context().constant_values().Get(witness.query_self_inst_id);
     if (impl_self != witness_self) {
@@ -434,7 +434,7 @@ class SubstWithImplWitness : public SubstIdentifiedWitnessesCallbacks {
     // The impl `self_id` can be a FacetAccessType in generic impls. We need the
     // canonical facet to compare with a witness.
     auto impl_self = context().constant_values().Get(
-        GetCanonicalFacet(context(), impl_->self_id));
+        GetCanonicalFacet(context().sem_ir(), impl_->self_id));
     auto witness_self = context().constant_values().Get(witness.period_self);
     auto witness_interface =
         context().specific_interfaces().Get(witness.specific_interface_id);
@@ -857,8 +857,8 @@ auto CheckImplRequirementsAtEndOfDefinition(
 
   // The IdentifiedFacetType canonicalizes the self facets, so we do the same
   // for comparing with it.
-  auto self_const_id =
-      GetCanonicalFacet(context, context.constant_values().Get(impl.self_id));
+  auto self_const_id = GetCanonicalFacet(
+      context.sem_ir(), context.constant_values().Get(impl.self_id));
 
   const auto& identified = context.identified_facet_types().Get(identified_id);
   for (auto req : identified.required_impls()) {

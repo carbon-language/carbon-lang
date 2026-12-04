@@ -334,6 +334,7 @@ static auto GetAggregateLiteralElements(Context& context,
   auto specific_id = SemIR::SpecificId::None;
   if (auto specific_inst = value.TryAs<SemIR::SpecificInst>()) {
     specific_id = specific_inst->specific_id;
+    LoadImportRef(context, specific_inst->inst_id);
     value = context.insts().Get(specific_inst->inst_id);
   }
 
@@ -1377,7 +1378,7 @@ static auto DiagnoseConversionFailureToConstraintValue(
 
   // If the source is a facet with constraints (possibly converted to `type`),
   // then we can include those constraints in the diagnostic.
-  auto const_expr_id = GetCanonicalFacet(context, expr_id);
+  auto const_expr_id = GetCanonicalFacet(context.sem_ir(), expr_id);
   auto const_expr_type_id = context.insts().Get(const_expr_id).type_id();
 
   if (context.types().IsConstrainedFacetType(const_expr_type_id)) {
@@ -1816,7 +1817,8 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
       // would evaluate back to the original SymbolicBinding as its canonical
       // form. We can skip past the whole impl lookup step then and do that
       // here.
-      auto facet_value_inst_id = GetCanonicalFacet(context, type_inst_id);
+      auto facet_value_inst_id =
+          GetCanonicalFacet(context.sem_ir(), type_inst_id);
       if (sem_ir.insts().Get(facet_value_inst_id).type_id() == target.type_id) {
         return facet_value_inst_id;
       }

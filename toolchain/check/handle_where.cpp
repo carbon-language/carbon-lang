@@ -252,7 +252,7 @@ static auto FindDesignator(Context& context, SemIR::InstId inst_id) -> bool {
       // we only need to look for `.Self` here.
       //
       // Subst will recurse into operands, so we don't want to canonicalize.
-      if (IsPeriodSelf(context(), inst_id, /*canonicalize=*/false)) {
+      if (IsPeriodSelf(context().sem_ir(), inst_id, /*canonicalize=*/false)) {
         *found_ = true;
         return FullySubstituted;
       }
@@ -356,7 +356,7 @@ static auto IsPeriodSelfAccess(Context& context, SemIR::InstId inst_id)
   // instructions until it either finds `.Self` and returns true, or finds
   // anything else and returns false.
   while (true) {
-    if (IsPeriodSelf(context, inst_id)) {
+    if (IsPeriodSelf(context.sem_ir(), inst_id)) {
       return true;
     }
     // Recurse through ImplWitnessAccess into the self type being accessed.

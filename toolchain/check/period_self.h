@@ -69,7 +69,7 @@ auto SubstPeriodSelfInFacetType(Context& context, SemIR::LocId loc_id,
 //
 // If `canonicalize` is true, look at the constant value of `inst_id` and get
 // the canonicalized facet to look through FacetAccessType.
-auto IsPeriodSelf(Context& context, SemIR::InstId inst_id,
+auto IsPeriodSelf(const SemIR::File& sem_ir, SemIR::InstId inst_id,
                   bool canonicalize = true) -> bool;
 
 // Find all `.Self` with their frozen flag set in the EntityName and replace

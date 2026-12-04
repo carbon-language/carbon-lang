@@ -2179,6 +2179,7 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   }
 
   // Look up the entity name and check the scope.
+  LoadImportRef(context, var_storage.pattern_id);
   auto entity_name_id = GetFirstBindingNameFromPatternId(
       context.sem_ir(), var_storage.pattern_id);
   const auto& entity_name = context.entity_names().Get(entity_name_id);

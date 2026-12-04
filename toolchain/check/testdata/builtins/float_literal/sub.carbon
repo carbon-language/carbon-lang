@@ -68,13 +68,13 @@ let v1: Core.FloatLiteral = Sub(0x1.0p1024000000000, 0.0000000000000000001);
 // CHECK:STDOUT:   %ImplicitAs.type.0ff: type = generic_interface_type @ImplicitAs [concrete]
 // CHECK:STDOUT:   %ImplicitAs.generic: %ImplicitAs.type.0ff = struct_value () [concrete]
 // CHECK:STDOUT:   %v1.patt: %pattern_type.dab = value_binding_pattern v1 [concrete]
-// CHECK:STDOUT:   %float.6daae3.1: Core.FloatLiteral = float_literal_value 10e-1 [concrete]
-// CHECK:STDOUT:   %float.cceb42.1: Core.FloatLiteral = float_literal_value 20e-1 [concrete]
+// CHECK:STDOUT:   %float.6da: Core.FloatLiteral = float_literal_value 10e-1 [concrete]
+// CHECK:STDOUT:   %float.cce: Core.FloatLiteral = float_literal_value 20e-1 [concrete]
 // CHECK:STDOUT:   %float.e85: Core.FloatLiteral = float_literal_value -10e-1 [concrete]
 // CHECK:STDOUT:   %v2.patt: %pattern_type.dab = value_binding_pattern v2 [concrete]
-// CHECK:STDOUT:   %float.8466d5.1: Core.FloatLiteral = float_literal_value 65536p6 [concrete]
-// CHECK:STDOUT:   %float.333a1f.1: Core.FloatLiteral = float_literal_value 16p6 [concrete]
-// CHECK:STDOUT:   %float.bec4a4.1: Core.FloatLiteral = float_literal_value 65520p6 [concrete]
+// CHECK:STDOUT:   %float.846: Core.FloatLiteral = float_literal_value 65536p6 [concrete]
+// CHECK:STDOUT:   %float.333: Core.FloatLiteral = float_literal_value 16p6 [concrete]
+// CHECK:STDOUT:   %float.bec: Core.FloatLiteral = float_literal_value 65520p6 [concrete]
 // CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
 // CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -116,17 +116,17 @@ let v1: Core.FloatLiteral = Sub(0x1.0p1024000000000, 0.0000000000000000001);
 // CHECK:STDOUT: fn @__global_init() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Sub.ref.loc12: %Sub.type = name_ref Sub, file.%Sub.decl [concrete = constants.%Sub]
-// CHECK:STDOUT:   %float.loc12_33: Core.FloatLiteral = float_literal_value 10e-1 [concrete = constants.%float.6daae3.1]
-// CHECK:STDOUT:   %float.loc12_38: Core.FloatLiteral = float_literal_value 20e-1 [concrete = constants.%float.cceb42.1]
+// CHECK:STDOUT:   %float.loc12_33: Core.FloatLiteral = float_literal_value 10e-1 [concrete = constants.%float.6da]
+// CHECK:STDOUT:   %float.loc12_38: Core.FloatLiteral = float_literal_value 20e-1 [concrete = constants.%float.cce]
 // CHECK:STDOUT:   %Sub.call.loc12: init Core.FloatLiteral = call %Sub.ref.loc12(%float.loc12_33, %float.loc12_38) [concrete = constants.%float.e85]
 // CHECK:STDOUT:   %.loc12_41.1: Core.FloatLiteral = value_of_initializer %Sub.call.loc12 [concrete = constants.%float.e85]
 // CHECK:STDOUT:   %.loc12_41.2: Core.FloatLiteral = converted %Sub.call.loc12, %.loc12_41.1 [concrete = constants.%float.e85]
 // CHECK:STDOUT:   %Sub.ref.loc13: %Sub.type = name_ref Sub, file.%Sub.decl [concrete = constants.%Sub]
-// CHECK:STDOUT:   %float.loc13_33: Core.FloatLiteral = float_literal_value 65536p6 [concrete = constants.%float.8466d5.1]
-// CHECK:STDOUT:   %float.loc13_46: Core.FloatLiteral = float_literal_value 16p6 [concrete = constants.%float.333a1f.1]
-// CHECK:STDOUT:   %Sub.call.loc13: init Core.FloatLiteral = call %Sub.ref.loc13(%float.loc13_33, %float.loc13_46) [concrete = constants.%float.bec4a4.1]
-// CHECK:STDOUT:   %.loc13_54.1: Core.FloatLiteral = value_of_initializer %Sub.call.loc13 [concrete = constants.%float.bec4a4.1]
-// CHECK:STDOUT:   %.loc13_54.2: Core.FloatLiteral = converted %Sub.call.loc13, %.loc13_54.1 [concrete = constants.%float.bec4a4.1]
+// CHECK:STDOUT:   %float.loc13_33: Core.FloatLiteral = float_literal_value 65536p6 [concrete = constants.%float.846]
+// CHECK:STDOUT:   %float.loc13_46: Core.FloatLiteral = float_literal_value 16p6 [concrete = constants.%float.333]
+// CHECK:STDOUT:   %Sub.call.loc13: init Core.FloatLiteral = call %Sub.ref.loc13(%float.loc13_33, %float.loc13_46) [concrete = constants.%float.bec]
+// CHECK:STDOUT:   %.loc13_54.1: Core.FloatLiteral = value_of_initializer %Sub.call.loc13 [concrete = constants.%float.bec]
+// CHECK:STDOUT:   %.loc13_54.2: Core.FloatLiteral = converted %Sub.call.loc13, %.loc13_54.1 [concrete = constants.%float.bec]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

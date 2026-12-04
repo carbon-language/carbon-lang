@@ -48,18 +48,18 @@ struct GetAsResult {
   bool is_frozen;
 };
 
-static auto TryGetAsPeriodSelf(Context& context, SemIR::InstId inst_id,
+static auto TryGetAsPeriodSelf(const SemIR::File& sem_ir, SemIR::InstId inst_id,
                                bool canonicalize)
     -> std::optional<GetAsResult> {
-  auto const_inst_id = context.constant_values().GetConstantInstId(inst_id);
+  auto const_inst_id = sem_ir.constant_values().GetConstantInstId(inst_id);
   if (!const_inst_id.has_value()) {
     return std::nullopt;
   }
   auto query_inst_id =
-      canonicalize ? GetCanonicalFacet(context, const_inst_id) : inst_id;
+      canonicalize ? GetCanonicalFacet(sem_ir, const_inst_id) : inst_id;
   if (auto bind =
-          context.insts().TryGetAs<SemIR::SymbolicBinding>(query_inst_id)) {
-    const auto& entity_name = context.entity_names().Get(bind->entity_name_id);
+          sem_ir.insts().TryGetAs<SemIR::SymbolicBinding>(query_inst_id)) {
+    const auto& entity_name = sem_ir.entity_names().Get(bind->entity_name_id);
     if (entity_name.name_id == SemIR::NameId::PeriodSelf) {
       return {{*bind, entity_name.is_frozen_period_self}};
     }
@@ -90,7 +90,7 @@ class SubstPeriodSelfCallbacks : public SubstInstCallbacks {
     // Canonicalization not necessary; we are working with the constant
     // value already, and the query self in a witness is already
     // canonicalized.
-    if (auto period_self = TryGetAsPeriodSelf(context(), inst_id,
+    if (auto period_self = TryGetAsPeriodSelf(context().sem_ir(), inst_id,
                                               /*canonicalize=*/false)) {
       if (!period_self->is_frozen) {
         inst_id = GetReplacement(inst_id);
@@ -203,8 +203,8 @@ auto SubstPeriodSelf(Context& context, SemIR::LocId loc_id,
   // of the desired type in `const_id`, which is what we already have, so
   // there's nothing we need to do. But trying to do that conversion recurses
   // when the type of the `.Self` contains a `.Self`.
-  if (IsPeriodSelf(context, context.constant_values().GetInstId(
-                                period_self_replacement_id))) {
+  if (IsPeriodSelf(context.sem_ir(), context.constant_values().GetInstId(
+                                         period_self_replacement_id))) {
     return const_id;
   }
 
@@ -363,9 +363,9 @@ auto SubstPeriodSelfInFacetType(Context& context, SemIR::LocId loc_id,
            context.declared_facet_types().Add(declared_facet_type)});
 }
 
-auto IsPeriodSelf(Context& context, SemIR::InstId inst_id, bool canonicalize)
-    -> bool {
-  return TryGetAsPeriodSelf(context, inst_id, canonicalize).has_value();
+auto IsPeriodSelf(const SemIR::File& sem_ir, SemIR::InstId inst_id,
+                  bool canonicalize) -> bool {
+  return TryGetAsPeriodSelf(sem_ir, inst_id, canonicalize).has_value();
 }
 
 class FreezeAndThawCallbacks : public SubstInstCallbacks {
@@ -385,8 +385,8 @@ class FreezeAndThawCallbacks : public SubstInstCallbacks {
 
     // No need to canonicalize, Subst will recurse to find it and we want to
     // preserve structure.
-    if (auto period_self =
-            TryGetAsPeriodSelf(context(), inst_id, /*canonicalize=*/false)) {
+    if (auto period_self = TryGetAsPeriodSelf(context().sem_ir(), inst_id,
+                                              /*canonicalize=*/false)) {
       auto entity_name =
           context().entity_names().Get(period_self->bind.entity_name_id);
       if (!!entity_name.is_frozen_period_self == match_frozen_) {

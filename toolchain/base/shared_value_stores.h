@@ -23,7 +23,7 @@ class SharedValueStores : public Yaml::Printable<SharedValueStores> {
  public:
   // Provide types that can be used by APIs to forward access to these stores.
   using IntStore = IntStore;
-  using RealStore = ValueStore<RealId, Real>;
+  using RealStore = CanonicalValueStore<RealId, Real>;
   using FloatStore = CanonicalValueStore<FloatId, llvm::APFloat>;
   // Note that this stores string references. The underlying string data must
   // be stored somewhere more durable (e.g. a string literal or
@@ -79,6 +79,7 @@ class SharedValueStores : public Yaml::Printable<SharedValueStores> {
 
 extern template class CanonicalValueStore<FloatId, llvm::APFloat>;
 extern template class CanonicalValueStore<IdentifierId, llvm::StringRef>;
+extern template class CanonicalValueStore<RealId, Real>;
 extern template class CanonicalValueStore<StringLiteralValueId,
                                           llvm::StringRef>;
 extern template class ValueStore<FloatId, llvm::APFloat>;

@@ -18,6 +18,7 @@
 #include "toolchain/check/convert.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/generic.h"
+#include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/pattern.h"
 #include "toolchain/check/type.h"
@@ -1038,6 +1039,7 @@ auto MatchContext::DoPreWork(State state,
     // to defer substitution until that point. Instead, we treat that specific
     // as the current specific while traversing the underlying inst.
     AddAsPostWork(entry);
+    LoadImportRef(context_, specific_constant.inst_id);
     entry.pattern_id = specific_constant.inst_id;
     specific_id_stack_.push_back(specific_constant.specific_id);
     AddWork(entry);

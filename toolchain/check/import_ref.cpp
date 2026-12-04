@@ -5164,6 +5164,12 @@ auto ImportRefResolver::ResolveSpecific(SemIR::SpecificId import_specific_id)
   }
 
   auto specific_data = GetLocalSpecificData(*this, import_specific_id);
+  if (HasNewWork()) {
+    DoAllWork();
+    specific_data = GetLocalSpecificData(*this, import_specific_id);
+    CARBON_CHECK(!HasNewWork());
+  }
+
   auto local_specific_id =
       GetOrAddLocalSpecific(*this, import_specific_id, specific_data);
   DoAllWork();
@@ -5302,7 +5308,7 @@ static auto GetInstForLoad(Context& context, SemIR::ImportIRInst import_ir_inst)
 
 auto LoadImportIRInst(Context& context, SemIR::ImportIRInst import_ir_inst)
     -> LoadImportIRInstResult {
-  if (!import_ir_inst.ir_id().has_value()) {
+  if (import_ir_inst.ir_id() == SemIR::ImportIRId::Local) {
     return {
         .type_id = context.insts().Get(import_ir_inst.inst_id()).type_id(),
         .constant_id = context.constant_values().Get(import_ir_inst.inst_id())};
@@ -5530,8 +5536,14 @@ auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
               SemIR::ImportIRInstId id) -> SemIR::ImportIRInstId {
   ImportRefResolver resolver(&context, import_ir_id);
   auto import_ir_inst = resolver.import_ir().import_ir_insts().Get(id);
+  if (import_ir_inst.ir_id() == SemIR::ImportIRId::Cpp) {
+    // TODO: figure out how to import clang source locations
+    return context.import_ir_insts().Add(
+        SemIR::ImportIRInst(SemIR::ClangSourceLocId::None));
+  }
   auto local_ir_id = GetOrAddImportIR(
-      context, resolver.import_ir().import_irs().Get(import_ir_inst.ir_id()).sem_ir);
+      context,
+      resolver.import_ir().import_irs().Get(import_ir_inst.ir_id()).sem_ir);
   return context.import_ir_insts().Add(
       SemIR::ImportIRInst(local_ir_id, import_ir_inst.inst_id()));
 }
@@ -5547,7 +5559,9 @@ auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
 
 auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
               SemIR::MetaInstId id) -> SemIR::MetaInstId {
-  return AddImportRef(context, SemIR::ImportIRInst(import_ir_id, id));
+  auto result_id = AddImportRef(context, SemIR::ImportIRInst(import_ir_id, id));
+  LoadImportRef(context, result_id);
+  return result_id;
 }
 
 auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,

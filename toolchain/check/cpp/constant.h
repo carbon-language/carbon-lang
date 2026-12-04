@@ -38,24 +38,24 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
                  const SemIR::ClangDecl& clang_decl, SemIR::InstBlockId args_id)
     -> SemIR::ConstantId;
 
-// The return value of `MaybeModifyCalleeForConstEval`.
-struct ModifiedCalleeArgs {
-  // The backing storage for `args`, if a suitable array doesn't already exist.
-  // Do not use this directly; it exists only to keep `args` from dangling.
-  llvm::SmallVector<SemIR::InstId> arg_storage;
+// The result of GetCalleForConstEval.
+struct GetCalleeForConstEvalResult {
+  // The updated callee.
+  SemIR::InstId callee_id;
 
-  // The updated argument list. This may be invalidated when `arg_storage` is
-  // destroyed.
+  // The updated argument list. This may be invalidated when the passed
+  // `arg_storage` is destroyed.
   llvm::ArrayRef<SemIR::InstId> args;
 };
 
-// If the callee is a C++ thunk, modify `call->callee_id` to point directly to
-// the callee of the C++ thunk. Otherwise, does nothing and leaves `call`
-// unmodified. This does not update `call->args_id`, because we may not be
-// able to add new block IDs to `sem_ir`. Instead, this returns the updated
-// argument list as an array.
-auto MaybeModifyCalleeForConstEval(const SemIR::File& sem_ir, SemIR::Call* call)
-    -> ModifiedCalleeArgs;
+// Returns a callee ID and argument list that's equivalent to `call`, unwrapping
+// an outer C++ thunk if one is present. `arg_storage` may be used as backing
+// storage for the returned `args`, so it must be initially empty and must
+// outlive `args`. However, it won't necessarily be used, so the caller should
+// ignore it and use the return value instead.
+auto GetCallForConstEval(const SemIR::File& sem_ir, SemIR::Call call,
+                         llvm::SmallVector<SemIR::InstId>* arg_storage)
+    -> GetCalleeForConstEvalResult;
 
 }  // namespace Carbon::Check
 

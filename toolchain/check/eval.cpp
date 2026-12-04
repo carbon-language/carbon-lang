@@ -103,17 +103,23 @@ class EvalContext {
   // TODO: This is also sometimes unavailable.
   auto fallback_loc_id() const -> SemIR::LocId { return fallback_loc_id_; }
 
-  // Returns a location to use to point at an instruction in a diagnostic, given
-  // a list of instructions that might have an attached location. This is the
-  // location of the first instruction in the list that has a location if there
-  // is one, and otherwise the fallback location.
-  auto GetDiagnosticLoc(llvm::ArrayRef<SemIR::InstId> inst_ids)
+  // Returns a location (in the ID space of the local IR) to use to point at an
+  // instruction in a diagnostic, given a list of source IR instructions that
+  // might have an attached location. This is the location of the first
+  // instruction in the list that has a location if there is one, and otherwise
+  // the fallback location.
+  auto GetDiagnosticLoc(llvm::ArrayRef<SemIR::InstId> source_inst_ids)
       -> SemIR::LocId {
-    for (auto inst_id : inst_ids) {
-      if (inst_id.has_value()) {
-        auto loc_id = context_->insts().GetCanonicalLocId(inst_id);
-        if (loc_id.has_value()) {
-          return loc_id;
+    for (auto source_inst_id : source_inst_ids) {
+      if (source_inst_id.has_value()) {
+        SemIR::LocId source_loc_id(source_inst_id);
+        if (source_loc_id.has_value()) {
+          if (import_ir_id() == SemIR::ImportIRId::Local) {
+            return source_loc_id;
+          } else {
+            return context().import_ir_insts().Add(
+                SemIR::ImportIRInst(import_ir_id(), source_inst_id));
+          }
         }
       }
     }
@@ -529,13 +535,16 @@ static auto DiagnoseNonConstantValue(Context& context, SemIR::LocId loc_id)
 static auto RequireConstantValue(EvalContext& eval_context,
                                  SemIR::InstId source_inst_id, Phase* phase)
     -> SemIR::InstId {
-  auto local_inst_id = GetConstantValue(eval_context, source_inst_id, phase);
-  if (*phase == Phase::Runtime) {
+  auto inst_phase = Phase::Concrete;
+  auto local_inst_id =
+      GetConstantValue(eval_context, source_inst_id, &inst_phase);
+  if (inst_phase == Phase::Runtime) {
     DiagnoseNonConstantValue(eval_context.context(),
                              eval_context.GetDiagnosticLoc({source_inst_id}));
     *phase = Phase::UnknownDueToError;
     return SemIR::ErrorInst::InstId;
   }
+  *phase = LatestPhase(*phase, inst_phase);
   return local_inst_id;
 }
 
@@ -768,7 +777,7 @@ static auto GetConstantValue(EvalContext& eval_context,
   // which doesn't resolve specifics.
   // TODO: consider finding a way to have `Subst` resolve the specifics it
   // creates.
-  if (eval_context.import_ir_id() == SemIR::ImportIRId::Local && 
+  if (eval_context.import_ir_id() == SemIR::ImportIRId::Local &&
       local_args_id == source_specific.args_id) {
     local_specific_id = source_specific_id;
   } else {
@@ -810,6 +819,10 @@ static auto GetConstantValue(
     -> SemIR::SpecificInterfaceId {
   const auto& source_interface = eval_context.source_specific_interfaces().Get(
       source_specific_interface_id);
+  if (!source_interface.specific_id.has_value() &&
+      eval_context.import_ir_id() == SemIR::ImportIRId::Local) {
+    return source_specific_interface_id;
+  }
   return eval_context.local_specific_interfaces().Add(
       {.interface_id =
            ImportOrPassThrough(eval_context, source_interface.interface_id),
@@ -974,6 +987,8 @@ static auto GetConstantValue(EvalContext& eval_context,
     return eval_context.local_entity_names().MakeCanonical(
         source_entity_name_id);
   } else {
+    // The phase of the form and type doesn't affect the phase of the name.
+    auto ignored_phase = Phase::Concrete;
     return eval_context.local_entity_names().AddCanonical({
         .name_id = ImportOrPassThrough(eval_context, bind_name.name_id),
         .parent_scope_id =
@@ -982,9 +997,10 @@ static auto GetConstantValue(EvalContext& eval_context,
         .is_template = bind_name.is_template,
         .is_unused = bind_name.is_unused,
         .is_frozen_period_self = bind_name.is_frozen_period_self,
-        .form_id = GetConstantValue(eval_context, bind_name.form_id, phase),
-        .type_inst_id =
-            GetConstantValue(eval_context, bind_name.type_inst_id, phase),
+        .form_id =
+            GetConstantValue(eval_context, bind_name.form_id, &ignored_phase),
+        .type_inst_id = GetConstantValue(eval_context, bind_name.type_inst_id,
+                                         &ignored_phase),
     });
   }
 }
@@ -2536,10 +2552,8 @@ static auto MakeConstantForBuiltinCall(
 
     case SemIR::BuiltinFunctionKind::StringAt: {
       Phase phase = Phase::Concrete;
-      auto local_str_id =
-          GetConstantValue(eval_context, local_arg_ids[0], &phase);
-      auto local_index_id =
-          GetConstantValue(eval_context, local_arg_ids[1], &phase);
+      auto local_str_id = local_arg_ids[0];
+      auto local_index_id = local_arg_ids[1];
 
       if (phase != Phase::Concrete) {
         return MakeNonConstantResult(phase);
@@ -2939,9 +2953,9 @@ static auto MakeConstantForBuiltinCall(
 }
 
 static auto TryEvalCall(EvalContext& outer_eval_context, SemIR::LocId loc_id,
-                        const SemIR::Function& function,
-                        SemIR::SpecificId specific_id,
-                        SemIR::InstBlockId args_id) -> SemIR::ConstantId;
+                        const SemIR::Function& local_function,
+                        SemIR::SpecificId local_specific_id,
+                        SemIR::InstBlockId local_args_id) -> SemIR::ConstantId;
 
 // Returns the range of parameter indexes that contain the return storage for
 // this function call.
@@ -2994,58 +3008,83 @@ static auto ReplaceCallArgsFieldWithConstantValue(
 
 // Makes a constant for a call instruction.
 static auto MakeConstantForCall(EvalContext& eval_context,
-                                SemIR::InstId source_inst_id, SemIR::Call call)
-    -> SemIR::ConstantId {
+                                SemIR::InstId source_inst_id,
+                                SemIR::Call source_call) -> SemIR::ConstantId {
   Phase phase = Phase::Concrete;
 
   // A call with an invalid argument list is used to represent an erroneous
   // call.
   //
   // TODO: Use a better representation for this.
-  if (call.args_id == SemIR::InstBlockId::None) {
+  if (source_call.args_id == SemIR::InstBlockId::None) {
     return SemIR::ErrorInst::ConstantId;
   }
 
-  // If the callee is a C++ thunk, modify the `call` to directly call
-  // the thunk's callee. The fields of `call` remain in the source ID space.
-  ModifiedCalleeArgs source_new_args =
-      MaybeModifyCalleeForConstEval(eval_context.source_ir(), &call);
-
-  // Find the constant value of the callee. Moves `call.callee_id` to the local
-  // ID space.
-  bool has_constant_callee = ReplaceFieldWithConstantValue(
-      eval_context, &call, &SemIR::Call::callee_id, &phase);
-
-  auto local_callee = SemIR::GetCallee(eval_context.local_ir(), call.callee_id);
-  // Find the argument values and the return type. Moves the remaining fields
-  // of `call` to the local ID space.
-  bool has_constant_operands =
-      has_constant_callee &&
-      ReplaceTypeWithConstantValue(eval_context, source_inst_id, &call,
-                                   &phase) &&
-      ReplaceCallArgsFieldWithConstantValue(
-          eval_context, local_callee, source_new_args.args, &call, &phase);
+  // If the callee is a C++ thunk, get an updated callee and args to directly
+  // call the thunk's callee (still in the source IR).
+  llvm::SmallVector<SemIR::InstId> arg_storage;
+  auto [source_new_callee_id, source_new_args] =
+      GetCallForConstEval(eval_context.source_ir(), source_call, &arg_storage);
 
   const SemIR::Function* local_function = nullptr;
   auto builtin_kind = SemIR::BuiltinFunctionKind::None;
   auto evaluation_mode = SemIR::Function::EvaluationMode::None;
-  if (auto* local_callee_function =
-          std::get_if<SemIR::CalleeFunction>(&local_callee)) {
-    local_function =
-        &eval_context.local_functions().Get(local_callee_function->function_id);
-    builtin_kind =
-        local_function->GetBuiltinFunctionKind(eval_context.local_ir());
-    evaluation_mode = local_function->evaluation_mode;
-    // Calls to builtins and to `eval` or `musteval` functions might be
-    // constant.
-    if (builtin_kind == SemIR::BuiltinFunctionKind::None &&
-        evaluation_mode == SemIR::Function::EvaluationMode::None) {
+  {
+    // If the callee is a function, obtain its local counterpart.
+    auto source_underlying_callee_id = source_new_callee_id;
+    if (auto bound_method = SemIR::TryGetCalleeAsBoundMethod(
+            eval_context.source_ir(), source_new_callee_id,
+            SemIR::SpecificId::None)) {
+      // In this case the `self` arg should already be in `args_id`, so we can
+      // use the method itself as the callee. This enables us to
+      // constant-evaluate the callee even if `self` is non-constant.
+      //
+      // Note that we don't apply this rewrite to  the `Call` itself, because
+      // that would lose track of the fact that the user wrote `x.f()` rather
+      // than `X.f(x)`, which changes the format of some diagnostic messages.
+      source_underlying_callee_id = bound_method->function_decl_id;
+    }
+    auto local_underlying_callee_id =
+        GetConstantValue(eval_context, source_underlying_callee_id, &phase);
+    if (!local_underlying_callee_id.has_value()) {
       return SemIR::ConstantId::NotConstant;
     }
-  } else {
-    // Calls to non-functions, such as calls to generic entity names, might be
-    // constant.
+    auto local_underlying_callee =
+        SemIR::GetCallee(eval_context.local_ir(), local_underlying_callee_id);
+    if (auto* local_callee_function =
+            std::get_if<SemIR::CalleeFunction>(&local_underlying_callee)) {
+      local_function = &eval_context.local_functions().Get(
+          local_callee_function->function_id);
+      builtin_kind =
+          local_function->GetBuiltinFunctionKind(eval_context.local_ir());
+      evaluation_mode = local_function->evaluation_mode;
+      // Calls to builtins and to `eval` or `musteval` functions might be
+      // constant.
+      if (builtin_kind == SemIR::BuiltinFunctionKind::None &&
+          evaluation_mode == SemIR::Function::EvaluationMode::None) {
+        return SemIR::ConstantId::NotConstant;
+      }
+    } else {
+      // Calls to non-functions, such as calls to generic entity names, might be
+      // constant.
+    }
   }
+
+  // Find the local constant value of the callee by rewriting a copy of the
+  // source call in place.
+  auto local_call = source_call;
+  local_call.callee_id = source_new_callee_id;
+  bool has_constant_operands =
+      ReplaceFieldWithConstantValue(eval_context, &local_call,
+                                    &SemIR::Call::callee_id, &phase) &&
+      ReplaceTypeWithConstantValue(eval_context, source_inst_id, &local_call,
+                                   &phase) &&
+      ReplaceCallArgsFieldWithConstantValue(
+          eval_context,
+          SemIR::GetCallee(eval_context.local_ir(), local_call.callee_id),
+          source_new_args, &local_call, &phase);
+  // Note that local_call is unusable past this point if has_constant_operands
+  // is false.
 
   if (phase == Phase::UnknownDueToError) {
     return SemIR::ErrorInst::ConstantId;
@@ -3055,26 +3094,26 @@ static auto MakeConstantForCall(EvalContext& eval_context,
   // TODO: Some builtin calls might allow some operands to be non-constant.
   if (!has_constant_operands) {
     if (builtin_kind.IsCompTimeOnly(
-            eval_context.local_ir(),
-            eval_context.local_inst_blocks().Get(call.args_id), call.type_id) ||
+            eval_context.source_ir(),
+            eval_context.source_inst_blocks().Get(source_call.args_id),
+            source_call.type_id) ||
         evaluation_mode == SemIR::Function::EvaluationMode::MustEval) {
       CARBON_DIAGNOSTIC(NonConstantCallToCompTimeOnlyFunction, Error,
                         "non-constant call to compile-time-only function");
       CARBON_DIAGNOSTIC_LABEL(CompTimeOnlyFunctionHere,
                               "compile-time-only function declared here");
-      const auto& local_function = eval_context.local_functions().Get(
-          std::get<SemIR::CalleeFunction>(local_callee).function_id);
       auto diag = eval_context.emitter().Build(
-          source_inst_id, NonConstantCallToCompTimeOnlyFunction);
+          eval_context.GetDiagnosticLoc(source_inst_id),
+          NonConstantCallToCompTimeOnlyFunction);
       // Only attach a label when the declaration has a location distinct from
       // the call's.
       auto decl_loc_id = eval_context.local_insts().GetCanonicalLocId(
-          local_function.latest_decl_id());
+          local_function->latest_decl_id());
       if (decl_loc_id.has_value() &&
           decl_loc_id !=
               eval_context.source_insts().GetCanonicalLocId(source_inst_id)) {
         diag.Attach(
-            LocIdForDiagnostics::DeclaredName(local_function.latest_decl_id()),
+            LocIdForDiagnostics::DeclaredName(local_function->latest_decl_id()),
             CompTimeOnlyFunctionHere);
       }
       diag.Emit();
@@ -3085,8 +3124,9 @@ static auto MakeConstantForCall(EvalContext& eval_context,
   // Handle calls to builtins.
   if (builtin_kind != SemIR::BuiltinFunctionKind::None) {
     return MakeConstantForBuiltinCall(
-        eval_context, SemIR::LocId(source_inst_id), call, builtin_kind,
-        eval_context.local_inst_blocks().Get(call.args_id), phase);
+        eval_context, eval_context.GetDiagnosticLoc(source_inst_id), local_call,
+        builtin_kind, eval_context.local_inst_blocks().Get(local_call.args_id),
+        phase);
   }
 
   // Handle calls to `eval` and `musteval` functions.
@@ -3099,15 +3139,17 @@ static auto MakeConstantForCall(EvalContext& eval_context,
       CARBON_CHECK(phase <= Phase::TemplateSymbolic);
       phase = phase == Phase::PeriodSelfSymbolic ? Phase::PeriodSelfSymbolic
                                                  : Phase::TemplateSymbolic;
-      return MakeConstantResult(eval_context.context(), call, phase);
+      return MakeConstantResult(eval_context.context(), local_call, phase);
     }
 
     // TODO: Instead of performing the call immediately, add it to a work queue
     // and do it non-recursively.
+    auto local_callee_function = SemIR::GetCalleeAsFunction(
+        eval_context.local_ir(), local_call.callee_id);
     return TryEvalCall(
-        eval_context, SemIR::LocId(source_inst_id), *local_function,
-        std::get<SemIR::CalleeFunction>(local_callee).resolved_specific_id,
-        call.args_id);
+        eval_context, eval_context.GetDiagnosticLoc(source_inst_id),
+        eval_context.local_functions().Get(local_callee_function.function_id),
+        local_callee_function.resolved_specific_id, local_call.args_id);
   }
 
   return SemIR::ConstantId::NotConstant;
@@ -3367,7 +3409,7 @@ auto GetCompileTimeBindValue(EvalContext& eval_context,
     // TODO: consider checking more fields of EntityName. But note that even
     // if we check all of them, there will still be false negatives when
     // different bindings happen to have the same EntityName representation.
-    Phase dummy_phase;
+    Phase dummy_phase = Phase::Concrete;
     CARBON_CHECK(
         generic_binding.type_id.AsConstantId() ==
                 GetConstantValue(eval_context,
@@ -3488,8 +3530,9 @@ static auto AddRequirementRewrite(
   if (!rhs_id.has_value()) {
     // The RHS may be an arbitrary expression, which means it could have a
     // runtime value, which we reject since we can't evaluate that.
-    DiagnoseNonConstantValue(eval_context.context(),
-                             SemIR::LocId(source_rewrite.rhs_id));
+    DiagnoseNonConstantValue(
+        eval_context.context(),
+        eval_context.GetDiagnosticLoc(source_rewrite.rhs_id));
     *phase = Phase::UnknownDueToError;
     return;
   }
@@ -3520,63 +3563,65 @@ static auto AddRequirementImpls(
     EvalContext& eval_context, SemIR::RequirementImpls source_impls,
     SemIR::DeclaredFacetType* source_declared_facet_type, Phase* phase)
     -> void {
-  auto lhs_id = eval_context.source_constant_values().GetConstantInstId(
+  auto source_lhs_id = eval_context.source_constant_values().GetConstantInstId(
       source_impls.lhs_id);
-  auto rhs_id = eval_context.source_constant_values().GetConstantInstId(
+  auto source_rhs_id = eval_context.source_constant_values().GetConstantInstId(
       source_impls.rhs_id);
-  if (lhs_id == SemIR::ErrorInst::InstId ||
-      rhs_id == SemIR::ErrorInst::InstId) {
+  if (source_lhs_id == SemIR::ErrorInst::InstId ||
+      source_rhs_id == SemIR::ErrorInst::InstId) {
     *phase = Phase::UnknownDueToError;
     return;
   }
 
-  if (rhs_id == SemIR::TypeType::TypeInstId) {
+  if (source_rhs_id == SemIR::TypeType::TypeInstId) {
     // `<type> impls type` -> nothing to do.
     return;
   }
 
-  auto facet_type = eval_context.source_insts().GetAs<SemIR::FacetType>(rhs_id);
-  const auto& rhs = eval_context.source_declared_facet_types().Get(
+  auto facet_type =
+      eval_context.source_insts().GetAs<SemIR::FacetType>(source_rhs_id);
+  const auto& source_rhs = eval_context.source_declared_facet_types().Get(
       facet_type.declared_facet_type_id);
 
   // We forbid `where` on the RHS of another `where`, so non-extend constraints
   // can't be part of a facet type on the RHS of `where ... impls`.
-  CARBON_CHECK(rhs.self_impls_constraints.empty());
-  CARBON_CHECK(rhs.self_impls_named_constraints.empty());
-  CARBON_CHECK(rhs.type_impls_interfaces.empty());
-  CARBON_CHECK(rhs.type_impls_named_constraints.empty());
-  CARBON_CHECK(rhs.rewrite_constraints.empty());
-  CARBON_CHECK(!rhs.other_requirements);
+  CARBON_CHECK(source_rhs.self_impls_constraints.empty());
+  CARBON_CHECK(source_rhs.self_impls_named_constraints.empty());
+  CARBON_CHECK(source_rhs.type_impls_interfaces.empty());
+  CARBON_CHECK(source_rhs.type_impls_named_constraints.empty());
+  CARBON_CHECK(source_rhs.rewrite_constraints.empty());
+  CARBON_CHECK(!source_rhs.other_requirements);
 
-  if (IsPeriodSelf(eval_context.context(), lhs_id)) {
+  if (IsPeriodSelf(eval_context.source_ir(), source_lhs_id)) {
     // A facet type with `.Self impls <RHS facet type>`. Whatever the RHS facet
     // type constrains for `.Self` gets forwarded to the output facet type to
     // also constrain `.Self`. Nothing on the RHS of `impls` can extend the
     // resulting facet type.
     llvm::append_range(source_declared_facet_type->self_impls_constraints,
-                       rhs.extend_constraints);
+                       source_rhs.extend_constraints);
     llvm::append_range(source_declared_facet_type->self_impls_named_constraints,
-                       rhs.extend_named_constraints);
+                       source_rhs.extend_named_constraints);
   } else {
-    auto lhs_facet = GetCanonicalFacet(eval_context.context(), lhs_id);
+    auto source_lhs_facet =
+        GetCanonicalFacet(eval_context.source_ir(), source_lhs_id);
 
     auto extends_interface = [=](SemIR::SpecificInterface si)
         -> SemIR::DeclaredFacetType::TypeImplsInterface {
-      return {lhs_facet, si};
+      return {source_lhs_facet, si};
     };
     auto extends_constraint = [=](SemIR::SpecificNamedConstraint sc)
         -> SemIR::DeclaredFacetType::TypeImplsNamedConstraint {
-      return {lhs_facet, sc};
+      return {source_lhs_facet, sc};
     };
 
     // Extend constraints are copied over without replacing anything, but are
     // converted to type impls constraints so they apply to the LHS type.
     llvm::append_range(
         source_declared_facet_type->type_impls_interfaces,
-        llvm::map_range(rhs.extend_constraints, extends_interface));
-    llvm::append_range(
-        source_declared_facet_type->type_impls_named_constraints,
-        llvm::map_range(rhs.extend_named_constraints, extends_constraint));
+        llvm::map_range(source_rhs.extend_constraints, extends_interface));
+    llvm::append_range(source_declared_facet_type->type_impls_named_constraints,
+                       llvm::map_range(source_rhs.extend_named_constraints,
+                                       extends_constraint));
   }
 }
 
@@ -3584,12 +3629,12 @@ static auto AddRequirementEquivalent(
     EvalContext& eval_context, SemIR::RequirementEquivalent source_equiv,
     SemIR::DeclaredFacetType* source_declared_facet_type, Phase* phase)
     -> void {
-  auto lhs_id = eval_context.source_constant_values().GetConstantInstId(
+  auto source_lhs_id = eval_context.source_constant_values().GetConstantInstId(
       source_equiv.lhs_id);
-  auto rhs_id = eval_context.source_constant_values().GetConstantInstId(
+  auto source_rhs_id = eval_context.source_constant_values().GetConstantInstId(
       source_equiv.rhs_id);
-  if (lhs_id == SemIR::ErrorInst::InstId ||
-      rhs_id == SemIR::ErrorInst::InstId) {
+  if (source_lhs_id == SemIR::ErrorInst::InstId ||
+      source_rhs_id == SemIR::ErrorInst::InstId) {
     *phase = Phase::UnknownDueToError;
     return;
   }
@@ -3610,7 +3655,7 @@ auto TryEvalTypedInst<SemIR::WhereExpr>(EvalContext& eval_context,
   auto source_typed_inst = source_inst.As<SemIR::WhereExpr>();
 
   Phase phase = Phase::Concrete;
-  SemIR::DeclaredFacetType declared_facet_type;
+  SemIR::DeclaredFacetType source_declared_facet_type;
 
   if (source_inst.type_id() == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::ConstantId;
@@ -3631,21 +3676,23 @@ auto TryEvalTypedInst<SemIR::WhereExpr>(EvalContext& eval_context,
         eval_context.source_insts().Get(source_requirement_inst_id);
     CARBON_KIND_SWITCH(source_requirement_inst) {
       case CARBON_KIND(SemIR::RequirementBaseFacetType base): {
-        AddRequirementBase(eval_context, base, &declared_facet_type, &phase);
+        AddRequirementBase(eval_context, base, &source_declared_facet_type,
+                           &phase);
         break;
       }
       case CARBON_KIND(SemIR::RequirementRewrite rewrite): {
-        AddRequirementRewrite(eval_context, rewrite, &declared_facet_type,
-                              &phase);
+        AddRequirementRewrite(eval_context, rewrite,
+                              &source_declared_facet_type, &phase);
         break;
       }
       case CARBON_KIND(SemIR::RequirementImpls impls): {
-        AddRequirementImpls(eval_context, impls, &declared_facet_type, &phase);
+        AddRequirementImpls(eval_context, impls, &source_declared_facet_type,
+                            &phase);
         break;
       }
       case CARBON_KIND(SemIR::RequirementEquivalent equiv): {
-        AddRequirementEquivalent(eval_context, equiv, &declared_facet_type,
-                                 &phase);
+        AddRequirementEquivalent(eval_context, equiv,
+                                 &source_declared_facet_type, &phase);
         break;
       }
       default:
@@ -3655,7 +3702,8 @@ auto TryEvalTypedInst<SemIR::WhereExpr>(EvalContext& eval_context,
   }
 
   auto local_const_declared_facet_type = GetConstantDeclaredFacetType(
-      eval_context, SemIR::LocId(source_inst_id), declared_facet_type, &phase);
+      eval_context, eval_context.GetDiagnosticLoc(source_inst_id),
+      source_declared_facet_type, &phase);
   return MakeFacetTypeResult(eval_context.context(),
                              local_const_declared_facet_type, phase);
 }
@@ -3914,20 +3962,24 @@ static auto TryExecTypedInst(FunctionExecContext& eval_context,
     return SemIR::ConstantId::None;
   }
 
+  auto local_const_id = SemIR::ConstantId::None;
   if constexpr (InstT::Kind.constant_kind() != SemIR::InstConstantKind::Never) {
-    if (eval_context.import_ir_id() == SemIR::ImportIRId::Local &&
-        eval_context.source_constant_values()
+    if (eval_context.source_constant_values()
             .Get(source_inst_id)
             .is_concrete()) {
-      // Instruction has a concrete constant value that belongs to the local IR
-      // and doesn't depend on the context. We don't need to evaluate it again.
-      return SemIR::ConstantId::None;
+      local_const_id =
+          LoadImportIRInst(
+              eval_context.context(),
+              SemIR::ImportIRInst(eval_context.import_ir_id(), source_inst_id))
+              .constant_id;
     }
   }
 
-  // Evaluate the instruction in the current context.
-  auto local_const_id =
-      TryEvalTypedInst<InstT>(eval_context, source_inst_id, source_inst);
+  if (!local_const_id.has_value()) {
+    // Evaluate the instruction in the current context.
+    local_const_id =
+        TryEvalTypedInst<InstT>(eval_context, source_inst_id, source_inst);
+  }
   return HandleExecResult(eval_context, source_inst_id, local_const_id);
 }
 

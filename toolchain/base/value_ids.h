@@ -6,6 +6,8 @@
 #define CARBON_TOOLCHAIN_BASE_VALUE_IDS_H_
 
 #include "common/check.h"
+#include "common/hashing.h"
+#include "common/hashing_llvm.h"
 #include "common/ostream.h"
 #include "llvm/ADT/APInt.h"
 #include "llvm/ADT/StringExtras.h"
@@ -27,6 +29,20 @@ struct Real : public Printable<Real> {
   auto Print(llvm::raw_ostream& output_stream) const -> void {
     mantissa.print(output_stream, /*isSigned=*/true);
     output_stream << "*" << (is_decimal ? "10" : "2") << "^" << exponent;
+  }
+
+  // Note that two `Real`s might not compare equal if they were written
+  // differently in user code, even if they are mathematically equal.
+  friend auto operator==(const Real& lhs, const Real& rhs) -> bool {
+    return lhs.mantissa.getBitWidth() == rhs.mantissa.getBitWidth() &&
+           lhs.mantissa == rhs.mantissa &&
+           lhs.exponent.getBitWidth() == rhs.exponent.getBitWidth() &&
+           lhs.exponent == rhs.exponent && lhs.is_decimal == rhs.is_decimal;
+  }
+  friend auto CarbonHashValue(const Real& real) -> HashCode {
+    Hasher hasher;
+    hasher.Hash(real.mantissa, real.exponent, real.is_decimal);
+    return static_cast<HashCode>(hasher);
   }
 
   // The mantissa, represented as a signed integer.
