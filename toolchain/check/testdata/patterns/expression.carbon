@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/none.carbon
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/destroy.carbon
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
@@ -30,13 +30,14 @@ library "[[@TEST_NAME]]";
 
 // TODO: We should reject this for using a refutable pattern in an irrefutable pattern context.
 let a: () = ();
-// CHECK:STDERR:        ╭─┤ fail_todo_in_tuple.carbon:[[@LINE+6]]:13
-// CHECK:STDERR: ->     │ let (b: (), a, c: ()) = ((), (), ());
-// CHECK:STDERR:        ·             ┳
-// CHECK:STDERR:        ·             ┗━━┫ error: semantics TODO: `expression pattern` [SemanticsTodo]
+// CHECK:STDERR:        ╭─┤ fail_todo_in_tuple.carbon:[[@LINE+7]]:20
+// CHECK:STDERR: ->     │ let (unused b: (), a, unused c: ()) = ((), (), ());
+// CHECK:STDERR:        ·                    ┳
+// CHECK:STDERR:        ·                    ┗━━┫ error: semantics TODO: `expression pattern`
+// CHECK:STDERR:        ·                       ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-let (b: (), a, c: ()) = ((), (), ());
+let (unused b: (), a, unused c: ()) = ((), (), ());
 
 // --- fail_todo_in_function_param.carbon
 
@@ -68,6 +69,38 @@ let a: () = ();
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let (a) = ();
+
+// --- fail_todo_var.carbon
+
+library "[[@TEST_NAME]]";
+
+let a: () = ();
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_todo_var.carbon:[[@LINE+6]]:7
+  // CHECK:STDERR: ->     │   var a = ();
+  // CHECK:STDERR:        ·       ┳
+  // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO: `expression pattern` [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var a = ();
+}
+
+// --- fail_todo_var_in_tuple.carbon
+
+library "[[@TEST_NAME]]";
+
+let a: () = ();
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_todo_var_in_tuple.carbon:[[@LINE+6]]:8
+  // CHECK:STDERR: ->     │   var (a, unused b: ()) = ((), ());
+  // CHECK:STDERR:        ·        ┳
+  // CHECK:STDERR:        ·        ┗━━┫ error: semantics TODO: `expression pattern` [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var (a, unused b: ()) = ((), ());
+}
 
 // --- fail_todo_control_flow.carbon
 
@@ -105,7 +138,7 @@ fn F() {
 // CHECK:STDOUT:   %pattern_type.831: type = pattern_type bool [concrete]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (bool, bool) [concrete]
 // CHECK:STDOUT:   %pattern_type.860: type = pattern_type %tuple.type [concrete]
-// CHECK:STDOUT:   %.108: %pattern_type.860 = tuple_pattern (@F.%expr_patt.loc23_26, @F.%expr_patt.loc23_43) [concrete]
+// CHECK:STDOUT:   %.566: %pattern_type.860 = tuple_pattern (@F.%expr_patt.loc23_26, @F.%expr_patt.loc23_43) [concrete]
 // CHECK:STDOUT:   %tuple: %tuple.type = tuple_value (%true, %true) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -144,7 +177,7 @@ fn F() {
 // CHECK:STDOUT:       %.loc23_43: bool = block_arg !.loc23 [concrete = constants.%true]
 // CHECK:STDOUT:       <elided>
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %.loc23_51: %pattern_type.860 = tuple_pattern (%expr_patt.loc23_26, %expr_patt.loc23_43) [concrete = constants.%.108]
+// CHECK:STDOUT:     %.loc23_51: %pattern_type.860 = tuple_pattern (%expr_patt.loc23_26, %expr_patt.loc23_43) [concrete = constants.%.566]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
