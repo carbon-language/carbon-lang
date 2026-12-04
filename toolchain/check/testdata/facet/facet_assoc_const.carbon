@@ -1074,6 +1074,25 @@ class C4;
 // CHECK:STDERR:
 impl C4 as N4 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
 
+// --- fail_cycle_not_broken_by_later_rewrite.carbon
+library "[[@TEST_NAME]]";
+
+interface I {
+  let I1: type;
+  let I2: type;
+  let I3: type;
+  let I4: type;
+}
+
+// CHECK:STDERR:        ╭─┤ fail_cycle_not_broken_by_later_rewrite.carbon:[[@LINE+7]]:17
+// CHECK:STDERR: ->     │ fn F(generic _: I where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I...
+// CHECK:STDERR:        ·                 ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I1)`
+// CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(generic _: I where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 and .I1 = ()) {}
+
 // --- todo_fail_where_stack_key_collision_with_named_constraint.carbon
 library "[[@TEST_NAME]]";
 
