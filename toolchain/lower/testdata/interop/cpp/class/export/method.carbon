@@ -206,9 +206,10 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !87
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !88
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.ArgsA.Main(ptr noundef nonnull align 1 %this1, ptr noundef nonnull align 4 dereferenceable(4) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %1 = load i32, ptr %retval, align 4
-// CHECK:STDOUT:   ret i32 %1
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !88
+// CHECK:STDOUT:   call void @_CF__carbon_thunk.ArgsA.Main(ptr noundef nonnull align 1 %this1, i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
@@ -237,10 +238,9 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.ArgsA.Main(ptr noundef nonnull align 1 %self, ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #6 !dbg !75 {
+// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.ArgsA.Main(ptr noundef nonnull align 1 %self, i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #6 !dbg !75 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc6_29.2 = load i32, ptr %_, align 4, !dbg !79
-// CHECK:STDOUT:   %ArgsA.F.call = call i32 @_CF.ArgsA.Main(ptr %self, i32 %.loc6_29.2), !dbg !79
+// CHECK:STDOUT:   %ArgsA.F.call = call i32 @_CF.ArgsA.Main(ptr %self, i32 %_), !dbg !79
 // CHECK:STDOUT:   store i32 %ArgsA.F.call, ptr %_1, align 4, !dbg !79
 // CHECK:STDOUT:   ret void, !dbg !79
 // CHECK:STDOUT: }

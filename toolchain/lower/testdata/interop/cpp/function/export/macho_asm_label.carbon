@@ -72,9 +72,10 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT:   %retval = alloca i32, align 4
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !36
-// CHECK:STDOUT:   call void @"\01__CF__carbon_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(4) %.addr, ptr noundef nonnull align 4 dereferenceable(4) %retval)
-// CHECK:STDOUT:   %1 = load i32, ptr %retval, align 4
-// CHECK:STDOUT:   ret i32 %1
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !36
+// CHECK:STDOUT:   call void @"\01__CF__carbon_thunk.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
+// CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -84,10 +85,9 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"\01__CF__carbon_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #3 !dbg !26 {
+// CHECK:STDOUT: define linkonce_odr void @"\01__CF__carbon_thunk.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #3 !dbg !26 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc6 = load i32, ptr %_, align 4, !dbg !29
-// CHECK:STDOUT:   %F.call = call i32 @_CF.Main(i32 %.loc6), !dbg !29
+// CHECK:STDOUT:   %F.call = call i32 @_CF.Main(i32 %_), !dbg !29
 // CHECK:STDOUT:   store i32 %F.call, ptr %_1, align 4, !dbg !29
 // CHECK:STDOUT:   ret void, !dbg !29
 // CHECK:STDOUT: }
