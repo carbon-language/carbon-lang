@@ -84,8 +84,8 @@ class C {
   // CHECK:STDERR:        ╭─┤ fail_derive_from_abstract_final.carbon:[[@LINE+8]]:16
   // CHECK:STDERR: ->     │   extend base: Cpp.AbstractFinal;
   // CHECK:STDERR:        ·                ┳━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `AbstractFinal`; base type
-  // CHECK:STDERR:        ·                   ┃        must be an `abstract` or `base` class
+  // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `Cpp.AbstractFinal`; base
+  // CHECK:STDERR:        ·                   ┃        type must be an `abstract` or `base` class
   // CHECK:STDERR:        ·                   ┃        [BaseIsFinal]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

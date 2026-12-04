@@ -280,6 +280,7 @@ class Formatter {
   auto FormatArg(FieldId id) -> void;
   auto FormatArg(IntKind k) -> void { k.Print(out()); }
   auto FormatArg(FloatKind k) -> void { k.Print(out()); }
+  auto FormatArg(ConversionTargetKind k) -> void { k.Print(out()); }
   auto FormatArg(ImportIRId id) -> void;
   auto FormatArg(IntId id) -> void;
   auto FormatArg(ElementIndex index) -> void { out() << index; }

@@ -92,8 +92,8 @@ fn TryToUseNotLeaked() {
   // CHECK:STDERR:        ╭─┤ fail_not_leaked.carbon:[[@LINE+13]]:17
   // CHECK:STDERR: ->     │   var unused x: Cpp.A.X = 0;
   // CHECK:STDERR:        ·                 ┳━━━━━━
-  // CHECK:STDERR:        ·                 ┗━━┫ error: binding pattern has incomplete type `X` in name
-  // CHECK:STDERR:        ·                    ┃        binding declaration
+  // CHECK:STDERR:        ·                 ┗━━┫ error: binding pattern has incomplete type `Cpp.A.X` in
+  // CHECK:STDERR:        ·                    ┃        name binding declaration
   // CHECK:STDERR:        ·                    ┃        [IncompleteTypeInBindingDecl]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ ./shared.h

@@ -243,7 +243,7 @@ fn G() -> i32 { return F(0 as i32, true); }
 // CHECK:STDOUT:   %return.param_patt.loc4_48.2: @F.%pattern_type.loc4_48 (%pattern_type.940) = out_param_pattern [template = %return.param_patt.loc4_48.2 (constants.%return.param_patt.bcf)]
 // CHECK:STDOUT:   %return.patt.loc4_48.2: @F.%pattern_type.loc4_48 (%pattern_type.940) = return_slot_pattern %return.param_patt.loc4_48.2, %.loc4_48.4 [template = %return.patt.loc4_48.2 (constants.%return.patt.690)]
 // CHECK:STDOUT:   %require_complete.loc4_48: <witness> = require_complete_type %.loc4_48.4 [template = %require_complete.loc4_48 (constants.%require_complete.b43)]
-// CHECK:STDOUT:   %.loc4_50.3: <instruction> = convert_to_category_action %.loc4_48.2, element10 [template]
+// CHECK:STDOUT:   %.loc4_50.3: <instruction> = convert_to_category_action %.loc4_48.2, initializing [template]
 // CHECK:STDOUT:   %.loc4_50.4: @F.%.loc4_48.4 (%.237) = splice_inst %.loc4_50.3 [template = %.loc4_50.4 (constants.%.458)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @F.%T.loc4_16.1 (%T.67db0b.1)) -> out %return.param: @F.%.loc4_48.4 (%.237) [deduced] {

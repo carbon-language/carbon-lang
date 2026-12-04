@@ -84,7 +84,7 @@ library "[[@TEST_NAME]]";
 
 fn TestCppCompat() {
   var a: Core.CppCompat.Long32 = 1;
-  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_long32_to_i33.carbon:[[@LINE+15]]:17
+  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_long32_to_i33.carbon:[[@LINE+16]]:17
   // CHECK:STDERR: ->     │   var unused b: i33 = a;
   // CHECK:STDERR:        ·                 ┳━━
   // CHECK:STDERR:        ·                 ┗━━┫ error: bit width of integer type literal must be a multiple
@@ -92,11 +92,12 @@ fn TestCppCompat() {
   // CHECK:STDERR:        ·                    ┃        [IntWidthNotMultipleOf8]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_long32_to_i33.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_long32_to_i33.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   var unused b: i33 = a;
-  // CHECK:STDERR:        ·   ━━━━┳━━━━━━━━━━━━
-  // CHECK:STDERR:        ·       ┗━━┫ error: cannot implicitly convert expression of type `Long32` to `i33`
-  // CHECK:STDERR:        ·          ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Core.CppCompat.Long32` to `i33`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused b: i33 = a;
@@ -108,7 +109,7 @@ library "[[@TEST_NAME]]";
 
 fn TestCppCompat() {
   var c: Core.CppCompat.Long64 = 1;
-  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_long64_to_i65.carbon:[[@LINE+15]]:17
+  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_long64_to_i65.carbon:[[@LINE+16]]:17
   // CHECK:STDERR: ->     │   var unused d: i65 = c;
   // CHECK:STDERR:        ·                 ┳━━
   // CHECK:STDERR:        ·                 ┗━━┫ error: bit width of integer type literal must be a multiple
@@ -116,11 +117,12 @@ fn TestCppCompat() {
   // CHECK:STDERR:        ·                    ┃        [IntWidthNotMultipleOf8]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_long64_to_i65.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_long64_to_i65.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   var unused d: i65 = c;
-  // CHECK:STDERR:        ·   ━━━━┳━━━━━━━━━━━━
-  // CHECK:STDERR:        ·       ┗━━┫ error: cannot implicitly convert expression of type `Long64` to `i65`
-  // CHECK:STDERR:        ·          ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Core.CppCompat.Long64` to `i65`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused d: i65 = c;
@@ -132,7 +134,7 @@ library "[[@TEST_NAME]]";
 
 fn TestCppCompat() {
   var e: Core.CppCompat.LongLong64 = 1;
-  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_longlong64_to_i65.carbon:[[@LINE+15]]:17
+  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_longlong64_to_i65.carbon:[[@LINE+16]]:17
   // CHECK:STDERR: ->     │   var unused f: i65 = e;
   // CHECK:STDERR:        ·                 ┳━━
   // CHECK:STDERR:        ·                 ┗━━┫ error: bit width of integer type literal must be a multiple
@@ -140,10 +142,11 @@ fn TestCppCompat() {
   // CHECK:STDERR:        ·                    ┃        [IntWidthNotMultipleOf8]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_longlong64_to_i65.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_longlong64_to_i65.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   var unused f: i65 = e;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `LongLong64` to `i65`
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Core.CppCompat.LongLong64` to `i65`
   // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -156,7 +159,7 @@ library "[[@TEST_NAME]]";
 
 fn TestCppCompat() {
   var g: Core.CppCompat.ULong32 = 1;
-  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_ulong32_to_u33.carbon:[[@LINE+15]]:17
+  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_ulong32_to_u33.carbon:[[@LINE+16]]:17
   // CHECK:STDERR: ->     │   var unused h: u33 = g;
   // CHECK:STDERR:        ·                 ┳━━
   // CHECK:STDERR:        ·                 ┗━━┫ error: bit width of integer type literal must be a multiple
@@ -164,11 +167,12 @@ fn TestCppCompat() {
   // CHECK:STDERR:        ·                    ┃        [IntWidthNotMultipleOf8]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_ulong32_to_u33.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_ulong32_to_u33.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   var unused h: u33 = g;
-  // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: cannot implicitly convert expression of type `ULong32` to `u33`
-  // CHECK:STDERR:        ·         ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Core.CppCompat.ULong32` to `u33`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused h: u33 = g;
@@ -180,7 +184,7 @@ library "[[@TEST_NAME]]";
 
 fn TestCppCompat() {
   var i: Core.CppCompat.ULong64 = 1;
-  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_ulong64_to_u65.carbon:[[@LINE+15]]:17
+  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_ulong64_to_u65.carbon:[[@LINE+16]]:17
   // CHECK:STDERR: ->     │   var unused j: u65 = i;
   // CHECK:STDERR:        ·                 ┳━━
   // CHECK:STDERR:        ·                 ┗━━┫ error: bit width of integer type literal must be a multiple
@@ -188,11 +192,12 @@ fn TestCppCompat() {
   // CHECK:STDERR:        ·                    ┃        [IntWidthNotMultipleOf8]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_ulong64_to_u65.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_ulong64_to_u65.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   var unused j: u65 = i;
-  // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: cannot implicitly convert expression of type `ULong64` to `u65`
-  // CHECK:STDERR:        ·         ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Core.CppCompat.ULong64` to `u65`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused j: u65 = i;
@@ -215,8 +220,8 @@ fn TestCppCompat() {
   // CHECK:STDERR:        ╭─┤ fail_todo_cpp_compat_widen_ulonglong64_to_u65.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   var unused l: u65 = k;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `ULongLong64` to
-  // CHECK:STDERR:        ·      ┃        `u65`
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Core.CppCompat.ULongLong64` to `u65`
   // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -230,11 +235,12 @@ library "[[@TEST_NAME]]";
 fn TestCppCompat() {
   // Long32 is slightly wider than i32.
   var a: Core.CppCompat.Long32 = 1;
-  // CHECK:STDERR:        ╭─┤ fail_cpp_compat_narrow_long32_to_i32.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_cpp_compat_narrow_long32_to_i32.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   var unused b: i32 = a;
-  // CHECK:STDERR:        ·   ━━━━┳━━━━━━━━━━━━
-  // CHECK:STDERR:        ·       ┗━━┫ error: cannot implicitly convert expression of type `Long32` to `i32`
-  // CHECK:STDERR:        ·          ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Core.CppCompat.Long32` to `i32`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused b: i32 = a;
@@ -265,10 +271,11 @@ library "[[@TEST_NAME]]";
 fn TestCppCompat() {
   // LongLong64 is slightly wider than i64.
   var e: Core.CppCompat.LongLong64 = 1;
-  // CHECK:STDERR:        ╭─┤ fail_cpp_compat_narrow_longlong64_to_i64.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_cpp_compat_narrow_longlong64_to_i64.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   var unused f: i64 = e;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `LongLong64` to `i64`
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Core.CppCompat.LongLong64` to `i64`
   // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -282,11 +289,12 @@ library "[[@TEST_NAME]]";
 fn TestCppCompat() {
   // ULong32 is slightly wider than u32.
   var g: Core.CppCompat.ULong32 = 1;
-  // CHECK:STDERR:        ╭─┤ fail_cpp_compat_narrow_ulong32_to_u32.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_cpp_compat_narrow_ulong32_to_u32.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   var unused h: u32 = g;
-  // CHECK:STDERR:        ·   ━━━┳━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: cannot implicitly convert expression of type `ULong32` to `u32`
-  // CHECK:STDERR:        ·         ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Core.CppCompat.ULong32` to `u32`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused h: u32 = g;
@@ -320,8 +328,8 @@ fn TestCppCompat() {
   // CHECK:STDERR:        ╭─┤ fail_cpp_compat_narrow_ulonglong64_to_u64.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   var unused l: u64 = k;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `ULongLong64` to
-  // CHECK:STDERR:        ·      ┃        `u64`
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·      ┃        `Core.CppCompat.ULongLong64` to `u64`
   // CHECK:STDERR:        ·      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

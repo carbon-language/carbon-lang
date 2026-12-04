@@ -55,8 +55,8 @@ fn MyF() {
   // CHECK:STDERR:        ╭─┤ fail_use_declaration_as_definition.carbon:[[@LINE+13]]:17
   // CHECK:STDERR: ->     │   var unused e: Cpp.UnsizedEnum;
   // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                 ┗━━┫ error: binding pattern has incomplete type `UnsizedEnum` in
-  // CHECK:STDERR:        ·                    ┃        name binding declaration
+  // CHECK:STDERR:        ·                 ┗━━┫ error: binding pattern has incomplete type
+  // CHECK:STDERR:        ·                    ┃        `Cpp.UnsizedEnum` in name binding declaration
   // CHECK:STDERR:        ·                    ┃        [IncompleteTypeInBindingDecl]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ ./declaration.h

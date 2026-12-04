@@ -273,11 +273,25 @@ cc_library(
 
 cc_library(
     name = "value_ids",
+    srcs = ["value_ids.cpp"],
     hdrs = ["value_ids.h"],
     deps = [
         ":index_base",
         "//common:check",
         "//common:ostream",
+        "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_test(
+    name = "value_ids_test",
+    size = "small",
+    srcs = ["value_ids_test.cpp"],
+    deps = [
+        ":value_ids",
+        "//common:raw_string_ostream",
+        "//testing/base:gtest_main",
+        "@googletest//:gtest",
         "@llvm-project//llvm:Support",
     ],
 )
