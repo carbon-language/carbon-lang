@@ -10,6 +10,11 @@ carbon_binary(
 )
 
 carbon_binary(
+    name = "round_trip",
+    srcs = ["round_trip.carbon"],
+)
+
+carbon_binary(
     name = "socket",
     srcs = ["socket.carbon"],
 )
