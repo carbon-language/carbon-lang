@@ -338,7 +338,7 @@ class C(T: Z & Y) {}
 impl forall [U: X] U as Z where .Z1 = C(.Self) {}
 //@dump-sem-ir-end
 
-// --- fail_todo_class_specific_accesses_impl_witness_table_order_one.carbon
+// --- class_specific_accesses_impl_witness_table_order_one.carbon
 library "[[@TEST_NAME]]";
 
 interface Z {
@@ -351,16 +351,6 @@ constraint N {
 }
 
 class C(T: Z) { alias C1 = T.Z1; }
-// TODO: What order should we resolve rewrite constraints in when some
-// come from a named constraint? Should this fail? Or should the inverse
-// ordering fail? Or neither?
-// CHECK:STDERR:        ╭─┤ fail_todo_class_specific_accesses_impl_witness_table_order_one.carbon:[[@LINE+7]]:1
-// CHECK:STDERR: ->     │ impl () as N where .Z2 = C(.Self).C1 {
-// CHECK:STDERR:        · ━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·             ┗━━┫ error: accessing member from impl before it has a defined value
-// CHECK:STDERR:        ·                ┃        [ImplAccessMemberBeforeSet]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 impl () as N where .Z2 = C(.Self).C1 {
   fn F() {
     let _: ().(Z.Z1) = {};
