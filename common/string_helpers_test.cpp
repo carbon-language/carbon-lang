@@ -306,9 +306,9 @@ TEST(PathToString, Ascii) {
 }
 
 TEST(PathToString, NonAsciiUtf8) {
-  std::filesystem::path path(u8"dir/café/日本語/🚀.carbon");
+  std::filesystem::path path(u8"dir/touché/日本語/🚀.carbon");
   EXPECT_THAT(PathToString(path),
-              Eq("dir/caf\xC3\xA9/\xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E/"
+              Eq("dir/touch\xC3\xA9/\xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E/"
                  "\xF0\x9F\x9A\x80.carbon"));
 }
 
