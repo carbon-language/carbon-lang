@@ -324,16 +324,10 @@ class FunctionContext {
   };
 
   // Emits a value copy for type `type` from `source_id` to `dest_id`.
-  // `source_id` must produce a value representation for `type`, and
-  // `dest_id` must be a pointer to a `type` object.
+  // `source_id` must produce a value of `type`, or a constant initializer
+  // for an in-place type. `dest_id` must be a pointer to a `type` object.
   auto CopyValue(TypeInFile type, SemIR::InstId source_id,
                  SemIR::InstId dest_id) -> void;
-
-  // Emits an object representation copy for type `type` from `source_id` to
-  // `dest_id`. `source_id` and `dest_id` must produce pointers to `type`
-  // objects.
-  auto CopyObject(TypeInFile type, SemIR::InstId source_id,
-                  SemIR::InstId dest_id) -> void;
 
   // Context for lowering in the file that contains this function's
   // instructions.

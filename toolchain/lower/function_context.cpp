@@ -208,12 +208,13 @@ auto FunctionContext::GetValue(SemIR::InstId inst_id, bool require_value)
 
   // We can only pass on the InstId if it refers to the file in which the
   // constant value was provided.
-  auto use = SemIR::IsInitializerCategory(SemIR::GetExprCategory(
-                 sem_ir(), inst_id, &specific_sem_ir(), specific_id_))
-                 ? FileContext::ConstantUse::Initializer
-                 : FileContext::ConstantUse::Value;
-  auto* global = GetFileContext(const_ir).GetConstant(
-      const_id, const_ir == &sem_ir() ? inst_id : SemIR::InstId::None, use);
+  auto use_inst_id = const_ir == &sem_ir() ? inst_id : SemIR::InstId::None;
+  auto& file_context = GetFileContext(const_ir);
+  auto* global =
+      SemIR::IsInitializerCategory(SemIR::GetExprCategory(
+          sem_ir(), inst_id, &specific_sem_ir(), specific_id_))
+          ? file_context.GetConstantInitializer(const_id, use_inst_id)
+          : file_context.GetConstant(const_id, use_inst_id);
   AddGlobalToCurrentFingerprint(global);
   return global;
 }
@@ -296,23 +297,12 @@ auto FunctionContext::InitializeStorage(TypeInFile type, SemIR::InstId dest_id,
   switch (GetInitRepr(type).kind) {
     case SemIR::InitRepr::None:
       break;
-    case SemIR::InitRepr::InPlace: {
-      auto [const_ir, const_id] = GetConstantValueInSpecific(
-          specific_sem_ir(), specific_id_, sem_ir(), source_id);
-      if (const_id.is_constant()) {
-        // A constant initializer has not written to the destination. Copy its
-        // object representation, which can differ from its value
-        // representation.
-        CARBON_CHECK(const_id.is_concrete());
-        auto* source = GetFileContext(const_ir).GetConstant(
-            const_id, const_ir == &sem_ir() ? source_id : SemIR::InstId::None,
-            FileContext::ConstantUse::ObjectAddress);
-        AddGlobalToCurrentFingerprint(source);
-        // TODO: If the type is small, emit a store rather than a memcpy.
-        CopyObject(type, source, GetValue(dest_id));
+    case SemIR::InitRepr::InPlace:
+      // Non-constant in-place initializers write directly to the destination.
+      if (!IsConstant(source_id)) {
+        break;
       }
-      break;
-    }
+      [[fallthrough]];
     case SemIR::InitRepr::ByCopy:
       CopyValue(type, source_id, dest_id);
       break;
@@ -415,9 +405,19 @@ auto FunctionContext::CopyValue(TypeInFile type, SemIR::InstId source_id,
     case SemIR::ValueRepr::Copy:
       StoreObject(type, GetValue(source_id), GetValue(dest_id));
       break;
-    case SemIR::ValueRepr::Pointer:
-      CopyObject(type, source_id, dest_id);
+    case SemIR::ValueRepr::Pointer: {
+      // A constant initializer has not written to the destination. Copy from
+      // its object representation, which can differ from its value storage.
+      auto [const_ir, const_id] = GetConstantValueInSpecific(
+          specific_sem_ir(), specific_id_, sem_ir(), source_id);
+      CARBON_CHECK(const_id.is_concrete());
+      auto* source = GetFileContext(const_ir).GetConstantObjectAddress(
+          const_id, const_ir == &sem_ir() ? source_id : SemIR::InstId::None);
+      AddGlobalToCurrentFingerprint(source);
+      // TODO: If the type is small, emit a store rather than a memcpy.
+      CopyObject(type, source, GetValue(dest_id));
       break;
+    }
     case SemIR::ValueRepr::Custom:
       CARBON_FATAL("TODO: Add support for CopyValue with custom value rep");
   }
@@ -433,11 +433,6 @@ auto FunctionContext::CopyObject(TypeInFile type, llvm::Value* source,
   // type we actually need to copy and which are padding.
   builder().CreateMemCpy(dest, align, source, align,
                          layout.getTypeAllocSize(llvm_type));
-}
-
-auto FunctionContext::CopyObject(TypeInFile type, SemIR::InstId source_id,
-                                 SemIR::InstId dest_id) -> void {
-  CopyObject(type, GetValue(source_id), GetValue(dest_id));
 }
 
 auto FunctionContext::Inserter::InsertHelper(

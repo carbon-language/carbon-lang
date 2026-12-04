@@ -145,14 +145,20 @@ class FileContext {
     return context().GetLiteralAsValue();
   }
 
-  enum class ConstantUse { Value, Initializer, ObjectAddress };
+  // Returns the value representation of a constant. If specified,
+  // `use_inst_id` identifies its use for naming.
+  auto GetConstant(SemIR::ConstantId const_id, SemIR::InstId use_inst_id)
+      -> llvm::Constant*;
 
-  // Returns a constant in the representation required by its use. A value
-  // uses the value representation, an initializer uses the object
-  // representation, and ObjectAddress always materializes the object in a
-  // global. If specified, `use_inst_id` identifies the use for naming.
-  auto GetConstant(SemIR::ConstantId const_id, SemIR::InstId use_inst_id,
-                   ConstantUse use = ConstantUse::Value) -> llvm::Value*;
+  // Returns a constant initializer in object layout, with indirection when its
+  // value representation is indirect.
+  auto GetConstantInitializer(SemIR::ConstantId const_id,
+                              SemIR::InstId use_inst_id) -> llvm::Value*;
+
+  // Returns the address of a constant in object representation. If specified,
+  // `use_inst_id` identifies its use for naming.
+  auto GetConstantObjectAddress(SemIR::ConstantId const_id,
+                                SemIR::InstId use_inst_id) -> llvm::Value*;
 
   auto GetVtable(SemIR::VtableId vtable_id, SemIR::SpecificId specific_id)
       -> llvm::Constant* {
@@ -218,12 +224,6 @@ class FileContext {
   auto GetConstantValueStorage(SemIR::InstId const_inst_id,
                                SemIR::InstId use_inst_id,
                                SemIR::ValueRepr value_repr) -> llvm::Constant*;
-
-  // Returns the immutable global holding the supplied constant payload.
-  auto GetOrCreateConstantGlobal(SemIR::InstId const_inst_id,
-                                 SemIR::InstId use_inst_id,
-                                 llvm::Constant* payload, bool object_only)
-      -> llvm::GlobalVariable*;
 
   // Lower global variables defined in `inst_block_id`.
   auto LowerGlobalVariables(SemIR::InstBlockId inst_block_id) -> void;
@@ -325,7 +325,8 @@ class FileContext {
       FixedSizeValueStore<SemIR::TypeId, LoweredTypes, Tag<SemIR::CheckIRId>>;
   LoweredTypeStore types_;
 
-  // Maps constant instructions to their lowered object representations.
+  // Maps constants to their lowered object representations. Indexes are the
+  // `InstId` for constant instructions.
   LoweredConstantStore constants_;
 
   // Value-layout payloads for aggregate constants whose layouts differ.
@@ -334,8 +335,8 @@ class FileContext {
   // Maps global variables to their lowered variant.
   Map<SemIR::InstId, llvm::GlobalVariable*> global_variables_;
 
-  // Storage for constant object representations that differ from their value
-  // representations. When the layouts agree, both use `global_variables_`.
+  // Constant objects that have no value global or cannot share it because
+  // their object and value representations store different contents or layouts.
   Map<SemIR::InstId, llvm::GlobalVariable*> constant_objects_;
 
   // Maps non-constant global/static `let` bindings (`WrapperBinding`) to their

@@ -16,6 +16,14 @@
 
 namespace Carbon::Lower {
 
+auto SetConstantGlobalAlignment(llvm::GlobalVariable* global,
+                                llvm::Align alignment) -> void {
+  if (alignment >
+      global->getDataLayout().getABITypeAlign(global->getValueType())) {
+    global->setAlignment(alignment);
+  }
+}
+
 // Context and shared functionality for lowering constant values.
 class ConstantContext {
  public:
@@ -70,6 +78,10 @@ class ConstantContext {
   // Returns a lowered type for the given type_id.
   auto GetType(SemIR::TypeId type_id) const -> llvm::Type* {
     return file_context_->GetType(type_id);
+  }
+
+  auto GetAlignment(SemIR::TypeId type_id) const -> llvm::Align {
+    return file_context_->GetAlignment(type_id);
   }
 
   // Returns a lowered value to use for a value of type `type`.
@@ -201,12 +213,14 @@ auto FileContext::GetConstantValueStorage(SemIR::InstId const_inst_id,
       auto dep_id = sem_ir.constant_values().GetConstantInstId(ref);
       auto dep_repr = SemIR::ValueRepr::ForType(
           sem_ir, sem_ir.insts().Get(dep_id).type_id());
-      auto* field = dep_repr.aggregate_kind == SemIR::ValueRepr::ValueAggregate
-                        ? constant_value_storage_.Lookup(dep_id).value()
-                        : constants_.Get(dep_id);
+      llvm::Constant* field;
       if (dep_repr.kind == SemIR::ValueRepr::Pointer) {
-        field = GetOrCreateConstantGlobal(dep_id, use_inst_id, field,
-                                          /*object_only=*/false);
+        // The child's payload has already been materialized by the worklist.
+        field = GetConstant(sem_ir.constant_values().Get(dep_id), use_inst_id);
+      } else if (dep_repr.aggregate_kind == SemIR::ValueRepr::ValueAggregate) {
+        field = constant_value_storage_.Lookup(dep_id).value();
+      } else {
+        field = constants_.Get(dep_id);
       }
       elements.push_back(PadToType(field, storage_type->getElementType(index)));
     }
@@ -428,6 +442,8 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::Temporary inst)
       context.llvm_module(), context.GetType(inst.type_id),
       /*isConstant=*/true, llvm::GlobalVariable::InternalLinkage, const_value,
       const_name);
+  SetConstantGlobalAlignment(global_variable,
+                             context.GetAlignment(inst.type_id));
   return global_variable;
 }
 

@@ -11,6 +11,11 @@
 
 namespace Carbon::Lower {
 
+// A packed LLVM type can preserve Carbon field offsets without expressing the
+// alignment required by accesses to the stored object.
+auto SetConstantGlobalAlignment(llvm::GlobalVariable* global,
+                                llvm::Align alignment) -> void;
+
 // Forms LLVM constant values for all constants used in the file described by
 // `file_context`. The indexes in the `constants` array corresponding to
 // concrete constant instructions are populated with corresponding constant
