@@ -1,0 +1,91 @@
+// Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+// Exceptions. See /LICENSE for license information.
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+
+import Cpp library "suite.h";
+
+fn FinishPixel(x: i32, y: i32, cap: i32, var zx: i32, var zy: i32,
+               var count: i32) -> i32 {
+  let scale: i32 = 4096;
+  while (count < cap and zx * zx + zy * zy <= 4 * scale * scale) {
+    let next_x: i32 = (zx * zx - zy * zy) / scale + x;
+    let next_y: i32 = (2 * zx * zy) / scale + y;
+    zx = next_x;
+    zy = next_y;
+    count += 1;
+  }
+  return count;
+}
+
+fn MandelbrotRows(width: i32, height: i32, cap: i32, first_row: i32,
+                  end_row: i32) -> i64 {
+  let scale: i32 = 4096;
+  let limit: i32 = 4 * scale * scale;
+  var checksum: i64 = 0;
+  var row: i32 = first_row;
+  while (row < end_row) {
+    let y: i32 = -4608 + (row * 9216) / (height - 1);
+    var column: i32 = 0;
+    while (column <= width - @LANES@) {
+      var x: array(i32, @LANES@) = @ZEROES@;
+      var zx: array(i32, @LANES@) = @ZEROES@;
+      var zy: array(i32, @LANES@) = @ZEROES@;
+      var lane: i32 = 0;
+      while (lane < @LANES@) {
+        x[lane] = -8192 + ((column + lane) * 12288) / (width - 1);
+        lane += 1;
+      }
+      var count: i32 = 0;
+      while (count < cap) {
+        var xx: array(i32, @LANES@) = @ZEROES@;
+        var yy: array(i32, @LANES@) = @ZEROES@;
+        var headroom: i32 = 0;
+        lane = 0;
+        while (lane < @LANES@) {
+          xx[lane] = zx[lane] * zx[lane];
+          yy[lane] = zy[lane] * zy[lane];
+          headroom |= limit - (xx[lane] + yy[lane]);
+          lane += 1;
+        }
+        if (headroom < 0) { break; }
+        lane = 0;
+        while (lane < @LANES@) {
+          let next_y: i32 = (2 * zx[lane] * zy[lane]) / scale + y;
+          zx[lane] = (xx[lane] - yy[lane]) / scale + x[lane];
+          zy[lane] = next_y;
+          lane += 1;
+        }
+        count += 1;
+      }
+      lane = 0;
+      while (lane < @LANES@) {
+        let col: i32 = column + lane;
+        let iterations: i32 = FinishPixel(x[lane], y, cap, zx[lane], zy[lane], count);
+        let weight: i32 = (col + 1) * ((row % 17) + 1) + 1;
+
+        checksum += (iterations as i64) * (weight as i64);
+        lane += 1;
+      }
+      column += @LANES@;
+    }
+    while (column < width) {
+      let x: i32 = -8192 + (column * 12288) / (width - 1);
+      let iterations: i32 = FinishPixel(x, y, cap, 0, 0, 0);
+      let col: i32 = column;
+      let weight: i32 = (col + 1) * ((row % 17) + 1) + 1;
+
+      checksum += (iterations as i64) * (weight as i64);
+      column += 1;
+    }
+    row += 1;
+  }
+  return checksum;
+}
+
+inline Cpp '''
+int RunCarbonSuite() { return RunSuite(&Carbon::MandelbrotRows); }
+''';
+
+fn Run() -> i32 {
+  return Cpp.RunCarbonSuite();
+}
