@@ -13,6 +13,7 @@
 #include "toolchain/driver/compile_options.h"
 #include "toolchain/driver/driver_env.h"
 #include "toolchain/sem_ir/inst_namer.h"
+#include "toolchain/sem_ir/type_info.h"
 
 namespace llvm {
 class LLVMContext;
@@ -27,16 +28,15 @@ class MultiUnitCache;
 // Ties together information for a file being compiled.
 class CompilationUnit {
  public:
-  // `driver_env`, `options`, `consumer`, and `target` must be non-null. If
-  // `output_filename` is empty, no output will be generated for this file. This
-  // is used for inputs that are only used as dependencies of the current
-  // compilation.
+  // `driver_env`, `options`, and `consumer` must be non-null. `target_machine`
+  // is needed for checking and later phases. An empty `output_filename` marks
+  // a dependency for which no output should be generated.
   explicit CompilationUnit(SemIR::CheckIRId check_ir_id, int total_ir_count,
                            DriverEnv* driver_env, const CompileOptions* options,
                            Diagnostics::Consumer* consumer,
                            llvm::StringRef input_filename,
                            std::string output_filename,
-                           const llvm::Target* target,
+                           llvm::TargetMachine* target_machine,
                            llvm::LLVMContext* llvm_context);
   ~CompilationUnit();
 
@@ -50,7 +50,7 @@ class CompilationUnit {
   auto RunParse() -> void;
 
   // Returns information needed to check this unit.
-  auto GetCheckUnit() -> Check::Unit;
+  auto GetCheckUnit(SemIR::ObjectLayout pointer_layout) -> Check::Unit;
 
   // Runs post-check logic. Returns true if checking succeeded for the IR.
   auto PostCheck() -> void;
@@ -122,10 +122,6 @@ class CompilationUnit {
   // Returns true if the current file should be included in debug dumps.
   auto IncludeInDumps() -> bool;
 
-  // Builds the LLVM target machine.
-  auto MakeTargetMachine(const clang::CompilerInvocation& clang_invocation)
-      -> void;
-
   // The index of the unit amongst all units.
   SemIR::CheckIRId check_ir_id_;
   // The number of units in total.
@@ -133,7 +129,7 @@ class CompilationUnit {
 
   DriverEnv* driver_env_;
   const CompileOptions* options_;
-  const llvm::Target* target_;
+  llvm::TargetMachine* target_machine_;
 
   SharedValueStores value_stores_;
 
@@ -173,7 +169,6 @@ class CompilationUnit {
   llvm::LLVMContext* llvm_context_ = nullptr;
   std::optional<SemIR::File> sem_ir_;
   std::unique_ptr<llvm::Module> module_;
-  std::unique_ptr<llvm::TargetMachine> target_machine_;
 };
 
 // Caches lists that are shared cross-unit. Accessors do lazy caching because
@@ -335,6 +330,7 @@ class CompileDriver {
   CompileOptions* options_;
   size_t input_filenames_index_ = 0;
   std::unique_ptr<llvm::LLVMContext> llvm_context_;
+  std::unique_ptr<llvm::TargetMachine> target_machine_;
   llvm::SmallVector<std::unique_ptr<CompilationUnit>, 256> units_;
   std::unique_ptr<MultiUnitCache> cache_;
   std::shared_ptr<clang::CompilerInvocation> clang_invocation_;

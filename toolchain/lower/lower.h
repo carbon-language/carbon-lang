@@ -13,11 +13,15 @@
 #include "toolchain/sem_ir/file.h"
 #include "toolchain/sem_ir/inst_namer.h"
 
+namespace llvm {
+class TargetMachine;
+}
+
 namespace Carbon::Lower {
 
 // Lowers SemIR to LLVM IR.
 auto LowerToLLVM(
-    llvm::LLVMContext& llvm_context,
+    llvm::LLVMContext& llvm_context, const llvm::TargetMachine& target_machine,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
     const Parse::GetTreeAndSubtreesStore& tree_and_subtrees_getters,
     const SemIR::File& sem_ir, int total_ir_count,

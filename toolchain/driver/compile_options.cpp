@@ -6,8 +6,6 @@
 
 #include <optional>
 
-#include "llvm/MC/TargetRegistry.h"
-#include "llvm/TargetParser/Triple.h"
 #include "toolchain/base/clang_invocation.h"
 
 namespace Carbon {
@@ -476,21 +474,6 @@ auto CompileOptions::ValidatePhase(Diagnostics::NoLocEmitter& emitter) const
       break;
   }
   return true;
-}
-
-auto CompileOptions::ValidateTarget(Diagnostics::NoLocEmitter& emitter)
-    -> ErrorOr<const llvm::Target*> {
-  std::string target_error;
-  const llvm::Target* target = llvm::TargetRegistry::lookupTarget(
-      llvm::Triple(codegen_options->target), target_error);
-  if (!target) {
-    CARBON_DIAGNOSTIC(CompileTargetInvalid, Error, "invalid target: {0}",
-                      std::string);
-    emitter.Emit(CompileTargetInvalid, target_error);
-    return ErrorBuilder() << "Invalid LLVM target: " << target_error;
-  }
-
-  return target;
 }
 
 auto CompileOptions::BuildClangInvocation(DriverEnv& driver_env)

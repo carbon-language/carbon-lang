@@ -82,7 +82,8 @@ class File : public Printable<File> {
   // Starts a new file for Check::CheckParseTree.
   explicit File(const Parse::Tree* parse_tree, CheckIRId check_ir_id,
                 const std::optional<Parse::Tree::PackagingDecl>& packaging_decl,
-                SharedValueStores& value_stores, std::string filename);
+                SharedValueStores& value_stores, std::string filename,
+                ObjectLayout pointer_layout);
 
   File(const File&) = delete;
   ~File();
@@ -115,10 +116,7 @@ class File : public Printable<File> {
   }
 
   // Returns the layout of a pointer.
-  // TODO: This should depend on the target machine.
-  auto GetPointerLayout() const -> ObjectLayout {
-    return {.size = ObjectSize::Bytes(8), .alignment = ObjectSize::Bytes(8)};
-  }
+  auto GetPointerLayout() const -> ObjectLayout { return pointer_layout_; }
 
   // Gets the pointee type of the given type, which must be a pointer type.
   // TODO: Move this function elsewhere.
@@ -381,6 +379,9 @@ class File : public Printable<File> {
   // The associated filename.
   // TODO: If SemIR starts linking back to tokens, reuse its filename.
   std::string filename_;
+
+  // Layout of a pointer in the target's default address space.
+  ObjectLayout pointer_layout_;
 
   // Storage for EntityNames.
   EntityNameStore entity_names_;

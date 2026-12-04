@@ -18,10 +18,6 @@
 #include "toolchain/lower/options.h"
 #include "toolchain/parse/parse.h"
 
-namespace llvm {
-class Target;
-}  // namespace llvm
-
 namespace Carbon {
 
 // Options for Carbon compilation. This struct is shared between the
@@ -67,10 +63,6 @@ struct CompileOptions {
   // Validate that the compile options make sense for the compilation phase
   // selected.
   auto ValidatePhase(Diagnostics::NoLocEmitter& emitter) const -> bool;
-
-  // Validate the target before passing to clang.
-  auto ValidateTarget(Diagnostics::NoLocEmitter& emitter)
-      -> ErrorOr<const llvm::Target*>;
 
   // Build a clang invocation. We do this regardless of whether we're running
   // check, because this is essentially performing further option validation,

@@ -9,13 +9,14 @@
 
 #include "common/vlog.h"
 #include "llvm/IR/Verifier.h"
+#include "llvm/Target/TargetMachine.h"
 #include "toolchain/lower/context.h"
 #include "toolchain/lower/file_context.h"
 
 namespace Carbon::Lower {
 
 auto LowerToLLVM(
-    llvm::LLVMContext& llvm_context,
+    llvm::LLVMContext& llvm_context, const llvm::TargetMachine& target_machine,
     llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
     const Parse::GetTreeAndSubtreesStore& tree_and_subtrees_getters,
     const SemIR::File& sem_ir, int total_ir_count,
@@ -27,6 +28,11 @@ auto LowerToLLVM(
       sem_ir.cpp_file() ? sem_ir.cpp_file()->code_generator() : nullptr,
       sem_ir.filename(), total_ir_count, options.opt_level,
       options.mangle_string_fingerprint, options.vlog_stream);
+
+  // Lowering aggregate types depends on the target ABI. Use the same layout
+  // here and throughout optimization and code generation.
+  context.llvm_module().setTargetTriple(target_machine.getTargetTriple());
+  context.llvm_module().setDataLayout(target_machine.createDataLayout());
 
   const SemIR::InstNamer* inst_namer = nullptr;
   if (options.generate_inst_names) {

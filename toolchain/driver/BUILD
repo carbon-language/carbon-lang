@@ -172,10 +172,8 @@ cc_library(
         "//toolchain/diagnostics:emitter",
         "//toolchain/lower:options",
         "//toolchain/parse",
-        "@llvm-project//llvm:MC",
         "@llvm-project//llvm:Passes",
         "@llvm-project//llvm:Support",
-        "@llvm-project//llvm:TargetParser",
     ],
 )
 
@@ -207,6 +205,7 @@ cc_library(
         "//toolchain/lower:options",
         "//toolchain/parse",
         "//toolchain/parse:tree",
+        "//toolchain/sem_ir:file",
         "//toolchain/sem_ir:inst_namer",
         "//toolchain/sem_ir:typed_insts",
         "//toolchain/source:source_buffer",
@@ -216,6 +215,7 @@ cc_library(
         "@llvm-project//llvm:Passes",
         "@llvm-project//llvm:Support",
         "@llvm-project//llvm:Target",
+        "@llvm-project//llvm:TargetParser",
     ],
 )
 

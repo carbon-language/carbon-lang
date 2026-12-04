@@ -27,8 +27,6 @@ auto CodeGen::EmitObject(llvm::raw_pwrite_stream& out) -> bool {
 
 auto CodeGen::EmitCode(llvm::raw_pwrite_stream& out,
                        llvm::CodeGenFileType file_type) -> bool {
-  module_->setDataLayout(target_machine_->createDataLayout());
-
   // Using the legacy PM to generate the assembly since the new PM
   // does not work with this yet.
   // TODO: Make the new PM work with the codegen pipeline.

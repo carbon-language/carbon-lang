@@ -21,6 +21,7 @@
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringExtras.h"
 #include "llvm/ADT/StringRef.h"
+#include "llvm/IR/DataLayout.h"
 #include "llvm/IR/LLVMContext.h"
 #include "llvm/IR/Module.h"
 #include "llvm/MC/TargetRegistry.h"
@@ -29,6 +30,7 @@
 #include "llvm/Passes/StandardInstrumentations.h"
 #include "llvm/Support/SaveAndRestore.h"
 #include "llvm/Target/TargetMachine.h"
+#include "llvm/TargetParser/Triple.h"
 #include "toolchain/base/clang_invocation.h"
 #include "toolchain/base/timings.h"
 #include "toolchain/check/check.h"
@@ -50,12 +52,12 @@ CompilationUnit::CompilationUnit(
     SemIR::CheckIRId check_ir_id, int total_ir_count, DriverEnv* driver_env,
     const CompileOptions* options, Diagnostics::Consumer* consumer,
     llvm::StringRef input_filename, std::string output_filename,
-    const llvm::Target* target, llvm::LLVMContext* llvm_context)
+    llvm::TargetMachine* target_machine, llvm::LLVMContext* llvm_context)
     : check_ir_id_(check_ir_id),
       total_ir_count_(total_ir_count),
       driver_env_(driver_env),
       options_(options),
-      target_(target),
+      target_machine_(target_machine),
       input_filename_(input_filename),
       output_filename_(std::move(output_filename)),
       vlog_stream_(driver_env_->vlog_stream),
@@ -148,7 +150,8 @@ auto CompilationUnit::RunParse() -> void {
   }
 }
 
-auto CompilationUnit::GetCheckUnit() -> Check::Unit {
+auto CompilationUnit::GetCheckUnit(SemIR::ObjectLayout pointer_layout)
+    -> Check::Unit {
   CARBON_CHECK(parse_tree_, "Must call RunParse first");
   CARBON_CHECK(!sem_ir_, "Called GetCheckUnit twice");
 
@@ -156,7 +159,7 @@ auto CompilationUnit::GetCheckUnit() -> Check::Unit {
     return this->GetParseTreeAndSubtrees();
   };
   sem_ir_.emplace(&*parse_tree_, check_ir_id_, parse_tree_->packaging_decl(),
-                  value_stores_, input_filename_);
+                  value_stores_, input_filename_, pointer_layout);
   inst_namer_getter_ = [this]() -> SemIR::InstNamer& { return GetInstNamer(); };
   return {.consumer = consumer_,
           .value_stores = &value_stores_,
@@ -197,52 +200,11 @@ auto CompilationUnit::RunLower() -> void {
     options.mangle_string_fingerprint = options_->mangle_string_fingerprint;
     // Only generate inst names if the llvm IR needs to be human-readable.
     options.generate_inst_names = options_->dump_llvm_ir;
-    module_ = Lower::LowerToLLVM(*llvm_context_, driver_env_->fs,
-                                 cache_->tree_and_subtrees_getters(), *sem_ir_,
-                                 total_ir_count_, get_inst_namer(), options);
+    module_ =
+        Lower::LowerToLLVM(*llvm_context_, *target_machine_, driver_env_->fs,
+                           cache_->tree_and_subtrees_getters(), *sem_ir_,
+                           total_ir_count_, get_inst_namer(), options);
   });
-}
-
-auto CompilationUnit::MakeTargetMachine(
-    const clang::CompilerInvocation& clang_invocation) -> void {
-  CARBON_CHECK(module_, "Must call RunLower first");
-  CARBON_CHECK(!target_machine_, "Should not call this multiple times");
-
-  // Set the target on the module.
-  // TODO: We should do this earlier. Lower should be passed the target triple
-  // so it can create the module with this already set.
-  llvm::Triple target_triple(options_->codegen_options->target);
-  module_->setTargetTriple(target_triple);
-
-  const auto& clang_target_opts = clang_invocation.getTargetOpts();
-  std::string features_str = llvm::join(clang_target_opts.Features, ",");
-
-  // LLVM's TargetMachine does not have a module-level TuneCPU setting; instead,
-  // target backends read the `"tune-cpu"` function attribute. Ignore Clang's
-  // implicit `"generic"` default on x86 unless `--target-cpu-tune` was set.
-  if (!clang_target_opts.TuneCPU.empty() &&
-      (!options_->codegen_options->target_cpu_tune.empty() ||
-       clang_target_opts.TuneCPU != "generic")) {
-    for (llvm::Function& fn : *module_) {
-      if (!fn.isDeclaration() && !fn.hasFnAttribute("tune-cpu")) {
-        fn.addFnAttr("tune-cpu", clang_target_opts.TuneCPU);
-      }
-    }
-  }
-
-  const auto& codegen_opts = clang_invocation.getCodeGenOpts();
-
-  // TODO: Make the code in Clang's BackendUtil.cpp externally accessible and
-  // call it from here. This is doing a subset of the same work to translate
-  // Clang code generation options into target options.
-  llvm::TargetOptions target_opts;
-  target_opts.UseInitArray = codegen_opts.UseInitArray;
-  target_opts.FunctionSections = codegen_opts.FunctionSections;
-  target_opts.DataSections = codegen_opts.DataSections;
-  target_opts.UniqueSectionNames = codegen_opts.UniqueSectionNames;
-  target_machine_.reset(target_->createTargetMachine(
-      target_triple, clang_target_opts.CPU, features_str, target_opts,
-      llvm::Reloc::PIC_));
 }
 
 auto CompilationUnit::RunOptimize(
@@ -256,7 +218,19 @@ auto CompilationUnit::RunOptimize(
   // pipeline rather than building one of our own, or factoring out enough of
   // Clang's pipeline builder that we can reuse and further customize it.
 
-  MakeTargetMachine(clang_invocation);
+  const auto& clang_target_opts = clang_invocation.getTargetOpts();
+  // LLVM's TargetMachine does not have a module-level TuneCPU setting; instead,
+  // target backends read the `"tune-cpu"` function attribute. Ignore Clang's
+  // implicit `"generic"` default on x86 unless `--target-cpu-tune` was set.
+  if (!clang_target_opts.TuneCPU.empty() &&
+      (!options_->codegen_options->target_cpu_tune.empty() ||
+       clang_target_opts.TuneCPU != "generic")) {
+    for (llvm::Function& fn : *module_) {
+      if (!fn.isDeclaration() && !fn.hasFnAttribute("tune-cpu")) {
+        fn.addFnAttr("tune-cpu", clang_target_opts.TuneCPU);
+      }
+    }
+  }
 
   // TODO: There's no way to set these automatically from an
   // llvm::OptimizationLevel. Add such a mechanism to LLVM and use it from
@@ -285,7 +259,7 @@ auto CompilationUnit::RunOptimize(
                                     /*DebugLogging=*/false);
   si.registerCallbacks(pic);
 
-  llvm::PassBuilder builder(module_->getContext(), target_machine_.get(), pto,
+  llvm::PassBuilder builder(module_->getContext(), target_machine_, pto,
                             /*PGOOpt=*/std::nullopt, &pic);
 
   // TODO: Add an AssignmentTrackingPass for at least `--optimize=debug`.
@@ -369,9 +343,8 @@ auto CompilationUnit::PostCompile() -> void {
 
 auto CompilationUnit::RunCodeGenHelper() -> bool {
   CARBON_CHECK(module_, "Must call RunLower first");
-  CARBON_CHECK(target_machine_, "Must call MakeTargetMachine first");
 
-  CodeGen codegen(module_.get(), target_machine_.get(), consumer_);
+  CodeGen codegen(module_.get(), target_machine_, consumer_);
   if (vlog_stream_) {
     CARBON_VLOG("*** Assembly ***\n");
     codegen.EmitAssembly(*vlog_stream_);
@@ -454,6 +427,41 @@ CompileDriver::CompileDriver(CompileOptions* options) : options_(options) {}
 
 CompileDriver::~CompileDriver() = default;
 
+static auto TryGetTarget(const llvm::Triple& triple,
+                         Diagnostics::NoLocEmitter& emitter)
+    -> const llvm::Target* {
+  std::string target_error;
+  const auto* target = llvm::TargetRegistry::lookupTarget(triple, target_error);
+  if (!target) {
+    CARBON_DIAGNOSTIC(CompileTargetInvalid, Error, "invalid target: {0}",
+                      std::string);
+    emitter.Emit(CompileTargetInvalid, target_error);
+  }
+  return target;
+}
+
+static auto MakeTargetMachine(const llvm::Target& target,
+                              const llvm::Triple& triple,
+                              const clang::CompilerInvocation& clang_invocation)
+    -> std::unique_ptr<llvm::TargetMachine> {
+  const auto& clang_target_opts = clang_invocation.getTargetOpts();
+  std::string features_str = llvm::join(clang_target_opts.Features, ",");
+
+  const auto& codegen_opts = clang_invocation.getCodeGenOpts();
+
+  // TODO: Make the code in Clang's BackendUtil.cpp externally accessible and
+  // call it from here. This is doing a subset of the same work to translate
+  // Clang code generation options into target options.
+  llvm::TargetOptions target_opts;
+  target_opts.UseInitArray = codegen_opts.UseInitArray;
+  target_opts.FunctionSections = codegen_opts.FunctionSections;
+  target_opts.DataSections = codegen_opts.DataSections;
+  target_opts.UniqueSectionNames = codegen_opts.UniqueSectionNames;
+  return std::unique_ptr<llvm::TargetMachine>(
+      target.createTargetMachine(triple, clang_target_opts.CPU, features_str,
+                                 target_opts, llvm::Reloc::PIC_));
+}
+
 auto CompileDriver::Initialize(
     DriverEnv& driver_env,
     llvm::function_ref<auto(llvm::StringRef)->std::string> map_input) -> bool {
@@ -462,17 +470,30 @@ auto CompileDriver::Initialize(
   }
 
   // Validate the target before passing it to Clang.
-  const llvm::Target* target;
-  if (auto t = options_->ValidateTarget(driver_env.emitter); !t.ok()) {
+  llvm::Triple requested_triple(options_->codegen_options->target);
+  const llvm::Target* target =
+      TryGetTarget(requested_triple, driver_env.emitter);
+  if (!target) {
     return false;
-  } else {
-    target = *t;
   }
 
   if (auto i = options_->BuildClangInvocation(driver_env); !i.ok()) {
     return false;
   } else {
     clang_invocation_ = std::move(*i);
+  }
+
+  if (options_->phase >= CompileOptions::Phase::Check) {
+    // Clang normalizes the triple and may select a different architecture for
+    // options such as -m32. Use the same backend for Carbon and C++.
+    llvm::Triple triple(clang_invocation_->getTargetOpts().Triple);
+    if (triple.getArch() != requested_triple.getArch()) {
+      target = TryGetTarget(triple, driver_env.emitter);
+      if (!target) {
+        return false;
+      }
+    }
+    target_machine_ = MakeTargetMachine(*target, triple, *clang_invocation_);
   }
 
   // Find the files comprising the prelude if we are importing it.
@@ -520,8 +541,8 @@ auto CompileDriver::Initialize(
     ++unit_index;
     return std::make_unique<CompilationUnit>(
         SemIR::CheckIRId(unit_index), total_unit_count, &driver_env, options_,
-        driver_env.consumer, filename, map_input(filename), target,
-        llvm_context_.get());
+        driver_env.consumer, filename, map_input(filename),
+        target_machine_.get(), llvm_context_.get());
   };
   llvm::append_range(units_, llvm::map_range(prelude, unit_builder));
   llvm::append_range(units_, llvm::map_range(core_library, unit_builder));
@@ -607,12 +628,18 @@ auto CompileDriver::Compile(DriverEnv& driver_env) -> DriverResult {
     return make_result();
   }
 
+  auto data_layout = target_machine_->createDataLayout();
+  SemIR::ObjectLayout pointer_layout = {
+      .size = SemIR::ObjectSize::Bytes(data_layout.getPointerSize()),
+      .alignment = SemIR::ObjectSize::Bytes(
+          data_layout.getPointerABIAlignment(0).value())};
+
   // Gather Check::Units.
   llvm::SmallVector<Check::Unit> check_units;
   check_units.reserve(units_.size());
   for (auto& unit : units_) {
     if (unit->has_source()) {
-      check_units.push_back(unit->GetCheckUnit());
+      check_units.push_back(unit->GetCheckUnit(pointer_layout));
     }
   }
 

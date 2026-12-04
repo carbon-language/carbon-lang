@@ -30,9 +30,11 @@ namespace Carbon::SemIR {
 class DominanceTestFile {
  public:
   DominanceTestFile()
-      : file_(/*parse_tree=*/nullptr, CheckIRId(0),
-              /*packaging_decl=*/std::nullopt, value_stores_,
-              "dominance_test.carbon"),
+      : file_(
+            /*parse_tree=*/nullptr, CheckIRId(0),
+            /*packaging_decl=*/std::nullopt, value_stores_,
+            "dominance_test.carbon",
+            {.size = ObjectSize::Bytes(8), .alignment = ObjectSize::Bytes(8)}),
         cond_id_(AddConstant()) {}
 
   auto file() -> File& { return file_; }
