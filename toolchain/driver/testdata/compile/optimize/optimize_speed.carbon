@@ -34,6 +34,7 @@ fn VectorizedWithOptSpeed(a: array(i32, 65536)*) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'foo.carbon'
 // CHECK:STDOUT: source_filename = "foo.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CRand.Main() local_unnamed_addr
@@ -62,38 +63,36 @@ fn VectorizedWithOptSpeed(a: array(i32, 65536)*) {
 // CHECK:STDOUT:   br label %vector.body, !dbg !24
 // CHECK:STDOUT:
 // CHECK:STDOUT: vector.body:                                      ; preds = %vector.body, %entry
-// CHECK:STDOUT:   %index = phi i32 [ 0, %entry ], [ %index.next.1, %vector.body ], !dbg !85
-// CHECK:STDOUT:   %0 = zext nneg i32 %index to i64, !dbg !29
-// CHECK:STDOUT:   %1 = getelementptr inbounds nuw [4 x i8], ptr %a, i64 %0, !dbg !29
-// CHECK:STDOUT:   %2 = getelementptr inbounds nuw i8, ptr %1, i64 16, !dbg !29
-// CHECK:STDOUT:   %wide.load = load <4 x i32>, ptr %1, align 4, !dbg !29
-// CHECK:STDOUT:   %wide.load4 = load <4 x i32>, ptr %2, align 4, !dbg !29
-// CHECK:STDOUT:   %3 = shl <4 x i32> %wide.load, splat (i32 1), !dbg !29
-// CHECK:STDOUT:   %4 = shl <4 x i32> %wide.load4, splat (i32 1), !dbg !29
+// CHECK:STDOUT:   %index = phi i64 [ 0, %entry ], [ %index.next.1, %vector.body ], !dbg !85
+// CHECK:STDOUT:   %0 = getelementptr inbounds nuw [4 x i8], ptr %a, i64 %index, !dbg !29
+// CHECK:STDOUT:   %1 = getelementptr inbounds nuw i8, ptr %0, i64 16, !dbg !29
+// CHECK:STDOUT:   %wide.load = load <4 x i32>, ptr %0, align 4, !dbg !29
+// CHECK:STDOUT:   %wide.load5 = load <4 x i32>, ptr %1, align 4, !dbg !29
+// CHECK:STDOUT:   %2 = shl <4 x i32> %wide.load, splat (i32 1), !dbg !29
+// CHECK:STDOUT:   %3 = shl <4 x i32> %wide.load5, splat (i32 1), !dbg !29
+// CHECK:STDOUT:   store <4 x i32> %2, ptr %0, align 4, !dbg !29
 // CHECK:STDOUT:   store <4 x i32> %3, ptr %1, align 4, !dbg !29
-// CHECK:STDOUT:   store <4 x i32> %4, ptr %2, align 4, !dbg !29
-// CHECK:STDOUT:   %5 = zext nneg i32 %index to i64, !dbg !29
-// CHECK:STDOUT:   %6 = getelementptr inbounds nuw [4 x i8], ptr %a, i64 %5, !dbg !29
-// CHECK:STDOUT:   %7 = getelementptr inbounds nuw i8, ptr %6, i64 32, !dbg !29
-// CHECK:STDOUT:   %8 = getelementptr inbounds nuw i8, ptr %6, i64 48, !dbg !29
-// CHECK:STDOUT:   %wide.load.1 = load <4 x i32>, ptr %7, align 4, !dbg !29
-// CHECK:STDOUT:   %wide.load4.1 = load <4 x i32>, ptr %8, align 4, !dbg !29
-// CHECK:STDOUT:   %9 = shl <4 x i32> %wide.load.1, splat (i32 1), !dbg !29
-// CHECK:STDOUT:   %10 = shl <4 x i32> %wide.load4.1, splat (i32 1), !dbg !29
-// CHECK:STDOUT:   store <4 x i32> %9, ptr %7, align 4, !dbg !29
-// CHECK:STDOUT:   store <4 x i32> %10, ptr %8, align 4, !dbg !29
-// CHECK:STDOUT:   %index.next.1 = add nuw nsw i32 %index, 16, !dbg !85
-// CHECK:STDOUT:   %11 = icmp eq i32 %index.next.1, 65536, !dbg !24
-// CHECK:STDOUT:   br i1 %11, label %while.done, label %vector.body, !dbg !24, !llvm.loop !91
+// CHECK:STDOUT:   %4 = getelementptr inbounds nuw [4 x i8], ptr %a, i64 %index, !dbg !29
+// CHECK:STDOUT:   %5 = getelementptr inbounds nuw i8, ptr %4, i64 32, !dbg !29
+// CHECK:STDOUT:   %6 = getelementptr inbounds nuw i8, ptr %4, i64 48, !dbg !29
+// CHECK:STDOUT:   %wide.load.1 = load <4 x i32>, ptr %5, align 4, !dbg !29
+// CHECK:STDOUT:   %wide.load5.1 = load <4 x i32>, ptr %6, align 4, !dbg !29
+// CHECK:STDOUT:   %7 = shl <4 x i32> %wide.load.1, splat (i32 1), !dbg !29
+// CHECK:STDOUT:   %8 = shl <4 x i32> %wide.load5.1, splat (i32 1), !dbg !29
+// CHECK:STDOUT:   store <4 x i32> %7, ptr %5, align 4, !dbg !29
+// CHECK:STDOUT:   store <4 x i32> %8, ptr %6, align 4, !dbg !29
+// CHECK:STDOUT:   %index.next.1 = add nuw nsw i64 %index, 16, !dbg !85
+// CHECK:STDOUT:   %9 = icmp eq i64 %index.next.1, 65536, !dbg !24
+// CHECK:STDOUT:   br i1 %9, label %while.done, label %vector.body, !dbg !24, !llvm.loop !91
 // CHECK:STDOUT:
 // CHECK:STDOUT: while.done:                                       ; preds = %vector.body
 // CHECK:STDOUT:   ret void, !dbg !35
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT:   uselistorder i32 %index, { 1, 0, 2 }
-// CHECK:STDOUT:   uselistorder ptr %7, { 1, 0 }
-// CHECK:STDOUT:   uselistorder ptr %8, { 1, 0 }
-// CHECK:STDOUT:   uselistorder i32 %index.next.1, { 1, 0 }
+// CHECK:STDOUT:   uselistorder i64 %index, { 1, 0, 2 }
+// CHECK:STDOUT:   uselistorder ptr %5, { 1, 0 }
+// CHECK:STDOUT:   uselistorder ptr %6, { 1, 0 }
+// CHECK:STDOUT:   uselistorder i64 %index.next.1, { 1, 0 }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

@@ -58,6 +58,8 @@ fn Use(ref n: i32) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'generic.carbon'
 // CHECK:STDOUT: source_filename = "generic.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(i32 %n) #0 !dbg !9 {
@@ -162,6 +164,8 @@ fn Use(ref n: i32) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'template.carbon'
 // CHECK:STDOUT: source_filename = "template.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CCallNegate.Main(i32 %a) #0 !dbg !61 {
@@ -203,6 +207,8 @@ fn Use(ref n: i32) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'lib.carbon'
 // CHECK:STDOUT: source_filename = "lib.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!78}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
@@ -215,6 +221,8 @@ fn Use(ref n: i32) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use_lib.carbon'
 // CHECK:STDOUT: source_filename = "use_lib.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CUse.Main(ptr sret({ i32, i32 }) %return, i32 %n) #0 !dbg !81 {
@@ -260,6 +268,8 @@ fn Use(ref n: i32) -> i32 {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'form.carbon'
 // CHECK:STDOUT: source_filename = "form.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CUse.Main(ptr %n) #0 !dbg !100 {

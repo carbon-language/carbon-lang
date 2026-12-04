@@ -68,6 +68,8 @@ fn F() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'private_call_a.carbon'
 // CHECK:STDOUT: source_filename = "private_call_a.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CA.Main()
 // CHECK:STDOUT:
@@ -106,6 +108,8 @@ fn F() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'private_call_b.carbon'
 // CHECK:STDOUT: source_filename = "private_call_b.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CB.Main()
 // CHECK:STDOUT:
@@ -144,6 +148,8 @@ fn F() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'use_a_and_b.carbon'
 // CHECK:STDOUT: source_filename = "use_a_and_b.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF.Main() #0 !dbg !38 {

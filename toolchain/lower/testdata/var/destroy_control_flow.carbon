@@ -115,6 +115,8 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'destructible.carbon'
 // CHECK:STDOUT: source_filename = "destructible.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.Destructible.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
@@ -147,6 +149,8 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'if_then.carbon'
 // CHECK:STDOUT: source_filename = "if_then.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
@@ -229,6 +233,8 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'if_else.carbon'
 // CHECK:STDOUT: source_filename = "if_else.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
@@ -321,6 +327,8 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'if_return.carbon'
 // CHECK:STDOUT: source_filename = "if_return.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
@@ -402,6 +410,8 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'while_break.carbon'
 // CHECK:STDOUT: source_filename = "while_break.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
@@ -505,6 +515,8 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'while_continue.carbon'
 // CHECK:STDOUT: source_filename = "while_continue.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Destructible.val.loc6_3.1 = internal constant {} zeroinitializer
 // CHECK:STDOUT:

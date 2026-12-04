@@ -188,6 +188,8 @@ fn Run() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'convert.carbon'
 // CHECK:STDOUT: source_filename = "convert.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CTest1.Main(i32 %n) #0 !dbg !42 {
@@ -267,6 +269,8 @@ fn Run() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'initialize_dependent_target_from_literal.carbon'
 // CHECK:STDOUT: source_filename = "initialize_dependent_target_from_literal.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CG.Main() #0 !dbg !94 {
@@ -309,6 +313,8 @@ fn Run() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'initialize_primitive.carbon'
 // CHECK:STDOUT: source_filename = "initialize_primitive.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CG.Main() #0 !dbg !103 {
@@ -356,6 +362,8 @@ fn Run() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'initialize_from_tuple.carbon'
 // CHECK:STDOUT: source_filename = "initialize_from_tuple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @Y.val.loc14_54 = internal constant {} zeroinitializer
 // CHECK:STDOUT:
@@ -489,6 +497,8 @@ fn Run() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'initialize_from_nested_literal.carbon'
 // CHECK:STDOUT: source_filename = "initialize_from_nested_literal.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CMake.Main(ptr sret({}))
 // CHECK:STDOUT:
@@ -614,6 +624,8 @@ fn Run() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'as.carbon'
 // CHECK:STDOUT: source_filename = "as.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CTest1.Main(i32 %n) #0 !dbg !196 {
@@ -697,6 +709,8 @@ fn Run() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'as_type.carbon'
 // CHECK:STDOUT: source_filename = "as_type.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CTest1.Main(i32 %n) #0 !dbg !240 {
@@ -778,6 +792,8 @@ fn Run() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'initialize_from_template_method_call.carbon'
 // CHECK:STDOUT: source_filename = "initialize_from_template_method_call.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @B.val.loc6_14 = internal constant {} zeroinitializer
 // CHECK:STDOUT:

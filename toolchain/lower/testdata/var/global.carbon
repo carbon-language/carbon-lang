@@ -53,6 +53,8 @@ var a: i32 = 1;
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'simple.carbon'
 // CHECK:STDOUT: source_filename = "simple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Ca.Main = global i32 0
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Main, ptr null }]
@@ -93,6 +95,8 @@ var a: i32 = 1;
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'var_in_tuple.carbon'
 // CHECK:STDOUT: source_filename = "var_in_tuple.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cb.Main = global i32 0
 // CHECK:STDOUT: @_Cc.Main = global i32 0
@@ -144,6 +148,8 @@ var a: i32 = 1;
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'tuple_in_var.carbon'
 // CHECK:STDOUT: source_filename = "tuple_in_var.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cd.Main = global { i32, i32 } zeroinitializer
 // CHECK:STDOUT: @tuple.a84.loc4_1 = internal constant { i32, i32 } { i32 4, i32 5 }
@@ -200,6 +206,8 @@ var a: i32 = 1;
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'unnamed.carbon'
 // CHECK:STDOUT: source_filename = "unnamed.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Cx.Main = global { i32, i32 } zeroinitializer
 // CHECK:STDOUT: @var.anon.var_patt.loc5 = internal global { i32, i32 } zeroinitializer
@@ -241,6 +249,8 @@ var a: i32 = 1;
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'not_main_package.carbon'
 // CHECK:STDOUT: source_filename = "not_main_package.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @_Ca.Other = global i32 0
 // CHECK:STDOUT: @llvm.global_ctors = appending global [1 x { i32, ptr, ptr }] [{ i32, ptr, ptr } { i32 0, ptr @_C__global_init.Other, ptr null }]

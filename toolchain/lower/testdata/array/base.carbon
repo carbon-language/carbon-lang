@@ -21,6 +21,8 @@ fn Run() {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'base.carbon'
 // CHECK:STDOUT: source_filename = "base.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @array.7dc.loc14_3 = internal constant [1 x i32] [i32 1]
 // CHECK:STDOUT: @array.38b.loc15_3 = internal constant [2 x double] [double 1.110000e+01, double 2.200000e+00]

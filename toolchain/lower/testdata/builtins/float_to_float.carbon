@@ -25,6 +25,8 @@ fn TestConvertF16ToF128(a: f16) -> f128 { return ConvertF16ToF128(a); }
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'float_to_float.carbon'
 // CHECK:STDOUT: source_filename = "float_to_float.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define double @_CTestConvertF32ToF64.Main(float %a) #0 !dbg !39 {

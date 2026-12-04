@@ -34,6 +34,7 @@ fn VectorizedWithOptSpeed(a: array(i32, 65536)*) {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'foo.carbon'
 // CHECK:STDOUT: source_filename = "foo.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @_CRand.Main() local_unnamed_addr
@@ -62,22 +63,21 @@ fn VectorizedWithOptSpeed(a: array(i32, 65536)*) {
 // CHECK:STDOUT:   br label %while.body, !dbg !24
 // CHECK:STDOUT:
 // CHECK:STDOUT: while.body:                                       ; preds = %entry, %while.body
-// CHECK:STDOUT:   %n.var.03 = phi i32 [ 0, %entry ], [ %0, %while.body ]
-// CHECK:STDOUT:   %.loc16_11 = zext nneg i32 %n.var.03 to i64, !dbg !29
-// CHECK:STDOUT:   %.loc16_11.array.index = getelementptr inbounds nuw [4 x i8], ptr %a, i64 %.loc16_11, !dbg !29
+// CHECK:STDOUT:   %indvars.iv = phi i64 [ 0, %entry ], [ %indvars.iv.next, %while.body ]
+// CHECK:STDOUT:   %.loc16_11.array.index = getelementptr inbounds nuw [4 x i8], ptr %a, i64 %indvars.iv, !dbg !29
 // CHECK:STDOUT:   %Int.as.MulAssignWith.impl.Op.call = load i32, ptr %.loc16_11.array.index, align 4, !dbg !29
 // CHECK:STDOUT:   %Int.as.MulAssignWith.impl.Op.call1 = shl i32 %Int.as.MulAssignWith.impl.Op.call, 1, !dbg !29
 // CHECK:STDOUT:   store i32 %Int.as.MulAssignWith.impl.Op.call1, ptr %.loc16_11.array.index, align 4, !dbg !29
-// CHECK:STDOUT:   %0 = add nuw nsw i32 %n.var.03, 1, !dbg !85
-// CHECK:STDOUT:   %Int.as.OrderedWith.impl.Less.call = icmp samesign ult i32 %n.var.03, 65535, !dbg !25
-// CHECK:STDOUT:   br i1 %Int.as.OrderedWith.impl.Less.call, label %while.body, label %while.done, !dbg !24
+// CHECK:STDOUT:   %indvars.iv.next = add nuw nsw i64 %indvars.iv, 1, !dbg !85
+// CHECK:STDOUT:   %exitcond.not = icmp eq i64 %indvars.iv.next, 65536, !dbg !25
+// CHECK:STDOUT:   br i1 %exitcond.not, label %while.done, label %while.body, !dbg !24
 // CHECK:STDOUT:
 // CHECK:STDOUT: while.done:                                       ; preds = %while.body
 // CHECK:STDOUT:   ret void, !dbg !35
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT:   uselistorder label %while.body, { 1, 0 }
-// CHECK:STDOUT:   uselistorder i32 %n.var.03, { 0, 2, 1 }
+// CHECK:STDOUT:   uselistorder i64 %indvars.iv, { 1, 0 }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }

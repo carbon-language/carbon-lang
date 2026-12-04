@@ -41,6 +41,8 @@ fn F(ref d: partial D) -> ref partial B {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'class_to_int.carbon'
 // CHECK:STDOUT: source_filename = "class_to_int.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: @IntWrapper.val.loc14_3 = internal constant { i32 } { i32 42 }
 // CHECK:STDOUT:
@@ -113,6 +115,8 @@ fn F(ref d: partial D) -> ref partial B {
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'partial_class_to_partial_base.carbon'
 // CHECK:STDOUT: source_filename = "partial_class_to_partial_base.carbon"
+// CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
+// CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define ptr @_CF.Main(ptr %d) #0 !dbg !52 {
