@@ -16,6 +16,14 @@
 
 namespace Carbon::Lower {
 
+auto SetConstantGlobalAlignment(llvm::GlobalVariable* global,
+                                llvm::Align alignment) -> void {
+  if (alignment >
+      global->getDataLayout().getABITypeAlign(global->getValueType())) {
+    global->setAlignment(alignment);
+  }
+}
+
 // Context and shared functionality for lowering constant values.
 class ConstantContext {
  public:
@@ -70,6 +78,10 @@ class ConstantContext {
   // Returns a lowered type for the given type_id.
   auto GetType(SemIR::TypeId type_id) const -> llvm::Type* {
     return file_context_->GetType(type_id);
+  }
+
+  auto GetAlignment(SemIR::TypeId type_id) const -> llvm::Align {
+    return file_context_->GetAlignment(type_id);
   }
 
   // Returns a lowered value to use for a value of type `type`.
@@ -350,6 +362,8 @@ static auto EmitAsConstant(ConstantContext& context, SemIR::Temporary inst)
       context.llvm_module(), context.GetType(inst.type_id),
       /*isConstant=*/true, llvm::GlobalVariable::InternalLinkage, const_value,
       const_name);
+  SetConstantGlobalAlignment(global_variable,
+                             context.GetAlignment(inst.type_id));
   return global_variable;
 }
 

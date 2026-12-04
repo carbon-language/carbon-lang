@@ -290,6 +290,7 @@ auto FileContext::GetConstant(SemIR::ConstantId const_id,
       llvm_module(), GetType(storage_type_id), /*isConstant=*/true,
       llvm::GlobalVariable::InternalLinkage, const_value,
       GetConstantGlobalName(inst_namer_, const_inst_id, use_inst_id));
+  SetConstantGlobalAlignment(global_variable, GetAlignment(storage_type_id));
   global_variables_.Insert(const_inst_id, global_variable);
   return global_variable;
 }
@@ -304,11 +305,14 @@ auto FileContext::GetConstantObjectAddress(SemIR::ConstantId const_id,
   }
 
   // Reuse a value global only if it stores the same layout as the object.
-  auto* object_type = GetType(sem_ir().insts().Get(const_inst_id).type_id());
+  auto object_type_id = sem_ir().insts().Get(const_inst_id).type_id();
+  auto* object_type = GetType(object_type_id);
+  auto object_alignment = GetAlignment(object_type_id);
   auto storage_type_id =
       TryGetConstantValueStorageType(sem_ir(), const_inst_id);
-  bool use_value_global =
-      storage_type_id.has_value() && GetType(storage_type_id) == object_type;
+  bool use_value_global = storage_type_id.has_value() &&
+                          GetType(storage_type_id) == object_type &&
+                          GetAlignment(storage_type_id) == object_alignment;
   if (auto result = use_value_global
                         ? global_variables_.Lookup(const_inst_id)
                         : constant_objects_.Lookup(const_inst_id)) {
@@ -319,6 +323,7 @@ auto FileContext::GetConstantObjectAddress(SemIR::ConstantId const_id,
       llvm_module(), object_type, /*isConstant=*/true,
       llvm::GlobalVariable::InternalLinkage, const_value,
       GetConstantGlobalName(inst_namer_, const_inst_id, use_inst_id));
+  SetConstantGlobalAlignment(global_variable, object_alignment);
   if (use_value_global) {
     global_variables_.Insert(const_inst_id, global_variable);
   } else {
