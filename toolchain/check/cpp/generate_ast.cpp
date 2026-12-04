@@ -234,7 +234,8 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(LookupResult lookup)
       auto callee = GetCallee(context_->sem_ir(), target_inst_id);
       if (auto* callee_function = std::get_if<SemIR::CalleeFunction>(&callee)) {
         return GetOrExportFunctionToCpp(*context_, SemIR::LocId(target_inst_id),
-                                        callee_function->function_id);
+                                        callee_function->function_id,
+                                        lookup.specific_id);
       } else if (auto param_class_type =
                      context_->insts().TryGetAs<SemIR::ParameterizedClassType>(
                          type_inst_id)) {
@@ -369,11 +370,27 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
 
   auto name_id = AddIdentifierName(*context_, identifier->getName());
 
-  // `required=false` so Carbon doesn't diagnose a failure, let Clang diagnose
-  // it or even SFINAE.
-  LookupResult result = LookupQualifiedName(*context_, GetCurrentCppLocId(),
-                                            name_id, lookup_scopes,
-                                            /*required=*/false);
+  LookupResult result{
+      .specific_id = SemIR::SpecificId::None,
+      .scope_result = SemIR::ScopeLookupResult::MakeNotFound(),
+  };
+  for (auto lookup_scope : lookup_scopes) {
+    auto scope_id = lookup_scope.name_scope_id;
+    if (!scope_id.has_value()) {
+      continue;
+    }
+    result.scope_result =
+        LookupNameInExactScope(*context_, GetCurrentCppLocId(), name_id,
+                               scope_id, context_->name_scopes().Get(scope_id));
+    result.specific_id = lookup_scope.specific_id;
+    // TODO: If the name is found in multiple scopes, it should be treated as
+    // ambiguous, possibly by adding all the results to the name lookup table
+    // so Clang reports the ambiguity.
+    if (result.scope_result.is_found()) {
+      break;
+    }
+  }
+
   if (!result.scope_result.is_found()) {
     // Avoid caching a negative lookup, as a declaration with this name may be
     // added in Carbon later.
@@ -449,9 +466,12 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
   }
   auto& [class_type_id, class_type] = *carbon_class_info;
 
-  auto context_fn = [](DiagnosticContextBuilder& /*builder*/) -> void {};
-  if (!RequireCompleteType(*context_, class_type_id, GetCurrentCppLocId(),
-                           context_fn)) {
+  if (!RequireCompleteType(*context_, class_type_id, GetCurrentCppLocId(), [&] {
+        CARBON_DIAGNOSTIC(IncompleteTypeInCppUse, Error,
+                          "use of incomplete Carbon type {0}", SemIR::TypeId);
+        return context_->emitter().Build(GetCurrentCppLocId(),
+                                         IncompleteTypeInCppUse, class_type_id);
+      })) {
     return;
   }
 
@@ -572,6 +592,27 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
                                     virtual_fn.function_id,
                                     virtual_fn.method_decl);
     }
+  }
+
+  // Export friends.
+  for (auto friend_scope : class_info.friend_scopes.entries()) {
+    auto friend_inst_id = context_->constant_values().GetInstId(friend_scope);
+    if (auto friend_class_type =
+            context_->insts().TryGetAs<SemIR::ClassType>(friend_inst_id)) {
+      const auto& friend_class_info =
+          context_->classes().Get(friend_class_type->class_id);
+      if (const auto* friend_clang_decl = context_->clang_decls().Lookup(
+              friend_class_info.first_decl_id())) {
+        auto* friend_tag_decl =
+            llvm::cast<clang::TagDecl>(friend_clang_decl->decl());
+        auto* friend_tsi = context_->ast_context().getTrivialTypeSourceInfo(
+            context_->ast_context().getCanonicalTagType(friend_tag_decl));
+        clang::FriendDecl::Create(context_->ast_context(), class_decl,
+                                  /*L=*/clang::SourceLocation(), friend_tsi,
+                                  /*FL=*/clang::SourceLocation());
+      }
+    }
+    // TODO: support other kinds of friends.
   }
 }
 
@@ -1043,12 +1084,12 @@ auto GenerateAst(Context& context,
   CARBON_CHECK(!context.cpp_context());
   CARBON_CHECK(!context.sem_ir().cpp_file());
 
-  // Register an annotation scope to flush any Clang diagnostics when we
-  // return. This ensures C++ diagnostics get flushed before `diags` is
-  // destroyed, and that diagnostics created here don't interleave with later
-  // Carbon diagnostics.
-  Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
-                                                    [](auto& /*builder*/) {});
+  // Register a context scope to flush any Clang diagnostics when we return.
+  // This ensures C++ diagnostics get flushed before `diags` is destroyed, and
+  // that diagnostics created here don't interleave with later Carbon
+  // diagnostics.
+  Diagnostics::ContextScope diagnostic_context(&context.emitter(),
+                                               [](auto& /*builder*/) {});
 
   auto clang_instance = domain.clang_instance_ptr();
 

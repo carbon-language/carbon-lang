@@ -16,13 +16,22 @@ library "[[@TEST_NAME]]";
 class X {}
 class Y {}
 fn F[template G: type](H: G, x: X) {
+  // CHECK:STDERR:        ╭─┤ fail_todo_dependent_call_nonconst_arg.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR: ->     │   H(x);
+  // CHECK:STDERR:        ·   ━━┳━
+  // CHECK:STDERR:        ·     ┗━━┫ error: value of type `<type of TakeX>` is not callable
+  // CHECK:STDERR:        ·        ┃        [CallToNonCallable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn GoodCall(x: X) { F(TakeX, x); }
+  // CHECK:STDERR:        ·                     ┬
+  // CHECK:STDERR:        ·                     ╰──┤ in monomorphization of `F(<type of TakeX>)` here
+  // CHECK:STDERR:        ·                        │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   H(x);
 }
 fn TakeX(unused x: X) {}
 
-// CHECK:STDERR: fail_todo_dependent_call_nonconst_arg.carbon:[[@LINE+3]]:21: error: unable to monomorphize specific `F(<type of TakeX>)` [ResolvingSpecificHere]
-// CHECK:STDERR: fail_todo_dependent_call_nonconst_arg.carbon:[[@LINE-5]]:3-6: note: value of type `<type of TakeX>` is not callable [CallToNonCallable]
-// CHECK:STDERR:
 fn GoodCall(x: X) { F(TakeX, x); }
 
 // --- fail_dependent_call_nonconst_arg_wrong_type.carbon
@@ -31,12 +40,21 @@ library "[[@TEST_NAME]]";
 class X {}
 class Y {}
 fn F[template G: type](H: G, x: X) {
+  // CHECK:STDERR:        ╭─┤ fail_dependent_call_nonconst_arg_wrong_type.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR: ->     │   H(x);
+  // CHECK:STDERR:        ·   ━━┳━
+  // CHECK:STDERR:        ·     ┗━━┫ error: value of type `<type of TakeY>` is not callable
+  // CHECK:STDERR:        ·        ┃        [CallToNonCallable]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ fn BadCall(x: X) { F(TakeY, x); }
+  // CHECK:STDERR:        ·                    ┬
+  // CHECK:STDERR:        ·                    ╰──┤ in monomorphization of `F(<type of TakeY>)` here
+  // CHECK:STDERR:        ·                       │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   H(x);
 }
 fn TakeY(unused y: Y) {}
 
 // TODO: should fail, but not because of UseOfNonExprAsValue
-// CHECK:STDERR: fail_dependent_call_nonconst_arg_wrong_type.carbon:[[@LINE+3]]:20: error: unable to monomorphize specific `F(<type of TakeY>)` [ResolvingSpecificHere]
-// CHECK:STDERR: fail_dependent_call_nonconst_arg_wrong_type.carbon:[[@LINE-6]]:3-6: note: value of type `<type of TakeY>` is not callable [CallToNonCallable]
-// CHECK:STDERR:
 fn BadCall(x: X) { F(TakeY, x); }

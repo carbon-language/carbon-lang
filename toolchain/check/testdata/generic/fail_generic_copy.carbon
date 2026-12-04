@@ -15,8 +15,11 @@
 library "[[@TEST_NAME]]";
 
 fn F[T: type](x: T) -> T {
-  // CHECK:STDERR: fail_return.carbon:[[@LINE+3]]:10: error: cannot copy value of type `T` [CopyOfUncopyableType]
-  // CHECK:STDERR: fail_return.carbon:[[@LINE+2]]:10: note: type `T` does not implement interface `Core.Copy` [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╭─┤ fail_return.carbon:[[@LINE+6]]:10
+  // CHECK:STDERR: ->     │   return x;
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `T` [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return x;
 }
@@ -26,8 +29,12 @@ fn F[T: type](x: T) -> T {
 library "[[@TEST_NAME]]";
 
 fn F[T: Core.Destroy](x: T) {
-  // CHECK:STDERR: fail_var.carbon:[[@LINE+3]]:21: error: cannot copy value of type `T` [CopyOfUncopyableType]
-  // CHECK:STDERR: fail_var.carbon:[[@LINE+2]]:21: note: type `T` does not implement interface `Core.Copy` [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ╭─┤ fail_var.carbon:[[@LINE+7]]:21
+  // CHECK:STDERR: ->     │   var unused y: T = x;
+  // CHECK:STDERR:        ·                     ┳
+  // CHECK:STDERR:        ·                     ┗━━┫ error: cannot copy value of type `T`
+  // CHECK:STDERR:        ·                        ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused y: T = x;
 }

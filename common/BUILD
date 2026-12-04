@@ -189,6 +189,26 @@ cc_test(
 )
 
 cc_library(
+    name = "env",
+    srcs = ["env.cpp"],
+    hdrs = ["env.h"],
+    deps = [
+        ":check",
+    ],
+)
+
+cc_test(
+    name = "env_test",
+    size = "small",
+    srcs = ["env_test.cpp"],
+    deps = [
+        ":env",
+        "//testing/base:gtest_main",
+        "@googletest//:gtest",
+    ],
+)
+
+cc_library(
     name = "error",
     hdrs = ["error.h"],
     deps = [
@@ -390,6 +410,7 @@ cc_binary(
 
 cc_library(
     name = "hashtable_key_context",
+    srcs = ["hashtable_key_context.cpp"],
     hdrs = ["hashtable_key_context.h"],
     deps = [
         ":hashing",
@@ -408,6 +429,29 @@ cc_test(
         "@googletest//:gtest",
         "@llvm-project//llvm:Support",
     ],
+)
+
+cc_binary(
+    name = "hashtable_key_context_benchmark",
+    testonly = 1,
+    srcs = ["hashtable_key_context_benchmark.cpp"],
+    deps = [
+        ":check",
+        ":hashtable_key_context",
+        "//testing/base:benchmark_helpers",
+        "//testing/base:benchmark_main",
+        "//toolchain/benchmarking:source_gen_lib",
+        "@abseil-cpp//absl/random",
+        "@google_benchmark//:benchmark",
+        "@llvm-project//llvm:Support",
+    ],
+)
+
+sh_test(
+    name = "hashtable_key_context_benchmark_test",
+    size = "small",
+    srcs = [":hashtable_key_context_benchmark"],
+    args = ["--benchmark_dry_run"],
 )
 
 cc_library(

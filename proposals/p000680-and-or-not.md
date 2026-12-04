@@ -51,6 +51,7 @@ these operators:
     distinguish short-circuiting behavior from that of regular operators. They
     are now seen in C, C++, C#, Swift, Rust, Haskell, and many more languages.
     `&&` and `||` invariably short-circuit.
+
 -   `and`, `or`, and `not`. These are often used by languages with more emphasis
     on readability and scripting, such as Python, Pascal, Nim, SQL, and various
     variants of BASIC. In Python, the `and` and `or` operators short-circuit; in

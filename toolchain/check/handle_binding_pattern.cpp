@@ -42,9 +42,11 @@ static auto GetLeafBindingPatternInstKind(Parse::NodeKind node_kind,
     case Parse::NodeKind::CompileTimeBindingPattern:
       return SemIR::InstKind::SymbolicBindingPattern;
     case Parse::NodeKind::LetBindingPattern:
+    case Parse::NodeKind::StructPatternFieldLetBindingPattern:
       return is_ref ? SemIR::InstKind::RefBindingPattern
                     : SemIR::InstKind::ValueBindingPattern;
     case Parse::NodeKind::VarBindingPattern:
+    case Parse::NodeKind::StructPatternFieldVarBindingPattern:
       return SemIR::InstKind::RefBindingPattern;
     default:
       CARBON_FATAL("Unexpected node kind: {0}", node_kind);
@@ -96,16 +98,16 @@ static auto IsValidParamForIntroducer(Context& context, SemIR::LocId loc_id,
         return false;
       }
       if (!is_generic) {
-        CARBON_DIAGNOSTIC(GenericParamMustBeConstant, Error,
-                          "parameters of generic types must be constant");
-        auto builder =
-            context.emitter().Build(loc_id, GenericParamMustBeConstant);
         if (is_var) {
-          CARBON_DIAGNOSTIC_LABEL(VarParamIsRuntime, Info,
-                                  "`var` parameters are runtime");
-          builder.Attach(loc_id, VarParamIsRuntime);
+          CARBON_DIAGNOSTIC(VarParamIsRuntime, Error,
+                            "`var` parameter of a generic type; parameters of "
+                            "generic types must be constant");
+          context.emitter().Emit(loc_id, VarParamIsRuntime);
+        } else {
+          CARBON_DIAGNOSTIC(GenericParamMustBeConstant, Error,
+                            "parameters of generic types must be constant");
+          context.emitter().Emit(loc_id, GenericParamMustBeConstant);
         }
-        builder.Emit();
         return false;
       }
       return true;
@@ -371,13 +373,12 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
     return binding.pattern_id;
   };
 
-  auto abstract_diagnostic_context = [&](auto& builder) {
-    CARBON_DIAGNOSTIC_CONTEXT(AbstractTypeInVarPattern,
-                              "binding pattern has abstract type {0} in `var` "
-                              "pattern",
-                              SemIR::TypeId);
-    builder.Attach(type_expr.node_id, AbstractTypeInVarPattern,
-                   type_expr.type_component_id);
+  auto abstract_diagnoser = [&] {
+    CARBON_DIAGNOSTIC(AbstractTypeInVarPattern, Error,
+                      "binding pattern has abstract type {0} in `var` pattern",
+                      SemIR::TypeId);
+    return context.emitter().Build(type_expr.node_id, AbstractTypeInVarPattern,
+                                   type_expr.type_component_id);
   };
 
   // A `self` binding must be the first parameter in the explicit parameter
@@ -421,7 +422,9 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
     case FullPatternStack::Kind::ExplicitParamList: {
       bool is_deduced = context.full_pattern_stack().CurrentKind() ==
                         FullPatternStack::Kind::ImplicitParamList;
-      bool is_var = node_kind == Parse::NodeKind::VarBindingPattern;
+      bool is_var =
+          node_kind == Parse::NodeKind::VarBindingPattern ||
+          node_kind == Parse::NodeKind::StructPatternFieldVarBindingPattern;
       if (!IsValidParamForIntroducer(context, node_id, name_id, introducer.kind,
                                      is_generic, is_deduced, is_var)) {
         if (name_id != SemIR::NameId::Underscore) {
@@ -435,7 +438,7 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
 
       // Using `AsConcreteType` here causes `fn F[var self: Self]();`
       // to fail since `Self` is an incomplete type.
-      if (node_kind == Parse::NodeKind::VarBindingPattern) {
+      if (is_var) {
         auto [unqualified_type_id, qualifiers] =
             context.types().GetUnqualifiedTypeAndQualifiers(
                 type_expr.type_component_id);
@@ -447,10 +450,8 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
           auto& class_info = context.classes().Get(class_type.class_id);
           if (class_info.inheritance_kind ==
               SemIR::Class::InheritanceKind::Abstract) {
-            Diagnostics::ContextScope scope(&context.emitter(),
-                                            abstract_diagnostic_context);
             DiagnoseAbstractClass(context, class_type.class_id,
-                                  /*direct_use=*/true);
+                                  /*direct_use=*/true, abstract_diagnoser);
             type_expr.type_component_id = SemIR::ErrorInst::TypeId;
           }
         }
@@ -463,6 +464,7 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
         // enclosing `var` pattern is), or it's a compile-time binding pattern
         // (because then it's not passed to the `Call` inst).
         case Parse::NodeKind::LetBindingPattern:
+        case Parse::NodeKind::StructPatternFieldLetBindingPattern:
         case Parse::NodeKind::FormBindingPattern: {
           auto param_pattern_id = SemIR::InstId::None;
           auto pattern_type_id =
@@ -497,6 +499,7 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
           break;
         }
         case Parse::NodeKind::VarBindingPattern:
+        case Parse::NodeKind::StructPatternFieldVarBindingPattern:
           result_inst_id = make_binding_pattern(SemIR::RefBindingPattern::Kind);
           break;
         case Parse::NodeKind::CompileTimeBindingPattern:
@@ -506,41 +509,56 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
         default:
           CARBON_FATAL("Unexpected node kind {0}", node_kind);
       }
+
+      if (node_kind == Parse::NodeKind::StructPatternFieldLetBindingPattern ||
+          node_kind == Parse::NodeKind::StructPatternFieldVarBindingPattern) {
+        auto type_inst_id =
+            context.types().GetTypeInstId(type_expr.type_component_id);
+
+        context.struct_type_fields_stack().AppendToTop(
+            {.name_id = name_id, .type_inst_id = type_inst_id});
+
+        // Put the name node back on the stack for inspection when handling the
+        // struct pattern.
+        context.node_stack().Push(name_node, name_id);
+      }
+
       context.node_stack().Push(node_id, result_inst_id);
       break;
     }
 
-    case FullPatternStack::Kind::NameBindingDecl:
-    case FullPatternStack::Kind::ClassScopeVarDecl: {
+    case FullPatternStack::Kind::ClassScopeLetDecl:
+    case FullPatternStack::Kind::ClassScopeVarDecl:
+    case FullPatternStack::Kind::NameBindingDecl: {
       if (node_kind == Parse::NodeKind::FormBindingPattern) {
         return context.TODO(node_id, "support local form bindings");
       }
-      auto incomplete_diagnostic_context = [&](auto& builder) {
-        CARBON_DIAGNOSTIC_CONTEXT(
-            IncompleteTypeInBindingDecl,
-            "binding pattern has incomplete type {0} in name "
-            "binding declaration",
-            InstIdAsType);
-        builder.Attach(type_expr.node_id, IncompleteTypeInBindingDecl,
-                       type_expr.inst_id);
+      auto incomplete_diagnoser = [&] {
+        CARBON_DIAGNOSTIC(IncompleteTypeInBindingDecl, Error,
+                          "binding pattern has incomplete type {0} in name "
+                          "binding declaration",
+                          InstIdAsType);
+        return context.emitter().Build(
+            type_expr.node_id, IncompleteTypeInBindingDecl, type_expr.inst_id);
       };
-      if (node_kind == Parse::NodeKind::VarBindingPattern) {
-        if (!RequireConcreteType(
-                context, type_expr.type_component_id, type_expr.node_id,
-                incomplete_diagnostic_context, abstract_diagnostic_context)) {
+      if (node_kind == Parse::NodeKind::VarBindingPattern ||
+          node_kind == Parse::NodeKind::StructPatternFieldVarBindingPattern) {
+        if (!RequireConcreteType(context, type_expr.type_component_id,
+                                 type_expr.node_id, incomplete_diagnoser,
+                                 abstract_diagnoser)) {
           type_expr.type_component_id = SemIR::ErrorInst::TypeId;
         }
       } else {
         if (!RequireCompleteType(context, type_expr.type_component_id,
-                                 type_expr.node_id,
-                                 incomplete_diagnostic_context)) {
+                                 type_expr.node_id, incomplete_diagnoser)) {
           type_expr.type_component_id = SemIR::ErrorInst::TypeId;
         }
       }
 
       auto binding_pattern_id = make_binding_pattern(
           GetLeafBindingPatternInstKind(node_kind, is_ref));
-      if (node_kind == Parse::NodeKind::VarBindingPattern) {
+      if (node_kind == Parse::NodeKind::VarBindingPattern ||
+          node_kind == Parse::NodeKind::StructPatternFieldVarBindingPattern) {
         CARBON_CHECK(!is_generic);
 
         if (introducer.modifier_set.HasAnyOf(KeywordModifierSet::Returned)) {
@@ -554,6 +572,18 @@ static auto HandleAnyBindingPattern(Context& context, Parse::NodeId node_id,
               context, introducer.modifier_node_id(ModifierOrder::Decl),
               type_expr.node_id, type_expr.type_component_id, bind_id, name_id);
         }
+      }
+      if (node_kind == Parse::NodeKind::StructPatternFieldLetBindingPattern ||
+          node_kind == Parse::NodeKind::StructPatternFieldVarBindingPattern) {
+        auto type_inst_id =
+            context.types().GetTypeInstId(type_expr.type_component_id);
+
+        context.struct_type_fields_stack().AppendToTop(
+            {.name_id = name_id, .type_inst_id = type_inst_id});
+
+        // Put the name node back on the stack for inspection when handling the
+        // struct pattern.
+        context.node_stack().Push(name_node, name_id);
       }
       context.node_stack().Push(node_id, binding_pattern_id);
       break;
@@ -577,6 +607,22 @@ auto HandleParseNode(Context& context, Parse::LetBindingPatternId node_id)
   return HandleAnyBindingPattern(context, node_id,
                                  Parse::NodeKind::LetBindingPattern,
                                  Parse::NodeKind::BindingPatternTypeStart);
+}
+
+auto HandleParseNode(Context& context,
+                     Parse::StructPatternFieldLetBindingPatternId node_id)
+    -> bool {
+  return HandleAnyBindingPattern(
+      context, node_id, Parse::NodeKind::StructPatternFieldLetBindingPattern,
+      Parse::NodeKind::BindingPatternTypeStart);
+}
+
+auto HandleParseNode(Context& context,
+                     Parse::StructPatternFieldVarBindingPatternId node_id)
+    -> bool {
+  return HandleAnyBindingPattern(
+      context, node_id, Parse::NodeKind::StructPatternFieldVarBindingPattern,
+      Parse::NodeKind::BindingPatternTypeStart);
 }
 
 auto HandleParseNode(Context& context, Parse::SelfBindingPatternId node_id)

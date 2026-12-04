@@ -47,6 +47,7 @@ cc_library(
     srcs = ["helpers.cpp"],
     hdrs = ["helpers.h"],
     deps = [
+        ":source_loc",
         "//toolchain/diagnostics:emitter",
         "@llvm-project//llvm:Support",
     ],
@@ -57,6 +58,7 @@ cc_library(
     testonly = 1,
     hdrs = ["test_helpers.h"],
     deps = [
+        ":source_loc",
         "//common:check",
         "//common:string_helpers",
         "//toolchain/diagnostics:emitter",
@@ -72,8 +74,11 @@ cc_library(
     deps = [
         ":character_set",
         ":helpers",
+        ":source_loc",
         "//common:check",
         "//toolchain/base:int",
+        "//toolchain/base:shared_value_stores",
+        "//toolchain/base:value_ids",
         "//toolchain/diagnostics:emitter",
         "//toolchain/diagnostics:format_providers",
         "@llvm-project//llvm:Support",
@@ -86,8 +91,8 @@ cc_binary(
     srcs = ["numeric_literal_benchmark.cpp"],
     deps = [
         ":numeric_literal",
-        "//common:check",
         "//testing/base:benchmark_main",
+        "//toolchain/base:shared_value_stores",
         "//toolchain/diagnostics:null_diagnostics",
         "@google_benchmark//:benchmark",
     ],
@@ -100,9 +105,11 @@ cc_test(
     deps = [
         ":numeric_literal",
         ":test_helpers",
-        "//common:check",
         "//common:ostream",
         "//testing/base:gtest_main",
+        "//toolchain/base:int",
+        "//toolchain/base:shared_value_stores",
+        "//toolchain/base:value_ids",
         "//toolchain/diagnostics:emitter",
         "//toolchain/diagnostics:renderer",
         "@googletest//:gtest",
@@ -116,8 +123,10 @@ cc_fuzz_test(
     srcs = ["numeric_literal_fuzzer.cpp"],
     corpus = glob(["fuzzer_corpus/numeric_literal/*"]),
     deps = [
+        ":character_set",
         ":numeric_literal",
         "//testing/fuzzing:libfuzzer_header",
+        "//toolchain/base:shared_value_stores",
         "//toolchain/diagnostics:emitter",
         "//toolchain/diagnostics:null_diagnostics",
         "@llvm-project//llvm:Support",
@@ -131,6 +140,7 @@ cc_library(
     deps = [
         ":character_set",
         ":helpers",
+        ":source_loc",
         ":token_info",
         "//common:check",
         "//toolchain/diagnostics:emitter",
@@ -191,6 +201,7 @@ cc_library(
         ":helpers",
         ":mismatched_brackets",
         ":numeric_literal",
+        ":source_loc",
         ":string_literal",
         ":token_index",
         ":token_info",
@@ -309,6 +320,15 @@ cc_library(
 )
 
 cc_library(
+    name = "source_loc",
+    hdrs = ["source_loc.h"],
+    deps = [
+        "//common:check",
+        "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_library(
     name = "token_index",
     hdrs = ["token_index.h"],
     deps = [
@@ -326,6 +346,7 @@ cc_library(
         "//common:check",
         "//toolchain/base:int",
         "//toolchain/base:value_ids",
+        "@llvm-project//llvm:Support",
     ],
 )
 
@@ -337,6 +358,7 @@ cc_library(
         ":character_set",
         ":helpers",
         ":numeric_literal",
+        ":source_loc",
         ":string_literal",
         ":token_index",
         ":token_info",

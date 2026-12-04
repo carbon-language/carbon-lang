@@ -27,21 +27,30 @@ impl bool as I {
 }
 
 impl i32 as I {
-  // CHECK:STDERR: fail_self_type_mismatch.carbon:[[@LINE+5]]:3-18: error: cannot implicitly convert expression of type `C(i32 as I)` to `C(i32)` [ConversionFailure]
-  // CHECK:STDERR: fail_self_type_mismatch.carbon:[[@LINE+4]]:3-18: note: type `C(i32 as I)` does not implement interface `Core.ImplicitAs(C(i32))` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR: fail_self_type_mismatch.carbon:[[@LINE+3]]:8-16: note: initializing function parameter [InCallToFunctionParam]
-  // CHECK:STDERR: fail_self_type_mismatch.carbon:[[@LINE-14]]:3-19: note: while building thunk to match the signature of this function [ThunkSignature]
+  // CHECK:STDERR:        ╭─┤ fail_self_type_mismatch.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        │   fn F(c: C(Self));
+  // CHECK:STDERR:        ·   ────────┬────────
+  // CHECK:STDERR:        ·           ╰──┤ while building thunk to match the signature of this function
+  // CHECK:STDERR:        ·              │ [ThunkSignature]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   fn F(c: C(i32));
+  // CHECK:STDERR:        ·   ━━━━━┳━━━━━━━━━━
+  // CHECK:STDERR:        ·        ┗━━┫ error: cannot implicitly convert expression of type `C(i32 as I)` to
+  // CHECK:STDERR:        ·        │  ┃        `C(i32)`
+  // CHECK:STDERR:        ·        │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·        ╰────┤ initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F(c: C(i32));
 }
 
-// CHECK:STDOUT: --- fail_self_type_mismatch.carbon
+// CHECK:STDOUT: --- fail_self_type_mismatch.carbon = $fail_self_type_mismatch
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %pattern_type.51d1c4.1: type = pattern_type %T [symbolic]
 // CHECK:STDOUT:   %X.patt.9f0: %pattern_type.51d1c4.1 = symbolic_binding_pattern X, 1 [symbolic]
@@ -53,49 +62,49 @@ impl i32 as I {
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type.357: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %I.type: type = facet_type <@I> [concrete]
-// CHECK:STDOUT:   %Self.37e: %I.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %pattern_type.6cb: type = pattern_type %I.type [concrete]
-// CHECK:STDOUT:   %X.patt.3b7: %pattern_type.6cb = symbolic_binding_pattern X, 1 [symbolic]
-// CHECK:STDOUT:   %C.bdb: type = class_type @C, @C(%I.type, %Self.37e) [symbolic]
-// CHECK:STDOUT:   %pattern_type.758: type = pattern_type %C.bdb [symbolic]
-// CHECK:STDOUT:   %c.param_patt.97d: %pattern_type.758 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %c.patt.b29: %pattern_type.758 = wrapper_binding_pattern c, %c.param_patt.97d [symbolic]
-// CHECK:STDOUT:   %I.WithSelf.F.type.de2: type = fn_type @I.WithSelf.F, @I.WithSelf(%Self.37e) [symbolic]
-// CHECK:STDOUT:   %I.WithSelf.F.20b: %I.WithSelf.F.type.de2 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Self.c2f: %I.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.f4e: type = pattern_type %I.type [concrete]
+// CHECK:STDOUT:   %X.patt.b77: %pattern_type.f4e = symbolic_binding_pattern X, 1 [symbolic]
+// CHECK:STDOUT:   %C.34e: type = class_type @C, @C(%I.type, %Self.c2f) [symbolic]
+// CHECK:STDOUT:   %pattern_type.725: type = pattern_type %C.34e [symbolic]
+// CHECK:STDOUT:   %c.param_patt.cc9: %pattern_type.725 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %c.patt.08e: %pattern_type.725 = wrapper_binding_pattern c, %c.param_patt.cc9 [symbolic]
+// CHECK:STDOUT:   %I.WithSelf.F.type.845: type = fn_type @I.WithSelf.F, @I.WithSelf(%Self.c2f) [symbolic]
+// CHECK:STDOUT:   %I.WithSelf.F.87da: %I.WithSelf.F.type.845 = struct_value () [symbolic]
 // CHECK:STDOUT:   %I.assoc_type: type = assoc_entity_type @I [concrete]
-// CHECK:STDOUT:   %assoc0.e24: %I.assoc_type = assoc_entity element0, @I.WithSelf.%I.WithSelf.F.decl [concrete]
-// CHECK:STDOUT:   %.cb2: <witness> = impl_self_witness bool, @I [concrete]
-// CHECK:STDOUT:   %I.impl_witness.c3b: <witness> = impl_witness @bool.as.I.impl.%I.impl_witness_table [concrete]
-// CHECK:STDOUT:   %I.facet.31d: %I.type = facet_value bool, (%I.impl_witness.c3b) [concrete]
-// CHECK:STDOUT:   %C.820: type = class_type @C, @C(%I.type, %I.facet.31d) [concrete]
-// CHECK:STDOUT:   %pattern_type.c9b: type = pattern_type %C.820 [concrete]
-// CHECK:STDOUT:   %c.param_patt.391: %pattern_type.c9b = value_param_pattern [concrete]
-// CHECK:STDOUT:   %c.patt.132: %pattern_type.c9b = wrapper_binding_pattern c, %c.param_patt.391 [concrete]
+// CHECK:STDOUT:   %assoc0.e22: %I.assoc_type = assoc_entity element0, @I.WithSelf.%I.WithSelf.F.decl [concrete]
+// CHECK:STDOUT:   %.cb2: <witness> = impl_self_witness bool, @I [symbolic_self]
+// CHECK:STDOUT:   %I.impl_witness.95c: <witness> = impl_witness @bool.as.I.impl.%I.impl_witness_table [concrete]
+// CHECK:STDOUT:   %I.facet.b3e: %I.type = facet_value bool, (%I.impl_witness.95c) [concrete]
+// CHECK:STDOUT:   %C.28e: type = class_type @C, @C(%I.type, %I.facet.b3e) [concrete]
+// CHECK:STDOUT:   %pattern_type.0d8: type = pattern_type %C.28e [concrete]
+// CHECK:STDOUT:   %c.param_patt.fc4: %pattern_type.0d8 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %c.patt.e08: %pattern_type.0d8 = wrapper_binding_pattern c, %c.param_patt.fc4 [concrete]
 // CHECK:STDOUT:   %bool.as.I.impl.F.type: type = fn_type @bool.as.I.impl.F [concrete]
 // CHECK:STDOUT:   %bool.as.I.impl.F: %bool.as.I.impl.F.type = struct_value () [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.type.ce7: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.31d) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.1e9: %I.WithSelf.F.type.ce7 = struct_value () [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.type.b32: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.b3e) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.0fb: %I.WithSelf.F.type.b32 = struct_value () [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
-// CHECK:STDOUT:   %.c43: <witness> = impl_self_witness %i32, @I [concrete]
-// CHECK:STDOUT:   %I.impl_witness.f53: <witness> = impl_witness @i32.as.I.impl.%I.impl_witness_table [concrete]
-// CHECK:STDOUT:   %X.patt.cb8: %pattern_type.9a5 = symbolic_binding_pattern X, 1 [symbolic]
-// CHECK:STDOUT:   %C.fef: type = class_type @C, @C(type, %i32) [concrete]
-// CHECK:STDOUT:   %pattern_type.256: type = pattern_type %C.fef [concrete]
-// CHECK:STDOUT:   %c.param_patt.ab3: %pattern_type.256 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %c.patt.e1b: %pattern_type.256 = wrapper_binding_pattern c, %c.param_patt.ab3 [concrete]
-// CHECK:STDOUT:   %i32.as.I.impl.F.type.48cdab.1: type = fn_type @i32.as.I.impl.F.loc35_18.1 [concrete]
+// CHECK:STDOUT:   %.c43: <witness> = impl_self_witness %i32, @I [symbolic_self]
+// CHECK:STDOUT:   %I.impl_witness.258: <witness> = impl_witness @i32.as.I.impl.%I.impl_witness_table [concrete]
+// CHECK:STDOUT:   %X.patt.29f: %pattern_type.e48 = symbolic_binding_pattern X, 1 [symbolic]
+// CHECK:STDOUT:   %C.a70: type = class_type @C, @C(type, %i32) [concrete]
+// CHECK:STDOUT:   %pattern_type.ca5: type = pattern_type %C.a70 [concrete]
+// CHECK:STDOUT:   %c.param_patt.2f7: %pattern_type.ca5 = value_param_pattern [concrete]
+// CHECK:STDOUT:   %c.patt.85e: %pattern_type.ca5 = wrapper_binding_pattern c, %c.param_patt.2f7 [concrete]
+// CHECK:STDOUT:   %i32.as.I.impl.F.type.48cdab.1: type = fn_type @i32.as.I.impl.F.loc44_18.1 [concrete]
 // CHECK:STDOUT:   %i32.as.I.impl.F.bd5be1.1: %i32.as.I.impl.F.type.48cdab.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %I.facet.01e: %I.type = facet_value %i32, (%I.impl_witness.f53) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.type.091: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.01e) [concrete]
-// CHECK:STDOUT:   %I.WithSelf.F.78e: %I.WithSelf.F.type.091 = struct_value () [concrete]
-// CHECK:STDOUT:   %C.186: type = class_type @C, @C(%I.type, %I.facet.01e) [concrete]
-// CHECK:STDOUT:   %pattern_type.e36: type = pattern_type %C.186 [concrete]
-// CHECK:STDOUT:   %c.param_patt.21f: %pattern_type.e36 = value_param_pattern [concrete]
-// CHECK:STDOUT:   %c.patt.147: %pattern_type.e36 = wrapper_binding_pattern c, %c.param_patt.21f [concrete]
-// CHECK:STDOUT:   %i32.as.I.impl.F.type.48cdab.2: type = fn_type @i32.as.I.impl.F.loc35_18.2 [concrete]
+// CHECK:STDOUT:   %I.facet.148: %I.type = facet_value %i32, (%I.impl_witness.258) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.type.e60: type = fn_type @I.WithSelf.F, @I.WithSelf(%I.facet.148) [concrete]
+// CHECK:STDOUT:   %I.WithSelf.F.87d4: %I.WithSelf.F.type.e60 = struct_value () [concrete]
+// CHECK:STDOUT:   %C.fce: type = class_type @C, @C(%I.type, %I.facet.148) [concrete]
+// CHECK:STDOUT:   %pattern_type.6bb: type = pattern_type %C.fce [concrete]
+// CHECK:STDOUT:   %c.param_patt.3da: %pattern_type.6bb = value_param_pattern [concrete]
+// CHECK:STDOUT:   %c.patt.0df: %pattern_type.6bb = wrapper_binding_pattern c, %c.param_patt.3da [concrete]
+// CHECK:STDOUT:   %i32.as.I.impl.F.type.48cdab.2: type = fn_type @i32.as.I.impl.F.loc44_18.2 [concrete]
 // CHECK:STDOUT:   %i32.as.I.impl.F.bd5be1.2: %i32.as.I.impl.F.type.48cdab.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.0ff: type = generic_interface_type @ImplicitAs [concrete]
 // CHECK:STDOUT:   %ImplicitAs.generic: %ImplicitAs.type.0ff = struct_value () [concrete]
@@ -122,7 +131,7 @@ impl i32 as I {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %C.decl: %C.type = class_decl @C [concrete = constants.%C.generic] {
-// CHECK:STDOUT:     %T.patt.loc15_10.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc15_10.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc15_10.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc15_10.2 (constants.%T.patt)]
 // CHECK:STDOUT:     %X.patt.loc15_19.1: @C.%pattern_type (%pattern_type.51d1c4.1) = symbolic_binding_pattern X, 1 [symbolic = %X.patt.loc15_19.2 (constants.%X.patt.9f0)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc15_12.1: type = splice_block %.loc15_12.2 [concrete = type] {
@@ -141,32 +150,32 @@ impl i32 as I {
 // CHECK:STDOUT:     %.loc22: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:     %I.ref: type = name_ref I, file.%I.decl [concrete = constants.%I.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc22: <witness> = impl_self_witness @bool.as.I.impl.%.loc22, @I [concrete = constants.%.cb2]
+// CHECK:STDOUT:   %.loc22: <witness> = impl_self_witness @bool.as.I.impl.%.loc22, @I [symbolic_self = constants.%.cb2]
 // CHECK:STDOUT:   impl_decl @i32.as.I.impl [concrete] {} {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %I.ref: type = name_ref I, file.%I.decl [concrete = constants.%I.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc29: <witness> = impl_self_witness @i32.as.I.impl.%i32, @I [concrete = constants.%.c43]
+// CHECK:STDOUT:   %.loc29: <witness> = impl_self_witness @i32.as.I.impl.%i32, @I [symbolic_self = constants.%.c43]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I {
-// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = constants.%Self.37e]
+// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = constants.%Self.c2f]
 // CHECK:STDOUT:   %I.WithSelf.decl = interface_with_self_decl @I [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
-// CHECK:STDOUT:   %I.WithSelf.F.decl: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type.de2) = fn_decl @I.WithSelf.F [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.20b)] {
-// CHECK:STDOUT:     %c.param_patt.loc19_9.1: @I.WithSelf.F.%pattern_type (%pattern_type.758) = value_param_pattern [symbolic = %c.param_patt.loc19_9.2 (constants.%c.param_patt.97d)]
-// CHECK:STDOUT:     %c.patt.loc19_9.1: @I.WithSelf.F.%pattern_type (%pattern_type.758) = wrapper_binding_pattern c, %c.param_patt.loc19_9.1 [symbolic = %c.patt.loc19_9.2 (constants.%c.patt.b29)]
+// CHECK:STDOUT:   %I.WithSelf.F.decl: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type.845) = fn_decl @I.WithSelf.F [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.87da)] {
+// CHECK:STDOUT:     %c.param_patt.loc19_9.1: @I.WithSelf.F.%pattern_type (%pattern_type.725) = value_param_pattern [symbolic = %c.param_patt.loc19_9.2 (constants.%c.param_patt.cc9)]
+// CHECK:STDOUT:     %c.patt.loc19_9.1: @I.WithSelf.F.%pattern_type (%pattern_type.725) = wrapper_binding_pattern c, %c.param_patt.loc19_9.1 [symbolic = %c.patt.loc19_9.2 (constants.%c.patt.08e)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %c.param: @I.WithSelf.F.%C.loc19_17.1 (%C.bdb) = value_param call_param0
-// CHECK:STDOUT:     %.loc19: type = splice_block %C.loc19_17.2 [symbolic = %C.loc19_17.1 (constants.%C.bdb)] {
+// CHECK:STDOUT:     %c.param: @I.WithSelf.F.%C.loc19_17.1 (%C.34e) = value_param call_param0
+// CHECK:STDOUT:     %.loc19: type = splice_block %C.loc19_17.2 [symbolic = %C.loc19_17.1 (constants.%C.34e)] {
 // CHECK:STDOUT:       %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
-// CHECK:STDOUT:       %Self.ref: %I.type = name_ref Self, @I.%Self [symbolic = %Self (constants.%Self.37e)]
-// CHECK:STDOUT:       %C.loc19_17.2: type = class_type @C, @C(constants.%I.type, constants.%Self.37e) [symbolic = %C.loc19_17.1 (constants.%C.bdb)]
+// CHECK:STDOUT:       %Self.ref: %I.type = name_ref Self, @I.%Self [symbolic = %Self (constants.%Self.c2f)]
+// CHECK:STDOUT:       %C.loc19_17.2: type = class_type @C, @C(constants.%I.type, constants.%Self.c2f) [symbolic = %C.loc19_17.1 (constants.%C.34e)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %c: @I.WithSelf.F.%C.loc19_17.1 (%C.bdb) = wrapper_binding c, %c.param
+// CHECK:STDOUT:     %c: @I.WithSelf.F.%C.loc19_17.1 (%C.34e) = wrapper_binding c, %c.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %assoc0: %I.assoc_type = assoc_entity element0, %I.WithSelf.F.decl [concrete = constants.%assoc0.e24]
+// CHECK:STDOUT:   %assoc0: %I.assoc_type = assoc_entity element0, %I.WithSelf.F.decl [concrete = constants.%assoc0.e22]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = %Self
@@ -181,22 +190,22 @@ impl i32 as I {
 // CHECK:STDOUT:
 // CHECK:STDOUT: impl @bool.as.I.impl: %.loc22 as %I.ref {
 // CHECK:STDOUT:   %bool.as.I.impl.F.decl: %bool.as.I.impl.F.type = fn_decl @bool.as.I.impl.F [concrete = constants.%bool.as.I.impl.F] {
-// CHECK:STDOUT:     %c.param_patt: %pattern_type.c9b = value_param_pattern [concrete = constants.%c.param_patt.391]
-// CHECK:STDOUT:     %c.patt: %pattern_type.c9b = wrapper_binding_pattern c, %c.param_patt [concrete = constants.%c.patt.132]
+// CHECK:STDOUT:     %c.param_patt: %pattern_type.0d8 = value_param_pattern [concrete = constants.%c.param_patt.fc4]
+// CHECK:STDOUT:     %c.patt: %pattern_type.0d8 = wrapper_binding_pattern c, %c.param_patt [concrete = constants.%c.patt.e08]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %c.param: %C.820 = value_param call_param0
-// CHECK:STDOUT:     %.loc26_22: type = splice_block %C [concrete = constants.%C.820] {
+// CHECK:STDOUT:     %c.param: %C.28e = value_param call_param0
+// CHECK:STDOUT:     %.loc26_22: type = splice_block %C [concrete = constants.%C.28e] {
 // CHECK:STDOUT:       %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:       %.loc26_13: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:       %I.ref: type = name_ref I, file.%I.decl [concrete = constants.%I.type]
-// CHECK:STDOUT:       %I.facet: %I.type = facet_value %.loc26_13, (constants.%I.impl_witness.c3b) [concrete = constants.%I.facet.31d]
-// CHECK:STDOUT:       %.loc26_18: %I.type = converted %.loc26_13, %I.facet [concrete = constants.%I.facet.31d]
-// CHECK:STDOUT:       %C: type = class_type @C, @C(constants.%I.type, constants.%I.facet.31d) [concrete = constants.%C.820]
+// CHECK:STDOUT:       %I.facet: %I.type = facet_value %.loc26_13, (constants.%I.impl_witness.95c) [concrete = constants.%I.facet.b3e]
+// CHECK:STDOUT:       %.loc26_18: %I.type = converted %.loc26_13, %I.facet [concrete = constants.%I.facet.b3e]
+// CHECK:STDOUT:       %C: type = class_type @C, @C(constants.%I.type, constants.%I.facet.b3e) [concrete = constants.%C.28e]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %c: %C.820 = wrapper_binding c, %c.param
+// CHECK:STDOUT:     %c: %C.28e = wrapper_binding c, %c.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (%bool.as.I.impl.F.decl), @bool.as.I.impl [concrete]
-// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.c3b]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.95c]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .C = <poisoned>
@@ -207,37 +216,37 @@ impl i32 as I {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: impl @i32.as.I.impl: %i32 as %I.ref {
-// CHECK:STDOUT:   %i32.as.I.impl.F.decl.loc35_18.1: %i32.as.I.impl.F.type.48cdab.1 = fn_decl @i32.as.I.impl.F.loc35_18.1 [concrete = constants.%i32.as.I.impl.F.bd5be1.1] {
-// CHECK:STDOUT:     %c.param_patt: %pattern_type.256 = value_param_pattern [concrete = constants.%c.param_patt.ab3]
-// CHECK:STDOUT:     %c.patt: %pattern_type.256 = wrapper_binding_pattern c, %c.param_patt [concrete = constants.%c.patt.e1b]
+// CHECK:STDOUT:   %i32.as.I.impl.F.decl.loc44_18.1: %i32.as.I.impl.F.type.48cdab.1 = fn_decl @i32.as.I.impl.F.loc44_18.1 [concrete = constants.%i32.as.I.impl.F.bd5be1.1] {
+// CHECK:STDOUT:     %c.param_patt: %pattern_type.ca5 = value_param_pattern [concrete = constants.%c.param_patt.2f7]
+// CHECK:STDOUT:     %c.patt: %pattern_type.ca5 = wrapper_binding_pattern c, %c.param_patt [concrete = constants.%c.patt.85e]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %c.param: %C.fef = value_param call_param0
-// CHECK:STDOUT:     %.loc35: type = splice_block %C [concrete = constants.%C.fef] {
+// CHECK:STDOUT:     %c.param: %C.a70 = value_param call_param0
+// CHECK:STDOUT:     %.loc44: type = splice_block %C [concrete = constants.%C.a70] {
 // CHECK:STDOUT:       %C.ref: %C.type = name_ref C, file.%C.decl [concrete = constants.%C.generic]
 // CHECK:STDOUT:       %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:       %C: type = class_type @C, @C(type, constants.%i32) [concrete = constants.%C.fef]
+// CHECK:STDOUT:       %C: type = class_type @C, @C(type, constants.%i32) [concrete = constants.%C.a70]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %c: %C.fef = wrapper_binding c, %c.param
+// CHECK:STDOUT:     %c: %C.a70 = wrapper_binding c, %c.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %i32.as.I.impl.F.decl.loc35_18.2: %i32.as.I.impl.F.type.48cdab.2 = fn_decl @i32.as.I.impl.F.loc35_18.2 [concrete = constants.%i32.as.I.impl.F.bd5be1.2] {
-// CHECK:STDOUT:     %.1: %pattern_type.e36 = specific_constant constants.%c.param_patt.21f, @I.WithSelf.F(constants.%I.facet.01e) [concrete = constants.%c.param_patt.21f]
-// CHECK:STDOUT:     %c.patt: %pattern_type.e36 = wrapper_binding_pattern c, %.1 [concrete = constants.%c.patt.147]
+// CHECK:STDOUT:   %i32.as.I.impl.F.decl.loc44_18.2: %i32.as.I.impl.F.type.48cdab.2 = fn_decl @i32.as.I.impl.F.loc44_18.2 [concrete = constants.%i32.as.I.impl.F.bd5be1.2] {
+// CHECK:STDOUT:     %.1: %pattern_type.6bb = specific_constant constants.%c.param_patt.3da, @I.WithSelf.F(constants.%I.facet.148) [concrete = constants.%c.param_patt.3da]
+// CHECK:STDOUT:     %c.patt: %pattern_type.6bb = wrapper_binding_pattern c, %.1 [concrete = constants.%c.patt.0df]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %c.param: %C.186 = value_param call_param0
-// CHECK:STDOUT:     %c: %C.186 = wrapper_binding c, %c.param
+// CHECK:STDOUT:     %c.param: %C.fce = value_param call_param0
+// CHECK:STDOUT:     %c: %C.fce = wrapper_binding c, %c.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (%i32.as.I.impl.F.decl.loc35_18.2), @i32.as.I.impl [concrete]
-// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.f53]
+// CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (%i32.as.I.impl.F.decl.loc44_18.2), @i32.as.I.impl [concrete]
+// CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness %I.impl_witness_table [concrete = constants.%I.impl_witness.258]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .C = <poisoned>
-// CHECK:STDOUT:   .F = %i32.as.I.impl.F.decl.loc35_18.1
+// CHECK:STDOUT:   .F = %i32.as.I.impl.F.decl.loc44_18.1
 // CHECK:STDOUT:   extend %I.ref
 // CHECK:STDOUT:   witness = %I.impl_witness
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic class @C(%T.loc15_10.2: type, %X.loc15_19.2: @C.%T.loc15_10.1 (%T)) {
-// CHECK:STDOUT:   %T.patt.loc15_10.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc15_10.2 (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt.loc15_10.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc15_10.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc15_10.1: type = symbolic_binding T, 0 [symbolic = %T.loc15_10.1 (constants.%T)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc15_10.1 [symbolic = %pattern_type (constants.%pattern_type.51d1c4.1)]
 // CHECK:STDOUT:   %X.patt.loc15_19.2: @C.%pattern_type (%pattern_type.51d1c4.1) = symbolic_binding_pattern X, 1 [symbolic = %X.patt.loc15_19.2 (constants.%X.patt.9f0)]
@@ -255,23 +264,23 @@ impl i32 as I {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @I.WithSelf.F(@I.%Self: %I.type) {
-// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.37e)]
-// CHECK:STDOUT:   %C.loc19_17.1: type = class_type @C, @C(constants.%I.type, %Self) [symbolic = %C.loc19_17.1 (constants.%C.bdb)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %C.loc19_17.1 [symbolic = %pattern_type (constants.%pattern_type.758)]
-// CHECK:STDOUT:   %c.param_patt.loc19_9.2: @I.WithSelf.F.%pattern_type (%pattern_type.758) = value_param_pattern [symbolic = %c.param_patt.loc19_9.2 (constants.%c.param_patt.97d)]
-// CHECK:STDOUT:   %c.patt.loc19_9.2: @I.WithSelf.F.%pattern_type (%pattern_type.758) = wrapper_binding_pattern c, %c.param_patt.loc19_9.2 [symbolic = %c.patt.loc19_9.2 (constants.%c.patt.b29)]
+// CHECK:STDOUT:   %Self: %I.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.c2f)]
+// CHECK:STDOUT:   %C.loc19_17.1: type = class_type @C, @C(constants.%I.type, %Self) [symbolic = %C.loc19_17.1 (constants.%C.34e)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %C.loc19_17.1 [symbolic = %pattern_type (constants.%pattern_type.725)]
+// CHECK:STDOUT:   %c.param_patt.loc19_9.2: @I.WithSelf.F.%pattern_type (%pattern_type.725) = value_param_pattern [symbolic = %c.param_patt.loc19_9.2 (constants.%c.param_patt.cc9)]
+// CHECK:STDOUT:   %c.patt.loc19_9.2: @I.WithSelf.F.%pattern_type (%pattern_type.725) = wrapper_binding_pattern c, %c.param_patt.loc19_9.2 [symbolic = %c.patt.loc19_9.2 (constants.%c.patt.08e)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%c.param: @I.WithSelf.F.%C.loc19_17.1 (%C.bdb));
+// CHECK:STDOUT:   fn(%c.param: @I.WithSelf.F.%C.loc19_17.1 (%C.34e));
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @bool.as.I.impl.F(%c.param: %C.820);
+// CHECK:STDOUT: fn @bool.as.I.impl.F(%c.param: %C.28e);
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @i32.as.I.impl.F.loc35_18.1(%c.param: %C.fef);
+// CHECK:STDOUT: fn @i32.as.I.impl.F.loc44_18.1(%c.param: %C.a70);
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @i32.as.I.impl.F.loc35_18.2(%c.param: %C.186) [thunk @i32.as.I.impl.%i32.as.I.impl.F.decl.loc35_18.1 for @I.WithSelf.%I.WithSelf.F.decl, @I.WithSelf.F(constants.%I.facet.01e)] {
+// CHECK:STDOUT: fn @i32.as.I.impl.F.loc44_18.2(%c.param: %C.fce) [thunk @i32.as.I.impl.%i32.as.I.impl.F.decl.loc44_18.1 for @I.WithSelf.%I.WithSelf.F.decl, @I.WithSelf.F(constants.%I.facet.148)] {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %F.ref: %i32.as.I.impl.F.type.48cdab.1 = name_ref F, @i32.as.I.impl.%i32.as.I.impl.F.decl.loc35_18.1 [concrete = constants.%i32.as.I.impl.F.bd5be1.1]
-// CHECK:STDOUT:   %.loc35: %C.fef = converted %c.param, <error> [concrete = <error>]
+// CHECK:STDOUT:   %F.ref: %i32.as.I.impl.F.type.48cdab.1 = name_ref F, @i32.as.I.impl.%i32.as.I.impl.F.decl.loc44_18.1 [concrete = constants.%i32.as.I.impl.F.bd5be1.1]
+// CHECK:STDOUT:   %.loc44: %C.a70 = converted %c.param, <error> [concrete = <error>]
 // CHECK:STDOUT:   %i32.as.I.impl.F.call: init %empty_tuple.type = call %F.ref(<error>)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
@@ -284,83 +293,83 @@ impl i32 as I {
 // CHECK:STDOUT:   %X.loc15_19.1 => constants.%X
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%Self.37e) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%Self.c2f) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%Self.37e
-// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.de2
-// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.20b
+// CHECK:STDOUT:   %Self => constants.%Self.c2f
+// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.845
+// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.87da
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C(constants.%I.type, constants.%Self.37e) {
+// CHECK:STDOUT: specific @C(constants.%I.type, constants.%Self.c2f) {
 // CHECK:STDOUT:   %T.patt.loc15_10.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc15_10.1 => constants.%I.type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.6cb
-// CHECK:STDOUT:   %X.patt.loc15_19.2 => constants.%X.patt.3b7
-// CHECK:STDOUT:   %X.loc15_19.1 => constants.%Self.37e
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.f4e
+// CHECK:STDOUT:   %X.patt.loc15_19.2 => constants.%X.patt.b77
+// CHECK:STDOUT:   %X.loc15_19.1 => constants.%Self.c2f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf.F(constants.%Self.37e) {
-// CHECK:STDOUT:   %Self => constants.%Self.37e
-// CHECK:STDOUT:   %C.loc19_17.1 => constants.%C.bdb
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.758
-// CHECK:STDOUT:   %c.param_patt.loc19_9.2 => constants.%c.param_patt.97d
-// CHECK:STDOUT:   %c.patt.loc19_9.2 => constants.%c.patt.b29
+// CHECK:STDOUT: specific @I.WithSelf.F(constants.%Self.c2f) {
+// CHECK:STDOUT:   %Self => constants.%Self.c2f
+// CHECK:STDOUT:   %C.loc19_17.1 => constants.%C.34e
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.725
+// CHECK:STDOUT:   %c.param_patt.loc19_9.2 => constants.%c.param_patt.cc9
+// CHECK:STDOUT:   %c.patt.loc19_9.2 => constants.%c.patt.08e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C(constants.%I.type, constants.%I.facet.31d) {
+// CHECK:STDOUT: specific @C(constants.%I.type, constants.%I.facet.b3e) {
 // CHECK:STDOUT:   %T.patt.loc15_10.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc15_10.1 => constants.%I.type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.6cb
-// CHECK:STDOUT:   %X.patt.loc15_19.2 => constants.%X.patt.3b7
-// CHECK:STDOUT:   %X.loc15_19.1 => constants.%I.facet.31d
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.f4e
+// CHECK:STDOUT:   %X.patt.loc15_19.2 => constants.%X.patt.b77
+// CHECK:STDOUT:   %X.loc15_19.1 => constants.%I.facet.b3e
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.31d) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.b3e) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%I.facet.31d
-// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.ce7
-// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.1e9
+// CHECK:STDOUT:   %Self => constants.%I.facet.b3e
+// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.b32
+// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.0fb
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf.F(constants.%I.facet.31d) {
-// CHECK:STDOUT:   %Self => constants.%I.facet.31d
-// CHECK:STDOUT:   %C.loc19_17.1 => constants.%C.820
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.c9b
-// CHECK:STDOUT:   %c.param_patt.loc19_9.2 => constants.%c.param_patt.391
-// CHECK:STDOUT:   %c.patt.loc19_9.2 => constants.%c.patt.132
+// CHECK:STDOUT: specific @I.WithSelf.F(constants.%I.facet.b3e) {
+// CHECK:STDOUT:   %Self => constants.%I.facet.b3e
+// CHECK:STDOUT:   %C.loc19_17.1 => constants.%C.28e
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.0d8
+// CHECK:STDOUT:   %c.param_patt.loc19_9.2 => constants.%c.param_patt.fc4
+// CHECK:STDOUT:   %c.patt.loc19_9.2 => constants.%c.patt.e08
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @C(type, constants.%i32) {
 // CHECK:STDOUT:   %T.patt.loc15_10.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc15_10.1 => type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.9a5
-// CHECK:STDOUT:   %X.patt.loc15_19.2 => constants.%X.patt.cb8
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e48
+// CHECK:STDOUT:   %X.patt.loc15_19.2 => constants.%X.patt.29f
 // CHECK:STDOUT:   %X.loc15_19.1 => constants.%i32
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.01e) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%I.facet.148) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%I.facet.01e
-// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.091
-// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.78e
+// CHECK:STDOUT:   %Self => constants.%I.facet.148
+// CHECK:STDOUT:   %I.WithSelf.F.type => constants.%I.WithSelf.F.type.e60
+// CHECK:STDOUT:   %I.WithSelf.F => constants.%I.WithSelf.F.87d4
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf.F(constants.%I.facet.01e) {
-// CHECK:STDOUT:   %Self => constants.%I.facet.01e
-// CHECK:STDOUT:   %C.loc19_17.1 => constants.%C.186
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e36
-// CHECK:STDOUT:   %c.param_patt.loc19_9.2 => constants.%c.param_patt.21f
-// CHECK:STDOUT:   %c.patt.loc19_9.2 => constants.%c.patt.147
+// CHECK:STDOUT: specific @I.WithSelf.F(constants.%I.facet.148) {
+// CHECK:STDOUT:   %Self => constants.%I.facet.148
+// CHECK:STDOUT:   %C.loc19_17.1 => constants.%C.fce
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.6bb
+// CHECK:STDOUT:   %c.param_patt.loc19_9.2 => constants.%c.param_patt.3da
+// CHECK:STDOUT:   %c.patt.loc19_9.2 => constants.%c.patt.0df
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C(constants.%I.type, constants.%I.facet.01e) {
+// CHECK:STDOUT: specific @C(constants.%I.type, constants.%I.facet.148) {
 // CHECK:STDOUT:   %T.patt.loc15_10.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc15_10.1 => constants.%I.type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.6cb
-// CHECK:STDOUT:   %X.patt.loc15_19.2 => constants.%X.patt.3b7
-// CHECK:STDOUT:   %X.loc15_19.1 => constants.%I.facet.01e
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.f4e
+// CHECK:STDOUT:   %X.patt.loc15_19.2 => constants.%X.patt.b77
+// CHECK:STDOUT:   %X.loc15_19.1 => constants.%I.facet.148
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }

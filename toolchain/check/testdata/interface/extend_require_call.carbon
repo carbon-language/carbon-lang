@@ -22,7 +22,7 @@ interface K {
 }
 //@dump-sem-ir-end
 
-// CHECK:STDOUT: --- extend_require_call.carbon
+// CHECK:STDOUT: --- extend_require_call.carbon = $extend_require_call
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -31,8 +31,8 @@ interface K {
 // CHECK:STDOUT:   %And.type: type = fn_type @And [concrete]
 // CHECK:STDOUT:   %And: %And.type = struct_value () [concrete]
 // CHECK:STDOUT:   %K.type: type = facet_type <@K> [concrete]
-// CHECK:STDOUT:   %Self.a32: %K.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.a32 [symbolic]
+// CHECK:STDOUT:   %Self.b65: %K.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.b65 [symbolic]
 // CHECK:STDOUT:   %facet_type: type = facet_type <@I & @J> [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -41,7 +41,7 @@ interface K {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @K {
-// CHECK:STDOUT:   %Self: %K.type = symbolic_binding Self, 0 [symbolic = constants.%Self.a32]
+// CHECK:STDOUT:   %Self: %K.type = symbolic_binding Self, 0 [symbolic = constants.%Self.b65]
 // CHECK:STDOUT:   %K.WithSelf.decl = interface_with_self_decl @K [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
@@ -54,7 +54,7 @@ interface K {
 // CHECK:STDOUT:     %J.ref: type = name_ref J, file.%J.decl [concrete = constants.%J.type]
 // CHECK:STDOUT:     %And.call: init type = call %And.ref(%I.ref, %J.ref) [concrete = constants.%facet_type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc21: init type = specific_constant @K.WithSelf.Self.as_type.impls.facet_type.require.%And.call, @K.WithSelf.Self.as_type.impls.facet_type.require(constants.%Self.a32) [concrete = constants.%facet_type]
+// CHECK:STDOUT:   %.loc21: init type = specific_constant @K.WithSelf.Self.as_type.impls.facet_type.require.%And.call, @K.WithSelf.Self.as_type.impls.facet_type.require(constants.%Self.b65) [concrete = constants.%facet_type]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = %Self
@@ -74,14 +74,14 @@ interface K {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic require @K.WithSelf.Self.as_type.impls.facet_type.require(@K.%Self: %K.type) {
-// CHECK:STDOUT:   %Self: %K.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.a32)]
+// CHECK:STDOUT:   %Self: %K.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.b65)]
 // CHECK:STDOUT:   %Self.as_type.loc21_18.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc21_18.2 (constants.%Self.as_type)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @K.WithSelf(constants.%Self.a32) {}
+// CHECK:STDOUT: specific @K.WithSelf(constants.%Self.b65) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @K.WithSelf.Self.as_type.impls.facet_type.require(constants.%Self.a32) {
-// CHECK:STDOUT:   %Self => constants.%Self.a32
+// CHECK:STDOUT: specific @K.WithSelf.Self.as_type.impls.facet_type.require(constants.%Self.b65) {
+// CHECK:STDOUT:   %Self => constants.%Self.b65
 // CHECK:STDOUT:   %Self.as_type.loc21_18.2 => constants.%Self.as_type
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

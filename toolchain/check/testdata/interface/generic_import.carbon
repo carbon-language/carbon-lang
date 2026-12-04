@@ -31,7 +31,7 @@ impl C as AddWith(C) {
   fn F() {}
 }
 
-// CHECK:STDOUT: --- a.carbon
+// CHECK:STDOUT: --- a.carbon = $a
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -41,8 +41,8 @@ impl C as AddWith(C) {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %AddWith.type.097: type = generic_interface_type @AddWith [concrete]
 // CHECK:STDOUT:   %AddWith.generic: %AddWith.type.097 = struct_value () [concrete]
-// CHECK:STDOUT:   %AddWith.type.3cd: type = facet_type <@AddWith, @AddWith(%T)> [symbolic]
-// CHECK:STDOUT:   %Self: %AddWith.type.3cd = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %AddWith.type.b7f: type = facet_type <@AddWith, @AddWith(%T)> [symbolic]
+// CHECK:STDOUT:   %Self: %AddWith.type.b7f = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %AddWith.WithSelf.F.type: type = fn_type @AddWith.WithSelf.F, @AddWith.WithSelf(%T, %Self) [symbolic]
 // CHECK:STDOUT:   %AddWith.WithSelf.F: %AddWith.WithSelf.F.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %AddWith.assoc_type: type = assoc_entity_type @AddWith, @AddWith(%T) [symbolic]
@@ -69,11 +69,11 @@ impl C as AddWith(C) {
 // CHECK:STDOUT:   %T.loc4_20.1: type = symbolic_binding T, 0 [symbolic = %T.loc4_20.1 (constants.%T)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %AddWith.type: type = facet_type <@AddWith, @AddWith(%T.loc4_20.1)> [symbolic = %AddWith.type (constants.%AddWith.type.3cd)]
-// CHECK:STDOUT:   %Self.loc4_28.2: @AddWith.%AddWith.type (%AddWith.type.3cd) = symbolic_binding Self, 1 [symbolic = %Self.loc4_28.2 (constants.%Self)]
+// CHECK:STDOUT:   %AddWith.type: type = facet_type <@AddWith, @AddWith(%T.loc4_20.1)> [symbolic = %AddWith.type (constants.%AddWith.type.b7f)]
+// CHECK:STDOUT:   %Self.loc4_28.2: @AddWith.%AddWith.type (%AddWith.type.b7f) = symbolic_binding Self, 1 [symbolic = %Self.loc4_28.2 (constants.%Self)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc4_28.1: @AddWith.%AddWith.type (%AddWith.type.3cd) = symbolic_binding Self, 1 [symbolic = %Self.loc4_28.2 (constants.%Self)]
+// CHECK:STDOUT:     %Self.loc4_28.1: @AddWith.%AddWith.type (%AddWith.type.b7f) = symbolic_binding Self, 1 [symbolic = %Self.loc4_28.2 (constants.%Self)]
 // CHECK:STDOUT:     %AddWith.WithSelf.decl = interface_with_self_decl @AddWith [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !with Self:
@@ -89,7 +89,7 @@ impl C as AddWith(C) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @AddWith.WithSelf.F(@AddWith.%T.loc4_20.2: type, @AddWith.%Self.loc4_28.1: @AddWith.%AddWith.type (%AddWith.type.3cd)) {
+// CHECK:STDOUT: generic fn @AddWith.WithSelf.F(@AddWith.%T.loc4_20.2: type, @AddWith.%Self.loc4_28.1: @AddWith.%AddWith.type (%AddWith.type.b7f)) {
 // CHECK:STDOUT:   fn();
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -102,7 +102,7 @@ impl C as AddWith(C) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AddWith.WithSelf.F(constants.%T, constants.%Self) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- b.carbon
+// CHECK:STDOUT: --- b.carbon = $b
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -112,35 +112,35 @@ impl C as AddWith(C) {
 // CHECK:STDOUT:   %AddWith.type.097: type = generic_interface_type @AddWith [concrete]
 // CHECK:STDOUT:   %AddWith.generic: %AddWith.type.097 = struct_value () [concrete]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %AddWith.type.3cd: type = facet_type <@AddWith, @AddWith(%T)> [symbolic]
+// CHECK:STDOUT:   %AddWith.type.b7f: type = facet_type <@AddWith, @AddWith(%T)> [symbolic]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %T.patt: %pattern_type = symbolic_binding_pattern T, 0 [symbolic]
-// CHECK:STDOUT:   %Self.cca: %AddWith.type.3cd = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %AddWith.WithSelf.F.type.206: type = fn_type @AddWith.WithSelf.F, @AddWith.WithSelf(%T, %Self.cca) [symbolic]
-// CHECK:STDOUT:   %AddWith.WithSelf.F.b6b: %AddWith.WithSelf.F.type.206 = struct_value () [symbolic]
-// CHECK:STDOUT:   %AddWith.type.5e1: type = facet_type <@AddWith, @AddWith(%C)> [concrete]
-// CHECK:STDOUT:   %.9ca: <witness> = impl_self_witness %C, @AddWith, @AddWith(%C) [concrete]
+// CHECK:STDOUT:   %Self.f1a: %AddWith.type.b7f = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %AddWith.WithSelf.F.type.64e: type = fn_type @AddWith.WithSelf.F, @AddWith.WithSelf(%T, %Self.f1a) [symbolic]
+// CHECK:STDOUT:   %AddWith.WithSelf.F.9f9: %AddWith.WithSelf.F.type.64e = struct_value () [symbolic]
+// CHECK:STDOUT:   %AddWith.type.26c: type = facet_type <@AddWith, @AddWith(%C)> [concrete]
+// CHECK:STDOUT:   %.9ca: <witness> = impl_self_witness %C, @AddWith, @AddWith(%C) [symbolic_self]
 // CHECK:STDOUT:   %AddWith.impl_witness: <witness> = impl_witness @C.as.AddWith.impl.%AddWith.impl_witness_table [concrete]
-// CHECK:STDOUT:   %Self.656: %AddWith.type.5e1 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %AddWith.WithSelf.F.type.906: type = fn_type @AddWith.WithSelf.F, @AddWith.WithSelf(%C, %Self.cca) [symbolic]
-// CHECK:STDOUT:   %AddWith.WithSelf.F.411: %AddWith.WithSelf.F.type.906 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Self.c54: %AddWith.type.26c = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %AddWith.WithSelf.F.type.62a: type = fn_type @AddWith.WithSelf.F, @AddWith.WithSelf(%C, %Self.f1a) [symbolic]
+// CHECK:STDOUT:   %AddWith.WithSelf.F.9fa: %AddWith.WithSelf.F.type.62a = struct_value () [symbolic]
 // CHECK:STDOUT:   %AddWith.assoc_type.df6: type = assoc_entity_type @AddWith, @AddWith(%C) [concrete]
-// CHECK:STDOUT:   %assoc0.cb9: %AddWith.assoc_type.df6 = assoc_entity element0, imports.%Main.import_ref.26a [concrete]
+// CHECK:STDOUT:   %assoc0.1ff: %AddWith.assoc_type.df6 = assoc_entity element0, imports.%Main.import_ref.e9b [concrete]
 // CHECK:STDOUT:   %C.as.AddWith.impl.F.type: type = fn_type @C.as.AddWith.impl.F [concrete]
 // CHECK:STDOUT:   %C.as.AddWith.impl.F: %C.as.AddWith.impl.F.type = struct_value () [concrete]
-// CHECK:STDOUT:   %AddWith.facet: %AddWith.type.5e1 = facet_value %C, (%AddWith.impl_witness) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.F.type.302: type = fn_type @AddWith.WithSelf.F, @AddWith.WithSelf(%C, %AddWith.facet) [concrete]
-// CHECK:STDOUT:   %AddWith.WithSelf.F.956: %AddWith.WithSelf.F.type.302 = struct_value () [concrete]
+// CHECK:STDOUT:   %AddWith.facet: %AddWith.type.26c = facet_value %C, (%AddWith.impl_witness) [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.F.type.578: type = fn_type @AddWith.WithSelf.F, @AddWith.WithSelf(%C, %AddWith.facet) [concrete]
+// CHECK:STDOUT:   %AddWith.WithSelf.F.f12: %AddWith.WithSelf.F.type.578 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.AddWith: %AddWith.type.097 = import_ref Main//a, AddWith, loaded [concrete = constants.%AddWith.generic]
-// CHECK:STDOUT:   %Main.import_ref.693 = import_ref Main//a, loc5_9, unloaded
-// CHECK:STDOUT:   %Main.F: @AddWith.WithSelf.%AddWith.WithSelf.F.type (%AddWith.WithSelf.F.type.206) = import_ref Main//a, F, loaded [symbolic = @AddWith.WithSelf.%AddWith.WithSelf.F (constants.%AddWith.WithSelf.F.b6b)]
-// CHECK:STDOUT:   %Main.import_ref.26a = import_ref Main//a, loc5_9, unloaded
+// CHECK:STDOUT:   %Main.import_ref.812 = import_ref Main//a, loc5_9, unloaded
+// CHECK:STDOUT:   %Main.F: @AddWith.WithSelf.%AddWith.WithSelf.F.type (%AddWith.WithSelf.F.type.64e) = import_ref Main//a, F, loaded [symbolic = @AddWith.WithSelf.%AddWith.WithSelf.F (constants.%AddWith.WithSelf.F.9f9)]
+// CHECK:STDOUT:   %Main.import_ref.e9b = import_ref Main//a, loc5_9, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.2: type = import_ref Main//a, loc4_20, loaded [symbolic = @AddWith.%T (constants.%T)]
-// CHECK:STDOUT:   %Main.import_ref.d09fa4.2: @AddWith.%AddWith.type (%AddWith.type.3cd) = import_ref Main//a, loc4_28, loaded [symbolic = @AddWith.%Self (constants.%Self.cca)]
-// CHECK:STDOUT:   %Main.import_ref.5e9 = import_ref Main//a, loc4_28, unloaded
+// CHECK:STDOUT:   %Main.import_ref.5a599e.2: @AddWith.%AddWith.type (%AddWith.type.b7f) = import_ref Main//a, loc4_28, loaded [symbolic = @AddWith.%Self (constants.%Self.f1a)]
+// CHECK:STDOUT:   %Main.import_ref.6f0 = import_ref Main//a, loc4_28, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.3: type = import_ref Main//a, loc4_20, loaded [symbolic = @AddWith.%T (constants.%T)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -155,9 +155,9 @@ impl C as AddWith(C) {
 // CHECK:STDOUT:     %C.ref.loc7_6: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     %AddWith.ref: %AddWith.type.097 = name_ref AddWith, imports.%Main.AddWith [concrete = constants.%AddWith.generic]
 // CHECK:STDOUT:     %C.ref.loc7_19: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:     %AddWith.type: type = facet_type <@AddWith, @AddWith(constants.%C)> [concrete = constants.%AddWith.type.5e1]
+// CHECK:STDOUT:     %AddWith.type: type = facet_type <@AddWith, @AddWith(constants.%C)> [concrete = constants.%AddWith.type.26c]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc7: <witness> = impl_self_witness @C.as.AddWith.impl.%C.ref.loc7_6, @AddWith, @AddWith(constants.%C) [concrete = constants.%.9ca]
+// CHECK:STDOUT:   %.loc7: <witness> = impl_self_witness @C.as.AddWith.impl.%C.ref.loc7_6, @AddWith, @AddWith(constants.%C) [symbolic_self = constants.%.9ca]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic interface @AddWith(imports.%Main.import_ref.b3bc94.3: type) [from "a.carbon"] {
@@ -165,13 +165,13 @@ impl C as AddWith(C) {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %AddWith.type: type = facet_type <@AddWith, @AddWith(%T)> [symbolic = %AddWith.type (constants.%AddWith.type.3cd)]
-// CHECK:STDOUT:   %Self: @AddWith.%AddWith.type (%AddWith.type.3cd) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.cca)]
+// CHECK:STDOUT:   %AddWith.type: type = facet_type <@AddWith, @AddWith(%T)> [symbolic = %AddWith.type (constants.%AddWith.type.b7f)]
+// CHECK:STDOUT:   %Self: @AddWith.%AddWith.type (%AddWith.type.b7f) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self.f1a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = imports.%Main.import_ref.5e9
-// CHECK:STDOUT:     .F = imports.%Main.import_ref.693
+// CHECK:STDOUT:     .Self = imports.%Main.import_ref.6f0
+// CHECK:STDOUT:     .F = imports.%Main.import_ref.812
 // CHECK:STDOUT:     witness = (imports.%Main.F)
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
@@ -197,7 +197,7 @@ impl C as AddWith(C) {
 // CHECK:STDOUT:   .Self = constants.%C
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @AddWith.WithSelf.F(imports.%Main.import_ref.b3bc94.2: type, imports.%Main.import_ref.d09fa4.2: @AddWith.%AddWith.type (%AddWith.type.3cd)) [from "a.carbon"] {
+// CHECK:STDOUT: generic fn @AddWith.WithSelf.F(imports.%Main.import_ref.b3bc94.2: type, imports.%Main.import_ref.5a599e.2: @AddWith.%AddWith.type (%AddWith.type.b7f)) [from "a.carbon"] {
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -211,39 +211,39 @@ impl C as AddWith(C) {
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AddWith.WithSelf(constants.%T, constants.%Self.cca) {}
+// CHECK:STDOUT: specific @AddWith.WithSelf(constants.%T, constants.%Self.f1a) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AddWith.WithSelf.F(constants.%T, constants.%Self.cca) {}
+// CHECK:STDOUT: specific @AddWith.WithSelf.F(constants.%T, constants.%Self.f1a) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AddWith(constants.%C) {
 // CHECK:STDOUT:   %T.patt => constants.%T.patt
 // CHECK:STDOUT:   %T => constants.%C
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %AddWith.type => constants.%AddWith.type.5e1
-// CHECK:STDOUT:   %Self => constants.%Self.656
+// CHECK:STDOUT:   %AddWith.type => constants.%AddWith.type.26c
+// CHECK:STDOUT:   %Self => constants.%Self.c54
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @AddWith.WithSelf(constants.%C, constants.%Self.cca) {
+// CHECK:STDOUT: specific @AddWith.WithSelf(constants.%C, constants.%Self.f1a) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T => constants.%C
-// CHECK:STDOUT:   %AddWith.type => constants.%AddWith.type.5e1
-// CHECK:STDOUT:   %Self => constants.%Self.cca
-// CHECK:STDOUT:   %AddWith.WithSelf.F.type => constants.%AddWith.WithSelf.F.type.906
-// CHECK:STDOUT:   %AddWith.WithSelf.F => constants.%AddWith.WithSelf.F.411
+// CHECK:STDOUT:   %AddWith.type => constants.%AddWith.type.26c
+// CHECK:STDOUT:   %Self => constants.%Self.f1a
+// CHECK:STDOUT:   %AddWith.WithSelf.F.type => constants.%AddWith.WithSelf.F.type.62a
+// CHECK:STDOUT:   %AddWith.WithSelf.F => constants.%AddWith.WithSelf.F.9fa
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.df6
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.cb9
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.1ff
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AddWith.WithSelf(constants.%C, constants.%AddWith.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %T => constants.%C
-// CHECK:STDOUT:   %AddWith.type => constants.%AddWith.type.5e1
+// CHECK:STDOUT:   %AddWith.type => constants.%AddWith.type.26c
 // CHECK:STDOUT:   %Self => constants.%AddWith.facet
-// CHECK:STDOUT:   %AddWith.WithSelf.F.type => constants.%AddWith.WithSelf.F.type.302
-// CHECK:STDOUT:   %AddWith.WithSelf.F => constants.%AddWith.WithSelf.F.956
+// CHECK:STDOUT:   %AddWith.WithSelf.F.type => constants.%AddWith.WithSelf.F.type.578
+// CHECK:STDOUT:   %AddWith.WithSelf.F => constants.%AddWith.WithSelf.F.f12
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.df6
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.cb9
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.1ff
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AddWith.WithSelf.F(constants.%C, constants.%AddWith.facet) {}

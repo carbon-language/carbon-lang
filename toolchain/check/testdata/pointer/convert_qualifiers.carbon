@@ -47,9 +47,18 @@ class X {}
 
 fn TakeNonConst(p: X*);
 
-// CHECK:STDERR: fail_removed_qualifiers.carbon:[[@LINE+4]]:38: error: cannot implicitly convert expression of type `const X*` to `X*` [ConversionFailure]
-// CHECK:STDERR: fail_removed_qualifiers.carbon:[[@LINE+3]]:38: note: type `const X*` does not implement interface `Core.ImplicitAs(X*)` [MissingImplInMemberAccessInContext]
-// CHECK:STDERR: fail_removed_qualifiers.carbon:[[@LINE-4]]:17-21: note: initializing function parameter [InCallToFunctionParam]
+// CHECK:STDERR:        ╭─┤ fail_removed_qualifiers.carbon:[[@LINE+13]]:38
+// CHECK:STDERR:        │ fn TakeNonConst(p: X*);
+// CHECK:STDERR:        ·                 ──┬──
+// CHECK:STDERR:        ·                   ╰──┤ initializing function parameter [InCallToFunctionParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn Const(p: const X*) { TakeNonConst(p); }
+// CHECK:STDERR:        ·                                      ┳
+// CHECK:STDERR:        ·                                      ┗━━┫ error: cannot implicitly convert
+// CHECK:STDERR:        ·                                         ┃        expression of type `const X*`
+// CHECK:STDERR:        ·                                         ┃        to `X*`
+// CHECK:STDERR:        ·                                         ┃        [ConversionFailure]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Const(p: const X*) { TakeNonConst(p); }
 
@@ -65,9 +74,18 @@ fn TakeConstConst(p: const (const X*)*);
 
 fn NonConstNonConst(p: X**) {
   //@dump-sem-ir-begin
-  // CHECK:STDERR: fail_todo_nested_qualifiers.carbon:[[@LINE+4]]:18: error: cannot implicitly convert expression of type `X**` to `const (const X*)*` [ConversionFailure]
-  // CHECK:STDERR: fail_todo_nested_qualifiers.carbon:[[@LINE+3]]:18: note: type `X**` does not implement interface `Core.ImplicitAs(const (const X*)*)` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR: fail_todo_nested_qualifiers.carbon:[[@LINE-8]]:19-38: note: initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ╭─┤ fail_todo_nested_qualifiers.carbon:[[@LINE+13]]:18
+  // CHECK:STDERR:        │ fn TakeConstConst(p: const (const X*)*);
+  // CHECK:STDERR:        ·                   ──────────┬─────────
+  // CHECK:STDERR:        ·                             ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   TakeConstConst(p);
+  // CHECK:STDERR:        ·                  ┳
+  // CHECK:STDERR:        ·                  ┗━━┫ error: cannot implicitly convert expression of type `X**`
+  // CHECK:STDERR:        ·                     ┃        to `const (const X*)*`
+  // CHECK:STDERR:        ·                     ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   TakeConstConst(p);
   //@dump-sem-ir-end
@@ -75,9 +93,18 @@ fn NonConstNonConst(p: X**) {
 
 fn ConstNonConst(p: const (X*)*) {
   //@dump-sem-ir-begin
-  // CHECK:STDERR: fail_todo_nested_qualifiers.carbon:[[@LINE+4]]:18: error: cannot implicitly convert expression of type `const (X*)*` to `const (const X*)*` [ConversionFailure]
-  // CHECK:STDERR: fail_todo_nested_qualifiers.carbon:[[@LINE+3]]:18: note: type `const (X*)*` does not implement interface `Core.ImplicitAs(const (const X*)*)` [MissingImplInMemberAccessInContext]
-  // CHECK:STDERR: fail_todo_nested_qualifiers.carbon:[[@LINE-18]]:19-38: note: initializing function parameter [InCallToFunctionParam]
+  // CHECK:STDERR:        ╭─┤ fail_todo_nested_qualifiers.carbon:[[@LINE+13]]:18
+  // CHECK:STDERR:        │ fn TakeConstConst(p: const (const X*)*);
+  // CHECK:STDERR:        ·                   ──────────┬─────────
+  // CHECK:STDERR:        ·                             ╰──┤ initializing function parameter
+  // CHECK:STDERR:        ·                                │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   TakeConstConst(p);
+  // CHECK:STDERR:        ·                  ┳
+  // CHECK:STDERR:        ·                  ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·                     ┃        `const (X*)*` to `const (const X*)*`
+  // CHECK:STDERR:        ·                     ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   TakeConstConst(p);
   //@dump-sem-ir-end
@@ -91,13 +118,24 @@ class X {}
 
 fn TakeNonConstConst(p: (const X*)*);
 
-// CHECK:STDERR: fail_nested_added_qualifiers.carbon:[[@LINE+4]]:49: error: cannot implicitly convert expression of type `X**` to `const X**` [ConversionFailure]
-// CHECK:STDERR: fail_nested_added_qualifiers.carbon:[[@LINE+3]]:49: note: type `X**` does not implement interface `Core.ImplicitAs(const X**)` [MissingImplInMemberAccessInContext]
-// CHECK:STDERR: fail_nested_added_qualifiers.carbon:[[@LINE-4]]:22-35: note: initializing function parameter [InCallToFunctionParam]
+// CHECK:STDERR:        ╭─┤ fail_nested_added_qualifiers.carbon:[[@LINE+15]]:49
+// CHECK:STDERR:        │ fn TakeNonConstConst(p: (const X*)*);
+// CHECK:STDERR:        ·                      ───────┬──────
+// CHECK:STDERR:        ·                             ╰──┤ initializing function parameter
+// CHECK:STDERR:        ·                                │ [InCallToFunctionParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn NonConstNonConst(p: X**) { TakeNonConstConst(p); }
+// CHECK:STDERR:        ·                                                 ┳
+// CHECK:STDERR:        ·                                                 ┗━━┫ error: cannot implicitly
+// CHECK:STDERR:        ·                                                    ┃        convert expression
+// CHECK:STDERR:        ·                                                    ┃        of type `X**` to
+// CHECK:STDERR:        ·                                                    ┃        `const X**`
+// CHECK:STDERR:        ·                                                    ┃        [ConversionFailure]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn NonConstNonConst(p: X**) { TakeNonConstConst(p); }
 
-// CHECK:STDOUT: --- same_or_added_qualifiers.carbon
+// CHECK:STDOUT: --- same_or_added_qualifiers.carbon = $same_or_added_qualifiers
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -148,7 +186,7 @@ fn NonConstNonConst(p: X**) { TakeNonConstConst(p); }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_todo_nested_qualifiers.carbon
+// CHECK:STDOUT: --- fail_todo_nested_qualifiers.carbon = $fail_todo_nested_qualifiers
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -170,7 +208,7 @@ fn NonConstNonConst(p: X**) { TakeNonConstConst(p); }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %TakeConstConst.ref: %TakeConstConst.type = name_ref TakeConstConst, file.%TakeConstConst.decl [concrete = constants.%TakeConstConst]
 // CHECK:STDOUT:   %p.ref: %ptr.9ae = name_ref p, %p
-// CHECK:STDOUT:   %.loc16: %ptr.b53 = converted %p.ref, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc25: %ptr.b53 = converted %p.ref, <error> [concrete = <error>]
 // CHECK:STDOUT:   %TakeConstConst.call: init %empty_tuple.type = call %TakeConstConst.ref(<error>)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
@@ -179,7 +217,7 @@ fn NonConstNonConst(p: X**) { TakeNonConstConst(p); }
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %TakeConstConst.ref: %TakeConstConst.type = name_ref TakeConstConst, file.%TakeConstConst.decl [concrete = constants.%TakeConstConst]
 // CHECK:STDOUT:   %p.ref: %ptr.060 = name_ref p, %p
-// CHECK:STDOUT:   %.loc26: %ptr.b53 = converted %p.ref, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc44: %ptr.b53 = converted %p.ref, <error> [concrete = <error>]
 // CHECK:STDOUT:   %TakeConstConst.call: init %empty_tuple.type = call %TakeConstConst.ref(<error>)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }

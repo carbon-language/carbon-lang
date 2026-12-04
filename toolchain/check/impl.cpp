@@ -39,12 +39,12 @@ namespace Carbon::Check {
 // Adds the location of the associated function to a diagnostic.
 static auto NoteAssociatedFunction(Context& context, DiagnosticBuilder& builder,
                                    SemIR::FunctionId function_id) -> void {
-  CARBON_DIAGNOSTIC_LABEL(AssociatedFunctionHere, Info,
+  CARBON_DIAGNOSTIC_LABEL(AssociatedFunctionHere,
                           "associated function {0} declared here",
                           SemIR::NameId);
   const auto& function = context.functions().Get(function_id);
-  builder.Attach(function.latest_decl_id(), AssociatedFunctionHere,
-                 function.name_id);
+  builder.Attach(LocIdForDiagnostics::DeclaredName(function.latest_decl_id()),
+                 AssociatedFunctionHere, function.name_id);
 }
 
 auto CheckAssociatedFunctionImplementation(
@@ -193,7 +193,7 @@ static auto VerifyImplRedecl(Context& context, const SemIR::Impl& new_impl,
     CARBON_DIAGNOSTIC(ImplRedefinition, Error,
                       "redefinition of `impl {0} as {1}`", InstIdAsRawType,
                       InstIdAsRawType);
-    CARBON_DIAGNOSTIC_LABEL(ImplPreviousDefinition, Info,
+    CARBON_DIAGNOSTIC_LABEL(ImplPreviousDefinition,
                             "previous definition was here");
     context.emitter()
         .Build(new_impl.latest_decl_id(), ImplRedefinition, new_impl.self_id,
@@ -288,12 +288,13 @@ static auto ApplyExtendImplAs(Context& context, SemIR::LocId loc_id,
 
   if (!RequireCompleteType(
           context, context.types().GetTypeIdForTypeInstId(impl.constraint_id),
-          SemIR::LocId(impl.constraint_id), [&](auto& builder) {
-            CARBON_DIAGNOSTIC_CONTEXT(
-                ExtendImplAsIncomplete,
-                "`extend impl as` incomplete facet type {0}", InstIdAsType);
-            builder.Attach(impl.latest_decl_id(), ExtendImplAsIncomplete,
-                           impl.constraint_id);
+          SemIR::LocId(impl.constraint_id), [&] {
+            CARBON_DIAGNOSTIC(ExtendImplAsIncomplete, Error,
+                              "`extend impl as` incomplete facet type {0}",
+                              InstIdAsType);
+            return context.emitter().Build(impl.latest_decl_id(),
+                                           ExtendImplAsIncomplete,
+                                           impl.constraint_id);
           })) {
     parent_scope.set_has_error();
     return false;
@@ -411,7 +412,10 @@ class SubstWithImplWitness : public SubstIdentifiedWitnessesCallbacks {
 
   auto ReplaceIdentified(SemIR::IdentifiedWitness witness)
       -> SemIR::InstId override {
-    auto impl_self = context().constant_values().Get(impl_->self_id);
+    // The impl `self_id` can be a FacetAccessType in generic impls. We need the
+    // canonical facet to compare with a witness.
+    auto impl_self = context().constant_values().Get(
+        GetCanonicalFacet(context(), impl_->self_id));
     auto witness_self =
         context().constant_values().Get(witness.query_self_inst_id);
     if (impl_self != witness_self) {
@@ -427,10 +431,15 @@ class SubstWithImplWitness : public SubstIdentifiedWitnessesCallbacks {
 
   auto ReplaceImplSelfWitness(SemIR::ImplSelfWitness witness)
       -> SemIR::InstId override {
-    CARBON_CHECK(context().constant_values().Get(impl_->self_id) ==
-                 context().constant_values().Get(witness.period_self));
-    CARBON_CHECK(context().specific_interfaces().Get(
-                     witness.specific_interface_id) == impl_->interface);
+    // The impl `self_id` can be a FacetAccessType in generic impls. We need the
+    // canonical facet to compare with a witness.
+    auto impl_self = context().constant_values().Get(
+        GetCanonicalFacet(context(), impl_->self_id));
+    auto witness_self = context().constant_values().Get(witness.period_self);
+    auto witness_interface =
+        context().specific_interfaces().Get(witness.specific_interface_id);
+    CARBON_CHECK(impl_self == witness_self);
+    CARBON_CHECK(impl_->interface == witness_interface);
     return impl_witness_id_;
   }
 
@@ -439,7 +448,120 @@ class SubstWithImplWitness : public SubstIdentifiedWitnessesCallbacks {
   SemIR::InstId impl_witness_id_;
 };
 
-auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId loc_id,
+// Sets the `table` entry at `index` to `value_id`.
+//
+// If `convert_symbolic_only` is true, the `value_id` is assumed to be already
+// converted to the type of the associated constant when that type is concrete.
+// Then we would only convert the `value_id` to the associated constant type
+// if that type was symbolic, by forming the impl's target interface specific.
+static auto SetTableEntry(Context& context, SemIR::LocId loc_id,
+                          const SemIR::Impl& impl,
+                          const SemIR::Interface& interface,
+                          llvm::MutableArrayRef<SemIR::InstId> table,
+                          SemIR::ElementIndex index, SemIR::InstId value_id,
+                          bool convert_symbolic_only) -> void {
+  CARBON_CHECK(interface.is_complete());
+
+  auto& table_entry = table[index.index];
+  if (context.constant_values().Get(value_id) == SemIR::ErrorInst::ConstantId) {
+    table_entry = SemIR::ErrorInst::InstId;
+    return;
+  }
+
+  auto assoc_entities =
+      context.inst_blocks().Get(interface.associated_entities_id);
+  LoadImportRef(context, assoc_entities[index.index]);
+  auto decl_id =
+      context.constant_values().GetConstantInstId(assoc_entities[index.index]);
+  CARBON_CHECK(decl_id.has_value(), "Non-constant associated entity");
+
+  if (decl_id == SemIR::ErrorInst::InstId) {
+    table_entry = SemIR::ErrorInst::InstId;
+    return;
+  }
+
+  auto assoc_constant_decl =
+      context.insts().TryGetAs<SemIR::AssociatedConstantDecl>(decl_id);
+  if (!assoc_constant_decl) {
+    auto type_id = context.insts().Get(decl_id).type_id();
+    auto type_inst = context.types().GetAsInst(type_id);
+    auto fn_type = type_inst.As<SemIR::FunctionType>();
+    const auto& fn = context.functions().Get(fn_type.function_id);
+    CARBON_DIAGNOSTIC(RewriteForAssociatedFunction, Error,
+                      "assigning to associated function {0}", SemIR::NameId);
+    context.emitter().Emit(loc_id, RewriteForAssociatedFunction, fn.name_id);
+    table_entry = SemIR::ErrorInst::InstId;
+    return;
+  }
+
+  SemIR::TypeId assoc_const_type_id = assoc_constant_decl->type_id;
+  if (assoc_const_type_id.is_symbolic() || !convert_symbolic_only) {
+    auto interface_with_self_specific_id = MakeSpecificWithInnerSelf(
+        context, loc_id, interface.generic_id, interface.generic_with_self_id,
+        impl.interface.specific_id,
+        context.constant_values().Get(impl.self_id));
+
+    assoc_const_type_id = GetTypeForSpecificAssociatedEntity(
+        context, interface_with_self_specific_id, decl_id);
+    auto converted_inst_id =
+        ConvertToValueOfType(context, loc_id, value_id, assoc_const_type_id);
+    converted_inst_id =
+        context.constant_values().GetConstantInstId(converted_inst_id);
+    // Check that the value is constant after conversion, because the result of
+    // conversion can be non-constant even if the original value was constant.
+    if (!converted_inst_id.has_value()) {
+      const auto& assoc_const = context.associated_constants().Get(
+          assoc_constant_decl->assoc_const_id);
+      CARBON_DIAGNOSTIC(
+          AssociatedConstantNotConstantAfterConversion, Error,
+          "associated constant {0} given value {1} that is not constant "
+          "after conversion to {2}",
+          SemIR::NameId, InstIdAsConstant, SemIR::TypeId);
+      context.emitter().Emit(
+          loc_id, AssociatedConstantNotConstantAfterConversion,
+          assoc_const.name_id, value_id, assoc_const_type_id);
+      table_entry = SemIR::ErrorInst::InstId;
+      return;
+    }
+    if (converted_inst_id == SemIR::ErrorInst::InstId) {
+      table_entry = SemIR::ErrorInst::InstId;
+      return;
+    }
+    value_id = converted_inst_id;
+  }
+
+  CARBON_CHECK(
+      value_id == context.constant_values().GetConstantInstId(value_id),
+      "value for associated constant is not canonical.");
+
+  // The same entry may be written by a named constraint and the impl, or by
+  // two named constraints, etc. They need to all match.
+  if (table_entry != SemIR::InstId::ImplWitnessTablePlaceholder) {
+    if (context.constant_values().Get(table_entry) !=
+        context.constant_values().Get(value_id)) {
+      if (table_entry != SemIR::ErrorInst::InstId) {
+        const auto& assoc_const = context.associated_constants().Get(
+            assoc_constant_decl->assoc_const_id);
+        CARBON_DIAGNOSTIC(
+            AssociatedConstantGivenDifferentValues, Error,
+            "associated constant {0} given value {1} that is different from "
+            "previously given value {2}",
+            SemIR::NameId, InstIdAsConstant, InstIdAsConstant);
+        context.emitter().Emit(loc_id, AssociatedConstantGivenDifferentValues,
+                               assoc_const.name_id, value_id, table_entry);
+      }
+      table_entry = SemIR::ErrorInst::InstId;
+    }
+    return;
+  }
+
+  table_entry = AddInst<SemIR::ImplWitnessAssociatedConstant>(
+      context, loc_id,
+      {.type_id = context.insts().Get(value_id).type_id(),
+       .inst_id = value_id});
+}
+
+auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId impl_loc_id,
                                   SemIR::LocId constraint_loc_id,
                                   const SemIR::Impl& impl,
                                   IdentifiedFacetTypeId identified_id,
@@ -451,11 +573,11 @@ auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId loc_id,
     // The witness table is not needed until the definition. Make a placeholder
     // for the declaration.
     auto witness_table_inst_id = AddInst<SemIR::ImplWitnessTable>(
-        context, loc_id,
+        context, impl_loc_id,
         {.elements_id = context.inst_blocks().AddPlaceholder(),
          .impl_id = SemIR::ImplId::None});
     return AddInst<SemIR::ImplWitness>(
-        context, loc_id,
+        context, impl_loc_id,
         {.type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
          .witness_table_id = witness_table_inst_id,
          .specific_id = self_specific_id});
@@ -471,12 +593,6 @@ auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId loc_id,
 
   auto assoc_entities =
       context.inst_blocks().Get(interface.associated_entities_id);
-  // TODO: When this function is used for things other than just impls, may want
-  // to only load the specific associated entities that are mentioned in rewrite
-  // rules.
-  for (auto decl_id : assoc_entities) {
-    LoadImportRef(context, decl_id);
-  }
 
   SemIR::InstId witness_inst_id = SemIR::InstId::None;
   llvm::MutableArrayRef<SemIR::InstId> table;
@@ -489,11 +605,11 @@ auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId loc_id,
     }
 
     auto witness_table_inst_id = AddInst<SemIR::ImplWitnessTable>(
-        context, loc_id,
+        context, impl_loc_id,
         {.elements_id = elements_id, .impl_id = SemIR::ImplId::None});
 
     witness_inst_id = AddInst<SemIR::ImplWitness>(
-        context, loc_id,
+        context, impl_loc_id,
         {.type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
          .witness_table_id = witness_table_inst_id,
          .specific_id = self_specific_id});
@@ -523,115 +639,15 @@ auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId loc_id,
     // also possible when an associated constant is used from the impl
     // declaration but is not set in the declaration.
     SubstWithImplWitness callbacks(&context, &impl, witness_inst_id);
-    auto rhs = rewrite.rhs.SubstIdentifiedWitnesses(context, loc_id, callbacks);
-
-    auto rewrite_inst_id = context.constant_values().GetInstId(rhs);
-    if (rewrite_inst_id == SemIR::ErrorInst::InstId) {
-      table_entry = SemIR::ErrorInst::InstId;
-      continue;
-    }
-
-    // We don't want to leak `.Self` into the witness table, since it loses its
-    // meaning outside of the impl declaration. Replace any use of `.Self` here
-    // with the impl's self type.
-    rewrite_inst_id = context.constant_values().GetInstId(SubstPeriodSelf(
-        context, loc_id, context.constant_values().Get(rewrite_inst_id),
-        context.constant_values().Get(impl.self_id)));
-
-    auto decl_id = context.constant_values().GetConstantInstId(
-        assoc_entities[access.index.index]);
-    CARBON_CHECK(decl_id.has_value(), "Non-constant associated entity");
-    if (decl_id == SemIR::ErrorInst::InstId) {
-      table_entry = SemIR::ErrorInst::InstId;
-      continue;
-    }
-
-    auto assoc_constant_decl =
-        context.insts().TryGetAs<SemIR::AssociatedConstantDecl>(decl_id);
-    if (!assoc_constant_decl) {
-      auto type_id = context.insts().Get(decl_id).type_id();
-      auto type_inst = context.types().GetAsInst(type_id);
-      auto fn_type = type_inst.As<SemIR::FunctionType>();
-      const auto& fn = context.functions().Get(fn_type.function_id);
-      CARBON_DIAGNOSTIC(RewriteForAssociatedFunction, Error,
-                        "rewrite specified for associated function {0}",
-                        SemIR::NameId);
-      context.emitter().Emit(constraint_loc_id, RewriteForAssociatedFunction,
-                             fn.name_id);
-      table_entry = SemIR::ErrorInst::InstId;
-      continue;
-    }
-
-    // If the associated constant has a symbolic type, convert the rewrite
-    // value to that type now we know the value of `Self`.
-    SemIR::TypeId assoc_const_type_id = assoc_constant_decl->type_id;
-    if (assoc_const_type_id.is_symbolic()) {
-      auto interface_with_self_specific_id = MakeSpecificWithInnerSelf(
-          context, loc_id, interface.generic_id, interface.generic_with_self_id,
-          impl.interface.specific_id,
-          context.constant_values().Get(impl.self_id));
-
-      // Get the type of the associated constant in this interface with this
-      // value for `Self`.
-      assoc_const_type_id = GetTypeForSpecificAssociatedEntity(
-          context, interface_with_self_specific_id, decl_id);
-      // Perform the conversion of the value to the type. We skipped this when
-      // forming the facet type because the type of the associated constant
-      // was symbolic.
-      auto converted_inst_id = ConvertToValueOfType(
-          context, constraint_loc_id, rewrite_inst_id, assoc_const_type_id);
-      // Canonicalize the converted constant value.
-      converted_inst_id =
-          context.constant_values().GetConstantInstId(converted_inst_id);
-      // The result of conversion can be non-constant even if the original
-      // value was constant.
-      if (converted_inst_id.has_value()) {
-        rewrite_inst_id = converted_inst_id;
-      } else {
-        const auto& assoc_const = context.associated_constants().Get(
-            assoc_constant_decl->assoc_const_id);
-        CARBON_DIAGNOSTIC(
-            AssociatedConstantNotConstantAfterConversion, Error,
-            "associated constant {0} given value {1} that is not constant "
-            "after conversion to {2}",
-            SemIR::NameId, InstIdAsConstant, SemIR::TypeId);
-        context.emitter().Emit(
-            constraint_loc_id, AssociatedConstantNotConstantAfterConversion,
-            assoc_const.name_id, rewrite_inst_id, assoc_const_type_id);
-        rewrite_inst_id = SemIR::ErrorInst::InstId;
-      }
-    }
-
-    CARBON_CHECK(rewrite_inst_id == context.constant_values().GetConstantInstId(
-                                        rewrite_inst_id),
-                 "Rewritten value for associated constant is not canonical.");
-
-    // The same entry may be written by a named constraint and the impl, or by
-    // two named constraints, etc. They need to all match.
-    if (table_entry != SemIR::InstId::ImplWitnessTablePlaceholder) {
-      if (context.constant_values().Get(table_entry) !=
-          context.constant_values().Get(rewrite_inst_id)) {
-        if (table_entry != SemIR::ErrorInst::InstId) {
-          const auto& assoc_const = context.associated_constants().Get(
-              assoc_constant_decl->assoc_const_id);
-          CARBON_DIAGNOSTIC(
-              AssociatedConstantGivenDifferentValues, Error,
-              "associated constant {0} given value {1} that is different from "
-              "previously given value {2}",
-              SemIR::NameId, InstIdAsConstant, InstIdAsConstant);
-          context.emitter().Emit(
-              constraint_loc_id, AssociatedConstantGivenDifferentValues,
-              assoc_const.name_id, rewrite_inst_id, table_entry);
-        }
-        table_entry = SemIR::ErrorInst::InstId;
-      }
-      continue;
-    }
-
-    table_entry = AddInst<SemIR::ImplWitnessAssociatedConstant>(
-        context, loc_id,
-        {.type_id = context.insts().Get(rewrite_inst_id).type_id(),
-         .inst_id = rewrite_inst_id});
+    auto rhs =
+        rewrite.rhs.SubstIdentifiedWitnesses(context, impl_loc_id, callbacks);
+    // Rewrites in the declaration are converted to target type when the type is
+    // concrete. This happens when checking the facet type (in handle_where.cpp)
+    // which happens before we know the full interface specific in order to
+    // convert.
+    SetTableEntry(context, constraint_loc_id, impl, interface, table,
+                  access.index, context.constant_values().GetInstId(rhs),
+                  /*convert_symbolic_only=*/true);
   }
   return witness_inst_id;
 }
@@ -646,14 +662,14 @@ auto ImplWitnessStartDefinition(Context& context, SemIR::Impl& impl) -> void {
   {
     if (!RequireCompleteType(
             context, context.types().GetTypeIdForTypeInstId(impl.constraint_id),
-            SemIR::LocId(impl.constraint_id), [&](auto& builder) {
-              CARBON_DIAGNOSTIC_CONTEXT(
-                  ImplAsIncompleteFacetTypeDefinition,
+            SemIR::LocId(impl.constraint_id), [&] {
+              CARBON_DIAGNOSTIC(
+                  ImplAsIncompleteFacetTypeDefinition, Error,
                   "definition of impl as incomplete facet type {0}",
                   InstIdAsType);
-              builder.Attach(SemIR::LocId(impl.latest_decl_id()),
-                             ImplAsIncompleteFacetTypeDefinition,
-                             impl.constraint_id);
+              return context.emitter().Build(
+                  SemIR::LocId(impl.latest_decl_id()),
+                  ImplAsIncompleteFacetTypeDefinition, impl.constraint_id);
             })) {
       FillImplWitnessWithErrors(context, impl);
       return;
@@ -664,6 +680,8 @@ auto ImplWitnessStartDefinition(Context& context, SemIR::Impl& impl) -> void {
 
   auto assoc_entities =
       context.inst_blocks().Get(interface.associated_entities_id);
+  // We will need to see every associated entity in the impl definition, as
+  // every entity needs to be given a value in the witness table.
   for (auto decl_id : assoc_entities) {
     LoadImportRef(context, decl_id);
   }
@@ -671,8 +689,6 @@ auto ImplWitnessStartDefinition(Context& context, SemIR::Impl& impl) -> void {
   auto witness = context.insts().GetAs<SemIR::ImplWitness>(impl.witness_id);
   auto witness_table =
       context.insts().GetAs<SemIR::ImplWitnessTable>(witness.witness_table_id);
-  auto witness_block =
-      context.inst_blocks().GetMutable(witness_table.elements_id);
 
   // The impl declaration may have created a placeholder witness table, or a
   // full witness table. We can detect that the witness table is a placeholder
@@ -681,7 +697,7 @@ auto ImplWitnessStartDefinition(Context& context, SemIR::Impl& impl) -> void {
   // size, since the interface must be complete for the impl definition.
   bool witness_table_is_placeholder =
       witness_table.elements_id != SemIR::InstBlockId::Empty &&
-      witness_block.empty();
+      context.inst_blocks().Get(witness_table.elements_id).empty();
   if (witness_table_is_placeholder) {
     // TODO: Since our `empty_table` repeats the same value throughout, we could
     // skip an allocation here if there was a `ReplacePlaceholder` function that
@@ -690,36 +706,6 @@ auto ImplWitnessStartDefinition(Context& context, SemIR::Impl& impl) -> void {
         assoc_entities.size(), SemIR::InstId::ImplWitnessTablePlaceholder);
     context.inst_blocks().ReplacePlaceholder(witness_table.elements_id,
                                              empty_table);
-    witness_block = context.inst_blocks().GetMutable(witness_table.elements_id);
-  }
-
-  // Check we have a value for all non-function associated constants in the
-  // witness.
-  for (auto [assoc_entity, witness_value] :
-       llvm::zip_equal(assoc_entities, witness_block)) {
-    auto decl_id = context.constant_values().GetConstantInstId(assoc_entity);
-    CARBON_CHECK(decl_id.has_value(), "Non-constant associated entity");
-    if (auto decl =
-            context.insts().TryGetAs<SemIR::AssociatedConstantDecl>(decl_id)) {
-      if (witness_value == SemIR::InstId::ImplWitnessTablePlaceholder) {
-        CARBON_DIAGNOSTIC(ImplAssociatedConstantNeedsValue, Error,
-                          "associated constant {0} not given a value in impl "
-                          "of interface {1}",
-                          SemIR::NameId, SemIR::NameId);
-        CARBON_DIAGNOSTIC_LABEL(AssociatedConstantHere, Info,
-                                "associated constant declared here");
-        context.emitter()
-            .Build(impl.definition_id, ImplAssociatedConstantNeedsValue,
-                   context.associated_constants()
-                       .Get(decl->assoc_const_id)
-                       .name_id,
-                   interface.name_id)
-            .Attach(assoc_entity, AssociatedConstantHere)
-            .Emit();
-
-        witness_value = SemIR::ErrorInst::InstId;
-      }
-    }
   }
 }
 
@@ -831,12 +817,51 @@ auto FinishImplWitness(Context& context, const SemIR::Impl& impl) -> void {
   // TODO: Diagnose if any declarations in the impl are not in used_decl_ids.
 }
 
-auto CheckRequireDeclsSatisfied(Context& context, SemIR::LocId loc_id,
-                                SemIR::Impl& impl,
-                                SemIR::TypeInstId full_constraint_id,
-                                IdentifiedFacetTypeId identified_id) -> void {
+auto CheckImplRequirementsAtEndOfDefinition(
+    Context& context, SemIR::LocId loc_id, SemIR::Impl& impl,
+    SemIR::TypeInstId full_constraint_id, IdentifiedFacetTypeId identified_id)
+    -> void {
   if (impl.witness_id == SemIR::ErrorInst::InstId) {
     return;
+  }
+
+  auto witness = context.insts().GetAs<SemIR::ImplWitness>(impl.witness_id);
+  auto witness_table =
+      context.insts().GetAs<SemIR::ImplWitnessTable>(witness.witness_table_id);
+  auto witness_block =
+      context.inst_blocks().GetMutable(witness_table.elements_id);
+  const auto& interface = context.interfaces().Get(impl.interface.interface_id);
+  auto assoc_entities =
+      context.inst_blocks().Get(interface.associated_entities_id);
+
+  // Check we have a value for all non-function associated constants in the
+  // witness.
+  for (auto [assoc_entity, witness_value] :
+       llvm::zip_equal(assoc_entities, witness_block)) {
+    auto decl_id = context.constant_values().GetConstantInstId(assoc_entity);
+    CARBON_CHECK(decl_id.has_value(), "Non-constant associated entity");
+    if (auto decl =
+            context.insts().TryGetAs<SemIR::AssociatedConstantDecl>(decl_id)) {
+      if (witness_value == SemIR::InstId::ImplWitnessTablePlaceholder) {
+        CARBON_DIAGNOSTIC(ImplAssociatedConstantNeedsValue, Error,
+                          "associated constant {0} not given a value in impl "
+                          "of interface {1}",
+                          SemIR::NameId, SemIR::NameId);
+        CARBON_DIAGNOSTIC_LABEL(AssociatedConstantHere,
+                                "associated constant declared here");
+        context.emitter()
+            .Build(loc_id, ImplAssociatedConstantNeedsValue,
+                   context.associated_constants()
+                       .Get(decl->assoc_const_id)
+                       .name_id,
+                   interface.name_id)
+            .Attach(assoc_entity, AssociatedConstantHere)
+            .Emit();
+        // Just set the one value in the witness table to an error. The rest of
+        // the impl remains valid.
+        witness_value = SemIR::ErrorInst::InstId;
+      }
+    }
   }
 
   // The IdentifiedFacetType canonicalizes the self facets, so we do the same
@@ -861,6 +886,14 @@ auto CheckRequireDeclsSatisfied(Context& context, SemIR::LocId loc_id,
 
     auto req_interface_type_id = GetInterfaceType(
         context, req_interface.interface_id, req_interface.specific_id);
+    if (req_self_facet == SemIR::ErrorInst::ConstantId ||
+        req_interface_type_id == SemIR::ErrorInst::TypeId) {
+      // The impls requirement can not be met by errors, so the impl is not
+      // valid.
+      FillImplWitnessWithErrors(context, impl);
+      return;
+    }
+
     auto result = LookupImplWitness(context, loc_id, req_self_facet,
                                     req_interface_type_id.AsConstantId());
     if (!result.has_value()) {
@@ -889,6 +922,13 @@ auto CheckRequireDeclsSatisfied(Context& context, SemIR::LocId loc_id,
     SubstWithImplWitness callbacks(&context, &impl, impl.witness_id);
     auto lhs = equiv.lhs.SubstIdentifiedWitnesses(context, loc_id, callbacks);
     auto rhs = equiv.rhs.SubstIdentifiedWitnesses(context, loc_id, callbacks);
+    if (lhs == SemIR::ErrorInst::ConstantId ||
+        rhs == SemIR::ErrorInst::ConstantId) {
+      // The equivalence requirement can not be met by errors, so the impl is
+      // not valid.
+      FillImplWitnessWithErrors(context, impl);
+      return;
+    }
 
     if (lhs != rhs) {
       CARBON_DIAGNOSTIC(IdentifiedRequireImplsNotEquivalent, Error,
@@ -905,21 +945,20 @@ auto CheckRequireDeclsSatisfied(Context& context, SemIR::LocId loc_id,
           context.constant_values().GetInstId(equiv.rhs.RawValue()),
           context.constant_values().GetInstId(lhs),
           context.constant_values().GetInstId(rhs));
+      FillImplWitnessWithErrors(context, impl);
+      return;
     }
   }
 
-  const auto& interface = context.interfaces().Get(impl.interface.interface_id);
-
   auto require_ids =
       context.require_impls_blocks().Get(interface.require_impls_block_id);
-  if (require_ids.empty()) {
-    return;
+  auto interface_with_self_specific_id = SemIR::SpecificId::None;
+  if (!require_ids.empty()) {
+    interface_with_self_specific_id = MakeSpecificWithInnerSelf(
+        context, loc_id, interface.generic_id, interface.generic_with_self_id,
+        impl.interface.specific_id,
+        context.constant_values().Get(impl.self_id));
   }
-
-  auto interface_with_self_specific_id = MakeSpecificWithInnerSelf(
-      context, loc_id, interface.generic_id, interface.generic_with_self_id,
-      impl.interface.specific_id, context.constant_values().Get(impl.self_id));
-
   for (auto require_id : require_ids) {
     const auto& require = context.require_impls().Get(require_id);
 
@@ -1006,12 +1045,12 @@ auto CheckConstraintIsInterface(Context& context, SemIR::LocId loc_id,
   auto identified_id = RequireIdentifiedFacetType(
       context, SemIR::LocId(full_constraint_id),
       context.constant_values().Get(self_id),
-      context.types().GetTypeIdForTypeInstId(full_constraint_id),
-      [&](auto& builder) {
-        CARBON_DIAGNOSTIC_CONTEXT(
-            ImplOfUnidentifiedFacetType,
-            "facet type {0} cannot be identified in `impl as`", InstIdAsType);
-        builder.Attach(loc_id, ImplOfUnidentifiedFacetType, full_constraint_id);
+      context.types().GetTypeIdForTypeInstId(full_constraint_id), [&] {
+        CARBON_DIAGNOSTIC(ImplOfUnidentifiedFacetType, Error,
+                          "facet type {0} cannot be identified in `impl as`",
+                          InstIdAsType);
+        return context.emitter().Build(loc_id, ImplOfUnidentifiedFacetType,
+                                       full_constraint_id);
       });
   if (!identified_id.has_value()) {
     return {IdentifiedFacetTypeId::None, SemIR::SpecificInterface::None};
@@ -1056,6 +1095,56 @@ auto GetImplInterfaceInSpecific(Context& context, const SemIR::Impl& impl,
   auto inst = context.constant_values().GetInstAs<SemIR::ImplSelfWitness>(
       interface_in_specific);
   return context.specific_interfaces().Get(inst.specific_interface_id);
+}
+
+auto SetImplWitnessTableEntry(Context& context, SemIR::LocId loc_id,
+                              const SemIR::Impl& impl,
+                              SemIR::NameId lhs_name_id,
+                              SemIR::InstId rhs_inst_id) -> void {
+  if (impl.witness_id == SemIR::ErrorInst::InstId) {
+    return;
+  }
+
+  const auto& interface = context.interfaces().Get(impl.interface.interface_id);
+  // If not complete, an error would already be emitted, and the witness would
+  // be an ErrorInst.
+  CARBON_CHECK(interface.is_complete());
+
+  auto& scope = context.name_scopes().Get(interface.scope_with_self_id);
+  auto result = LookupNameInExactScope(context, loc_id, lhs_name_id,
+                                       interface.scope_with_self_id, scope);
+  if (!result.is_found()) {
+    if (!scope.has_error()) {
+      CARBON_DIAGNOSTIC(WhereAssignmentNameNotFound, Error,
+                        "member name `{0}` not found in `{1}`", SemIR::NameId,
+                        SemIR::SpecificInterface);
+      context.emitter().Emit(loc_id, WhereAssignmentNameNotFound, lhs_name_id,
+                             impl.interface);
+    }
+    return;
+  }
+  if (result.target_inst_id() == SemIR::ErrorInst::InstId) {
+    return;
+  }
+
+  auto assoc_entity = context.insts().TryGetAs<SemIR::AssociatedEntity>(
+      context.constant_values().GetConstantInstId(result.target_inst_id()));
+  if (!assoc_entity) {
+    CARBON_FATAL(
+        "interface contains `{0}` for name `{1}`; expected an associated "
+        "entity",
+        context.insts().Get(result.target_inst_id()),
+        context.names().GetFormatted(lhs_name_id));
+  }
+
+  auto witness = context.insts().GetAs<SemIR::ImplWitness>(impl.witness_id);
+  auto table =
+      context.insts().GetAs<SemIR::ImplWitnessTable>(witness.witness_table_id);
+  auto table_block = context.inst_blocks().GetMutable(table.elements_id);
+
+  SetTableEntry(context, loc_id, impl, interface, table_block,
+                assoc_entity->index, rhs_inst_id,
+                /*convert_symbolic_only=*/false);
 }
 
 }  // namespace Carbon::Check

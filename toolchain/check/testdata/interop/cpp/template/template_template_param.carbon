@@ -36,11 +36,33 @@ library "[[@TEST_NAME]]";
 import Cpp library "templates.h";
 
 //@dump-sem-ir-begin
-// CHECK:STDERR: fail_template_mismatch.carbon:[[@LINE+6]]:35: error: too few template arguments for class template 'C' [CppInteropParseError]
-// CHECK:STDERR: fail_template_mismatch.carbon:[[@LINE+5]]:35: note: template template argument has different template parameters than its corresponding template template parameter [CppInteropParseNote]
-// CHECK:STDERR: included from: fail_template_mismatch.carbon:[[@LINE-5]]:10 [InCppInclude]
-// CHECK:STDERR: ./templates.h:6:66: note: previous template template parameter is here [CppInteropParseNote]
-// CHECK:STDERR: ./templates.h:4:37: note: template is declared here [CppInteropParseNote]
+// CHECK:STDERR:        ╭─┤ fail_template_mismatch.carbon:[[@LINE+28]]:35
+// CHECK:STDERR: ->     │ var x: Cpp.TwoTemplates(Cpp.A, Cpp.C);
+// CHECK:STDERR:        ·                                   ┳
+// CHECK:STDERR:        ·                                   ┗━━┫ error: too few template arguments for
+// CHECK:STDERR:        ·                                   │  ┃        class template 'C'
+// CHECK:STDERR:        ·                                   │  ┃        [CppInteropParseError]
+// CHECK:STDERR:        ·                                   ╰────┤ template template argument has
+// CHECK:STDERR:        ·                                        │ different template parameters than its
+// CHECK:STDERR:        ·                                        │ corresponding template template
+// CHECK:STDERR:        ·                                        │ parameter
+// CHECK:STDERR:        ·                                        │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ ./templates.h
+// CHECK:STDERR:        │ template<typename, typename> struct C {};
+// CHECK:STDERR:        · ────────────────────────────        ┬
+// CHECK:STDERR:        ·                                     ╰──┤ template is declared here
+// CHECK:STDERR:        ·                                        │ [CppInteropParseNote]
+// CHECK:STDERR:        │
+// CHECK:STDERR:        │ template<template<typename> typename, template<typename> typename>
+// CHECK:STDERR:        ·                                       ──────────────────         ┬
+// CHECK:STDERR:        ·                                                                  ╰──┤ previous
+// CHECK:STDERR:        ·                                                                     │ template
+// CHECK:STDERR:        ·                                                                     │ template
+// CHECK:STDERR:        ·                                                                     │ parameter
+// CHECK:STDERR:        ·                                                                     │ is here
+// CHECK:STDERR:        ·                                                                     │ [CppInteropParseNote]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var x: Cpp.TwoTemplates(Cpp.A, Cpp.C);
 //@dump-sem-ir-end
@@ -53,7 +75,14 @@ import Cpp library "templates.h";
 
 class X {}
 
-// CHECK:STDERR: fail_type_argument.carbon:[[@LINE+2]]:32: error: template argument for template template parameter must be a class template or type alias template [CppInteropParseError]
+// CHECK:STDERR:        ╭─┤ fail_type_argument.carbon:[[@LINE+9]]:32
+// CHECK:STDERR: ->     │ var x: Cpp.TwoTemplates(Cpp.A, X);
+// CHECK:STDERR:        ·                                ┳
+// CHECK:STDERR:        ·                                ┗━━┫ error: template argument for template
+// CHECK:STDERR:        ·                                   ┃        template parameter must be a class
+// CHECK:STDERR:        ·                                   ┃        template or type alias template
+// CHECK:STDERR:        ·                                   ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var x: Cpp.TwoTemplates(Cpp.A, X);
 
@@ -63,11 +92,18 @@ library "[[@TEST_NAME]]";
 
 import Cpp library "templates.h";
 
-// CHECK:STDERR: fail_non_type_argument.carbon:[[@LINE+2]]:32: error: template argument for template template parameter must be a class template or type alias template [CppInteropParseError]
+// CHECK:STDERR:        ╭─┤ fail_non_type_argument.carbon:[[@LINE+9]]:32
+// CHECK:STDERR: ->     │ var x: Cpp.TwoTemplates(Cpp.A, true);
+// CHECK:STDERR:        ·                                ┳
+// CHECK:STDERR:        ·                                ┗━━┫ error: template argument for template
+// CHECK:STDERR:        ·                                   ┃        template parameter must be a class
+// CHECK:STDERR:        ·                                   ┃        template or type alias template
+// CHECK:STDERR:        ·                                   ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var x: Cpp.TwoTemplates(Cpp.A, true);
 
-// CHECK:STDOUT: --- valid.carbon
+// CHECK:STDOUT: --- valid.carbon = $valid
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -77,20 +113,20 @@ var x: Cpp.TwoTemplates(Cpp.A, true);
 // CHECK:STDOUT:   %x.var_patt: %pattern_type.f5e = var_pattern %x.patt [concrete]
 // CHECK:STDOUT:   %DefaultOrUnformed.type: type = facet_type <@DefaultOrUnformed> [concrete]
 // CHECK:STDOUT:   %Default.type: type = facet_type <@Default> [concrete]
-// CHECK:STDOUT:   %T.b09: %Default.type = symbolic_binding T, 0 [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.type.4da: type = fn_type @T.as_type.as.DefaultOrUnformed.impl.Op, @T.as_type.as.DefaultOrUnformed.impl(%T.b09) [symbolic]
-// CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.79f: %T.as_type.as.DefaultOrUnformed.impl.Op.type.4da = struct_value () [symbolic]
+// CHECK:STDOUT:   %T.b92: %Default.type = symbolic_binding T, 0 [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.type.885: type = fn_type @T.as_type.as.DefaultOrUnformed.impl.Op, @T.as_type.as.DefaultOrUnformed.impl(%T.b92) [symbolic]
+// CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.74e: %T.as_type.as.DefaultOrUnformed.impl.Op.type.885 = struct_value () [symbolic]
 // CHECK:STDOUT:   %TwoTemplates.Op.type: type = fn_type @TwoTemplates.Op [concrete]
 // CHECK:STDOUT:   %TwoTemplates.Op: %TwoTemplates.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.9b4: <witness> = custom_witness (%TwoTemplates.Op), @Default [concrete]
-// CHECK:STDOUT:   %Default.facet.e75: %Default.type = facet_value %TwoTemplates, (%custom_witness.9b4) [concrete]
-// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness.436: <witness> = impl_witness imports.%DefaultOrUnformed.impl_witness_table.162, @T.as_type.as.DefaultOrUnformed.impl(%Default.facet.e75) [concrete]
-// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value %TwoTemplates, (%DefaultOrUnformed.impl_witness.436) [concrete]
+// CHECK:STDOUT:   %Default.facet.edb: %Default.type = facet_value %TwoTemplates, (%custom_witness.9b4) [concrete]
+// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness.1f1: <witness> = impl_witness imports.%DefaultOrUnformed.impl_witness_table.242, @T.as_type.as.DefaultOrUnformed.impl(%Default.facet.edb) [concrete]
+// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value %TwoTemplates, (%DefaultOrUnformed.impl_witness.1f1) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.288: @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op.type (%T.as_type.as.DefaultOrUnformed.impl.Op.type.4da) = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op (constants.%T.as_type.as.DefaultOrUnformed.impl.Op.79f)]
-// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness_table.162 = impl_witness_table (%Core.import_ref.288), @T.as_type.as.DefaultOrUnformed.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.32d: @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op.type (%T.as_type.as.DefaultOrUnformed.impl.Op.type.885) = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op (constants.%T.as_type.as.DefaultOrUnformed.impl.Op.74e)]
+// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness_table.242 = impl_witness_table (%Core.import_ref.32d), @T.as_type.as.DefaultOrUnformed.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -104,7 +140,7 @@ var x: Cpp.TwoTemplates(Cpp.A, true);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value constants.%TwoTemplates, (constants.%DefaultOrUnformed.impl_witness.436) [concrete = constants.%DefaultOrUnformed.facet]
+// CHECK:STDOUT:   %DefaultOrUnformed.facet: %DefaultOrUnformed.type = facet_value constants.%TwoTemplates, (constants.%DefaultOrUnformed.impl_witness.1f1) [concrete = constants.%DefaultOrUnformed.facet]
 // CHECK:STDOUT:   %.loc7_38.1: %DefaultOrUnformed.type = converted constants.%TwoTemplates, %DefaultOrUnformed.facet [concrete = constants.%DefaultOrUnformed.facet]
 // CHECK:STDOUT:   %as_type: type = facet_access_type %.loc7_38.1 [concrete = constants.%TwoTemplates]
 // CHECK:STDOUT:   %.loc7_38.2: type = converted %.loc7_38.1, %as_type [concrete = constants.%TwoTemplates]
@@ -115,7 +151,7 @@ var x: Cpp.TwoTemplates(Cpp.A, true);
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_template_mismatch.carbon
+// CHECK:STDOUT: --- fail_template_mismatch.carbon = $fail_template_mismatch
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %x.var: ref <error> = var_storage %x.var_patt [concrete = <error>]

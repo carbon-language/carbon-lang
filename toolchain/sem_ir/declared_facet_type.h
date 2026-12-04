@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_SEM_IR_DECLARED_FACET_TYPE_H_
 #define CARBON_TOOLCHAIN_SEM_IR_DECLARED_FACET_TYPE_H_
 
+#include <variant>
+
 #include "common/enum_mask_base.h"
 #include "common/hashing.h"
 #include "llvm/ADT/StringExtras.h"
@@ -144,6 +146,8 @@ inline auto CarbonHashValue(const DeclaredFacetType& value) -> HashCode {
   hasher.HashArray(llvm::ArrayRef(value.extend_named_constraints));
   hasher.HashArray(llvm::ArrayRef(value.self_impls_named_constraints));
   hasher.HashArray(llvm::ArrayRef(value.rewrite_constraints));
+  hasher.HashArray(llvm::ArrayRef(value.type_impls_interfaces));
+  hasher.HashArray(llvm::ArrayRef(value.type_impls_named_constraints));
   hasher.HashRaw(value.other_requirements);
   return static_cast<HashCode>(hasher);
 }

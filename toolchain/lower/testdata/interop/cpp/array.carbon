@@ -40,9 +40,9 @@ int H() {
 // CHECK:STDOUT: define dso_local noundef i32 @_Z1Gv() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %arr = alloca [5 x i32], align 16
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %arr) #3
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %arr)
 // CHECK:STDOUT:   %call = call noundef i32 @_ZN6Carbon4MainL1FERA5_Ki(ptr noundef nonnull align 4 dereferenceable(20) %arr)
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %arr) #3
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %arr)
 // CHECK:STDOUT:   ret i32 %call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -68,10 +68,10 @@ int H() {
 // CHECK:STDOUT: define dso_local noundef i32 @_Z1Hv() #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %ref.tmp = alloca [5 x i32], align 4
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ref.tmp) #3
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ref.tmp)
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %ref.tmp, ptr align 4 @constinit, i64 20, i1 false), !tbaa.struct !3
 // CHECK:STDOUT:   %call = call noundef i32 @_ZN6Carbon4MainL1FERA5_Ki(ptr noundef nonnull align 4 dereferenceable(20) %ref.tmp)
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %ref.tmp) #3
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %ref.tmp)
 // CHECK:STDOUT:   ret i32 %call
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -81,13 +81,13 @@ int H() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CF.Main(ptr %a) #3 !dbg !32 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc5_43.2.array.index = getelementptr inbounds [5 x i32], ptr %a, i32 0, i32 2, !dbg !37
+// CHECK:STDOUT:   %.loc5_43.2.array.index = getelementptr inbounds i8, ptr %a, i64 8, !dbg !37
 // CHECK:STDOUT:   %.loc5_43.3 = load i32, ptr %.loc5_43.2.array.index, align 4, !dbg !37
 // CHECK:STDOUT:   ret i32 %.loc5_43.3, !dbg !38
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CF__carbon_thunk.Main(ptr %_, ptr %_1) #3 !dbg !40 {
+// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.Main(ptr noundef nonnull align 4 dereferenceable(20) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #4 !dbg !40 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %F.call = call i32 @_CF.Main(ptr %_), !dbg !43
 // CHECK:STDOUT:   store i32 %F.call, ptr %_1, align 4, !dbg !43
@@ -98,10 +98,11 @@ int H() {
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #3 = { nounwind }
+// CHECK:STDOUT: attributes #4 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!25}
-// CHECK:STDOUT: !llvm.module.flags = !{!51, !52, !53, !6, !7}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!55}
+// CHECK:STDOUT: !llvm.module.flags = !{!51, !52, !53, !54, !6, !7}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!56}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !0 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !1 = !{!"omnipotent char", !0, i64 0}
@@ -133,9 +134,10 @@ int H() {
 // CHECK:STDOUT: !48 = !{!47, !47, i64 0}
 // CHECK:STDOUT: !49 = !{}
 // CHECK:STDOUT: !50 = !{i64 4}
-// CHECK:STDOUT: !51 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !52 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !53 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !54 = !{!"__libc_errno", !45, i64 0}
-// CHECK:STDOUT: !55 = !{!54, !45, i64 0}
+// CHECK:STDOUT: !51 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !52 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !53 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !54 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !55 = !{!"__libc_errno", !45, i64 0}
+// CHECK:STDOUT: !56 = !{!55, !45, i64 0}
 // CHECK:STDOUT:

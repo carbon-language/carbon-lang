@@ -169,6 +169,10 @@ using UnderscoreName =
     LeafNode<NodeKind::UnderscoreName, Lex::UnderscoreTokenIndex,
              NodeCategory::NonExprName>;
 
+// The `_` token, when used as the field in a struct pattern.
+using PatternListUnderscoreField =
+    LeafNode<NodeKind::PatternListUnderscoreField, Lex::UnderscoreTokenIndex>;
+
 // A name qualifier with parameters, such as `A(T: type).` or
 // `A[T: type](N: T).`.
 struct IdentifierNameQualifierWithParams {
@@ -1442,10 +1446,19 @@ struct DesignatorExpr {
   NodeIdOneOf<IdentifierNameNotBeforeSignature, SelfTypeName> name;
 };
 
+// `.Member` on the LHS of a rewrite requirement.
+struct RewriteDesignatorExpr {
+  static constexpr auto Kind = NodeKind::RewriteDesignatorExpr.Define(
+      {.category = NodeCategory::Expr, .child_count = 1});
+
+  Lex::PeriodTokenIndex token;
+  IdentifierNameNotBeforeSignatureId name;
+};
+
 struct RequirementEqual {
   static constexpr auto Kind = NodeKind::RequirementEqual.Define(
       {.category = NodeCategory::Requirement, .child_count = 2});
-  DesignatorExprId lhs;
+  RewriteDesignatorExprId lhs;
   Lex::EqualTokenIndex token;
   AnyExprId rhs;
 };
@@ -1484,6 +1497,26 @@ struct WhereExpr {
   WhereOperandId introducer;
   Lex::WhereTokenIndex token;
   CommaSeparatedList<AnyRequirementId, RequirementAndId> requirements;
+};
+
+// Where assignment declaration nodes
+// --------------------------------
+
+using WhereAssignmentIntroducer =
+    LeafNode<NodeKind::WhereAssignmentIntroducer, Lex::WhereTokenIndex>;
+
+using WhereAssignmentOperator =
+    LeafNode<NodeKind::WhereAssignmentOperator, Lex::EqualTokenIndex>;
+
+struct WhereAssignmentDecl {
+  static constexpr auto Kind = NodeKind::WhereAssignmentDecl.Define(
+      {.category = NodeCategory::Decl,
+       .bracketed_by = WhereAssignmentIntroducer::Kind});
+  WhereAssignmentIntroducerId introducer;
+  IdentifierNameNotBeforeSignatureId lhs;
+  WhereAssignmentOperatorId op;
+  AnyExprId rhs;
+  Lex::SemiTokenIndex token;
 };
 
 // Choice nodes
@@ -1594,6 +1627,36 @@ struct StructTypeLiteral {
 using StructPatternStart =
     LeafNode<NodeKind::StructPatternStart, Lex::OpenCurlyBraceTokenIndex>;
 
+// shorthand let binding in a struct pattern such as `let {a: i32}`.
+struct StructPatternFieldLetBindingPattern {
+  static constexpr auto Kind =
+      NodeKind::StructPatternFieldLetBindingPattern.Define(
+          {.category = NodeCategory::Pattern, .child_count = 3});
+
+  // TODO: is there some way to reuse AnyRuntimeBindingPatternName here?
+  NodeIdOneOf<IdentifierNameNotBeforeSignature, SelfValueName, UnderscoreName,
+              RefBindingName, RuntimeBindingName>
+      name;
+  BindingPatternTypeStartId introducer;
+  Lex::ColonTokenIndex token;
+  AnyExprId type;
+};
+
+// shorthand var binding in a struct pattern such as `var {a: i32}`.
+struct StructPatternFieldVarBindingPattern {
+  static constexpr auto Kind =
+      NodeKind::StructPatternFieldVarBindingPattern.Define(
+          {.category = NodeCategory::Pattern, .child_count = 3});
+
+  // TODO: is there some way to reuse AnyRuntimeBindingPatternName here?
+  NodeIdOneOf<IdentifierNameNotBeforeSignature, SelfValueName, UnderscoreName,
+              RuntimeBindingName>
+      name;
+  BindingPatternTypeStartId introducer;
+  Lex::ColonTokenIndex token;
+  AnyExprId type;
+};
+
 // `.a = pattern`
 struct StructPatternDesignatedField {
   static constexpr auto Kind = NodeKind::StructPatternDesignatedField.Define(
@@ -1605,9 +1668,10 @@ struct StructPatternDesignatedField {
 };
 
 using StructPatternFieldId =
-    NodeIdOneOf<StructPatternDesignatedField, LetBindingPattern,
-                VariablePattern, VarBindingPattern, UnusedPattern,
-                UnderscoreName, DefaultValuePattern>;
+    NodeIdOneOf<StructPatternDesignatedField,
+                StructPatternFieldLetBindingPattern, VariablePattern,
+                StructPatternFieldVarBindingPattern, UnusedPattern,
+                PatternListUnderscoreField, DefaultValuePattern>;
 
 struct StructPattern {
   static constexpr auto Kind = NodeKind::StructPattern.Define(

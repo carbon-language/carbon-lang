@@ -57,12 +57,12 @@ fn G() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CG.Main() #0 !dbg !34 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %CallGenericMethod.call = call i32 @_CCallGenericMethod.Main.d22799102cbf9a02(i32 10), !dbg !35
+// CHECK:STDOUT:   %CallGenericMethod.call = call i32 @_CCallGenericMethod.Main.7fd2cbff7f86f8b4(i32 10), !dbg !35
 // CHECK:STDOUT:   ret void, !dbg !36
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CCallGenericMethod.Main.d22799102cbf9a02(i32 %x) #0 !dbg !37 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CCallGenericMethod.Main.7fd2cbff7f86f8b4(i32 %x) #0 !dbg !37 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %SomeInterface.WithSelf.F.call = call i32 @"_CF.ImplsSomeInterface.Main:SomeInterface.55456748a8a2eb70.Main"(i32 %x), !dbg !43
 // CHECK:STDOUT:   ret i32 %SomeInterface.WithSelf.F.call, !dbg !44
@@ -90,7 +90,7 @@ fn G() {
 // CHECK:STDOUT: !34 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main", scope: null, file: !18, line: 39, type: !24, spFlags: DISPFlagDefinition, unit: !19)
 // CHECK:STDOUT: !35 = !DILocation(line: 40, column: 3, scope: !34)
 // CHECK:STDOUT: !36 = !DILocation(line: 39, column: 1, scope: !34)
-// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "CallGenericMethod", linkageName: "_CCallGenericMethod.Main.d22799102cbf9a02", scope: null, file: !18, line: 35, type: !22, spFlags: DISPFlagDefinition, unit: !19, retainedNodes: !45)
+// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "CallGenericMethod", linkageName: "_CCallGenericMethod.Main.7fd2cbff7f86f8b4", scope: null, file: !18, line: 35, type: !22, spFlags: DISPFlagDefinition, unit: !19, retainedNodes: !45)
 // CHECK:STDOUT: !38 = !DILocalVariable(arg: 1, scope: !37, type: !20)
 // CHECK:STDOUT: !43 = !DILocation(line: 36, column: 10, scope: !37)
 // CHECK:STDOUT: !44 = !DILocation(line: 36, column: 3, scope: !37)

@@ -8,6 +8,7 @@
 #include "toolchain/check/convert.h"
 #include "toolchain/check/cpp/export.h"
 #include "toolchain/check/eval.h"
+#include "toolchain/check/full_pattern_stack.h"
 #include "toolchain/check/function.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/impl.h"
@@ -60,8 +61,7 @@ static auto CheckCompleteAdapterClassType(
   const auto& class_info = context.classes().Get(class_id);
   if (class_info.base_id.has_value()) {
     CARBON_DIAGNOSTIC(AdaptWithBase, Error, "adapter with base class");
-    CARBON_DIAGNOSTIC_LABEL(AdaptWithBaseHere, Info,
-                            "`base` declaration is here");
+    CARBON_DIAGNOSTIC_LABEL(AdaptWithBaseHere, "`base` declaration is here");
     context.emitter()
         .Build(class_info.adapt_id, AdaptWithBase)
         .Attach(class_info.base_id, AdaptWithBaseHere)
@@ -71,7 +71,7 @@ static auto CheckCompleteAdapterClassType(
 
   if (!field_decls.empty()) {
     CARBON_DIAGNOSTIC(AdaptWithFields, Error, "adapter with fields");
-    CARBON_DIAGNOSTIC_LABEL(AdaptWithFieldHere, Info,
+    CARBON_DIAGNOSTIC_LABEL(AdaptWithFieldHere,
                             "first field declaration is here");
     context.emitter()
         .Build(class_info.adapt_id, AdaptWithFields)
@@ -88,7 +88,7 @@ static auto CheckCompleteAdapterClassType(
           SemIR::Function::VirtualModifier::Virtual) {
         CARBON_DIAGNOSTIC(AdaptWithVirtual, Error,
                           "adapter with virtual function");
-        CARBON_DIAGNOSTIC_LABEL(AdaptWithVirtualHere, Info,
+        CARBON_DIAGNOSTIC_LABEL(AdaptWithVirtualHere,
                                 "first virtual function declaration is here");
         context.emitter()
             .Build(class_info.adapt_id, AdaptWithVirtual)
@@ -318,7 +318,7 @@ static auto BuildVtable(Context& context, Parse::ClassDefinitionId node_id,
       CARBON_DIAGNOSTIC(OverrideWithoutVirtualInBase, Error,
                         "override without compatible virtual in base class");
       CARBON_DIAGNOSTIC_LABEL(
-          OverrideCandidateArityMismatch, Info,
+          OverrideCandidateArityMismatch,
           "base class function has {2:more|fewer} parameters "
           "({0} vs {1} excluding `self`)",
           Diagnostics::IntAsSelect, Diagnostics::IntAsSelect,
@@ -457,17 +457,37 @@ auto ComputeClassObjectRepr(Context& context, Parse::ClassDefinitionId node_id,
 }
 
 auto InNonStaticFieldDecl(Context& context) -> bool {
-  return context.full_pattern_stack().IsCurrentKindClassScopeVarDecl() &&
+  return context.full_pattern_stack().CurrentKindIs(
+             FullPatternStack::Kind::ClassScopeVarDecl) &&
          !context.decl_introducer_state_stack()
               .innermost()
               .modifier_set.HasAnyOf(KeywordModifierSet::Static);
 }
 
 auto InStaticClassScopeVar(Context& context) -> bool {
-  return context.full_pattern_stack().IsCurrentKindClassScopeVarDecl() &&
+  return context.full_pattern_stack().CurrentKindIs(
+             FullPatternStack::Kind::ClassScopeVarDecl) &&
          context.decl_introducer_state_stack()
              .innermost()
              .modifier_set.HasAnyOf(KeywordModifierSet::Static);
+}
+
+auto InClassScopeLet(Context& context) -> bool {
+  return context.full_pattern_stack().CurrentKindIs(
+      FullPatternStack::Kind::ClassScopeLetDecl);
+}
+
+auto LookupClassFieldByStructField(Context& context,
+                                   const SemIR::NameScope& class_scope,
+                                   const SemIR::StructTypeField& struct_field)
+    -> std::optional<SemIR::InstStore::GetAsWithIdResult<SemIR::FieldDecl>> {
+  auto entry_id = class_scope.Lookup(struct_field.name_id);
+  if (!entry_id) {
+    return std::nullopt;
+  }
+  auto entry_inst_id = class_scope.GetEntry(*entry_id).result.target_inst_id();
+  LoadImportRef(context, entry_inst_id);
+  return SemIR::GetClassFieldFromScopeEntry(context.sem_ir(), entry_inst_id);
 }
 
 }  // namespace Carbon::Check
