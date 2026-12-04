@@ -15,13 +15,13 @@ auto HandleMatchFirst(Context& context) -> void {
           state.token, NodeKind::MatchFirstDefinitionStart)) {
     state.token = *open_curly;
   } else {
-    state.has_error = true;
+    // Don't try consume a closing brace.
+    context.AddNode(NodeKind::MatchFirst, state.token, /*has_error=*/true);
+    return;
   }
 
   context.PushState(state, StateKind::MatchFirstFinish);
-  if (!state.has_error) {
-    context.PushState(StateKind::DeclScopeLoopAsRegular);
-  }
+  context.PushState(StateKind::DeclScopeLoopAsRegular);
 }
 
 auto HandleMatchFirstFinish(Context& context) -> void {
