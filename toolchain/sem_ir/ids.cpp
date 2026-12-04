@@ -119,8 +119,8 @@ auto IntKind::Print(llvm::raw_ostream& out) const -> void {
   }
 }
 
-static auto FloatKindToStringLiteral(FloatKind kind) -> llvm::StringLiteral {
-  switch (kind.index) {
+auto FloatKind::name() const -> llvm::StringLiteral {
+  switch (index) {
     case FloatKind::None.index:
       return "<none>";
     case FloatKind::Binary16.index:
@@ -142,9 +142,7 @@ static auto FloatKindToStringLiteral(FloatKind kind) -> llvm::StringLiteral {
   }
 }
 
-auto FloatKind::Print(llvm::raw_ostream& out) const -> void {
-  out << FloatKindToStringLiteral(*this);
-}
+auto FloatKind::Print(llvm::raw_ostream& out) const -> void { out << name(); }
 
 auto FloatKind::Semantics() const -> const llvm::fltSemantics& {
   switch (this->index) {

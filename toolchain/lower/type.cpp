@@ -670,9 +670,11 @@ static auto BuildTypeForInst(FileContext& context,
 
 static auto BuildTypeForInst(FileContext& context, SemIR::FloatType inst)
     -> LoweredTypes {
-  return {llvm::Type::getFloatingPointTy(context.llvm_context(),
-                                         inst.float_kind.Semantics()),
-          nullptr};
+  auto* type = llvm::Type::getFloatingPointTy(context.llvm_context(),
+                                              inst.float_kind.Semantics());
+  return {type, context.context().di_builder().createBasicType(
+                    inst.float_kind.name(), type->getPrimitiveSizeInBits(),
+                    llvm::dwarf::DW_ATE_float)};
 }
 
 static auto BuildTypeForInst(FileContext& /*context*/,

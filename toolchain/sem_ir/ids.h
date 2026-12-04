@@ -609,6 +609,8 @@ struct FloatKind : public IdBase<FloatKind> {
 
   using IdBase::IdBase;
 
+  auto name() const -> llvm::StringLiteral;
+
   auto Print(llvm::raw_ostream& out) const -> void;
 
   // Query the LLVM semantics model associated with this kind of floating-point

@@ -24,25 +24,25 @@ fn Run() {
 // CHECK:STDOUT: source_filename = "uninitialized.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @main() #0 !dbg !9 {
+// CHECK:STDOUT: define i32 @main() #0 !dbg !10 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %a.var = alloca i32, align 4, !dbg !10
-// CHECK:STDOUT:   %b.var = alloca double, align 8, !dbg !12
-// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !14
-// CHECK:STDOUT:   %d.var = alloca {}, align 1, !dbg !16
-// CHECK:STDOUT:   %e.var = alloca i1, align 1, !dbg !18
-// CHECK:STDOUT:   %f.var = alloca ptr, align 8, !dbg !20
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !10
-// CHECK:STDOUT:   store i32 poison, ptr %a.var, align 4, !dbg !10
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !12
-// CHECK:STDOUT:   store double poison, ptr %b.var, align 8, !dbg !12
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !14
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %d.var), !dbg !16
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %e.var), !dbg !18
-// CHECK:STDOUT:   store i8 poison, ptr %e.var, align 1, !dbg !18
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %f.var), !dbg !20
-// CHECK:STDOUT:   store ptr poison, ptr %f.var, align 8, !dbg !20
-// CHECK:STDOUT:   ret i32 0, !dbg !22
+// CHECK:STDOUT:   %a.var = alloca i32, align 4, !dbg !11
+// CHECK:STDOUT:   %b.var = alloca double, align 8, !dbg !13
+// CHECK:STDOUT:   %c.var = alloca {}, align 1, !dbg !15
+// CHECK:STDOUT:   %d.var = alloca {}, align 1, !dbg !17
+// CHECK:STDOUT:   %e.var = alloca i1, align 1, !dbg !19
+// CHECK:STDOUT:   %f.var = alloca ptr, align 8, !dbg !21
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !11
+// CHECK:STDOUT:   store i32 poison, ptr %a.var, align 4, !dbg !11
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !13
+// CHECK:STDOUT:   store double poison, ptr %b.var, align 8, !dbg !13
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !15
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %d.var), !dbg !17
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %e.var), !dbg !19
+// CHECK:STDOUT:   store i8 poison, ptr %e.var, align 1, !dbg !19
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %f.var), !dbg !21
+// CHECK:STDOUT:   store ptr poison, ptr %f.var, align 8, !dbg !21
+// CHECK:STDOUT:   ret i32 0, !dbg !23
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -62,14 +62,14 @@ fn Run() {
 // CHECK:STDOUT: !4 = !DIFile(filename: "uninitialized.carbon", directory: "")
 // CHECK:STDOUT: !5 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !4, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !7 = !{!6}
-// CHECK:STDOUT: !8 = !DISubroutineType(types: !7)
-// CHECK:STDOUT: !9 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !4, line: 13, type: !8, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !10 = !DILocation(line: 14, column: 3, scope: !9)
-// CHECK:STDOUT: !12 = !DILocation(line: 15, column: 3, scope: !9)
-// CHECK:STDOUT: !14 = !DILocation(line: 16, column: 3, scope: !9)
-// CHECK:STDOUT: !16 = !DILocation(line: 17, column: 3, scope: !9)
-// CHECK:STDOUT: !18 = !DILocation(line: 18, column: 3, scope: !9)
-// CHECK:STDOUT: !20 = !DILocation(line: 19, column: 3, scope: !9)
-// CHECK:STDOUT: !22 = !DILocation(line: 13, column: 1, scope: !9)
+// CHECK:STDOUT: !8 = !{!6}
+// CHECK:STDOUT: !9 = !DISubroutineType(types: !8)
+// CHECK:STDOUT: !10 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !4, line: 13, type: !9, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !11 = !DILocation(line: 14, column: 3, scope: !10)
+// CHECK:STDOUT: !13 = !DILocation(line: 15, column: 3, scope: !10)
+// CHECK:STDOUT: !15 = !DILocation(line: 16, column: 3, scope: !10)
+// CHECK:STDOUT: !17 = !DILocation(line: 17, column: 3, scope: !10)
+// CHECK:STDOUT: !19 = !DILocation(line: 18, column: 3, scope: !10)
+// CHECK:STDOUT: !21 = !DILocation(line: 19, column: 3, scope: !10)
+// CHECK:STDOUT: !23 = !DILocation(line: 13, column: 1, scope: !10)
 // CHECK:STDOUT:

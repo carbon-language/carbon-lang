@@ -28,46 +28,46 @@ fn Run() {
 // CHECK:STDOUT: @tuple.80e.loc17_3 = internal constant { i32, i32, i32 } { i32 1, i32 2, i32 3 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @main() #0 !dbg !39 {
+// CHECK:STDOUT: define i32 @main() #0 !dbg !40 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %_.var.loc14 = alloca [1 x i32], align 4, !dbg !40
-// CHECK:STDOUT:   %_.var.loc15 = alloca [2 x double], align 8, !dbg !43
-// CHECK:STDOUT:   %_.var.loc16 = alloca [5 x {}], align 1, !dbg !46
-// CHECK:STDOUT:   %d.var = alloca { i32, i32, i32 }, align 4, !dbg !49
-// CHECK:STDOUT:   %_.var.loc18 = alloca [3 x i32], align 4, !dbg !52
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc14), !dbg !40
-// CHECK:STDOUT:   %.loc14_29.3.array.index = getelementptr inbounds i8, ptr %_.var.loc14, i64 0, !dbg !41
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %_.var.loc14, ptr align 4 @array.7dc.loc14_3, i64 4, i1 false), !dbg !40
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc15), !dbg !43
-// CHECK:STDOUT:   %.loc15_37.3.array.index = getelementptr inbounds i8, ptr %_.var.loc15, i64 0, !dbg !44
-// CHECK:STDOUT:   %.loc15_37.6.array.index = getelementptr inbounds i8, ptr %_.var.loc15, i64 8, !dbg !44
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var.loc15, ptr align 8 @array.38b.loc15_3, i64 16, i1 false), !dbg !43
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc16), !dbg !46
-// CHECK:STDOUT:   %.loc16_45.2.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
-// CHECK:STDOUT:   %.loc16_45.5.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
-// CHECK:STDOUT:   %.loc16_45.8.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
-// CHECK:STDOUT:   %.loc16_45.11.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
-// CHECK:STDOUT:   %.loc16_45.14.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !47
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %_.var.loc16, ptr align 1 @array.29b.loc16_3, i64 0, i1 false), !dbg !46
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %d.var), !dbg !49
-// CHECK:STDOUT:   %tuple.elem0.loc17.tuple.elem = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !50
-// CHECK:STDOUT:   %tuple.elem1.loc17.tuple.elem = getelementptr inbounds nuw i8, ptr %d.var, i64 4, !dbg !50
-// CHECK:STDOUT:   %tuple.elem2.loc17.tuple.elem = getelementptr inbounds nuw i8, ptr %d.var, i64 8, !dbg !50
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %d.var, ptr align 4 @tuple.80e.loc17_3, i64 12, i1 false), !dbg !49
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc18), !dbg !52
-// CHECK:STDOUT:   %tuple.elem0.loc18.tuple.elem = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !53
-// CHECK:STDOUT:   %.loc18_26.1 = load i32, ptr %tuple.elem0.loc18.tuple.elem, align 4, !dbg !53
-// CHECK:STDOUT:   %.loc18_26.2.array.index = getelementptr inbounds i8, ptr %_.var.loc18, i64 0, !dbg !53
-// CHECK:STDOUT:   store i32 %.loc18_26.1, ptr %.loc18_26.2.array.index, align 4, !dbg !53
-// CHECK:STDOUT:   %tuple.elem1.loc18.tuple.elem = getelementptr inbounds nuw i8, ptr %d.var, i64 4, !dbg !53
-// CHECK:STDOUT:   %.loc18_26.4 = load i32, ptr %tuple.elem1.loc18.tuple.elem, align 4, !dbg !53
-// CHECK:STDOUT:   %.loc18_26.5.array.index = getelementptr inbounds i8, ptr %_.var.loc18, i64 4, !dbg !53
-// CHECK:STDOUT:   store i32 %.loc18_26.4, ptr %.loc18_26.5.array.index, align 4, !dbg !53
-// CHECK:STDOUT:   %tuple.elem2.loc18.tuple.elem = getelementptr inbounds nuw i8, ptr %d.var, i64 8, !dbg !53
-// CHECK:STDOUT:   %.loc18_26.7 = load i32, ptr %tuple.elem2.loc18.tuple.elem, align 4, !dbg !53
-// CHECK:STDOUT:   %.loc18_26.8.array.index = getelementptr inbounds i8, ptr %_.var.loc18, i64 8, !dbg !53
-// CHECK:STDOUT:   store i32 %.loc18_26.7, ptr %.loc18_26.8.array.index, align 4, !dbg !53
-// CHECK:STDOUT:   ret i32 0, !dbg !55
+// CHECK:STDOUT:   %_.var.loc14 = alloca [1 x i32], align 4, !dbg !41
+// CHECK:STDOUT:   %_.var.loc15 = alloca [2 x double], align 8, !dbg !44
+// CHECK:STDOUT:   %_.var.loc16 = alloca [5 x {}], align 1, !dbg !47
+// CHECK:STDOUT:   %d.var = alloca { i32, i32, i32 }, align 4, !dbg !50
+// CHECK:STDOUT:   %_.var.loc18 = alloca [3 x i32], align 4, !dbg !53
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc14), !dbg !41
+// CHECK:STDOUT:   %.loc14_29.3.array.index = getelementptr inbounds i8, ptr %_.var.loc14, i64 0, !dbg !42
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %_.var.loc14, ptr align 4 @array.7dc.loc14_3, i64 4, i1 false), !dbg !41
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc15), !dbg !44
+// CHECK:STDOUT:   %.loc15_37.3.array.index = getelementptr inbounds i8, ptr %_.var.loc15, i64 0, !dbg !45
+// CHECK:STDOUT:   %.loc15_37.6.array.index = getelementptr inbounds i8, ptr %_.var.loc15, i64 8, !dbg !45
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var.loc15, ptr align 8 @array.38b.loc15_3, i64 16, i1 false), !dbg !44
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc16), !dbg !47
+// CHECK:STDOUT:   %.loc16_45.2.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !48
+// CHECK:STDOUT:   %.loc16_45.5.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !48
+// CHECK:STDOUT:   %.loc16_45.8.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !48
+// CHECK:STDOUT:   %.loc16_45.11.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !48
+// CHECK:STDOUT:   %.loc16_45.14.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !48
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %_.var.loc16, ptr align 1 @array.29b.loc16_3, i64 0, i1 false), !dbg !47
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %d.var), !dbg !50
+// CHECK:STDOUT:   %tuple.elem0.loc17.tuple.elem = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !51
+// CHECK:STDOUT:   %tuple.elem1.loc17.tuple.elem = getelementptr inbounds nuw i8, ptr %d.var, i64 4, !dbg !51
+// CHECK:STDOUT:   %tuple.elem2.loc17.tuple.elem = getelementptr inbounds nuw i8, ptr %d.var, i64 8, !dbg !51
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %d.var, ptr align 4 @tuple.80e.loc17_3, i64 12, i1 false), !dbg !50
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc18), !dbg !53
+// CHECK:STDOUT:   %tuple.elem0.loc18.tuple.elem = getelementptr inbounds nuw i8, ptr %d.var, i64 0, !dbg !54
+// CHECK:STDOUT:   %.loc18_26.1 = load i32, ptr %tuple.elem0.loc18.tuple.elem, align 4, !dbg !54
+// CHECK:STDOUT:   %.loc18_26.2.array.index = getelementptr inbounds i8, ptr %_.var.loc18, i64 0, !dbg !54
+// CHECK:STDOUT:   store i32 %.loc18_26.1, ptr %.loc18_26.2.array.index, align 4, !dbg !54
+// CHECK:STDOUT:   %tuple.elem1.loc18.tuple.elem = getelementptr inbounds nuw i8, ptr %d.var, i64 4, !dbg !54
+// CHECK:STDOUT:   %.loc18_26.4 = load i32, ptr %tuple.elem1.loc18.tuple.elem, align 4, !dbg !54
+// CHECK:STDOUT:   %.loc18_26.5.array.index = getelementptr inbounds i8, ptr %_.var.loc18, i64 4, !dbg !54
+// CHECK:STDOUT:   store i32 %.loc18_26.4, ptr %.loc18_26.5.array.index, align 4, !dbg !54
+// CHECK:STDOUT:   %tuple.elem2.loc18.tuple.elem = getelementptr inbounds nuw i8, ptr %d.var, i64 8, !dbg !54
+// CHECK:STDOUT:   %.loc18_26.7 = load i32, ptr %tuple.elem2.loc18.tuple.elem, align 4, !dbg !54
+// CHECK:STDOUT:   %.loc18_26.8.array.index = getelementptr inbounds i8, ptr %_.var.loc18, i64 8, !dbg !54
+// CHECK:STDOUT:   store i32 %.loc18_26.7, ptr %.loc18_26.8.array.index, align 4, !dbg !54
+// CHECK:STDOUT:   ret i32 0, !dbg !56
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -91,18 +91,18 @@ fn Run() {
 // CHECK:STDOUT: !34 = !DIFile(filename: "base.carbon", directory: "")
 // CHECK:STDOUT: !35 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !34, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !36 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !37 = !{!36}
-// CHECK:STDOUT: !38 = !DISubroutineType(types: !37)
-// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !34, line: 13, type: !38, spFlags: DISPFlagDefinition, unit: !35)
-// CHECK:STDOUT: !40 = !DILocation(line: 14, column: 3, scope: !39)
-// CHECK:STDOUT: !41 = !DILocation(line: 14, column: 26, scope: !39)
-// CHECK:STDOUT: !43 = !DILocation(line: 15, column: 3, scope: !39)
-// CHECK:STDOUT: !44 = !DILocation(line: 15, column: 26, scope: !39)
-// CHECK:STDOUT: !46 = !DILocation(line: 16, column: 3, scope: !39)
-// CHECK:STDOUT: !47 = !DILocation(line: 16, column: 25, scope: !39)
-// CHECK:STDOUT: !49 = !DILocation(line: 17, column: 3, scope: !39)
-// CHECK:STDOUT: !50 = !DILocation(line: 17, column: 28, scope: !39)
-// CHECK:STDOUT: !52 = !DILocation(line: 18, column: 3, scope: !39)
-// CHECK:STDOUT: !53 = !DILocation(line: 18, column: 26, scope: !39)
-// CHECK:STDOUT: !55 = !DILocation(line: 13, column: 1, scope: !39)
+// CHECK:STDOUT: !38 = !{!36}
+// CHECK:STDOUT: !39 = !DISubroutineType(types: !38)
+// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !34, line: 13, type: !39, spFlags: DISPFlagDefinition, unit: !35)
+// CHECK:STDOUT: !41 = !DILocation(line: 14, column: 3, scope: !40)
+// CHECK:STDOUT: !42 = !DILocation(line: 14, column: 26, scope: !40)
+// CHECK:STDOUT: !44 = !DILocation(line: 15, column: 3, scope: !40)
+// CHECK:STDOUT: !45 = !DILocation(line: 15, column: 26, scope: !40)
+// CHECK:STDOUT: !47 = !DILocation(line: 16, column: 3, scope: !40)
+// CHECK:STDOUT: !48 = !DILocation(line: 16, column: 25, scope: !40)
+// CHECK:STDOUT: !50 = !DILocation(line: 17, column: 3, scope: !40)
+// CHECK:STDOUT: !51 = !DILocation(line: 17, column: 28, scope: !40)
+// CHECK:STDOUT: !53 = !DILocation(line: 18, column: 3, scope: !40)
+// CHECK:STDOUT: !54 = !DILocation(line: 18, column: 26, scope: !40)
+// CHECK:STDOUT: !56 = !DILocation(line: 13, column: 1, scope: !40)
 // CHECK:STDOUT:

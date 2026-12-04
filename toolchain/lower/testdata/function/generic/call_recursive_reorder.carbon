@@ -36,51 +36,51 @@ fn M() {
 // CHECK:STDOUT: source_filename = "call_recursive_reorder.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CM.Main() #0 !dbg !9 {
+// CHECK:STDOUT: define void @_CM.Main() #0 !dbg !10 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %n.var = alloca i32, align 4, !dbg !10
-// CHECK:STDOUT:   %m.var = alloca double, align 8, !dbg !12
-// CHECK:STDOUT:   %b.var = alloca i1, align 1, !dbg !14
-// CHECK:STDOUT:   %ptr_i32.var = alloca ptr, align 8, !dbg !16
-// CHECK:STDOUT:   %ptr_f64.var = alloca ptr, align 8, !dbg !20
-// CHECK:STDOUT:   %ptr_bool.var = alloca ptr, align 8, !dbg !24
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %n.var), !dbg !10
-// CHECK:STDOUT:   store i32 0, ptr %n.var, align 4, !dbg !10
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %m.var), !dbg !12
-// CHECK:STDOUT:   store double 1.000000e+00, ptr %m.var, align 8, !dbg !12
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !14
-// CHECK:STDOUT:   store i8 0, ptr %b.var, align 1, !dbg !14
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ptr_i32.var), !dbg !16
-// CHECK:STDOUT:   store ptr %n.var, ptr %ptr_i32.var, align 8, !dbg !16
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ptr_f64.var), !dbg !20
-// CHECK:STDOUT:   store ptr %m.var, ptr %ptr_f64.var, align 8, !dbg !20
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ptr_bool.var), !dbg !24
-// CHECK:STDOUT:   store ptr %b.var, ptr %ptr_bool.var, align 8, !dbg !24
-// CHECK:STDOUT:   %.loc30_5 = load ptr, ptr %ptr_i32.var, align 8, !dbg !28
-// CHECK:STDOUT:   %.loc30_14 = load ptr, ptr %ptr_bool.var, align 8, !dbg !29
-// CHECK:STDOUT:   %F.call.loc30 = call i32 @_CF.Main.97e933e3a3e841e9(ptr %.loc30_5, ptr %.loc30_14, i32 0), !dbg !30
-// CHECK:STDOUT:   %.loc31_5 = load ptr, ptr %ptr_f64.var, align 8, !dbg !34
-// CHECK:STDOUT:   %.loc31_14 = load ptr, ptr %ptr_bool.var, align 8, !dbg !35
-// CHECK:STDOUT:   %F.call.loc31 = call i32 @_CF.Main.97e933e3a3e841e9(ptr %.loc31_5, ptr %.loc31_14, i32 0), !dbg !36
-// CHECK:STDOUT:   ret void, !dbg !37
+// CHECK:STDOUT:   %n.var = alloca i32, align 4, !dbg !11
+// CHECK:STDOUT:   %m.var = alloca double, align 8, !dbg !13
+// CHECK:STDOUT:   %b.var = alloca i1, align 1, !dbg !15
+// CHECK:STDOUT:   %ptr_i32.var = alloca ptr, align 8, !dbg !17
+// CHECK:STDOUT:   %ptr_f64.var = alloca ptr, align 8, !dbg !21
+// CHECK:STDOUT:   %ptr_bool.var = alloca ptr, align 8, !dbg !25
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %n.var), !dbg !11
+// CHECK:STDOUT:   store i32 0, ptr %n.var, align 4, !dbg !11
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %m.var), !dbg !13
+// CHECK:STDOUT:   store double 1.000000e+00, ptr %m.var, align 8, !dbg !13
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !15
+// CHECK:STDOUT:   store i8 0, ptr %b.var, align 1, !dbg !15
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ptr_i32.var), !dbg !17
+// CHECK:STDOUT:   store ptr %n.var, ptr %ptr_i32.var, align 8, !dbg !17
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ptr_f64.var), !dbg !21
+// CHECK:STDOUT:   store ptr %m.var, ptr %ptr_f64.var, align 8, !dbg !21
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ptr_bool.var), !dbg !25
+// CHECK:STDOUT:   store ptr %b.var, ptr %ptr_bool.var, align 8, !dbg !25
+// CHECK:STDOUT:   %.loc30_5 = load ptr, ptr %ptr_i32.var, align 8, !dbg !29
+// CHECK:STDOUT:   %.loc30_14 = load ptr, ptr %ptr_bool.var, align 8, !dbg !30
+// CHECK:STDOUT:   %F.call.loc30 = call i32 @_CF.Main.97e933e3a3e841e9(ptr %.loc30_5, ptr %.loc30_14, i32 0), !dbg !31
+// CHECK:STDOUT:   %.loc31_5 = load ptr, ptr %ptr_f64.var, align 8, !dbg !35
+// CHECK:STDOUT:   %.loc31_14 = load ptr, ptr %ptr_bool.var, align 8, !dbg !36
+// CHECK:STDOUT:   %F.call.loc31 = call i32 @_CF.Main.97e933e3a3e841e9(ptr %.loc31_5, ptr %.loc31_14, i32 0), !dbg !37
+// CHECK:STDOUT:   ret void, !dbg !38
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CF.Main.97e933e3a3e841e9(ptr %x, ptr %y, i32 %count) #0 !dbg !38 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CF.Main.97e933e3a3e841e9(ptr %x, ptr %y, i32 %count) #0 !dbg !39 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call = icmp sgt i32 %count, 2, !dbg !47
-// CHECK:STDOUT:   br i1 %Int.as.OrderedWith.impl.Greater.call, label %if.then, label %if.else, !dbg !48
+// CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call = icmp sgt i32 %count, 2, !dbg !48
+// CHECK:STDOUT:   br i1 %Int.as.OrderedWith.impl.Greater.call, label %if.then, label %if.else, !dbg !49
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.then:                                          ; preds = %entry
-// CHECK:STDOUT:   ret i32 %count, !dbg !50
+// CHECK:STDOUT:   ret i32 %count, !dbg !51
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %count, 1, !dbg !53
-// CHECK:STDOUT:   %F.call = call i32 @_CF.Main.97e933e3a3e841e9(ptr %y, ptr %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !54
-// CHECK:STDOUT:   ret i32 %F.call, !dbg !55
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %count, 1, !dbg !54
+// CHECK:STDOUT:   %F.call = call i32 @_CF.Main.97e933e3a3e841e9(ptr %y, ptr %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !55
+// CHECK:STDOUT:   ret i32 %F.call, !dbg !56
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
@@ -98,34 +98,34 @@ fn M() {
 // CHECK:STDOUT: !4 = !DIFile(filename: "call_recursive_reorder.carbon", directory: "")
 // CHECK:STDOUT: !5 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !4, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !7 = !{null}
-// CHECK:STDOUT: !8 = !DISubroutineType(types: !7)
-// CHECK:STDOUT: !9 = distinct !DISubprogram(name: "M", linkageName: "_CM.Main", scope: null, file: !4, line: 22, type: !8, spFlags: DISPFlagDefinition, unit: !5)
-// CHECK:STDOUT: !10 = !DILocation(line: 23, column: 3, scope: !9)
-// CHECK:STDOUT: !12 = !DILocation(line: 24, column: 3, scope: !9)
-// CHECK:STDOUT: !14 = !DILocation(line: 25, column: 3, scope: !9)
-// CHECK:STDOUT: !16 = !DILocation(line: 26, column: 3, scope: !9)
-// CHECK:STDOUT: !20 = !DILocation(line: 27, column: 3, scope: !9)
-// CHECK:STDOUT: !24 = !DILocation(line: 28, column: 3, scope: !9)
-// CHECK:STDOUT: !28 = !DILocation(line: 30, column: 5, scope: !9)
-// CHECK:STDOUT: !29 = !DILocation(line: 30, column: 14, scope: !9)
-// CHECK:STDOUT: !30 = !DILocation(line: 30, column: 3, scope: !9)
-// CHECK:STDOUT: !31 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
-// CHECK:STDOUT: !32 = !{!6, !31, !31, !6}
-// CHECK:STDOUT: !33 = !DISubroutineType(types: !32)
-// CHECK:STDOUT: !34 = !DILocation(line: 31, column: 5, scope: !9)
-// CHECK:STDOUT: !35 = !DILocation(line: 31, column: 14, scope: !9)
-// CHECK:STDOUT: !36 = !DILocation(line: 31, column: 3, scope: !9)
-// CHECK:STDOUT: !37 = !DILocation(line: 22, column: 1, scope: !9)
-// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.97e933e3a3e841e9", scope: null, file: !4, line: 15, type: !33, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !56)
-// CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !31)
-// CHECK:STDOUT: !40 = !DILocalVariable(arg: 2, scope: !38, type: !31)
-// CHECK:STDOUT: !41 = !DILocalVariable(arg: 3, scope: !38, type: !6)
-// CHECK:STDOUT: !47 = !DILocation(line: 16, column: 7, scope: !38)
-// CHECK:STDOUT: !48 = !DILocation(line: 16, column: 6, scope: !38)
-// CHECK:STDOUT: !50 = !DILocation(line: 17, column: 5, scope: !38)
-// CHECK:STDOUT: !53 = !DILocation(line: 19, column: 18, scope: !38)
-// CHECK:STDOUT: !54 = !DILocation(line: 19, column: 10, scope: !38)
-// CHECK:STDOUT: !55 = !DILocation(line: 19, column: 3, scope: !38)
-// CHECK:STDOUT: !56 = !{!39, !40, !41}
+// CHECK:STDOUT: !8 = !{null}
+// CHECK:STDOUT: !9 = !DISubroutineType(types: !8)
+// CHECK:STDOUT: !10 = distinct !DISubprogram(name: "M", linkageName: "_CM.Main", scope: null, file: !4, line: 22, type: !9, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !11 = !DILocation(line: 23, column: 3, scope: !10)
+// CHECK:STDOUT: !13 = !DILocation(line: 24, column: 3, scope: !10)
+// CHECK:STDOUT: !15 = !DILocation(line: 25, column: 3, scope: !10)
+// CHECK:STDOUT: !17 = !DILocation(line: 26, column: 3, scope: !10)
+// CHECK:STDOUT: !21 = !DILocation(line: 27, column: 3, scope: !10)
+// CHECK:STDOUT: !25 = !DILocation(line: 28, column: 3, scope: !10)
+// CHECK:STDOUT: !29 = !DILocation(line: 30, column: 5, scope: !10)
+// CHECK:STDOUT: !30 = !DILocation(line: 30, column: 14, scope: !10)
+// CHECK:STDOUT: !31 = !DILocation(line: 30, column: 3, scope: !10)
+// CHECK:STDOUT: !32 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !33 = !{!6, !32, !32, !6}
+// CHECK:STDOUT: !34 = !DISubroutineType(types: !33)
+// CHECK:STDOUT: !35 = !DILocation(line: 31, column: 5, scope: !10)
+// CHECK:STDOUT: !36 = !DILocation(line: 31, column: 14, scope: !10)
+// CHECK:STDOUT: !37 = !DILocation(line: 31, column: 3, scope: !10)
+// CHECK:STDOUT: !38 = !DILocation(line: 22, column: 1, scope: !10)
+// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.97e933e3a3e841e9", scope: null, file: !4, line: 15, type: !34, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !57)
+// CHECK:STDOUT: !40 = !DILocalVariable(arg: 1, scope: !39, type: !32)
+// CHECK:STDOUT: !41 = !DILocalVariable(arg: 2, scope: !39, type: !32)
+// CHECK:STDOUT: !42 = !DILocalVariable(arg: 3, scope: !39, type: !6)
+// CHECK:STDOUT: !48 = !DILocation(line: 16, column: 7, scope: !39)
+// CHECK:STDOUT: !49 = !DILocation(line: 16, column: 6, scope: !39)
+// CHECK:STDOUT: !51 = !DILocation(line: 17, column: 5, scope: !39)
+// CHECK:STDOUT: !54 = !DILocation(line: 19, column: 18, scope: !39)
+// CHECK:STDOUT: !55 = !DILocation(line: 19, column: 10, scope: !39)
+// CHECK:STDOUT: !56 = !DILocation(line: 19, column: 3, scope: !39)
+// CHECK:STDOUT: !57 = !{!40, !41, !42}
 // CHECK:STDOUT:

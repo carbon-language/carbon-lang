@@ -24,23 +24,23 @@ fn Run() -> i32 {
 // CHECK:STDOUT: @struct.242.loc14_3 = internal constant <{ double, i32 }> <{ double 0.000000e+00, i32 1 }>
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define i32 @main() #0 !dbg !39 {
+// CHECK:STDOUT: define i32 @main() #0 !dbg !40 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %x.var = alloca <{ double, i32 }>, align 8, !dbg !42
-// CHECK:STDOUT:   %y.var = alloca i32, align 4, !dbg !45
-// CHECK:STDOUT:   %_.var = alloca i32, align 4, !dbg !48
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %x.var), !dbg !42
-// CHECK:STDOUT:   %.loc14_48.3.a = getelementptr inbounds nuw i8, ptr %x.var, i64 0, !dbg !43
-// CHECK:STDOUT:   %.loc14_48.6.b = getelementptr inbounds nuw i8, ptr %x.var, i64 8, !dbg !43
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %x.var, ptr align 8 @struct.242.loc14_3, i64 12, i1 false), !dbg !42
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %y.var), !dbg !45
-// CHECK:STDOUT:   %.loc15_17.1.b = getelementptr inbounds nuw i8, ptr %x.var, i64 8, !dbg !46
-// CHECK:STDOUT:   %.loc15_17.2 = load i32, ptr %.loc15_17.1.b, align 4, !dbg !46
-// CHECK:STDOUT:   store i32 %.loc15_17.2, ptr %y.var, align 4, !dbg !45
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !48
-// CHECK:STDOUT:   %.loc16 = load i32, ptr %y.var, align 4, !dbg !49
-// CHECK:STDOUT:   store i32 %.loc16, ptr %_.var, align 4, !dbg !48
-// CHECK:STDOUT:   ret i32 0, !dbg !51
+// CHECK:STDOUT:   %x.var = alloca <{ double, i32 }>, align 8, !dbg !43
+// CHECK:STDOUT:   %y.var = alloca i32, align 4, !dbg !46
+// CHECK:STDOUT:   %_.var = alloca i32, align 4, !dbg !49
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %x.var), !dbg !43
+// CHECK:STDOUT:   %.loc14_48.3.a = getelementptr inbounds nuw i8, ptr %x.var, i64 0, !dbg !44
+// CHECK:STDOUT:   %.loc14_48.6.b = getelementptr inbounds nuw i8, ptr %x.var, i64 8, !dbg !44
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %x.var, ptr align 8 @struct.242.loc14_3, i64 12, i1 false), !dbg !43
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %y.var), !dbg !46
+// CHECK:STDOUT:   %.loc15_17.1.b = getelementptr inbounds nuw i8, ptr %x.var, i64 8, !dbg !47
+// CHECK:STDOUT:   %.loc15_17.2 = load i32, ptr %.loc15_17.1.b, align 4, !dbg !47
+// CHECK:STDOUT:   store i32 %.loc15_17.2, ptr %y.var, align 4, !dbg !46
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !49
+// CHECK:STDOUT:   %.loc16 = load i32, ptr %y.var, align 4, !dbg !50
+// CHECK:STDOUT:   store i32 %.loc16, ptr %_.var, align 4, !dbg !49
+// CHECK:STDOUT:   ret i32 0, !dbg !52
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -63,14 +63,14 @@ fn Run() -> i32 {
 // CHECK:STDOUT: !34 = !DIFile(filename: "member_access.carbon", directory: "")
 // CHECK:STDOUT: !35 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !34, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !36 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !37 = !{!36}
-// CHECK:STDOUT: !38 = !DISubroutineType(types: !37)
-// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !34, line: 13, type: !38, spFlags: DISPFlagDefinition, unit: !35)
-// CHECK:STDOUT: !42 = !DILocation(line: 14, column: 3, scope: !39)
-// CHECK:STDOUT: !43 = !DILocation(line: 14, column: 31, scope: !39)
-// CHECK:STDOUT: !45 = !DILocation(line: 15, column: 3, scope: !39)
-// CHECK:STDOUT: !46 = !DILocation(line: 15, column: 16, scope: !39)
-// CHECK:STDOUT: !48 = !DILocation(line: 16, column: 3, scope: !39)
-// CHECK:STDOUT: !49 = !DILocation(line: 16, column: 16, scope: !39)
-// CHECK:STDOUT: !51 = !DILocation(line: 17, column: 3, scope: !39)
+// CHECK:STDOUT: !38 = !{!36}
+// CHECK:STDOUT: !39 = !DISubroutineType(types: !38)
+// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !34, line: 13, type: !39, spFlags: DISPFlagDefinition, unit: !35)
+// CHECK:STDOUT: !43 = !DILocation(line: 14, column: 3, scope: !40)
+// CHECK:STDOUT: !44 = !DILocation(line: 14, column: 31, scope: !40)
+// CHECK:STDOUT: !46 = !DILocation(line: 15, column: 3, scope: !40)
+// CHECK:STDOUT: !47 = !DILocation(line: 15, column: 16, scope: !40)
+// CHECK:STDOUT: !49 = !DILocation(line: 16, column: 3, scope: !40)
+// CHECK:STDOUT: !50 = !DILocation(line: 16, column: 16, scope: !40)
+// CHECK:STDOUT: !52 = !DILocation(line: 17, column: 3, scope: !40)
 // CHECK:STDOUT:

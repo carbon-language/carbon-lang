@@ -37,25 +37,25 @@ fn F() {
 // CHECK:STDOUT: @array.33a.loc22_3 = internal constant [6 x double] [double 9.000000e-01, double 8.000000e+00, double 8.000000e+01, double 1.000000e+07, double 1.000000e+08, double 1.000000e-08]
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CF.Main() #0 !dbg !39 {
+// CHECK:STDOUT: define void @_CF.Main() #0 !dbg !40 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %_.var.loc16 = alloca [4 x i32], align 4, !dbg !40
-// CHECK:STDOUT:   %_.var.loc22 = alloca [6 x double], align 8, !dbg !43
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc16), !dbg !40
-// CHECK:STDOUT:   %.loc21_3.3.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !41
-// CHECK:STDOUT:   %.loc21_3.6.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 4, !dbg !41
-// CHECK:STDOUT:   %.loc21_3.9.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 8, !dbg !41
-// CHECK:STDOUT:   %.loc21_3.12.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 12, !dbg !41
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %_.var.loc16, ptr align 4 @array.e93.loc16_3, i64 16, i1 false), !dbg !40
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc22), !dbg !43
-// CHECK:STDOUT:   %.loc29_3.3.array.index = getelementptr inbounds i8, ptr %_.var.loc22, i64 0, !dbg !44
-// CHECK:STDOUT:   %.loc29_3.6.array.index = getelementptr inbounds i8, ptr %_.var.loc22, i64 8, !dbg !44
-// CHECK:STDOUT:   %.loc29_3.9.array.index = getelementptr inbounds i8, ptr %_.var.loc22, i64 16, !dbg !44
-// CHECK:STDOUT:   %.loc29_3.12.array.index = getelementptr inbounds i8, ptr %_.var.loc22, i64 24, !dbg !44
-// CHECK:STDOUT:   %.loc29_3.15.array.index = getelementptr inbounds i8, ptr %_.var.loc22, i64 32, !dbg !44
-// CHECK:STDOUT:   %.loc29_3.18.array.index = getelementptr inbounds i8, ptr %_.var.loc22, i64 40, !dbg !44
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var.loc22, ptr align 8 @array.33a.loc22_3, i64 48, i1 false), !dbg !43
-// CHECK:STDOUT:   ret void, !dbg !46
+// CHECK:STDOUT:   %_.var.loc16 = alloca [4 x i32], align 4, !dbg !41
+// CHECK:STDOUT:   %_.var.loc22 = alloca [6 x double], align 8, !dbg !44
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc16), !dbg !41
+// CHECK:STDOUT:   %.loc21_3.3.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 0, !dbg !42
+// CHECK:STDOUT:   %.loc21_3.6.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 4, !dbg !42
+// CHECK:STDOUT:   %.loc21_3.9.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 8, !dbg !42
+// CHECK:STDOUT:   %.loc21_3.12.array.index = getelementptr inbounds i8, ptr %_.var.loc16, i64 12, !dbg !42
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %_.var.loc16, ptr align 4 @array.e93.loc16_3, i64 16, i1 false), !dbg !41
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc22), !dbg !44
+// CHECK:STDOUT:   %.loc29_3.3.array.index = getelementptr inbounds i8, ptr %_.var.loc22, i64 0, !dbg !45
+// CHECK:STDOUT:   %.loc29_3.6.array.index = getelementptr inbounds i8, ptr %_.var.loc22, i64 8, !dbg !45
+// CHECK:STDOUT:   %.loc29_3.9.array.index = getelementptr inbounds i8, ptr %_.var.loc22, i64 16, !dbg !45
+// CHECK:STDOUT:   %.loc29_3.12.array.index = getelementptr inbounds i8, ptr %_.var.loc22, i64 24, !dbg !45
+// CHECK:STDOUT:   %.loc29_3.15.array.index = getelementptr inbounds i8, ptr %_.var.loc22, i64 32, !dbg !45
+// CHECK:STDOUT:   %.loc29_3.18.array.index = getelementptr inbounds i8, ptr %_.var.loc22, i64 40, !dbg !45
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %_.var.loc22, ptr align 8 @array.33a.loc22_3, i64 48, i1 false), !dbg !44
+// CHECK:STDOUT:   ret void, !dbg !47
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -78,12 +78,12 @@ fn F() {
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
 // CHECK:STDOUT: !34 = !DIFile(filename: "numeric_literals.carbon", directory: "")
 // CHECK:STDOUT: !35 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !34, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !37 = !{null}
-// CHECK:STDOUT: !38 = !DISubroutineType(types: !37)
-// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !34, line: 13, type: !38, spFlags: DISPFlagDefinition, unit: !35)
-// CHECK:STDOUT: !40 = !DILocation(line: 16, column: 3, scope: !39)
-// CHECK:STDOUT: !41 = !DILocation(line: 16, column: 26, scope: !39)
-// CHECK:STDOUT: !43 = !DILocation(line: 22, column: 3, scope: !39)
-// CHECK:STDOUT: !44 = !DILocation(line: 22, column: 26, scope: !39)
-// CHECK:STDOUT: !46 = !DILocation(line: 13, column: 1, scope: !39)
+// CHECK:STDOUT: !38 = !{null}
+// CHECK:STDOUT: !39 = !DISubroutineType(types: !38)
+// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !34, line: 13, type: !39, spFlags: DISPFlagDefinition, unit: !35)
+// CHECK:STDOUT: !41 = !DILocation(line: 16, column: 3, scope: !40)
+// CHECK:STDOUT: !42 = !DILocation(line: 16, column: 26, scope: !40)
+// CHECK:STDOUT: !44 = !DILocation(line: 22, column: 3, scope: !40)
+// CHECK:STDOUT: !45 = !DILocation(line: 22, column: 26, scope: !40)
+// CHECK:STDOUT: !47 = !DILocation(line: 13, column: 1, scope: !40)
 // CHECK:STDOUT:
