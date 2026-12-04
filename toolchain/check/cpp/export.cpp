@@ -240,7 +240,15 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
   auto clang_loc = GetCppLocation(context, loc_id);
 
   const auto& generic = context.generics().Get(generic_id);
-  auto bindings = context.inst_blocks().Get(generic.bindings_id);
+  auto bindings = llvm::map_range(
+      context.inst_blocks().Get(generic.bindings_id), [&](auto binding_id) {
+        return context.constant_values().GetConstantInstId(binding_id);
+      });
+  // An invalid binding has already been diagnosed. Stop before registering
+  // any parameters so a failed export leaves no partial bindings behind.
+  if (llvm::is_contained(bindings, SemIR::ErrorInst::InstId)) {
+    return nullptr;
+  }
   llvm::SmallVector<clang::NamedDecl*> template_param_decls;
 
   // Create `clang::TemplateTypeParmDecl`s for each of the generic's bindings.
@@ -249,8 +257,6 @@ static auto ExportGenericBindings(Context& context, SemIR::LocId loc_id,
   // and only include the bindings introduced in the inner generic here. See
   // `fail_todo_enclosing_generic.carbon`.
   for (auto binding_inst_id : bindings) {
-    binding_inst_id =
-        context.constant_values().GetConstantInstId(binding_inst_id);
     auto symbolic_binding =
         context.insts().GetAs<SemIR::SymbolicBinding>(binding_inst_id);
 
