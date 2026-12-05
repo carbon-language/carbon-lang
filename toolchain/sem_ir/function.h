@@ -45,10 +45,13 @@ struct FunctionFields {
     // can be used to find the corresponding C++ function, which will have the
     // same mangled name.
     //
-    // `special_function_kind_data` is the `InstId` of the wrapped function. If
-    // the wrapped function is in Carbon, the Carbon version of the thunk will
-    // be a definition. If the wrapped function is in C++, the C++ version of
-    // the thunk will be a definition.
+    // `special_function_kind_data` is the corresponding `ThunkId`, whose
+    // `callee_id` is the `InstId` of the wrapped function and whose
+    // `specific_id`
+    // is the specific of the wrapped function if it is generic. If the wrapped
+    // function is in Carbon, the Carbon version of the thunk will be a
+    // definition. If the wrapped function is in C++, the C++ version of the
+    // thunk will be a definition.
     CppThunk,
     // A function that was imported from C++, for which we generated a
     // `CppThunk`. `special_function_kind_data` is the `InstId` of that thunk.
@@ -210,7 +213,7 @@ struct FunctionFields {
 
   // Data that is specific to the special function kind. Use
   // `non_generated_builtin_function_kind()`, `generated_function_id()`,
-  // `thunk_decl_id()` or `cpp_thunk_decl_id()` to access this.
+  // `thunk_id()`, `cpp_thunk_id()`, or `cpp_thunk_decl_id()` to access this.
   AnyRawId special_function_kind_data = AnyRawId(AnyRawId::NoneIndex);
 
   // The following members are accumulated throughout the function definition.
@@ -298,9 +301,8 @@ struct Function : public EntityWithParamsBase,
         cpp_thunk_decl_id_val.has_value()) {
       out << ", cpp_thunk_decl: " << cpp_thunk_decl_id_val;
     }
-    if (auto cpp_thunk_callee_val = cpp_thunk_callee();
-        cpp_thunk_callee_val.has_value()) {
-      out << ", cpp_thunk_callee: " << cpp_thunk_callee_val;
+    if (auto cpp_thunk_id_val = cpp_thunk_id(); cpp_thunk_id_val.has_value()) {
+      out << ", cpp_thunk: " << cpp_thunk_id_val;
     }
     if (interface_modifier != InterfaceModifier::None) {
       out << ", interface_modifier: " << interface_modifier;
@@ -352,11 +354,12 @@ struct Function : public EntityWithParamsBase,
                : InstId::None;
   }
 
-  // Gets the `InstId` of the C++ function called by this thunk.
-  auto cpp_thunk_callee() const -> InstId {
+  // Returns the ThunkId for this C++ thunk function, or None if it's not a
+  // C++ thunk.
+  auto cpp_thunk_id() const -> ThunkId {
     return special_function_kind == SpecialFunctionKind::CppThunk
-               ? InstId(special_function_kind_data.index)
-               : InstId::None;
+               ? ThunkId(special_function_kind_data.index)
+               : ThunkId::None;
   }
 
   // Gets the BuiltinFunctionKind for the function, if it has one. This applies
@@ -431,11 +434,11 @@ struct Function : public EntityWithParamsBase,
     special_function_kind_data = AnyRawId(thunk_id.index);
   }
 
-  // Sets that this function is a thunk for a C++ function.
-  auto SetCppThunk(InstId decl_id) -> void {
+  // Sets that this function is a C++ interop thunk.
+  auto SetCppThunk(ThunkId thunk_id) -> void {
     CARBON_CHECK(special_function_kind == SpecialFunctionKind::None);
     special_function_kind = SpecialFunctionKind::CppThunk;
-    special_function_kind_data = AnyRawId(decl_id.index);
+    special_function_kind_data = AnyRawId(thunk_id.index);
   }
 
   // Sets that this function is a thunk for a C++ function pointer.

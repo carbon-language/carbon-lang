@@ -177,7 +177,7 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMethod__carbon_thunk.C.Main(ptr noundef nonnull align 1 %self) #2 !dbg !37 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMethod:cpp_thunk.C.Main"(ptr noundef nonnull align 1 %self) #2 !dbg !37 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMethod.C.Main(ptr %self), !dbg !40
 // CHECK:STDOUT:   ret void, !dbg !40
@@ -220,7 +220,7 @@ fn F() {
 // CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !8)
 // CHECK:STDOUT: !35 = !DILocation(line: 5, column: 1, scope: !33)
 // CHECK:STDOUT: !36 = !{!34}
-// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "Method__carbon_thunk", linkageName: "_CMethod__carbon_thunk.C.Main", scope: null, file: !27, line: 14, type: !10, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !41)
+// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "Method", linkageName: "_CMethod:cpp_thunk.C.Main", scope: null, file: !27, line: 14, type: !10, spFlags: DISPFlagDefinition, unit: !28, retainedNodes: !41)
 // CHECK:STDOUT: !38 = !DILocalVariable(arg: 1, scope: !37, type: !8)
 // CHECK:STDOUT: !40 = !DILocation(line: 6, column: 3, scope: !37)
 // CHECK:STDOUT: !41 = !{!38}
@@ -251,7 +251,7 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMethod__carbon_thunk.C.Main(ptr noundef nonnull align 1 %self) #2 !dbg !52 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMethod:cpp_thunk.C.Main"(ptr noundef nonnull align 1 %self) #2 !dbg !52 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMethod.C.Main(ptr %self), !dbg !54
 // CHECK:STDOUT:   ret void, !dbg !54
@@ -319,7 +319,7 @@ fn F() {
 // CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !8)
 // CHECK:STDOUT: !50 = !DILocation(line: 5, column: 1, scope: !48)
 // CHECK:STDOUT: !51 = !{!49}
-// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "Method__carbon_thunk", linkageName: "_CMethod__carbon_thunk.C.Main", scope: null, file: !42, line: 6, type: !10, spFlags: DISPFlagDefinition, unit: !43, retainedNodes: !55)
+// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "Method", linkageName: "_CMethod:cpp_thunk.C.Main", scope: null, file: !42, line: 6, type: !10, spFlags: DISPFlagDefinition, unit: !43, retainedNodes: !55)
 // CHECK:STDOUT: !53 = !DILocalVariable(arg: 1, scope: !52, type: !8)
 // CHECK:STDOUT: !54 = !DILocation(line: 6, column: 3, scope: !52)
 // CHECK:STDOUT: !55 = !{!53}

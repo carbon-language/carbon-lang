@@ -188,7 +188,7 @@ fn G() {
 // CHECK:STDOUT:   %.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !79
 // CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !79
-// CHECK:STDOUT:   call void @_CCallLayoutA__carbon_thunk.Main(ptr noundef %1)
+// CHECK:STDOUT:   call void @"_CCallLayoutA:cpp_thunk.Main"(ptr noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -222,7 +222,7 @@ fn G() {
 // CHECK:STDOUT:   %.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !81
 // CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !81
-// CHECK:STDOUT:   call void @_CCallLayoutB__carbon_thunk.Main(ptr noundef %1)
+// CHECK:STDOUT:   call void @"_CCallLayoutB:cpp_thunk.Main"(ptr noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -256,7 +256,7 @@ fn G() {
 // CHECK:STDOUT:   %.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !83
 // CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !83
-// CHECK:STDOUT:   call void @_CCallLayoutC__carbon_thunk.Main(ptr noundef %1)
+// CHECK:STDOUT:   call void @"_CCallLayoutC:cpp_thunk.Main"(ptr noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -284,7 +284,7 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCallLayoutA__carbon_thunk.Main(ptr noundef %_) #5 !dbg !58 {
+// CHECK:STDOUT: define linkonce_odr void @"_CCallLayoutA:cpp_thunk.Main"(ptr noundef %_) #5 !dbg !58 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CCallLayoutA.Main(ptr %_), !dbg !60
 // CHECK:STDOUT:   ret void, !dbg !60
@@ -297,7 +297,7 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCallLayoutB__carbon_thunk.Main(ptr noundef %_) #5 !dbg !66 {
+// CHECK:STDOUT: define linkonce_odr void @"_CCallLayoutB:cpp_thunk.Main"(ptr noundef %_) #5 !dbg !66 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CCallLayoutB.Main(ptr %_), !dbg !68
 // CHECK:STDOUT:   ret void, !dbg !68
@@ -310,7 +310,7 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCallLayoutC__carbon_thunk.Main(ptr noundef %_) #5 !dbg !74 {
+// CHECK:STDOUT: define linkonce_odr void @"_CCallLayoutC:cpp_thunk.Main"(ptr noundef %_) #5 !dbg !74 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CCallLayoutC.Main(ptr %_), !dbg !76
 // CHECK:STDOUT:   ret void, !dbg !76
@@ -352,7 +352,7 @@ fn G() {
 // CHECK:STDOUT: !55 = !DILocalVariable(arg: 1, scope: !54, type: !51)
 // CHECK:STDOUT: !56 = !DILocation(line: 6, column: 1, scope: !54)
 // CHECK:STDOUT: !57 = !{!55}
-// CHECK:STDOUT: !58 = distinct !DISubprogram(name: "CallLayoutA__carbon_thunk", linkageName: "_CCallLayoutA__carbon_thunk.Main", scope: null, file: !49, line: 21, type: !53, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !61)
+// CHECK:STDOUT: !58 = distinct !DISubprogram(name: "CallLayoutA", linkageName: "_CCallLayoutA:cpp_thunk.Main", scope: null, file: !49, line: 21, type: !53, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !61)
 // CHECK:STDOUT: !59 = !DILocalVariable(arg: 1, scope: !58, type: !51)
 // CHECK:STDOUT: !60 = !DILocation(line: 21, column: 1, scope: !58)
 // CHECK:STDOUT: !61 = !{!59}
@@ -360,7 +360,7 @@ fn G() {
 // CHECK:STDOUT: !63 = !DILocalVariable(arg: 1, scope: !62, type: !51)
 // CHECK:STDOUT: !64 = !DILocation(line: 11, column: 1, scope: !62)
 // CHECK:STDOUT: !65 = !{!63}
-// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "CallLayoutB__carbon_thunk", linkageName: "_CCallLayoutB__carbon_thunk.Main", scope: null, file: !49, line: 22, type: !53, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !69)
+// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "CallLayoutB", linkageName: "_CCallLayoutB:cpp_thunk.Main", scope: null, file: !49, line: 22, type: !53, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !69)
 // CHECK:STDOUT: !67 = !DILocalVariable(arg: 1, scope: !66, type: !51)
 // CHECK:STDOUT: !68 = !DILocation(line: 22, column: 1, scope: !66)
 // CHECK:STDOUT: !69 = !{!67}
@@ -368,7 +368,7 @@ fn G() {
 // CHECK:STDOUT: !71 = !DILocalVariable(arg: 1, scope: !70, type: !51)
 // CHECK:STDOUT: !72 = !DILocation(line: 16, column: 1, scope: !70)
 // CHECK:STDOUT: !73 = !{!71}
-// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "CallLayoutC__carbon_thunk", linkageName: "_CCallLayoutC__carbon_thunk.Main", scope: null, file: !49, line: 23, type: !53, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !77)
+// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "CallLayoutC", linkageName: "_CCallLayoutC:cpp_thunk.Main", scope: null, file: !49, line: 23, type: !53, spFlags: DISPFlagDefinition, unit: !50, retainedNodes: !77)
 // CHECK:STDOUT: !75 = !DILocalVariable(arg: 1, scope: !74, type: !51)
 // CHECK:STDOUT: !76 = !DILocation(line: 23, column: 1, scope: !74)
 // CHECK:STDOUT: !77 = !{!75}
