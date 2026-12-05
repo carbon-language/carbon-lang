@@ -1899,27 +1899,22 @@ auto ExportFunctionSpecializationToCpp(
   if (specific_id == SemIR::SpecificId::None) {
     return false;
   }
+  if (!ResolveReturnTypeInSpecific(context, loc_id, target_function,
+                                   specific_id)) {
+    return false;
+  }
+
   auto* decl_context = function_template_decl->getDeclContext();
   FunctionInfo target(context, target_function_decl.function_id, specific_id,
                       SemIR::SpecificId::None, target_function, decl_context,
                       llvm::isa<clang::CXXConstructorDecl>(
                           function_template_decl->getTemplatedDecl()));
 
-  if (!ResolveReturnTypeInSpecific(context, loc_id, target.function,
-                                   specific_id)) {
-    return false;
-  }
   // This name is appended to the thunk name to disambiguate between
   // specializations.
   SemIR::Mangler m(context.sem_ir(), context.total_ir_count(),
                    context.mangle_string_fingerprint());
   auto extra_name = m.MangleSpecificId(specific_id);
-  target.return_type_id =
-      target.function.GetDeclaredReturnType(context.sem_ir(), specific_id);
-  for (auto& param : target.explicit_params) {
-    param.type_id =
-        GetScrutineeTypeInSpecific(context, param.pattern_inst_id, specific_id);
-  }
 
   // Build the thunks. Mark the C++ thunk as a template specialization.
   auto* function_decl =
@@ -2021,6 +2016,11 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
   if (!requires_template && function.generic_id.has_value()) {
     specific_id = CopySpecificToGeneric(context, loc_id, scope_specific_id,
                                         function.generic_id);
+    if (!ResolveReturnTypeInSpecific(context, loc_id, function, specific_id)) {
+      context.TODO(loc_id,
+                   "export of function before its return type is deduced");
+      return nullptr;
+    }
   }
 
   auto target =
