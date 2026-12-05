@@ -353,8 +353,8 @@ string in the type system. In such string literals, we should consider rejecting
 ## References
 
 -   Proposal
-    [#199: String literals](https://github.com/carbon-language/carbon-lang/pull/199)
+    [#199: String literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000199-string-literals.md)
 -   Proposal
-    [#2040: Unicode escape code length](https://github.com/carbon-language/carbon-lang/pull/2040)
+    [#2040: Unicode escape code length](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002040-unicode-escape-code-length.md)
 -   Proposal
-    [#7441: Trailing comments](https://github.com/carbon-language/carbon-lang/pull/7441)
+    [#7441: Trailing comments](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007441-trailing-comments.md)

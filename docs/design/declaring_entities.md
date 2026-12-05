@@ -450,14 +450,14 @@ not be caught, dependent upon the cost of validation.
 ## References
 
 -   Proposal
-    [#3762: Merging forward declarations](https://github.com/carbon-language/carbon-lang/pull/3762)
+    [#3762: Merging forward declarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003762-merging-forward-declarations.md)
 -   Proposal
-    [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/pull/3763)
+    [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003763-matching-redeclarations.md)
 -   Proposal
-    [#3980: Singular `extern` declarations](https://github.com/carbon-language/carbon-lang/pull/3980)
+    [#3980: Singular `extern` declarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003980-singular-extern-declarations.md)
 -   Proposal
-    [#5337: Interface extension and `final impl` update](https://github.com/carbon-language/carbon-lang/pull/5337)
+    [#5337: Interface extension and `final impl` update](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p005337-interface-extension-and-final-impl-update.md)
 -   Proposal
-    [#5366: The name of an `impl` in `class` scope](https://github.com/carbon-language/carbon-lang/pull/5366)
+    [#5366: The name of an `impl` in `class` scope](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p005366-the-name-of-an-impl-in-class-scope.md)
 -   Proposal
-    [#7493: Disallow impl in match_first twice](https://github.com/carbon-language/carbon-lang/pull/7493)
+    [#7493: Disallow impl in match_first twice](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007493-disallow-impl-in-match-first-twice.md)

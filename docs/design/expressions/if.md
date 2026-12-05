@@ -230,4 +230,4 @@ var also_my_string: auto = if cond then my_string else your_string;
 ## References
 
 -   Proposal
-    [#911: Conditional expressions](https://github.com/carbon-language/carbon-lang/pull/911).
+    [#911: Conditional expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000911-conditional-expressions.md).

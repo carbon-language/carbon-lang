@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -->
 
 > **STATUS:** Up-to-date on 09-Aug-2022, including proposals up through
-> [#1382](https://github.com/carbon-language/carbon-lang/pull/1382).
+> [#1382](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001382-rename-me-self.md).
 
 <!-- toc -->
 
@@ -368,11 +368,11 @@ var pi: f64 = 3.14159; // Accurate enough for our purposes.
 > -   [Source files](code_and_name_organization/source_files.md)
 > -   [Lexical conventions](lexical_conventions)
 > -   Proposal
->     [#142: Unicode source files](https://github.com/carbon-language/carbon-lang/pull/142)
+>     [#142: Unicode source files](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000142-unicode-source-files.md)
 > -   Proposal
->     [#198: Comments](https://github.com/carbon-language/carbon-lang/pull/198)
+>     [#198: Comments](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000198-comments.md)
 > -   Proposal
->     [#7441: Trailing comments](https://github.com/carbon-language/carbon-lang/pull/7441)
+>     [#7441: Trailing comments](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007441-trailing-comments.md)
 
 ## Build modes
 
@@ -403,7 +403,7 @@ themselves modeled as values; specifically, compile-time-constant values of type
 > References:
 >
 > -   Proposal
->     [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/pull/2360)
+>     [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002360-types-are-values-of-type-type.md)
 
 ### Values usable as types
 
@@ -463,7 +463,7 @@ and [`while`](#while), and
 > -   Question-for-leads issue
 >     [#750: Naming conventions for Carbon-provided features](https://github.com/carbon-language/carbon-lang/issues/750)
 > -   Proposal
->     [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/pull/861)
+>     [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000861-naming-conventions.md)
 
 ### Integer types
 
@@ -513,11 +513,11 @@ may be limited to integers of at most 128 bits due to LLVM limitations.
 > -   Question-for-leads issue
 >     [#750: Naming conventions for Carbon-provided features](https://github.com/carbon-language/carbon-lang/issues/750)
 > -   Proposal
->     [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/pull/861)
+>     [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000861-naming-conventions.md)
 > -   Proposal
->     [#1083: Arithmetic expressions](https://github.com/carbon-language/carbon-lang/pull/1083)
+>     [#1083: Arithmetic expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001083-arithmetic-expressions.md)
 > -   Proposal
->     [#2015: Numeric type literal syntax](https://github.com/carbon-language/carbon-lang/pull/2015)
+>     [#2015: Numeric type literal syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002015-numeric-type-literal-syntax.md)
 
 #### Integer literals
 
@@ -542,13 +542,13 @@ represent that value.
 > -   [Integer literal syntax](lexical_conventions/numeric_literals.md#integer-literals)
 > -   [Numeric literal expressions](expressions/literals.md#numeric-literals)
 > -   Proposal
->     [#143: Numeric literals](https://github.com/carbon-language/carbon-lang/pull/143)
+>     [#143: Numeric literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000143-numeric-literals.md)
 > -   Proposal
->     [#144: Numeric literal semantics](https://github.com/carbon-language/carbon-lang/pull/144)
+>     [#144: Numeric literal semantics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000144-numeric-literal-semantics.md)
 > -   Proposal
->     [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/pull/820)
+>     [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000820-implicit-conversions.md)
 > -   Proposal
->     [#1983: Weaken digit separator placement rules](https://github.com/carbon-language/carbon-lang/pull/1983)
+>     [#1983: Weaken digit separator placement rules](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001983-weaken-digit-separator-placement-rules.md)
 
 ### Floating-point types
 
@@ -579,11 +579,11 @@ number.
 > -   Question-for-leads issue
 >     [#750: Naming conventions for Carbon-provided features](https://github.com/carbon-language/carbon-lang/issues/750)
 > -   Proposal
->     [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/pull/861)
+>     [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000861-naming-conventions.md)
 > -   Proposal
->     [#1083: Arithmetic expressions](https://github.com/carbon-language/carbon-lang/pull/1083)
+>     [#1083: Arithmetic expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001083-arithmetic-expressions.md)
 > -   Proposal
->     [#2015: Numeric type literal syntax](https://github.com/carbon-language/carbon-lang/pull/2015)
+>     [#2015: Numeric type literal syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002015-numeric-type-literal-syntax.md)
 
 #### Floating-point literals
 
@@ -607,15 +607,15 @@ selected.
 > -   [Real-number literal syntax](lexical_conventions/numeric_literals.md#real-number-literals)
 > -   [Numeric literal expressions](expressions/literals.md#numeric-literals)
 > -   Proposal
->     [#143: Numeric literals](https://github.com/carbon-language/carbon-lang/pull/143)
+>     [#143: Numeric literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000143-numeric-literals.md)
 > -   Proposal
->     [#144: Numeric literal semantics](https://github.com/carbon-language/carbon-lang/pull/144)
+>     [#144: Numeric literal semantics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000144-numeric-literal-semantics.md)
 > -   Proposal
->     [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/pull/820)
+>     [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000820-implicit-conversions.md)
 > -   Proposal
->     [#866: Allow ties in floating literals](https://github.com/carbon-language/carbon-lang/pull/866)
+>     [#866: Allow ties in floating literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000866-allow-ties-in-floating-literals.md)
 > -   Proposal
->     [#1983: Weaken digit separator placement rules](https://github.com/carbon-language/carbon-lang/pull/1983)
+>     [#1983: Weaken digit separator placement rules](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001983-weaken-digit-separator-placement-rules.md)
 
 ### String types
 
@@ -636,9 +636,9 @@ There is an [implicit conversion](expressions/implicit_conversions.md) from
 > -   Question-for-leads issue
 >     [#750: Naming conventions for Carbon-provided features](https://github.com/carbon-language/carbon-lang/issues/750)
 > -   Proposal
->     [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/pull/820)
+>     [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000820-implicit-conversions.md)
 > -   Proposal
->     [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/pull/861)
+>     [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000861-naming-conventions.md)
 
 #### String literals
 
@@ -673,7 +673,7 @@ are available for representing strings with `\`s and `"`s.
 >
 > -   [String literals](lexical_conventions/string_literals.md)
 > -   Proposal
->     [#199: String literals](https://github.com/carbon-language/carbon-lang/pull/199)
+>     [#199: String literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000199-string-literals.md)
 
 ## Values, objects, and expressions
 
@@ -686,7 +686,7 @@ address of an object in memory in Carbon.
 >
 > -   [Values, variables, and pointers](values.md)
 > -   Proposal
->     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+>     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002006-values-variables-pointers-and-references.md)
 
 ### Expression categories
 
@@ -721,7 +721,7 @@ The primitive conversion steps used are:
 >
 > -   [Expression categories](values.md#expression-categories)
 > -   Proposal
->     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+>     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002006-values-variables-pointers-and-references.md)
 
 ### Expression phases
 
@@ -765,11 +765,11 @@ succeeds.
 > References:
 >
 > -   Proposal
->     [#2200: Template generics](https://github.com/carbon-language/carbon-lang/pull/2200)
+>     [#2200: Template generics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002200-template-generics.md)
 > -   Proposal
->     [#2964: Expression phase terminology](https://github.com/carbon-language/carbon-lang/pull/2964)
+>     [#2964: Expression phase terminology](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002964-expression-phase-terminology.md)
 > -   Proposal
->     [#3162: Reduce ambiguity in terminology](https://github.com/carbon-language/carbon-lang/pull/3162)
+>     [#3162: Reduce ambiguity in terminology](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003162-reduce-ambiguity-in-terminology.md)
 
 ## Composite types
 
@@ -834,9 +834,9 @@ both cases, they have a comma-separated list of members that start with a period
 >
 > -   [Struct types](classes.md#struct-types)
 > -   Proposal
->     [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/pull/561)
+>     [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md)
 > -   Proposal
->     [#981: Implicit conversions for aggregates](https://github.com/carbon-language/carbon-lang/pull/981)
+>     [#981: Implicit conversions for aggregates](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000981-implicit-conversions-for-aggregates.md)
 > -   Proposal
 >     [#710: Default comparison for data classes](https://github.com/carbon-language/carbon-lang/issues/710)
 
@@ -865,7 +865,7 @@ or restrictions on casts between pointers and integers.
 >
 > -   [Pointers](values.md#pointers)
 > -   Proposal
->     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+>     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002006-values-variables-pointers-and-references.md)
 
 ### Arrays and buffers
 
@@ -958,23 +958,23 @@ are applied to convert the expression to the target type.
 >
 > -   [Expressions](expressions/)
 > -   Proposal
->     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/pull/162)
+>     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000162-basic-syntax.md)
 > -   Proposal
->     [#555: Operator precedence](https://github.com/carbon-language/carbon-lang/pull/555)
+>     [#555: Operator precedence](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000555-operator-precedence.md)
 > -   Proposal
->     [#601: Operator tokens](https://github.com/carbon-language/carbon-lang/pull/601)
+>     [#601: Operator tokens](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000601-operator-tokens.md)
 > -   Proposal
->     [#680: And, or, not](https://github.com/carbon-language/carbon-lang/pull/680)
+>     [#680: And, or, not](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000680-and-or-not.md)
 > -   Proposal
->     [#702: Comparison operators](https://github.com/carbon-language/carbon-lang/pull/702)
+>     [#702: Comparison operators](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000702-comparison-operators.md)
 > -   Proposal
->     [#845: as expressions](https://github.com/carbon-language/carbon-lang/pull/845)
+>     [#845: as expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000845-as-expressions.md)
 > -   Proposal
->     [#911: Conditional expressions](https://github.com/carbon-language/carbon-lang/pull/911)
+>     [#911: Conditional expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000911-conditional-expressions.md)
 > -   Proposal
->     [#1083: Arithmetic expressions](https://github.com/carbon-language/carbon-lang/pull/1083)
+>     [#1083: Arithmetic expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001083-arithmetic-expressions.md)
 > -   Proposal
->     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+>     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002006-values-variables-pointers-and-references.md)
 
 ## Declarations, Definitions, and Scopes
 
@@ -1012,7 +1012,7 @@ function or class itself is visible until the end of the enclosing scope.
 >
 > -   [Principle: Information accumulation](/docs/project/principles/information_accumulation.md)
 > -   Proposal
->     [#875: Principle: information accumulation](https://github.com/carbon-language/carbon-lang/pull/875)
+>     [#875: Principle: information accumulation](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000875-principle-information-accumulation.md)
 > -   Question-for-leads issue
 >     [#472: Open question: Calling functions defined later in the same file](https://github.com/carbon-language/carbon-lang/issues/472)
 
@@ -1041,9 +1041,9 @@ patterns.
 >
 > -   [Pattern matching](pattern_matching.md)
 > -   Proposal
->     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/pull/162)
+>     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000162-basic-syntax.md)
 > -   Proposal
->     [#2188: Pattern matching syntax and semantics](https://github.com/carbon-language/carbon-lang/pull/2188)
+>     [#2188: Pattern matching syntax and semantics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002188-pattern-matching-syntax-and-semantics.md)
 
 ### Binding patterns
 
@@ -1104,7 +1104,7 @@ declaration.
 > References:
 >
 > -   Proposal
->     [#3162: Reduce ambiguity in terminology](https://github.com/carbon-language/carbon-lang/pull/3162)
+>     [#3162: Reduce ambiguity in terminology](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003162-reduce-ambiguity-in-terminology.md)
 
 ### Destructuring patterns
 
@@ -1180,7 +1180,7 @@ introduced into the enclosing [scope](#declarations-definitions-and-scopes).
 >
 > -   [Binding patterns and local variables with `let` and `var`](values.md#binding-patterns-and-local-variables-with-let-and-var)
 > -   Proposal
->     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+>     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002006-values-variables-pointers-and-references.md)
 
 ### Variable `var` declarations
 
@@ -1201,15 +1201,15 @@ they are used.
 >
 > -   [Binding patterns and local variables with `let` and `var`](values.md#binding-patterns-and-local-variables-with-let-and-var)
 > -   Proposal
->     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/pull/162)
+>     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000162-basic-syntax.md)
 > -   Proposal
->     [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257)
+>     [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000257-initialization-of-memory-and-variables.md)
 > -   Proposal [#339: Add `var <type> <identifier> [ = <value> ];` syntax for
->     variables](https://github.com/carbon-language/carbon-lang/pull/339)
+>     variables](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000339-var-statement.md)
 > -   Proposal
->     [#618: var ordering](https://github.com/carbon-language/carbon-lang/pull/618)
+>     [#618: var ordering](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000618-var-ordering.md)
 > -   Proposal
->     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+>     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002006-values-variables-pointers-and-references.md)
 
 ### `auto`
 
@@ -1228,7 +1228,7 @@ var z: auto = (y > 1);
 >
 > -   [Type inference](type_inference.md)
 > -   Proposal
->     [#851: auto keyword for vars](https://github.com/carbon-language/carbon-lang/pull/851)
+>     [#851: auto keyword for vars](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000851-variable-type-inference.md)
 
 ### Global constants and variables
 
@@ -1284,11 +1284,11 @@ definition or given the name `_` if they are unused.
 >
 > -   [Functions](functions.md)
 > -   Proposal
->     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/pull/162)
+>     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000162-basic-syntax.md)
 > -   Proposal
->     [#438: Add statement syntax for function declarations](https://github.com/carbon-language/carbon-lang/pull/438)
+>     [#438: Add statement syntax for function declarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000438-functions.md)
 > -   Proposal
->     [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/pull/3763)
+>     [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003763-matching-redeclarations.md)
 > -   Question-for-leads issue
 >     [#476: Optional argument names (unused arguments)](https://github.com/carbon-language/carbon-lang/issues/476)
 > -   Question-for-leads issue
@@ -1321,7 +1321,7 @@ returned using a [tuple](#tuples) or [struct](#struct-types) type.
 >
 > -   [Binding patterns and local variables with `let` and `var`](values.md#binding-patterns-and-local-variables-with-let-and-var)
 > -   Proposal
->     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+>     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002006-values-variables-pointers-and-references.md)
 
 ### `auto` return type
 
@@ -1342,7 +1342,7 @@ fn Positive(a: i64) -> auto {
 > -   [Type inference](type_inference.md)
 > -   [Function return specification](functions.md#return-specification)
 > -   Proposal
->     [#826: Function return type inference](https://github.com/carbon-language/carbon-lang/pull/826)
+>     [#826: Function return type inference](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000826-function-return-type-inference.md)
 
 ### Blocks and statements
 
@@ -1375,9 +1375,9 @@ fn Foo() {
 >
 > -   [Blocks and statements](blocks_and_statements.md)
 > -   Proposal
->     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/pull/162)
+>     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000162-basic-syntax.md)
 > -   Proposal
->     [#2665: Semicolons terminate statements](https://github.com/carbon-language/carbon-lang/pull/2665)
+>     [#2665: Semicolons terminate statements](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002665-semicolons-terminate-statements.md)
 
 ### Control flow
 
@@ -1404,9 +1404,9 @@ around a single statement.
 >
 > -   [Control flow](control_flow/README.md)
 > -   Proposal
->     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/pull/162)
+>     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000162-basic-syntax.md)
 > -   Proposal
->     [#623: Require braces](https://github.com/carbon-language/carbon-lang/pull/623)
+>     [#623: Require braces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000623-require-braces.md)
 
 #### `if` and `else`
 
@@ -1445,7 +1445,7 @@ This code will:
 >
 > -   [Control flow](control_flow/conditionals.md)
 > -   Proposal
->     [#285: if/else](https://github.com/carbon-language/carbon-lang/pull/285)
+>     [#285: if/else](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000285-if-else.md)
 
 #### Loops
 
@@ -1469,7 +1469,7 @@ Core.Print("Done!");
 >
 > -   [`while` loops](control_flow/loops.md#while)
 > -   Proposal
->     [#340: Add C++-like `while` loops](https://github.com/carbon-language/carbon-lang/pull/340)
+>     [#340: Add C++-like `while` loops](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000340-while-loops.md)
 
 ##### `for`
 
@@ -1486,9 +1486,9 @@ for (name: String in names) {
 >
 > -   [`for` loops](control_flow/loops.md#for)
 > -   Proposal
->     [#353: Add C++-like `for` loops](https://github.com/carbon-language/carbon-lang/pull/353)
+>     [#353: Add C++-like `for` loops](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000353-for-loops.md)
 > -   Proposal
->     [#1885: ranged-based `for` for user-defined types](https://github.com/carbon-language/carbon-lang/pull/1885)
+>     [#1885: ranged-based `for` for user-defined types](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001885-for-statement-and-user-types.md)
 
 ##### `break`
 
@@ -1511,9 +1511,9 @@ for (step: Step in steps) {
 >
 > -   [`break`](control_flow/loops.md#break)
 > -   Proposal
->     [#340: Add C++-like `while` loops](https://github.com/carbon-language/carbon-lang/pull/340)
+>     [#340: Add C++-like `while` loops](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000340-while-loops.md)
 > -   Proposal
->     [#353: Add C++-like `for` loops](https://github.com/carbon-language/carbon-lang/pull/353)
+>     [#353: Add C++-like `for` loops](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000353-for-loops.md)
 
 ##### `continue`
 
@@ -1537,9 +1537,9 @@ while (!f.EOF()) {
 >
 > -   [`continue`](control_flow/loops.md#continue)
 > -   Proposal
->     [#340: Add C++-like `while` loops](https://github.com/carbon-language/carbon-lang/pull/340)
+>     [#340: Add C++-like `while` loops](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000340-while-loops.md)
 > -   Proposal
->     [#353: Add C++-like `for` loops](https://github.com/carbon-language/carbon-lang/pull/353)
+>     [#353: Add C++-like `for` loops](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000353-for-loops.md)
 
 #### `return`
 
@@ -1585,9 +1585,9 @@ Assert(Sign(-3) == -1);
 > -   [`return`](control_flow/return.md)
 > -   [`return` statements](functions.md#return-statements)
 > -   Proposal
->     [#415: return](https://github.com/carbon-language/carbon-lang/pull/415)
+>     [#415: return](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000415-syntax-return.md)
 > -   Proposal
->     [#538: return with no argument](https://github.com/carbon-language/carbon-lang/pull/538)
+>     [#538: return with no argument](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000538-return-with-no-argument.md)
 
 ##### `returned var`
 
@@ -1611,7 +1611,7 @@ This is instead of
 >
 > -   [`returned var`](control_flow/return.md#returned-var)
 > -   Proposal
->     [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257)
+>     [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000257-initialization-of-memory-and-variables.md)
 
 #### `match`
 
@@ -1655,7 +1655,7 @@ fn Foo() -> f32 {
 > -   Question-for-leads issue
 >     [#1283: how should pattern matching and implicit conversion interact?](https://github.com/carbon-language/carbon-lang/issues/1283)
 > -   Proposal
->     [#2188: Pattern matching syntax and semantics](https://github.com/carbon-language/carbon-lang/pull/2188)
+>     [#2188: Pattern matching syntax and semantics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002188-pattern-matching-syntax-and-semantics.md)
 
 ### Lambdas
 
@@ -1679,7 +1679,7 @@ let lambda: auto = fn [self] { self.F(); };
 ```
 
 > References: [Functions](functions.md),
-> [Proposal #3848: Lambdas](https://github.com/carbon-language/carbon-lang/pull/3848)
+> [Proposal #3848: Lambdas](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003848-lambdas.md)
 
 ## User-defined types
 
@@ -1748,9 +1748,9 @@ members by name. Unlike structs, classes are
 >
 > -   [Classes](classes.md#nominal-class-types)
 > -   Proposal
->     [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/pull/722)
+>     [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000722-nominal-classes-and-methods.md)
 > -   Proposal
->     [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/pull/989)
+>     [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000989-member-access-expressions.md)
 
 #### Assignment
 
@@ -1768,9 +1768,9 @@ sprocket = {.x = 2, .y = 1, .payload = "Bounce"};
 >
 > -   [Classes: Assignment](classes.md#assignment)
 > -   Proposal
->     [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/pull/722)
+>     [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000722-nominal-classes-and-methods.md)
 > -   Proposal
->     [#981: Implicit conversions for aggregates](https://github.com/carbon-language/carbon-lang/pull/981)
+>     [#981: Implicit conversions for aggregates](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000981-implicit-conversions-for-aggregates.md)
 
 #### Non-instance member functions
 
@@ -1820,7 +1820,7 @@ This approach can also be used for types that can't be copied or moved.
 >
 > -   [Classes: Construction](classes.md#construction)
 > -   Proposal
->     [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/pull/722)
+>     [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000722-nominal-classes-and-methods.md)
 
 #### Methods
 
@@ -1873,9 +1873,9 @@ two methods `Distance` and `Offset`:
 >
 > -   [Methods](classes.md#methods)
 > -   Proposal
->     [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/pull/722)
+>     [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000722-nominal-classes-and-methods.md)
 > -   Proposal
->     [#7016: Updating `self` syntax and adding `static` fields](https://github.com/carbon-language/carbon-lang/pull/7016)
+>     [#7016: Updating `self` syntax and adding `static` fields](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md)
 
 #### Inheritance
 
@@ -1992,9 +1992,9 @@ class DerivedFromAbstract {
 >
 > -   [Classes: Inheritance](classes.md#inheritance)
 > -   Proposal
->     [#777: Inheritance](https://github.com/carbon-language/carbon-lang/pull/777)
+>     [#777: Inheritance](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000777-inheritance.md)
 > -   Proposal
->     [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/pull/820)
+>     [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000820-implicit-conversions.md)
 
 #### Access control
 
@@ -2015,7 +2015,7 @@ names resolvable by the compiler, and don't act like forward declarations.
 > -   Question-for-leads issue
 >     [#665: `private` vs `public` _syntax_ strategy, as well as other visibility tools like `external`/`api`/etc.](https://github.com/carbon-language/carbon-lang/issues/665)
 > -   Proposal
->     [#777: Inheritance](https://github.com/carbon-language/carbon-lang/pull/777)
+>     [#777: Inheritance](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000777-inheritance.md)
 > -   Question-for-leads issue
 >     [#971: Private interfaces in public API files](https://github.com/carbon-language/carbon-lang/issues/971)
 
@@ -2057,7 +2057,7 @@ type, use `UnsafeDelete`.
 >
 > -   [Classes: Destructors](classes.md#destructors)
 > -   Proposal
->     [#1154: Destructors](https://github.com/carbon-language/carbon-lang/pull/1154)
+>     [#1154: Destructors](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001154-destructors.md)
 
 #### `const`
 
@@ -2105,7 +2105,7 @@ p->x += 2;
 >
 > -   [`const`-qualified types](values.md#const-qualified-types)
 > -   Proposal
->     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+>     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002006-values-variables-pointers-and-references.md)
 
 #### Unformed state
 
@@ -2138,7 +2138,7 @@ of a valid value for that type.
 > References:
 >
 > -   Proposal
->     [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257)
+>     [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000257-initialization-of-memory-and-variables.md)
 
 #### Move
 
@@ -2149,7 +2149,7 @@ value.
 
 > **Note:** This is provisional. The move operator was discussed but not
 > proposed in accepted proposal
-> [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257).
+> [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000257-initialization-of-memory-and-variables.md).
 
 #### Mixins
 
@@ -2162,7 +2162,7 @@ C++.
 
 > **TODO:** The design for mixins is still under development. The details here
 > are provisional. The mixin use case was included in accepted proposal
-> [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/pull/561).
+> [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md).
 
 ### Choice types
 
@@ -2225,9 +2225,9 @@ choice LikeABoolean { False, True }
 >
 > -   [Sum types](sum_types.md)
 > -   Proposal
->     [#157: Design direction for sum types](https://github.com/carbon-language/carbon-lang/pull/157)
+>     [#157: Design direction for sum types](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000157-design-direction-for-sum-types.md)
 > -   Proposal
->     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/pull/162)
+>     [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000162-basic-syntax.md)
 
 ## Names
 
@@ -2250,11 +2250,11 @@ selected yet.
 > -   [Lexical conventions](lexical_conventions)
 > -   [Principle: Information accumulation](/docs/project/principles/information_accumulation.md)
 > -   Proposal
->     [#142: Unicode source files](https://github.com/carbon-language/carbon-lang/pull/142)
+>     [#142: Unicode source files](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000142-unicode-source-files.md)
 > -   Question-for-leads issue
 >     [#472: Open question: Calling functions defined later in the same file](https://github.com/carbon-language/carbon-lang/issues/472)
 > -   Proposal
->     [#875: Principle: information accumulation](https://github.com/carbon-language/carbon-lang/pull/875)
+>     [#875: Principle: information accumulation](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000875-principle-information-accumulation.md)
 
 ### Files, libraries, packages
 
@@ -2276,7 +2276,7 @@ to coordinate to avoid name conflicts, but not across packages.
 >
 > -   [Code and name organization](code_and_name_organization)
 > -   Proposal
->     [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/pull/107)
+>     [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000107-code-and-name-organization.md)
 
 ### Package declaration
 
@@ -2325,9 +2325,9 @@ may be defined in another language, such as by defining a C++ `main` function.
 >
 > -   [Code and name organization](code_and_name_organization)
 > -   Proposal
->     [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/pull/107)
+>     [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000107-code-and-name-organization.md)
 > -   Proposal
->     [#2550: Simplified package declaration for the main package](https://github.com/carbon-language/carbon-lang/pull/2550)
+>     [#2550: Simplified package declaration for the main package](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002550-simplified-package-declaration-for-the-main-package.md)
 
 ### Imports
 
@@ -2408,9 +2408,9 @@ package can only be imported from within that package.
 >
 > -   [Code and name organization](code_and_name_organization)
 > -   Proposal
->     [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/pull/107)
+>     [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000107-code-and-name-organization.md)
 > -   Proposal
->     [#2550: Simplified package declaration for the main package](https://github.com/carbon-language/carbon-lang/pull/2550)
+>     [#2550: Simplified package declaration for the main package](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002550-simplified-package-declaration-for-the-main-package.md)
 
 ### Name visibility
 
@@ -2444,9 +2444,9 @@ given name public.
 > -   Question-for-leads issue
 >     [#665: `private` vs `public` _syntax_ strategy, as well as other visibility tools like `external`/`api`/etc.](https://github.com/carbon-language/carbon-lang/issues/665)
 > -   Proposal
->     [#752: api file default public](https://github.com/carbon-language/carbon-lang/pull/752)
+>     [#752: api file default public](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000752-api-file-default-public.md)
 > -   Proposal
->     [#931: Generic impls access (details 4)](https://github.com/carbon-language/carbon-lang/pull/931)
+>     [#931: Generic impls access (details 4)](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000931-generic-impls-access-details-4.md)
 > -   Question-for-leads issue
 >     [#1136: what is the top-level scope in a source file, and what names are found there?](https://github.com/carbon-language/carbon-lang/issues/1136)
 
@@ -2498,9 +2498,9 @@ class C {
 >
 > -   [Code and name organization](code_and_name_organization)
 > -   Proposal
->     [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/pull/107)
+>     [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000107-code-and-name-organization.md)
 > -   Proposal
->     [#752: api file default public](https://github.com/carbon-language/carbon-lang/pull/752)
+>     [#752: api file default public](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000752-api-file-default-public.md)
 > -   Question-for-leads issue
 >     [#1136: what is the top-level scope in a source file, and what names are found there?](https://github.com/carbon-language/carbon-lang/issues/1136)
 
@@ -2568,9 +2568,9 @@ P.M.Q();
 > -   ["Namespaces" in "Code and name organization"](code_and_name_organization/README.md#namespaces)
 > -   ["Package and namespace members" in "Qualified names and member access"](expressions/member_access.md#package-and-namespace-members)
 > -   Proposal
->     [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/pull/107)
+>     [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000107-code-and-name-organization.md)
 > -   Proposal
->     [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/pull/989)
+>     [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000989-member-access-expressions.md)
 > -   Question-for-leads issue
 >     [#1136: what is the top-level scope in a source file, and what names are found there?](https://github.com/carbon-language/carbon-lang/issues/1136)
 
@@ -2594,7 +2594,7 @@ Our naming conventions are:
 >
 > -   [Naming conventions](naming_conventions.md)
 > -   Proposal
->     [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/pull/861)
+>     [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000861-naming-conventions.md)
 
 ### Aliases
 
@@ -2643,13 +2643,13 @@ class ContactInfo {
 > -   [`alias` a name from an interface impl](generics/details.md#avoiding-name-collisions)
 > -   [`alias` a name in a named constraint](generics/details.md#named-constraints)
 > -   Proposal
->     [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/pull/107)
+>     [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000107-code-and-name-organization.md)
 > -   Proposal
->     [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/pull/553)
+>     [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000553-generics-details-part-1.md)
 > -   Question-for-leads issue
 >     [#749: Alias syntax](https://github.com/carbon-language/carbon-lang/issues/749)
 > -   Proposal
->     [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/pull/989)
+>     [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000989-member-access-expressions.md)
 
 ### Name lookup
 
@@ -2704,9 +2704,9 @@ fn F();
 > -   [Qualified names and member access](expressions/member_access.md)
 > -   [Principle: Information accumulation](/docs/project/principles/information_accumulation.md)
 > -   Proposal
->     [#875: Principle: information accumulation](https://github.com/carbon-language/carbon-lang/pull/875)
+>     [#875: Principle: information accumulation](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000875-principle-information-accumulation.md)
 > -   Proposal
->     [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/pull/989)
+>     [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000989-member-access-expressions.md)
 > -   Question-for-leads issue
 >     [#1136: what is the top-level scope in a source file, and what names are found there?](https://github.com/carbon-language/carbon-lang/issues/1136)
 
@@ -2730,7 +2730,7 @@ imported automatically into every API file. Dedicated type literal syntaxes like
 > -   Question-for-leads issue
 >     [#1058: How should interfaces for core functionality be named?](https://github.com/carbon-language/carbon-lang/issues/1058)
 > -   Proposal
->     [#1280: Principle: All APIs are library APIs](https://github.com/carbon-language/carbon-lang/pull/1280)
+>     [#1280: Principle: All APIs are library APIs](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001280-principle-all-apis-are-library-apis.md)
 
 ## Generics
 
@@ -2769,13 +2769,13 @@ not itself a type.
 >
 > -   [Generics: Overview](generics/overview.md)
 > -   Proposal
->     [#524: Generics overview](https://github.com/carbon-language/carbon-lang/pull/524)
+>     [#524: Generics overview](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000524-generics-overview.md)
 > -   Proposal
->     [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/pull/553)
+>     [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000553-generics-details-part-1.md)
 > -   Proposal
->     [#950: Generic details 6: remove facets](https://github.com/carbon-language/carbon-lang/pull/950)
+>     [#950: Generic details 6: remove facets](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000950-generics-details-6-remove-facets.md)
 > -   Proposal
->     [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/pull/2360)
+>     [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002360-types-are-values-of-type-type.md)
 
 ### Checked and template parameters
 
@@ -2848,13 +2848,13 @@ rigor of checked generics is problematic.
 >
 > -   [Templates](templates.md)
 > -   Proposal
->     [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/pull/553)
+>     [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000553-generics-details-part-1.md)
 > -   Question-for-leads issue
 >     [#949: Constrained template name lookup](https://github.com/carbon-language/carbon-lang/issues/949)
 > -   Proposal
->     [#2138: Checked and template generic terminology](https://github.com/carbon-language/carbon-lang/pull/2138)
+>     [#2138: Checked and template generic terminology](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002138-checked-and-template-generic-terminology.md)
 > -   Proposal
->     [#2200: Template generics](https://github.com/carbon-language/carbon-lang/pull/2200)
+>     [#2200: Template generics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002200-template-generics.md)
 
 ### Interfaces and implementations
 
@@ -2950,23 +2950,23 @@ by replacing the definition scope in curly braces (`{`...`}`) with a semicolon.
 > -   [Generics: Interfaces](generics/details.md#interfaces)
 > -   [Generics: Implementing interfaces](generics/details.md#implementing-interfaces)
 > -   Proposal
->     [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/pull/553)
+>     [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000553-generics-details-part-1.md)
 > -   Proposal
->     [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/pull/731)
+>     [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000731-generics-details-2-adapters-associated-types-parameterized-interfaces.md)
 > -   Proposal
 >     [#624: Coherence: terminology, rationale, alternatives considered](https://github.com/carbon-language/carbon-lang/pull/624)
 > -   Proposal
->     [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/pull/989)
+>     [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000989-member-access-expressions.md)
 > -   Proposal
->     [#990: Generics details 8: interface default and final members](https://github.com/carbon-language/carbon-lang/pull/990)
+>     [#990: Generics details 8: interface default and final members](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000990-generics-details-8-interface-default-and-final-members.md)
 > -   Proposal
->     [#1084: Generics details 9: forward declarations](https://github.com/carbon-language/carbon-lang/pull/1084)
+>     [#1084: Generics details 9: forward declarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001084-generics-details-9-forward-declarations.md)
 > -   Question-for-leads issue
 >     [#1132: How do we match forward declarations with their definitions?](https://github.com/carbon-language/carbon-lang/issues/1132)
 > -   Proposal
->     [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/pull/2360)
+>     [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002360-types-are-values-of-type-type.md)
 > -   Proposal
->     [#2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/pull/2760)
+>     [#2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002760-consistent-class-and-interface-syntax.md)
 
 ### Combining constraints
 
@@ -3005,7 +3005,7 @@ fn DrawTies[T: Renderable & GameResult](x: T) {
 > -   Question-for-leads issue
 >     [#531: Combine interfaces with `+` or `&`](https://github.com/carbon-language/carbon-lang/issues/531)
 > -   Proposal
->     [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/pull/553)
+>     [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000553-generics-details-part-1.md)
 
 ### Template name lookup
 
@@ -3051,9 +3051,9 @@ to a checked parameter.
 > References:
 >
 > -   Proposal
->     [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/pull/989)
+>     [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000989-member-access-expressions.md)
 > -   Proposal
->     [#2200: Template generics](https://github.com/carbon-language/carbon-lang/pull/2200)
+>     [#2200: Template generics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002200-template-generics.md)
 
 ### Associated constants
 
@@ -3101,9 +3101,9 @@ class FruitStack {
 >
 > -   [Generics: Associated constants](generics/details.md#associated-constants)
 > -   Proposal
->     [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/pull/731)
+>     [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000731-generics-details-2-adapters-associated-types-parameterized-interfaces.md)
 > -   Proposal
->     [#1013: Generics: Set associated constants using `where` constraints](https://github.com/carbon-language/carbon-lang/pull/1013)
+>     [#1013: Generics: Set associated constants using `where` constraints](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001013-generics-set-associated-constants-using-where-constraints.md)
 
 ### Generic entities
 
@@ -3154,7 +3154,7 @@ PeekTopOfStack(&int_stack);
 >
 > -   [Generic or parameterized types](generics/details.md#parameterized-types)
 > -   Proposal
->     [#1146: Generic details 12: parameterized types](https://github.com/carbon-language/carbon-lang/pull/1146)
+>     [#1146: Generic details 12: parameterized types](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001146-generic-details-12-parameterized-types.md)
 
 #### Generic choice types
 
@@ -3188,7 +3188,7 @@ _determined by_ the implementation of an interface for a type.
 >
 > -   [Generic or parameterized interfaces](generics/details.md#parameterized-interfaces)
 > -   Proposal
->     [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/pull/731)
+>     [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000731-generics-details-2-adapters-associated-types-parameterized-interfaces.md)
 
 #### Generic implementations
 
@@ -3228,13 +3228,13 @@ not be specialized, subject to
 > -   Proposal
 >     [#624: Coherence: terminology, rationale, alternatives considered](https://github.com/carbon-language/carbon-lang/pull/624)
 > -   Proposal
->     [#920: Generic parameterized impls (details 5)](https://github.com/carbon-language/carbon-lang/pull/920)
+>     [#920: Generic parameterized impls (details 5)](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000920-generic-blanket-impls-details-5.md)
 > -   Proposal
->     [#983: Generics details 7: final impls](https://github.com/carbon-language/carbon-lang/pull/983)
+>     [#983: Generics details 7: final impls](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000983-generics-details-7-final-impls.md)
 > -   Question-for-leads issue
 >     [1192: Parameterized impl syntax](https://github.com/carbon-language/carbon-lang/issues/1192)
 > -   Proposal
->     [#1327: Generics: `impl forall`](https://github.com/carbon-language/carbon-lang/pull/1327)
+>     [#1327: Generics: `impl forall`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001327-generics-impl-forall.md)
 
 ### Other features
 
@@ -3271,12 +3271,12 @@ Carbon generics have a number of other features, including:
 >
 > -   [Generics details](generics/details.md)
 > -   Proposal
->     [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/pull/553)
+>     [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000553-generics-details-part-1.md)
 > -   Proposal
->     [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/pull/731)
+>     [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000731-generics-details-2-adapters-associated-types-parameterized-interfaces.md)
 
 > -   Proposal
->     [#818: Constraints for generics (generics details 3)](https://github.com/carbon-language/carbon-lang/pull/818)
+>     [#818: Constraints for generics (generics details 3)](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000818-constraints-for-generics-generics-details-3.md)
 
 ### Generic type equality and `observe` declarations
 
@@ -3309,9 +3309,9 @@ declaration may be used to
 > -   [Generics: `observe` declarations](generics/details.md#observe-declarations)
 > -   [Generics: Observing a type implements an interface](generics/details.md#observing-a-type-implements-an-interface)
 > -   Proposal
->     [#818: Constraints for generics (generics details 3)](https://github.com/carbon-language/carbon-lang/pull/818)
+>     [#818: Constraints for generics (generics details 3)](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000818-constraints-for-generics-generics-details-3.md)
 > -   Proposal
->     [#1088: Generic details 10: interface-implemented requirements](https://github.com/carbon-language/carbon-lang/pull/1088)
+>     [#1088: Generic details 10: interface-implemented requirements](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001088-generic-details-10-interface-implemented-requirements.md)
 
 ### Operator overloading
 
@@ -3393,19 +3393,19 @@ implementing corresponding interfaces for the value's type.
 >
 > -   [Operator overloading](generics/details.md#operator-overloading)
 > -   Proposal
->     [#702: Comparison operators](https://github.com/carbon-language/carbon-lang/pull/702)
+>     [#702: Comparison operators](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000702-comparison-operators.md)
 > -   Proposal
->     [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/pull/820)
+>     [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000820-implicit-conversions.md)
 > -   Proposal
->     [#845: as expressions](https://github.com/carbon-language/carbon-lang/pull/845)
+>     [#845: as expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000845-as-expressions.md)
 > -   Question-for-leads issue
 >     [#1058: How should interfaces for core functionality be named?](https://github.com/carbon-language/carbon-lang/issues/1058)
 > -   Proposal
->     [#1083: Arithmetic expressions](https://github.com/carbon-language/carbon-lang/pull/1083)
+>     [#1083: Arithmetic expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001083-arithmetic-expressions.md)
 > -   Proposal
->     [#1191: Bitwise operators](https://github.com/carbon-language/carbon-lang/pull/1191)
+>     [#1191: Bitwise operators](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001191-bitwise-and-shift-operators.md)
 > -   Proposal
->     [#1178: Rework operator interfaces](https://github.com/carbon-language/carbon-lang/pull/1178)
+>     [#1178: Rework operator interfaces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001178-rework-operator-interfaces.md)
 
 #### Common type
 
@@ -3443,7 +3443,7 @@ The common type is required to be a type that both types have an
 >
 > -   [`if` expressions](expressions/if.md#finding-a-common-type)
 > -   Proposal
->     [#911: Conditional expressions](https://github.com/carbon-language/carbon-lang/pull/911)
+>     [#911: Conditional expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000911-conditional-expressions.md)
 > -   Question-for-leads issue
 >     [#1077: find a way to permit impls of CommonTypeWith where the LHS and RHS type overlap](https://github.com/carbon-language/carbon-lang/issues/1077)
 
@@ -3491,7 +3491,7 @@ available to C++ and a subset of C++ APIs will be available to Carbon.
 >
 > -   [Bidirectional interoperability with C and C++](interoperability/README.md)
 > -   Proposal
->     [#175: C++ interoperability goals](https://github.com/carbon-language/carbon-lang/pull/175)
+>     [#175: C++ interoperability goals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000175-c-interoperability-goals.md)
 
 ### Goals
 
@@ -3671,7 +3671,7 @@ if it were a C++ template.
 > References:
 >
 > -   Proposal
->     [#2200: Template generics](https://github.com/carbon-language/carbon-lang/pull/2200)
+>     [#2200: Template generics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002200-template-generics.md)
 
 ### Standard types
 
@@ -3728,7 +3728,7 @@ containers as well.
 > References:
 >
 > -   Proposal
->     [#6177: C++ Interop: Mapping `std::string_view` to `Core.Str`](https://github.com/carbon-language/carbon-lang/pull/6177)
+>     [#6177: C++ Interop: Mapping `std::string_view` to `Core.Str`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006177-c-interop-mapping-std-string-view-to-core-str.md)
 
 ### Inheritance
 
@@ -3753,9 +3753,9 @@ corresponding interface.
 > References:
 >
 > -   Proposal
->     [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/pull/561)
+>     [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md)
 > -   Proposal
->     [#777: Inheritance](https://github.com/carbon-language/carbon-lang/pull/777)
+>     [#777: Inheritance](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000777-inheritance.md)
 
 ### Enums
 

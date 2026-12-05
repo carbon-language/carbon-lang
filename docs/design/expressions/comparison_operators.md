@@ -522,10 +522,10 @@ in general. That decision is left to a future proposal.
 ## References
 
 -   Proposal
-    [#702: Comparison operators](https://github.com/carbon-language/carbon-lang/pull/702)
+    [#702: Comparison operators](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000702-comparison-operators.md)
 -   Proposal
-    [#1178: Rework operator interfaces](https://github.com/carbon-language/carbon-lang/pull/1178)
+    [#1178: Rework operator interfaces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001178-rework-operator-interfaces.md)
 -   Issue
     [#710: Default comparison for data classes](https://github.com/carbon-language/carbon-lang/issues/710)
 -   Proposal
-    [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/pull/6710)
+    [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006710-char-redesign.md)

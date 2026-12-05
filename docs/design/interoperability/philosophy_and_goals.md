@@ -467,4 +467,4 @@ interoperability.
 ## References
 
 -   Proposal
-    [#175: C++ interoperability goals](https://github.com/carbon-language/carbon-lang/pull/175)
+    [#175: C++ interoperability goals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000175-c-interoperability-goals.md)

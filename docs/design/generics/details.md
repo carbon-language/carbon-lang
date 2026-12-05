@@ -341,11 +341,11 @@ that every type's API is described by declarations inside its `class` definition
 and doesn't change afterwards.
 
 **References:** Carbon's interface implementation syntax was first defined in
-[proposal #553](https://github.com/carbon-language/carbon-lang/pull/553). In
+[proposal #553](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000553-generics-details-part-1.md). In
 particular, see
 [the alternatives considered](/proposals/p000553-generics-details-part-1.md#interface-implementation-syntax).
 This syntax was changed to use `extend` in
-[proposal #2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/pull/2760).
+[proposal #2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002760-consistent-class-and-interface-syntax.md).
 
 ### Out-of-line `impl`
 
@@ -518,9 +518,9 @@ class Player {
 
 > **TODO:** This has changed. Now you can always extend, but conflicting names
 > may only be found by qualified name lookup. See proposals
-> [#5337: Interface extension and `final impl` update](https://github.com/carbon-language/carbon-lang/pull/5337)
+> [#5337: Interface extension and `final impl` update](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p005337-interface-extension-and-final-impl-update.md)
 > and
-> [#6395: Type completeness in extend](https://github.com/carbon-language/carbon-lang/pull/6395),
+> [#6395: Type completeness in extend](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006395-type-completeness-in-extend.md),
 > along with leads issue
 > [#2745: Name conflicts beyond inheritance](https://github.com/carbon-language/carbon-lang/issues/2745).
 
@@ -697,7 +697,7 @@ Here `T` is a facet whose type is `Vector`. It declares a _checked binding_
 since it did not use the `template` keyword to mark it as a _template binding_.
 
 > **References:** The syntax for compile-time bindings was decided in
-> [proposal #7254](https://github.com/carbon-language/carbon-lang/pull/7254).
+> [proposal #7254](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007254-replace-and-with-keywords-and-contextual-defaults.md).
 
 Since this checked binding pattern is in a function declaration, it marks a
 _[checked](terminology.md#checked-versus-template-parameters)
@@ -933,7 +933,7 @@ the requirements that are known at that time may be used.
 > References:
 >
 > -   Proposal
->     [#6902: Identification of a named constraint during definition](https://github.com/carbon-language/carbon-lang/pull/6902)
+>     [#6902: Identification of a named constraint during definition](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006902-identification-of-a-named-constraint-during-definition.md)
 
 ## Named constraints
 
@@ -1126,7 +1126,7 @@ class ImplementsS {
 > References:
 >
 > -   Proposal
->     [#6902: Identification of a named constraint during definition](https://github.com/carbon-language/carbon-lang/pull/6902)
+>     [#6902: Identification of a named constraint during definition](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006902-identification-of-a-named-constraint-during-definition.md)
 
 ### Rewrites and same-type constraints in a named constraint
 
@@ -1447,7 +1447,7 @@ fn DoHashAndEquals[T: Hashable](x: T) {
 > References:
 >
 > -   Proposal
->     [#6902: Identification of a named constraint during definition](https://github.com/carbon-language/carbon-lang/pull/6902)
+>     [#6902: Identification of a named constraint during definition](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006902-identification-of-a-named-constraint-during-definition.md)
 
 ### Interface extension
 
@@ -2771,7 +2771,7 @@ is complete.
 > naming some classes of constraints.
 
 **References:** `where` constraints were added in proposal
-[#818: Constraints for generics (generics details 3)](https://github.com/carbon-language/carbon-lang/pull/818).
+[#818: Constraints for generics (generics details 3)](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000818-constraints-for-generics-generics-details-3.md).
 
 ### Kinds of `where` constraints
 
@@ -2827,9 +2827,9 @@ An implements constraint is written `where T impls C`, where `T` is a facet and
 `C`. It would normally only be used in the type expression position.
 
 **References:** The definition of rewrite and same-type constraints were in
-[proposal #2173](https://github.com/carbon-language/carbon-lang/pull/2173).
+[proposal #2173](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002173-associated-constant-assignment-versus-equality.md).
 Implements constraints switched to using the `impls` keyword in
-[proposal #2483](https://github.com/carbon-language/carbon-lang/pull/2483).
+[proposal #2483](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002483-replace-keyword-is-with-impls.md).
 
 **Alternatives considered:**
 
@@ -3736,7 +3736,7 @@ fn F(generic T: (type where C impls A(.Self)) & (type where X == Y));
 ```
 
 **Alternative considered:** This rule was added in proposal
-[#2376](https://github.com/carbon-language/carbon-lang/pull/2376), which
+[#2376](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002376-constraints-must-use-self.md), which
 [considered whether this rule should be added](/proposals/p002376-constraints-must-use-self.md#alternatives-considered).
 
 ### Referencing names in the interface being defined
@@ -4374,7 +4374,7 @@ In this case, the `where .Self == U` modifier is superfluous.
 > **References:**
 >
 > -   Proposal
->     [#950: Generics details 6: remove facets #950](https://github.com/carbon-language/carbon-lang/pull/950)
+>     [#950: Generics details 6: remove facets #950](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000950-generics-details-6-remove-facets.md)
 > -   Question-for-leads issue
 >     [#996: Generic `let` with `auto`?](https://github.com/carbon-language/carbon-lang/issues/996)
 
@@ -4505,7 +4505,7 @@ class Array(T: type, template N: i64) {
 ```
 
 **Note:** This was changed in
-[proposal #2760](https://github.com/carbon-language/carbon-lang/pull/2760).
+[proposal #2760](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002760-consistent-class-and-interface-syntax.md).
 
 Instead, the class can declare aliases to members of the interface. Those
 aliases will only be usable when the type implements the interface.
@@ -5227,9 +5227,9 @@ let generic V: B = i32;
 >     -   [Require non-type values to stay the same](/proposals/p002687-termination-algorithm-for-impl-selection.md#require-non-type-values-to-stay-the-same)
 
 > **References:** This algorithm is from proposal
-> [#2687: Termination algorithm for impl selection](https://github.com/carbon-language/carbon-lang/pull/2687),
+> [#2687: Termination algorithm for impl selection](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002687-termination-algorithm-for-impl-selection.md),
 > replacing the recursion limit originally proposed in
-> [#920: Generic parameterized impls (details 5)](https://github.com/carbon-language/carbon-lang/pull/920)
+> [#920: Generic parameterized impls (details 5)](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000920-generic-blanket-impls-details-5.md)
 > before we came up with this algorithm.
 
 ##### Non-facet arguments
@@ -6482,7 +6482,7 @@ The interfaces and rewrites used for a given operator may be found in the
 [expressions design](/docs/design/expressions/README.md).
 [Question-for-leads issue #1058](https://github.com/carbon-language/carbon-lang/issues/1058)
 defines the naming scheme for these interfaces, which was implemented in
-[proposal #1178](https://github.com/carbon-language/carbon-lang/pull/1178).
+[proposal #1178](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001178-rework-operator-interfaces.md).
 
 ### Binary operators
 
@@ -6885,7 +6885,7 @@ implied constraints from the declaration of the corresponding parameter to
 > brackets `[`...`]` before the explicit parameters in round parens `(`...`)`.
 
 > **References:** This feature is from
-> [proposal #1146: Generic details 12: parameterized types](https://github.com/carbon-language/carbon-lang/pull/1146).
+> [proposal #1146: Generic details 12: parameterized types](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001146-generic-details-12-parameterized-types.md).
 
 ### Generic methods
 
@@ -7128,7 +7128,7 @@ See details in [the goals document](goals.md#bridge-for-c-customization-points).
 Some facility for allowing a function to take a variable number of arguments,
 with the [definition checked](terminology.md#complete-definition-checking)
 independent of calls. Open
-[proposal #2240](https://github.com/carbon-language/carbon-lang/pull/2240) is
+[proposal #2240](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002240-variadics.md) is
 adding this feature.
 
 ### Value constraints for template parameters
@@ -7142,36 +7142,36 @@ and
 
 ## References
 
--   [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/pull/553)
--   [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/pull/731)
--   [#818: Constraints for generics (generics details 3)](https://github.com/carbon-language/carbon-lang/pull/818)
--   [#931: Generic impls access (details 4)](https://github.com/carbon-language/carbon-lang/pull/931)
--   [#920: Generic parameterized impls (details 5)](https://github.com/carbon-language/carbon-lang/pull/920)
--   [#950: Generic details 6: remove facets](https://github.com/carbon-language/carbon-lang/pull/950)
--   [#983: Generic details 7: final impls](https://github.com/carbon-language/carbon-lang/pull/983)
--   [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/pull/989)
--   [#990: Generics details 8: interface default and final members](https://github.com/carbon-language/carbon-lang/pull/990)
--   [#1013: Generics: Set associated constants using `where` constraints](https://github.com/carbon-language/carbon-lang/pull/1013)
--   [#1084: Generics details 9: forward declarations](https://github.com/carbon-language/carbon-lang/pull/1084)
--   [#1088: Generic details 10: interface-implemented requirements](https://github.com/carbon-language/carbon-lang/pull/1088)
--   [#1144: Generic details 11: operator overloading](https://github.com/carbon-language/carbon-lang/pull/1144)
--   [#1146: Generic details 12: parameterized types](https://github.com/carbon-language/carbon-lang/pull/1146)
--   [#1327: Generics: `impl forall`](https://github.com/carbon-language/carbon-lang/pull/1327)
--   [#2107: Clarify rules around `Self` and `.Self`](https://github.com/carbon-language/carbon-lang/pull/2107)
--   [#2138: Checked and template generic terminology](https://github.com/carbon-language/carbon-lang/pull/2138)
+-   [#553: Generics details part 1](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000553-generics-details-part-1.md)
+-   [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000731-generics-details-2-adapters-associated-types-parameterized-interfaces.md)
+-   [#818: Constraints for generics (generics details 3)](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000818-constraints-for-generics-generics-details-3.md)
+-   [#931: Generic impls access (details 4)](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000931-generic-impls-access-details-4.md)
+-   [#920: Generic parameterized impls (details 5)](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000920-generic-blanket-impls-details-5.md)
+-   [#950: Generic details 6: remove facets](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000950-generics-details-6-remove-facets.md)
+-   [#983: Generic details 7: final impls](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000983-generics-details-7-final-impls.md)
+-   [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000989-member-access-expressions.md)
+-   [#990: Generics details 8: interface default and final members](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000990-generics-details-8-interface-default-and-final-members.md)
+-   [#1013: Generics: Set associated constants using `where` constraints](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001013-generics-set-associated-constants-using-where-constraints.md)
+-   [#1084: Generics details 9: forward declarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001084-generics-details-9-forward-declarations.md)
+-   [#1088: Generic details 10: interface-implemented requirements](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001088-generic-details-10-interface-implemented-requirements.md)
+-   [#1144: Generic details 11: operator overloading](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001144-generic-details-11-operator-overloading.md)
+-   [#1146: Generic details 12: parameterized types](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001146-generic-details-12-parameterized-types.md)
+-   [#1327: Generics: `impl forall`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001327-generics-impl-forall.md)
+-   [#2107: Clarify rules around `Self` and `.Self`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002107-clarify-rules-around-self-and-self.md)
+-   [#2138: Checked and template generic terminology](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002138-checked-and-template-generic-terminology.md)
 -   [Issue #2153: Checked generics calling templates](https://github.com/carbon-language/carbon-lang/issues/2153)
--   [#2173: Associated constant assignment versus equality](https://github.com/carbon-language/carbon-lang/pull/2173)
--   [#2200: Template generics](https://github.com/carbon-language/carbon-lang/pull/2200)
--   [#2347: What can be done with an incomplete interface](https://github.com/carbon-language/carbon-lang/pull/2347)
--   [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/pull/2360)
--   [#2376: Constraints must use `Self`](https://github.com/carbon-language/carbon-lang/pull/2376)
--   [#2483: Replace keyword `is` with `impls`](https://github.com/carbon-language/carbon-lang/pull/2483)
--   [#2687: Termination algorithm for impl selection](https://github.com/carbon-language/carbon-lang/pull/2687)
--   [#2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/pull/2760)
--   [#2964: Expression phase terminology](https://github.com/carbon-language/carbon-lang/pull/2964)
--   [#3162: Reduce ambiguity in terminology](https://github.com/carbon-language/carbon-lang/pull/3162)
--   [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/pull/3763)
--   [#5366: The name of an `impl` in `class` scope](https://github.com/carbon-language/carbon-lang/pull/5366)
--   [#7140: Orphan rule for scopes](https://github.com/carbon-language/carbon-lang/pull/7140)
+-   [#2173: Associated constant assignment versus equality](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002173-associated-constant-assignment-versus-equality.md)
+-   [#2200: Template generics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002200-template-generics.md)
+-   [#2347: What can be done with an incomplete interface](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002347-what-can-be-done-with-an-incomplete-interface.md)
+-   [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002360-types-are-values-of-type-type.md)
+-   [#2376: Constraints must use `Self`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002376-constraints-must-use-self.md)
+-   [#2483: Replace keyword `is` with `impls`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002483-replace-keyword-is-with-impls.md)
+-   [#2687: Termination algorithm for impl selection](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002687-termination-algorithm-for-impl-selection.md)
+-   [#2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002760-consistent-class-and-interface-syntax.md)
+-   [#2964: Expression phase terminology](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002964-expression-phase-terminology.md)
+-   [#3162: Reduce ambiguity in terminology](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003162-reduce-ambiguity-in-terminology.md)
+-   [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003763-matching-redeclarations.md)
+-   [#5366: The name of an `impl` in `class` scope](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p005366-the-name-of-an-impl-in-class-scope.md)
+-   [#7140: Orphan rule for scopes](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007140-orphan-rule-for-scopes.md)
 -   [Issue #7606: Should associated function names be callable?](https://github.com/carbon-language/carbon-lang/issues/7606)
--   [#7697: Updates to member access](https://github.com/carbon-language/carbon-lang/pull/7697)
+-   [#7697: Updates to member access](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007697-updates-to-member-access.md)

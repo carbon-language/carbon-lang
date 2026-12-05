@@ -132,10 +132,10 @@ class Span(T: type) {
 ## References
 
 -   Proposal
-    [#2274: Subscript syntax and semantics](https://github.com/carbon-language/carbon-lang/pull/2274)
+    [#2274: Subscript syntax and semantics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002274-subscript-syntax-and-semantics.md)
 -   Proposal
-    [#2006: Values, variables, and pointers](https://github.com/carbon-language/carbon-lang/pull/2006)
+    [#2006: Values, variables, and pointers](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002006-values-variables-pointers-and-references.md)
 -   Proposal
-    [#5434: `ref` parameters, arguments, returns and `val` returns](https://github.com/carbon-language/carbon-lang/pull/5434)
+    [#5434: `ref` parameters, arguments, returns and `val` returns](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p005434-ref-parameters-arguments-returns-and-val-returns.md)
 -   Proposal
-    [#8110: Remove `bound`](https://github.com/carbon-language/carbon-lang/pull/8110)
+    [#8110: Remove `bound`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p008110-remove-bound.md)
