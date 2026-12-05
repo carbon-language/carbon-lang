@@ -2696,6 +2696,14 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 
   auto call_param_patterns = GetLocalBlockImportRefInfo(
       resolver, import_function.call_param_patterns_id);
+  // `ImportFunctionDecl` creates the `FunctionDecl` with an unattached
+  // `FunctionType` to break cycles. If the imported `FunctionDecl` had a
+  // symbolic type (attached to an enclosing generic), resolve and restore the
+  // attached `FunctionType` once the forward declaration is in place.
+  auto function_type_const_id = SemIR::ConstantId::None;
+  if (resolver.import_types().GetConstantId(inst.type_id).is_symbolic()) {
+    function_type_const_id = GetLocalConstantId(resolver, inst.type_id);
+  }
   auto return_type_const_id = SemIR::ConstantId::None;
   if (import_function.return_type_inst_id.has_value()) {
     return_type_const_id =
@@ -2745,6 +2753,17 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry(function_const_id,
                                 new_function.first_decl_id());
+  }
+
+  if (function_type_const_id.has_value()) {
+    auto local_function_decl =
+        resolver.local_insts().GetAs<SemIR::FunctionDecl>(
+            new_function.first_decl_id());
+    local_function_decl.type_id =
+        resolver.local_types().GetTypeIdForTypeConstantId(
+            function_type_const_id);
+    resolver.local_insts().Set(new_function.first_decl_id(),
+                               local_function_decl);
   }
 
   // Add the function declaration.
