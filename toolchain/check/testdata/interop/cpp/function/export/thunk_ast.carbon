@@ -36,7 +36,7 @@ fn F(i: i32, wide: i64, narrow: i16, ptr: i32*, ref out: i32) -> i32 {
 // CHECK:STDOUT: |     | | `-VarDecl {{0x[a-f0-9]+}} <col:70> col:70 used return_storage 'int' nrvo
 // CHECK:STDOUT: |     | |-CallExpr {{0x[a-f0-9]+}} <col:70> 'void'
 // CHECK:STDOUT: |     | | |-ImplicitCastExpr {{0x[a-f0-9]+}} <col:70> 'void (*)(int, long, const short &, int * _Nonnull, const int &, const int &)' <FunctionToPointerDecay>
-// CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'void (int, long, const short &, int * _Nonnull, const int &, const int &)' Function {{0x[a-f0-9]+}} 'F__carbon_thunk' 'void (int, long, const short &, int * _Nonnull, const int &, const int &)'
+// CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'void (int, long, const short &, int * _Nonnull, const int &, const int &)' Function {{0x[a-f0-9]+}} 'F' 'void (int, long, const short &, int * _Nonnull, const int &, const int &)'
 // CHECK:STDOUT: |     | | |-ImplicitCastExpr {{0x[a-f0-9]+}} <col:70> 'int' <LValueToRValue>
 // CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:70> 'int' lvalue ParmVar {{0x[a-f0-9]+}} depth 0 index 0 'int'
 // CHECK:STDOUT: |     | | |-ImplicitCastExpr {{0x[a-f0-9]+}} <col:70> 'long' <LValueToRValue>

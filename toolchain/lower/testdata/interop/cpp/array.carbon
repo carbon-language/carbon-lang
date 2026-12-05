@@ -56,7 +56,7 @@ int H() {
 // CHECK:STDOUT:   %.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %0, ptr %.addr, align 8, !tbaa !48
 // CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !48, !nonnull !49, !align !50
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.Main(ptr noundef nonnull align 4 dereferenceable(20) %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(20) %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
 // CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
@@ -87,7 +87,7 @@ int H() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.Main(ptr noundef nonnull align 4 dereferenceable(20) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #4 !dbg !40 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(20) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #4 !dbg !40 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %F.call = call i32 @_CF.Main(ptr %_), !dbg !43
 // CHECK:STDOUT:   store i32 %F.call, ptr %_1, align 4, !dbg !43
@@ -123,7 +123,7 @@ int H() {
 // CHECK:STDOUT: !37 = !DILocation(line: 5, column: 40, scope: !32)
 // CHECK:STDOUT: !38 = !DILocation(line: 5, column: 33, scope: !32)
 // CHECK:STDOUT: !39 = !{!33}
-// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk.Main", scope: null, file: !24, line: 5, type: !31, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !44)
+// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Main", scope: null, file: !24, line: 5, type: !31, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !44)
 // CHECK:STDOUT: !41 = !DILocalVariable(arg: 1, scope: !40, type: !27)
 // CHECK:STDOUT: !42 = !DILocalVariable(arg: 2, scope: !40, type: !26)
 // CHECK:STDOUT: !43 = !DILocation(line: 5, column: 1, scope: !40)
