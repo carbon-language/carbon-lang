@@ -1905,7 +1905,7 @@ auto ExportFunctionSpecializationToCpp(
   return true;
 }
 
-// Get whether a Carbon function should be exported as a templated function, or
+// Returns whether a Carbon function should be exported as a templated function, or
 // just a regular function.
 static auto DoesFunctionRequireTemplate(Context& context,
                                         const SemIR::Function& function,
