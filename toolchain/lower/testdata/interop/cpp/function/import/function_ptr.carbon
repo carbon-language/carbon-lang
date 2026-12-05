@@ -209,7 +209,7 @@ fn Test(a: Cpp.A, b: Cpp.B) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMyCallback__carbon_thunk.Main(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !37 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMyCallback:cpp_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !37 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc8 = load float, ptr %_, align 4, !dbg !40
 // CHECK:STDOUT:   %MyCallback.call = call i32 @_CMyCallback.Main(float %.loc8), !dbg !41
@@ -250,7 +250,7 @@ fn Test(a: Cpp.A, b: Cpp.B) {
 // CHECK:STDOUT: !33 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !26, line: 7, type: !7, spFlags: DISPFlagDefinition, unit: !27)
 // CHECK:STDOUT: !34 = !DILocation(line: 8, column: 3, scope: !33)
 // CHECK:STDOUT: !36 = !DILocation(line: 7, column: 1, scope: !33)
-// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "MyCallback__carbon_thunk", linkageName: "_CMyCallback__carbon_thunk.Main", scope: null, file: !26, line: 8, type: !32, spFlags: DISPFlagDefinition, unit: !27, retainedNodes: !42)
+// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "MyCallback", linkageName: "_CMyCallback:cpp_thunk.Main", scope: null, file: !26, line: 8, type: !32, spFlags: DISPFlagDefinition, unit: !27, retainedNodes: !42)
 // CHECK:STDOUT: !38 = !DILocalVariable(arg: 1, scope: !37, type: !8)
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 2, scope: !37, type: !28)
 // CHECK:STDOUT: !40 = !DILocation(line: 8, column: 41, scope: !37)
@@ -273,7 +273,7 @@ fn Test(a: Cpp.A, b: Cpp.B) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMyCallback__carbon_thunk.Main(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !48 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMyCallback:cpp_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !48 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc5 = load float, ptr %_, align 4, !dbg !51
 // CHECK:STDOUT:   %MyCallback.call = call i32 @_CMyCallback.Main(float %.loc5), !dbg !51
@@ -313,7 +313,7 @@ fn Test(a: Cpp.A, b: Cpp.B) {
 // CHECK:STDOUT: !45 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !43, line: 7, type: !7, spFlags: DISPFlagDefinition, unit: !44)
 // CHECK:STDOUT: !46 = !DILocation(line: 8, column: 3, scope: !45)
 // CHECK:STDOUT: !47 = !DILocation(line: 7, column: 1, scope: !45)
-// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "MyCallback__carbon_thunk", linkageName: "_CMyCallback__carbon_thunk.Main", scope: null, file: !43, line: 5, type: !32, spFlags: DISPFlagDefinition, unit: !44, retainedNodes: !52)
+// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "MyCallback", linkageName: "_CMyCallback:cpp_thunk.Main", scope: null, file: !43, line: 5, type: !32, spFlags: DISPFlagDefinition, unit: !44, retainedNodes: !52)
 // CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !8)
 // CHECK:STDOUT: !50 = !DILocalVariable(arg: 2, scope: !48, type: !28)
 // CHECK:STDOUT: !51 = !DILocation(line: 5, column: 1, scope: !48)
@@ -461,7 +461,7 @@ fn Test(a: Cpp.A, b: Cpp.B) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMyCallback__carbon_thunk.Main(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !85 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMyCallback:cpp_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !85 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMyCallback.Main(ptr %_1, ptr %_), !dbg !89
 // CHECK:STDOUT:   ret void, !dbg !89
@@ -499,7 +499,7 @@ fn Test(a: Cpp.A, b: Cpp.B) {
 // CHECK:STDOUT: !81 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !75, line: 7, type: !7, spFlags: DISPFlagDefinition, unit: !76)
 // CHECK:STDOUT: !82 = !DILocation(line: 8, column: 3, scope: !81)
 // CHECK:STDOUT: !84 = !DILocation(line: 7, column: 1, scope: !81)
-// CHECK:STDOUT: !85 = distinct !DISubprogram(name: "MyCallback__carbon_thunk", linkageName: "_CMyCallback__carbon_thunk.Main", scope: null, file: !75, line: 8, type: !80, spFlags: DISPFlagDefinition, unit: !76, retainedNodes: !90)
+// CHECK:STDOUT: !85 = distinct !DISubprogram(name: "MyCallback", linkageName: "_CMyCallback:cpp_thunk.Main", scope: null, file: !75, line: 8, type: !80, spFlags: DISPFlagDefinition, unit: !76, retainedNodes: !90)
 // CHECK:STDOUT: !86 = !DILocalVariable(arg: 1, scope: !85, type: !8)
 // CHECK:STDOUT: !87 = !DILocalVariable(arg: 2, scope: !85, type: !8)
 // CHECK:STDOUT: !89 = !DILocation(line: 5, column: 1, scope: !85)
@@ -521,7 +521,7 @@ fn Test(a: Cpp.A, b: Cpp.B) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMyCallback__carbon_thunk.Main(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !96 {
+// CHECK:STDOUT: define linkonce_odr void @"_CMyCallback:cpp_thunk.Main"(ptr noundef nonnull align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #1 !dbg !96 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CMyCallback.Main(ptr %_1, ptr %_), !dbg !99
 // CHECK:STDOUT:   ret void, !dbg !99
@@ -558,7 +558,7 @@ fn Test(a: Cpp.A, b: Cpp.B) {
 // CHECK:STDOUT: !93 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main", scope: null, file: !91, line: 7, type: !7, spFlags: DISPFlagDefinition, unit: !92)
 // CHECK:STDOUT: !94 = !DILocation(line: 8, column: 3, scope: !93)
 // CHECK:STDOUT: !95 = !DILocation(line: 7, column: 1, scope: !93)
-// CHECK:STDOUT: !96 = distinct !DISubprogram(name: "MyCallback__carbon_thunk", linkageName: "_CMyCallback__carbon_thunk.Main", scope: null, file: !91, line: 5, type: !80, spFlags: DISPFlagDefinition, unit: !92, retainedNodes: !100)
+// CHECK:STDOUT: !96 = distinct !DISubprogram(name: "MyCallback", linkageName: "_CMyCallback:cpp_thunk.Main", scope: null, file: !91, line: 5, type: !80, spFlags: DISPFlagDefinition, unit: !92, retainedNodes: !100)
 // CHECK:STDOUT: !97 = !DILocalVariable(arg: 1, scope: !96, type: !8)
 // CHECK:STDOUT: !98 = !DILocalVariable(arg: 2, scope: !96, type: !8)
 // CHECK:STDOUT: !99 = !DILocation(line: 5, column: 1, scope: !96)

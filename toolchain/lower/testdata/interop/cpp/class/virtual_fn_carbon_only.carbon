@@ -84,7 +84,7 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_Cf__carbon_thunk.Z.Main(ptr noundef nonnull align 8 dereferenceable(8) %self) #3 !dbg !33 {
+// CHECK:STDOUT: define linkonce_odr void @"_Cf:cpp_thunk.Z.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self) #3 !dbg !33 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_Cf.Z.Main(ptr %self), !dbg !35
 // CHECK:STDOUT:   ret void, !dbg !35
@@ -122,7 +122,7 @@ fn F() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !51
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_Cf__carbon_thunk.Z.Main(ptr noundef nonnull align 8 dereferenceable(8) %this1)
+// CHECK:STDOUT:   call void @"_Cf:cpp_thunk.Z.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -169,7 +169,7 @@ fn F() {
 // CHECK:STDOUT: !30 = !DILocalVariable(arg: 1, scope: !29, type: !14)
 // CHECK:STDOUT: !31 = !DILocation(line: 18, column: 1, scope: !29)
 // CHECK:STDOUT: !32 = !{!30}
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "f__carbon_thunk", linkageName: "_Cf__carbon_thunk.Z.Main", scope: null, file: !12, line: 20, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !36)
+// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "f", linkageName: "_Cf:cpp_thunk.Z.Main", scope: null, file: !12, line: 20, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !36)
 // CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !14)
 // CHECK:STDOUT: !35 = !DILocation(line: 20, column: 3, scope: !33)
 // CHECK:STDOUT: !36 = !{!34}
