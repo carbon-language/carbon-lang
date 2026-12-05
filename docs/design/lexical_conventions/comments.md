@@ -73,6 +73,6 @@ Full-line and trailing comments serve different purposes:
 ## References
 
 -   Proposal
-    [#198: Comments](https://github.com/carbon-language/carbon-lang/pull/198)
+    [#198: Comments](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000198-comments.md)
 -   Proposal
-    [#7441: Trailing comments](https://github.com/carbon-language/carbon-lang/pull/7441)
+    [#7441: Trailing comments](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007441-trailing-comments.md)

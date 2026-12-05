@@ -280,4 +280,4 @@ to give the semantics described above.
 ## References
 
 -   Proposal
-    [#1191: bitwise and shift operators](https://github.com/carbon-language/carbon-lang/pull/1191).
+    [#1191: bitwise and shift operators](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001191-bitwise-and-shift-operators.md).

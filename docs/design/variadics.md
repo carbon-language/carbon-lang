@@ -999,4 +999,4 @@ any further merging, so this must be the canonical form.
 ## References
 
 -   Proposal
-    [#2240: Variadics](https://github.com/carbon-language/carbon-lang/pull/2240)
+    [#2240: Variadics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002240-variadics.md)

@@ -182,11 +182,11 @@ answer here:
 ## References
 
 -   Proposal
-    [#2188: Pattern matching syntax and semantics](https://github.com/carbon-language/carbon-lang/pull/2188)
+    [#2188: Pattern matching syntax and semantics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002188-pattern-matching-syntax-and-semantics.md)
 -   Proposal
-    [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/pull/2360)
+    [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002360-types-are-values-of-type-type.md)
 -   Proposal
-    [#3646: Tuples and tuple indexing](https://github.com/carbon-language/carbon-lang/pull/3646)
+    [#3646: Tuples and tuple indexing](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003646-tuples-and-tuple-indexing.md)
 -   Leads issue
     [#710](https://github.com/carbon-language/carbon-lang/issues/710)
     established rules for assignment, comparison, and implicit conversion

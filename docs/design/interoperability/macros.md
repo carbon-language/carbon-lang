@@ -142,6 +142,6 @@ Whether Carbon will support other macro forms is still to be determined:
 ## References
 
 -   Proposal
-    [#6676: Carbon/C++ Interop: Importing C/C++ object-like macros](https://github.com/carbon-language/carbon-lang/pull/6676)
+    [#6676: Carbon/C++ Interop: Importing C/C++ object-like macros](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006676-carbon-c-interop-importing-c-c-object-like-macros.md)
 -   Proposal
-    [#7308: Clarify support for imported object-like macros](https://github.com/carbon-language/carbon-lang/pull/7308)
+    [#7308: Clarify support for imported object-like macros](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007308-clarify-support-for-imported-object-like-macros.md)
