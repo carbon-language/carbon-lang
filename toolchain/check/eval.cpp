@@ -828,32 +828,28 @@ static auto GetConstantDeclaredFacetType(EvalContext& eval_context,
                  &self_phase)}});
   }
 
-  // The rewrite constraints may not be fully resolved yet, so there may be
-  // `ImplWitnessAccessSubstituted` insts on the LHS that we need to look
-  // through in order to constant-evaluate correctly.
   declared_facet_type.rewrite_constraints.reserve(
       orig.rewrite_constraints.size());
   for (const auto& rewrite : orig.rewrite_constraints) {
     declared_facet_type.rewrite_constraints.push_back(
-        {.lhs_id = RequireConstantValue(
-             eval_context,
-             GetImplWitnessAccessWithoutSubstitution(
-                 eval_context.context().sem_ir(), rewrite.lhs_id),
-             &self_phase),
+        {.lhs_id =
+             RequireConstantValue(eval_context, rewrite.lhs_id, &self_phase),
          .rhs_id =
              RequireConstantValue(eval_context, rewrite.rhs_id, &self_phase)});
-  }
-
-  if (!ResolveFacetTypeRewriteConstraints(
-          eval_context.context(), loc_id,
-          declared_facet_type.rewrite_constraints)) {
-    *phase = Phase::UnknownDueToError;
   }
 
   // Update phase, ignoring `.Self` dependence from constraints whose `.Self` is
   // scoped to this facet type.
   if (self_phase > Phase::PeriodSelfSymbolic) {
     *phase = LatestPhase(*phase, self_phase);
+  }
+
+  if (*phase != Phase::UnknownDueToError) {
+    if (!ResolveFacetTypeRewriteConstraints(
+            eval_context.context(), loc_id,
+            declared_facet_type.rewrite_constraints)) {
+      *phase = Phase::UnknownDueToError;
+    }
   }
 
   // TODO: Process other requirements.
@@ -3301,13 +3297,6 @@ static auto AddRequirementRewrite(Context& context,
 
   // The DeclaredFacetType must hold canonical IDs for constant comparison, yet
   // here we must insert the non-canonical IDs:
-  // * Rewrite constraints are resolved once the DeclaredFacetType is fully
-  //   constructed in order to produce the constant value of the facet type.
-  //   That resolution step needs the non-canonical insts to do its job
-  //   correctly. For instance, the LHS may be a `ImplWitnessAccessSubstituted`
-  //   instruction which preserves which element in the witness is being
-  //   assigned to but evaluates to the RHS of some other rewrite. So the
-  //   constant value would be incorrect to use.
   // * We use the id of the non-canonical RHS instruction as a hint to order
   //   diagnostics in the resolution of rewrites, so that they can usually refer
   //   to the rewrites in the same order as they are written in the code. Using

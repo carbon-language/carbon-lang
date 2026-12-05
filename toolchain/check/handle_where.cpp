@@ -35,14 +35,14 @@ static auto GetExtendedOnlyFacetType(Context& context,
   return GetFacetType(context, stripped_declared_facet_type);
 }
 
-static auto GetPeriodSelfType(Context& context,
+static auto GetPeriodSelfType(Context& context, SemIR::LocId loc_id,
                               SemIR::TypeId facet_type_type_id)
     -> SemIR::TypeId {
   if (auto facet_type =
           context.types().TryGetAs<SemIR::FacetType>(facet_type_type_id)) {
     auto extended_id = GetExtendedOnlyFacetType(context, *facet_type);
     auto frozen_const_id =
-        FreezePeriodSelf(context, extended_id.AsConstantId());
+        FreezePeriodSelf(context, loc_id, extended_id.AsConstantId());
     return context.types().GetTypeIdForTypeConstantId(frozen_const_id);
   } else {
     CARBON_CHECK(facet_type_type_id == SemIR::ErrorInst::TypeId,
@@ -80,7 +80,7 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
   // not see constraints in the `Self` facet type, but they will resolve to
   // values through the constraints explicitly when they are combined together.
   auto period_self_type_id =
-      GetPeriodSelfType(context, self_with_constraints_type_id);
+      GetPeriodSelfType(context, node_id, self_with_constraints_type_id);
 
   // Introduce a name scope so that we can remove the `.Self` entry we are
   // adding to name lookup at the end of the `where` expression.
@@ -144,17 +144,11 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
     for (const auto& rewrite : base_declared_facet_type.rewrite_constraints) {
       if (rewrite.lhs_id != SemIR::ErrorInst::InstId) {
         auto frozen_access = FreezePeriodSelf(
-            context, context.constant_values().Get(
-                         GetImplWitnessAccessWithoutSubstitution(
-                             context.sem_ir(), rewrite.lhs_id)));
-        if (auto access =
-                context.constant_values()
-                    .TryGetInstAs<SemIR::ImplWitnessAccess>(frozen_access)) {
-          if (auto target = TryGetWhereStackRewriteTarget(context, *access)) {
-            context.where_stack().Peek().rewrites.Insert(*target,
-                                                         rewrite.rhs_id);
-          }
-        }
+            context, node_id, context.constant_values().Get(rewrite.lhs_id));
+        auto access = context.constant_values().GetInstAs<SemIR::RewriteTarget>(
+            frozen_access);
+        auto target = GetWhereStackRewriteTarget(context, access);
+        context.where_stack().Peek().rewrites.Insert(target, rewrite.rhs_id);
       }
     }
 
@@ -171,7 +165,8 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
       auto type_const_id =
           GetInterfaceType(context, impls.interface_id, impls.specific_id)
               .AsConstantId();
-      auto type_frozen_const_id = FreezePeriodSelf(context, type_const_id);
+      auto type_frozen_const_id =
+          FreezePeriodSelf(context, node_id, type_const_id);
       context.where_stack().Peek().impls.push_back(
           {.self_const_id = self_frozen_const_id,
            .facet_type_const_id = type_frozen_const_id});
@@ -183,7 +178,8 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
           GetNamedConstraintType(context, impls.named_constraint_id,
                                  impls.specific_id)
               .AsConstantId();
-      auto type_frozen_const_id = FreezePeriodSelf(context, type_const_id);
+      auto type_frozen_const_id =
+          FreezePeriodSelf(context, node_id, type_const_id);
       context.where_stack().Peek().impls.push_back(
           {.self_const_id = self_frozen_const_id,
            .facet_type_const_id = type_frozen_const_id});
@@ -191,12 +187,14 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
     for (const auto& type_impls :
          base_declared_facet_type.type_impls_interfaces) {
       auto self_const_id = context.constant_values().Get(type_impls.self_type);
-      auto self_frozen_const_id = FreezePeriodSelf(context, self_const_id);
+      auto self_frozen_const_id =
+          FreezePeriodSelf(context, node_id, self_const_id);
       auto type_const_id =
           GetInterfaceType(context, type_impls.specific_interface.interface_id,
                            type_impls.specific_interface.specific_id)
               .AsConstantId();
-      auto type_frozen_const_id = FreezePeriodSelf(context, type_const_id);
+      auto type_frozen_const_id =
+          FreezePeriodSelf(context, node_id, type_const_id);
       context.where_stack().Peek().impls.push_back(
           {.self_const_id = self_frozen_const_id,
            .facet_type_const_id = type_frozen_const_id});
@@ -204,13 +202,15 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
     for (const auto& type_impls :
          base_declared_facet_type.type_impls_named_constraints) {
       auto self_const_id = context.constant_values().Get(type_impls.self_type);
-      auto self_frozen_const_id = FreezePeriodSelf(context, self_const_id);
+      auto self_frozen_const_id =
+          FreezePeriodSelf(context, node_id, self_const_id);
       auto type_const_id =
           GetNamedConstraintType(
               context, type_impls.specific_named_constraint.named_constraint_id,
               type_impls.specific_named_constraint.specific_id)
               .AsConstantId();
-      auto type_frozen_const_id = FreezePeriodSelf(context, type_const_id);
+      auto type_frozen_const_id =
+          FreezePeriodSelf(context, node_id, type_const_id);
       context.where_stack().Peek().impls.push_back(
           {.self_const_id = self_frozen_const_id,
            .facet_type_const_id = type_frozen_const_id});
@@ -320,7 +320,8 @@ auto HandleParseNode(Context& context, Parse::RequirementEqualId node_id)
   context.args_type_info_stack().AddInstId(AddInst<SemIR::RequirementRewrite>(
       context, node_id, {.lhs_id = lhs_id, .rhs_id = rhs_id}));
 
-  if (lhs_id != SemIR::ErrorInst::InstId) {
+  auto lhs_const_inst_id = context.constant_values().GetConstantInstId(lhs_id);
+  if (lhs_const_inst_id != SemIR::ErrorInst::InstId) {
     // Track the value of the rewrite so further constraints can use it
     // immediately, before they are evaluated. This happens directly where the
     // `ImplWitnessAccess` that refers to the rewrite constraint would have been
@@ -329,13 +330,10 @@ auto HandleParseNode(Context& context, Parse::RequirementEqualId node_id)
     // Note that the where_stack rewrites need to be frozen. Since this
     // expression is inside of facet type construction, it will already be
     // frozen.
-    if (auto access = context.insts().TryGetAs<SemIR::ImplWitnessAccess>(
-            GetImplWitnessAccessWithoutSubstitution(context.sem_ir(),
-                                                    lhs_id))) {
-      if (auto target = TryGetWhereStackRewriteTarget(context, *access)) {
-        context.where_stack().Peek().rewrites.Insert(*target, rhs_id);
-      }
-    }
+    auto access =
+        context.insts().GetAs<SemIR::RewriteTarget>(lhs_const_inst_id);
+    auto target = GetWhereStackRewriteTarget(context, access);
+    context.where_stack().Peek().rewrites.Insert(target, rhs_id);
   }
   return true;
 }
@@ -536,14 +534,14 @@ static auto CheckForNestedWhereInRequirementsAfterEval(
   return context.inst_blocks().Add(checked_requirements);
 }
 
-static auto ThawPeriodSelfInRequirements(Context& context,
+static auto ThawPeriodSelfInRequirements(Context& context, SemIR::LocId loc_id,
                                          SemIR::InstBlockId requirements_id)
     -> SemIR::InstBlockId {
   bool changed = false;
   llvm::SmallVector<SemIR::InstId> ids(
       context.inst_blocks().Get(requirements_id));
   for (SemIR::InstId& inst_id : ids) {
-    auto subst_id = ThawPeriodSelf(context, inst_id);
+    auto subst_id = ThawPeriodSelf(context, loc_id, inst_id);
     if (subst_id != inst_id) {
       changed = true;
       inst_id = subst_id;
@@ -572,7 +570,8 @@ auto HandleParseNode(Context& context, Parse::WhereExprId node_id) -> bool {
   }
   requirements_id = CheckForNestedWhereInRequirementsAfterEval(
       context, where_loc, requirements_id);
-  requirements_id = ThawPeriodSelfInRequirements(context, requirements_id);
+  requirements_id =
+      ThawPeriodSelfInRequirements(context, node_id, requirements_id);
 
   // We make and discard a generic because we may have instructions inside which
   // are only PeriodSelfDependent. These should not be part of any enclosing

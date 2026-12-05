@@ -102,14 +102,14 @@ class SubstPeriodSelfCallbacks : public SubstInstCallbacks {
     return SubstOperandsSkipType;
   }
 
-  auto Rebuild(SemIR::InstId /*orig_inst_id*/, SemIR::Inst new_inst)
+  auto Rebuild(SemIR::InstId orig_inst_id, SemIR::Inst new_inst)
       -> SemIR::InstId override {
     if (rebuild_callback_) {
       if (auto inst_id = rebuild_callback_(new_inst); inst_id.has_value()) {
         return inst_id;
       }
     }
-    return RebuildNewInst(loc_id_, new_inst);
+    return RebuildNewInst(orig_inst_id, loc_id_, new_inst);
   }
 
  private:
@@ -360,8 +360,11 @@ auto IsPeriodSelf(Context& context, SemIR::InstId inst_id, bool canonicalize)
 
 class FreezeAndThawCallbacks : public SubstInstCallbacks {
  public:
-  explicit FreezeAndThawCallbacks(Context* context, bool match_frozen)
-      : SubstInstCallbacks(context), match_frozen_(match_frozen) {}
+  explicit FreezeAndThawCallbacks(Context* context, SemIR::LocId loc_id,
+                                  bool match_frozen)
+      : SubstInstCallbacks(context),
+        loc_id_(loc_id),
+        match_frozen_(match_frozen) {}
   auto Subst(SemIR::InstId& inst_id) -> SubstResult override {
     if (inst_id == SemIR::TypeType::TypeInstId ||
         inst_id == SemIR::ErrorInst::InstId) {
@@ -409,17 +412,21 @@ class FreezeAndThawCallbacks : public SubstInstCallbacks {
     auto inserted = cache_.Insert(orig_inst_id, [&] {
       if (context().constant_values().GetConstantInstId(orig_inst_id) ==
           orig_inst_id) {
-        return RebuildNewInst(SemIR::LocId(orig_inst_id), new_inst);
+        return RebuildNewInst(orig_inst_id, loc_id_, new_inst);
       } else {
-        return AddInst(context(), SemIR::LocIdAndInst::RuntimeVerified(
-                                      context().sem_ir(),
-                                      SemIR::LocId(orig_inst_id), new_inst));
+        return AddInst(
+            context(),
+            SemIR::LocIdAndInst::RuntimeVerified(
+                context().sem_ir(),
+                GetLocIdForRebuildInst(orig_inst_id, loc_id_), new_inst));
       }
     });
     return inserted.value();
   }
 
  private:
+  SemIR::LocId loc_id_;
+
   // If true, we are finding frozen `.Self` and thawing them. If false, then the
   // inverse.
   bool match_frozen_;
@@ -431,17 +438,28 @@ class FreezeAndThawCallbacks : public SubstInstCallbacks {
   Map<SemIR::InstId, SemIR::InstId, 16> cache_;
 };
 
-auto ThawPeriodSelf(Context& context, SemIR::InstId inst_id) -> SemIR::InstId {
-  FreezeAndThawCallbacks callbacks(&context, /*match_frozen=*/true);
+auto ThawPeriodSelf(Context& context, SemIR::LocId loc_id,
+                    SemIR::InstId inst_id) -> SemIR::InstId {
+  FreezeAndThawCallbacks callbacks(&context, loc_id, /*match_frozen=*/true);
   return SubstInst(context, inst_id, callbacks);
 }
 
-auto FreezePeriodSelf(Context& context, SemIR::ConstantId const_id)
-    -> SemIR::ConstantId {
-  FreezeAndThawCallbacks callbacks(&context, /*match_frozen=*/false);
+auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
+                      SemIR::ConstantId const_id) -> SemIR::ConstantId {
+  FreezeAndThawCallbacks callbacks(&context, loc_id, /*match_frozen=*/false);
   auto inst_id = SubstInst(
       context, context.constant_values().GetInstId(const_id), callbacks);
   return context.constant_values().Get(inst_id);
+}
+
+auto GetWhereStackRewriteTarget(Context& context, SemIR::RewriteTarget rewrite)
+    -> Context::WhereStackEntry::Target {
+  auto payload =
+      context.insts().GetAs<SemIR::RewriteTargetPayload>(rewrite.payload_id);
+  return Context::WhereStackEntry::Target{
+      .period_self = context.constant_values().Get(payload.query_self_inst_id),
+      .interface = payload.query_specific_interface_id,
+      .index = rewrite.index};
 }
 
 auto TryGetWhereStackRewriteTarget(Context& context,
@@ -457,6 +475,11 @@ auto TryGetWhereStackRewriteTarget(Context& context,
       break;
     }
     case CARBON_KIND(SemIR::LookupImplWitness witness): {
+      self = witness.query_self_inst_id;
+      interface = witness.query_specific_interface_id;
+      break;
+    }
+    case CARBON_KIND(SemIR::IdentifiedWitness witness): {
       self = witness.query_self_inst_id;
       interface = witness.query_specific_interface_id;
       break;
