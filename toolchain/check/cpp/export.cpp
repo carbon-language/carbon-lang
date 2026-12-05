@@ -1961,7 +1961,7 @@ static auto ExportGenericFunctionToCpp(Context& context, SemIR::LocId loc_id,
   return template_decl;
 }
 
-// Make a specific for `generic_id` with as many arguments as possible filled
+// Makes a specific for `generic_id` with as many arguments as possible filled
 // in from `scope_specific_id`.
 //
 // For example, given `class C(T: type) { fn F() {} }`, if `generic_id` is the
