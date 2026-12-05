@@ -424,6 +424,7 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
     name_scope_id = name_scope_ids_to_create.pop_back_val();
 
     auto& name_scope = context.name_scopes().Get(name_scope_id);
+    bool cache_scope_decl_context = true;
 
     auto inst_id = name_scope.inst_id();
     auto const_inst_id = context.constant_values().GetConstantInstId(inst_id);
@@ -446,6 +447,9 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       const auto& class_info = context.classes().Get(class_type->class_id);
       decl_context = ExportClassToCppInDeclContext(
           context, decl_context, class_info, class_type->specific_id);
+      if (!decl_context) {
+        return nullptr;
+      }
     } else if (auto param_class_type =
                    context.insts().TryGetAs<SemIR::ParameterizedClassType>(
                        type_inst_id)) {
@@ -459,8 +463,10 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
           .class_id = param_class_type->class_id,
           .specific_id = scope_specific_id,
       };
-      decl_context = GetExistingExportedClassSpecific(context, class_type);
-      if (!decl_context) {
+      if (auto* existing_decl_context =
+              GetExistingExportedClassSpecific(context, class_type)) {
+        decl_context = existing_decl_context;
+      } else {
         auto* class_template_decl = ExportParameterizedClassToCppInDeclContext(
             context, decl_context, class_type.class_id);
         if (!class_template_decl) {
@@ -468,20 +474,27 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
         }
         decl_context = ExportClassSpecificToCpp(context, class_template_decl,
                                                 loc_id, class_type);
+        if (!decl_context) {
+          return nullptr;
+        }
       }
-      if (!decl_context) {
-        return nullptr;
-      }
+      // Do not cache the specialized DeclContext on the unspecialized
+      // ParameterizedClassType name scope, as different specializations map to
+      // distinct Clang specializations.
+      cache_scope_decl_context = false;
     } else {
       context.TODO(loc_id, "non-class non-namespace name scope");
       return nullptr;
     }
 
-    auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(
-        cast<clang::Decl>(decl_context));
-    auto clang_decl_id = context.clang_decls().Add(
-        {.key = key, .inst_id = name_scope.inst_id()});
-    name_scope.set_clang_decl_context_id(clang_decl_id, /*is_cpp_scope=*/false);
+    if (cache_scope_decl_context) {
+      auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(
+          cast<clang::Decl>(decl_context));
+      auto clang_decl_id = context.clang_decls().Add(
+          {.key = key, .inst_id = name_scope.inst_id()});
+      name_scope.set_clang_decl_context_id(clang_decl_id,
+                                           /*is_cpp_scope=*/false);
+    }
 
     // Complete the type here to avoid hitting a clang assert later when
     // adding methods.
@@ -2043,8 +2056,8 @@ auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
                               SemIR::SpecificId scope_specific_id)
     -> clang::NamedDecl* {
   SemIR::Function& function = context.functions().Get(function_id);
-  if (auto clang_decl_id =
-          context.clang_decls().LookupId(function.first_decl_id());
+  if (auto clang_decl_id = context.clang_decls().LookupId(
+          function.first_decl_id(), scope_specific_id);
       clang_decl_id.has_value()) {
     return llvm::cast<clang::NamedDecl>(
         context.clang_decls().Get(clang_decl_id).decl());
@@ -2060,7 +2073,8 @@ auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
           llvm::dyn_cast<clang::FunctionTemplateDecl>(named_decl)) {
     context.clang_decls().Add(
         {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(function_template_decl),
-         .inst_id = function.first_decl_id()});
+         .inst_id = function.first_decl_id(),
+         .specific_id = scope_specific_id});
     return function_template_decl;
   }
 
@@ -2076,7 +2090,8 @@ auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
       {.key = SemIR::ClangDeclKey::ForFunctionDecl(
            clang_function_decl,
            context.clang_decl_signatures().Add(std::move(thunk_signature))),
-       .inst_id = function.first_decl_id()});
+       .inst_id = function.first_decl_id(),
+       .specific_id = scope_specific_id});
   return clang_function_decl;
 }
 
