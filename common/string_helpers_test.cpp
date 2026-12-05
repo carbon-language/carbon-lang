@@ -7,6 +7,7 @@
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 
+#include <filesystem>
 #include <optional>
 #include <string>
 
@@ -294,6 +295,31 @@ TEST(BuildCStrArgsWithPrefix, BothPrefixAndArgs) {
   EXPECT_THAT(result[3], StrEq("arg1"));
   EXPECT_THAT(result[4], StrEq("arg2"));
 }
+
+TEST(PathToString, Empty) {
+  EXPECT_THAT(PathToString(std::filesystem::path()), Eq(""));
+}
+
+TEST(PathToString, Ascii) {
+  EXPECT_THAT(PathToString(std::filesystem::path("foo/bar/baz.carbon")),
+              Eq("foo/bar/baz.carbon"));
+}
+
+TEST(PathToString, NonAsciiUtf8) {
+  std::filesystem::path path(u8"dir/touché/日本語/🚀.carbon");
+  EXPECT_THAT(PathToString(path),
+              Eq("dir/touch\xC3\xA9/\xE6\x97\xA5\xE6\x9C\xAC\xE8\xAA\x9E/"
+                 "\xF0\x9F\x9A\x80.carbon"));
+}
+
+#ifndef _WIN32
+TEST(PathToString, NonUtf8BytesRoundTrip) {
+  std::string raw_bytes = "dir/\x80\xFF/file\xFE.carbon";
+  std::filesystem::path path(raw_bytes);
+  EXPECT_THAT(PathToString(path), Eq(raw_bytes));
+  EXPECT_THAT(std::filesystem::path(PathToString(path)), Eq(path));
+}
+#endif
 
 }  // namespace
 }  // namespace Carbon
