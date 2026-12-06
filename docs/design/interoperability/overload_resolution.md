@@ -115,30 +115,32 @@ conversions.
 ```carbon
 import Cpp inline '''
 #include "stdint.h"
-void F(...);
 template<typename T> void F(T);
 template<typename T> void F(T*);
-void F(int32_t);
+void G(...);
+void G(int32_t);
 ''';
 
-fn CallF() {
+fn CallOverloads() {
   var n: i64;
 
-  // C++ overload resolution rules pick F<int64_t>(int64_t*).
-  // This is converted to a synthesized Carbon function:
+  // C++ overload resolution (including template partial ordering) picks
+  // F<int64_t>(int64_t*). This is converted to a synthesized Carbon function:
   //   fn F(p: i64*) -> () {
   //     // call C++ function template specialization
   //   }
   // This is then called using the Carbon rules for function calls.
   Cpp.F(&n);
 
-  // C++ overload resolution rules pick F(int32_t).
-  // This is converted to a synthesized Carbon function:
-  //   fn F(n: i32) -> () {
+  // C++ overload resolution uses C++ implicit conversion sequences to determine
+  // viability, so it picks G(int32_t) rather than G(...). This is converted to
+  // a synthesized Carbon function:
+  //   fn G(n: i32) -> () {
   //     // call C++ function
   //   }
-  // The call is then rejected in Carbon because i64 can't be converted to i32.
-  Cpp.F(n);
+  // The call is then rejected in Carbon because i64 can't implicitly convert to
+  // i32.
+  Cpp.G(n);
 }
 ```
 
