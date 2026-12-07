@@ -2009,7 +2009,7 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
     return nullptr;
   }
 
-  const bool requires_template =
+  bool requires_template =
       DoesFunctionRequireTemplate(context, function, scope_specific_id);
   if (requires_template && context.name_scopes().InstIs<SemIR::ClassDecl>(
                                function.parent_scope_id)) {
