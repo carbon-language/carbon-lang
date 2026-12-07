@@ -67,7 +67,7 @@ contribution principles:
 -   The project holds to the same high quality bar, regardless of tooling.
 -   Carbon should enable developers to use tools that make them more effective,
     including AI- and LLM-powered tools.
--   AI- and LLMs-powered tools should be opt-in with optionality across models
+-   AI- and LLM-powered tools should be opt-in with optionality across models
     or providers.
 
 For the project and language as a whole, the implications of these principles is
@@ -194,9 +194,9 @@ often fine. Even then, the spot check still needs to happen, as your reviewer
 would also be expected to spot check.
 
 This requirement is key to ensuring that contributions do not become
-_extractive_ -- contributors need to invest their energy and effort into
-reading and understanding all parts of a contribution that they expect others in the community to
-invest energy and effort into reading.
+_extractive_ -- contributors need to invest their energy and effort into reading
+and understanding all parts of a contribution that they expect others in the
+community to invest energy and effort into reading.
 
 ### No AI-generated media (art, images, videos, audio, etc.)
 
