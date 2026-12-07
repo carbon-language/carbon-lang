@@ -40,20 +40,21 @@ static auto PrintFixedPoint(llvm::raw_ostream& out, llvm::StringRef digits,
 }
 
 auto Real::PrintAsLiteral(llvm::raw_ostream& out) const -> void {
-  if (mantissa.isZero()) {
-    out << (is_decimal ? "0.0" : "0x0.0");
-    return;
-  }
-
   if (mantissa.isNegative()) {
     out << '-';
   }
   if (!is_decimal) {
     out << "0x";
   }
+  if (mantissa.isZero()) {
+    out << "0.0";
+    return;
+  }
 
   llvm::APInt abs_mantissa = mantissa.abs();
   unsigned radix = is_decimal ? 10 : 16;
+  // We print our binary representation as hexadecimal, so each digit printed
+  // corresponds to a change in exponent of 4, not 1.
   int64_t exp_per_digit = is_decimal ? 1 : 4;
 
   // Try to print without an exponent by placing the radix point within or
