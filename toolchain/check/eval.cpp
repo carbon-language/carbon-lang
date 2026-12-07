@@ -3795,24 +3795,6 @@ auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
   CheckedSaveAndRestore access_context(context.access_context(),
                                        FindAccessContext(context, generic));
 
-  // TODO: There are now 3 things being set-and-restored. Can this be refactored
-  // to make this a more clear pattern?
-
-  // The `declaring_impl_decls` is a global state that modifies the evaluation
-  // of LookupImplWitness. The flag can not affect resolving a specific since a
-  // specific must be equally correct after `declaring_impl_decls` changes.
-  //
-  // TODO: Instead of moving the whole stack here, track an index on Context
-  // that is the start of the stack that we're going to consider (in practice we
-  // only consider a single value right now, but we'd only consider the latest
-  // value at least at that tracked index).
-  CheckedSaveAndRestore declaring(
-      context.declaring_impl_decls(), {},
-      [](const auto& expected, const auto& actual) -> bool {
-        CARBON_CHECK(expected.empty());
-        return actual.empty();
-      });
-
   // The `where_stack` affects evaluation of accesses through `.Self`. These
   // can not affect resolving a specific since a specific must be equally
   // correct after `where_stack` changes.

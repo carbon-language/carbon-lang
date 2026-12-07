@@ -64,13 +64,13 @@ fn G(a: A(B)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CF.Main.a6a60dfee2d7d273(ptr %x) #0 !dbg !34 {
-// CHECK:STDOUT:   %1 = call ptr @"_CConvert.A.9ed00c47237c11c8.Main:As.a812664a5bc91747.Core.b3c58e0d3c191ea9"(ptr %x), !dbg !37
+// CHECK:STDOUT:   %1 = call ptr @"_CConvert.A.72cceaa3a6fcb194.Main:As.af32d1f45a033532.Core.ea69e70e7b79bbe2"(ptr %x), !dbg !37
 // CHECK:STDOUT:   ret void, !dbg !40
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @"_CConvert.A.9ed00c47237c11c8.Main:As.a812664a5bc91747.Core.b3c58e0d3c191ea9"(ptr %self) #0 !dbg !42 {
-// CHECK:STDOUT:   %1 = call ptr @"_CConvert.A.9ed00c47237c11c8.Main:As.a812664a5bc91747.Core.b3c58e0d3c191ea9"(ptr %self), !dbg !47
+// CHECK:STDOUT: define linkonce_odr ptr @"_CConvert.A.72cceaa3a6fcb194.Main:As.af32d1f45a033532.Core.ea69e70e7b79bbe2"(ptr %self) #0 !dbg !42 {
+// CHECK:STDOUT:   %1 = call ptr @"_CConvert.A.72cceaa3a6fcb194.Main:As.af32d1f45a033532.Core.ea69e70e7b79bbe2"(ptr %self), !dbg !47
 // CHECK:STDOUT:   ret ptr %1, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -99,7 +99,7 @@ fn G(a: A(B)) {
 // CHECK:STDOUT: !39 = !DISubroutineType(types: !38)
 // CHECK:STDOUT: !40 = !DILocation(line: 16, column: 1, scope: !34)
 // CHECK:STDOUT: !41 = !{!35}
-// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.A.9ed00c47237c11c8.Main:As.a812664a5bc91747.Core.b3c58e0d3c191ea9", scope: null, file: !20, line: 11, type: !39, spFlags: DISPFlagDefinition, unit: !23, retainedNodes: !49)
+// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.A.72cceaa3a6fcb194.Main:As.af32d1f45a033532.Core.ea69e70e7b79bbe2", scope: null, file: !20, line: 11, type: !39, spFlags: DISPFlagDefinition, unit: !23, retainedNodes: !49)
 // CHECK:STDOUT: !43 = !DILocalVariable(arg: 1, scope: !42, type: !24)
 // CHECK:STDOUT: !47 = !DILocation(line: 12, column: 12, scope: !42)
 // CHECK:STDOUT: !48 = !DILocation(line: 12, column: 5, scope: !42)

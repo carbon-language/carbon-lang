@@ -9,6 +9,7 @@
 
 #include "common/map.h"
 #include "common/ostream.h"
+#include "common/set.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/base/canonical_value_store.h"
 #include "toolchain/base/stable_stack.h"
@@ -324,12 +325,9 @@ class Context {
     return binding_type_where_count_;
   }
 
-  struct DeclaringImplDecl {
-    SemIR::ConstantId self_id;
-    SemIR::SpecificInterface specific_interface;
-  };
-  auto declaring_impl_decls() -> StableStack<DeclaringImplDecl, 1>& {
-    return declaring_impl_decls_;
+  auto declaring_impl_decl_from_period_self()
+      -> Set<std::pair<SemIR::ConstantId, SemIR::SpecificInterface>>& {
+    return declaring_impl_decl_from_period_self_;
   }
 
   auto eval_impl_lookup_to_identified_witness() -> int32_t& {
@@ -676,10 +674,14 @@ class Context {
   // currently being checked.
   int32_t binding_type_where_count_ = 0;
 
-  // Track impl declarations that are underway. If we're declaring an impl for
-  // `C as I`, an impl lookup query for `C as I` or `.Self as I` should find
-  // that impl being declared (even though it does not yet exist).
-  StableStack<DeclaringImplDecl, 1> declaring_impl_decls_;
+  // For each `impl as` decl with a `where` expression that introduced `.Self`,
+  // this is the `.Self` binding and the SpecificInterface targeted by that
+  // impl declaration. Note that the `.Self` carries a flag saying it is inside
+  // an `impl as` declaration, and its type holds the declared facet type of
+  // the declaration. This allows impl lookup queries to determine if they are
+  // inside an `impl as` declaration and are looking for its target interface.
+  Set<std::pair<SemIR::ConstantId, SemIR::SpecificInterface>>
+      declaring_impl_decl_from_period_self_;
 
   // Tracks if we are currently identifying a facet type, which causes
   // LookupImplWitness instructions to not resolve to final witnesses by
