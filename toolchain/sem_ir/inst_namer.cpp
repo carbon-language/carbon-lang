@@ -1445,6 +1445,10 @@ auto InstNamer::NamingContext::NameInst() -> void {
       AddInstName(out.TakeStr());
       return;
     }
+    case RewriteTargetPayload::Kind: {
+      AddInstName("rewrite.payload");
+      return;
+    }
     case CARBON_KIND(SpecificFunction inst): {
       auto type_id = sem_ir().insts().Get(inst.callee_id).type_id();
       if (auto fn_ty = sem_ir().types().TryGetAs<FunctionType>(type_id)) {
