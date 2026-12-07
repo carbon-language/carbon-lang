@@ -226,9 +226,7 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
       os << ":cpp_thunk";
       CARBON_CHECK(!specific_id.has_value(),
                    "C++ thunk should not itself be generic");
-      if (auto thunk_id = function.cpp_thunk_id(); thunk_id.has_value()) {
-        specific_id = sem_ir().thunks().Get(thunk_id).specific_id;
-      }
+      specific_id = sem_ir().thunks().Get(function.cpp_thunk_id()).specific_id;
       break;
     }
 
