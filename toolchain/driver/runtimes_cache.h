@@ -8,12 +8,14 @@
 #include <chrono>
 #include <filesystem>
 #include <string>
+#include <string_view>
 #include <utility>
 
 #include "common/check.h"
 #include "common/error.h"
 #include "common/filesystem.h"
 #include "common/ostream.h"
+#include "common/string_helpers.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
@@ -420,7 +422,7 @@ class Runtimes::Builder : public Printable<Builder> {
   auto Commit() && -> ErrorOr<std::filesystem::path>;
 
   auto Print(llvm::raw_ostream& out) const -> void {
-    out << "Runtimes::Builder{.path = '" << path() << "'}";
+    out << "Runtimes::Builder{.path = '" << PathToString(path()) << "'}";
   }
 
  private:

@@ -20,8 +20,8 @@ fn Test() {
   fn Inner() {
     // CHECK:STDERR:        ╭─┤ fail_reference_uncaptured.carbon:[[@LINE+12]]:23
     // CHECK:STDERR:        │   let x: X = {};
-    // CHECK:STDERR:        ·       ──┬─
-    // CHECK:STDERR:        ·         ╰──┤ declared here [UncapturedLocalDecl]
+    // CHECK:STDERR:        ·       ┬
+    // CHECK:STDERR:        ·       ╰──┤ declared here [UncapturedLocalDecl]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     let unused y: X = x;
     // CHECK:STDERR:        ·                       ┳
@@ -42,8 +42,8 @@ fn Test() {
   fn G() -> i32 {
     // CHECK:STDERR:        ╭─┤ fail_reference_uncaptured_var.carbon:[[@LINE+11]]:12
     // CHECK:STDERR:        │   var n: i32;
-    // CHECK:STDERR:        ·       ───┬──
-    // CHECK:STDERR:        ·          ╰──┤ declared here [UncapturedLocalDecl]
+    // CHECK:STDERR:        ·       ┬
+    // CHECK:STDERR:        ·       ╰──┤ declared here [UncapturedLocalDecl]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     return n;
     // CHECK:STDERR:        ·            ┳
@@ -62,8 +62,8 @@ fn Test(p: i32) {
   fn H() -> i32 {
     // CHECK:STDERR:        ╭─┤ fail_reference_uncaptured_param.carbon:[[@LINE+11]]:12
     // CHECK:STDERR:        │ fn Test(p: i32) {
-    // CHECK:STDERR:        ·         ───┬──
-    // CHECK:STDERR:        ·            ╰──┤ declared here [UncapturedLocalDecl]
+    // CHECK:STDERR:        ·         ┬
+    // CHECK:STDERR:        ·         ╰──┤ declared here [UncapturedLocalDecl]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     return p;
     // CHECK:STDERR:        ·            ┳
@@ -85,8 +85,8 @@ fn Test() {
   (fn() {
     // CHECK:STDERR:        ╭─┤ fail_reference_uncaptured_lambda.carbon:[[@LINE+12]]:23
     // CHECK:STDERR:        │   let x: X = {};
-    // CHECK:STDERR:        ·       ──┬─
-    // CHECK:STDERR:        ·         ╰──┤ declared here [UncapturedLocalDecl]
+    // CHECK:STDERR:        ·       ┬
+    // CHECK:STDERR:        ·       ╰──┤ declared here [UncapturedLocalDecl]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     let unused y: X = x;
     // CHECK:STDERR:        ·                       ┳
@@ -107,8 +107,8 @@ fn F() {
   class Local {
     // CHECK:STDERR:        ╭─┤ fail_reference_uncaptured_local_var_in_class.carbon:[[@LINE+12]]:22
     // CHECK:STDERR:        │   var n: i32 = 0;
-    // CHECK:STDERR:        ·       ───┬──
-    // CHECK:STDERR:        ·          ╰──┤ declared here [UncapturedLocalDecl]
+    // CHECK:STDERR:        ·       ┬
+    // CHECK:STDERR:        ·       ╰──┤ declared here [UncapturedLocalDecl]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     var field: i32 = n;
     // CHECK:STDERR:        ·                      ┳
@@ -129,8 +129,8 @@ fn F() {
   class Local {
     // CHECK:STDERR:        ╭─┤ fail_reference_uncaptured_local_let_in_class.carbon:[[@LINE+12]]:27
     // CHECK:STDERR:        │   let m: i32 = 1;
-    // CHECK:STDERR:        ·       ───┬──
-    // CHECK:STDERR:        ·          ╰──┤ declared here [UncapturedLocalDecl]
+    // CHECK:STDERR:        ·       ┬
+    // CHECK:STDERR:        ·       ╰──┤ declared here [UncapturedLocalDecl]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     let member_let: i32 = m;
     // CHECK:STDERR:        ·                           ┳
@@ -152,8 +152,8 @@ fn F() {
     fn Method() -> i32 {
       // CHECK:STDERR:        ╭─┤ fail_reference_uncaptured_local_var_in_method.carbon:[[@LINE+11]]:14
       // CHECK:STDERR:        │   var n: i32 = 0;
-      // CHECK:STDERR:        ·       ───┬──
-      // CHECK:STDERR:        ·          ╰──┤ declared here [UncapturedLocalDecl]
+      // CHECK:STDERR:        ·       ┬
+      // CHECK:STDERR:        ·       ╰──┤ declared here [UncapturedLocalDecl]
       // CHECK:STDERR:        ┆
       // CHECK:STDERR: ->     │       return n;
       // CHECK:STDERR:        ·              ┳
@@ -176,8 +176,8 @@ fn F() {
   interface LocalIface {
     // CHECK:STDERR:        ╭─┤ fail_reference_uncaptured_local_in_interface.carbon:[[@LINE+12]]:18
     // CHECK:STDERR:        │   var n: i32 = 0;
-    // CHECK:STDERR:        ·       ───┬──
-    // CHECK:STDERR:        ·          ╰──┤ declared here [UncapturedLocalDecl]
+    // CHECK:STDERR:        ·       ┬
+    // CHECK:STDERR:        ·       ╰──┤ declared here [UncapturedLocalDecl]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     let X: i32 = n;
     // CHECK:STDERR:        ·                  ┳
@@ -202,8 +202,8 @@ fn F() {
   }
   // CHECK:STDERR:        ╭─┤ fail_reference_uncaptured_local_in_impl.carbon:[[@LINE+26]]:35
   // CHECK:STDERR:        │   var n: i32 = 0;
-  // CHECK:STDERR:        ·       ───┬──
-  // CHECK:STDERR:        ·          ╰──┤ declared here [UncapturedLocalDecl]
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ declared here [UncapturedLocalDecl]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   impl C as LocalIface where .Y = n {};
   // CHECK:STDERR:        ·                                   ┳
@@ -243,8 +243,8 @@ fn F() {
     fn Get(unused self) -> i32 {
       // CHECK:STDERR:        ╭─┤ fail_reference_uncaptured_local_in_interface_member.carbon:[[@LINE+11]]:14
       // CHECK:STDERR:        │   var n: i32 = 0;
-      // CHECK:STDERR:        ·       ───┬──
-      // CHECK:STDERR:        ·          ╰──┤ declared here [UncapturedLocalDecl]
+      // CHECK:STDERR:        ·       ┬
+      // CHECK:STDERR:        ·       ╰──┤ declared here [UncapturedLocalDecl]
       // CHECK:STDERR:        ┆
       // CHECK:STDERR: ->     │       return n;
       // CHECK:STDERR:        ·              ┳
@@ -282,8 +282,8 @@ fn F() {
   var n: i32 = 0;
   // CHECK:STDERR:        ╭─┤ fail_typeof_nested_lambda.carbon:[[@LINE+13]]:46
   // CHECK:STDERR:        │   var n: i32 = 0;
-  // CHECK:STDERR:        ·       ───┬──
-  // CHECK:STDERR:        ·          ╰──┤ declared here [UncapturedLocalDecl]
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ declared here [UncapturedLocalDecl]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   let unused x: typeof((fn() -> i32 { return n; })()) = 0;
   // CHECK:STDERR:        ·                                              ┳
@@ -350,33 +350,33 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %pattern_type.d94: type = pattern_type %i32 [concrete]
-// CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %ImplicitAs.type.6b0: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
+// CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%To) [symbolic]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6 = struct_value () [symbolic]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness.d73: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.f53, @Core.IntLiteral.as.ImplicitAs.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.6b0 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.d73) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.58f: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.33a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.58f, %ImplicitAs.facet [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.766 = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%To) [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.3dc: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.c2c: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.2dc, @Core.IntLiteral.as.ImplicitAs.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.c90 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.c2c) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.c2b: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.8f2: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.c2b, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23: type = fn_type @Core.IntLiteral.as.ImplicitAs.impl.Convert, @Core.IntLiteral.as.ImplicitAs.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66: %Core.IntLiteral.as.ImplicitAs.impl.Convert.type.c23 = struct_value () [concrete]
 // CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
 // CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
-// CHECK:STDOUT:   %T.patt.3a0: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66, @Core.IntLiteral.as.ImplicitAs.impl.Convert(%int_32) [concrete]
+// CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.67d: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
-// CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.8af) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f76: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.2b9: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f76, %Copy.facet [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.648: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.cae: %Int.as.Copy.impl.Op.type.648 = struct_value () [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.cae, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.032: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.9dc: %Int.as.Copy.impl.Op.type.032 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.a09: <witness> = impl_witness imports.%Copy.impl_witness_table.d7c, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.a09) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c66: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.0fb: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c66, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.1ce: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.ec0: %Int.as.Copy.impl.Op.type.1ce = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.ec0, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %int_3.1ba: Core.IntLiteral = int_value 3 [concrete]
 // CHECK:STDOUT:   %LocalClass: type = class_type @LocalClass, @LocalClass(%T.67d) [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
@@ -384,7 +384,7 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:   %LocalHelper: %LocalHelper.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %Nested.type: type = fn_type @Nested, @Outer(%T.67d) [symbolic]
 // CHECK:STDOUT:   %Nested: %Nested.type = struct_value () [symbolic]
-// CHECK:STDOUT:   %t_type.patt: %pattern_type.9a5 = value_binding_pattern t_type [concrete]
+// CHECK:STDOUT:   %t_type.patt: %pattern_type.e48 = value_binding_pattern t_type [concrete]
 // CHECK:STDOUT:   %require_complete.9cd: <witness> = require_complete_type %LocalClass [symbolic]
 // CHECK:STDOUT:   %pattern_type.16b: type = pattern_type %LocalClass [symbolic]
 // CHECK:STDOUT:   %c_val.patt: %pattern_type.16b = ref_binding_pattern c_val [symbolic]
@@ -395,16 +395,16 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:   %LocalHelper.specific_fn: <specific function> = specific_function %LocalHelper, @LocalHelper(%T.67d) [symbolic]
 // CHECK:STDOUT:   %b.patt: %pattern_type.d94 = value_binding_pattern b [concrete]
 // CHECK:STDOUT:   %d.patt: %pattern_type.d94 = value_binding_pattern d [concrete]
-// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.b3c: <bound method> = bound_method %int_3.1ba, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
-// CHECK:STDOUT:   %bound_method.fb0: <bound method> = bound_method %int_3.1ba, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.90f: <bound method> = bound_method %int_3.1ba, %Core.IntLiteral.as.ImplicitAs.impl.Convert.c66 [concrete]
+// CHECK:STDOUT:   %bound_method.6d0: <bound method> = bound_method %int_3.1ba, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_3.9f3: %i32 = int_value 3 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.e47: @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.3c6) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.6f2)]
-// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.f53 = impl_witness_table (%Core.import_ref.e47), @Core.IntLiteral.as.ImplicitAs.impl [concrete]
-// CHECK:STDOUT:   %Core.import_ref.72f: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.a1d) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.3c1)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.f44 = impl_witness_table (%Core.import_ref.72f), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.0a4: @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert.type (%Core.IntLiteral.as.ImplicitAs.impl.Convert.type.846) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Core.IntLiteral.as.ImplicitAs.impl.%Core.IntLiteral.as.ImplicitAs.impl.Convert (constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.3dc)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table.2dc = impl_witness_table (%Core.import_ref.0a4), @Core.IntLiteral.as.ImplicitAs.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Outer(%T.loc6_19.2: type) {
@@ -475,7 +475,7 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:     %.loc32_24: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     %t_type: type = wrapper_binding t_type, %T.ref
 // CHECK:STDOUT:     name_binding_decl {
-// CHECK:STDOUT:       %t_type.patt: %pattern_type.9a5 = value_binding_pattern t_type [concrete = constants.%t_type.patt]
+// CHECK:STDOUT:       %t_type.patt: %pattern_type.e48 = value_binding_pattern t_type [concrete = constants.%t_type.patt]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %c_val.var: ref @Nested.%LocalClass (%LocalClass) = var_storage %c_val.var_patt.loc33_5.1
 // CHECK:STDOUT:     %.loc33_37.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
@@ -514,10 +514,10 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:       %b.patt: %pattern_type.d94 = value_binding_pattern b [concrete = constants.%b.patt]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %const_alias.ref: Core.IntLiteral = name_ref const_alias, @Outer.%const_alias [concrete = constants.%int_3.1ba]
-// CHECK:STDOUT:     %impl.elem0.loc38: %.33a = impl_witness_access constants.%ImplicitAs.impl_witness.d73, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.f60]
-// CHECK:STDOUT:     %bound_method.loc38_25.1: <bound method> = bound_method %const_alias.ref, %impl.elem0.loc38 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.b3c]
+// CHECK:STDOUT:     %impl.elem0.loc38: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
+// CHECK:STDOUT:     %bound_method.loc38_25.1: <bound method> = bound_method %const_alias.ref, %impl.elem0.loc38 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.90f]
 // CHECK:STDOUT:     %specific_fn.loc38: <specific function> = specific_function %impl.elem0.loc38, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:     %bound_method.loc38_25.2: <bound method> = bound_method %const_alias.ref, %specific_fn.loc38 [concrete = constants.%bound_method.fb0]
+// CHECK:STDOUT:     %bound_method.loc38_25.2: <bound method> = bound_method %const_alias.ref, %specific_fn.loc38 [concrete = constants.%bound_method.6d0]
 // CHECK:STDOUT:     %Core.IntLiteral.as.ImplicitAs.impl.Convert.call: init %i32 = call %bound_method.loc38_25.2(%const_alias.ref) [concrete = constants.%int_3.9f3]
 // CHECK:STDOUT:     %.loc38_25.1: %i32 = value_of_initializer %Core.IntLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%int_3.9f3]
 // CHECK:STDOUT:     %.loc38_25.2: %i32 = converted %const_alias.ref, %.loc38_25.1 [concrete = constants.%int_3.9f3]
@@ -527,7 +527,7 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:       %d.patt: %pattern_type.d94 = value_binding_pattern d [concrete = constants.%d.patt]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %b.ref: %i32 = name_ref b, %b
-// CHECK:STDOUT:     %impl.elem0.loc39: %.2b9 = impl_witness_access constants.%Copy.impl_witness.8af, element0 [concrete = constants.%Int.as.Copy.impl.Op.cae]
+// CHECK:STDOUT:     %impl.elem0.loc39: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
 // CHECK:STDOUT:     %bound_method.loc39_12.1: <bound method> = bound_method %b.ref, %impl.elem0.loc39
 // CHECK:STDOUT:     %specific_fn.loc39: <specific function> = specific_function %impl.elem0.loc39, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
 // CHECK:STDOUT:     %bound_method.loc39_12.2: <bound method> = bound_method %b.ref, %specific_fn.loc39
@@ -542,7 +542,7 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Outer(constants.%T.67d) {
-// CHECK:STDOUT:   %T.patt.loc6_19.2 => constants.%T.patt.3a0
+// CHECK:STDOUT:   %T.patt.loc6_19.2 => constants.%T.patt.a4c
 // CHECK:STDOUT:   %T.loc6_19.1 => constants.%T.67d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

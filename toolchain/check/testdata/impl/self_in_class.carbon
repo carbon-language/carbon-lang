@@ -33,19 +33,19 @@ class A {
 // CHECK:STDOUT:   %DefaultConstructible.type: type = facet_type <@DefaultConstructible> [concrete]
 // CHECK:STDOUT:   %Self: %DefaultConstructible.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic]
-// CHECK:STDOUT:   %.a3b: Core.Form = init_form %Self.as_type [symbolic]
-// CHECK:STDOUT:   %pattern_type.daa: type = pattern_type %Self.as_type [symbolic]
-// CHECK:STDOUT:   %return.param_patt.080: %pattern_type.daa = out_param_pattern [symbolic]
-// CHECK:STDOUT:   %return.patt.d84: %pattern_type.daa = return_slot_pattern %return.param_patt.080, %Self.as_type [symbolic]
-// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.type.942: type = fn_type @DefaultConstructible.WithSelf.Make, @DefaultConstructible.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.b79: %DefaultConstructible.WithSelf.Make.type.942 = struct_value () [symbolic]
+// CHECK:STDOUT:   %.c43: Core.Form = init_form %Self.as_type [symbolic]
+// CHECK:STDOUT:   %pattern_type.d28: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %return.param_patt.d94: %pattern_type.d28 = out_param_pattern [symbolic]
+// CHECK:STDOUT:   %return.patt.911: %pattern_type.d28 = return_slot_pattern %return.param_patt.d94, %Self.as_type [symbolic]
+// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.type.adb: type = fn_type @DefaultConstructible.WithSelf.Make, @DefaultConstructible.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.afb: %DefaultConstructible.WithSelf.Make.type.adb = struct_value () [symbolic]
 // CHECK:STDOUT:   %DefaultConstructible.assoc_type: type = assoc_entity_type @DefaultConstructible [concrete]
 // CHECK:STDOUT:   %assoc0: %DefaultConstructible.assoc_type = assoc_entity element0, @DefaultConstructible.WithSelf.%DefaultConstructible.WithSelf.Make.decl [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_struct_type [concrete]
 // CHECK:STDOUT:   %A: type = class_type @A [concrete]
-// CHECK:STDOUT:   %.259: <witness> = impl_self_witness %C, @DefaultConstructible [concrete]
+// CHECK:STDOUT:   %.259: <witness> = impl_self_witness %C, @DefaultConstructible [symbolic_self]
 // CHECK:STDOUT:   %DefaultConstructible.impl_witness: <witness> = impl_witness @C.as.DefaultConstructible.impl.%DefaultConstructible.impl_witness_table [concrete]
 // CHECK:STDOUT:   %.a44: Core.Form = init_form %C [concrete]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
@@ -54,8 +54,8 @@ class A {
 // CHECK:STDOUT:   %C.as.DefaultConstructible.impl.Make.type: type = fn_type @C.as.DefaultConstructible.impl.Make [concrete]
 // CHECK:STDOUT:   %C.as.DefaultConstructible.impl.Make: %C.as.DefaultConstructible.impl.Make.type = struct_value () [concrete]
 // CHECK:STDOUT:   %DefaultConstructible.facet: %DefaultConstructible.type = facet_value %C, (%DefaultConstructible.impl_witness) [concrete]
-// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.type.a4a: type = fn_type @DefaultConstructible.WithSelf.Make, @DefaultConstructible.WithSelf(%DefaultConstructible.facet) [concrete]
-// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.52d: %DefaultConstructible.WithSelf.Make.type.a4a = struct_value () [concrete]
+// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.type.060: type = fn_type @DefaultConstructible.WithSelf.Make, @DefaultConstructible.WithSelf(%DefaultConstructible.facet) [concrete]
+// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.0c2: %DefaultConstructible.WithSelf.Make.type.060 = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %C.val: %C = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -76,14 +76,14 @@ class A {
 // CHECK:STDOUT:   %DefaultConstructible.WithSelf.decl = interface_with_self_decl @DefaultConstructible [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
-// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.decl: @DefaultConstructible.WithSelf.%DefaultConstructible.WithSelf.Make.type (%DefaultConstructible.WithSelf.Make.type.942) = fn_decl @DefaultConstructible.WithSelf.Make [symbolic = @DefaultConstructible.WithSelf.%DefaultConstructible.WithSelf.Make (constants.%DefaultConstructible.WithSelf.Make.b79)] {
-// CHECK:STDOUT:     %return.param_patt.loc16_16.1: @DefaultConstructible.WithSelf.Make.%pattern_type (%pattern_type.daa) = out_param_pattern [symbolic = %return.param_patt.loc16_16.2 (constants.%return.param_patt.080)]
-// CHECK:STDOUT:     %return.patt.loc16_13.1: @DefaultConstructible.WithSelf.Make.%pattern_type (%pattern_type.daa) = return_slot_pattern %return.param_patt.loc16_16.1, %.loc16_16.2 [symbolic = %return.patt.loc16_13.2 (constants.%return.patt.d84)]
+// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.decl: @DefaultConstructible.WithSelf.%DefaultConstructible.WithSelf.Make.type (%DefaultConstructible.WithSelf.Make.type.adb) = fn_decl @DefaultConstructible.WithSelf.Make [symbolic = @DefaultConstructible.WithSelf.%DefaultConstructible.WithSelf.Make (constants.%DefaultConstructible.WithSelf.Make.afb)] {
+// CHECK:STDOUT:     %return.param_patt.loc16_16.1: @DefaultConstructible.WithSelf.Make.%pattern_type (%pattern_type.d28) = out_param_pattern [symbolic = %return.param_patt.loc16_16.2 (constants.%return.param_patt.d94)]
+// CHECK:STDOUT:     %return.patt.loc16_13.1: @DefaultConstructible.WithSelf.Make.%pattern_type (%pattern_type.d28) = return_slot_pattern %return.param_patt.loc16_16.1, %.loc16_16.2 [symbolic = %return.patt.loc16_13.2 (constants.%return.patt.911)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %Self.ref: %DefaultConstructible.type = name_ref Self, @DefaultConstructible.%Self [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:     %Self.as_type.loc16_16.2: type = facet_access_type %Self.ref [symbolic = %Self.as_type.loc16_16.1 (constants.%Self.as_type)]
 // CHECK:STDOUT:     %.loc16_16.2: type = converted %Self.ref, %Self.as_type.loc16_16.2 [symbolic = %Self.as_type.loc16_16.1 (constants.%Self.as_type)]
-// CHECK:STDOUT:     %.loc16_16.3: Core.Form = init_form %.loc16_16.2 [symbolic = %.loc16_16.1 (constants.%.a3b)]
+// CHECK:STDOUT:     %.loc16_16.3: Core.Form = init_form %.loc16_16.2 [symbolic = %.loc16_16.1 (constants.%.c43)]
 // CHECK:STDOUT:     %return.param: ref @DefaultConstructible.WithSelf.Make.%Self.as_type.loc16_16.1 (%Self.as_type) = out_param call_param0
 // CHECK:STDOUT:     %return: ref @DefaultConstructible.WithSelf.Make.%Self.as_type.loc16_16.1 (%Self.as_type) = return_slot %return.param
 // CHECK:STDOUT:   }
@@ -129,7 +129,7 @@ class A {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     %DefaultConstructible.ref: type = name_ref DefaultConstructible, file.%DefaultConstructible.decl [concrete = constants.%DefaultConstructible.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc22: <witness> = impl_self_witness @C.as.DefaultConstructible.impl.%C.ref, @DefaultConstructible [concrete = constants.%.259]
+// CHECK:STDOUT:   %.loc22: <witness> = impl_self_witness @C.as.DefaultConstructible.impl.%C.ref, @DefaultConstructible [symbolic_self = constants.%.259]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
@@ -142,10 +142,10 @@ class A {
 // CHECK:STDOUT: generic fn @DefaultConstructible.WithSelf.Make(@DefaultConstructible.%Self: %DefaultConstructible.type) {
 // CHECK:STDOUT:   %Self: %DefaultConstructible.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:   %Self.as_type.loc16_16.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc16_16.1 (constants.%Self.as_type)]
-// CHECK:STDOUT:   %.loc16_16.1: Core.Form = init_form %Self.as_type.loc16_16.1 [symbolic = %.loc16_16.1 (constants.%.a3b)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc16_16.1 [symbolic = %pattern_type (constants.%pattern_type.daa)]
-// CHECK:STDOUT:   %return.param_patt.loc16_16.2: @DefaultConstructible.WithSelf.Make.%pattern_type (%pattern_type.daa) = out_param_pattern [symbolic = %return.param_patt.loc16_16.2 (constants.%return.param_patt.080)]
-// CHECK:STDOUT:   %return.patt.loc16_13.2: @DefaultConstructible.WithSelf.Make.%pattern_type (%pattern_type.daa) = return_slot_pattern %return.param_patt.loc16_16.2, %Self.as_type.loc16_16.1 [symbolic = %return.patt.loc16_13.2 (constants.%return.patt.d84)]
+// CHECK:STDOUT:   %.loc16_16.1: Core.Form = init_form %Self.as_type.loc16_16.1 [symbolic = %.loc16_16.1 (constants.%.c43)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc16_16.1 [symbolic = %pattern_type (constants.%pattern_type.d28)]
+// CHECK:STDOUT:   %return.param_patt.loc16_16.2: @DefaultConstructible.WithSelf.Make.%pattern_type (%pattern_type.d28) = out_param_pattern [symbolic = %return.param_patt.loc16_16.2 (constants.%return.param_patt.d94)]
+// CHECK:STDOUT:   %return.patt.loc16_13.2: @DefaultConstructible.WithSelf.Make.%pattern_type (%pattern_type.d28) = return_slot_pattern %return.param_patt.loc16_16.2, %Self.as_type.loc16_16.1 [symbolic = %return.patt.loc16_13.2 (constants.%return.patt.911)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() -> out %return.param: @DefaultConstructible.WithSelf.Make.%Self.as_type.loc16_16.1 (%Self.as_type);
 // CHECK:STDOUT: }
@@ -161,24 +161,24 @@ class A {
 // CHECK:STDOUT: specific @DefaultConstructible.WithSelf(constants.%Self) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self
-// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.type => constants.%DefaultConstructible.WithSelf.Make.type.942
-// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make => constants.%DefaultConstructible.WithSelf.Make.b79
+// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.type => constants.%DefaultConstructible.WithSelf.Make.type.adb
+// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make => constants.%DefaultConstructible.WithSelf.Make.afb
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @DefaultConstructible.WithSelf.Make(constants.%Self) {
 // CHECK:STDOUT:   %Self => constants.%Self
 // CHECK:STDOUT:   %Self.as_type.loc16_16.1 => constants.%Self.as_type
-// CHECK:STDOUT:   %.loc16_16.1 => constants.%.a3b
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.daa
-// CHECK:STDOUT:   %return.param_patt.loc16_16.2 => constants.%return.param_patt.080
-// CHECK:STDOUT:   %return.patt.loc16_13.2 => constants.%return.patt.d84
+// CHECK:STDOUT:   %.loc16_16.1 => constants.%.c43
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.d28
+// CHECK:STDOUT:   %return.param_patt.loc16_16.2 => constants.%return.param_patt.d94
+// CHECK:STDOUT:   %return.patt.loc16_13.2 => constants.%return.patt.911
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @DefaultConstructible.WithSelf(constants.%DefaultConstructible.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%DefaultConstructible.facet
-// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.type => constants.%DefaultConstructible.WithSelf.Make.type.a4a
-// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make => constants.%DefaultConstructible.WithSelf.Make.52d
+// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make.type => constants.%DefaultConstructible.WithSelf.Make.type.060
+// CHECK:STDOUT:   %DefaultConstructible.WithSelf.Make => constants.%DefaultConstructible.WithSelf.Make.0c2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @DefaultConstructible.WithSelf.Make(constants.%DefaultConstructible.facet) {

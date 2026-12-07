@@ -33,7 +33,7 @@ repos:
   # Run markdown linting early so that doc style and table-of-contents see the
   # linted state.
   - repo: https://github.com/rvben/rumdl-pre-commit
-    rev: b0cff962ee693b9e612c097d22e71e0cba127447 # frozen: v0.3.2
+    rev: 539ea2e1c5a0eb8adeb5fe0b1e2eb66fa5827042 # frozen: v0.3.5
     hooks:
       - id: rumdl
         args: [--fix]
@@ -52,7 +52,7 @@ repos:
   # Re-run markdown linting to fix any issues caused by doc style and TOC. This
   # is very fast, so it shouldn't be problematic to run twice.
   - repo: https://github.com/rvben/rumdl-pre-commit
-    rev: b0cff962ee693b9e612c097d22e71e0cba127447 # frozen: v0.3.2
+    rev: 539ea2e1c5a0eb8adeb5fe0b1e2eb66fa5827042 # frozen: v0.3.5
     hooks:
       - id: rumdl
         args: [--fix]
@@ -68,7 +68,7 @@ repos:
 
   # Formatters should be run late so that they can re-format any prior changes.
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: 25bcf95026b96e2dd3c0aec3090c3d6ef6ca2e6c # frozen: v0.17.3
+    rev: 9026c9127e153371d7a78dfcb0c45ae2046a3d10 # frozen: v0.17.6
     hooks:
       - id: ruff-check
         args: [--fix]
@@ -183,6 +183,15 @@ repos:
   # Run linters last, as formatters and other checks may fix issues.
   - repo: local
     hooks:
+      - id: actionlint
+        name: actionlint
+        entry: scripts/run_actionlint.py
+        args: ['-pyflakes=']
+        language: python
+        additional_dependencies:
+          - shellcheck-py==0.11.0.1
+        files: ^\.github/(workflows|actions)/.*\.(ya?ml)$
+        pass_filenames: false
       - id: forbid-llvm-googletest
         name: Checks for deps on LLVM's version of GoogleTest
         entry: scripts/forbid_llvm_googletest.py

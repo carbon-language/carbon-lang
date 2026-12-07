@@ -23,6 +23,7 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/member_access.h"
+#include "toolchain/check/name_lookup.h"
 #include "toolchain/check/operator.h"
 #include "toolchain/check/pattern_match.h"
 #include "toolchain/check/pending_block.h"
@@ -807,9 +808,6 @@ static auto ConvertStructToStructOrClass(
   auto& sem_ir = context.sem_ir();
   auto src_elem_fields = sem_ir.struct_type_fields().Get(src_type.fields_id);
   auto dest_elem_fields = sem_ir.struct_type_fields().Get(dest_type.fields_id);
-  auto dest_vptr_index = GetVptrFieldIndex(dest_elem_fields);
-  auto dest_elem_fields_size =
-      dest_elem_fields.size() - (dest_vptr_index.has_value() ? 1 : 0);
 
   auto value_loc_id = GetInstLocationOrFallback(context, value_id, loc_id);
 
@@ -866,14 +864,16 @@ static auto ConvertStructToStructOrClass(
   // of the source.
   // TODO: Annotate diagnostics coming from here with the element index.
   auto new_block =
-      (literal.has_value() && !dest_vptr_index.has_value() &&
+      (literal.has_value() &&
+       !GetVptrFieldIndex(dest_elem_fields).has_value() &&
        context.inst_blocks().Get(literal.elems_id).size() ==
-           dest_elem_fields_size)
+           dest_elem_fields.size())
           ? SemIR::CopyOnWriteInstBlock(&sem_ir, literal.elems_id)
           : SemIR::CopyOnWriteInstBlock(
                 &sem_ir, SemIR::CopyOnWriteInstBlock::UninitializedBlock{
                              dest_elem_fields.size()});
-  for (auto [i, dest_field] : llvm::enumerate(dest_elem_fields)) {
+  for (auto [dest_field_index, dest_field] :
+       llvm::enumerate(dest_elem_fields)) {
     if (dest_field.name_id == SemIR::NameId::Vptr) {
       if constexpr (!ToClass) {
         CARBON_FATAL("Only classes should have vptrs.");
@@ -881,11 +881,11 @@ static auto ConvertStructToStructOrClass(
       target.storage_access_block->InsertHere();
       auto vptr_type_id =
           context.types().GetTypeIdForTypeInstId(dest_field.type_inst_id);
-      auto dest_id =
-          AddInst<SemIR::ClassElementAccess>(context, value_loc_id,
-                                             {.type_id = vptr_type_id,
-                                              .base_id = target.storage_id,
-                                              .index = SemIR::ElementIndex(i)});
+      auto dest_id = AddInst<SemIR::ClassElementAccess>(
+          context, value_loc_id,
+          {.type_id = vptr_type_id,
+           .base_id = target.storage_id,
+           .index = SemIR::ElementIndex(dest_field_index)});
       auto vtable_ptr_id = SemIR::InstId::None;
       if (vtable_class_type) {
         vtable_ptr_id =
@@ -904,12 +904,12 @@ static auto ConvertStructToStructOrClass(
                                                  {.type_id = vptr_type_id,
                                                   .src_id = vtable_ptr_id,
                                                   .dest_id = dest_id});
-      new_block.Set(i, init_id);
+      new_block.Set(dest_field_index, init_id);
       continue;
     }
 
     // Find the matching source field.
-    auto src_field_index = i;
+    auto src_field_index = dest_field_index;
     bool found = true;
     if (src_type.fields_id != dest_type.fields_id) {
       if (auto lookup = src_field_indexes.Lookup(dest_field.name_id)) {
@@ -938,11 +938,6 @@ static auto ConvertStructToStructOrClass(
 
       // TODO: This call recurses back into conversion. Switch to an iterative
       // approach.
-      auto dest_field_index = src_field_index;
-      if (dest_vptr_index.has_value() &&
-          static_cast<int32_t>(src_field_index) >= dest_vptr_index.index) {
-        dest_field_index += 1;
-      }
       init_id = ConvertAggregateElement<SemIR::StructAccess, TargetAccessInstT>(
           context, value_loc_id, value_id, src_field.type_inst_id, literal,
           inner_kind, target.storage_id, dest_field_type_inst_id,
@@ -990,7 +985,7 @@ static auto ConvertStructToStructOrClass(
            .source_id = init_id});
     }
 
-    new_block.Set(i, init_id);
+    new_block.Set(dest_field_index, init_id);
   }
 
   bool is_init = target.is_initializer();
@@ -1064,6 +1059,39 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
   }
   auto dest_struct_type =
       context.types().GetAs<SemIR::StructType>(object_repr_id);
+  const auto& dest_class_scope =
+      context.name_scopes().Get(dest_class_info.scope_id);
+
+  // Check access for fields supplied by the source struct type.
+  // TODO: The design currently says that all fields of the destination class
+  // must be accessible, including defaulted fields omitted from the source
+  // struct.
+  auto dest_class_const_id = context.types().GetConstantId(
+      context.types().GetUnqualifiedType(target.type_id));
+  AccessInfo access_info = {
+      .constant_id = dest_class_const_id,
+      .highest_allowed_access =
+          GetHighestAllowedAccess(context, dest_class_const_id),
+  };
+  for (auto src_field : context.struct_type_fields().Get(src_type.fields_id)) {
+    auto entry_id = dest_class_scope.Lookup(src_field.name_id);
+    if (!entry_id.has_value()) {
+      continue;
+    }
+    auto result = dest_class_scope.GetEntry(*entry_id).result;
+    if (!result.is_found() ||
+        !IsAccessProhibited(context, access_info, result.access_kind())) {
+      continue;
+    }
+    if (target.diagnose) {
+      auto field_inst_id = result.target_inst_id();
+      LoadImportRef(context, field_inst_id);
+      CheckAccess(context, value_loc_id, SemIR::LocId(field_inst_id),
+                  src_field.name_id, result.access_kind(),
+                  /*is_parent_access=*/false, access_info);
+    }
+    return SemIR::ErrorInst::InstId;
+  }
 
   // If we're trying to create a class value, form temporary storage to hold the
   // initializer.
@@ -1073,9 +1101,6 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
     target.storage_id = target_block.AddInst<SemIR::TemporaryStorage>(
         value_loc_id, {.type_id = target.type_id});
   }
-
-  const auto& dest_class_scope =
-      context.name_scopes().Get(dest_class_info.scope_id);
 
   // Provide the default value for a field. Returns `InstId::None` if no
   // default is available, or `ErrorInst::InstId` if a diagnosed error
@@ -1496,10 +1521,9 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
         // While the types are the same, the conversion can still fail if it
         // performs a copy while converting the value to another category, and
         // the type (or some part of it) is not copyable.
-        Diagnostics::AnnotationScope annotate_diagnostics(
+        Diagnostics::ContextScope diagnostic_context(
             &context.emitter(), [&](auto& builder) {
-              CARBON_DIAGNOSTIC_LABEL(InCopy, Info, "in copy of {0}",
-                                      TypeOfInstId);
+              CARBON_DIAGNOSTIC_LABEL(InCopy, "in copy of {0}", TypeOfInstId);
               builder.Attach(value_id, InCopy, value_id);
             });
 
@@ -1867,14 +1891,14 @@ static auto PerformBuiltinConversion(Context& context, SemIR::LocId loc_id,
 static auto PerformCopy(Context& context, SemIR::LocId loc_id,
                         SemIR::InstId expr_id, const ConversionTarget& target)
     -> SemIR::InstId {
+  auto expr_loc_id = GetInstLocationOrFallback(context, expr_id, loc_id);
   auto copy_id = BuildUnaryOperator(
-      context, GetInstLocationOrFallback(context, expr_id, loc_id),
-      {.interface_name = CoreIdentifier::Copy}, expr_id, target.diagnose,
-      [&](auto& builder) {
-        CARBON_DIAGNOSTIC_CONTEXT(CopyOfUncopyableType,
-                                  "cannot copy value of type {0}",
-                                  TypeOfInstId);
-        builder.Attach(expr_id, CopyOfUncopyableType, expr_id);
+      context, expr_loc_id, {.interface_name = CoreIdentifier::Copy}, expr_id,
+      target.diagnose, [&] {
+        CARBON_DIAGNOSTIC(CopyOfUncopyableType, Error,
+                          "cannot copy value of type {0}", TypeOfInstId);
+        return context.emitter().Build(expr_loc_id, CopyOfUncopyableType,
+                                       expr_id);
       });
   return copy_id;
 }
@@ -1928,32 +1952,33 @@ static auto PerformUserDefinedConversion(Context& context, SemIR::LocId loc_id,
       .interface_args_ref = interface_args,
       .op_name = CoreIdentifier::Convert,
   };
-  expr_id = BuildUnaryOperator(
-      context, loc_id, op, expr_id, target.diagnose, [&](auto& builder) {
+  expr_id =
+      BuildUnaryOperator(context, loc_id, op, expr_id, target.diagnose, [&] {
         int target_kind_for_diag =
             target.kind == ConversionTarget::ExplicitAs         ? 1
             : target.kind == ConversionTarget::ExplicitUnsafeAs ? 2
                                                                 : 0;
         if (context.types().Is<SemIR::FacetType>(target.type_id)) {
-          CARBON_DIAGNOSTIC_CONTEXT(
-              ConversionFailureNonTypeToFacet,
+          CARBON_DIAGNOSTIC(
+              ConversionFailureNonTypeToFacet, Error,
               "cannot{0:=0: implicitly|:} convert non-type value of type {1} "
               "{2:to|into type implementing} {3}"
               "{0:=1: with `as`|=2: with `unsafe as`|:}",
               Diagnostics::IntAsSelect, TypeOfInstId, Diagnostics::BoolAsSelect,
               SemIR::TypeId);
-          builder.Attach(loc_id, ConversionFailureNonTypeToFacet,
-                         target_kind_for_diag, expr_id,
-                         target.type_id == SemIR::TypeType::TypeId,
-                         target.type_id);
+          return context.emitter().Build(
+              loc_id, ConversionFailureNonTypeToFacet, target_kind_for_diag,
+              expr_id, target.type_id == SemIR::TypeType::TypeId,
+              target.type_id);
         } else {
-          CARBON_DIAGNOSTIC_CONTEXT(
-              ConversionFailure,
+          CARBON_DIAGNOSTIC(
+              ConversionFailure, Error,
               "cannot{0:=0: implicitly|:} convert expression of type "
               "{1} to {2}{0:=1: with `as`|=2: with `unsafe as`|:}",
               Diagnostics::IntAsSelect, TypeOfInstId, SemIR::TypeId);
-          builder.Attach(loc_id, ConversionFailure, target_kind_for_diag,
-                         expr_id, target.type_id);
+          return context.emitter().Build(loc_id, ConversionFailure,
+                                         target_kind_for_diag, expr_id,
+                                         target.type_id);
         }
       });
 
@@ -2537,24 +2562,23 @@ auto Convert(Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
   // need the type to be complete.
   if (ConversionNeedsCompleteTarget(context, expr_id, target)) {
     if (target.diagnose) {
-      if (!RequireCompleteType(
-              context, target.type_id, loc_id, [&](auto& builder) {
-                CARBON_CHECK(
-                    !target.is_initializer(),
-                    "Initialization of incomplete types is expected to be "
-                    "caught elsewhere.");
-                CARBON_DIAGNOSTIC_CONTEXT(
-                    IncompleteTypeInValueConversion,
-                    "forming value of incomplete type {0}", SemIR::TypeId);
-                CARBON_DIAGNOSTIC_CONTEXT(IncompleteTypeInConversion,
-                                          "invalid use of incomplete type {0}",
-                                          SemIR::TypeId);
-                builder.Attach(loc_id,
-                               target.kind == ConversionTarget::Value
-                                   ? IncompleteTypeInValueConversion
-                                   : IncompleteTypeInConversion,
-                               target.type_id);
-              })) {
+      if (!RequireCompleteType(context, target.type_id, loc_id, [&] {
+            CARBON_CHECK(!target.is_initializer(),
+                         "Initialization of incomplete types is expected to be "
+                         "caught elsewhere.");
+            CARBON_DIAGNOSTIC(IncompleteTypeInValueConversion, Error,
+                              "forming value of incomplete type {0}",
+                              SemIR::TypeId);
+            CARBON_DIAGNOSTIC(IncompleteTypeInConversion, Error,
+                              "invalid use of incomplete type {0}",
+                              SemIR::TypeId);
+            return context.emitter().Build(
+                loc_id,
+                target.kind == ConversionTarget::Value
+                    ? IncompleteTypeInValueConversion
+                    : IncompleteTypeInConversion,
+                target.type_id);
+          })) {
         return SemIR::ErrorInst::InstId;
       }
     } else {

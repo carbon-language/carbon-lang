@@ -68,8 +68,8 @@ fn Run() {
 // CHECK:STDOUT:   %exn.slot = alloca ptr, align 8
 // CHECK:STDOUT:   %ehselector.slot = alloca i32, align 4
 // CHECK:STDOUT:   %agg.tmp1 = alloca %"class.Carbon::Main::B", align 1
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a) #4
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b) #4
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a)
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b)
 // CHECK:STDOUT:   invoke void @_ZN6Carbon4MainL1FENS0_1AE()
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
 // CHECK:STDOUT:
@@ -81,9 +81,9 @@ fn Run() {
 // CHECK:STDOUT: invoke.cont3:                                     ; preds = %invoke.cont
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1BD2Ev(ptr noundef nonnull align 1 %agg.tmp1) #4
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1BD2Ev(ptr noundef nonnull align 1 %b) #4
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %b) #4
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %b)
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1AD2Ev(ptr noundef nonnull align 1 %a) #4
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %a) #4
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %a)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT:
 // CHECK:STDOUT: lpad:                                             ; preds = %entry
@@ -108,9 +108,9 @@ fn Run() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ehcleanup:                                        ; preds = %lpad2, %lpad
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1BD2Ev(ptr noundef nonnull align 1 %b) #4
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %b) #4
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %b)
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1AD2Ev(ptr noundef nonnull align 1 %a) #4
-// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %a) #4
+// CHECK:STDOUT:   call void @llvm.lifetime.end.p0(ptr %a)
 // CHECK:STDOUT:   br label %eh.resume
 // CHECK:STDOUT:
 // CHECK:STDOUT: eh.resume:                                        ; preds = %ehcleanup
@@ -132,7 +132,7 @@ fn Run() {
 // CHECK:STDOUT: define internal void @_ZN6Carbon4MainL1FENS0_1AE() #2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %0 = alloca %"class.Carbon::Main::A", align 1
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.26f2099a79512a5d.Main(ptr noundef nonnull align 1 %0)
+// CHECK:STDOUT:   call void @_CF__carbon_thunk.fc315863a424d24a.Main(ptr noundef nonnull align 1 %0)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -152,7 +152,7 @@ fn Run() {
 // CHECK:STDOUT: define internal void @_ZN6Carbon4MainL1FENS0_1BE() #2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %0 = alloca %"class.Carbon::Main::B", align 1
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.7a3b9f04ddf4269e.Main(ptr noundef nonnull align 1 %0)
+// CHECK:STDOUT:   call void @_CF__carbon_thunk.af3c4dccd6079d58.Main(ptr noundef nonnull align 1 %0)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -194,16 +194,16 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.26f2099a79512a5d.Main(ptr noundef nonnull align 1 %_) #6 !dbg !42 {
+// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.fc315863a424d24a.Main(ptr noundef nonnull align 1 %_) #6 !dbg !42 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CF.Main.6662a1ffb773360a(ptr %_), !dbg !44
+// CHECK:STDOUT:   call void @_CF.Main.82937cbcfdbbd0f0(ptr %_), !dbg !44
 // CHECK:STDOUT:   ret void, !dbg !44
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.7a3b9f04ddf4269e.Main(ptr noundef nonnull align 1 %_) #6 !dbg !46 {
+// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.af3c4dccd6079d58.Main(ptr noundef nonnull align 1 %_) #6 !dbg !46 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CF.Main.d53b17eed3ce903c(ptr %_), !dbg !48
+// CHECK:STDOUT:   call void @_CF.Main.dbc299b2e8cdec53(ptr %_), !dbg !48
 // CHECK:STDOUT:   ret void, !dbg !48
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -215,14 +215,14 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF.Main.6662a1ffb773360a(ptr %t) #4 !dbg !53 {
+// CHECK:STDOUT: define linkonce_odr void @_CF.Main.82937cbcfdbbd0f0(ptr %t) #4 !dbg !53 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_CDoit.A.Main:I.Main"(ptr %t), !dbg !56
 // CHECK:STDOUT:   ret void, !dbg !57
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF.Main.d53b17eed3ce903c(ptr %t) #4 !dbg !59 {
+// CHECK:STDOUT: define linkonce_odr void @_CF.Main.dbc299b2e8cdec53(ptr %t) #4 !dbg !59 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_CDoit.B.Main:I.Main"(ptr %t), !dbg !62
 // CHECK:STDOUT:   ret void, !dbg !63
@@ -272,23 +272,23 @@ fn Run() {
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !16)
 // CHECK:STDOUT: !40 = !DILocation(line: 13, column: 1, scope: !38)
 // CHECK:STDOUT: !41 = !{!39}
-// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "F__carbon_thunk.26f2099a79512a5d", linkageName: "_CF__carbon_thunk.26f2099a79512a5d.Main", scope: null, file: !14, line: 19, type: !18, spFlags: DISPFlagDefinition, unit: !15, retainedNodes: !45)
+// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "F__carbon_thunk.fc315863a424d24a", linkageName: "_CF__carbon_thunk.fc315863a424d24a.Main", scope: null, file: !14, line: 19, type: !18, spFlags: DISPFlagDefinition, unit: !15, retainedNodes: !45)
 // CHECK:STDOUT: !43 = !DILocalVariable(arg: 1, scope: !42, type: !16)
 // CHECK:STDOUT: !44 = !DILocation(line: 19, column: 1, scope: !42)
 // CHECK:STDOUT: !45 = !{!43}
-// CHECK:STDOUT: !46 = distinct !DISubprogram(name: "F__carbon_thunk.7a3b9f04ddf4269e", linkageName: "_CF__carbon_thunk.7a3b9f04ddf4269e.Main", scope: null, file: !14, line: 19, type: !18, spFlags: DISPFlagDefinition, unit: !15, retainedNodes: !49)
+// CHECK:STDOUT: !46 = distinct !DISubprogram(name: "F__carbon_thunk.af3c4dccd6079d58", linkageName: "_CF__carbon_thunk.af3c4dccd6079d58.Main", scope: null, file: !14, line: 19, type: !18, spFlags: DISPFlagDefinition, unit: !15, retainedNodes: !49)
 // CHECK:STDOUT: !47 = !DILocalVariable(arg: 1, scope: !46, type: !16)
 // CHECK:STDOUT: !48 = !DILocation(line: 19, column: 1, scope: !46)
 // CHECK:STDOUT: !49 = !{!47}
 // CHECK:STDOUT: !50 = distinct !DISubprogram(name: "Run", linkageName: "main", scope: null, file: !14, line: 32, type: !21, spFlags: DISPFlagDefinition, unit: !15)
 // CHECK:STDOUT: !51 = !DILocation(line: 33, column: 3, scope: !50)
 // CHECK:STDOUT: !52 = !DILocation(line: 32, column: 1, scope: !50)
-// CHECK:STDOUT: !53 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.6662a1ffb773360a", scope: null, file: !14, line: 19, type: !18, spFlags: DISPFlagDefinition, unit: !15, retainedNodes: !58)
+// CHECK:STDOUT: !53 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.82937cbcfdbbd0f0", scope: null, file: !14, line: 19, type: !18, spFlags: DISPFlagDefinition, unit: !15, retainedNodes: !58)
 // CHECK:STDOUT: !54 = !DILocalVariable(arg: 1, scope: !53, type: !16)
 // CHECK:STDOUT: !56 = !DILocation(line: 20, column: 3, scope: !53)
 // CHECK:STDOUT: !57 = !DILocation(line: 19, column: 1, scope: !53)
 // CHECK:STDOUT: !58 = !{!54}
-// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.d53b17eed3ce903c", scope: null, file: !14, line: 19, type: !18, spFlags: DISPFlagDefinition, unit: !15, retainedNodes: !64)
+// CHECK:STDOUT: !59 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.dbc299b2e8cdec53", scope: null, file: !14, line: 19, type: !18, spFlags: DISPFlagDefinition, unit: !15, retainedNodes: !64)
 // CHECK:STDOUT: !60 = !DILocalVariable(arg: 1, scope: !59, type: !16)
 // CHECK:STDOUT: !62 = !DILocation(line: 20, column: 3, scope: !59)
 // CHECK:STDOUT: !63 = !DILocation(line: 19, column: 1, scope: !59)

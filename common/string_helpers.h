@@ -5,6 +5,8 @@
 #ifndef CARBON_COMMON_STRING_HELPERS_H_
 #define CARBON_COMMON_STRING_HELPERS_H_
 
+#include <concepts>
+#include <filesystem>
 #include <optional>
 #include <string>
 
@@ -64,6 +66,22 @@ auto BuildCStrArgs(llvm::StringRef tool_path,
                    llvm::ArrayRef<llvm::StringRef> args,
                    llvm::BumpPtrAllocator& alloc)
     -> llvm::SmallVector<const char*, 64>;
+
+// Converts `path` to a `std::string`.
+//
+// When the native path format is `std::string` (e.g., on POSIX), returns
+// `path.native()` directly, preserving any non-UTF-8 byte sequences so paths
+// round-trip. On platforms with a non-`char` native path format (e.g., Windows,
+// where paths are UTF-16 `std::wstring`), converts to UTF-8 via `u8string()`
+// rather than using the native narrow encoding (such as the ANSI code page).
+inline auto PathToString(const std::filesystem::path& path) -> std::string {
+  if constexpr (std::same_as<std::filesystem::path::string_type, std::string>) {
+    return path.native();
+  } else {
+    std::u8string u8 = path.u8string();
+    return std::string(u8.begin(), u8.end());
+  }
+}
 
 }  // namespace Carbon
 

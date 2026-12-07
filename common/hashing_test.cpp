@@ -188,6 +188,12 @@ TEST(HashingTest, PairsAndTuples) {
   EXPECT_THAT(HashValue(std::tuple(1, 0)), Eq(hash_10));
   EXPECT_THAT(HashValue(std::tuple(1, 1)), Eq(hash_11));
 
+  // Exercise >32-byte tuple hashing (`HashRaw`'s large-object fallback).
+  EXPECT_THAT(HashValue(std::tuple(0, 0, 0, 0, 0)),
+              Eq(HashValue(std::tuple(0, 0, 0, 0, 0))));
+  EXPECT_THAT(HashValue(std::tuple(0, 0, 0, 0, 0)),
+              Ne(HashValue(std::tuple(0, 0, 0, 0, 1))));
+
   // Integers in tuples should also work.
   for (int i : {0, 1, 2, 3, 42, -1, -2, -3, -13}) {
     SCOPED_TRACE(llvm::formatv("Hashing: ({0}, {0}, {0})", i).str());
@@ -290,13 +296,19 @@ TEST(HashingTest, ArrayLike) {
 }
 
 TEST(HashingTest, HashAPInt) {
-  // The bit width should be hashed as well as the value.
+  // The bit width should be hashed as well as the value. Include >256-bit
+  // values (>32 bytes) with identical word arrays (`one_511` and `one_512`) so
+  // `HashSizedBytesLarge` is tested with a non-zero incoming buffer.
   llvm::APInt one_64(/*numBits=*/64, /*val=*/1);
   llvm::APInt two_64(/*numBits=*/64, /*val=*/2);
   llvm::APInt one_128(/*numBits=*/128, /*val=*/1);
   llvm::APInt two_128(/*numBits=*/128, /*val=*/2);
+  llvm::APInt one_511(/*numBits=*/511, /*val=*/1);
+  llvm::APInt one_512(/*numBits=*/512, /*val=*/1);
+  llvm::APInt two_512(/*numBits=*/512, /*val=*/2);
 
-  std::array array = {one_64, two_64, one_128, two_128};
+  std::array array = {one_64,  two_64,  one_128, two_128,
+                      one_511, one_512, two_512};
   for (int i : llvm::seq<int>(array.size())) {
     EXPECT_THAT(HashValue(array[i]), Eq(HashValue(array[i])));
 
@@ -421,7 +433,6 @@ TEST(HashingTest, TupleRecursion) {
   llvm::APInt one_64(/*numBits=*/64, /*val=*/1);
   llvm::APInt two_64(/*numBits=*/64, /*val=*/2);
   llvm::APInt one_128(/*numBits=*/128, /*val=*/1);
-  llvm::APInt two_128(/*numBits=*/128, /*val=*/2);
   EXPECT_THAT(HashValue(std::pair{one_64, one_128}),
               Eq(HashValue(std::pair{one_64, one_128})));
   EXPECT_THAT(HashValue(std::pair{one_64, one_128}),
@@ -814,6 +825,36 @@ TYPED_TEST(SparseHashTest, Collisions) {
   auto high_7bit_collisions = FindBitRangeCollisions<64 - 7, 64>(hashes);
   EXPECT_THAT(high_7bit_collisions.median, Le(2 * min_7bit_collisions));
   EXPECT_THAT(high_7bit_collisions.max, Le(2 * min_7bit_collisions));
+}
+
+TEST(HashingTest, CollisionsSequentialIntGroupAndTag) {
+  // Verify that sequential integer keys don't suffer correlated same-group
+  // 7-bit tag collisions when the low 3 index bits are masked off for 8-slot
+  // metadata groups (as in `RawHashtable`).
+  constexpr ssize_t GroupSize = 8;
+  for (ssize_t alloc_size :
+       {64, 128, 256, 512, 1024, 2048, 4096, 8192, 16384, 32768, 65536}) {
+    ssize_t num_keys = alloc_size - (alloc_size / 8);
+    ssize_t group_mask = alloc_size - GroupSize;
+
+    llvm::SmallVector<uint64_t> group_and_tags;
+    group_and_tags.reserve(num_keys);
+    for (int k : llvm::seq<int>(0, num_keys)) {
+      auto [index, tag] = HashValue(k).ExtractIndexAndTag<7>();
+      auto group_index = static_cast<uint64_t>(index & group_mask);
+      group_and_tags.push_back((group_index << 7) | tag);
+    }
+    llvm::sort(group_and_tags);
+
+    ssize_t collisions = 0;
+    for (ssize_t i : llvm::seq<ssize_t>(1, num_keys)) {
+      if (group_and_tags[i] == group_and_tags[i - 1]) {
+        ++collisions;
+      }
+    }
+    EXPECT_THAT(collisions, Le(num_keys / 100))
+        << "alloc_size=" << alloc_size << ", num_keys=" << num_keys;
+  }
 }
 
 }  // namespace

@@ -1099,7 +1099,8 @@ struct ImplDecl {
 struct ImplSelfWitness {
   static constexpr auto Kind = InstKind::ImplSelfWitness.Define<Parse::NodeId>(
       {.ir_name = "impl_self_witness",
-       .constant_kind = InstConstantKind::Conditional,
+       .constant_kind = InstConstantKind::SymbolicOnly,
+       .implied_period_self = true,
        .is_lowered = false});
   // Always the type of the builtin `WitnessType` singleton instruction.
   TypeId type_id;
@@ -1120,7 +1121,8 @@ struct IdentifiedWitness {
   static constexpr auto Kind =
       InstKind::IdentifiedWitness.Define<Parse::NodeId>(
           {.ir_name = "identified_witness",
-           .constant_kind = InstConstantKind::Always,
+           .constant_kind = InstConstantKind::SymbolicOnly,
+           .implied_period_self = true,
            .is_lowered = false});
 
   // Always the type of the builtin `WitnessType` singleton instruction.
@@ -2128,7 +2130,7 @@ struct SpliceInst {
       {.ir_name = "splice_inst",
        .expr_category = ComputedExprCategory::DependsOnOperands,
        .is_type = InstIsType::Maybe,
-       .constant_kind = InstConstantKind::Indirect});
+       .constant_kind = InstConstantKind::SymbolicOnly});
 
   TypeId type_id;
   // The instruction that computes the instruction to splice. The type of this

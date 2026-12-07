@@ -9,6 +9,26 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/array/basics.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/array/basics.carbon
+// CHECK:STDERR:        ╭─┤ min_prelude/parts/array.carbon:13:3
+// CHECK:STDERR: ->     │   adapt MakeArray(T, N);
+// CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·   ┗━━┫ error: `<builtin array(T, N)>` evaluates to incomplete type
+// CHECK:STDERR:        ·      ┃        `<builtin array(Incomplete, 1)>`
+// CHECK:STDERR:        ·      ┃        [IncompleteTypeInMonomorphization]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_incomplete_element.carbon
+// CHECK:STDERR:        │ class Incomplete;
+// CHECK:STDERR:        ·       ─────┬────
+// CHECK:STDERR:        ·            ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ var a: array(Incomplete, 1);
+// CHECK:STDERR:        ·        ──────────┬─────────
+// CHECK:STDERR:        ·                  ╰──┤ in monomorphization of `array(Incomplete, 1)` here
+// CHECK:STDERR:        ·                  │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                  ╰────┤ in completion of type `array(Incomplete, 1)` here
+// CHECK:STDERR:        ·                       │ [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 
 // --- assign_var.carbon
 
@@ -81,29 +101,10 @@ library "[[@TEST_NAME]]";
 
 class Incomplete;
 
-// CHECK:STDERR:        ╭─┤ fail_incomplete_element.carbon:[[@LINE+31]]:8
-// CHECK:STDERR:        │ class Incomplete;
-// CHECK:STDERR:        · ────────┬────────
-// CHECK:STDERR:        ·         ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ var a: array(Incomplete, 1);
-// CHECK:STDERR:        ·        ┳━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·        ┗━━┫ error: binding pattern has incomplete type `array(Incomplete, 1)` in
-// CHECK:STDERR:        ·           ┃        name binding declaration
-// CHECK:STDERR:        ·           ┃        [IncompleteTypeInBindingDecl]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/array.carbon
-// CHECK:STDERR:        │   adapt MakeArray(T, N);
-// CHECK:STDERR:        ·   ┬─────────────────────
-// CHECK:STDERR:        ·   ╰──┤ `<builtin array(T, N)>` evaluates to incomplete type
-// CHECK:STDERR:        ·      │ `<builtin array(Incomplete, 1)>`
-// CHECK:STDERR:        ·      │ [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 // CHECK:STDERR:        ╭─┤ fail_incomplete_element.carbon:[[@LINE+12]]:8
 // CHECK:STDERR:        │ class Incomplete;
-// CHECK:STDERR:        · ────────┬────────
-// CHECK:STDERR:        ·         ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ·       ─────┬────
+// CHECK:STDERR:        ·            ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ var a: array(Incomplete, 1);
 // CHECK:STDERR:        ·        ┳━━━━━━━━━━━━━━━━━━━
@@ -120,15 +121,12 @@ var p: Incomplete* = &a[0];
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR:        ╭─┤ fail_invalid_element.carbon:[[@LINE+11]]:14
+// CHECK:STDERR:        ╭─┤ fail_invalid_element.carbon:[[@LINE+8]]:14
 // CHECK:STDERR: ->     │ var a: array(1, 1);
 // CHECK:STDERR:        ·              ┳
 // CHECK:STDERR:        ·              ┗━━┫ error: cannot implicitly convert non-type value of type
-// CHECK:STDERR:        ·              │  ┃        `Core.IntLiteral` to `type`
-// CHECK:STDERR:        ·              │  ┃        [ConversionFailureNonTypeToFacet]
-// CHECK:STDERR:        ·              ╰────┤ type `Core.IntLiteral` does not implement interface
-// CHECK:STDERR:        ·                   │ `Core.ImplicitAs(type)`
-// CHECK:STDERR:        ·                   │ [MissingImplInMemberAccessInContext]
+// CHECK:STDERR:        ·                 ┃        `Core.IntLiteral` to `type`
+// CHECK:STDERR:        ·                 ┃        [ConversionFailureNonTypeToFacet]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var a: array(1, 1);
@@ -203,8 +201,8 @@ var a: array(1, 1);
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %tuple.type.531: type = tuple_type (type, type, type) [concrete]
-// CHECK:STDOUT:   %tuple: %tuple.type.531 = tuple_value (%C, %C, %C) [concrete]
+// CHECK:STDOUT:   %tuple.type.48d: type = tuple_type (type, type, type) [concrete]
+// CHECK:STDOUT:   %tuple: %tuple.type.48d = tuple_value (%C, %C, %C) [concrete]
 // CHECK:STDOUT:   %tuple.type.a8c: type = tuple_type (%C, %C, %C) [concrete]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
@@ -241,7 +239,7 @@ var a: array(1, 1);
 // CHECK:STDOUT:     %C.ref.loc10_24: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     %C.ref.loc10_27: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     %C.ref.loc10_30: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:     %.loc10_31.1: %tuple.type.531 = tuple_literal (%C.ref.loc10_24, %C.ref.loc10_27, %C.ref.loc10_30) [concrete = constants.%tuple]
+// CHECK:STDOUT:     %.loc10_31.1: %tuple.type.48d = tuple_literal (%C.ref.loc10_24, %C.ref.loc10_27, %C.ref.loc10_30) [concrete = constants.%tuple]
 // CHECK:STDOUT:     %int_2: Core.IntLiteral = int_value 2 [concrete = constants.%int_2]
 // CHECK:STDOUT:     %.loc10_31.2: type = converted %.loc10_31.1, constants.%tuple.type.a8c [concrete = constants.%tuple.type.a8c]
 // CHECK:STDOUT:     %Array: type = class_type @Array, @Array(constants.%tuple.type.a8c, constants.%int_2) [concrete = constants.%Array.a4f]
@@ -275,29 +273,29 @@ var a: array(1, 1);
 // CHECK:STDOUT:   %a.patt: %pattern_type.bdf = ref_binding_pattern a [concrete]
 // CHECK:STDOUT:   %a.var_patt: %pattern_type.bdf = var_pattern %a.patt [concrete]
 // CHECK:STDOUT:   %DefaultOrUnformed.type: type = facet_type <@DefaultOrUnformed> [concrete]
-// CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.type.5f6: type = fn_type @T.as.DefaultOrUnformed.impl.Op, @T.as.DefaultOrUnformed.impl(%T.67d) [symbolic]
-// CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.5c0: %T.as.DefaultOrUnformed.impl.Op.type.5f6 = struct_value () [symbolic]
-// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness.2a0: <witness> = impl_witness imports.%DefaultOrUnformed.impl_witness_table.856, @T.as.DefaultOrUnformed.impl(%Array.f23) [concrete]
-// CHECK:STDOUT:   %DefaultOrUnformed.facet.09b: %DefaultOrUnformed.type = facet_value %Array.f23, (%DefaultOrUnformed.impl_witness.2a0) [concrete]
+// CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.type.763: type = fn_type @T.as.DefaultOrUnformed.impl.Op, @T.as.DefaultOrUnformed.impl(%T.67d) [symbolic]
+// CHECK:STDOUT:   %T.as.DefaultOrUnformed.impl.Op.ecc: %T.as.DefaultOrUnformed.impl.Op.type.763 = struct_value () [symbolic]
+// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness.2f2: <witness> = impl_witness imports.%DefaultOrUnformed.impl_witness_table.94a, @T.as.DefaultOrUnformed.impl(%Array.f23) [concrete]
+// CHECK:STDOUT:   %DefaultOrUnformed.facet.a6a: %DefaultOrUnformed.type = facet_value %Array.f23, (%DefaultOrUnformed.impl_witness.2f2) [concrete]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (%empty_tuple.type, %empty_tuple.type, %empty_tuple.type) [concrete]
 // CHECK:STDOUT:   %tuple: %tuple.type = tuple_value (%empty_tuple, %empty_tuple, %empty_tuple) [concrete]
 // CHECK:STDOUT:   %pattern_type.8c1: type = pattern_type %tuple.type [concrete]
 // CHECK:STDOUT:   %b.patt: %pattern_type.8c1 = ref_binding_pattern b [concrete]
 // CHECK:STDOUT:   %b.var_patt: %pattern_type.8c1 = var_pattern %b.patt [concrete]
-// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness.72f: <witness> = impl_witness imports.%DefaultOrUnformed.impl_witness_table.856, @T.as.DefaultOrUnformed.impl(%tuple.type) [concrete]
-// CHECK:STDOUT:   %DefaultOrUnformed.facet.e6a: %DefaultOrUnformed.type = facet_value %tuple.type, (%DefaultOrUnformed.impl_witness.72f) [concrete]
+// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness.539: <witness> = impl_witness imports.%DefaultOrUnformed.impl_witness_table.94a, @T.as.DefaultOrUnformed.impl(%tuple.type) [concrete]
+// CHECK:STDOUT:   %DefaultOrUnformed.facet.1d5: %DefaultOrUnformed.type = facet_value %tuple.type, (%DefaultOrUnformed.impl_witness.539) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.002: @T.as.DefaultOrUnformed.impl.%T.as.DefaultOrUnformed.impl.Op.type (%T.as.DefaultOrUnformed.impl.Op.type.5f6) = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [symbolic = @T.as.DefaultOrUnformed.impl.%T.as.DefaultOrUnformed.impl.Op (constants.%T.as.DefaultOrUnformed.impl.Op.5c0)]
-// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness_table.856 = impl_witness_table (%Core.import_ref.002), @T.as.DefaultOrUnformed.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.6b8: @T.as.DefaultOrUnformed.impl.%T.as.DefaultOrUnformed.impl.Op.type (%T.as.DefaultOrUnformed.impl.Op.type.763) = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [symbolic = @T.as.DefaultOrUnformed.impl.%T.as.DefaultOrUnformed.impl.Op (constants.%T.as.DefaultOrUnformed.impl.Op.ecc)]
+// CHECK:STDOUT:   %DefaultOrUnformed.impl_witness_table.94a = impl_witness_table (%Core.import_ref.6b8), @T.as.DefaultOrUnformed.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.var: ref %Array.f23 = var_storage %a.var_patt
-// CHECK:STDOUT:   %DefaultOrUnformed.facet.loc7: %DefaultOrUnformed.type = facet_value constants.%Array.f23, (constants.%DefaultOrUnformed.impl_witness.2a0) [concrete = constants.%DefaultOrUnformed.facet.09b]
-// CHECK:STDOUT:   %.loc7_29.1: %DefaultOrUnformed.type = converted constants.%Array.f23, %DefaultOrUnformed.facet.loc7 [concrete = constants.%DefaultOrUnformed.facet.09b]
+// CHECK:STDOUT:   %DefaultOrUnformed.facet.loc7: %DefaultOrUnformed.type = facet_value constants.%Array.f23, (constants.%DefaultOrUnformed.impl_witness.2f2) [concrete = constants.%DefaultOrUnformed.facet.a6a]
+// CHECK:STDOUT:   %.loc7_29.1: %DefaultOrUnformed.type = converted constants.%Array.f23, %DefaultOrUnformed.facet.loc7 [concrete = constants.%DefaultOrUnformed.facet.a6a]
 // CHECK:STDOUT:   %as_type.loc7: type = facet_access_type %.loc7_29.1 [concrete = constants.%Array.f23]
 // CHECK:STDOUT:   %.loc7_29.2: type = converted %.loc7_29.1, %as_type.loc7 [concrete = constants.%Array.f23]
 // CHECK:STDOUT:   <elided>
@@ -316,8 +314,8 @@ var a: array(1, 1);
 // CHECK:STDOUT:     %a.var_patt: %pattern_type.bdf = var_pattern %a.patt [concrete = constants.%a.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %b.var: ref %tuple.type = var_storage %b.var_patt
-// CHECK:STDOUT:   %DefaultOrUnformed.facet.loc8: %DefaultOrUnformed.type = facet_value constants.%tuple.type, (constants.%DefaultOrUnformed.impl_witness.72f) [concrete = constants.%DefaultOrUnformed.facet.e6a]
-// CHECK:STDOUT:   %.loc8_29.1: %DefaultOrUnformed.type = converted constants.%tuple.type, %DefaultOrUnformed.facet.loc8 [concrete = constants.%DefaultOrUnformed.facet.e6a]
+// CHECK:STDOUT:   %DefaultOrUnformed.facet.loc8: %DefaultOrUnformed.type = facet_value constants.%tuple.type, (constants.%DefaultOrUnformed.impl_witness.539) [concrete = constants.%DefaultOrUnformed.facet.1d5]
+// CHECK:STDOUT:   %.loc8_29.1: %DefaultOrUnformed.type = converted constants.%tuple.type, %DefaultOrUnformed.facet.loc8 [concrete = constants.%DefaultOrUnformed.facet.1d5]
 // CHECK:STDOUT:   %as_type.loc8: type = facet_access_type %.loc8_29.1 [concrete = constants.%tuple.type]
 // CHECK:STDOUT:   %.loc8_29.2: type = converted %.loc8_29.1, %as_type.loc8 [concrete = constants.%tuple.type]
 // CHECK:STDOUT:   <elided>

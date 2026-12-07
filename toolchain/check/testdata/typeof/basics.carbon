@@ -109,9 +109,9 @@ fn G[T: type](x: T, unused y: typeof(x)) {}
 fn Call() {
   // CHECK:STDERR:        ╭─┤ fail_generic_mismatch.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │ fn G[T: type](x: T, unused y: typeof(x)) {}
-  // CHECK:STDERR:        · ─────────────────────┬────────────────────
-  // CHECK:STDERR:        ·                      ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·                         │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·    ┬
+  // CHECK:STDERR:        ·    ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·       │ [DeductionGenericHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   G(true, {} as C);
   // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━
@@ -290,8 +290,8 @@ var x: typeof(undeclared);
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T [symbolic]
 // CHECK:STDOUT:   %x.param_patt.91d: %pattern_type.51d = value_param_pattern [symbolic]
@@ -311,7 +311,7 @@ var x: typeof(undeclared);
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %G.decl: %G.type = fn_decl @G [concrete = constants.%G] {
-// CHECK:STDOUT:     %T.patt.loc5_7.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc5_7.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc5_7.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc5_7.2 (constants.%T.patt)]
 // CHECK:STDOUT:     %x.param_patt.loc5_16.1: @G.%pattern_type (%pattern_type.51d) = value_param_pattern [symbolic = %x.param_patt.loc5_16.2 (constants.%x.param_patt.91d)]
 // CHECK:STDOUT:     %x.patt.loc5_16.1: @G.%pattern_type (%pattern_type.51d) = wrapper_binding_pattern x, %x.param_patt.loc5_16.1 [symbolic = %x.patt.loc5_16.2 (constants.%x.patt.260)]
 // CHECK:STDOUT:     %y.param_patt.loc5_29.1: @G.%pattern_type (%pattern_type.51d) = value_param_pattern [symbolic = %y.param_patt.loc5_29.2 (constants.%y.param_patt.be3)]
@@ -334,7 +334,7 @@ var x: typeof(undeclared);
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @G(%T.loc5_7.2: type) {
-// CHECK:STDOUT:   %T.patt.loc5_7.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc5_7.2 (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt.loc5_7.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc5_7.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc5_7.1: type = symbolic_binding T, 0 [symbolic = %T.loc5_7.1 (constants.%T)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %T.loc5_7.1 [symbolic = %pattern_type (constants.%pattern_type.51d)]
 // CHECK:STDOUT:   %x.param_patt.loc5_16.2: @G.%pattern_type (%pattern_type.51d) = value_param_pattern [symbolic = %x.param_patt.loc5_16.2 (constants.%x.param_patt.91d)]

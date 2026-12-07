@@ -207,7 +207,7 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_ZN1C1FENS_1EE(i16 noundef signext) #3
+// CHECK:STDOUT: declare void @_ZN1C1FENS_1EE(i16 noundef) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_ZN1C1FENS_1EE.carbon_thunk._, { 6, 5, 4, 3, 2, 1, 0 }
@@ -304,7 +304,7 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #2
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @_ZN1C1FENS_1EE(i16 noundef signext) #3
+// CHECK:STDOUT: declare void @_ZN1C1FENS_1EE(i16 noundef) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
@@ -448,12 +448,12 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @_CCallCompareGeneric.Main(i16 %a, i16 %b) #0 !dbg !109 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %CompareGeneric.call = call i1 @_CCompareGeneric.Main.04aebd1c4efdc136(i16 %a, i16 %b), !dbg !118
+// CHECK:STDOUT:   %CompareGeneric.call = call i1 @_CCompareGeneric.Main.07f4907e9c37f60c(i16 %a, i16 %b), !dbg !118
 // CHECK:STDOUT:   ret i1 %CompareGeneric.call, !dbg !119
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @_CCompareGeneric.Main.04aebd1c4efdc136(i16 %x, i16 %y) #0 !dbg !121 {
+// CHECK:STDOUT: define linkonce_odr i1 @_CCompareGeneric.Main.07f4907e9c37f60c(i16 %x, i16 %y) #0 !dbg !121 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %EqWith.WithSelf.Equal.call = icmp eq i16 %x, %y, !dbg !128
 // CHECK:STDOUT:   ret i1 %EqWith.WithSelf.Equal.call, !dbg !130
@@ -494,7 +494,7 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: !118 = !DILocation(line: 15, column: 10, scope: !109)
 // CHECK:STDOUT: !119 = !DILocation(line: 15, column: 3, scope: !109)
 // CHECK:STDOUT: !120 = !{!110, !111}
-// CHECK:STDOUT: !121 = distinct !DISubprogram(name: "CompareGeneric", linkageName: "_CCompareGeneric.Main.04aebd1c4efdc136", scope: null, file: !94, line: 10, type: !97, spFlags: DISPFlagDefinition, unit: !95, retainedNodes: !131)
+// CHECK:STDOUT: !121 = distinct !DISubprogram(name: "CompareGeneric", linkageName: "_CCompareGeneric.Main.07f4907e9c37f60c", scope: null, file: !94, line: 10, type: !97, spFlags: DISPFlagDefinition, unit: !95, retainedNodes: !131)
 // CHECK:STDOUT: !122 = !DILocalVariable(arg: 1, scope: !121, type: !6)
 // CHECK:STDOUT: !123 = !DILocalVariable(arg: 2, scope: !121, type: !6)
 // CHECK:STDOUT: !128 = !DILocation(line: 11, column: 10, scope: !121)
@@ -578,12 +578,12 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @_CCallCompareGeneric.Main(i16 %a, ptr %b) #0 !dbg !175 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %CompareGeneric.call = call i1 @_CCompareGeneric.Main.9f771e4a50bafdbe(i16 %a, ptr %b), !dbg !184
+// CHECK:STDOUT:   %CompareGeneric.call = call i1 @_CCompareGeneric.Main.391dc0e24753c2e9(i16 %a, ptr %b), !dbg !184
 // CHECK:STDOUT:   ret i1 %CompareGeneric.call, !dbg !185
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr i1 @"_CEqual:thunk:EqWith.289080fd154ab9ff.Core:OrderedWith.Core"(i16 %self, ptr %other) #2 !dbg !187 {
+// CHECK:STDOUT: define weak_odr i1 @"_CEqual:thunk:EqWith.ea5d0c3b77e3cdbb.Core:OrderedWith.Core"(i16 %self, ptr %other) #2 !dbg !187 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.4.temp = alloca i16, align 2, !dbg !190
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.4.temp), !dbg !190
@@ -594,7 +594,7 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr i1 @"_CNotEqual:thunk:EqWith.289080fd154ab9ff.Core:OrderedWith.Core"(i16 %self, ptr %other) #2 !dbg !192 {
+// CHECK:STDOUT: define weak_odr i1 @"_CNotEqual:thunk:EqWith.ea5d0c3b77e3cdbb.Core:OrderedWith.Core"(i16 %self, ptr %other) #2 !dbg !192 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.4.temp = alloca i16, align 2, !dbg !195
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.4.temp), !dbg !195
@@ -607,12 +607,12 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @_CCallCompareGeneric2.Main(i32 %a, ptr %b) #0 !dbg !197 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %CompareGeneric.call = call i1 @_CCompareGeneric.Main.1619d5a761aa4053(i32 %a, ptr %b), !dbg !206
+// CHECK:STDOUT:   %CompareGeneric.call = call i1 @_CCompareGeneric.Main.4b88b0b7ab6d6804(i32 %a, ptr %b), !dbg !206
 // CHECK:STDOUT:   ret i1 %CompareGeneric.call, !dbg !207
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr i1 @"_CEqual:thunk:EqWith.5bf19682558af6f0.Core:OrderedWith.Core"(i32 %self, ptr %other) #2 !dbg !209 {
+// CHECK:STDOUT: define weak_odr i1 @"_CEqual:thunk:EqWith.bac824b7216eda7f.Core:OrderedWith.Core"(i32 %self, ptr %other) #2 !dbg !209 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %__carbon_thunk.call = call i32 @_ZNK13ConvertToEnumcv2E2Ev.carbon_thunk._(ptr %other), !dbg !212
 // CHECK:STDOUT:   %OrderedWith.WithSelf.Equal.call = icmp eq i32 %self, %__carbon_thunk.call, !dbg !212
@@ -620,7 +620,7 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr i1 @"_CNotEqual:thunk:EqWith.5bf19682558af6f0.Core:OrderedWith.Core"(i32 %self, ptr %other) #2 !dbg !214 {
+// CHECK:STDOUT: define weak_odr i1 @"_CNotEqual:thunk:EqWith.bac824b7216eda7f.Core:OrderedWith.Core"(i32 %self, ptr %other) #2 !dbg !214 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %__carbon_thunk.call = call i32 @_ZNK13ConvertToEnumcv2E2Ev.carbon_thunk._(ptr %other), !dbg !217
 // CHECK:STDOUT:   %OrderedWith.WithSelf.NotEqual.call = icmp ne i32 %self, %__carbon_thunk.call, !dbg !217
@@ -630,12 +630,12 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i1 @_CCallCompareGeneric3.Main(i16 %a, ptr %b) #0 !dbg !219 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %CompareGeneric.call = call i1 @_CCompareGeneric.Main.f7138dbf4790e4b2(i16 %a, ptr %b), !dbg !228
+// CHECK:STDOUT:   %CompareGeneric.call = call i1 @_CCompareGeneric.Main.586718a44dd222df(i16 %a, ptr %b), !dbg !228
 // CHECK:STDOUT:   ret i1 %CompareGeneric.call, !dbg !229
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr i1 @"_CEqual:thunk:EqWith.c237d0a9ef4b3a29.Core:OrderedWith.Core"(i16 %self, ptr %other) #2 !dbg !231 {
+// CHECK:STDOUT: define weak_odr i1 @"_CEqual:thunk:EqWith.e1b0143d9f31936f.Core:OrderedWith.Core"(i16 %self, ptr %other) #2 !dbg !231 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.4.temp = alloca i16, align 2, !dbg !234
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.4.temp), !dbg !234
@@ -646,7 +646,7 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr i1 @"_CNotEqual:thunk:EqWith.c237d0a9ef4b3a29.Core:OrderedWith.Core"(i16 %self, ptr %other) #2 !dbg !236 {
+// CHECK:STDOUT: define weak_odr i1 @"_CNotEqual:thunk:EqWith.e1b0143d9f31936f.Core:OrderedWith.Core"(i16 %self, ptr %other) #2 !dbg !236 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.4.temp = alloca i16, align 2, !dbg !239
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.4.temp), !dbg !239
@@ -660,23 +660,23 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @_CCompareGeneric.Main.9f771e4a50bafdbe(i16 %x, ptr %y) #0 !dbg !241 {
+// CHECK:STDOUT: define linkonce_odr i1 @_CCompareGeneric.Main.391dc0e24753c2e9(i16 %x, ptr %y) #0 !dbg !241 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.call = call i1 @"_CEqual:thunk:EqWith.289080fd154ab9ff.Core:OrderedWith.Core"(i16 %x, ptr %y), !dbg !248
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.call = call i1 @"_CEqual:thunk:EqWith.ea5d0c3b77e3cdbb.Core:OrderedWith.Core"(i16 %x, ptr %y), !dbg !248
 // CHECK:STDOUT:   ret i1 %EqWith.WithSelf.Equal.call, !dbg !250
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @_CCompareGeneric.Main.1619d5a761aa4053(i32 %x, ptr %y) #0 !dbg !252 {
+// CHECK:STDOUT: define linkonce_odr i1 @_CCompareGeneric.Main.4b88b0b7ab6d6804(i32 %x, ptr %y) #0 !dbg !252 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.call = call i1 @"_CEqual:thunk:EqWith.5bf19682558af6f0.Core:OrderedWith.Core"(i32 %x, ptr %y), !dbg !259
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.call = call i1 @"_CEqual:thunk:EqWith.bac824b7216eda7f.Core:OrderedWith.Core"(i32 %x, ptr %y), !dbg !259
 // CHECK:STDOUT:   ret i1 %EqWith.WithSelf.Equal.call, !dbg !261
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i1 @_CCompareGeneric.Main.f7138dbf4790e4b2(i16 %x, ptr %y) #0 !dbg !263 {
+// CHECK:STDOUT: define linkonce_odr i1 @_CCompareGeneric.Main.586718a44dd222df(i16 %x, ptr %y) #0 !dbg !263 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %EqWith.WithSelf.Equal.call = call i1 @"_CEqual:thunk:EqWith.c237d0a9ef4b3a29.Core:OrderedWith.Core"(i16 %x, ptr %y), !dbg !270
+// CHECK:STDOUT:   %EqWith.WithSelf.Equal.call = call i1 @"_CEqual:thunk:EqWith.e1b0143d9f31936f.Core:OrderedWith.Core"(i16 %x, ptr %y), !dbg !270
 // CHECK:STDOUT:   ret i1 %EqWith.WithSelf.Equal.call, !dbg !272
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -750,12 +750,12 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: !184 = !DILocation(line: 36, column: 10, scope: !175)
 // CHECK:STDOUT: !185 = !DILocation(line: 36, column: 3, scope: !175)
 // CHECK:STDOUT: !186 = !{!176, !177}
-// CHECK:STDOUT: !187 = distinct !DISubprogram(name: "Equal", linkageName: "_CEqual:thunk:EqWith.289080fd154ab9ff.Core:OrderedWith.Core", scope: null, file: !132, type: !135, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !191)
+// CHECK:STDOUT: !187 = distinct !DISubprogram(name: "Equal", linkageName: "_CEqual:thunk:EqWith.ea5d0c3b77e3cdbb.Core:OrderedWith.Core", scope: null, file: !132, type: !135, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !191)
 // CHECK:STDOUT: !188 = !DILocalVariable(arg: 1, scope: !187, type: !6)
 // CHECK:STDOUT: !189 = !DILocalVariable(arg: 2, scope: !187, type: !9)
 // CHECK:STDOUT: !190 = !DILocation(line: 0, scope: !187)
 // CHECK:STDOUT: !191 = !{!188, !189}
-// CHECK:STDOUT: !192 = distinct !DISubprogram(name: "NotEqual", linkageName: "_CNotEqual:thunk:EqWith.289080fd154ab9ff.Core:OrderedWith.Core", scope: null, file: !132, type: !135, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !196)
+// CHECK:STDOUT: !192 = distinct !DISubprogram(name: "NotEqual", linkageName: "_CNotEqual:thunk:EqWith.ea5d0c3b77e3cdbb.Core:OrderedWith.Core", scope: null, file: !132, type: !135, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !196)
 // CHECK:STDOUT: !193 = !DILocalVariable(arg: 1, scope: !192, type: !6)
 // CHECK:STDOUT: !194 = !DILocalVariable(arg: 2, scope: !192, type: !9)
 // CHECK:STDOUT: !195 = !DILocation(line: 0, scope: !192)
@@ -766,12 +766,12 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: !206 = !DILocation(line: 40, column: 10, scope: !197)
 // CHECK:STDOUT: !207 = !DILocation(line: 40, column: 3, scope: !197)
 // CHECK:STDOUT: !208 = !{!198, !199}
-// CHECK:STDOUT: !209 = distinct !DISubprogram(name: "Equal", linkageName: "_CEqual:thunk:EqWith.5bf19682558af6f0.Core:OrderedWith.Core", scope: null, file: !132, type: !139, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !213)
+// CHECK:STDOUT: !209 = distinct !DISubprogram(name: "Equal", linkageName: "_CEqual:thunk:EqWith.bac824b7216eda7f.Core:OrderedWith.Core", scope: null, file: !132, type: !139, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !213)
 // CHECK:STDOUT: !210 = !DILocalVariable(arg: 1, scope: !209, type: !64)
 // CHECK:STDOUT: !211 = !DILocalVariable(arg: 2, scope: !209, type: !9)
 // CHECK:STDOUT: !212 = !DILocation(line: 0, scope: !209)
 // CHECK:STDOUT: !213 = !{!210, !211}
-// CHECK:STDOUT: !214 = distinct !DISubprogram(name: "NotEqual", linkageName: "_CNotEqual:thunk:EqWith.5bf19682558af6f0.Core:OrderedWith.Core", scope: null, file: !132, type: !139, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !218)
+// CHECK:STDOUT: !214 = distinct !DISubprogram(name: "NotEqual", linkageName: "_CNotEqual:thunk:EqWith.bac824b7216eda7f.Core:OrderedWith.Core", scope: null, file: !132, type: !139, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !218)
 // CHECK:STDOUT: !215 = !DILocalVariable(arg: 1, scope: !214, type: !64)
 // CHECK:STDOUT: !216 = !DILocalVariable(arg: 2, scope: !214, type: !9)
 // CHECK:STDOUT: !217 = !DILocation(line: 0, scope: !214)
@@ -782,29 +782,29 @@ fn CallCompareGeneric3(a: Cpp.C.E, b: Cpp.ConvertToEnum2) -> bool {
 // CHECK:STDOUT: !228 = !DILocation(line: 44, column: 10, scope: !219)
 // CHECK:STDOUT: !229 = !DILocation(line: 44, column: 3, scope: !219)
 // CHECK:STDOUT: !230 = !{!220, !221}
-// CHECK:STDOUT: !231 = distinct !DISubprogram(name: "Equal", linkageName: "_CEqual:thunk:EqWith.c237d0a9ef4b3a29.Core:OrderedWith.Core", scope: null, file: !132, type: !135, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !235)
+// CHECK:STDOUT: !231 = distinct !DISubprogram(name: "Equal", linkageName: "_CEqual:thunk:EqWith.e1b0143d9f31936f.Core:OrderedWith.Core", scope: null, file: !132, type: !135, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !235)
 // CHECK:STDOUT: !232 = !DILocalVariable(arg: 1, scope: !231, type: !6)
 // CHECK:STDOUT: !233 = !DILocalVariable(arg: 2, scope: !231, type: !9)
 // CHECK:STDOUT: !234 = !DILocation(line: 0, scope: !231)
 // CHECK:STDOUT: !235 = !{!232, !233}
-// CHECK:STDOUT: !236 = distinct !DISubprogram(name: "NotEqual", linkageName: "_CNotEqual:thunk:EqWith.c237d0a9ef4b3a29.Core:OrderedWith.Core", scope: null, file: !132, type: !135, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !240)
+// CHECK:STDOUT: !236 = distinct !DISubprogram(name: "NotEqual", linkageName: "_CNotEqual:thunk:EqWith.e1b0143d9f31936f.Core:OrderedWith.Core", scope: null, file: !132, type: !135, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !240)
 // CHECK:STDOUT: !237 = !DILocalVariable(arg: 1, scope: !236, type: !6)
 // CHECK:STDOUT: !238 = !DILocalVariable(arg: 2, scope: !236, type: !9)
 // CHECK:STDOUT: !239 = !DILocation(line: 0, scope: !236)
 // CHECK:STDOUT: !240 = !{!237, !238}
-// CHECK:STDOUT: !241 = distinct !DISubprogram(name: "CompareGeneric", linkageName: "_CCompareGeneric.Main.9f771e4a50bafdbe", scope: null, file: !132, line: 29, type: !135, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !251)
+// CHECK:STDOUT: !241 = distinct !DISubprogram(name: "CompareGeneric", linkageName: "_CCompareGeneric.Main.391dc0e24753c2e9", scope: null, file: !132, line: 29, type: !135, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !251)
 // CHECK:STDOUT: !242 = !DILocalVariable(arg: 1, scope: !241, type: !6)
 // CHECK:STDOUT: !243 = !DILocalVariable(arg: 2, scope: !241, type: !9)
 // CHECK:STDOUT: !248 = !DILocation(line: 30, column: 10, scope: !241)
 // CHECK:STDOUT: !250 = !DILocation(line: 30, column: 3, scope: !241)
 // CHECK:STDOUT: !251 = !{!242, !243}
-// CHECK:STDOUT: !252 = distinct !DISubprogram(name: "CompareGeneric", linkageName: "_CCompareGeneric.Main.1619d5a761aa4053", scope: null, file: !132, line: 29, type: !139, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !262)
+// CHECK:STDOUT: !252 = distinct !DISubprogram(name: "CompareGeneric", linkageName: "_CCompareGeneric.Main.4b88b0b7ab6d6804", scope: null, file: !132, line: 29, type: !139, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !262)
 // CHECK:STDOUT: !253 = !DILocalVariable(arg: 1, scope: !252, type: !64)
 // CHECK:STDOUT: !254 = !DILocalVariable(arg: 2, scope: !252, type: !9)
 // CHECK:STDOUT: !259 = !DILocation(line: 30, column: 10, scope: !252)
 // CHECK:STDOUT: !261 = !DILocation(line: 30, column: 3, scope: !252)
 // CHECK:STDOUT: !262 = !{!253, !254}
-// CHECK:STDOUT: !263 = distinct !DISubprogram(name: "CompareGeneric", linkageName: "_CCompareGeneric.Main.f7138dbf4790e4b2", scope: null, file: !132, line: 29, type: !135, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !273)
+// CHECK:STDOUT: !263 = distinct !DISubprogram(name: "CompareGeneric", linkageName: "_CCompareGeneric.Main.586718a44dd222df", scope: null, file: !132, line: 29, type: !135, spFlags: DISPFlagDefinition, unit: !133, retainedNodes: !273)
 // CHECK:STDOUT: !264 = !DILocalVariable(arg: 1, scope: !263, type: !6)
 // CHECK:STDOUT: !265 = !DILocalVariable(arg: 2, scope: !263, type: !9)
 // CHECK:STDOUT: !270 = !DILocation(line: 30, column: 10, scope: !263)

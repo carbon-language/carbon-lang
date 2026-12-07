@@ -384,8 +384,8 @@ auto FileContext::GetCppThunkLLVMFunction(
           CreateGlobalDecl(cpp_decl), /*isForDefinition=*/false));
   CARBON_CHECK(llvm_function);
 
-  // The thunk takes all of its parameters by reference, so Clang should lower
-  // them the same way we do. However, some C++ ABIs return `this` from
+  // The thunk takes its parameters by reference or by simple value, so Clang
+  // should lower them the same way we do. Some C++ ABIs return `this` from
   // constructors; `BuildFunctionBody` handles that.
   auto* cpp_type = llvm_function->getFunctionType();
   auto* carbon_type = function_type_info.type;
@@ -607,7 +607,7 @@ auto FileContext::BuildFunctionBody(SemIR::FunctionId function_id,
         &context().tree_and_subtrees_getters(), &sem_ir());
     auto converted =
         converter.Convert(SemIR::LocId(declaration_function.definition_id),
-                          /*token_only=*/false);
+                          Parse::LocExtent::Subtree);
     output << Diagnostics::FormatLocation(converted.loc) << ": ";
     output << "Lowering function ";
     if (specific_id.has_value()) {

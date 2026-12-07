@@ -381,6 +381,7 @@ Disadvantages:
 
 -   "fun" is a common English word and may be a mildly confusing choice as a
     result.
+
 -   When wrapping function definitions, the function name and wrapped types
     would end up on the same column when indenting by 4 spaces. These use the
     same casing, so it may make it slower to understand code.

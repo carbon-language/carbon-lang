@@ -32,8 +32,8 @@ interface I {
 
 // CHECK:STDERR:        ╭─┤ fail_incomplete_type_impl.carbon:[[@LINE+11]]:26
 // CHECK:STDERR:        │ class C;
-// CHECK:STDERR:        · ────┬───
-// CHECK:STDERR:        ·     ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ impl {} as I where .T = ({} as C) {}
 // CHECK:STDERR:        ·                          ━━━┳━━━
@@ -65,9 +65,9 @@ constraint A;
 interface B {
   // CHECK:STDERR:        ╭─┤ fail_incomplete_extend_constraint.carbon:[[@LINE+13]]:24
   // CHECK:STDERR:        │ constraint A;
-  // CHECK:STDERR:        · ──────┬──────
-  // CHECK:STDERR:        ·       ╰──┤ constraint was forward declared here
-  // CHECK:STDERR:        ·          │ [NamedConstraintForwardDeclaredHere]
+  // CHECK:STDERR:        ·            ┬
+  // CHECK:STDERR:        ·            ╰──┤ constraint was forward declared here
+  // CHECK:STDERR:        ·               │ [NamedConstraintForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   extend require impls A;
   // CHECK:STDERR:        ·                        ┳
@@ -86,7 +86,7 @@ interface A {
   // CHECK:STDERR:        ╭─┤ fail_extend_require_enclosing.carbon:[[@LINE+12]]:24
   // CHECK:STDERR:        │ interface A {
   // CHECK:STDERR:        · ──────┬──────
-  // CHECK:STDERR:        ·       ╰──┤ interface is currently being defined
+  // CHECK:STDERR:        ·       ╰──┤ interface is incomplete within its definition
   // CHECK:STDERR:        ·          │ [InterfaceIncompleteWithinDefinition]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   extend require impls A;
@@ -105,7 +105,7 @@ interface A(T: type) {
   // CHECK:STDERR:        ╭─┤ fail_extend_require_enclosing_generic.carbon:[[@LINE+13]]:24
   // CHECK:STDERR:        │ interface A(T: type) {
   // CHECK:STDERR:        · ───────────┬──────────
-  // CHECK:STDERR:        ·            ╰──┤ interface is currently being defined
+  // CHECK:STDERR:        ·            ╰──┤ interface is incomplete within its definition
   // CHECK:STDERR:        ·               │ [InterfaceIncompleteWithinDefinition]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   extend require impls A({});
@@ -174,11 +174,11 @@ interface A(T: type) {
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %.Self.frozen: %I.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %.Self.frozen.as_type: type = facet_access_type %.Self.frozen [symbolic_self]
-// CHECK:STDOUT:   %.f01: <witness> = impl_self_witness %.Self.frozen, @I [symbolic_self]
-// CHECK:STDOUT:   %impl.elem0.419: %C = impl_witness_access %.f01, element0 [symbolic_self]
+// CHECK:STDOUT:   %.1a4: <witness> = impl_self_witness %.Self.frozen, @I [symbolic_self]
+// CHECK:STDOUT:   %impl.elem0.1ef: %C = impl_witness_access %.1a4, element0 [symbolic_self]
 // CHECK:STDOUT:   %.Self: %I.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %.00f: <witness> = impl_self_witness %.Self, @I [symbolic_self]
-// CHECK:STDOUT:   %impl.elem0.adf: %C = impl_witness_access %.00f, element0 [symbolic_self]
+// CHECK:STDOUT:   %.474: <witness> = impl_self_witness %.Self, @I [symbolic_self]
+// CHECK:STDOUT:   %impl.elem0.f93: %C = impl_witness_access %.474, element0 [symbolic_self]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -198,11 +198,11 @@ interface A(T: type) {
 // CHECK:STDOUT:     %.Self.as_type: type = facet_access_type %.Self.ref [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %.loc20_20: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %T.ref: %I.assoc_type = name_ref T, @T.%assoc0 [concrete = constants.%assoc0]
-// CHECK:STDOUT:     %impl.elem0.loc20_20.1: %C = impl_witness_access constants.%.f01, element0 [symbolic_self = constants.%impl.elem0.419]
+// CHECK:STDOUT:     %impl.elem0.loc20_20.1: %C = impl_witness_access constants.%.1a4, element0 [symbolic_self = constants.%impl.elem0.1ef]
 // CHECK:STDOUT:     %.loc20_27: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:     %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     %rewrite.loc20_23.1 = requirement_rewrite %impl.elem0.loc20_20.1, <error> [concrete]
-// CHECK:STDOUT:     %impl.elem0.loc20_20.2: %C = impl_witness_access constants.%.00f, element0 [symbolic_self = constants.%impl.elem0.adf]
+// CHECK:STDOUT:     %impl.elem0.loc20_20.2: %C = impl_witness_access constants.%.474, element0 [symbolic_self = constants.%impl.elem0.f93]
 // CHECK:STDOUT:     %rewrite.loc20_23.2 = requirement_rewrite %impl.elem0.loc20_20.2, <error> [concrete]
 // CHECK:STDOUT:     %.loc20_14: type = where_expr [concrete = <error>] {
 // CHECK:STDOUT:       %base_facet_type = requirement_base_facet_type %I.ref [concrete]
@@ -256,13 +256,13 @@ interface A(T: type) {
 // CHECK:STDOUT:   %I.assoc_type: type = assoc_entity_type @I [concrete]
 // CHECK:STDOUT:   %assoc0: %I.assoc_type = assoc_entity element0, @I.WithSelf.%T [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %pattern_type.6cb: type = pattern_type %I.type [concrete]
-// CHECK:STDOUT:   %U.patt: %pattern_type.6cb = symbolic_binding_pattern U, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.f4e: type = pattern_type %I.type [concrete]
+// CHECK:STDOUT:   %U.patt: %pattern_type.f4e = symbolic_binding_pattern U, 0 [symbolic]
 // CHECK:STDOUT:   %U: %I.type = symbolic_binding U, 0 [symbolic]
 // CHECK:STDOUT:   %U.as_type: type = facet_access_type %U [symbolic]
-// CHECK:STDOUT:   %pattern_type.b3a: type = pattern_type %U.as_type [symbolic]
-// CHECK:STDOUT:   %a.param_patt: %pattern_type.b3a = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %a.patt: %pattern_type.b3a = wrapper_binding_pattern a, %a.param_patt [symbolic]
+// CHECK:STDOUT:   %pattern_type.472: type = pattern_type %U.as_type [symbolic]
+// CHECK:STDOUT:   %a.param_patt: %pattern_type.472 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %a.patt: %pattern_type.472 = wrapper_binding_pattern a, %a.param_patt [symbolic]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %U.as_type [symbolic]
@@ -279,9 +279,9 @@ interface A(T: type) {
 // CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
 // CHECK:STDOUT:   %I.decl: type = interface_decl @I [concrete = constants.%I.type] {} {}
 // CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
-// CHECK:STDOUT:     %U.patt.loc9_7.1: %pattern_type.6cb = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc9_7.2 (constants.%U.patt)]
-// CHECK:STDOUT:     %a.param_patt.loc9_13.1: @F.%pattern_type (%pattern_type.b3a) = value_param_pattern [symbolic = %a.param_patt.loc9_13.2 (constants.%a.param_patt)]
-// CHECK:STDOUT:     %a.patt.loc9_13.1: @F.%pattern_type (%pattern_type.b3a) = wrapper_binding_pattern a, %a.param_patt.loc9_13.1 [symbolic = %a.patt.loc9_13.2 (constants.%a.patt)]
+// CHECK:STDOUT:     %U.patt.loc9_7.1: %pattern_type.f4e = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc9_7.2 (constants.%U.patt)]
+// CHECK:STDOUT:     %a.param_patt.loc9_13.1: @F.%pattern_type (%pattern_type.472) = value_param_pattern [symbolic = %a.param_patt.loc9_13.2 (constants.%a.param_patt)]
+// CHECK:STDOUT:     %a.patt.loc9_13.1: @F.%pattern_type (%pattern_type.472) = wrapper_binding_pattern a, %a.param_patt.loc9_13.1 [symbolic = %a.patt.loc9_13.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc9_9: type = splice_block %I.ref [concrete = constants.%I.type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -320,12 +320,12 @@ interface A(T: type) {
 // CHECK:STDOUT: class @C;
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @F(%U.loc9_7.2: %I.type) {
-// CHECK:STDOUT:   %U.patt.loc9_7.2: %pattern_type.6cb = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc9_7.2 (constants.%U.patt)]
+// CHECK:STDOUT:   %U.patt.loc9_7.2: %pattern_type.f4e = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc9_7.2 (constants.%U.patt)]
 // CHECK:STDOUT:   %U.loc9_7.1: %I.type = symbolic_binding U, 0 [symbolic = %U.loc9_7.1 (constants.%U)]
 // CHECK:STDOUT:   %U.as_type.loc9_15.1: type = facet_access_type %U.loc9_7.1 [symbolic = %U.as_type.loc9_15.1 (constants.%U.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %U.as_type.loc9_15.1 [symbolic = %pattern_type (constants.%pattern_type.b3a)]
-// CHECK:STDOUT:   %a.param_patt.loc9_13.2: @F.%pattern_type (%pattern_type.b3a) = value_param_pattern [symbolic = %a.param_patt.loc9_13.2 (constants.%a.param_patt)]
-// CHECK:STDOUT:   %a.patt.loc9_13.2: @F.%pattern_type (%pattern_type.b3a) = wrapper_binding_pattern a, %a.param_patt.loc9_13.2 [symbolic = %a.patt.loc9_13.2 (constants.%a.patt)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %U.as_type.loc9_15.1 [symbolic = %pattern_type (constants.%pattern_type.472)]
+// CHECK:STDOUT:   %a.param_patt.loc9_13.2: @F.%pattern_type (%pattern_type.472) = value_param_pattern [symbolic = %a.param_patt.loc9_13.2 (constants.%a.param_patt)]
+// CHECK:STDOUT:   %a.patt.loc9_13.2: @F.%pattern_type (%pattern_type.472) = wrapper_binding_pattern a, %a.param_patt.loc9_13.2 [symbolic = %a.patt.loc9_13.2 (constants.%a.patt)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %U.as_type.loc9_15.1 [symbolic = %require_complete (constants.%require_complete)]
@@ -349,7 +349,7 @@ interface A(T: type) {
 // CHECK:STDOUT:   %U.patt.loc9_7.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc9_7.1 => constants.%U
 // CHECK:STDOUT:   %U.as_type.loc9_15.1 => constants.%U.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.b3a
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.472
 // CHECK:STDOUT:   %a.param_patt.loc9_13.2 => constants.%a.param_patt
 // CHECK:STDOUT:   %a.patt.loc9_13.2 => constants.%a.patt
 // CHECK:STDOUT: }
@@ -453,12 +453,12 @@ interface A(T: type) {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %A.type.55a: type = generic_interface_type @A [concrete]
 // CHECK:STDOUT:   %A.generic: %A.type.55a = struct_value () [concrete]
-// CHECK:STDOUT:   %A.type.fa0: type = facet_type <@A, @A(%T)> [symbolic]
-// CHECK:STDOUT:   %Self: %A.type.fa0 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %A.type.2cb: type = facet_type <@A, @A(%T)> [symbolic]
+// CHECK:STDOUT:   %Self: %A.type.2cb = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
-// CHECK:STDOUT:   %A.type.ae6: type = facet_type <@A, @A(%empty_struct_type)> [concrete]
+// CHECK:STDOUT:   %A.type.165: type = facet_type <@A, @A(%empty_struct_type)> [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -481,11 +481,11 @@ interface A(T: type) {
 // CHECK:STDOUT:   %T.loc3_14.1: type = symbolic_binding T, 0 [symbolic = %T.loc3_14.1 (constants.%T)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %A.type: type = facet_type <@A, @A(%T.loc3_14.1)> [symbolic = %A.type (constants.%A.type.fa0)]
-// CHECK:STDOUT:   %Self.loc3_22.2: @A.%A.type (%A.type.fa0) = symbolic_binding Self, 1 [symbolic = %Self.loc3_22.2 (constants.%Self)]
+// CHECK:STDOUT:   %A.type: type = facet_type <@A, @A(%T.loc3_14.1)> [symbolic = %A.type (constants.%A.type.2cb)]
+// CHECK:STDOUT:   %Self.loc3_22.2: @A.%A.type (%A.type.2cb) = symbolic_binding Self, 1 [symbolic = %Self.loc3_22.2 (constants.%Self)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc3_22.1: @A.%A.type (%A.type.fa0) = symbolic_binding Self, 1 [symbolic = %Self.loc3_22.2 (constants.%Self)]
+// CHECK:STDOUT:     %Self.loc3_22.1: @A.%A.type (%A.type.2cb) = symbolic_binding Self, 1 [symbolic = %Self.loc3_22.2 (constants.%Self)]
 // CHECK:STDOUT:     %A.WithSelf.decl = interface_with_self_decl @A [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !with Self:
@@ -496,7 +496,7 @@ interface A(T: type) {
 // CHECK:STDOUT:       %A.ref: %A.type.55a = name_ref A, file.%A.decl [concrete = constants.%A.generic]
 // CHECK:STDOUT:       %.loc17_27: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:       %.loc17_28: type = converted %.loc17_27, constants.%empty_struct_type [concrete = constants.%empty_struct_type]
-// CHECK:STDOUT:       %A.type.loc17_28: type = facet_type <@A, @A(constants.%empty_struct_type)> [concrete = constants.%A.type.ae6]
+// CHECK:STDOUT:       %A.type.loc17_28: type = facet_type <@A, @A(constants.%empty_struct_type)> [concrete = constants.%A.type.165]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -509,10 +509,10 @@ interface A(T: type) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic require @A.WithSelf.Self.as_type.impls.A.type.require(@A.%T.loc3_14.2: type, @A.%Self.loc3_22.1: @A.%A.type (%A.type.fa0)) {
+// CHECK:STDOUT: generic require @A.WithSelf.Self.as_type.impls.A.type.require(@A.%T.loc3_14.2: type, @A.%Self.loc3_22.1: @A.%A.type (%A.type.2cb)) {
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
-// CHECK:STDOUT:   %A.type.loc17_18: type = facet_type <@A, @A(%T)> [symbolic = %A.type.loc17_18 (constants.%A.type.fa0)]
-// CHECK:STDOUT:   %Self: @A.WithSelf.Self.as_type.impls.A.type.require.%A.type.loc17_18 (%A.type.fa0) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self)]
+// CHECK:STDOUT:   %A.type.loc17_18: type = facet_type <@A, @A(%T)> [symbolic = %A.type.loc17_18 (constants.%A.type.2cb)]
+// CHECK:STDOUT:   %Self: @A.WithSelf.Self.as_type.impls.A.type.require.%A.type.loc17_18 (%A.type.2cb) = symbolic_binding Self, 1 [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:   %Self.as_type.loc17_18.2: type = facet_access_type %Self [symbolic = %Self.as_type.loc17_18.2 (constants.%Self.as_type)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -530,7 +530,7 @@ interface A(T: type) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @A.WithSelf.Self.as_type.impls.A.type.require(constants.%T, constants.%Self) {
 // CHECK:STDOUT:   %T => constants.%T
-// CHECK:STDOUT:   %A.type.loc17_18 => constants.%A.type.fa0
+// CHECK:STDOUT:   %A.type.loc17_18 => constants.%A.type.2cb
 // CHECK:STDOUT:   %Self => constants.%Self
 // CHECK:STDOUT:   %Self.as_type.loc17_18.2 => constants.%Self.as_type
 // CHECK:STDOUT: }

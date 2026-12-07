@@ -6,7 +6,9 @@
 #define CARBON_TOOLCHAIN_DRIVER_COMPILE_DRIVER_H_
 
 #include <memory>
+#include <string_view>
 
+#include "common/string_helpers.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/diagnostics/sorting_consumer.h"
 #include "toolchain/driver/compile_options.h"
@@ -242,15 +244,15 @@ class MultiUnitCache {
 
   auto short_file_names() -> const SemIR::ShortFileNameStore& {
     if (!short_file_names_) {
-      SemIR::InstNamer::Namespace compilation_namespace;
-      llvm::SmallVector<SemIR::InstNamer::Namespace::Name> namespace_names;
+      SemIR::TextualNamespace compilation_namespace;
+      llvm::SmallVector<SemIR::TextualNamespace::Name> namespace_names;
       namespace_names.reserve(units_.size());
       for (auto [i, unit] : llvm::enumerate(units_)) {
         std::string short_name;
         if (unit->has_source()) {
           std::filesystem::path file_path(
               std::string_view(unit->source().filename()));
-          short_name = file_path.stem();
+          short_name = PathToString(file_path.stem());
         }
         namespace_names.push_back(
             compilation_namespace.AllocateName(std::move(short_name)));

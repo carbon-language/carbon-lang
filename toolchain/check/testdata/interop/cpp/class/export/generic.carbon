@@ -68,7 +68,7 @@ void FUnsupported() {
   // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_unsupported_specific_arg.carbon:[[@LINE+7]]:11
   // CHECK:STDERR: ->     │   Carbon::AliasEmptyTuple a;
-  // CHECK:STDERR:        ·   ───────╴╻
+  // CHECK:STDERR:        ·   ━━━━━━━╸╻
   // CHECK:STDERR:        ·           ┗━━┫ error: no type named 'AliasEmptyTuple' in namespace 'Carbon'
   // CHECK:STDERR:        ·              ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
@@ -78,32 +78,35 @@ void FUnsupported() {
 }
 ''';
 
-// --- fail_todo_generic_class_method_call.carbon
+// --- generic_class_method_call.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
 
 class ClassWithMethod(T: type) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_method_call.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   fn M(unused ref self) {}
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO:
-  // CHECK:STDERR:        ·      ┃        `support exporting member functions of parameterized classes`
-  // CHECK:STDERR:        ·      ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   fn M(unused ref self) {}
 }
 
 inline Cpp '''
 void FMethodCall() {
   Carbon::ClassWithMethod<int> c;
-  // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_method_call.carbon:[[@LINE+7]]:5
-  // CHECK:STDERR: ->     │   c.M();
-  // CHECK:STDERR:        ·   ─ ┳
-  // CHECK:STDERR:        ·     ┗━━┫ error: no member named 'M' in 'Carbon::Main::ClassWithMethod<int>'
-  // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   c.M();
+}
+''';
+
+// --- generic_class_method_with_generic_return.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {}
+
+class C(T: type) {
+  fn Make() -> C(T) {
+    return {};
+  }
+}
+
+inline Cpp '''
+void F() {
+  Carbon::C<Carbon::A>::Make();
 }
 ''';

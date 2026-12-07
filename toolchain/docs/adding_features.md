@@ -315,6 +315,7 @@ If the resulting SemIR needs a new instruction:
     -   If an instruction always produces a type:
 
         -   Set `.is_type = InstIsType::Always` in its `Kind` definition.
+
         -   When constructing instructions of this kind, pass
             `SemIR::TypeType::TypeId` in as the value of the `type_id` field, as
             in:

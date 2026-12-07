@@ -65,14 +65,14 @@ fn D(unused T: type).F() {}
 // CHECK:STDOUT:   %F.type.14e: type = fn_type @F.loc25 [concrete]
 // CHECK:STDOUT:   %F.19f: %F.type.14e = struct_value () [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T.67db0b.1: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %I.type.335: type = generic_interface_type @I [concrete]
 // CHECK:STDOUT:   %I.generic: %I.type.335 = struct_value () [concrete]
-// CHECK:STDOUT:   %I.type.184: type = facet_type <@I, @I(%T.67db0b.1)> [symbolic]
-// CHECK:STDOUT:   %Self: %I.type.184 = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %U: %I.type.184 = symbolic_binding U, 1 [symbolic]
+// CHECK:STDOUT:   %I.type.188: type = facet_type <@I, @I(%T.67db0b.1)> [symbolic]
+// CHECK:STDOUT:   %Self: %I.type.188 = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %U: %I.type.188 = symbolic_binding U, 1 [symbolic]
 // CHECK:STDOUT:   %T.67db0b.2: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %F.type.eb3: type = fn_type @F.loc59 [concrete]
 // CHECK:STDOUT:   %F.708: %F.type.eb3 = struct_value () [concrete]
@@ -106,7 +106,7 @@ fn D(unused T: type).F() {}
 // CHECK:STDOUT:   %T.loc34: type = symbolic_binding T, 0 [symbolic = constants.%T.67db0b.1]
 // CHECK:STDOUT:   %B: <namespace> = namespace [concrete] {}
 // CHECK:STDOUT:   %I.decl: %I.type.335 = interface_decl @I [concrete = constants.%I.generic] {
-// CHECK:STDOUT:     %T.patt.loc36_14.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc36_14.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc36_14.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc36_14.2 (constants.%T.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc36_16.1: type = splice_block %.loc36_16.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -119,13 +119,13 @@ fn D(unused T: type).F() {}
 // CHECK:STDOUT:     %.loc45_16.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %T.loc45: type = symbolic_binding T, 0 [symbolic = constants.%T.67db0b.1]
-// CHECK:STDOUT:   %.loc45_28: type = splice_block %I.type [symbolic = constants.%I.type.184] {
+// CHECK:STDOUT:   %.loc45_28: type = splice_block %I.type [symbolic = constants.%I.type.188] {
 // CHECK:STDOUT:     %.Self.frozen.loc45_23: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:     %I.ref: %I.type.335 = name_ref I, %I.decl [concrete = constants.%I.generic]
 // CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc45 [symbolic = constants.%T.67db0b.1]
-// CHECK:STDOUT:     %I.type: type = facet_type <@I, @I(constants.%T.67db0b.1)> [symbolic = constants.%I.type.184]
+// CHECK:STDOUT:     %I.type: type = facet_type <@I, @I(constants.%T.67db0b.1)> [symbolic = constants.%I.type.188]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %U: %I.type.184 = symbolic_binding U, 1 [symbolic = constants.%U]
+// CHECK:STDOUT:   %U: %I.type.188 = symbolic_binding U, 1 [symbolic = constants.%U]
 // CHECK:STDOUT:   %C: <namespace> = namespace [concrete] {}
 // CHECK:STDOUT:   %D: <namespace> = namespace [concrete] {}
 // CHECK:STDOUT:   %F.decl.loc59: %F.type.eb3 = fn_decl @F.loc59 [concrete = constants.%F.708] {} {
@@ -138,15 +138,15 @@ fn D(unused T: type).F() {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic interface @I(%T.loc36_14.2: type) {
-// CHECK:STDOUT:   %T.patt.loc36_14.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc36_14.2 (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt.loc36_14.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc36_14.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc36_14.1: type = symbolic_binding T, 0 [symbolic = %T.loc36_14.1 (constants.%T.67db0b.1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T.loc36_14.1)> [symbolic = %I.type (constants.%I.type.184)]
-// CHECK:STDOUT:   %Self.loc36_22.2: @I.%I.type (%I.type.184) = symbolic_binding Self, 1 [symbolic = %Self.loc36_22.2 (constants.%Self)]
+// CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T.loc36_14.1)> [symbolic = %I.type (constants.%I.type.188)]
+// CHECK:STDOUT:   %Self.loc36_22.2: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc36_22.2 (constants.%Self)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc36_22.1: @I.%I.type (%I.type.184) = symbolic_binding Self, 1 [symbolic = %Self.loc36_22.2 (constants.%Self)]
+// CHECK:STDOUT:     %Self.loc36_22.1: @I.%I.type (%I.type.188) = symbolic_binding Self, 1 [symbolic = %Self.loc36_22.2 (constants.%Self)]
 // CHECK:STDOUT:     %I.WithSelf.decl = interface_with_self_decl @I [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -163,7 +163,7 @@ fn D(unused T: type).F() {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @F.loc59(%T.loc59_14.3: type) {
-// CHECK:STDOUT:   %T.patt: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc59_14.1: type = symbolic_binding T, 0 [symbolic = %T.loc59_14.1 (constants.%T.67db0b.1)]
 // CHECK:STDOUT:   %T.loc59_14.2: type = symbolic_binding T, 0 [symbolic = %T.loc59_14.2 (constants.%T.67db0b.2)]
 // CHECK:STDOUT:

@@ -5,6 +5,7 @@
 #ifndef CARBON_COMMON_CHECKED_SAVE_AND_RESTORE_H_
 #define CARBON_COMMON_CHECKED_SAVE_AND_RESTORE_H_
 
+#include <functional>
 #include <utility>
 
 #include "common/check.h"
@@ -17,17 +18,26 @@ namespace Carbon {
 // loss.
 //
 // The value must be copyable in order to compare with the new value at the time
-// the CheckedSaveAndRestore is destroyed.
-template <typename T>
+// the CheckedSaveAndRestore is destroyed. If a Comparator is specified, it will
+// be called with the (expected, actual) values when CheckedSaveAndRestore is
+// destroyed. The default is to compare them with operator==.
+template <typename T, typename Comparator = std::equal_to<>>
 class [[nodiscard]] CheckedSaveAndRestore {
  public:
   CheckedSaveAndRestore(T& var, const T& new_value)
-      : var_(&var),
+      : cmp_(Comparator{}),
+        var_(&var),
+        new_value_(new_value),
+        orig_value_(std::exchange(var, new_value_)) {}
+
+  CheckedSaveAndRestore(T& var, const T& new_value, Comparator cmp)
+      : cmp_(std::move(cmp)),
+        var_(&var),
         new_value_(new_value),
         orig_value_(std::exchange(var, new_value_)) {}
 
   ~CheckedSaveAndRestore() {
-    CARBON_CHECK(*var_ == new_value_);
+    CARBON_CHECK(cmp_(new_value_, *var_));
     *var_ = std::move(orig_value_);
   }
 
@@ -36,6 +46,7 @@ class [[nodiscard]] CheckedSaveAndRestore {
       -> CheckedSaveAndRestore& = delete;
 
  private:
+  Comparator cmp_;
   T* var_;
   T new_value_;
   T orig_value_;
@@ -45,6 +56,13 @@ template <typename T>
 CheckedSaveAndRestore(T&, const T&) -> CheckedSaveAndRestore<T>;
 template <typename T>
 CheckedSaveAndRestore(T&, T&&) -> CheckedSaveAndRestore<T>;
+
+template <typename T, typename Comparator>
+CheckedSaveAndRestore(T&, const T&, Comparator cmp)
+    -> CheckedSaveAndRestore<T, Comparator>;
+template <typename T, typename Comparator>
+CheckedSaveAndRestore(T&, T&&, Comparator cmp)
+    -> CheckedSaveAndRestore<T, Comparator>;
 
 }  // namespace Carbon
 

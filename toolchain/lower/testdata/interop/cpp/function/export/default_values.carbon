@@ -109,7 +109,8 @@ void CallF() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !3
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.OtherFunction(ptr noundef nonnull align 4 dereferenceable(4) %.addr)
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !3
+// CHECK:STDOUT:   call void @_CF__carbon_thunk.OtherFunction(i32 noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -118,27 +119,26 @@ void CallF() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !3
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.FirstFunction(ptr noundef nonnull align 4 dereferenceable(4) %.addr)
+// CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !3
+// CHECK:STDOUT:   call void @_CF__carbon_thunk.FirstFunction(i32 noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CF.OtherFunction(i32)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.OtherFunction(ptr noundef nonnull align 4 dereferenceable(4) %_) #2 !dbg !41 {
+// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.OtherFunction(i32 noundef %_) #2 !dbg !41 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.1 = load i32, ptr %_, align 4, !dbg !43
-// CHECK:STDOUT:   call void @_CF.OtherFunction(i32 %.1), !dbg !43
+// CHECK:STDOUT:   call void @_CF.OtherFunction(i32 %_), !dbg !43
 // CHECK:STDOUT:   ret void, !dbg !43
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CF.FirstFunction(i32)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.FirstFunction(ptr noundef nonnull align 4 dereferenceable(4) %_) #2 !dbg !45 {
+// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.FirstFunction(i32 noundef %_) #2 !dbg !45 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.1 = load i32, ptr %_, align 4, !dbg !47
-// CHECK:STDOUT:   call void @_CF.FirstFunction(i32 %.1), !dbg !47
+// CHECK:STDOUT:   call void @_CF.FirstFunction(i32 %_), !dbg !47
 // CHECK:STDOUT:   ret void, !dbg !47
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

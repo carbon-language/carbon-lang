@@ -13,15 +13,12 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/operators/builtin/fail_type_mismatch.carbon
 
 fn Main() {
-  // CHECK:STDERR:        ╭─┤ fail_type_mismatch.carbon:[[@LINE+11]]:24
+  // CHECK:STDERR:        ╭─┤ fail_type_mismatch.carbon:[[@LINE+8]]:24
   // CHECK:STDERR: ->     │   var unused x: bool = not 12;
   // CHECK:STDERR:        ·                        ┳━━━━━
   // CHECK:STDERR:        ·                        ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·                        │  ┃        `Core.IntLiteral` to `bool`
-  // CHECK:STDERR:        ·                        │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·                        ╰────┤ type `Core.IntLiteral` does not implement
-  // CHECK:STDERR:        ·                             │ interface `Core.ImplicitAs(bool)`
-  // CHECK:STDERR:        ·                             │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·                           ┃        `Core.IntLiteral` to `bool`
+  // CHECK:STDERR:        ·                           ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused x: bool = not 12;
@@ -74,10 +71,10 @@ fn Main() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %x.var: ref bool = var_storage %x.var_patt
 // CHECK:STDOUT:   %int_12: Core.IntLiteral = int_value 12 [concrete = constants.%int_12]
-// CHECK:STDOUT:   %.loc27_24.1: bool = converted %int_12, <error> [concrete = <error>]
-// CHECK:STDOUT:   %.loc27_24.2: <error> = not <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc24_24.1: bool = converted %int_12, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc24_24.2: <error> = not <error> [concrete = <error>]
 // CHECK:STDOUT:   assign %x.var, <error>
-// CHECK:STDOUT:   %.loc27_17: type = type_literal bool [concrete = bool]
+// CHECK:STDOUT:   %.loc24_17: type = type_literal bool [concrete = bool]
 // CHECK:STDOUT:   %x: ref bool = wrapper_binding x, %x.var
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.831 = ref_binding_pattern x [concrete = constants.%x.patt]
@@ -86,5 +83,5 @@ fn Main() {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc27(%self.param: ref bool) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc24(%self.param: ref bool) = "no_op";
 // CHECK:STDOUT:

@@ -9,6 +9,7 @@
 #include <atomic>
 #include <concepts>
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <iterator>
 #include <new>
@@ -736,8 +737,8 @@ class BaseImpl {
   // number based on the load factor. If a specific number of insertions need to
   // be achieved without triggering growth, use the `GrowForInsertCountImpl`
   // method.
-  auto GrowToAllocSizeImpl(ssize_t target_alloc_size, KeyContextT key_context)
-      -> void;
+  [[clang::noinline, gnu::cold]] auto GrowToAllocSizeImpl(
+      ssize_t target_alloc_size, KeyContextT key_context) -> void;
 
   // Grow the table to allow inserting the specified number of keys.
   auto GrowForInsertCountImpl(ssize_t count, KeyContextT key_context) -> void;
@@ -805,7 +806,9 @@ class BaseImpl {
   static auto GrowthThresholdForAllocSize(ssize_t alloc_size) -> ssize_t;
 
   auto GrowToNextAllocSize(KeyContextT key_context) -> void;
-  auto GrowAndInsert(HashCode hash, KeyContextT key_context) -> EntryT*;
+  [[clang::noinline, gnu::cold]] auto GrowAndInsert(HashCode hash,
+                                                    KeyContextT key_context)
+      -> EntryT*;
 
   ViewImplT view_impl_;
   int growth_budget_;
@@ -863,7 +866,7 @@ class TableImpl : public InputBaseT {
 
   auto SetUpStorage() -> void;
 
-  [[no_unique_address]] mutable SmallStorage small_storage_;
+  LLVM_NO_UNIQUE_ADDRESS mutable SmallStorage small_storage_;
 };
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -1289,42 +1292,47 @@ auto BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::InsertImpl(
       } while (LLVM_UNLIKELY(byte_it != byte_end));
     }
 
-    // Track the first group with a deleted entry that we could insert over.
-    if (!deleted_match) {
-      deleted_match = g.MatchDeleted();
-      group_with_deleted_index = group_index;
-    }
-
     // We failed to find a matching entry in this bucket, so check if there are
-    // no empty slots. In that case, we'll continue probing.
+    // no empty slots. In that case, we'll continue probing, tracking the first
+    // group with a deleted slot we could insert over. Because `EraseImpl` only
+    // writes `Deleted` when a group has no empty slots, a group with an empty
+    // slot cannot contain a deleted slot, and any non-present slot in a group
+    // without empty slots must be deleted.
     auto empty_match = g.MatchEmpty();
     if (!empty_match) {
+      if (!deleted_match) {
+        deleted_match = g.MatchEmptyOrDeleted();
+        CARBON_DCHECK(deleted_match == g.MatchDeleted());
+        group_with_deleted_index = group_index;
+      }
       continue;
     }
+    CARBON_DCHECK(!g.MatchDeleted());
     // Ok, we've finished probing without finding anything and need to insert
     // instead.
 
-    // If we found a deleted slot, we don't need the probe sequence to insert
-    // so just bail. We want to ensure building up a table is fast so we
-    // de-prioritize this a bit. In practice this doesn't have too much of an
-    // effect.
+    // Reuse the first deleted slot we encountered along the probe sequence if
+    // any; otherwise insert into the empty slot we just found (growing first if
+    // we've exhausted our growth budget).
+    auto insert_match = empty_match;
+    ssize_t insert_group_index = group_index;
     if (LLVM_UNLIKELY(deleted_match)) {
-      return return_insert_at_index(group_with_deleted_index +
-                                    deleted_match.index());
-    }
+      insert_match = deleted_match;
+      insert_group_index = group_with_deleted_index;
+    } else {
+      // We're going to need to grow by inserting into an empty slot. Check that
+      // we have the budget for that before we compute the exact index of the
+      // empty slot. Without the growth budget we'll have to completely rehash
+      // and so we can just bail here.
+      if (LLVM_UNLIKELY(growth_budget_ == 0)) {
+        return {GrowAndInsert(hash, key_context), true};
+      }
 
-    // We're going to need to grow by inserting into an empty slot. Check that
-    // we have the budget for that before we compute the exact index of the
-    // empty slot. Without the growth budget we'll have to completely rehash and
-    // so we can just bail here.
-    if (LLVM_UNLIKELY(growth_budget_ == 0)) {
-      return {GrowAndInsert(hash, key_context), true};
+      --growth_budget_;
+      CARBON_DCHECK(growth_budget() >= 0,
+                    "Growth budget shouldn't have gone negative!");
     }
-
-    --growth_budget_;
-    CARBON_DCHECK(growth_budget() >= 0,
-                  "Growth budget shouldn't have gone negative!");
-    return return_insert_at_index(group_index + empty_match.index());
+    return return_insert_at_index(insert_group_index + insert_match.index());
   }
 
   CARBON_FATAL(
@@ -1333,7 +1341,7 @@ auto BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::InsertImpl(
 }
 
 template <typename InputKeyT, typename InputValueT, typename InputKeyContextT>
-[[clang::noinline]] auto
+[[clang::noinline, gnu::cold]] auto
 BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::GrowToAllocSizeImpl(
     ssize_t target_alloc_size, KeyContextT key_context) -> void {
   CARBON_CHECK(llvm::isPowerOf2_64(target_alloc_size));
@@ -1880,7 +1888,7 @@ auto BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::GrowToNextAllocSize(
 // that this function can be directly called and the result returned from
 // `InsertImpl`.
 template <typename InputKeyT, typename InputValueT, typename InputKeyContextT>
-[[clang::noinline]] auto
+[[clang::noinline, gnu::cold]] auto
 BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::GrowAndInsert(
     HashCode hash, KeyContextT key_context) -> EntryT* {
   GrowToNextAllocSize(key_context);

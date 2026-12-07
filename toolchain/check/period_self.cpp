@@ -14,6 +14,7 @@
 #include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
+#include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/inst_kind.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -61,7 +62,7 @@ static auto TryGetAsPeriodSelf(Context& context, SemIR::InstId inst_id,
           context.insts().TryGetAs<SemIR::SymbolicBinding>(query_inst_id)) {
     const auto& entity_name = context.entity_names().Get(bind->entity_name_id);
     if (entity_name.name_id == SemIR::NameId::PeriodSelf) {
-      return {{*bind, entity_name.is_frozen_period_self}};
+      return {{*bind, static_cast<bool>(entity_name.is_frozen_period_self)}};
     }
   }
   return std::nullopt;
@@ -197,17 +198,6 @@ auto SubstPeriodSelf(Context& context, SemIR::LocId loc_id,
                      SemIR::ConstantId const_id,
                      SemIR::ConstantId period_self_replacement_id,
                      SubstPeriodSelfRebuildInst rebuild) -> SemIR::ConstantId {
-  // Don't replace `.Self` with itself; that is cyclical.
-  //
-  // If the types differ, we would try to convert the replacement to a `.Self`
-  // of the desired type in `const_id`, which is what we already have, so
-  // there's nothing we need to do. But trying to do that conversion recurses
-  // when the type of the `.Self` contains a `.Self`.
-  if (IsPeriodSelf(context, context.constant_values().GetInstId(
-                                period_self_replacement_id))) {
-    return const_id;
-  }
-
   SubstPeriodSelfCallbacks callbacks(&context, loc_id,
                                      period_self_replacement_id, rebuild);
   auto subst_id = SubstInst(
@@ -452,6 +442,39 @@ auto FreezePeriodSelf(Context& context, SemIR::ConstantId const_id)
   auto inst_id = SubstInst(
       context, context.constant_values().GetInstId(const_id), callbacks);
   return context.constant_values().Get(inst_id);
+}
+
+auto TryGetWhereStackRewriteTarget(Context& context,
+                                   SemIR::ImplWitnessAccess access)
+    -> std::optional<Context::WhereStackEntry::Target> {
+  auto self = SemIR::InstId::None;
+  auto interface = SemIR::SpecificInterfaceId::None;
+
+  CARBON_KIND_SWITCH(context.insts().Get(access.witness_id)) {
+    case CARBON_KIND(SemIR::ImplSelfWitness witness): {
+      self = witness.period_self;
+      interface = witness.specific_interface_id;
+      break;
+    }
+    case CARBON_KIND(SemIR::LookupImplWitness witness): {
+      self = witness.query_self_inst_id;
+      interface = witness.query_specific_interface_id;
+      break;
+    }
+    case SemIR::CustomWitness::Kind:
+      return {};
+    case SemIR::ImplWitness::Kind:
+      return {};
+    case SemIR::ErrorInst::Kind:
+      return {};
+    default:
+      CARBON_FATAL("unexpected witness in access {0}",
+                   context.insts().Get(access.witness_id));
+  }
+  return Context::WhereStackEntry::Target{
+      .period_self = context.constant_values().Get(self),
+      .interface = interface,
+      .index = access.index};
 }
 
 }  // namespace Carbon::Check

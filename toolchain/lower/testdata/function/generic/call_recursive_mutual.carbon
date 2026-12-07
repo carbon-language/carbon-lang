@@ -61,13 +61,13 @@ fn M() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ptr_f64.var), !dbg !18
 // CHECK:STDOUT:   store ptr %m.var, ptr %ptr_f64.var, align 8, !dbg !18
 // CHECK:STDOUT:   %.loc38_5 = load i32, ptr %n.var, align 4, !dbg !22
-// CHECK:STDOUT:   %F.call.loc38 = call i32 @_CF.Main.2fad9574e050607e(i32 %.loc38_5, i32 0), !dbg !23
+// CHECK:STDOUT:   %F.call.loc38 = call i32 @_CF.Main.c1e78edb0fdb70ce(i32 %.loc38_5, i32 0), !dbg !23
 // CHECK:STDOUT:   %.loc39_5 = load double, ptr %m.var, align 8, !dbg !26
-// CHECK:STDOUT:   %F.call.loc39 = call double @_CF.Main.21aefb7dfdebb8e4(double %.loc39_5, i32 0), !dbg !27
+// CHECK:STDOUT:   %F.call.loc39 = call double @_CF.Main.cbc454b0d16ff0bd(double %.loc39_5, i32 0), !dbg !27
 // CHECK:STDOUT:   %.loc40_5 = load ptr, ptr %ptr_i32.var, align 8, !dbg !31
-// CHECK:STDOUT:   %F.call.loc40 = call ptr @_CF.Main.417c9c4a651ab31b(ptr %.loc40_5, i32 0), !dbg !32
+// CHECK:STDOUT:   %F.call.loc40 = call ptr @_CF.Main.0c003240050f2e63(ptr %.loc40_5, i32 0), !dbg !32
 // CHECK:STDOUT:   %.loc41_5 = load ptr, ptr %ptr_f64.var, align 8, !dbg !33
-// CHECK:STDOUT:   %F.call.loc41 = call ptr @_CF.Main.417c9c4a651ab31b(ptr %.loc41_5, i32 0), !dbg !34
+// CHECK:STDOUT:   %F.call.loc41 = call ptr @_CF.Main.0c003240050f2e63(ptr %.loc41_5, i32 0), !dbg !34
 // CHECK:STDOUT:   ret void, !dbg !35
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -75,7 +75,7 @@ fn M() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CF.Main.2fad9574e050607e(i32 %x, i32 %count) #0 !dbg !36 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CF.Main.c1e78edb0fdb70ce(i32 %x, i32 %count) #0 !dbg !36 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call = icmp sgt i32 %count, 3, !dbg !43
 // CHECK:STDOUT:   br i1 %Int.as.OrderedWith.impl.Greater.call, label %if.then, label %if.else, !dbg !44
@@ -85,12 +85,12 @@ fn M() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %count, 1, !dbg !48
-// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.2fad9574e050607e(i32 %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !49
+// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.c1e78edb0fdb70ce(i32 %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !49
 // CHECK:STDOUT:   ret i32 %G.call, !dbg !50
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr double @_CF.Main.21aefb7dfdebb8e4(double %x, i32 %count) #0 !dbg !52 {
+// CHECK:STDOUT: define linkonce_odr double @_CF.Main.cbc454b0d16ff0bd(double %x, i32 %count) #0 !dbg !52 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call = icmp sgt i32 %count, 3, !dbg !59
 // CHECK:STDOUT:   br i1 %Int.as.OrderedWith.impl.Greater.call, label %if.then, label %if.else, !dbg !60
@@ -100,12 +100,12 @@ fn M() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %count, 1, !dbg !64
-// CHECK:STDOUT:   %G.call = call double @_CG.Main.21aefb7dfdebb8e4(double %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !65
+// CHECK:STDOUT:   %G.call = call double @_CG.Main.cbc454b0d16ff0bd(double %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !65
 // CHECK:STDOUT:   ret double %G.call, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @_CF.Main.417c9c4a651ab31b(ptr %x, i32 %count) #0 !dbg !68 {
+// CHECK:STDOUT: define linkonce_odr ptr @_CF.Main.0c003240050f2e63(ptr %x, i32 %count) #0 !dbg !68 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call = icmp sgt i32 %count, 3, !dbg !75
 // CHECK:STDOUT:   br i1 %Int.as.OrderedWith.impl.Greater.call, label %if.then, label %if.else, !dbg !76
@@ -115,12 +115,12 @@ fn M() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %count, 1, !dbg !80
-// CHECK:STDOUT:   %G.call = call ptr @_CG.Main.417c9c4a651ab31b(ptr %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !81
+// CHECK:STDOUT:   %G.call = call ptr @_CG.Main.0c003240050f2e63(ptr %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !81
 // CHECK:STDOUT:   ret ptr %G.call, !dbg !82
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.2fad9574e050607e(i32 %x, i32 %count) #0 !dbg !100 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.c1e78edb0fdb70ce(i32 %x, i32 %count) #0 !dbg !100 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call = icmp sgt i32 %count, 4, !dbg !107
 // CHECK:STDOUT:   br i1 %Int.as.OrderedWith.impl.Greater.call, label %if.then, label %if.else, !dbg !108
@@ -130,12 +130,12 @@ fn M() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %count, 1, !dbg !112
-// CHECK:STDOUT:   %F.call = call i32 @_CF.Main.2fad9574e050607e(i32 %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !113
+// CHECK:STDOUT:   %F.call = call i32 @_CF.Main.c1e78edb0fdb70ce(i32 %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !113
 // CHECK:STDOUT:   ret i32 %F.call, !dbg !114
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr double @_CG.Main.21aefb7dfdebb8e4(double %x, i32 %count) #0 !dbg !116 {
+// CHECK:STDOUT: define linkonce_odr double @_CG.Main.cbc454b0d16ff0bd(double %x, i32 %count) #0 !dbg !116 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call = icmp sgt i32 %count, 4, !dbg !123
 // CHECK:STDOUT:   br i1 %Int.as.OrderedWith.impl.Greater.call, label %if.then, label %if.else, !dbg !124
@@ -145,12 +145,12 @@ fn M() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %count, 1, !dbg !128
-// CHECK:STDOUT:   %F.call = call double @_CF.Main.21aefb7dfdebb8e4(double %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !129
+// CHECK:STDOUT:   %F.call = call double @_CF.Main.cbc454b0d16ff0bd(double %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !129
 // CHECK:STDOUT:   ret double %F.call, !dbg !130
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @_CG.Main.417c9c4a651ab31b(ptr %x, i32 %count) #0 !dbg !132 {
+// CHECK:STDOUT: define linkonce_odr ptr @_CG.Main.0c003240050f2e63(ptr %x, i32 %count) #0 !dbg !132 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call = icmp sgt i32 %count, 4, !dbg !139
 // CHECK:STDOUT:   br i1 %Int.as.OrderedWith.impl.Greater.call, label %if.then, label %if.else, !dbg !140
@@ -160,13 +160,13 @@ fn M() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %count, 1, !dbg !144
-// CHECK:STDOUT:   %F.call = call ptr @_CF.Main.417c9c4a651ab31b(ptr %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !145
+// CHECK:STDOUT:   %F.call = call ptr @_CF.Main.0c003240050f2e63(ptr %x, i32 %Int.as.AddWith.impl.Op.call), !dbg !145
 // CHECK:STDOUT:   ret ptr %F.call, !dbg !146
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CF.Main.417c9c4a651ab31b, { 1, 2, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CF.Main.0c003240050f2e63, { 1, 2, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -200,7 +200,7 @@ fn M() {
 // CHECK:STDOUT: !33 = !DILocation(line: 41, column: 5, scope: !9)
 // CHECK:STDOUT: !34 = !DILocation(line: 41, column: 3, scope: !9)
 // CHECK:STDOUT: !35 = !DILocation(line: 32, column: 1, scope: !9)
-// CHECK:STDOUT: !36 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.2fad9574e050607e", scope: null, file: !4, line: 18, type: !25, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !51)
+// CHECK:STDOUT: !36 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.c1e78edb0fdb70ce", scope: null, file: !4, line: 18, type: !25, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !51)
 // CHECK:STDOUT: !37 = !DILocalVariable(arg: 1, scope: !36, type: !6)
 // CHECK:STDOUT: !38 = !DILocalVariable(arg: 2, scope: !36, type: !6)
 // CHECK:STDOUT: !43 = !DILocation(line: 19, column: 7, scope: !36)
@@ -210,7 +210,7 @@ fn M() {
 // CHECK:STDOUT: !49 = !DILocation(line: 22, column: 10, scope: !36)
 // CHECK:STDOUT: !50 = !DILocation(line: 22, column: 3, scope: !36)
 // CHECK:STDOUT: !51 = !{!37, !38}
-// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.21aefb7dfdebb8e4", scope: null, file: !4, line: 18, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !67)
+// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.cbc454b0d16ff0bd", scope: null, file: !4, line: 18, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !67)
 // CHECK:STDOUT: !53 = !DILocalVariable(arg: 1, scope: !52, type: !28)
 // CHECK:STDOUT: !54 = !DILocalVariable(arg: 2, scope: !52, type: !6)
 // CHECK:STDOUT: !59 = !DILocation(line: 19, column: 7, scope: !52)
@@ -220,7 +220,7 @@ fn M() {
 // CHECK:STDOUT: !65 = !DILocation(line: 22, column: 10, scope: !52)
 // CHECK:STDOUT: !66 = !DILocation(line: 22, column: 3, scope: !52)
 // CHECK:STDOUT: !67 = !{!53, !54}
-// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.417c9c4a651ab31b", scope: null, file: !4, line: 18, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !83)
+// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.0c003240050f2e63", scope: null, file: !4, line: 18, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !83)
 // CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !28)
 // CHECK:STDOUT: !70 = !DILocalVariable(arg: 2, scope: !68, type: !6)
 // CHECK:STDOUT: !75 = !DILocation(line: 19, column: 7, scope: !68)
@@ -230,7 +230,7 @@ fn M() {
 // CHECK:STDOUT: !81 = !DILocation(line: 22, column: 10, scope: !68)
 // CHECK:STDOUT: !82 = !DILocation(line: 22, column: 3, scope: !68)
 // CHECK:STDOUT: !83 = !{!69, !70}
-// CHECK:STDOUT: !100 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.2fad9574e050607e", scope: null, file: !4, line: 25, type: !25, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !115)
+// CHECK:STDOUT: !100 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.c1e78edb0fdb70ce", scope: null, file: !4, line: 25, type: !25, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !115)
 // CHECK:STDOUT: !101 = !DILocalVariable(arg: 1, scope: !100, type: !6)
 // CHECK:STDOUT: !102 = !DILocalVariable(arg: 2, scope: !100, type: !6)
 // CHECK:STDOUT: !107 = !DILocation(line: 26, column: 7, scope: !100)
@@ -240,7 +240,7 @@ fn M() {
 // CHECK:STDOUT: !113 = !DILocation(line: 29, column: 10, scope: !100)
 // CHECK:STDOUT: !114 = !DILocation(line: 29, column: 3, scope: !100)
 // CHECK:STDOUT: !115 = !{!101, !102}
-// CHECK:STDOUT: !116 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.21aefb7dfdebb8e4", scope: null, file: !4, line: 25, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !131)
+// CHECK:STDOUT: !116 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.cbc454b0d16ff0bd", scope: null, file: !4, line: 25, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !131)
 // CHECK:STDOUT: !117 = !DILocalVariable(arg: 1, scope: !116, type: !28)
 // CHECK:STDOUT: !118 = !DILocalVariable(arg: 2, scope: !116, type: !6)
 // CHECK:STDOUT: !123 = !DILocation(line: 26, column: 7, scope: !116)
@@ -250,7 +250,7 @@ fn M() {
 // CHECK:STDOUT: !129 = !DILocation(line: 29, column: 10, scope: !116)
 // CHECK:STDOUT: !130 = !DILocation(line: 29, column: 3, scope: !116)
 // CHECK:STDOUT: !131 = !{!117, !118}
-// CHECK:STDOUT: !132 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.417c9c4a651ab31b", scope: null, file: !4, line: 25, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !147)
+// CHECK:STDOUT: !132 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.0c003240050f2e63", scope: null, file: !4, line: 25, type: !30, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !147)
 // CHECK:STDOUT: !133 = !DILocalVariable(arg: 1, scope: !132, type: !28)
 // CHECK:STDOUT: !134 = !DILocalVariable(arg: 2, scope: !132, type: !6)
 // CHECK:STDOUT: !139 = !DILocation(line: 26, column: 7, scope: !132)

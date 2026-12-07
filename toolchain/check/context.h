@@ -293,8 +293,16 @@ class Context {
   struct WhereStackEntry {
     // A map from an ImplWitnessAccess on the LHS of a rewrite constraint to its
     // value on the RHS. Used during checking of a `where` expression to allow
-    // constraints to access values from earlier constraints.
-    Map<SemIR::ConstantId, SemIR::InstId> rewrites;
+    // constraints to access values from earlier constraints. The `Target` is
+    // the contents of an ImplWitnessAccess for a rewrite constraint, without
+    // encoding the specific witness type.
+    struct Target {
+      SemIR::ConstantId period_self;
+      SemIR::SpecificInterfaceId interface;
+      SemIR::ElementIndex index;
+      auto operator==(const Target& /*rhs*/) const -> bool = default;
+    };
+    Map<Target, SemIR::InstId> rewrites;
 
     // A collection of `A impls B` facts known about the current `where`
     // expression being checked. Used to allow constraints to know about `impls`
@@ -319,7 +327,6 @@ class Context {
   struct DeclaringImplDecl {
     SemIR::ConstantId self_id;
     SemIR::SpecificInterface specific_interface;
-    auto operator==(const DeclaringImplDecl& rhs) const -> bool = default;
   };
   auto declaring_impl_decls() -> StableStack<DeclaringImplDecl, 1>& {
     return declaring_impl_decls_;
@@ -362,6 +369,18 @@ class Context {
   auto PopReturnForm() -> FormExpr {
     CARBON_CHECK(return_form_expr_ != std::nullopt);
     return *std::exchange(return_form_expr_, std::nullopt);
+  }
+
+  struct ImplDefinitionStackEntry {
+    SemIR::ImplId impl_id;
+    SemIR::TypeInstId full_constraint_id;
+    IdentifiedFacetTypeId identified_id;
+  };
+  auto PushImplDefinitionStart(ImplDefinitionStackEntry entry) -> void {
+    impl_definition_stack_.push_back(entry);
+  }
+  auto PopImplDefinitionStart() -> ImplDefinitionStackEntry {
+    return impl_definition_stack_.pop_back_val();
   }
 
   auto core_identifiers() -> CoreIdentifierCache& { return core_identifiers_; }
@@ -665,6 +684,9 @@ class Context {
 
   // Declared return form for the in-progress function declaration, if any.
   std::optional<FormExpr> return_form_expr_;
+
+  // A stack of impl definitions that have been started but not finished yet.
+  llvm::SmallVector<ImplDefinitionStackEntry> impl_definition_stack_;
 
   // See `CoreIdentifierCache` for details.
   CoreIdentifierCache core_identifiers_;

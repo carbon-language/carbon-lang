@@ -27,8 +27,8 @@ fn ReturnDUsed() -> D;
 fn Call() {
   // CHECK:STDERR:        ╭─┤ fail_incomplete_return.carbon:[[@LINE+15]]:3
   // CHECK:STDERR:        │ class C;
-  // CHECK:STDERR:        · ────┬───
-  // CHECK:STDERR:        ·     ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn ReturnCUsed() -> C;
   // CHECK:STDERR:        ·                  ──┬─
@@ -43,8 +43,8 @@ fn Call() {
   ReturnCUsed();
   // CHECK:STDERR:        ╭─┤ fail_incomplete_return.carbon:[[@LINE+15]]:3
   // CHECK:STDERR:        │ class D;
-  // CHECK:STDERR:        · ────┬───
-  // CHECK:STDERR:        ·     ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn ReturnDUsed() -> D;
   // CHECK:STDERR:        ·                  ──┬─
@@ -68,17 +68,16 @@ library "[[@TEST_NAME]]";
 import library "incomplete_return";
 
 fn CallFAndGIncomplete() {
-  // CHECK:STDERR:        ╭─┤ fail_use_imported.carbon:[[@LINE+17]]:3
+  // CHECK:STDERR:        ╭─┤ fail_use_imported.carbon:[[@LINE+16]]:3
   // CHECK:STDERR: ->     │   ReturnCUnused();
   // CHECK:STDERR:        ·   ━━━━━━━┳━━━━━━━
   // CHECK:STDERR:        ·          ┗━━┫ error: function returns incomplete type `C`
   // CHECK:STDERR:        ·             ┃        [IncompleteTypeInFunctionReturnType]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ ╭── imported from: fail_use_imported.carbon [InImport]
   // CHECK:STDERR:        ├─┤ fail_incomplete_return.carbon
   // CHECK:STDERR:        │ class C;
-  // CHECK:STDERR:        · ────┬───
-  // CHECK:STDERR:        ·     ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn ReturnCUnused() -> C;
   // CHECK:STDERR:        ·                    ──┬─
@@ -86,17 +85,16 @@ fn CallFAndGIncomplete() {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   ReturnCUnused();
-  // CHECK:STDERR:        ╭─┤ fail_use_imported.carbon:[[@LINE+17]]:3
+  // CHECK:STDERR:        ╭─┤ fail_use_imported.carbon:[[@LINE+16]]:3
   // CHECK:STDERR: ->     │   ReturnCUsed();
   // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━
   // CHECK:STDERR:        ·         ┗━━┫ error: function returns incomplete type `C`
   // CHECK:STDERR:        ·            ┃        [IncompleteTypeInFunctionReturnType]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ ╭── imported from: fail_use_imported.carbon [InImport]
   // CHECK:STDERR:        ├─┤ fail_incomplete_return.carbon
   // CHECK:STDERR:        │ class C;
-  // CHECK:STDERR:        · ────┬───
-  // CHECK:STDERR:        ·     ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │ fn ReturnCUsed() -> C;
   // CHECK:STDERR:        ·                  ──┬─
@@ -301,13 +299,13 @@ fn CallFAndGIncomplete() {
 // CHECK:STDOUT:   %ReturnCUsed.ref: %ReturnCUsed.type = name_ref ReturnCUsed, imports.%Main.ReturnCUsed [concrete = constants.%ReturnCUsed]
 // CHECK:STDOUT:   %ReturnCUsed.call: init <error> = call %ReturnCUsed.ref()
 // CHECK:STDOUT:   %ReturnDUnused.ref: %ReturnDUnused.type = name_ref ReturnDUnused, imports.%Main.ReturnDUnused [concrete = constants.%ReturnDUnused]
-// CHECK:STDOUT:   %.loc43_17.1: ref %D = temporary_storage
-// CHECK:STDOUT:   %ReturnDUnused.call: init %D to %.loc43_17.1 = call %ReturnDUnused.ref()
-// CHECK:STDOUT:   %.loc43_17.2: ref %D = temporary %.loc43_17.1, %ReturnDUnused.call
+// CHECK:STDOUT:   %.loc41_17.1: ref %D = temporary_storage
+// CHECK:STDOUT:   %ReturnDUnused.call: init %D to %.loc41_17.1 = call %ReturnDUnused.ref()
+// CHECK:STDOUT:   %.loc41_17.2: ref %D = temporary %.loc41_17.1, %ReturnDUnused.call
 // CHECK:STDOUT:   %ReturnDUsed.ref: %ReturnDUsed.type = name_ref ReturnDUsed, imports.%Main.ReturnDUsed [concrete = constants.%ReturnDUsed]
-// CHECK:STDOUT:   %.loc44_15.1: ref %D = temporary_storage
-// CHECK:STDOUT:   %ReturnDUsed.call: init %D to %.loc44_15.1 = call %ReturnDUsed.ref()
-// CHECK:STDOUT:   %.loc44_15.2: ref %D = temporary %.loc44_15.1, %ReturnDUsed.call
+// CHECK:STDOUT:   %.loc42_15.1: ref %D = temporary_storage
+// CHECK:STDOUT:   %ReturnDUsed.call: init %D to %.loc42_15.1 = call %ReturnDUsed.ref()
+// CHECK:STDOUT:   %.loc42_15.2: ref %D = temporary %.loc42_15.1, %ReturnDUsed.call
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -317,9 +315,9 @@ fn CallFAndGIncomplete() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @ReturnDUnused [from "fail_incomplete_return.carbon"];
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc43_17.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc41_17.1(%self.param: ref %empty_struct_type) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc43_17.2(%self.param: ref %D) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc41_17.2(%self.param: ref %D) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @ReturnDUsed [from "fail_incomplete_return.carbon"];
 // CHECK:STDOUT:

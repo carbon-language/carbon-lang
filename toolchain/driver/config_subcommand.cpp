@@ -14,12 +14,14 @@
 #include "clang/Lex/HeaderSearch.h"
 #include "common/check.h"
 #include "common/command_line.h"
+#include "common/string_helpers.h"
 #include "common/version.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/FormatVariadic.h"
+#include "llvm/Support/JSON.h"
 #include "llvm/Support/raw_ostream.h"
 #include "llvm/TargetParser/Triple.h"
 #include "toolchain/base/clang_invocation.h"
@@ -148,26 +150,25 @@ static auto ComputeClangConfig(DriverEnv& driver_env,
 
 static auto RenderDataAsJson(llvm::ArrayRef<ConfigDataEntry> data,
                              llvm::raw_ostream& out) -> void {
-  out << "{\n";
-  llvm::ListSeparator data_sep(",\n");
-  for (const auto& entry : data) {
-    out << data_sep << "    \"" << entry.key << "\": ";
-
-    if (const auto* value = std::get_if<std::string>(&entry.value)) {
-      out << "\"" << *value << "\"";
-    } else if (const auto* value =
-                   std::get_if<llvm::SmallVector<std::string>>(&entry.value)) {
-      out << "[\n";
-      llvm::ListSeparator element_sep(",\n");
-      for (const std::string& value_element : *value) {
-        out << element_sep << "        \"" << value_element << "\"";
+  llvm::json::OStream json(out, /*IndentSize=*/4);
+  json.object([&] {
+    for (const auto& entry : data) {
+      if (const auto* value = std::get_if<std::string>(&entry.value)) {
+        json.attribute(entry.key, *value);
+      } else if (const auto* value =
+                     std::get_if<llvm::SmallVector<std::string>>(
+                         &entry.value)) {
+        json.attributeArray(entry.key, [&] {
+          for (const std::string& value_element : *value) {
+            json.value(value_element);
+          }
+        });
+      } else {
+        CARBON_FATAL("Invalid value in config data entry!");
       }
-      out << "\n    ]";
-    } else {
-      CARBON_FATAL("Invalid value in config data entry!");
     }
-  }
-  out << "\n}\n";
+  });
+  out << "\n";
 }
 
 static auto RenderData(llvm::ArrayRef<ConfigDataEntry> data,
@@ -194,24 +195,25 @@ auto ConfigSubcommand::Run(DriverEnv& driver_env) -> DriverResult {
   // Start with basic data available from the driver or global constants.
   llvm::SmallVector<ConfigDataEntry> data = {
       {.key = "CLANG_RESOURCE_DIR",
-       .value = driver_env.installation->clang_resource_path()},
-      {.key = "INSTALL_ROOT", .value = driver_env.installation->root()},
+       .value = PathToString(driver_env.installation->clang_resource_path())},
+      {.key = "INSTALL_ROOT",
+       .value = PathToString(driver_env.installation->root())},
       {.key = "LLVM_BINDIR",
-       .value = driver_env.installation->llvm_install_bin()},
+       .value = PathToString(driver_env.installation->llvm_install_bin())},
       {.key = "VERSION", .value = Version::String.str()},
   };
 
   // Try to read the installation digest and include that. This goes through the
   // driver's filesystem so that tests get consistent results regardless of
   // whether the digest happens to exist on the real filesystem.
-  auto read_result = driver_env.fs->getBufferForFile(
-      driver_env.installation->digest_path().native());
+  std::string digest_path =
+      PathToString(driver_env.installation->digest_path());
+  auto read_result = driver_env.fs->getBufferForFile(digest_path);
   if (!read_result) {
     CARBON_DIAGNOSTIC(ConfigFailedToReadDigest, Error,
                       "unable to read the installation's digest file: {0}: {1}",
                       std::string, std::string);
-    driver_env.emitter.Emit(ConfigFailedToReadDigest,
-                            driver_env.installation->digest_path().native(),
+    driver_env.emitter.Emit(ConfigFailedToReadDigest, digest_path,
                             read_result.getError().message());
 
     // Remember that we encountered an error but continue to give a minimally

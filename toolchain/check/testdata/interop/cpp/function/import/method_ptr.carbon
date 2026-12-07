@@ -75,7 +75,7 @@ library "[[@TEST_NAME]]";
 import Cpp library "method_ptr.h";
 
 fn F(c: Cpp.C) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_call_method_ptr.carbon:[[@LINE+39]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_call_method_ptr.carbon:[[@LINE+36]]:3
   // CHECK:STDERR: ->     │   c.(Cpp.GetMethodPtr())(42);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: member name of type `<C++ type void (C::*)(void) const>` in
@@ -84,7 +84,7 @@ fn F(c: Cpp.C) {
   // CHECK:STDERR:        ·      ┃        [CompoundMemberAccessDoesNotUseBase]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_call_method_ptr.carbon:[[@LINE+30]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_call_method_ptr.carbon:[[@LINE+27]]:3
   // CHECK:STDERR: ->     │   c.(Cpp.GetMethodPtr())(42);
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO:
@@ -97,21 +97,18 @@ fn F(c: Cpp.C) {
   // CHECK:STDERR:        ·    ┃        function pointer
   // CHECK:STDERR:        ·    ┃        [CppInteropParseError]
   // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ fail_todo_call_method_ptr.carbon:[[@LINE+17]]:3
+  // CHECK:STDERR:        ├─┤ fail_todo_call_method_ptr.carbon:[[@LINE+14]]:3
   // CHECK:STDERR:        │   c.(Cpp.GetMethodPtr())(42);
   // CHECK:STDERR:        ·   ─────────────┬────────────
   // CHECK:STDERR:        ·                ╰──┤ in thunk for C++ function pointer type used here
   // CHECK:STDERR:        ·                   │ [InCppFunctionPointerThunk]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_call_method_ptr.carbon:[[@LINE+10]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_call_method_ptr.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   c.(Cpp.GetMethodPtr())(42);
   // CHECK:STDERR:        ·   ━━━━━━━━━━━━━┳━━━━━━━━━━━━
   // CHECK:STDERR:        ·                ┗━━┫ error: 1 argument passed to function expecting 0 arguments
   // CHECK:STDERR:        ·                   ┃        [CallArgCountMismatch]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ fail_todo_call_method_ptr.carbon
-  // CHECK:STDERR:        · ╰──┤ calling function declared here [InCallToEntity]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   c.(Cpp.GetMethodPtr())(42);
@@ -223,9 +220,9 @@ fn G() {
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.2 [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.8df: %Copy.type = facet_value %.659, (%custom_witness.bab) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.dbb: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.8df) [concrete]
-// CHECK:STDOUT:   %.c79: type = fn_type_with_self_type %Copy.WithSelf.Op.type.dbb, %Copy.facet.8df [concrete]
+// CHECK:STDOUT:   %Copy.facet.a69: %Copy.type = facet_value %.659, (%custom_witness.bab) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c27: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.a69) [concrete]
+// CHECK:STDOUT:   %.8c2: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c27, %Copy.facet.a69 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -261,7 +258,7 @@ fn G() {
 // CHECK:STDOUT:   %.loc7_38.3: ref %.659 = temporary %.loc7_38.1, %.loc7_38.2
 // CHECK:STDOUT:   %.loc7_38.4: %.659 = acquire_value %.loc7_38.3
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.c79 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0: %.8c2 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc7_38.4, %impl.elem0
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %.659 = call %bound_method(%.loc7_38.4)
 // CHECK:STDOUT:   %.loc7_38.5: ref %.659 = temporary_storage
@@ -289,9 +286,9 @@ fn G() {
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.2 [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.8df: %Copy.type = facet_value %.659, (%custom_witness.bab) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.dbb: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.8df) [concrete]
-// CHECK:STDOUT:   %.c79: type = fn_type_with_self_type %Copy.WithSelf.Op.type.dbb, %Copy.facet.8df [concrete]
+// CHECK:STDOUT:   %Copy.facet.a69: %Copy.type = facet_value %.659, (%custom_witness.bab) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c27: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.a69) [concrete]
+// CHECK:STDOUT:   %.8c2: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c27, %Copy.facet.a69 [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %.b35, %Copy.WithSelf.Op.416 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -310,7 +307,7 @@ fn G() {
 // CHECK:STDOUT:   %.loc15_3.1: %.659 = cpp_addr_of_fn %Method.ref, @C.Method [concrete = constants.%.b35]
 // CHECK:STDOUT:   %.loc15_3.2: %.659 = converted %Method.ref, %.loc15_3.1 [concrete = constants.%.b35]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.c79 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0: %.8c2 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc15_3.2, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %.659 = call %bound_method(%.loc15_3.2) [concrete = constants.%.b35]
 // CHECK:STDOUT:   assign %ptr.var, %Copy.WithSelf.Op.call
@@ -354,9 +351,9 @@ fn G() {
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.7f5: type = fn_type @Copy.WithSelf.Op.2 [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.416: %Copy.WithSelf.Op.type.7f5 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.bab: <witness> = custom_witness (%Copy.WithSelf.Op.416), @Copy [concrete]
-// CHECK:STDOUT:   %Copy.facet.8df: %Copy.type = facet_value %.659, (%custom_witness.bab) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.dbb: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.8df) [concrete]
-// CHECK:STDOUT:   %.c79: type = fn_type_with_self_type %Copy.WithSelf.Op.type.dbb, %Copy.facet.8df [concrete]
+// CHECK:STDOUT:   %Copy.facet.a69: %Copy.type = facet_value %.659, (%custom_witness.bab) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c27: type = fn_type @Copy.WithSelf.Op.1, @Copy.WithSelf(%Copy.facet.a69) [concrete]
+// CHECK:STDOUT:   %.8c2: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c27, %Copy.facet.a69 [concrete]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.bound: <bound method> = bound_method %.b35, %Copy.WithSelf.Op.416 [concrete]
 // CHECK:STDOUT:   %.fc1: ref %.659 = temporary invalid, %.b35 [concrete]
 // CHECK:STDOUT:   %addr: %ptr.796 = addr_of %.fc1 [concrete]
@@ -384,7 +381,7 @@ fn G() {
 // CHECK:STDOUT:   %.loc11_29.1: %.659 = cpp_addr_of_fn %Method.ref, @C.Method [concrete = constants.%.b35]
 // CHECK:STDOUT:   %.loc11_29.2: %.659 = converted %Method.ref, %.loc11_29.1 [concrete = constants.%.b35]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %impl.elem0: %.c79 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
+// CHECK:STDOUT:   %impl.elem0: %.8c2 = impl_witness_access constants.%custom_witness.bab, element0 [concrete = constants.%Copy.WithSelf.Op.416]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc11_29.2, %impl.elem0 [concrete = constants.%Copy.WithSelf.Op.bound]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.call: init %.659 = call %bound_method(%.loc11_29.2) [concrete = constants.%.b35]
 // CHECK:STDOUT:   %.loc11_29.3: ref %.659 = temporary_storage
@@ -436,11 +433,10 @@ fn G() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @C.Method__carbon_thunk(%self.param: ref %C, %_.param: ref %i32) {
+// CHECK:STDOUT: fn @C.Method__carbon_thunk(%self.param: ref %C, %_.param: %i32) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc30_40.1: %C = acquire_value %self.param
-// CHECK:STDOUT:   %.loc30_40.2: %i32 = acquire_value %_.param
+// CHECK:STDOUT:   %.loc30: %C = acquire_value %self.param
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

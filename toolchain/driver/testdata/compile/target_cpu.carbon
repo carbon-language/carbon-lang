@@ -126,16 +126,15 @@ fn VectorizedWithAvx2(a: array(i32, 65536)*) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT:   uselistorder i64 %index, { 3, 0, 1, 2, 4 }
-// CHECK:STDOUT:   uselistorder ptr %0, { 3, 4, 0, 1, 2 }
-// CHECK:STDOUT:   uselistorder ptr %1, { 1, 0 }
-// CHECK:STDOUT:   uselistorder ptr %2, { 1, 0 }
-// CHECK:STDOUT:   uselistorder ptr %3, { 1, 0 }
+// CHECK:STDOUT:   uselistorder ptr %9, { 1, 0 }
 // CHECK:STDOUT:   uselistorder ptr %10, { 1, 0 }
 // CHECK:STDOUT:   uselistorder ptr %11, { 1, 0 }
 // CHECK:STDOUT:   uselistorder ptr %12, { 1, 0 }
+// CHECK:STDOUT:   uselistorder ptr %18, { 1, 0 }
 // CHECK:STDOUT:   uselistorder ptr %19, { 1, 0 }
 // CHECK:STDOUT:   uselistorder ptr %20, { 1, 0 }
 // CHECK:STDOUT:   uselistorder ptr %21, { 1, 0 }
+// CHECK:STDOUT:   uselistorder ptr %27, { 1, 0 }
 // CHECK:STDOUT:   uselistorder ptr %28, { 1, 0 }
 // CHECK:STDOUT:   uselistorder ptr %29, { 1, 0 }
 // CHECK:STDOUT:   uselistorder ptr %30, { 1, 0 }
@@ -168,7 +167,7 @@ fn VectorizedWithAvx2(a: array(i32, 65536)*) {
 // CHECK:STDOUT: !29 = !{null, !2, !2}
 // CHECK:STDOUT: !30 = !DISubroutineType(types: !29)
 // CHECK:STDOUT: !32 = !{!26}
-// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.b59e374b0649c9ad.Core:Int.9452f4c51951679b.Core:AddAssignWith.ab03190a9e911cb4.Core.306167be98c24f26", scope: null, file: !24, line: 331, type: !30, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !40)
+// CHECK:STDOUT: !33 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:AddAssignWith.fe6501836d743dca.Core:Int.9452f4c51951679b.Core:AddAssignWith.8205c6f102d77a32.Core.3072ed6f823fda29", scope: null, file: !24, line: 331, type: !30, spFlags: DISPFlagDefinition, unit: !1, retainedNodes: !40)
 // CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !2)
 // CHECK:STDOUT: !35 = !DILocalVariable(arg: 2, scope: !33, type: !2)
 // CHECK:STDOUT: !40 = !{!34, !35}
