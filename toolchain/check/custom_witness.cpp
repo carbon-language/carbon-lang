@@ -615,18 +615,9 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
         return;
       }
       case CARBON_KIND(SemIR::ClassType class_type): {
-        // An adapter for a primitive array type, such as `Core.Array`, is
-        // destroyed by destroying its elements in place.
         // TODO: Handle destruction of adapters generally by destroying the
         // adapted type.
         const auto& class_info = context.classes().Get(class_type.class_id);
-        if (auto adapted_type_id = class_info.GetAdaptedType(
-                context.sem_ir(), class_type.specific_id);
-            adapted_type_id.has_value() &&
-            context.types().Is<SemIR::ArrayType>(adapted_type_id)) {
-          self_type_id = adapted_type_id;
-          break;
-        }
         auto access_context =
             llvm::SaveAndRestore(context.access_context(),
                                  SemIR::NameScopeId::AllowHighestAccessLevel);
