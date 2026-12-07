@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_SEM_IR_FORMATTER_H_
 #define CARBON_TOOLCHAIN_SEM_IR_FORMATTER_H_
 
+#include <array>
 #include <concepts>
 
 #include "common/concepts.h"
@@ -23,7 +24,8 @@ class Formatter {
  public:
   // sem_ir and include_ir_in_dumps must be non-null.
   explicit Formatter(
-      const File* sem_ir, int total_ir_count,
+      const File* sem_ir, const SemIR::ShortFileNameStore* short_file_names,
+      const SemIR::GetInstNamersStore& inst_namers,
       Parse::GetTreeAndSubtreesFn get_tree_and_subtrees,
       const FixedSizeValueStore<CheckIRId, bool>* include_ir_in_dumps,
       bool use_dump_sem_ir_ranges);
@@ -226,6 +228,8 @@ class Formatter {
 
   // Standard formatting for a declaration instruction's arguments.
   template <typename IdT>
+  // TODO: Recursive cycle when we format any decls inside the RHS.
+  // NOLINTNEXTLINE(misc-no-recursion)
   auto FormatDeclRhs(IdT decl_id, InstBlockId pattern_block_id,
                      InstBlockId decl_block_id) {
     FormatArgs(decl_id);
@@ -288,13 +292,18 @@ class Formatter {
   auto FormatArg(StringLiteralValueId id) -> void;
   auto FormatArg(ConstantId id) -> void { FormatConstant(id); }
   auto FormatArg(ClangDeclId id) -> void;
+  auto FormatArg(ClangFunctionPointerTypeId id) -> void;
 
   template <typename BundleT>
   auto FormatArg(BundleId<BundleT> bundle_id) -> void {
     llvm::ListSeparator sep;
     auto format_with_sep = [&](auto id) {
       out() << sep;
-      FormatArg(id);
+      if (id.has_value()) {
+        FormatArg(id);
+      } else {
+        out() << "none";
+      }
     };
     std::apply([&](auto... id) -> void { (..., format_with_sep(id)); },
                sem_ir_->bundles().GetAsTuple(bundle_id));
@@ -338,7 +347,8 @@ class Formatter {
   FormatterChunks chunks_;
 
   const File* sem_ir_;
-  InstNamer inst_namer_;
+  const SemIR::ShortFileNameStore* short_file_names_;
+  InstNamer& inst_namer_;
   Parse::GetTreeAndSubtreesFn get_tree_and_subtrees_;
 
   // For each CheckIRId, whether entities from it should be formatted.

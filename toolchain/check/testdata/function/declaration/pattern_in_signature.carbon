@@ -20,9 +20,10 @@ fn CallF(ab: ({}, {}), c: {}) {
 }
 //@dump-sem-ir-end
 
-// CHECK:STDOUT: --- pattern_in_signature.carbon
+// CHECK:STDOUT: --- pattern_in_signature.carbon = $pattern_in_signature
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]

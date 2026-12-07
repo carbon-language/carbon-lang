@@ -54,13 +54,7 @@ class ClangRuntimesBuilderBase {
   // Both the `clang` runner and the `threads` need to outlive this object.
   ClangRuntimesBuilderBase(ClangRunner* clang,
                            llvm::ThreadPoolInterface* threads,
-                           llvm::Triple target_triple)
-      : clang_(clang),
-        vlog_stream_(clang_->vlog_stream_),
-        tasks_(*threads),
-        target_triple_(std::move(target_triple)),
-        target_flag_(llvm::formatv("--target={0}", target_triple_.str())),
-        result_(Error("Did not finish building the runtime!")) {}
+                           const Runtimes::Cache::Features& features);
 
   auto installation() -> const InstallPaths& { return *clang_->installation_; }
 
@@ -78,6 +72,7 @@ class ClangRuntimesBuilderBase {
 
   llvm::Triple target_triple_;
   std::string target_flag_;
+  llvm::SmallVector<std::string> target_args_;
 
   ErrorOr<std::filesystem::path> result_;
 
@@ -226,7 +221,8 @@ class ClangArchiveRuntimesBuilder : public ClangRuntimesBuilderBase {
   // they were already available, the call to `Wait` will not block.
   ClangArchiveRuntimesBuilder(ClangRunner* clang,
                               llvm::ThreadPoolInterface* threads,
-                              llvm::Triple target_triple, Runtimes* runtimes);
+                              Runtimes* runtimes,
+                              const Runtimes::Cache::Features& features);
 
  private:
   // Helpers to compute the list of source files and compile flags for a
@@ -246,8 +242,9 @@ class ClangArchiveRuntimesBuilder : public ClangRuntimesBuilderBase {
   std::filesystem::path archive_path_;
 
   // The (absolute) include paths used during the compilation of the source
-  // files.
-  llvm::SmallVector<std::filesystem::path> include_paths_;
+  // files. Stored as UTF-8 strings to provide backing storage for `StringRef`s
+  // in compile flags.
+  llvm::SmallVector<std::string> include_paths_;
 
   // The archive builder if it is necessary to build the archive.
   std::optional<ArchiveBuilder> archive_;
@@ -280,7 +277,8 @@ class ClangResourceDirBuilder : public ClangRuntimesBuilderBase {
   // they were already available, the call to `Wait` will not block.
   ClangResourceDirBuilder(ClangRunner* clang,
                           llvm::ThreadPoolInterface* threads,
-                          llvm::Triple target_triple, Runtimes* runtimes);
+                          Runtimes* runtimes,
+                          const Runtimes::Cache::Features& features);
 
  private:
   friend class ClangResourceDirBuilderTestPeer;
@@ -310,8 +308,9 @@ class ClangResourceDirBuilder : public ClangRuntimesBuilderBase {
   ErrorOr<Success> crt_begin_result_;
   ErrorOr<Success> crt_end_result_;
 
-  // The include paths used during the compilation of the builtins.
-  llvm::SmallVector<std::filesystem::path> include_paths_;
+  // The include paths used during the compilation of the builtins. Stored as
+  // UTF-8 strings to provide backing storage for `StringRef`s in compile flags.
+  llvm::SmallVector<std::string> include_paths_;
 
   // The archive builder for the builtins archive in the resource directory.
   std::optional<ArchiveBuilder> archive_;

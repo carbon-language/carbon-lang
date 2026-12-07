@@ -111,6 +111,7 @@ Core.Print(2 * Cpp.ADDITION);
     looked up first, before other names. Following C++ rules, this ensures that
     the macro is found even if there is a non-macro entity (such as a variable)
     with the same name.
+
 2.  **Macro import**: If an eligible macro is found, the compiler (effectively)
     attempts to generate a C++ helper declaration and imports it if that
     succeeds:

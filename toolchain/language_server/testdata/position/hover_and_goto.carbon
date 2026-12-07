@@ -59,7 +59,7 @@ fn Run() {
 [[@LSP-CALL:shutdown]]
 [[@LSP-NOTIFY:exit]]
 
-// CHECK:STDOUT: Content-Length: 394{{\r}}
+// CHECK:STDOUT: Content-Length: 432{{\r}}
 // CHECK:STDOUT: {{\r}}
 // CHECK:STDOUT: {
 // CHECK:STDOUT:   "id": 1,
@@ -71,13 +71,14 @@ fn Run() {
 // CHECK:STDOUT:       "documentFormattingProvider": true,
 // CHECK:STDOUT:       "documentSymbolProvider": true,
 // CHECK:STDOUT:       "hoverProvider": true,
+// CHECK:STDOUT:       "implementationProvider": true,
 // CHECK:STDOUT:       "positionEncoding": "utf-16",
 // CHECK:STDOUT:       "referencesProvider": true,
 // CHECK:STDOUT:       "textDocumentSync": 2,
 // CHECK:STDOUT:       "typeDefinitionProvider": true
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
-// CHECK:STDOUT: }Content-Length: 1570{{\r}}
+// CHECK:STDOUT: }Content-Length: 1581{{\r}}
 // CHECK:STDOUT: {{\r}}
 // CHECK:STDOUT: {
 // CHECK:STDOUT:   "jsonrpc": "2.0",
@@ -130,7 +131,7 @@ fn Run() {
 // CHECK:STDOUT:         "source": "carbon"
 // CHECK:STDOUT:       },
 // CHECK:STDOUT:       {
-// CHECK:STDOUT:         "message": "`Core.Destroy` implicitly referenced here, but package `Core` not found",
+// CHECK:STDOUT:         "message": "`Core.TrivialDestroyImpl` implicitly referenced here, but package `Core` not found",
 // CHECK:STDOUT:         "range": {
 // CHECK:STDOUT:           "end": {
 // CHECK:STDOUT:             "character": 12,

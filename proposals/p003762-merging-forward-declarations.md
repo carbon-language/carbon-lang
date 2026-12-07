@@ -94,13 +94,13 @@ there is ambiguity about behavior:
 
 Example rules for forward declarations in the current design:
 
--   [High-level](https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/README.md#declarations-definitions-and-scopes)
--   [Classes](https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/classes.md#forward-declaration)
--   [Functions](https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/functions.md#forward-declarationss)
+-   [High-level](https://github.com/carbon-language/carbon-lang/blob/4721a18c426eaf737fca334fa2f93224c4a570f1/docs/design/README.md#declarations-definitions-and-scopes)
+-   [Classes](https://github.com/carbon-language/carbon-lang/blob/4721a18c426eaf737fca334fa2f93224c4a570f1/docs/design/classes.md#forward-declaration)
+-   [Functions](https://github.com/carbon-language/carbon-lang/blob/4721a18c426eaf737fca334fa2f93224c4a570f1/docs/design/functions.md#forward-declarationss)
 -   Generics:
-    -   [`impl`](https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/generics/details.md#forward-impl-declaration)
-    -   [`interface`](https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/generics/details.md#declaring-interfaces-and-named-constraints)
--   [Matching and agreeing](https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/generics/details.md#matching-and-agreeing)
+    -   [`impl`](https://github.com/carbon-language/carbon-lang/blob/4721a18c426eaf737fca334fa2f93224c4a570f1/docs/design/generics/details.md#forward-impl-declaration)
+    -   [`interface`](https://github.com/carbon-language/carbon-lang/blob/4721a18c426eaf737fca334fa2f93224c4a570f1/docs/design/generics/details.md#declaring-interfaces-and-named-constraints)
+-   [Matching and agreeing](https://github.com/carbon-language/carbon-lang/blob/4721a18c426eaf737fca334fa2f93224c4a570f1/docs/design/generics/details.md#matching-and-agreeing)
 
 ### ODR (One definition rule)
 
@@ -501,6 +501,7 @@ The trade-offs we consider are:
             an adjacent `class D;` lends itself to being incorrectly interpreted
             as meaning "`D` is not a base class" when it actually means "`D` may
             or may not be a base class".
+
 -   Access control has a certain necessity for consistency, so that a consumer
     of a forward declaration would still be allowed to use the definition if
     refactored.
@@ -509,6 +510,7 @@ The trade-offs we consider are:
         `private`. For example, a package-private type shouldn't be allowed to
         be made public through an `extern` declaration; but package-private
         isn't actually part of the language right now.
+
 -   For a type, we are choosing to have minimal modifiers on the declaration.
     -   The modifiers we disallow (`abstract`, `base`, `final`, and `default`)
         have no effect on uses because the forward declared type is incomplete.
@@ -517,6 +519,7 @@ The trade-offs we consider are:
         -   Requiring them would be somewhat inconsistent with C++.
     -   `extern` is a special-case where its presence is intrinsic to the
         keyword's semantics.
+
 -   For type-scoped members, we are choosing to duplicate modifiers between the
     declaration and definition.
 
@@ -535,8 +538,10 @@ The trade-offs we consider are:
         because all the parameters must also be copied. Things such as `static`
         in C++ being declaration-only is also something we view as a source of
         friction rather than a benefit.
+
     -   Modifiers such as `virtual` affect the calling convention of functions,
         and as a consequence _must_ be on the first declaration.
+
     -   A downside of this approach is that it means the class name is inserted
         in the middle of the out-of-scope definition, rather than near the
         front.

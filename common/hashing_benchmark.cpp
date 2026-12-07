@@ -13,6 +13,7 @@
 #include "absl/random/random.h"
 #include "common/hashing.h"
 #include "llvm/ADT/Hashing.h"
+#include "testing/base/benchmark_helpers.h"
 
 namespace Carbon {
 namespace {
@@ -145,7 +146,7 @@ struct RandStrings {
       s = rand_sizes<MaxSize>[i];
     } else {
       // Prevent `s` from being constant folded when we directly use `MaxSize`.
-      benchmark::DoNotOptimize(s);
+      Testing::DoNotOptimize(s);
     }
     bytes += s;
     return llvm::StringRef(
@@ -157,9 +158,9 @@ struct HashBenchBase {
   uint64_t seed;
 
   HashBenchBase() {
-    // The real-world use case we care about is in a hash table where we'll mix
-    // in some seed state, likely some ASLR address. To simulate this for
-    // benchmarking, compute a seed from the address of a stack local variable.
+    // The Abseil and LLVM hash tables mix in some seed state, likely some ASLR
+    // address. To simulate this for benchmarking, compute a seed from the
+    // address of a stack local variable.
     volatile char key;
     key = 42;
     // Rinse this through a volatile variable as well so returning it isn't
@@ -170,10 +171,10 @@ struct HashBenchBase {
   }
 };
 
-struct CarbonHashBench : HashBenchBase {
+struct CarbonHashBench {
   template <typename T>
   auto operator()(const T& value) -> uint64_t {
-    return static_cast<uint64_t>(HashValue(value, seed));
+    return static_cast<uint64_t>(HashValue(value));
   }
 };
 
@@ -205,7 +206,7 @@ auto BM_LatencyHash(benchmark::State& state) -> void {
   // sizes.
   while (state.KeepRunningBatch(NumSizes)) {
     for (ssize_t i = 0; i < NumSizes; ++i) {
-      benchmark::DoNotOptimize(x = h(v.Get(i, x)));
+      Testing::DoNotOptimize(x = h(v.Get(i, x)));
     }
   }
   state.SetBytesProcessed(v.bytes);
@@ -230,7 +231,14 @@ LATENCY_VALUE_BENCHMARKS(std::pair<uint64_t, uint32_t>);
 LATENCY_VALUE_BENCHMARKS(std::pair<uint32_t, uint64_t>);
 LATENCY_VALUE_BENCHMARKS(std::pair<int*, uint32_t>);
 LATENCY_VALUE_BENCHMARKS(std::pair<uint32_t, int*>);
+#ifdef ABSL_HAVE_INTRINSIC_INT128
 LATENCY_VALUE_BENCHMARKS(__uint128_t);
+#else
+// Abseil disables `ABSL_HAVE_INTRINSIC_INT128` on Windows even under Clang, so
+// `absl::HashOf(__uint128_t)` is unavailable there.
+BENCHMARK(BM_LatencyHash<RandValues<__uint128_t>, CarbonHashBench>);
+BENCHMARK(BM_LatencyHash<RandValues<__uint128_t>, LLVMHashBench>);
+#endif
 LATENCY_VALUE_BENCHMARKS(std::pair<uint64_t, uint64_t>);
 LATENCY_VALUE_BENCHMARKS(std::pair<int*, int*>);
 LATENCY_VALUE_BENCHMARKS(std::pair<uint64_t, int*>);

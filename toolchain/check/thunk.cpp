@@ -112,9 +112,12 @@ static auto CloneBindingPattern(Context& context, SemIR::InstId pattern_id,
     phase = entity_name.is_template ? BindingPhase::Template
                                     : BindingPhase::Symbolic;
   }
-  pattern.entity_name_id = AddBindingEntityName(context, entity_name.name_id,
-                                                /*form_id=*/SemIR::InstId::None,
-                                                entity_name.is_unused, phase);
+  // The type of the clone is the result of substitution, so the type as
+  // written in the original declaration no longer describes it.
+  pattern.entity_name_id = AddBindingEntityName(
+      context, entity_name.name_id,
+      /*type_inst_id=*/SemIR::TypeInstId::None,
+      /*form_id=*/SemIR::InstId::None, entity_name.is_unused, phase);
   if (pattern.kind == SemIR::WrapperBindingPattern::Kind) {
     // Now that we're inside the binding pattern, we can use CloneInstId.
     pattern.subpattern_id =
@@ -216,8 +219,9 @@ static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
 
   // Perform callee-side pattern matching to rebuild the parameter list.
   context.inst_block_stack().Push();
-  auto match_results = CalleePatternMatch(context, implicit_param_patterns_id,
-                                          param_patterns_id, return_pattern_id);
+  auto match_results =
+      CalleePatternMatch(context, loc_id, implicit_param_patterns_id,
+                         param_patterns_id, return_pattern_id);
   auto pattern_block_id = context.pattern_block_stack().Pop();
   auto decl_block_id = context.inst_block_stack().Pop();
 
@@ -273,7 +277,7 @@ auto PerformThunkCall(Context& context, SemIR::LocId loc_id,
   auto& function = context.functions().Get(function_id);
 
   auto [args_vec, ignored_call_args] =
-      ThunkPatternMatch(context, param_pattern_ids, call_arg_ids);
+      ThunkPatternMatch(context, loc_id, param_pattern_ids, call_arg_ids);
   llvm::ArrayRef<SemIR::InstId> args = args_vec;
 
   if (override_self_type_id.has_value()) {
@@ -307,7 +311,8 @@ static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
                            SemIR::InstId callee_id,
                            llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
                            llvm::ArrayRef<SemIR::InstId> call_arg_ids,
-                           SemIR::TypeId override_self_type_id)
+                           SemIR::TypeId override_self_type_id,
+                           SemIR::SpecificId scope_specific_id)
     -> SemIR::InstId {
   auto& function = context.functions().Get(function_id);
 
@@ -315,8 +320,11 @@ static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
   auto loc_id = SemIR::LocId(callee_id);
   auto callee_type = context.types().GetAs<SemIR::FunctionType>(
       context.insts().Get(callee_id).type_id());
+  if (!scope_specific_id.has_value()) {
+    scope_specific_id = callee_type.specific_id;
+  }
   callee_id = BuildNameRef(context, loc_id, function.name_id, callee_id,
-                           callee_type.specific_id);
+                           scope_specific_id);
 
   return PerformThunkCall(context, loc_id, function_id, param_pattern_ids,
                           call_arg_ids, callee_id, override_self_type_id);
@@ -328,11 +336,11 @@ static auto StartThunkFunctionDefinition(Context& context,
                                          SemIR::InstId callee_id) {
   // The check below produces diagnostics referring to the signature, so also
   // note the callee.
-  Diagnostics::AnnotationScope annot_scope(
+  Diagnostics::ContextScope diagnostic_context(
       &context.emitter(), [&](DiagnosticBuilder& builder) {
-        CARBON_DIAGNOSTIC(ThunkCallee, Note,
-                          "while building thunk calling this function");
-        builder.Note(callee_id, ThunkCallee);
+        CARBON_DIAGNOSTIC_LABEL(ThunkCallee,
+                                "while building thunk calling this function");
+        builder.Attach(callee_id, ThunkCallee);
       });
 
   StartFunctionDefinition(context, thunk_id, function_id);
@@ -350,13 +358,14 @@ static auto BuildThunkDefinition(Context& context,
 
   // The checks below produce diagnostics pointing at the callee, so also note
   // the signature.
-  Diagnostics::AnnotationScope annot_scope(
+  Diagnostics::ContextScope diagnostic_context(
       &context.emitter(), [&](DiagnosticBuilder& builder) {
-        CARBON_DIAGNOSTIC(
-            ThunkSignature, Note,
+        CARBON_DIAGNOSTIC_LABEL(
+            ThunkSignature,
             "while building thunk to match the signature of this function");
-        builder.Note(context.functions().Get(signature_id).first_owning_decl_id,
-                     ThunkSignature);
+        builder.Attach(
+            context.functions().Get(signature_id).first_owning_decl_id,
+            ThunkSignature);
       });
 
   const auto& function = context.functions().Get(function_id);
@@ -366,9 +375,9 @@ static auto BuildThunkDefinition(Context& context,
   }
   auto call_param_ids = context.inst_blocks().Get(function.call_params_id);
 
-  auto call_id =
-      BuildThunkCall(context, function_id, callee_id, param_pattern_ids,
-                     call_param_ids, override_self_type_id);
+  auto call_id = BuildThunkCall(
+      context, function_id, callee_id, param_pattern_ids, call_param_ids,
+      override_self_type_id, /*scope_specific_id=*/SemIR::SpecificId::None);
   if (HasDeclaredReturnType(context, function_id)) {
     BuildReturnWithExpr(context, SemIR::LocId(callee_id), call_id);
   } else {
@@ -384,6 +393,7 @@ auto BuildThunkDefinitionForExport(Context& context,
                                    SemIR::FunctionId callee_function_id,
                                    SemIR::InstId thunk_id,
                                    SemIR::InstId callee_id,
+                                   SemIR::SpecificId scope_specific_id,
                                    bool export_as_constructor) -> void {
   auto& thunk_function = context.functions().Get(thunk_function_id);
   auto& callee_function = context.functions().Get(callee_function_id);
@@ -415,9 +425,9 @@ auto BuildThunkDefinitionForExport(Context& context,
     }
   }
 
-  auto call_id = BuildThunkCall(context, thunk_function_id, callee_id,
-                                param_pattern_ids, call_param_ids,
-                                /*override_self_type_id=*/SemIR::TypeId::None);
+  auto call_id = BuildThunkCall(
+      context, thunk_function_id, callee_id, param_pattern_ids, call_param_ids,
+      /*override_self_type_id=*/SemIR::TypeId::None, scope_specific_id);
   if (out_param_id.has_value()) {
     SemIR::LocId loc_id(out_param_id);
     auto init_id = InitializeExisting(context, loc_id, out_param_id, call_id,
@@ -550,11 +560,12 @@ auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
   auto params = context.inst_blocks().Get(thunk_function.call_params_id);
   auto self_inst_id = params[0];
 
-  // Build the function body. This calls the `Destroy` operator on `self`.
-  auto destroy_inst_id = BuildUnaryOperator(
-      context, loc_id, {.interface_name = CoreIdentifier::Destroy},
-      self_inst_id);
-  DiscardExpr(context, destroy_inst_id);
+  // Build the function body. This calls the `Destroy` operator on `self`
+  // unless it is trivial.
+  auto destroy_inst_id = BuildSelfDestructCall(context, self_inst_id);
+  if (destroy_inst_id.has_value()) {
+    DiscardExpr(context, destroy_inst_id);
+  }
   BuildReturnWithNoExpr(context, loc_id);
 
   FinishFunctionDefinition(context, thunk_function_id);

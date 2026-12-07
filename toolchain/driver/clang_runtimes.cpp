@@ -4,8 +4,6 @@
 
 #include "toolchain/driver/clang_runtimes.h"
 
-#include <unistd.h>
-
 #include <algorithm>
 #include <filesystem>
 #include <functional>
@@ -20,6 +18,7 @@
 #include "common/error.h"
 #include "common/filesystem.h"
 #include "common/latch.h"
+#include "common/string_helpers.h"
 #include "common/vlog.h"
 #include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/STLExtras.h"
@@ -43,6 +42,36 @@
 #include "toolchain/driver/runtimes_cache.h"
 
 namespace Carbon {
+
+ClangRuntimesBuilderBase::ClangRuntimesBuilderBase(
+    ClangRunner* clang, llvm::ThreadPoolInterface* threads,
+    const Runtimes::Cache::Features& features)
+    : clang_(clang),
+      vlog_stream_(clang_->vlog_stream_),
+      tasks_(*threads),
+      target_triple_(features.target),
+      target_flag_(llvm::formatv("--target={0}", target_triple_.str())),
+      result_(Error("Did not finish building the runtime!")) {
+  if (!features.cpu.empty() || !features.tune_cpu.empty() ||
+      !features.target_features.empty()) {
+    target_args_.push_back("--start-no-unused-arguments");
+    if (!features.cpu.empty()) {
+      target_args_.append({"-Xclang", "-target-cpu", "-Xclang", features.cpu,
+                           "-Xclangas", "-target-cpu", "-Xclangas",
+                           features.cpu});
+    }
+    if (!features.tune_cpu.empty()) {
+      target_args_.append(
+          {"-Xclang", "-tune-cpu", "-Xclang", features.tune_cpu});
+    }
+    for (const std::string& feature : features.target_features) {
+      target_args_.append({"-Xclang", "-target-feature", "-Xclang", feature,
+                           "-Xclangas", "-target-feature", "-Xclangas",
+                           feature});
+    }
+    target_args_.push_back("--end-no-unused-arguments");
+  }
+}
 
 auto ClangRuntimesBuilderBase::ArchiveBuilder::Setup(Latch::Handle latch_handle)
     -> void {
@@ -99,7 +128,7 @@ auto ClangRuntimesBuilderBase::ArchiveBuilder::Finish() -> ErrorOr<Success> {
     // effect, just log that we couldn't clean up a directory.
     if (!rmdir_result.ok()) {
       CARBON_VLOG("Unable to remove object directory `{0}` in the runtime: {1}",
-                  obj_dir.native(), rmdir_result.error());
+                  PathToString(obj_dir), rmdir_result.error());
     }
   }
 
@@ -143,7 +172,7 @@ auto ClangRuntimesBuilderBase::ArchiveBuilder::CreateObjDir(
   if (!create_result.ok()) {
     return Error(llvm::formatv(
         "Unable to create object directory mirroring source file `{0}`: {1}",
-        src_path, create_result.error()));
+        PathToString(src_path), create_result.error()));
   }
 
   it = obj_dirs_.insert(it, obj_dir_path);
@@ -170,7 +199,9 @@ auto ClangRuntimesBuilderBase::ArchiveBuilder::CompileMember(
   std::filesystem::path obj_path =
       builder_->runtimes_builder_->path() / std::string_view(src_file);
   obj_path += ".o";
-  CARBON_VLOG("Building `{0}' from `{1}`...\n", obj_path, src_file);
+  std::string src_path_str = PathToString(src_path);
+  std::string obj_path_str = PathToString(obj_path);
+  CARBON_VLOG("Building `{0}' from `{1}`...\n", obj_path_str, src_file);
 
   llvm::SmallVector<llvm::StringRef> args(cflags_);
 
@@ -189,12 +220,15 @@ auto ClangRuntimesBuilderBase::ArchiveBuilder::CompileMember(
   }
 
   // Collect the additional required flags and dynamic flags for this builder.
+  args.push_back("-c");
+  args.push_back(builder_->target_flag_);
+  for (const std::string& target_arg : builder_->target_args_) {
+    args.push_back(target_arg);
+  }
   args.append({
-      "-c",
-      builder_->target_flag_,
       "-o",
-      obj_path.native(),
-      src_path.native(),
+      obj_path_str,
+      src_path_str,
   });
   CARBON_ASSIGN_OR_RETURN(bool success,
                           builder_->clang_->RunWithNoRuntimes(args));
@@ -203,7 +237,7 @@ auto ClangRuntimesBuilderBase::ArchiveBuilder::CompileMember(
         llvm::formatv("Failed to compile runtime source file '{0}'", src_file));
   }
 
-  auto obj_result = llvm::NewArchiveMember::getFile(obj_path.native(),
+  auto obj_result = llvm::NewArchiveMember::getFile(obj_path_str,
                                                     /*Deterministic=*/true);
   if (!obj_result) {
     return Error(llvm::formatv("Unable to read `{0}` object file: {1}",
@@ -223,7 +257,7 @@ auto ClangRuntimesBuilderBase::ArchiveBuilder::CompileMember(
   // However, we log and ignore any errors here as they aren't fatal.
   auto unlink_result = builder_->runtimes_builder_->dir().Unlink(obj_path);
   if (!unlink_result.ok()) {
-    CARBON_VLOG("Unable to unlink object file `{0}`: {1}\n", obj_path,
+    CARBON_VLOG("Unable to unlink object file `{0}`: {1}\n", obj_path_str,
                 unlink_result.error());
   }
 
@@ -233,9 +267,9 @@ auto ClangRuntimesBuilderBase::ArchiveBuilder::CompileMember(
 template <Runtimes::Component Component>
   requires IsClangArchiveRuntimes<Component>
 ClangArchiveRuntimesBuilder<Component>::ClangArchiveRuntimesBuilder(
-    ClangRunner* clang, llvm::ThreadPoolInterface* threads,
-    llvm::Triple target_triple, Runtimes* runtimes)
-    : ClangRuntimesBuilderBase(clang, threads, std::move(target_triple)) {
+    ClangRunner* clang, llvm::ThreadPoolInterface* threads, Runtimes* runtimes,
+    const Runtimes::Cache::Features& features)
+    : ClangRuntimesBuilderBase(clang, threads, features) {
   // Ensure we're on a platform where we _can_ build a working runtime.
   if (target_triple_.isOSWindows()) {
     result_ =
@@ -264,18 +298,19 @@ ClangArchiveRuntimesBuilder<Component>::ClangArchiveRuntimesBuilder(
 
   if constexpr (Component == Runtimes::LibUnwind) {
     archive_path_ = std::filesystem::path("lib") / "libunwind.a";
-    include_paths_ = {installation().libunwind_path() / "include"};
+    include_paths_ = {
+        PathToString(installation().libunwind_path() / "include")};
   } else if constexpr (Component == Runtimes::Libcxx) {
     archive_path_ = std::filesystem::path("lib") / "libc++.a";
     include_paths_ = {
-        installation().libcxx_path() / "include",
+        PathToString(installation().libcxx_path() / "include"),
         // Some private headers of libc++ are nested in the source directory.
-        installation().libcxx_path() / "src",
-        installation().libcxxabi_path() / "include",
+        PathToString(installation().libcxx_path() / "src"),
+        PathToString(installation().libcxxabi_path() / "include"),
         // Libc++ also uses llvm-libc header-only libraries for parts of its
         // implementation. All the `#include`s are relative to the root of the
         // internal libc source tree rather than an `include` directory.
-        installation().libc_path() / "internal",
+        PathToString(installation().libc_path() / "internal"),
     };
   } else {
     static_assert(false,
@@ -342,8 +377,8 @@ auto ClangArchiveRuntimesBuilder<Component>::CollectCflags()
                   "Invalid runtimes component for an archive runtime builder.");
   }
 
-  for (const auto& include_path : include_paths_) {
-    cflags.append({"-I", include_path.native()});
+  for (const std::string& include_path : include_paths_) {
+    cflags.append({"-I", include_path});
   }
   return cflags;
 }
@@ -362,7 +397,7 @@ auto ClangArchiveRuntimesBuilder<Component>::Setup() -> void {
 template <Runtimes::Component Component>
   requires IsClangArchiveRuntimes<Component>
 auto ClangArchiveRuntimesBuilder<Component>::Finish() -> void {
-  CARBON_VLOG("Finished building {0}...\n", archive_path_);
+  CARBON_VLOG("Finished building {0}...\n", PathToString(archive_path_));
   if (!archive_->result().ok()) {
     result_ = std::move(archive_->result()).error();
     return;
@@ -391,9 +426,9 @@ auto ClangResourceDirBuilder::GetDarwinOsSuffix(llvm::Triple target_triple)
 }
 
 ClangResourceDirBuilder::ClangResourceDirBuilder(
-    ClangRunner* clang, llvm::ThreadPoolInterface* threads,
-    llvm::Triple target_triple, Runtimes* runtimes)
-    : ClangRuntimesBuilderBase(clang, threads, std::move(target_triple)),
+    ClangRunner* clang, llvm::ThreadPoolInterface* threads, Runtimes* runtimes,
+    const Runtimes::Cache::Features& features)
+    : ClangRuntimesBuilderBase(clang, threads, features),
       crt_begin_result_(Error("Never built CRT begin file!")),
       crt_end_result_(Error("Never built CRT end file!")) {
   // Ensure we're on a platform where we _can_ build a working runtime.
@@ -418,7 +453,7 @@ ClangResourceDirBuilder::ClangResourceDirBuilder(
   runtimes_builder_ = std::get<Runtimes::Builder>(std::move(build_dir));
   lib_path_ = std::filesystem::path("lib");
   std::filesystem::path builtins_name = "libclang_rt.builtins.a";
-  if (target_triple.isOSDarwin()) {
+  if (target_triple_.isOSDarwin()) {
     // Darwin targets don't use the full triple, and don't include the
     // architecture in the resource directory naming structure.
     //
@@ -439,15 +474,16 @@ ClangResourceDirBuilder::ClangResourceDirBuilder(
   // the `builtins` directory. However, we're anticipating needing more, for
   // example to support SipHash. If that need doesn't materialize, we should
   // simplify this to a single path instead of a vector.
-  include_paths_.push_back(installation().runtimes_root() / "builtins");
+  include_paths_.push_back(
+      PathToString(installation().runtimes_root() / "builtins"));
 
   llvm::SmallVector<llvm::StringRef> copts = {
       "-no-canonical-prefixes",
       "-w",
   };
   llvm::append_range(copts, RuntimesBuildInfo::BuiltinsCopts);
-  for (const auto& include_path : include_paths_) {
-    copts.append({"-I", include_path.native()});
+  for (const std::string& include_path : include_paths_) {
+    copts.append({"-I", include_path});
   }
   archive_.emplace(this, lib_path_ / builtins_name, installation().root(),
                    CollectBuiltinsSrcFiles(), copts);
@@ -488,7 +524,7 @@ auto ClangResourceDirBuilder::Setup() -> void {
   std::filesystem::path install_resource_path =
       installation().clang_resource_path();
   if (auto result = runtimes_builder_->dir().Symlink(
-          "include", install_resource_path / "include");
+          "include", PathToString(install_resource_path / "include"));
       !result.ok()) {
     result_ = std::move(result).error();
     return;
@@ -547,19 +583,24 @@ auto ClangResourceDirBuilder::BuildCrtFile(llvm::StringRef src_file)
                                                : "clang_rt.crtend.o");
   std::filesystem::path src_path =
       installation().root() / std::string_view(src_file);
-  CARBON_VLOG("Building `{0}' from `{1}`...\n", out_path, src_path);
+  std::string out_path_str = PathToString(out_path);
+  std::string src_path_str = PathToString(src_path);
+  CARBON_VLOG("Building `{0}' from `{1}`...\n", out_path_str, src_path_str);
 
   llvm::SmallVector<llvm::StringRef> copts = {
       "-no-canonical-prefixes",
       "-w",
       target_flag_,
   };
+  for (const std::string& target_arg : target_args_) {
+    copts.push_back(target_arg);
+  }
   llvm::append_range(copts, RuntimesBuildInfo::CrtCopts);
   copts.append({
       "-c",
       "-o",
-      out_path.native(),
-      src_path.native(),
+      out_path_str,
+      src_path_str,
   });
 
   CARBON_ASSIGN_OR_RETURN(bool success, clang_->RunWithNoRuntimes(copts));

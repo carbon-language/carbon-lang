@@ -7,13 +7,17 @@
 
 #include <chrono>
 #include <filesystem>
+#include <string>
+#include <string_view>
 #include <utility>
 
 #include "common/check.h"
 #include "common/error.h"
 #include "common/filesystem.h"
 #include "common/ostream.h"
+#include "common/string_helpers.h"
 #include "llvm/ADT/ArrayRef.h"
+#include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "toolchain/base/install_paths.h"
 
@@ -234,9 +238,20 @@ class Runtimes::Cache {
   // The features of a cached runtimes directory.
   //
   // TODO: Add support for more build flags that we want to enable when building
-  // runtimes such as sanitizers and CPU-specific optimizations.
+  // runtimes such as sanitizers.
   struct Features {
+    // The target triple to build runtimes for.
     std::string target;
+
+    // The canonical target CPU name (from `clang::TargetOptions::CPU`).
+    std::string cpu = {};
+
+    // The canonical tune CPU name (from `clang::TargetOptions::TuneCPU`).
+    std::string tune_cpu = {};
+
+    // The canonical sorted target features (`+<feature>` / `-<feature>` from
+    // `clang::TargetOptions::Features`).
+    llvm::SmallVector<std::string> target_features = {};
   };
 
   Cache() = default;
@@ -407,7 +422,7 @@ class Runtimes::Builder : public Printable<Builder> {
   auto Commit() && -> ErrorOr<std::filesystem::path>;
 
   auto Print(llvm::raw_ostream& out) const -> void {
-    out << "Runtimes::Builder{.path = '" << path() << "'}";
+    out << "Runtimes::Builder{.path = '" << PathToString(path()) << "'}";
   }
 
  private:

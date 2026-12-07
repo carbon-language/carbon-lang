@@ -16,12 +16,9 @@ library "[[@TEST_NAME]]";
 
 interface A;
 
-// --- todo_fail_decl_in_api_definition_in_impl.impl.carbon
+// --- decl_in_api_definition_in_impl.impl.carbon
 
 impl library "[[@TEST_NAME]]";
-
-// TODO: This should be diagnosed per #3762: A declaration should always add new information.
-interface A;
 
 interface A {}
 
@@ -55,11 +52,50 @@ interface C;
 
 impl library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_decl_in_api_decl_in_impl.impl.carbon:[[@LINE+4]]:1: error: no definition found for declaration in impl file [MissingDefinitionInImpl]
-// CHECK:STDERR: interface C;
-// CHECK:STDERR: ^~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_decl_in_api_decl_in_impl.impl.carbon:[[@LINE+18]]:1
+// CHECK:STDERR: ->     │ interface C;
+// CHECK:STDERR:        · ━━━━━━┳━━━━━
+// CHECK:STDERR:        ·       ┗━━┫ error: redeclaration of `interface C` is redundant [RedeclRedundant]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ decl_in_api_decl_in_impl.carbon
+// CHECK:STDERR:        │ interface C;
+// CHECK:STDERR:        ·           ┬
+// CHECK:STDERR:        ·           ╰──┤ previously declared here [RedeclPrevDecl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_decl_in_api_decl_in_impl.impl.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ interface C;
+// CHECK:STDERR:        · ━━━━━━┳━━━━━
+// CHECK:STDERR:        ·       ┗━━┫ error: no definition found for declaration in impl file
+// CHECK:STDERR:        ·          ┃        [MissingDefinitionInImpl]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 interface C;
+
+// --- decl_in_api_decl_and_definition_in_impl.carbon
+
+library "[[@TEST_NAME]]";
+
+interface D;
+
+// --- fail_decl_in_api_decl_and_definition_in_impl.impl.carbon
+
+impl library "[[@TEST_NAME]]";
+
+// CHECK:STDERR:        ╭─┤ fail_decl_in_api_decl_and_definition_in_impl.impl.carbon:[[@LINE+11]]:1
+// CHECK:STDERR: ->     │ interface D;
+// CHECK:STDERR:        · ━━━━━━┳━━━━━
+// CHECK:STDERR:        ·       ┗━━┫ error: redeclaration of `interface D` is redundant [RedeclRedundant]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ decl_in_api_decl_and_definition_in_impl.carbon
+// CHECK:STDERR:        │ interface D;
+// CHECK:STDERR:        ·           ┬
+// CHECK:STDERR:        ·           ╰──┤ previously declared here [RedeclPrevDecl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+interface D;
+
+interface D {}
 
 // --- decl_only_in_impl.carbon
 
@@ -69,8 +105,11 @@ library "[[@TEST_NAME]]";
 
 impl library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_decl_only_in_impl.impl.carbon:[[@LINE+4]]:1: error: no definition found for declaration in impl file [MissingDefinitionInImpl]
-// CHECK:STDERR: interface D;
-// CHECK:STDERR: ^~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_decl_only_in_impl.impl.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ interface E;
+// CHECK:STDERR:        · ━━━━━━┳━━━━━
+// CHECK:STDERR:        ·       ┗━━┫ error: no definition found for declaration in impl file
+// CHECK:STDERR:        ·          ┃        [MissingDefinitionInImpl]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-interface D;
+interface E;

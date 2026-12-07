@@ -149,6 +149,7 @@ is a significant change in how we describe those rules. We now use the following
 terminology:
 
 -   A _type_ is a value of type `type`.
+
 -   A _facet type_ is a type whose values are some subset of the values of
     `type`, determined by a set of constraints.
 
@@ -162,12 +163,14 @@ terminology:
 
     We previously referred to a facet type as a type-of-type, but that is no
     longer accurate, as the type of any type is now by definition `type`.
+
 -   A _facet_ is a value of a facet type. For example, `i32 as Hashable` is a
     facet, and `Hashable` is a facet type. Note that all types are facets.
     -   A facet value can be thought of as a tuple of a possibly-symbolic
         identity for a type, plus any witnesses needed to demonstrate that the
         type satisfies the constraints of the facet type. A type is then a facet
         value that has no witnesses.
+
 -   We use the term _generic type_ to refer to a type or facet introduced by a
     `:!` binding, such as in a generic parameter or associated constant.
     -   This gives rise to terms such as _generic type parameter_ and

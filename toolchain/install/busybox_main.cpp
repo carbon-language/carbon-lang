@@ -9,14 +9,16 @@
 
 #include "clang/Driver/Driver.h"
 #include "common/bazel_working_dir.h"
+#include "common/env.h"
 #include "common/error.h"
+#include "common/filesystem.h"
 #include "common/init_llvm.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/Allocator.h"
+#include "llvm/Support/Driver.h"
 #include "llvm/Support/Error.h"
-#include "llvm/Support/LLVMDriver.h"
 #include "toolchain/base/install_paths.h"
 #include "toolchain/driver/driver.h"
 #include "toolchain/install/busybox_info.h"
@@ -42,10 +44,10 @@ static auto Main(int argc, char** argv) -> ErrorOr<int> {
   // If `LLVM_SYMBOLIZER_PATH` is unset, sets it. Signals.cpp would do some more
   // path resolution which this overrides in favor of using the busybox itself
   // for symbolization.
-  setenv(
+  SetEnv(
       "LLVM_SYMBOLIZER_PATH",
       (install_paths.llvm_install_bin() / "llvm-symbolizer").native().c_str(),
-      /*overwrite=*/0);
+      /*overwrite=*/false);
 
   auto fs = llvm::vfs::getRealFileSystem();
 
@@ -128,7 +130,8 @@ static auto Main(int argc, char** argv) -> ErrorOr<int> {
   }
 
   Driver driver(fs, &install_paths, stdin, &llvm::outs(), &llvm::errs(),
-                /*fuzzing=*/false, /*enable_leaking=*/true);
+                Filesystem::Stderr(), /*fuzzing=*/false,
+                /*enable_leaking=*/true);
   bool success = driver.RunCommand(args).success;
   return success ? EXIT_SUCCESS : EXIT_FAILURE;
 }

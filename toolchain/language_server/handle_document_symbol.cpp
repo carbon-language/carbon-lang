@@ -121,6 +121,17 @@ auto HandleDocumentSymbol(
         on_done) -> void {
   auto* file = context.LookupFile(params.textDocument.uri.file());
   if (!file) {
+    on_done(llvm::make_error<clang::clangd::LSPError>(
+        llvm::formatv("Unknown textDocument `{0}`",
+                      params.textDocument.uri.file()),
+        clang::clangd::ErrorCode::InvalidParams));
+    return;
+  }
+  if (file->is_test_file()) {
+    // A test file isn't Carbon source, so it has no parse tree to find symbols
+    // in.
+    // TODO: Report the file's splits, and the entities within each.
+    on_done(std::vector<clang::clangd::DocumentSymbol>());
     return;
   }
 
@@ -139,6 +150,7 @@ auto HandleDocumentSymbol(
         symbol_kind = clang::clangd::SymbolKind::Function;
         break;
       case Parse::NodeKind::FunctionDefinitionStart:
+      case Parse::NodeKind::FunctionTerseDefinitionStart:
       case Parse::NodeKind::BuiltinFunctionDefinitionStart:
         symbol_kind = clang::clangd::SymbolKind::Function;
         break;

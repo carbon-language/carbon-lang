@@ -14,6 +14,7 @@
 
 #include "common/check.h"
 #include "common/ostream.h"
+#include "common/string_helpers.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/Object/Binary.h"
@@ -27,7 +28,9 @@
 #include "testing/base/global_exe_path.h"
 #include "toolchain/base/install_paths.h"
 #include "toolchain/base/llvm_tools.h"
+#include "toolchain/diagnostics/null_diagnostics.h"
 #include "toolchain/driver/clang_runner.h"
+#include "toolchain/driver/codegen_options.h"
 #include "toolchain/driver/llvm_runner.h"
 #include "toolchain/driver/runtimes_cache.h"
 #include "tools/cpp/runfiles/runfiles.h"
@@ -99,7 +102,7 @@ class ClangRuntimesTest : public ::testing::Test {
     bool result = Testing::CallWithCapturedOutput(out, err, [&] {
       return llvm_runner.Run(
           LLVMTool::Nm, {"--format=just-symbols", "--defined-only", "--quiet",
-                         archive.native()});
+                         PathToString(archive)});
     });
     CARBON_CHECK(result, "Unable to run `llvm-nm`:\n{0}", err);
 
@@ -122,10 +125,10 @@ class ClangRuntimesTest : public ::testing::Test {
       -> llvm::SmallVector<std::string> {
     llvm::SmallVector<std::string> result;
 
-    auto archive_buffer_result =
-        llvm::MemoryBuffer::getFile(archive_path.native());
+    std::string archive_path_str = PathToString(archive_path);
+    auto archive_buffer_result = llvm::MemoryBuffer::getFile(archive_path_str);
     CARBON_CHECK(!archive_buffer_result.getError(), "Unable to open {0}: {1}",
-                 archive_path, archive_buffer_result.getError().message());
+                 archive_path_str, archive_buffer_result.getError().message());
     auto archive = llvm::cantFail(llvm::object::Archive::create(
         archive_buffer_result.get()->getMemBufferRef()));
 
@@ -134,7 +137,7 @@ class ClangRuntimesTest : public ::testing::Test {
       result.push_back(child.getName()->str());
     }
     CARBON_CHECK(!error, "Error reading members of archive {0}: {1}",
-                 archive_path, error);
+                 archive_path_str, error);
 
     return result;
   }
@@ -145,8 +148,8 @@ class ClangRuntimesTest : public ::testing::Test {
       std::filesystem::path crt_begin_path =
           resource_dir_path / "lib" / target_ / "clang_rt.crtbegin.o";
       ASSERT_TRUE(std::filesystem::is_regular_file(crt_begin_path));
-      auto begin_result =
-          llvm::object::ObjectFile::createObjectFile(crt_begin_path.native());
+      auto begin_result = llvm::object::ObjectFile::createObjectFile(
+          PathToString(crt_begin_path));
       llvm::object::ObjectFile& crtbegin = *begin_result->getBinary();
       EXPECT_TRUE(crtbegin.isELF());
       EXPECT_TRUE(crtbegin.isObject());
@@ -164,8 +167,8 @@ class ClangRuntimesTest : public ::testing::Test {
       std::filesystem::path crt_end_path =
           resource_dir_path / "lib" / target_ / "clang_rt.crtend.o";
       ASSERT_TRUE(std::filesystem::is_regular_file(crt_end_path));
-      auto end_result =
-          llvm::object::ObjectFile::createObjectFile(crt_end_path.native());
+      auto end_result = llvm::object::ObjectFile::createObjectFile(
+          PathToString(crt_end_path));
       llvm::object::ObjectFile& crtend = *end_result->getBinary();
       EXPECT_TRUE(crtend.isELF());
       EXPECT_TRUE(crtend.isObject());
@@ -270,8 +273,9 @@ class ClangRuntimesTest : public ::testing::Test {
 
   Runtimes::Cache runtimes_cache_ =
       *Runtimes::Cache::MakeSystem(install_paths_);
-  Runtimes::Cache::Features features = {.target = target_};
-  Runtimes runtimes_ = *runtimes_cache_.Lookup(features);
+  Runtimes::Cache::Features features_ = *runner_.ComputeRuntimesFeatures(
+      {.target = target_}, Diagnostics::NullConsumer());
+  Runtimes runtimes_ = *runtimes_cache_.Lookup(features_);
 
   // Note that for debugging it may be useful to replace this with a
   // single-threaded thread pool. However the test will be _much_ slower.
@@ -279,16 +283,28 @@ class ClangRuntimesTest : public ::testing::Test {
 };
 
 TEST_F(ClangRuntimesTest, ResourceDir) {
-  ClangResourceDirBuilder resource_dir_builder(&runner_, &threads_,
-                                               target_triple_, &runtimes_);
+  ClangResourceDirBuilder resource_dir_builder(&runner_, &threads_, &runtimes_,
+                                               features_);
   auto build_result = std::move(resource_dir_builder).Wait();
   ASSERT_TRUE(build_result.ok()) << build_result.error();
   TestResourceDir(std::move(*build_result));
+
+  if (target_triple_.isX86()) {
+    auto v3_features = *runner_.ComputeRuntimesFeatures(
+        {.target = target_, .target_cpu = "x86-64-v3"},
+        Diagnostics::NullConsumer());
+    auto v3_runtimes = *runtimes_cache_.Lookup(v3_features);
+    ClangResourceDirBuilder v3_builder(&runner_, &threads_, &v3_runtimes,
+                                       v3_features);
+    auto v3_result = std::move(v3_builder).Wait();
+    ASSERT_TRUE(v3_result.ok()) << v3_result.error();
+    TestResourceDir(std::move(*v3_result));
+  }
 }
 
 TEST_F(ClangRuntimesTest, Libunwind) {
-  LibunwindBuilder libunwind_builder(&runner_, &threads_, target_triple_,
-                                     &runtimes_);
+  LibunwindBuilder libunwind_builder(&runner_, &threads_, &runtimes_,
+                                     features_);
   auto build_result = std::move(libunwind_builder).Wait();
   ASSERT_TRUE(build_result.ok()) << build_result.error();
   std::filesystem::path runtimes_path = std::move(*build_result);
@@ -303,7 +319,7 @@ TEST_F(ClangRuntimesTest, Libunwind) {
 // sustainable way. Given that, we disable this test by default but include it
 // for debugging purposes.
 TEST_F(ClangRuntimesTest, DISABLED_Libcxx) {
-  LibcxxBuilder libcxx_builder(&runner_, &threads_, target_triple_, &runtimes_);
+  LibcxxBuilder libcxx_builder(&runner_, &threads_, &runtimes_, features_);
   auto build_result = std::move(libcxx_builder).Wait();
   ASSERT_TRUE(build_result.ok()) << build_result.error();
   std::filesystem::path runtimes_path = std::move(*build_result);

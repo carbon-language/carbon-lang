@@ -262,7 +262,7 @@ This syntax was inspired by Swift's
 
 ```carbon
 // A lambda that takes two positional parameters being used as a comparator
-Sort(my_list, fn => $0.val < $1.val);
+Sort(ref my_list, fn => $0.val < $1.val);
 // In Swift: { $0.val < $1.val }
 ```
 
@@ -744,6 +744,7 @@ parameters. This checking proceeds as follows:
 -   Argument deduction is performed by comparing the declared parameter types
     against the actual argument types and deducing values for implicit arguments
     that make the types equal.
+
 -   Then, for each binding in the explicit parameter list in turn, all argument
     values that have been deduced are substituted into the parameter.
 

@@ -19,6 +19,7 @@
 #include <variant>
 
 #include "common/check.h"
+#include "common/env.h"
 #include "common/error_test_helpers.h"
 #include "common/filesystem.h"
 #include "common/ostream.h"
@@ -118,16 +119,16 @@ TEST_F(RuntimesCacheTest, BuildSystemCache) {
     for (const auto [env, orig] : {std::pair{XdgCacheEnv, orig_xdg_cache},
                                    std::pair{HomeEnv, orig_home}}) {
       if (orig) {
-        setenv(env, orig, /*overwrite*/ true);
+        SetEnv(env, orig);
       } else {
-        unsetenv(env);
+        UnsetEnv(env);
       }
     }
   });
 
   // Begin testing the basic logic of selecting different roots for the cache.
-  setenv(XdgCacheEnv, xdg_path.c_str(), /*overwrite*/ true);
-  setenv(HomeEnv, home_path.c_str(), /*overwrite*/ true);
+  SetEnv(XdgCacheEnv, xdg_path.c_str());
+  SetEnv(HomeEnv, home_path.c_str());
 
   // First check that even with all the environment set up, when we don't have a
   // digest file available, we bypass those options and use a temporary cache
@@ -154,7 +155,7 @@ TEST_F(RuntimesCacheTest, BuildSystemCache) {
 
   // Set the XDG environment to the empty string which should trigger using the
   // home directory.
-  setenv(XdgCacheEnv, "", /*overwrite*/ true);
+  SetEnv(XdgCacheEnv, "");
   result = Runtimes::Cache::MakeSystem(install_);
   ASSERT_THAT(result, IsSuccess(_));
   EXPECT_THAT(result->path(), StartsWith(home_cache_path));
@@ -164,7 +165,7 @@ TEST_F(RuntimesCacheTest, BuildSystemCache) {
   EXPECT_TRUE(*test_home.Access(".cache"));
 
   // Same as with an empty string, but with a relative path instead.
-  setenv(XdgCacheEnv, "relative/cache/home", /*overwrite*/ true);
+  SetEnv(XdgCacheEnv, "relative/cache/home");
   result = Runtimes::Cache::MakeSystem(install_);
   ASSERT_THAT(result, IsSuccess(_));
   EXPECT_THAT(result->path(), StartsWith(home_cache_path));
@@ -175,7 +176,7 @@ TEST_F(RuntimesCacheTest, BuildSystemCache) {
 
   // Same as with an empty string, but this time with an unset environment
   // variable.
-  unsetenv(XdgCacheEnv);
+  UnsetEnv(XdgCacheEnv);
   result = Runtimes::Cache::MakeSystem(install_);
   ASSERT_THAT(result, IsSuccess(_));
   EXPECT_THAT(result->path(), StartsWith(home_cache_path));
@@ -187,13 +188,13 @@ TEST_F(RuntimesCacheTest, BuildSystemCache) {
   // Now check a bunch of different failure modes for the home directory
   // fallback. These should all end up creating temporary directories which
   // we'll test functionally at the end.
-  setenv(HomeEnv, "", /*overwrite*/ true);
+  SetEnv(HomeEnv, "");
   EXPECT_THAT(Runtimes::Cache::MakeSystem(install_), IsSuccess(_));
-  setenv(HomeEnv, "relative/home", /*overwrite*/ true);
+  SetEnv(HomeEnv, "relative/home");
   EXPECT_THAT(Runtimes::Cache::MakeSystem(install_), IsSuccess(_));
 
   // Correct the path and make sure it works again.
-  setenv(HomeEnv, home_path.c_str(), /*overwrite*/ true);
+  SetEnv(HomeEnv, home_path.c_str());
   result = Runtimes::Cache::MakeSystem(install_);
   ASSERT_THAT(result, IsSuccess(_));
   EXPECT_THAT(result->path(), StartsWith(home_cache_path));
@@ -545,6 +546,51 @@ TEST_F(RuntimesCacheTest, Lookup) {
 
   EXPECT_THAT(runtimes.base_dir().Stat()->unix_inode(),
               Eq(runtimes.base_dir().Stat()->unix_inode()));
+}
+
+TEST_F(RuntimesCacheTest, LookupTargetCpuFeatures) {
+  Runtimes::Cache::Features base_features = {
+      .target = "x86_64-unknown-linux-gnu",
+      .cpu = "x86-64-v3",
+      .tune_cpu = "znver4",
+      .target_features = {"+avx2", "+bmi2"},
+  };
+  auto base_runtimes = *cache_.Lookup(base_features);
+
+  // Looking up identical features should return the same cache directory.
+  auto same_runtimes = *cache_.Lookup(base_features);
+  EXPECT_THAT(same_runtimes.base_path(), Eq(base_runtimes.base_path()));
+
+  // Changing `cpu` should produce a distinct cache directory.
+  auto diff_cpu = base_features;
+  diff_cpu.cpu = "x86-64-v4";
+  EXPECT_THAT(cache_.Lookup(diff_cpu)->base_path(),
+              Ne(base_runtimes.base_path()));
+
+  // Changing `tune_cpu` should produce a distinct cache directory.
+  auto diff_tune = base_features;
+  diff_tune.tune_cpu = "skylake";
+  EXPECT_THAT(cache_.Lookup(diff_tune)->base_path(),
+              Ne(base_runtimes.base_path()));
+
+  // Changing `target_features` should produce a distinct cache directory.
+  auto diff_features = base_features;
+  diff_features.target_features = {"+avx2"};
+  EXPECT_THAT(cache_.Lookup(diff_features)->base_path(),
+              Ne(base_runtimes.base_path()));
+
+  // Shifting characters across field boundaries should not collide.
+  auto boundary1 = *cache_.Lookup({
+      .target = "x86_64-unknown-linux-gnu",
+      .cpu = "ab",
+      .tune_cpu = "c",
+  });
+  auto boundary2 = *cache_.Lookup({
+      .target = "x86_64-unknown-linux-gnu",
+      .cpu = "a",
+      .tune_cpu = "bc",
+  });
+  EXPECT_THAT(boundary1.base_path(), Ne(boundary2.base_path()));
 }
 
 TEST_F(RuntimesCacheTest, LookupFailsIfCannotCreateDir) {

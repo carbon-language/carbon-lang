@@ -4,6 +4,9 @@
 
 #include "toolchain/check/subst.h"
 
+#include <cstdint>
+
+#include "llvm/Support/Compiler.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/generic.h"
@@ -19,6 +22,27 @@ namespace Carbon::Check {
 auto SubstInstCallbacks::RebuildType(SemIR::TypeInstId type_inst_id) const
     -> SemIR::TypeId {
   return context().types().GetTypeIdForTypeInstId(type_inst_id);
+}
+
+auto SubstInstCallbacks::RebuildSpecific(SemIR::SpecificId orig_specific_id,
+                                         SemIR::InstBlockId args_id)
+    -> SemIR::SpecificId {
+  // TODO: We do not resolve specifics formed from Subst, so we can't call
+  // MakeSpecific here.
+  const auto& orig_specific = context().specifics().Get(orig_specific_id);
+  if (args_id == orig_specific.args_id) {
+    // If the args didn't change, avoid constructing an `identified` specific
+    // even during identify.
+    return orig_specific_id;
+  }
+  // When modifying a non-`identified` specific during identify, mark the new
+  // specific as `identified` too. If modifying an `identified` specific outside
+  // of identify, it may contain `IdentifiedWitness` insts so the new specific
+  // must keep the `identified` marker.
+  bool identified = context().eval_impl_lookup_to_identified_witness() ||
+                    orig_specific.identified;
+  return context().specifics().GetOrAdd(orig_specific.generic_id, args_id,
+                                        identified);
 }
 
 auto SubstInstCallbacks::RebuildNewInst(SemIR::LocId loc_id,
@@ -41,17 +65,23 @@ struct WorklistItem {
   // The instruction that we are substituting into.
   SemIR::InstId inst_id;
   // Whether the operands of this instruction have been added to the worklist.
-  bool is_expanded : 1;
+  // The flag bit-fields use `uint32_t` (matching `int32_t`'s 32-bit storage
+  // unit) so MSVC ABI packs all four bit-fields into one word.
+  LLVM_PREFERRED_TYPE(bool)
+  uint32_t is_expanded : 1;
   // Whether the instruction was subst'd and re-added to the worklist.
-  bool is_repeated : 1;
+  LLVM_PREFERRED_TYPE(bool)
+  uint32_t is_repeated : 1;
   // Whether the inst should skip being subst'd.
-  bool skip : 1;
+  LLVM_PREFERRED_TYPE(bool)
+  uint32_t skip : 1;
   // The index of the worklist item to process after we finish updating this
   // one. For the final child of an instruction, this is the parent. For any
   // other child, this is the index of the next child of the parent. For the
   // root, this is -1.
-  int next_index : 29;
+  int32_t next_index : 29;
 };
+static_assert(sizeof(WorklistItem) == 8, "Unexpected WorklistItem size");
 
 // A list of instructions that we're currently in the process of substituting
 // into. For details of the algorithm used here, see `SubstConstant`.
@@ -71,11 +101,12 @@ class Worklist {
 
   auto Push(SemIR::InstId inst_id, bool skip = false) -> void {
     CARBON_CHECK(inst_id.has_value());
-    worklist_.push_back({.inst_id = inst_id,
-                         .is_expanded = false,
-                         .is_repeated = false,
-                         .skip = skip,
-                         .next_index = static_cast<int>(worklist_.size() + 1)});
+    worklist_.push_back(
+        {.inst_id = inst_id,
+         .is_expanded = false,
+         .is_repeated = false,
+         .skip = skip,
+         .next_index = static_cast<int32_t>(worklist_.size() + 1)});
     CARBON_CHECK(worklist_.back().next_index > 0, "Constant too large.");
   }
   auto Pop() -> SemIR::InstId { return worklist_.pop_back_val().inst_id; }
@@ -187,7 +218,8 @@ static auto ExpandOperands(Context& context, Worklist& worklist,
 
 // Pops the specified operand from the worklist and returns it.
 static auto PopOperand(Context& context, Worklist& worklist,
-                       SemIR::IdAndKind arg) -> int32_t {
+                       SemIR::IdAndKind arg, SubstInstCallbacks& callbacks)
+    -> int32_t {
   auto pop_block_id = [&](SemIR::InstBlockId old_inst_block_id) {
     auto size = context.inst_blocks().Get(old_inst_block_id).size();
     SemIR::CopyOnWriteInstBlock new_inst_block(&context.sem_ir(),
@@ -204,7 +236,7 @@ static auto PopOperand(Context& context, Worklist& worklist,
     }
     auto& specific = context.specifics().Get(specific_id);
     auto args_id = pop_block_id(specific.args_id);
-    return context.specifics().GetOrAdd(specific.generic_id, args_id);
+    return callbacks.RebuildSpecific(specific_id, args_id);
   };
 
   CARBON_KIND_SWITCH(arg) {
@@ -352,8 +384,8 @@ static auto Rebuild(Context& context, Worklist& worklist, SemIR::InstId inst_id,
   auto inst = context.insts().Get(inst_id);
 
   // Note that we pop in reverse order because we pushed them in forwards order.
-  int32_t arg1 = PopOperand(context, worklist, inst.arg1_and_kind());
-  int32_t arg0 = PopOperand(context, worklist, inst.arg0_and_kind());
+  int32_t arg1 = PopOperand(context, worklist, inst.arg1_and_kind(), callbacks);
+  int32_t arg0 = PopOperand(context, worklist, inst.arg0_and_kind(), callbacks);
   auto type_id = inst.type_id().has_value()
                      ? callbacks.RebuildType(
                            context.types().GetAsTypeInstId(worklist.Pop()))

@@ -6,7 +6,10 @@ package Core library "prelude/iterate";
 
 export import library "prelude/copy";
 export import library "prelude/destroy";
-export import library "prelude/types";
+export import library "prelude/types/array";
+export import library "prelude/types/int";
+export import library "prelude/types/int_literal";
+export import library "prelude/types/optional";
 export import library "prelude/operators";
 
 interface Iterate {
@@ -14,17 +17,17 @@ interface Iterate {
   let ElementType: Copy & Destroy;
   let CursorType: Destroy;
   fn NewCursor(self) -> CursorType;
-  fn Next(self, cursor: CursorType*) -> Optional(ElementType);
+  fn Next(self, ref cursor: CursorType) -> Optional(ElementType);
 }
 
 impl forall [T: Copy & Destroy, N: IntLiteral]
     array(T, N) as Iterate
     where .ElementType = T and .CursorType = i32 {
   fn NewCursor(unused self) -> i32 { return 0; }
-  fn Next(self, cursor: i32*) -> Optional(T) {
-    if (*cursor < N) {
-      ++*cursor;
-      return Optional(T).Some(self[*cursor - 1]);
+  fn Next(self, ref cursor: i32) -> Optional(T) {
+    if (cursor < N) {
+      ++cursor;
+      return Optional(T).Some(self[cursor - 1]);
     } else {
       return Optional(T).None();
     }
@@ -71,10 +74,10 @@ impl forall [T: CppRange where .ValueType impls Copy]
     return (self.Begin(), self.End());
   }
 
-  fn Next(unused self, cursor: CursorType*) -> Optional(ElementType) {
-    if (cursor->0 != cursor->1) {
-      returned var result: Optional(ElementType) = cursor->0.(CppUnsafeDeref.Op)();
-      ++cursor->0;
+  fn Next(unused self, ref cursor: CursorType) -> Optional(ElementType) {
+    if (cursor.0 != cursor.1) {
+      returned var result: Optional(ElementType) = cursor.0.(CppUnsafeDeref.Op)();
+      ++cursor.0;
       return var;
     }
     return Optional(ElementType).None();

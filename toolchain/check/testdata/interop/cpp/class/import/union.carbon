@@ -35,13 +35,18 @@ library "[[@TEST_NAME]]";
 import Cpp library "declaration.h";
 
 fn MyF() {
-  // CHECK:STDERR: fail_use_declaration_as_definition.carbon:[[@LINE+8]]:19: error: binding pattern has incomplete type `DeclBar` in name binding declaration [IncompleteTypeInBindingDecl]
-  // CHECK:STDERR:   var unused bar: Cpp.DeclBar;
-  // CHECK:STDERR:                   ^~~~~~~~~~~
-  // CHECK:STDERR: fail_use_declaration_as_definition.carbon:[[@LINE-6]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./declaration.h:2:7: note: class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR: union DeclBar;
-  // CHECK:STDERR:       ^
+  // CHECK:STDERR:        ╭─┤ fail_use_declaration_as_definition.carbon:[[@LINE+13]]:19
+  // CHECK:STDERR: ->     │   var unused bar: Cpp.DeclBar;
+  // CHECK:STDERR:        ·                   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: binding pattern has incomplete type `DeclBar` in
+  // CHECK:STDERR:        ·                      ┃        name binding declaration
+  // CHECK:STDERR:        ·                      ┃        [IncompleteTypeInBindingDecl]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./declaration.h
+  // CHECK:STDERR:        │ union DeclBar;
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused bar: Cpp.DeclBar;
 }
@@ -173,9 +178,10 @@ import Cpp library "template.h";
 fn MyF(bar: Cpp.TemplateBar(Cpp.X)*);
 //@dump-sem-ir-end
 
-// CHECK:STDOUT: --- import_declaration.carbon
+// CHECK:STDOUT: --- import_declaration.carbon = $import_declaration
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %DeclBar: type = class_type @DeclBar [concrete]
 // CHECK:STDOUT:   %ptr: type = ptr_type %DeclBar [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %ptr [concrete]
@@ -210,9 +216,10 @@ fn MyF(bar: Cpp.TemplateBar(Cpp.X)*);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MyF(%bar.param: %ptr);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_definition.carbon
+// CHECK:STDOUT: --- import_definition.carbon = $import_definition
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %DefBar: type = class_type @DefBar [concrete]
 // CHECK:STDOUT:   %ptr: type = ptr_type %DefBar [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %ptr [concrete]
@@ -247,9 +254,10 @@ fn MyF(bar: Cpp.TemplateBar(Cpp.X)*);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MyF(%bar.param: %ptr);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_declaration_and_definition.carbon
+// CHECK:STDOUT: --- import_declaration_and_definition.carbon = $import_declaration_and_definition
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %DeclDefBar: type = class_type @DeclDefBar [concrete]
 // CHECK:STDOUT:   %ptr: type = ptr_type %DeclDefBar [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %ptr [concrete]
@@ -284,9 +292,10 @@ fn MyF(bar: Cpp.TemplateBar(Cpp.X)*);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MyF(%bar.param: %ptr);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_static_member_function.carbon
+// CHECK:STDOUT: --- import_static_member_function.carbon = $import_static_member_function
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %StaticMemberFnBar: type = class_type @StaticMemberFnBar [concrete]
 // CHECK:STDOUT:   %StaticMemberFnBar.foo.cpp_overload_set.type: type = cpp_overload_set_type @StaticMemberFnBar.foo.cpp_overload_set [concrete]
@@ -314,9 +323,10 @@ fn MyF(bar: Cpp.TemplateBar(Cpp.X)*);
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_static_data_member.carbon
+// CHECK:STDOUT: --- import_static_data_member.carbon = $import_static_data_member
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %StaticDataMemberBar: type = class_type @StaticDataMemberBar [concrete]
 // CHECK:STDOUT:   %ptr.a89: type = ptr_type %StaticDataMemberBar [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %ptr.a89 [concrete]
@@ -354,9 +364,10 @@ fn MyF(bar: Cpp.TemplateBar(Cpp.X)*);
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_data_member.carbon
+// CHECK:STDOUT: --- import_data_member.carbon = $import_data_member
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %DataMemberBar: type = class_type @DataMemberBar [concrete]
 // CHECK:STDOUT:   %ptr.ec1: type = ptr_type %DataMemberBar [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %ptr.ec1 [concrete]
@@ -395,7 +406,7 @@ fn MyF(bar: Cpp.TemplateBar(Cpp.X)*);
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %bar.ref: %ptr.ec1 = name_ref bar, %bar
 // CHECK:STDOUT:   %.loc8_47.1: ref %DataMemberBar = deref %bar.ref
-// CHECK:STDOUT:   %foo.ref: %DataMemberBar.elem = name_ref foo, @DataMemberBar.%.1 [concrete = @DataMemberBar.%.1]
+// CHECK:STDOUT:   %foo.ref: %DataMemberBar.elem = name_ref foo, @DataMemberBar.%field_decl [concrete = @DataMemberBar.%field_decl]
 // CHECK:STDOUT:   %.loc8_47.2: ref %ptr.ec1 = class_element_access %.loc8_47.1, element0
 // CHECK:STDOUT:   %.loc8_47.3: %ptr.ec1 = acquire_value %.loc8_47.2
 // CHECK:STDOUT:   %.loc8_40: type = splice_block %ptr.loc8 [concrete = constants.%ptr.ec1] {
@@ -410,9 +421,10 @@ fn MyF(bar: Cpp.TemplateBar(Cpp.X)*);
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_template.carbon
+// CHECK:STDOUT: --- import_template.carbon = $import_template
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %TemplateBar.type: type = cpp_type_template_type TemplateBar [concrete]
 // CHECK:STDOUT:   %TemplateBar.template: %TemplateBar.type = struct_value () [concrete]
 // CHECK:STDOUT:   %X: type = class_type @X [concrete]

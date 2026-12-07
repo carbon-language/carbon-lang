@@ -113,6 +113,7 @@ execute compile-time computations:
 
     -   Handle the builtin case inside `MakeConstantForBuiltinCall` (which
         processes the compile-time execution of the call).
+
     -   Confirm type validation phase is `Phase::Concrete` to reject incomplete
         bindings:
 
@@ -129,6 +130,7 @@ execute compile-time computations:
     -   Extract inputs safely from local value stores (e.g.
         `context.ints().Get(arg.int_id)` or
         `context.floats().Get(arg.float_id)`).
+
     -   Leverage high-precision LLVM mathematical structures (`llvm::APInt`,
         `llvm::APFloat`, `llvm::APSInt`) to handle custom bits and signedness
         safely.

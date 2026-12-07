@@ -45,15 +45,16 @@ auto AddImpl(Context& context, const SemIR::Impl& impl,
 // placeholder witness table is created, to be replaced in the impl definition.
 //
 // Adds and returns an `ImplWitness` instruction (created with location set to
-// `loc_id`) that shows the "`Self` type" (from a facet in `impl.self_id`)
+// `impl_loc_id`) that shows the "`Self` type" (from a facet in `impl.self_id`)
 // implements an identified interface (from a facet type in
 // `impl.constraint_id`). This witness reflects the values assigned to
 // associated constant members of that interface by rewrite constraints in the
 // constraint facet type. `self_specific_id` will be the `specific_id` of the
 // resulting witness.
-auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId loc_id,
+auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId impl_loc_id,
+                                  SemIR::LocId constraint_loc_id,
                                   const SemIR::Impl& impl,
-                                  SemIR::TypeInstId full_constraint_id,
+                                  IdentifiedFacetTypeId identified_id,
                                   SemIR::SpecificId self_specific_id)
     -> SemIR::InstId;
 
@@ -63,12 +64,17 @@ auto ImplWitnessStartDefinition(Context& context, SemIR::Impl& impl) -> void;
 // Adds the function members to the witness for `impl`.
 auto FinishImplWitness(Context& context, const SemIR::Impl& impl_id) -> void;
 
-// Checks that any `require` declarations in the interface being implemented by
-// `impl` are satisfied. Otherwise, a diagnostic is issued and the `impl` is
-// made invalid.
-auto CheckRequireDeclsSatisfied(Context& context, SemIR::LocId loc_id,
-                                SemIR::Impl& impl,
-                                SemIR::TypeInstId full_constraint_id) -> void;
+// Checks that the impl's definition meets its requirements:
+// - That every associated constant in the witness table was given a value.
+// - That any equivalent-type and impls requirements in its facet type are
+//   satisfied.
+// - That any `require` declarations in the interface being implemented by
+//   `impl` are satisfied.
+// Otherwise, a diagnostic is issued.
+auto CheckImplRequirementsAtEndOfDefinition(
+    Context& context, SemIR::LocId loc_id, SemIR::Impl& impl,
+    SemIR::TypeInstId full_constraint_id, IdentifiedFacetTypeId identified_id)
+    -> void;
 
 // Sets all unset members of the witness for `impl` to the error instruction and
 // sets the witness id in the `Impl` to an error.
@@ -93,12 +99,13 @@ auto CheckConstraintIsFacetType(Context& context, SemIR::LocId loc_id,
                                 SemIR::TypeInstId constraint_id) -> bool;
 
 // Checks that the constraint specified for the impl is a valid, identified
-// facet type that extends a single interface. Returns the interface that the
-// impl implements. On error, issues a diagnostic and returns `None`.
+// facet type that extends a single interface. Returns the IdentifiedFacetType
+// and the single interface that the impl implements. On error, issues a
+// diagnostic and returns `None`.
 auto CheckConstraintIsInterface(Context& context, SemIR::LocId loc_id,
                                 SemIR::InstId self_id,
-                                SemIR::TypeInstId constraint_id)
-    -> SemIR::SpecificInterface;
+                                SemIR::TypeInstId full_constraint_id)
+    -> std::pair<IdentifiedFacetTypeId, SemIR::SpecificInterface>;
 
 // Given a specific for the impl, returns the specific interface that the impl
 // declaration is implementing. Returns None in the case of an error being
@@ -106,6 +113,14 @@ auto CheckConstraintIsInterface(Context& context, SemIR::LocId loc_id,
 auto GetImplInterfaceInSpecific(Context& context, const SemIR::Impl& impl,
                                 SemIR::SpecificId specific_id)
     -> SemIR::SpecificInterface;
+
+// Sets a single entry in the impl's witness table. If the entry name is
+// invalid, the entry is already set to a different value, or the value is of
+// the wrong type, then an error will be diagnosed.
+auto SetImplWitnessTableEntry(Context& context, SemIR::LocId loc_id,
+                              const SemIR::Impl& impl,
+                              SemIR::NameId lhs_name_id,
+                              SemIR::InstId rhs_inst_id) -> void;
 
 }  // namespace Carbon::Check
 

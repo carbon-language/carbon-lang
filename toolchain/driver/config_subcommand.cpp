@@ -14,13 +14,14 @@
 #include "clang/Lex/HeaderSearch.h"
 #include "common/check.h"
 #include "common/command_line.h"
-#include "common/filesystem.h"
+#include "common/string_helpers.h"
 #include "common/version.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 #include "llvm/Support/FormatVariadic.h"
+#include "llvm/Support/JSON.h"
 #include "llvm/Support/raw_ostream.h"
 #include "llvm/TargetParser/Triple.h"
 #include "toolchain/base/clang_invocation.h"
@@ -76,14 +77,22 @@ struct ConfigDataEntry {
 // If there are any errors setting up Clang, this will diagnose them using
 // `driver_env.consumer` and return `false`. If successful, returns `true`.
 static auto ComputeClangConfig(DriverEnv& driver_env,
-                               llvm::StringRef target_str,
+                               const CodegenOptions& codegen_options,
                                llvm::SmallVectorImpl<ConfigDataEntry>& data)
     -> bool {
+  llvm::SmallVector<std::string> codegen_clang_args =
+      codegen_options.GetClangArgs();
+  llvm::SmallVector<llvm::StringRef> extra_args(codegen_clang_args.begin(),
+                                                codegen_clang_args.end());
+
   // Build a library invocation of Clang in order to query its header search
   // paths.
-  std::shared_ptr clang_invocation =
-      BuildClangInvocation(*driver_env.consumer, driver_env.fs,
-                           *driver_env.installation, target_str, {});
+  std::shared_ptr clang_invocation = BuildClangInvocation(
+      *driver_env.consumer, driver_env.fs, *driver_env.installation,
+      codegen_options.target, extra_args);
+  if (!clang_invocation) {
+    return false;
+  }
   clang_invocation->getFrontendOpts().DisableFree = false;
 
   // Setup up a driver-style diagnostic engine for the compiler invocation and
@@ -107,7 +116,8 @@ static auto ComputeClangConfig(DriverEnv& driver_env,
     CARBON_DIAGNOSTIC(ConfigFailedToSetupTarget, Error,
                       "unable to setup the requested target `{0}`",
                       std::string);
-    driver_env.emitter.Emit(ConfigFailedToSetupTarget, target_str.str());
+    driver_env.emitter.Emit(ConfigFailedToSetupTarget,
+                            codegen_options.target.str());
     return false;
   }
 
@@ -140,26 +150,25 @@ static auto ComputeClangConfig(DriverEnv& driver_env,
 
 static auto RenderDataAsJson(llvm::ArrayRef<ConfigDataEntry> data,
                              llvm::raw_ostream& out) -> void {
-  out << "{\n";
-  llvm::ListSeparator data_sep(",\n");
-  for (const auto& entry : data) {
-    out << data_sep << "    \"" << entry.key << "\": ";
-
-    if (const auto* value = std::get_if<std::string>(&entry.value)) {
-      out << "\"" << *value << "\"";
-    } else if (const auto* value =
-                   std::get_if<llvm::SmallVector<std::string>>(&entry.value)) {
-      out << "[\n";
-      llvm::ListSeparator element_sep(",\n");
-      for (const std::string& value_element : *value) {
-        out << element_sep << "        \"" << value_element << "\"";
+  llvm::json::OStream json(out, /*IndentSize=*/4);
+  json.object([&] {
+    for (const auto& entry : data) {
+      if (const auto* value = std::get_if<std::string>(&entry.value)) {
+        json.attribute(entry.key, *value);
+      } else if (const auto* value =
+                     std::get_if<llvm::SmallVector<std::string>>(
+                         &entry.value)) {
+        json.attributeArray(entry.key, [&] {
+          for (const std::string& value_element : *value) {
+            json.value(value_element);
+          }
+        });
+      } else {
+        CARBON_FATAL("Invalid value in config data entry!");
       }
-      out << "\n    ]";
-    } else {
-      CARBON_FATAL("Invalid value in config data entry!");
     }
-  }
-  out << "\n}\n";
+  });
+  out << "\n";
 }
 
 static auto RenderData(llvm::ArrayRef<ConfigDataEntry> data,
@@ -186,35 +195,38 @@ auto ConfigSubcommand::Run(DriverEnv& driver_env) -> DriverResult {
   // Start with basic data available from the driver or global constants.
   llvm::SmallVector<ConfigDataEntry> data = {
       {.key = "CLANG_RESOURCE_DIR",
-       .value = driver_env.installation->clang_resource_path()},
-      {.key = "INSTALL_ROOT", .value = driver_env.installation->root()},
+       .value = PathToString(driver_env.installation->clang_resource_path())},
+      {.key = "INSTALL_ROOT",
+       .value = PathToString(driver_env.installation->root())},
       {.key = "LLVM_BINDIR",
-       .value = driver_env.installation->llvm_install_bin()},
+       .value = PathToString(driver_env.installation->llvm_install_bin())},
       {.key = "VERSION", .value = Version::String.str()},
   };
 
-  // Try to read the installation digest and include that.
-  auto read_result = Filesystem::Cwd().ReadFileToString(
-      driver_env.installation->digest_path());
-  if (!read_result.ok()) {
+  // Try to read the installation digest and include that. This goes through the
+  // driver's filesystem so that tests get consistent results regardless of
+  // whether the digest happens to exist on the real filesystem.
+  std::string digest_path =
+      PathToString(driver_env.installation->digest_path());
+  auto read_result = driver_env.fs->getBufferForFile(digest_path);
+  if (!read_result) {
     CARBON_DIAGNOSTIC(ConfigFailedToReadDigest, Error,
-                      "unable to read the installation's digest file: {0}",
-                      std::string);
-    driver_env.emitter.Emit(ConfigFailedToReadDigest,
-                            read_result.error().ToString());
+                      "unable to read the installation's digest file: {0}: {1}",
+                      std::string, std::string);
+    driver_env.emitter.Emit(ConfigFailedToReadDigest, digest_path,
+                            read_result.getError().message());
 
     // Remember that we encountered an error but continue to give a minimally
     // useful `config` output.
     result = false;
   } else {
     data.push_back({.key = "INSTALL_DIGEST",
-                    .value = llvm::StringRef(*read_result).rtrim().str()});
+                    .value = (*read_result)->getBuffer().rtrim().str()});
   }
 
   // Compute and print Clang's config entries if we can. This will have been
   // diagnosed while computing, so just track if we hit errors.
-  result &=
-      ComputeClangConfig(driver_env, options_.codegen_options.target, data);
+  result &= ComputeClangConfig(driver_env, options_.codegen_options, data);
 
   llvm::sort(data, [](const ConfigDataEntry& lhs, const ConfigDataEntry& rhs) {
     return lhs.key < rhs.key;
