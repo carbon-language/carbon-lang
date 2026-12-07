@@ -35,7 +35,7 @@ match_first {
   impl forall [T: Destroy, N: IntLiteral] Array(T, N) as DestroyImpl {
     fn Op(ref self) {
       var i: i32 = N;
-      while (i >= 0) {
+      while (i > 0) {
         i -= 1;
         SelfDestruct(ref self[i]);
       }
