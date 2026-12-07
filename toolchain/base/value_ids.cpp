@@ -53,8 +53,10 @@ auto Real::PrintAsLiteral(llvm::raw_ostream& out) const -> void {
 
   llvm::APInt abs_mantissa = mantissa.abs();
   unsigned radix = is_decimal ? 10 : 16;
-  // We print our binary representation as hexadecimal, so each digit printed
-  // corresponds to a change in exponent of 4, not 1.
+  // We print our binary representation as hexadecimal, but the exponent is
+  // still a base-2 exponent, so each additional digit printed before the radix
+  // point corresponds to a change in exponent of 4, not 1. For example,
+  // 0x10.0p+0 == 0x1.0p+4.
   int64_t exp_per_digit = is_decimal ? 1 : 4;
 
   // Try to print without an exponent by placing the radix point within or
