@@ -118,12 +118,12 @@ fn F() {
 // CHECK:STDOUT:   %assoc0.05f: %Y.assoc_type.edf = assoc_entity element0, @Y.WithSelf.%T [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.961: %Y.type.c80 = symbolic_binding .Self [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.as_type.ec7: type = facet_access_type %.Self.frozen.961 [symbolic]
-// CHECK:STDOUT:   %.241: <rewrite_target_payload> = rewrite_target_payload %.Self.frozen.961, @Y, @Y(%OuterParam) [symbolic]
-// CHECK:STDOUT:   %rewrite.elem0.033: type = rewrite_target %.241, element0 [symbolic]
+// CHECK:STDOUT:   %rewrite.payload.241: <rewrite_target_payload> = rewrite_target_payload %.Self.frozen.961, @Y, @Y(%OuterParam) [symbolic]
+// CHECK:STDOUT:   %rewrite.elem0.033: type = rewrite_target %rewrite.payload.241, element0 [symbolic]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %.Self.053: %Y.type.c80 = symbolic_binding .Self [symbolic]
-// CHECK:STDOUT:   %.142: <rewrite_target_payload> = rewrite_target_payload %.Self.053, @Y, @Y(%OuterParam) [symbolic]
-// CHECK:STDOUT:   %rewrite.elem0.6e9: type = rewrite_target %.142, element0 [symbolic]
+// CHECK:STDOUT:   %rewrite.payload.142: <rewrite_target_payload> = rewrite_target_payload %.Self.053, @Y, @Y(%OuterParam) [symbolic]
+// CHECK:STDOUT:   %rewrite.elem0.6e9: type = rewrite_target %rewrite.payload.142, element0 [symbolic]
 // CHECK:STDOUT:   %Y_where.type.e7b: type = facet_type <@Y, @Y(%OuterParam) where %rewrite.elem0.6e9 = %empty_tuple.type> [symbolic]
 // CHECK:STDOUT:   %pattern_type.678: type = pattern_type %Y_where.type.e7b [symbolic]
 // CHECK:STDOUT:   %H.patt.20f: %pattern_type.678 = symbolic_binding_pattern H, 1 [symbolic]
@@ -142,11 +142,11 @@ fn F() {
 // CHECK:STDOUT:   %Y.assoc_type.7d9: type = assoc_entity_type @Y, @Y(%empty_tuple.type) [concrete]
 // CHECK:STDOUT:   %assoc0.559: %Y.assoc_type.7d9 = assoc_entity element0, @Y.WithSelf.%T [concrete]
 // CHECK:STDOUT:   %.Self.frozen.as_type.093: type = facet_access_type %.Self.frozen.b4d [symbolic_self]
-// CHECK:STDOUT:   %.ce3: <rewrite_target_payload> = rewrite_target_payload %.Self.frozen.b4d, @Y, @Y(%empty_tuple.type) [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem0.f8d: type = rewrite_target %.ce3, element0 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.payload.ce3: <rewrite_target_payload> = rewrite_target_payload %.Self.frozen.b4d, @Y, @Y(%empty_tuple.type) [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.f8d: type = rewrite_target %rewrite.payload.ce3, element0 [symbolic_self]
 // CHECK:STDOUT:   %.Self.07c: %Y.type.bbe = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %.07b: <rewrite_target_payload> = rewrite_target_payload %.Self.07c, @Y, @Y(%empty_tuple.type) [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem0.d70: type = rewrite_target %.07b, element0 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.payload.07b: <rewrite_target_payload> = rewrite_target_payload %.Self.07c, @Y, @Y(%empty_tuple.type) [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.d70: type = rewrite_target %rewrite.payload.07b, element0 [symbolic_self]
 // CHECK:STDOUT:   %Y_where.type.937: type = facet_type <@Y, @Y(%empty_tuple.type) where %rewrite.elem0.d70 = %empty_tuple.type> [concrete]
 // CHECK:STDOUT:   %.a8e: <witness> = impl_self_witness %C, @Y, @Y(%empty_tuple.type) [symbolic_self]
 // CHECK:STDOUT:   %Y.impl_witness: <witness> = impl_witness @C.as.Y.impl.%Y.impl_witness_table [concrete]
@@ -199,13 +199,13 @@ fn F() {
 // CHECK:STDOUT:     %.loc58_29.1: type = converted %.Self.ref, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type.093]
 // CHECK:STDOUT:     %.loc58_29.2: %Y.assoc_type.7d9 = specific_constant @T.%assoc0, @Y.WithSelf(constants.%empty_tuple.type, constants.%.Self.frozen.b4d) [concrete = constants.%assoc0.559]
 // CHECK:STDOUT:     %T.ref: %Y.assoc_type.7d9 = name_ref T, %.loc58_29.2 [concrete = constants.%assoc0.559]
-// CHECK:STDOUT:     %.loc58_29.3: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.frozen.b4d, @Y, @Y(constants.%empty_tuple.type) [symbolic_self = constants.%.ce3]
-// CHECK:STDOUT:     %rewrite.elem0.loc58_29.1: type = rewrite_target %.loc58_29.3, element0 [symbolic_self = constants.%rewrite.elem0.f8d]
+// CHECK:STDOUT:     %rewrite.payload.loc58_29.1: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.frozen.b4d, @Y, @Y(constants.%empty_tuple.type) [symbolic_self = constants.%rewrite.payload.ce3]
+// CHECK:STDOUT:     %rewrite.elem0.loc58_29.1: type = rewrite_target %rewrite.payload.loc58_29.1, element0 [symbolic_self = constants.%rewrite.elem0.f8d]
 // CHECK:STDOUT:     %.loc58_35.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc58_35.2: type = converted %.loc58_35.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:     %rewrite.loc58_32.1 = requirement_rewrite %rewrite.elem0.loc58_29.1, %.loc58_35.2 [concrete]
-// CHECK:STDOUT:     %.loc58_29.4: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.07c, @Y, @Y(constants.%empty_tuple.type) [symbolic_self = constants.%.07b]
-// CHECK:STDOUT:     %rewrite.elem0.loc58_29.2: type = rewrite_target %.loc58_29.4, element0 [symbolic_self = constants.%rewrite.elem0.d70]
+// CHECK:STDOUT:     %rewrite.payload.loc58_29.2: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.07c, @Y, @Y(constants.%empty_tuple.type) [symbolic_self = constants.%rewrite.payload.07b]
+// CHECK:STDOUT:     %rewrite.elem0.loc58_29.2: type = rewrite_target %rewrite.payload.loc58_29.2, element0 [symbolic_self = constants.%rewrite.elem0.d70]
 // CHECK:STDOUT:     %rewrite.loc58_32.2 = requirement_rewrite %rewrite.elem0.loc58_29.2, %.loc58_35.2 [concrete]
 // CHECK:STDOUT:     %.loc58_23: type = where_expr [concrete = constants.%Y_where.type.937] {
 // CHECK:STDOUT:       %base_facet_type = requirement_base_facet_type %Y.ref [concrete]
@@ -264,7 +264,7 @@ fn F() {
 // CHECK:STDOUT:     %Outer.G.decl: @Outer.%Outer.G.type (%Outer.G.type.c4a) = fn_decl @Outer.G [symbolic = @Outer.%Outer.G (constants.%Outer.G.5d7)] {
 // CHECK:STDOUT:       %H.patt.loc54_24.1: @Outer.G.%pattern_type (%pattern_type.678) = symbolic_binding_pattern H, 1 [symbolic = %H.patt.loc54_24.2 (constants.%H.patt.20f)]
 // CHECK:STDOUT:     } {
-// CHECK:STDOUT:       %.loc54_28.2: type = splice_block %.loc54_28.3 [symbolic = %Y_where.type (constants.%Y_where.type.e7b)] {
+// CHECK:STDOUT:       %.loc54_28.1: type = splice_block %.loc54_28.2 [symbolic = %Y_where.type (constants.%Y_where.type.e7b)] {
 // CHECK:STDOUT:         %.Self.frozen.loc54_24: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
 // CHECK:STDOUT:         %.loc54_26: type = specific_constant @Outer.%Y.decl, @Outer(constants.%OuterParam) [symbolic = %Y.type (constants.%Y.type.c80)]
 // CHECK:STDOUT:         %Y.ref: type = name_ref Y, %.loc54_26 [symbolic = %Y.type (constants.%Y.type.c80)]
@@ -275,15 +275,15 @@ fn F() {
 // CHECK:STDOUT:         %.loc54_34.1: type = converted %.Self.ref, %.Self.as_type [symbolic = constants.%.Self.frozen.as_type.ec7]
 // CHECK:STDOUT:         %.loc54_34.2: %Y.assoc_type.edf = specific_constant @T.%assoc0, @Y.WithSelf(constants.%OuterParam, constants.%.Self.frozen.961) [symbolic = constants.%assoc0.05f]
 // CHECK:STDOUT:         %T.ref: %Y.assoc_type.edf = name_ref T, %.loc54_34.2 [symbolic = constants.%assoc0.05f]
-// CHECK:STDOUT:         %.loc54_34.3: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.frozen.961, @Y, @Y(constants.%OuterParam) [symbolic = constants.%.241]
-// CHECK:STDOUT:         %rewrite.elem0.loc54_34.1: type = rewrite_target %.loc54_34.3, element0 [symbolic = constants.%rewrite.elem0.033]
+// CHECK:STDOUT:         %rewrite.payload.loc54_34.1: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.frozen.961, @Y, @Y(constants.%OuterParam) [symbolic = constants.%rewrite.payload.241]
+// CHECK:STDOUT:         %rewrite.elem0.loc54_34.1: type = rewrite_target %rewrite.payload.loc54_34.1, element0 [symbolic = constants.%rewrite.elem0.033]
 // CHECK:STDOUT:         %.loc54_40.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:         %.loc54_40.2: type = converted %.loc54_40.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:         %rewrite.loc54_37.1 = requirement_rewrite %rewrite.elem0.loc54_34.1, %.loc54_40.2 [concrete]
-// CHECK:STDOUT:         %.loc54_34.4: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.053, @Y, @Y(constants.%OuterParam) [symbolic = constants.%.142]
-// CHECK:STDOUT:         %rewrite.elem0.loc54_34.2: type = rewrite_target %.loc54_34.4, element0 [symbolic = constants.%rewrite.elem0.6e9]
+// CHECK:STDOUT:         %rewrite.payload.loc54_34.2: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.053, @Y, @Y(constants.%OuterParam) [symbolic = constants.%rewrite.payload.142]
+// CHECK:STDOUT:         %rewrite.elem0.loc54_34.2: type = rewrite_target %rewrite.payload.loc54_34.2, element0 [symbolic = constants.%rewrite.elem0.6e9]
 // CHECK:STDOUT:         %rewrite.loc54_37.2 = requirement_rewrite %rewrite.elem0.loc54_34.2, %.loc54_40.2 [concrete]
-// CHECK:STDOUT:         %.loc54_28.3: type = where_expr [symbolic = %Y_where.type (constants.%Y_where.type.e7b)] {
+// CHECK:STDOUT:         %.loc54_28.2: type = where_expr [symbolic = %Y_where.type (constants.%Y_where.type.e7b)] {
 // CHECK:STDOUT:           %base_facet_type = requirement_base_facet_type %Y.ref [concrete]
 // CHECK:STDOUT:           %rewrite.loc54_37.2 = requirement_rewrite %rewrite.elem0.loc54_34.2, %.loc54_40.2 [concrete]
 // CHECK:STDOUT:         }
@@ -307,8 +307,8 @@ fn F() {
 // CHECK:STDOUT:   %Y.type: type = facet_type <@Y, @Y(%OuterParam)> [symbolic = %Y.type (constants.%Y.type.c80)]
 // CHECK:STDOUT:   %.Self.frozen.loc54_28.1: @Outer.G.%Y.type (%Y.type.c80) = symbolic_binding .Self [symbolic = %.Self.frozen.loc54_28.1 (constants.%.Self.frozen.961)]
 // CHECK:STDOUT:   %.Self: @Outer.G.%Y.type (%Y.type.c80) = symbolic_binding .Self [symbolic = %.Self (constants.%.Self.053)]
-// CHECK:STDOUT:   %.loc54_28.1: <rewrite_target_payload> = rewrite_target_payload %.Self, @Y, @Y(%OuterParam) [symbolic = %.loc54_28.1 (constants.%.142)]
-// CHECK:STDOUT:   %rewrite.elem0.loc54_28: type = rewrite_target %.loc54_28.1, element0 [symbolic = %rewrite.elem0.loc54_28 (constants.%rewrite.elem0.6e9)]
+// CHECK:STDOUT:   %rewrite.payload.loc54_28: <rewrite_target_payload> = rewrite_target_payload %.Self, @Y, @Y(%OuterParam) [symbolic = %rewrite.payload.loc54_28 (constants.%rewrite.payload.142)]
+// CHECK:STDOUT:   %rewrite.elem0.loc54_28: type = rewrite_target %rewrite.payload.loc54_28, element0 [symbolic = %rewrite.elem0.loc54_28 (constants.%rewrite.elem0.6e9)]
 // CHECK:STDOUT:   %Y_where.type: type = facet_type <@Y, @Y(%OuterParam) where %rewrite.elem0.loc54_28 = constants.%empty_tuple.type> [symbolic = %Y_where.type (constants.%Y_where.type.e7b)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %Y_where.type [symbolic = %pattern_type (constants.%pattern_type.678)]
 // CHECK:STDOUT:   %H.patt.loc54_24.2: @Outer.G.%pattern_type (%pattern_type.678) = symbolic_binding_pattern H, 1 [symbolic = %H.patt.loc54_24.2 (constants.%H.patt.20f)]
@@ -374,7 +374,7 @@ fn F() {
 // CHECK:STDOUT:   %Y.type => constants.%Y.type.c80
 // CHECK:STDOUT:   %.Self.frozen.loc54_28.1 => constants.%.Self.frozen.961
 // CHECK:STDOUT:   %.Self => constants.%.Self.053
-// CHECK:STDOUT:   %.loc54_28.1 => constants.%.142
+// CHECK:STDOUT:   %rewrite.payload.loc54_28 => constants.%rewrite.payload.142
 // CHECK:STDOUT:   %rewrite.elem0.loc54_28 => constants.%rewrite.elem0.6e9
 // CHECK:STDOUT:   %Y_where.type => constants.%Y_where.type.e7b
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.678
@@ -425,7 +425,7 @@ fn F() {
 // CHECK:STDOUT:   %Y.type => constants.%Y.type.bbe
 // CHECK:STDOUT:   %.Self.frozen.loc54_28.1 => constants.%.Self.frozen.b4d
 // CHECK:STDOUT:   %.Self => constants.%.Self.07c
-// CHECK:STDOUT:   %.loc54_28.1 => constants.%.07b
+// CHECK:STDOUT:   %rewrite.payload.loc54_28 => constants.%rewrite.payload.07b
 // CHECK:STDOUT:   %rewrite.elem0.loc54_28 => constants.%rewrite.elem0.d70
 // CHECK:STDOUT:   %Y_where.type => constants.%Y_where.type.937
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.036
@@ -458,12 +458,12 @@ fn F() {
 // CHECK:STDOUT:   %.Self.frozen.60b: %Y.type.18d = symbolic_binding .Self [symbolic]
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Y.type.18d [symbolic]
 // CHECK:STDOUT:   %.Self.frozen.as_type: type = facet_access_type %.Self.frozen.60b [symbolic]
-// CHECK:STDOUT:   %.53e: <rewrite_target_payload> = rewrite_target_payload %.Self.frozen.60b, @Y, @Y(%OuterParam) [symbolic]
-// CHECK:STDOUT:   %rewrite.elem0.b71: type = rewrite_target %.53e, element0 [symbolic]
+// CHECK:STDOUT:   %rewrite.payload.53e: <rewrite_target_payload> = rewrite_target_payload %.Self.frozen.60b, @Y, @Y(%OuterParam) [symbolic]
+// CHECK:STDOUT:   %rewrite.elem0.b71: type = rewrite_target %rewrite.payload.53e, element0 [symbolic]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %.Self.c44: %Y.type.18d = symbolic_binding .Self [symbolic]
-// CHECK:STDOUT:   %.874: <rewrite_target_payload> = rewrite_target_payload %.Self.c44, @Y, @Y(%OuterParam) [symbolic]
-// CHECK:STDOUT:   %rewrite.elem0.123: type = rewrite_target %.874, element0 [symbolic]
+// CHECK:STDOUT:   %rewrite.payload.874: <rewrite_target_payload> = rewrite_target_payload %.Self.c44, @Y, @Y(%OuterParam) [symbolic]
+// CHECK:STDOUT:   %rewrite.elem0.123: type = rewrite_target %rewrite.payload.874, element0 [symbolic]
 // CHECK:STDOUT:   %Y_where.type.b7c: type = facet_type <@Y, @Y(%OuterParam) where %rewrite.elem0.123 = %empty_tuple.type> [symbolic]
 // CHECK:STDOUT:   %pattern_type.356: type = pattern_type %Y_where.type.b7c [symbolic]
 // CHECK:STDOUT:   %H.patt.e14: %pattern_type.356 = symbolic_binding_pattern H, 1 [symbolic]
@@ -502,8 +502,8 @@ fn F() {
 // CHECK:STDOUT:   %Outer.G.9b6: %Outer.G.type.46c = struct_value () [concrete]
 // CHECK:STDOUT:   %C.12a: type = class_type @C, @C(%Z1.facet) [concrete]
 // CHECK:STDOUT:   %.Self.44d: %Y.type.9fa = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %.9b6: <rewrite_target_payload> = rewrite_target_payload %.Self.44d, @Y, @Y(%Z1.facet) [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem0.690: type = rewrite_target %.9b6, element0 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.payload.9b6: <rewrite_target_payload> = rewrite_target_payload %.Self.44d, @Y, @Y(%Z1.facet) [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.690: type = rewrite_target %rewrite.payload.9b6, element0 [symbolic_self]
 // CHECK:STDOUT:   %Y_where.type.20b: type = facet_type <@Y, @Y(%Z1.facet) where %rewrite.elem0.690 = %empty_tuple.type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen.462: %Y.type.9fa = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %.1d8: <witness> = impl_self_witness %C.12a, @Y, @Y(%Z1.facet) [symbolic_self]
@@ -616,8 +616,8 @@ fn F() {
 // CHECK:STDOUT:   %Y.type: type = facet_type <@Y, @Y(%OuterParam)> [symbolic = %Y.type (constants.%Y.type.18d)]
 // CHECK:STDOUT:   %.Self.frozen.loc14_15.2: @C.as.Y.impl.%Y.type (%Y.type.18d) = symbolic_binding .Self [symbolic = %.Self.frozen.loc14_15.2 (constants.%.Self.frozen.60b)]
 // CHECK:STDOUT:   %.Self: @C.as.Y.impl.%Y.type (%Y.type.18d) = symbolic_binding .Self [symbolic = %.Self (constants.%.Self.c44)]
-// CHECK:STDOUT:   %.loc14_15.2: <rewrite_target_payload> = rewrite_target_payload %.Self, @Y, @Y(%OuterParam) [symbolic = %.loc14_15.2 (constants.%.874)]
-// CHECK:STDOUT:   %rewrite.elem0.loc14_15: type = rewrite_target %.loc14_15.2, element0 [symbolic = %rewrite.elem0.loc14_15 (constants.%rewrite.elem0.123)]
+// CHECK:STDOUT:   %rewrite.payload.loc14_15: <rewrite_target_payload> = rewrite_target_payload %.Self, @Y, @Y(%OuterParam) [symbolic = %rewrite.payload.loc14_15 (constants.%rewrite.payload.874)]
+// CHECK:STDOUT:   %rewrite.elem0.loc14_15: type = rewrite_target %rewrite.payload.loc14_15, element0 [symbolic = %rewrite.elem0.loc14_15 (constants.%rewrite.elem0.123)]
 // CHECK:STDOUT:   %Y_where.type: type = facet_type <@Y, @Y(%OuterParam) where %rewrite.elem0.loc14_15 = constants.%empty_tuple.type> [symbolic = %Y_where.type (constants.%Y_where.type.b7c)]
 // CHECK:STDOUT:   %.loc14_29: <witness> = impl_self_witness %C, @Y, @Y(%OuterParam) [symbolic = %.loc14_29 (constants.%.ccf)]
 // CHECK:STDOUT:   %Y.impl_witness.loc14_29.2: <witness> = impl_witness %Y.impl_witness_table, @C.as.Y.impl(%OuterParam) [symbolic = %Y.impl_witness.loc14_29.2 (constants.%Y.impl_witness.8a5)]
@@ -669,7 +669,7 @@ fn F() {
 // CHECK:STDOUT:     %Outer.G.decl: @Outer.%Outer.G.type (%Outer.G.type.76b) = fn_decl @Outer.G [symbolic = @Outer.%Outer.G (constants.%Outer.G.f92)] {
 // CHECK:STDOUT:       %H.patt.loc11_24.1: @Outer.G.%pattern_type (%pattern_type.356) = symbolic_binding_pattern H, 1 [symbolic = %H.patt.loc11_24.2 (constants.%H.patt.e14)]
 // CHECK:STDOUT:     } {
-// CHECK:STDOUT:       %.loc11_28.2: type = splice_block %.loc11_28.3 [symbolic = %Y_where.type (constants.%Y_where.type.b7c)] {
+// CHECK:STDOUT:       %.loc11_28.1: type = splice_block %.loc11_28.2 [symbolic = %Y_where.type (constants.%Y_where.type.b7c)] {
 // CHECK:STDOUT:         %.Self.frozen.loc11_24: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
 // CHECK:STDOUT:         %.loc11_26: type = specific_constant @Outer.%Y.decl, @Outer(constants.%OuterParam) [symbolic = %Y.type (constants.%Y.type.18d)]
 // CHECK:STDOUT:         %Y.ref: type = name_ref Y, %.loc11_26 [symbolic = %Y.type (constants.%Y.type.18d)]
@@ -680,15 +680,15 @@ fn F() {
 // CHECK:STDOUT:         %.loc11_34.1: type = converted %.Self.ref, %.Self.as_type [symbolic = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:         %.loc11_34.2: %Y.assoc_type.862 = specific_constant @T.%assoc0, @Y.WithSelf(constants.%OuterParam, constants.%.Self.frozen.60b) [symbolic = constants.%assoc0.203]
 // CHECK:STDOUT:         %T.ref: %Y.assoc_type.862 = name_ref T, %.loc11_34.2 [symbolic = constants.%assoc0.203]
-// CHECK:STDOUT:         %.loc11_34.3: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.frozen.60b, @Y, @Y(constants.%OuterParam) [symbolic = constants.%.53e]
-// CHECK:STDOUT:         %rewrite.elem0.loc11_34.1: type = rewrite_target %.loc11_34.3, element0 [symbolic = constants.%rewrite.elem0.b71]
+// CHECK:STDOUT:         %rewrite.payload.loc11_34.1: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.frozen.60b, @Y, @Y(constants.%OuterParam) [symbolic = constants.%rewrite.payload.53e]
+// CHECK:STDOUT:         %rewrite.elem0.loc11_34.1: type = rewrite_target %rewrite.payload.loc11_34.1, element0 [symbolic = constants.%rewrite.elem0.b71]
 // CHECK:STDOUT:         %.loc11_40.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:         %.loc11_40.2: type = converted %.loc11_40.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:         %rewrite.loc11_37.1 = requirement_rewrite %rewrite.elem0.loc11_34.1, %.loc11_40.2 [concrete]
-// CHECK:STDOUT:         %.loc11_34.4: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.c44, @Y, @Y(constants.%OuterParam) [symbolic = constants.%.874]
-// CHECK:STDOUT:         %rewrite.elem0.loc11_34.2: type = rewrite_target %.loc11_34.4, element0 [symbolic = constants.%rewrite.elem0.123]
+// CHECK:STDOUT:         %rewrite.payload.loc11_34.2: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.c44, @Y, @Y(constants.%OuterParam) [symbolic = constants.%rewrite.payload.874]
+// CHECK:STDOUT:         %rewrite.elem0.loc11_34.2: type = rewrite_target %rewrite.payload.loc11_34.2, element0 [symbolic = constants.%rewrite.elem0.123]
 // CHECK:STDOUT:         %rewrite.loc11_37.2 = requirement_rewrite %rewrite.elem0.loc11_34.2, %.loc11_40.2 [concrete]
-// CHECK:STDOUT:         %.loc11_28.3: type = where_expr [symbolic = %Y_where.type (constants.%Y_where.type.b7c)] {
+// CHECK:STDOUT:         %.loc11_28.2: type = where_expr [symbolic = %Y_where.type (constants.%Y_where.type.b7c)] {
 // CHECK:STDOUT:           %base_facet_type = requirement_base_facet_type %Y.ref [concrete]
 // CHECK:STDOUT:           %rewrite.loc11_37.2 = requirement_rewrite %rewrite.elem0.loc11_34.2, %.loc11_40.2 [concrete]
 // CHECK:STDOUT:         }
@@ -708,15 +708,15 @@ fn F() {
 // CHECK:STDOUT:       %.loc14_21.1: type = converted %.Self.ref, %.Self.as_type [symbolic = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %.loc14_21.2: %Y.assoc_type.862 = specific_constant @T.%assoc0, @Y.WithSelf(constants.%OuterParam, constants.%.Self.frozen.60b) [symbolic = constants.%assoc0.203]
 // CHECK:STDOUT:       %T.ref: %Y.assoc_type.862 = name_ref T, %.loc14_21.2 [symbolic = constants.%assoc0.203]
-// CHECK:STDOUT:       %.loc14_21.3: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.frozen.60b, @Y, @Y(constants.%OuterParam) [symbolic = constants.%.53e]
-// CHECK:STDOUT:       %rewrite.elem0.loc14_21.1: type = rewrite_target %.loc14_21.3, element0 [symbolic = constants.%rewrite.elem0.b71]
+// CHECK:STDOUT:       %rewrite.payload.loc14_21.1: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.frozen.60b, @Y, @Y(constants.%OuterParam) [symbolic = constants.%rewrite.payload.53e]
+// CHECK:STDOUT:       %rewrite.elem0.loc14_21.1: type = rewrite_target %rewrite.payload.loc14_21.1, element0 [symbolic = constants.%rewrite.elem0.b71]
 // CHECK:STDOUT:       %.loc14_27.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:       %.loc14_27.2: type = converted %.loc14_27.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:       %rewrite.loc14_24.1 = requirement_rewrite %rewrite.elem0.loc14_21.1, %.loc14_27.2 [concrete]
-// CHECK:STDOUT:       %.loc14_21.4: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.c44, @Y, @Y(constants.%OuterParam) [symbolic = constants.%.874]
-// CHECK:STDOUT:       %rewrite.elem0.loc14_21.2: type = rewrite_target %.loc14_21.4, element0 [symbolic = constants.%rewrite.elem0.123]
+// CHECK:STDOUT:       %rewrite.payload.loc14_21.2: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.c44, @Y, @Y(constants.%OuterParam) [symbolic = constants.%rewrite.payload.874]
+// CHECK:STDOUT:       %rewrite.elem0.loc14_21.2: type = rewrite_target %rewrite.payload.loc14_21.2, element0 [symbolic = constants.%rewrite.elem0.123]
 // CHECK:STDOUT:       %rewrite.loc14_24.2 = requirement_rewrite %rewrite.elem0.loc14_21.2, %.loc14_27.2 [concrete]
-// CHECK:STDOUT:       %.loc14_15.1: type = where_expr [symbolic = %Y_where.type (constants.%Y_where.type.b7c)] {
+// CHECK:STDOUT:       %.loc14_15: type = where_expr [symbolic = %Y_where.type (constants.%Y_where.type.b7c)] {
 // CHECK:STDOUT:         %base_facet_type = requirement_base_facet_type %Y.ref [concrete]
 // CHECK:STDOUT:         %rewrite.loc14_24.2 = requirement_rewrite %rewrite.elem0.loc14_21.2, %.loc14_27.2 [concrete]
 // CHECK:STDOUT:       }
@@ -742,8 +742,8 @@ fn F() {
 // CHECK:STDOUT:   %Y.type: type = facet_type <@Y, @Y(%OuterParam)> [symbolic = %Y.type (constants.%Y.type.18d)]
 // CHECK:STDOUT:   %.Self.frozen.loc11_28.1: @Outer.G.%Y.type (%Y.type.18d) = symbolic_binding .Self [symbolic = %.Self.frozen.loc11_28.1 (constants.%.Self.frozen.60b)]
 // CHECK:STDOUT:   %.Self: @Outer.G.%Y.type (%Y.type.18d) = symbolic_binding .Self [symbolic = %.Self (constants.%.Self.c44)]
-// CHECK:STDOUT:   %.loc11_28.1: <rewrite_target_payload> = rewrite_target_payload %.Self, @Y, @Y(%OuterParam) [symbolic = %.loc11_28.1 (constants.%.874)]
-// CHECK:STDOUT:   %rewrite.elem0.loc11_28: type = rewrite_target %.loc11_28.1, element0 [symbolic = %rewrite.elem0.loc11_28 (constants.%rewrite.elem0.123)]
+// CHECK:STDOUT:   %rewrite.payload.loc11_28: <rewrite_target_payload> = rewrite_target_payload %.Self, @Y, @Y(%OuterParam) [symbolic = %rewrite.payload.loc11_28 (constants.%rewrite.payload.874)]
+// CHECK:STDOUT:   %rewrite.elem0.loc11_28: type = rewrite_target %rewrite.payload.loc11_28, element0 [symbolic = %rewrite.elem0.loc11_28 (constants.%rewrite.elem0.123)]
 // CHECK:STDOUT:   %Y_where.type: type = facet_type <@Y, @Y(%OuterParam) where %rewrite.elem0.loc11_28 = constants.%empty_tuple.type> [symbolic = %Y_where.type (constants.%Y_where.type.b7c)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %Y_where.type [symbolic = %pattern_type (constants.%pattern_type.356)]
 // CHECK:STDOUT:   %H.patt.loc11_24.2: @Outer.G.%pattern_type (%pattern_type.356) = symbolic_binding_pattern H, 1 [symbolic = %H.patt.loc11_24.2 (constants.%H.patt.e14)]
@@ -845,7 +845,7 @@ fn F() {
 // CHECK:STDOUT:   %Y.type => constants.%Y.type.18d
 // CHECK:STDOUT:   %.Self.frozen.loc11_28.1 => constants.%.Self.frozen.60b
 // CHECK:STDOUT:   %.Self => constants.%.Self.c44
-// CHECK:STDOUT:   %.loc11_28.1 => constants.%.874
+// CHECK:STDOUT:   %rewrite.payload.loc11_28 => constants.%rewrite.payload.874
 // CHECK:STDOUT:   %rewrite.elem0.loc11_28 => constants.%rewrite.elem0.123
 // CHECK:STDOUT:   %Y_where.type => constants.%Y_where.type.b7c
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.356
@@ -861,7 +861,7 @@ fn F() {
 // CHECK:STDOUT:   %Y.type => constants.%Y.type.18d
 // CHECK:STDOUT:   %.Self.frozen.loc14_15.2 => constants.%.Self.frozen.60b
 // CHECK:STDOUT:   %.Self => constants.%.Self.c44
-// CHECK:STDOUT:   %.loc14_15.2 => constants.%.874
+// CHECK:STDOUT:   %rewrite.payload.loc14_15 => constants.%rewrite.payload.874
 // CHECK:STDOUT:   %rewrite.elem0.loc14_15 => constants.%rewrite.elem0.123
 // CHECK:STDOUT:   %Y_where.type => constants.%Y_where.type.b7c
 // CHECK:STDOUT:   %.loc14_29 => constants.%.ccf
@@ -909,7 +909,7 @@ fn F() {
 // CHECK:STDOUT:   %Y.type => constants.%Y.type.9fa
 // CHECK:STDOUT:   %.Self.frozen.loc14_15.2 => constants.%.Self.frozen.462
 // CHECK:STDOUT:   %.Self => constants.%.Self.44d
-// CHECK:STDOUT:   %.loc14_15.2 => constants.%.9b6
+// CHECK:STDOUT:   %rewrite.payload.loc14_15 => constants.%rewrite.payload.9b6
 // CHECK:STDOUT:   %rewrite.elem0.loc14_15 => constants.%rewrite.elem0.690
 // CHECK:STDOUT:   %Y_where.type => constants.%Y_where.type.20b
 // CHECK:STDOUT:   %.loc14_29 => constants.%.1d8
@@ -931,7 +931,7 @@ fn F() {
 // CHECK:STDOUT:   %Y.type => constants.%Y.type.9fa
 // CHECK:STDOUT:   %.Self.frozen.loc11_28.1 => constants.%.Self.frozen.462
 // CHECK:STDOUT:   %.Self => constants.%.Self.44d
-// CHECK:STDOUT:   %.loc11_28.1 => constants.%.9b6
+// CHECK:STDOUT:   %rewrite.payload.loc11_28 => constants.%rewrite.payload.9b6
 // CHECK:STDOUT:   %rewrite.elem0.loc11_28 => constants.%rewrite.elem0.690
 // CHECK:STDOUT:   %Y_where.type => constants.%Y_where.type.20b
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.d0b

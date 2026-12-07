@@ -100,7 +100,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %assoc1.e83: %DivWith.assoc_type.64f = assoc_entity element1, imports.%Core.import_ref.1e3 [concrete]
 // CHECK:STDOUT:   %DivWith.impl_witness.260: <witness> = impl_witness @C.as.DivWith.impl.%DivWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.4a7: type = pattern_type %C [concrete]
-// CHECK:STDOUT:   %.79c3: Core.Form = init_form %C [concrete]
+// CHECK:STDOUT:   %.79c: Core.Form = init_form %C [concrete]
 // CHECK:STDOUT:   %return.param_patt.415: %pattern_type.4a7 = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.340: %pattern_type.4a7 = return_slot_pattern %return.param_patt.415, %C [concrete]
 // CHECK:STDOUT:   %C.as.DivWith.impl.Op.type: type = fn_type @C.as.DivWith.impl.Op [concrete]
@@ -449,7 +449,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %a.patt.loc63_32.2 => constants.%a.patt.a30
 // CHECK:STDOUT:   %b.param_patt.loc63_38.2 => constants.%b.param_patt.45f
 // CHECK:STDOUT:   %b.patt.loc63_38.2 => constants.%b.patt.562
-// CHECK:STDOUT:   %.loc63_46.2 => constants.%.79c3
+// CHECK:STDOUT:   %.loc63_46.2 => constants.%.79c
 // CHECK:STDOUT:   %return.param_patt.loc63_46.2 => constants.%return.param_patt.415
 // CHECK:STDOUT:   %return.patt.loc63_43.2 => constants.%return.patt.340
 // CHECK:STDOUT:
