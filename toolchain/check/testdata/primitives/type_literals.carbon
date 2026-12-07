@@ -109,7 +109,7 @@ var test_i4: i4;
 // CHECK:STDERR:        ·                  ┃        [IntWidthNotMultipleOf8]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ min_prelude/parts/int.carbon:11:9
+// CHECK:STDERR:        ╭─┤ min_prelude/parts/int.carbon:12:9
 // CHECK:STDERR: ->     │   adapt MakeInt(N);
 // CHECK:STDERR:        ·         ┳━━━━━━━━━
 // CHECK:STDERR:        ·         ┗━━┫ error: integer type width of 1000000000 is greater than the maximum
