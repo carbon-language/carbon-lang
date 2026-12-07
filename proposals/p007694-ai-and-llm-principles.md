@@ -195,7 +195,7 @@ would also be expected to spot check.
 
 This requirement is key to ensuring that contributions do not become
 _extractive_ -- contributors need to invest their energy and effort into
-reading all parts of a contribution that they expect others in the community to
+reading and understanding all parts of a contribution that they expect others in the community to
 invest energy and effort into reading.
 
 ### No AI-generated media (art, images, videos, audio, etc.)
