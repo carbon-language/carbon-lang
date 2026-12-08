@@ -178,8 +178,6 @@ fn Test(generic T: (type, HasSubobjectDestruction)) {
 // --- fail_tuple_access_with_facet_type_second.carbon
 library "[[@TEST_NAME]]";
 
-// TODO: add `TupleAccess` to `IsBuiltinWithSubobjectDestruction`.
-
 class HasSubobjectDestruction {}
 
 fn Test(generic T: (HasSubobjectDestruction, type)) {
@@ -256,17 +254,15 @@ class C {
 // --- fail_todo_prelude_without_destroy_blanket_impl.carbon
 package Core library "[[@TEST_NAME]]";
 
-// `Destroy` is missing its blanket impl, so `GetDestroyFormat` can't
-// determine the destroy format for types that should have trivial
-// destruction.
-//
-// TODO: signal that the blanket impl is missing instead of MissingImplForCoreDestroyOp.
+// TODO: add diagnostic to communicate that `GetDestroyFormat` can't
+// determine the destroy format because there isn't a blanket impl for
+// `Destroy`.
 
 interface SubobjectDestroy {
   fn Op(ref self);
 }
 
-// TODO: rename to `TrivialDestroy` when `require impls` adds a witness table entry.
+// TODO: rename to `Destroy` when `require impls` adds a witness table entry.
 interface DestroyImpl {
   fn Op(ref self);
 }
@@ -301,16 +297,14 @@ fn F() {
 // --- todo_fail_prelude_without_trivial_destroy_interface.carbon
 package Core library "[[@TEST_NAME]]";
 
-// `TrivialDestroy` is missing, so `GetDestroyFormat` can't determine the
-// destroy format for types that should have trivial destruction.
-//
-// TODO: add diagnostic.
+// TODO: add diagnostic to communicate that `GetDestroyFormat` can't
+// determine the destroy format because `TrivialDestroy` is missing.
 
 interface SubobjectDestroy {
   fn Op(ref self);
 }
 
-// TODO: rename to `TrivialDestroy` when `require impls` adds a witness table entry.
+// TODO: rename to `Destroy` when `require impls` adds a witness table entry.
 interface DestroyImpl {
   fn Op(ref self);
 }

@@ -193,8 +193,6 @@ fn Test(generic T: (type, HasTrivialDestruction)) {
 // --- fail_tuple_access_with_facet_type_second.carbon
 library "[[@TEST_NAME]]";
 
-// TODO: add `TupleAccess` to `IsBuiltinWithTrivialDestruction`.
-
 class HasTrivialDestruction {}
 
 fn Test(generic T: (HasTrivialDestruction, type)) {
