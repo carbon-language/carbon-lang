@@ -87,7 +87,7 @@ int UseB() { return Carbon::Other::Identity(4); }
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !45
 // CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !45
-// CHECK:STDOUT:   call void @_CIdentity__carbon_thunk.Other(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   call void @"_CIdentity:cpp_thunk.Other"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
 // CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
@@ -95,7 +95,7 @@ int UseB() { return Carbon::Other::Identity(4); }
 // CHECK:STDOUT: declare i32 @_CIdentity.Other(i32)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CIdentity__carbon_thunk.Other(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !37 {
+// CHECK:STDOUT: define linkonce_odr void @"_CIdentity:cpp_thunk.Other"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !37 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Identity.call = call i32 @_CIdentity.Other(i32 %_), !dbg !40
 // CHECK:STDOUT:   store i32 %Identity.call, ptr %_1, align 4, !dbg !40
@@ -118,7 +118,7 @@ int UseB() { return Carbon::Other::Identity(4); }
 // CHECK:STDOUT: !34 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !33, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
 // CHECK:STDOUT: !35 = !{null, !22, !22}
 // CHECK:STDOUT: !36 = !DISubroutineType(types: !35)
-// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "Identity__carbon_thunk", linkageName: "_CIdentity__carbon_thunk.Other", scope: null, file: !20, line: 4, type: !36, spFlags: DISPFlagDefinition, unit: !34, retainedNodes: !41)
+// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "Identity", linkageName: "_CIdentity:cpp_thunk.Other", scope: null, file: !20, line: 4, type: !36, spFlags: DISPFlagDefinition, unit: !34, retainedNodes: !41)
 // CHECK:STDOUT: !38 = !DILocalVariable(arg: 1, scope: !37, type: !22)
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 2, scope: !37, type: !22)
 // CHECK:STDOUT: !40 = !DILocation(line: 4, column: 1, scope: !37)
@@ -154,7 +154,7 @@ int UseB() { return Carbon::Other::Identity(4); }
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !45
 // CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !45
-// CHECK:STDOUT:   call void @_CIdentity__carbon_thunk.Other(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   call void @"_CIdentity:cpp_thunk.Other"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
 // CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
@@ -162,7 +162,7 @@ int UseB() { return Carbon::Other::Identity(4); }
 // CHECK:STDOUT: declare i32 @_CIdentity.Other(i32)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CIdentity__carbon_thunk.Other(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !54 {
+// CHECK:STDOUT: define linkonce_odr void @"_CIdentity:cpp_thunk.Other"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #2 !dbg !54 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Identity.call = call i32 @_CIdentity.Other(i32 %_), !dbg !57
 // CHECK:STDOUT:   store i32 %Identity.call, ptr %_1, align 4, !dbg !57
@@ -195,7 +195,7 @@ int UseB() { return Carbon::Other::Identity(4); }
 // CHECK:STDOUT: !51 = !{!50, !44, i64 0}
 // CHECK:STDOUT: !52 = !DIFile(filename: "b.carbon", directory: "")
 // CHECK:STDOUT: !53 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !52, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "Identity__carbon_thunk", linkageName: "_CIdentity__carbon_thunk.Other", scope: null, file: !20, line: 4, type: !36, spFlags: DISPFlagDefinition, unit: !53, retainedNodes: !58)
+// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "Identity", linkageName: "_CIdentity:cpp_thunk.Other", scope: null, file: !20, line: 4, type: !36, spFlags: DISPFlagDefinition, unit: !53, retainedNodes: !58)
 // CHECK:STDOUT: !55 = !DILocalVariable(arg: 1, scope: !54, type: !22)
 // CHECK:STDOUT: !56 = !DILocalVariable(arg: 2, scope: !54, type: !22)
 // CHECK:STDOUT: !57 = !DILocation(line: 4, column: 1, scope: !54)

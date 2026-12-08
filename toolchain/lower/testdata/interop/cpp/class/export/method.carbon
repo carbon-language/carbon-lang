@@ -93,7 +93,7 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !45
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.A.Main(ptr noundef nonnull align 1 %this1)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.A.Main"(ptr noundef nonnull align 1 %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -123,7 +123,7 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.A.Main(ptr noundef nonnull align 1 %self) #6 !dbg !37 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.A.Main"(ptr noundef nonnull align 1 %self) #6 !dbg !37 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.A.Main(ptr %self), !dbg !39
 // CHECK:STDOUT:   ret void, !dbg !39
@@ -156,7 +156,7 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: !34 = !DILocalVariable(arg: 1, scope: !33, type: !24)
 // CHECK:STDOUT: !35 = !DILocation(line: 5, column: 1, scope: !33)
 // CHECK:STDOUT: !36 = !{!34}
-// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk.A.Main", scope: null, file: !22, line: 6, type: !26, spFlags: DISPFlagDefinition, unit: !23, retainedNodes: !40)
+// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.A.Main", scope: null, file: !22, line: 6, type: !26, spFlags: DISPFlagDefinition, unit: !23, retainedNodes: !40)
 // CHECK:STDOUT: !38 = !DILocalVariable(arg: 1, scope: !37, type: !24)
 // CHECK:STDOUT: !39 = !DILocation(line: 6, column: 3, scope: !37)
 // CHECK:STDOUT: !40 = !{!38}
@@ -207,7 +207,7 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !90
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !90
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.ArgsA.Main(ptr noundef nonnull align 1 %this1, i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.ArgsA.Main"(ptr noundef nonnull align 1 %this1, i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
 // CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
@@ -238,7 +238,7 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.ArgsA.Main(ptr noundef nonnull align 1 %self, i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #6 !dbg !77 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.ArgsA.Main"(ptr noundef nonnull align 1 %self, i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #6 !dbg !77 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %ArgsA.F.call = call i32 @_CF.ArgsA.Main(ptr %self, i32 %_), !dbg !81
 // CHECK:STDOUT:   store i32 %ArgsA.F.call, ptr %_1, align 4, !dbg !81
@@ -297,7 +297,7 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: !74 = !DILocalVariable(arg: 1, scope: !73, type: !24)
 // CHECK:STDOUT: !75 = !DILocation(line: 5, column: 1, scope: !73)
 // CHECK:STDOUT: !76 = !{!74}
-// CHECK:STDOUT: !77 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk.ArgsA.Main", scope: null, file: !53, line: 6, type: !59, spFlags: DISPFlagDefinition, unit: !54, retainedNodes: !82)
+// CHECK:STDOUT: !77 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.ArgsA.Main", scope: null, file: !53, line: 6, type: !59, spFlags: DISPFlagDefinition, unit: !54, retainedNodes: !82)
 // CHECK:STDOUT: !78 = !DILocalVariable(arg: 1, scope: !77, type: !24)
 // CHECK:STDOUT: !79 = !DILocalVariable(arg: 2, scope: !77, type: !55)
 // CHECK:STDOUT: !80 = !DILocalVariable(arg: 3, scope: !77, type: !55)
@@ -326,7 +326,7 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_ZN6Carbon4Main7StaticA1FEv() #1 align 2 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.StaticA.Main()
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.StaticA.Main"()
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -343,7 +343,7 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.StaticA.Main() #4 !dbg !101 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.StaticA.Main"() #4 !dbg !101 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.StaticA.Main(), !dbg !102
 // CHECK:STDOUT:   ret void, !dbg !102
@@ -390,7 +390,7 @@ fn CallCallF() { Cpp.CallStaticF(); }
 // CHECK:STDOUT: !98 = !DILocalVariable(arg: 1, scope: !97, type: !24)
 // CHECK:STDOUT: !99 = !DILocation(line: 5, column: 1, scope: !97)
 // CHECK:STDOUT: !100 = !{!98}
-// CHECK:STDOUT: !101 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk.StaticA.Main", scope: null, file: !91, line: 6, type: !94, spFlags: DISPFlagDefinition, unit: !92)
+// CHECK:STDOUT: !101 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.StaticA.Main", scope: null, file: !91, line: 6, type: !94, spFlags: DISPFlagDefinition, unit: !92)
 // CHECK:STDOUT: !102 = !DILocation(line: 6, column: 3, scope: !101)
 // CHECK:STDOUT: !103 = distinct !DISubprogram(name: "CallCallF", linkageName: "_CCallCallF.Main", scope: null, file: !91, line: 15, type: !94, spFlags: DISPFlagDefinition, unit: !92)
 // CHECK:STDOUT: !104 = !DILocation(line: 15, column: 18, scope: !103)

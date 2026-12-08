@@ -231,7 +231,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.Final.Main(ptr noundef nonnull align 8 dereferenceable(8) %self) #7 !dbg !51 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Final.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self) #7 !dbg !51 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.Final.Main(ptr %self), !dbg !53
 // CHECK:STDOUT:   ret void, !dbg !53
@@ -262,7 +262,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.Base.Main(ptr noundef nonnull align 8 dereferenceable(8) %self) #7 !dbg !68 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Base.Main"(ptr noundef nonnull align 8 dereferenceable(8) %self) #7 !dbg !68 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.Base.Main(ptr %self), !dbg !70
 // CHECK:STDOUT:   ret void, !dbg !70
@@ -312,7 +312,7 @@ void delete_new_Base() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !4
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.Final.Main(ptr noundef nonnull align 8 dereferenceable(8) %this1)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Final.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -345,7 +345,7 @@ void delete_new_Base() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !6
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.Base.Main(ptr noundef nonnull align 8 dereferenceable(8) %this1)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Base.Main"(ptr noundef nonnull align 8 dereferenceable(8) %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -421,7 +421,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: !48 = !DILocalVariable(arg: 1, scope: !47, type: !31)
 // CHECK:STDOUT: !49 = !DILocation(line: 12, column: 1, scope: !47)
 // CHECK:STDOUT: !50 = !{!48}
-// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk.Final.Main", scope: null, file: !29, line: 14, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !54)
+// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Final.Main", scope: null, file: !29, line: 14, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !54)
 // CHECK:STDOUT: !52 = !DILocalVariable(arg: 1, scope: !51, type: !31)
 // CHECK:STDOUT: !53 = !DILocation(line: 14, column: 3, scope: !51)
 // CHECK:STDOUT: !54 = !{!52}
@@ -437,7 +437,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: !65 = !DILocalVariable(arg: 1, scope: !64, type: !31)
 // CHECK:STDOUT: !66 = !DILocation(line: 17, column: 1, scope: !64)
 // CHECK:STDOUT: !67 = !{!65}
-// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk.Base.Main", scope: null, file: !29, line: 19, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !71)
+// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Base.Main", scope: null, file: !29, line: 19, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !71)
 // CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !31)
 // CHECK:STDOUT: !70 = !DILocation(line: 19, column: 3, scope: !68)
 // CHECK:STDOUT: !71 = !{!69}

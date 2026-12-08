@@ -110,3 +110,85 @@ void F() {
   Carbon::C<Carbon::A>::Make();
 }
 ''';
+
+// --- generic_class_multiple_specializations_distinct_methods.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {}
+class B {}
+
+class C(T: type) {
+  fn F(unused ref self) {}
+  fn G(unused ref self) {}
+}
+
+inline Cpp '''
+void F() {
+  Carbon::C<Carbon::A> a;
+  a.F();
+  Carbon::C<Carbon::B> b;
+  b.G();
+}
+''';
+
+// --- generic_class_multiple_specializations_same_method.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {
+  var n: i32;
+  impl as Core.Copy {
+    fn Op(self) -> Self {
+      return {.n = self.n};
+    }
+  }
+}
+
+class C(T: Core.Copy) {
+  var x: T;
+  fn Get(self) -> T {
+    return self.x;
+  }
+  fn Set(ref self, v: T) {
+    self.x = v;
+  }
+}
+
+inline Cpp '''
+void F() {
+  Carbon::C<int> a;
+  a.Set(1);
+  int x = a.Get();
+  (void)x;
+
+  Carbon::C<Carbon::A> b;
+  Carbon::A v;
+  v.n = 2;
+  b.Set(v);
+  Carbon::A r = b.Get();
+  (void)r;
+}
+''';
+
+// --- generic_class_multiple_specializations_static_method.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {}
+class B {}
+
+class C(T: type) {
+  fn Make() -> C(T) {
+    return {};
+  }
+}
+
+inline Cpp '''
+void F() {
+  Carbon::C<Carbon::A> a = Carbon::C<Carbon::A>::Make();
+  Carbon::C<Carbon::B> b = Carbon::C<Carbon::B>::Make();
+  (void)a;
+  (void)b;
+}
+''';

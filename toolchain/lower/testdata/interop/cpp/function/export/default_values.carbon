@@ -110,7 +110,7 @@ void CallF() {
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !3
 // CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !3
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.OtherFunction(i32 noundef %1)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.OtherFunction"(i32 noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -120,14 +120,14 @@ void CallF() {
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !3
 // CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !3
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.FirstFunction(i32 noundef %1)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.FirstFunction"(i32 noundef %1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CF.OtherFunction(i32)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.OtherFunction(i32 noundef %_) #2 !dbg !43 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.OtherFunction"(i32 noundef %_) #2 !dbg !43 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.OtherFunction(i32 %_), !dbg !45
 // CHECK:STDOUT:   ret void, !dbg !45
@@ -136,7 +136,7 @@ void CallF() {
 // CHECK:STDOUT: declare void @_CF.FirstFunction(i32)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.FirstFunction(i32 noundef %_) #2 !dbg !47 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.FirstFunction"(i32 noundef %_) #2 !dbg !47 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.FirstFunction(i32 %_), !dbg !49
 // CHECK:STDOUT:   ret void, !dbg !49
@@ -172,11 +172,11 @@ void CallF() {
 // CHECK:STDOUT: !34 = !DIFile(filename: "other_function.carbon", directory: "")
 // CHECK:STDOUT: !41 = !DIFile(filename: "basic.carbon", directory: "")
 // CHECK:STDOUT: !42 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !41, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk.OtherFunction", scope: null, file: !34, line: 2, type: !28, spFlags: DISPFlagDefinition, unit: !42, retainedNodes: !46)
+// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.OtherFunction", scope: null, file: !34, line: 2, type: !28, spFlags: DISPFlagDefinition, unit: !42, retainedNodes: !46)
 // CHECK:STDOUT: !44 = !DILocalVariable(arg: 1, scope: !43, type: !26)
 // CHECK:STDOUT: !45 = !DILocation(line: 2, column: 1, scope: !43)
 // CHECK:STDOUT: !46 = !{!44}
-// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk.FirstFunction", scope: null, file: !24, line: 2, type: !28, spFlags: DISPFlagDefinition, unit: !42, retainedNodes: !50)
+// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.FirstFunction", scope: null, file: !24, line: 2, type: !28, spFlags: DISPFlagDefinition, unit: !42, retainedNodes: !50)
 // CHECK:STDOUT: !48 = !DILocalVariable(arg: 1, scope: !47, type: !26)
 // CHECK:STDOUT: !49 = !DILocation(line: 2, column: 1, scope: !47)
 // CHECK:STDOUT: !50 = !{!48}

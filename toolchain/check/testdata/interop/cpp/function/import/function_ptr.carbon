@@ -347,7 +347,7 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @MyCallback__carbon_thunk(%_.param.loc9_41.1: ref %f32.3bc, %_.param.loc9_41.2: ref %i32) {
+// CHECK:STDOUT: fn @MyCallback.cpp_thunk(%_.param.loc9_41.1: ref %f32.3bc, %_.param.loc9_41.2: ref %i32) [cpp_thunk file.%MyCallback.decl] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %.loc9: %f32.3bc = acquire_value %_.param.loc9_41.1
@@ -616,7 +616,7 @@ fn F() {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @MyCallback__carbon_thunk(%_.param.loc9_41.1: ref %C, %_.param.loc9_41.2: ref %C) {
+// CHECK:STDOUT: fn @MyCallback.cpp_thunk(%_.param.loc9_41.1: ref %C, %_.param.loc9_41.2: ref %C) [cpp_thunk file.%MyCallback.decl] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %.loc9_41.1: ref %C = splice_block %_.param.loc9_41.2 {}

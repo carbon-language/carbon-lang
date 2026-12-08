@@ -114,8 +114,8 @@ fn G() -> i32 { return F(0 as i32, true); }
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T.67db0b.1 [template]
-// CHECK:STDOUT:   %.237: type = type_of_inst @F.%.loc4_48.3 [template]
-// CHECK:STDOUT:   %.f96: %.237 = splice_inst @F.%.loc4_48.3 [template]
+// CHECK:STDOUT:   %.237: type = type_of_inst @F.%n [template]
+// CHECK:STDOUT:   %.f96: %.237 = splice_inst @F.%n [template]
 // CHECK:STDOUT:   %.6c4: Core.Form = init_form %.237 [template]
 // CHECK:STDOUT:   %pattern_type.940: type = pattern_type %.237 [template]
 // CHECK:STDOUT:   %return.param_patt.bcf: %pattern_type.940 = out_param_pattern [template]
@@ -209,7 +209,7 @@ fn G() -> i32 { return F(0 as i32, true); }
 // CHECK:STDOUT:     %x.param_patt.loc4_25.1: @F.%pattern_type.loc4_25 (%pattern_type.51d) = value_param_pattern [template = %x.param_patt.loc4_25.2 (constants.%x.param_patt.91d)]
 // CHECK:STDOUT:     %x.patt.loc4_25.1: @F.%pattern_type.loc4_25 (%pattern_type.51d) = wrapper_binding_pattern x, %x.param_patt.loc4_25.1 [template = %x.patt.loc4_25.2 (constants.%x.patt.260)]
 // CHECK:STDOUT:     %return.param_patt.loc4_48.1: @F.%pattern_type.loc4_48 (%pattern_type.940) = out_param_pattern [template = %return.param_patt.loc4_48.2 (constants.%return.param_patt.bcf)]
-// CHECK:STDOUT:     %return.patt.loc4_48.1: @F.%pattern_type.loc4_48 (%pattern_type.940) = return_slot_pattern %return.param_patt.loc4_48.1, %.loc4_48.7 [template = %return.patt.loc4_48.2 (constants.%return.patt.690)]
+// CHECK:STDOUT:     %return.patt.loc4_48.1: @F.%pattern_type.loc4_48 (%pattern_type.940) = return_slot_pattern %return.param_patt.loc4_48.1, %.loc4_48.6 [template = %return.patt.loc4_48.2 (constants.%return.patt.690)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc4_18.1: type = splice_block %.loc4_18.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -219,10 +219,10 @@ fn G() -> i32 { return F(0 as i32, true); }
 // CHECK:STDOUT:     %x.param: @F.%T.loc4_16.1 (%T.67db0b.1) = value_param call_param0
 // CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc4_16.2 [template = %T.loc4_16.1 (constants.%T.67db0b.1)]
 // CHECK:STDOUT:     %x: @F.%T.loc4_16.1 (%T.67db0b.1) = wrapper_binding x, %x.param
-// CHECK:STDOUT:     %.loc4_48.7: type = type_literal constants.%.237 [template = %.loc4_48.4 (constants.%.237)]
-// CHECK:STDOUT:     %.loc4_48.8: Core.Form = init_form %.loc4_48.7 [template = %.loc4_48.6 (constants.%.6c4)]
-// CHECK:STDOUT:     %return.param: ref @F.%.loc4_48.4 (%.237) = out_param call_param1
-// CHECK:STDOUT:     %return: ref @F.%.loc4_48.4 (%.237) = return_slot %return.param
+// CHECK:STDOUT:     %.loc4_48.6: type = type_literal constants.%.237 [template = %.loc4_48.3 (constants.%.237)]
+// CHECK:STDOUT:     %.loc4_48.7: Core.Form = init_form %.loc4_48.6 [template = %.loc4_48.5 (constants.%.6c4)]
+// CHECK:STDOUT:     %return.param: ref @F.%.loc4_48.3 (%.237) = out_param call_param1
+// CHECK:STDOUT:     %return: ref @F.%.loc4_48.3 (%.237) = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -235,24 +235,24 @@ fn G() -> i32 { return F(0 as i32, true); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc4_25: <witness> = require_complete_type %T.loc4_16.1 [template = %require_complete.loc4_25 (constants.%require_complete.944)]
-// CHECK:STDOUT:   %.loc4_48.3: <instruction> = access_member_action %x.ref, n [template]
-// CHECK:STDOUT:   %.loc4_48.4: type = type_of_inst %.loc4_48.3 [template = %.loc4_48.4 (constants.%.237)]
-// CHECK:STDOUT:   %.loc4_48.5: @F.%.loc4_48.4 (%.237) = splice_inst %.loc4_48.3 [template = %.loc4_48.5 (constants.%.f96)]
-// CHECK:STDOUT:   %.loc4_48.6: Core.Form = init_form %.loc4_48.4 [template = %.loc4_48.6 (constants.%.6c4)]
-// CHECK:STDOUT:   %pattern_type.loc4_48: type = pattern_type %.loc4_48.4 [template = %pattern_type.loc4_48 (constants.%pattern_type.940)]
+// CHECK:STDOUT:   %n: <instruction> = access_member_action %x.ref, n [template]
+// CHECK:STDOUT:   %.loc4_48.3: type = type_of_inst %n [template = %.loc4_48.3 (constants.%.237)]
+// CHECK:STDOUT:   %.loc4_48.4: @F.%.loc4_48.3 (%.237) = splice_inst %n [template = %.loc4_48.4 (constants.%.f96)]
+// CHECK:STDOUT:   %.loc4_48.5: Core.Form = init_form %.loc4_48.3 [template = %.loc4_48.5 (constants.%.6c4)]
+// CHECK:STDOUT:   %pattern_type.loc4_48: type = pattern_type %.loc4_48.3 [template = %pattern_type.loc4_48 (constants.%pattern_type.940)]
 // CHECK:STDOUT:   %return.param_patt.loc4_48.2: @F.%pattern_type.loc4_48 (%pattern_type.940) = out_param_pattern [template = %return.param_patt.loc4_48.2 (constants.%return.param_patt.bcf)]
-// CHECK:STDOUT:   %return.patt.loc4_48.2: @F.%pattern_type.loc4_48 (%pattern_type.940) = return_slot_pattern %return.param_patt.loc4_48.2, %.loc4_48.4 [template = %return.patt.loc4_48.2 (constants.%return.patt.690)]
-// CHECK:STDOUT:   %require_complete.loc4_48: <witness> = require_complete_type %.loc4_48.4 [template = %require_complete.loc4_48 (constants.%require_complete.b43)]
+// CHECK:STDOUT:   %return.patt.loc4_48.2: @F.%pattern_type.loc4_48 (%pattern_type.940) = return_slot_pattern %return.param_patt.loc4_48.2, %.loc4_48.3 [template = %return.patt.loc4_48.2 (constants.%return.patt.690)]
+// CHECK:STDOUT:   %require_complete.loc4_48: <witness> = require_complete_type %.loc4_48.3 [template = %require_complete.loc4_48 (constants.%require_complete.b43)]
 // CHECK:STDOUT:   %.loc4_50.3: <instruction> = convert_to_category_action %.loc4_48.2, element10 [template]
-// CHECK:STDOUT:   %.loc4_50.4: @F.%.loc4_48.4 (%.237) = splice_inst %.loc4_50.3 [template = %.loc4_50.4 (constants.%.458)]
+// CHECK:STDOUT:   %.loc4_50.4: @F.%.loc4_48.3 (%.237) = splice_inst %.loc4_50.3 [template = %.loc4_50.4 (constants.%.458)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%x.param: @F.%T.loc4_16.1 (%T.67db0b.1)) -> out %return.param: @F.%.loc4_48.4 (%.237) [deduced] {
+// CHECK:STDOUT:   fn(%x.param: @F.%T.loc4_16.1 (%T.67db0b.1)) -> out %return.param: @F.%.loc4_48.3 (%.237) [deduced] {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref: @F.%T.loc4_16.1 (%T.67db0b.1) = name_ref x, %x
-// CHECK:STDOUT:     %.loc4_48.1: type = type_of_inst %.loc4_48.3 [template = %.loc4_48.4 (constants.%.237)]
-// CHECK:STDOUT:     %.loc4_48.2: @F.%.loc4_48.4 (%.237) = splice_inst %.loc4_48.3 [template = %.loc4_48.5 (constants.%.f96)]
-// CHECK:STDOUT:     %.loc4_50.1: @F.%.loc4_48.4 (%.237) = splice_block %.loc4_50.2 [template = %.loc4_50.4 (constants.%.458)] {
-// CHECK:STDOUT:       %.loc4_50.2: @F.%.loc4_48.4 (%.237) = splice_inst %.loc4_50.3 [template = %.loc4_50.4 (constants.%.458)]
+// CHECK:STDOUT:     %.loc4_48.1: type = type_of_inst %n [template = %.loc4_48.3 (constants.%.237)]
+// CHECK:STDOUT:     %.loc4_48.2: @F.%.loc4_48.3 (%.237) = splice_inst %n [template = %.loc4_48.4 (constants.%.f96)]
+// CHECK:STDOUT:     %.loc4_50.1: @F.%.loc4_48.3 (%.237) = splice_block %.loc4_50.2 [template = %.loc4_50.4 (constants.%.458)] {
+// CHECK:STDOUT:       %.loc4_50.2: @F.%.loc4_48.3 (%.237) = splice_inst %.loc4_50.3 [template = %.loc4_50.4 (constants.%.458)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     return %.loc4_50.1 to %return.param
 // CHECK:STDOUT:   }
@@ -275,10 +275,10 @@ fn G() -> i32 { return F(0 as i32, true); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc4_25 => constants.%complete_type.31e
-// CHECK:STDOUT:   %.loc4_48.3 => constants.%inst.splice_block.426619.1
-// CHECK:STDOUT:   %.loc4_48.4 => constants.%i32
-// CHECK:STDOUT:   %.loc4_48.5 => <not constant>
-// CHECK:STDOUT:   %.loc4_48.6 => constants.%.0b3
+// CHECK:STDOUT:   %n => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc4_48.3 => constants.%i32
+// CHECK:STDOUT:   %.loc4_48.4 => <not constant>
+// CHECK:STDOUT:   %.loc4_48.5 => constants.%.0b3
 // CHECK:STDOUT:   %pattern_type.loc4_48 => constants.%pattern_type.d94
 // CHECK:STDOUT:   %return.param_patt.loc4_48.2 => constants.%return.param_patt.299
 // CHECK:STDOUT:   %return.patt.loc4_48.2 => constants.%return.patt.6fa
@@ -296,10 +296,10 @@ fn G() -> i32 { return F(0 as i32, true); }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc4_25 => constants.%complete_type.ed1
-// CHECK:STDOUT:   %.loc4_48.3 => constants.%inst.splice_block.426619.3
-// CHECK:STDOUT:   %.loc4_48.4 => bool
-// CHECK:STDOUT:   %.loc4_48.5 => <not constant>
-// CHECK:STDOUT:   %.loc4_48.6 => constants.%.f34
+// CHECK:STDOUT:   %n => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc4_48.3 => bool
+// CHECK:STDOUT:   %.loc4_48.4 => <not constant>
+// CHECK:STDOUT:   %.loc4_48.5 => constants.%.f34
 // CHECK:STDOUT:   %pattern_type.loc4_48 => constants.%pattern_type.831
 // CHECK:STDOUT:   %return.param_patt.loc4_48.2 => constants.%return.param_patt.5a1
 // CHECK:STDOUT:   %return.patt.loc4_48.2 => constants.%return.patt.c0c
