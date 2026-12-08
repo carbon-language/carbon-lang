@@ -1942,7 +1942,8 @@ static auto DoesFunctionRequireTemplate(Context& context,
 
   // If the function doesn't add any additional generic bindings on top of the
   // enclosing scope, then no template is needed.
-  return bindings.size() != scope_specific_args.size();
+  CARBON_CHECK(bindings.size() >= scope_specific_args.size());
+  return bindings.size() > scope_specific_args.size();
 }
 
 // Creates a `clang::FunctionTemplateDecl` for a generic Carbon function.
@@ -1973,37 +1974,6 @@ static auto ExportGenericFunctionToCpp(Context& context, SemIR::LocId loc_id,
   return template_decl;
 }
 
-// Makes a specific for `generic_id` with as many arguments as possible filled
-// in from `scope_specific_id`.
-//
-// For example, given `class C(T: type) { fn F() {} }`, if `generic_id` is the
-// generic for `F`, and `scope_specific_id` is for `C`, with an argument of
-// `i32`, this would create a specific for `F` with an argument of `i32`. If
-// `F` had additional generic bindings, they would match the self specific.
-static auto MakeSpecificFromScopeSpecific(Context& context, SemIR::LocId loc_id,
-                                          SemIR::GenericId generic_id,
-                                          SemIR::SpecificId scope_specific_id)
-    -> SemIR::SpecificId {
-  if (!generic_id.has_value()) {
-    return SemIR::SpecificId::None;
-  }
-
-  const auto& generic = context.generics().Get(generic_id);
-  if (!scope_specific_id.has_value()) {
-    return generic.self_specific_id;
-  }
-
-  const auto& self_specific = context.specifics().Get(generic.self_specific_id);
-  const auto& scope_specific = context.specifics().Get(scope_specific_id);
-  auto scope_specific_args = context.inst_blocks().Get(scope_specific.args_id);
-
-  llvm::SmallVector<SemIR::InstId> specific_args(
-      context.inst_blocks().Get(self_specific.args_id));
-  llvm::copy(scope_specific_args, specific_args.begin());
-
-  return MakeSpecific(context, loc_id, generic_id, specific_args);
-}
-
 // Exports the given function to C++ and returns the exported `NamedDecl`,
 // or `nullptr` if an error was diagnosed.
 static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
@@ -2017,8 +1987,19 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
     return nullptr;
   }
 
-  auto specific_id = MakeSpecificFromScopeSpecific(
-      context, loc_id, function.generic_id, scope_specific_id);
+  bool requires_template =
+      DoesFunctionRequireTemplate(context, function, scope_specific_id);
+  if (requires_template && context.name_scopes().InstIs<SemIR::ClassDecl>(
+                               function.parent_scope_id)) {
+    context.TODO(loc_id, "support exporting generic member functions");
+    return nullptr;
+  }
+
+  auto specific_id = SemIR::SpecificId::None;
+  if (!requires_template && function.generic_id.has_value()) {
+    specific_id = CopySpecificToGeneric(context, loc_id, scope_specific_id,
+                                        function.generic_id);
+  }
 
   auto target =
       BuildFunctionInfo(context, loc_id, callee_function_id,
@@ -2027,11 +2008,8 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
     return nullptr;
   }
 
-  if (DoesFunctionRequireTemplate(context, function, scope_specific_id)) {
-    if (llvm::isa<clang::CXXRecordDecl>(target->decl_context)) {
-      context.TODO(loc_id, "support exporting generic member functions");
-      return nullptr;
-    }
+  if (requires_template) {
+    CARBON_CHECK(!llvm::isa<clang::CXXRecordDecl>(target->decl_context));
     return ExportGenericFunctionToCpp(context, loc_id, *target);
   }
 
