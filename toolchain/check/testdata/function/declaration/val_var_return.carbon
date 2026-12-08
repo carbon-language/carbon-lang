@@ -100,7 +100,7 @@ fn F() -> val i32;
 // CHECK:STDERR:        ╭─┤ fail_val_return_redecl_mismatch.carbon:[[@LINE+12]]:11
 // CHECK:STDERR:        │ fn F() -> val i32;
 // CHECK:STDERR:        ·           ───┬───
-// CHECK:STDERR:        ·              ╰──┤ comparing with previous return specifier declaration here
+// CHECK:STDERR:        ·              ╰──┤ comparing with previous declaration's return specifier here
 // CHECK:STDERR:        ·                 │ [RedeclReturnSyntaxPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn F() -> var i32 {

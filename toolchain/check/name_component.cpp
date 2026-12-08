@@ -10,8 +10,8 @@
 namespace Carbon::Check {
 
 auto PopNameComponent(Context& context, SemIR::InstId return_pattern_id,
-                      bool has_return_specifier,
                       Parse::NodeId return_specifier_node_id) -> NameComponent {
+  bool has_return_specifier = return_specifier_node_id.has_value();
   CARBON_CHECK(has_return_specifier || !return_pattern_id.has_value());
   Parse::NodeId first_param_node_id = Parse::NoneNodeId();
   Parse::NodeId last_param_node_id = Parse::NoneNodeId();

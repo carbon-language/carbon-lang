@@ -207,7 +207,7 @@ fn Foo() -> C;
 // CHECK:STDERR:        ╭─┤ fail_alias_in_return.carbon:[[@LINE+12]]:13
 // CHECK:STDERR:        │ fn Foo() -> C;
 // CHECK:STDERR:        ·             ┬
-// CHECK:STDERR:        ·             ╰──┤ comparing with previous return specifier declaration here
+// CHECK:STDERR:        ·             ╰──┤ comparing with previous declaration's return specifier here
 // CHECK:STDERR:        ·                │ [RedeclReturnSyntaxPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Foo() -> D { return {}; }

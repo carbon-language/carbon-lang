@@ -455,7 +455,6 @@ static auto BuildFunctionDecl(Context& context,
   auto return_specifier = PopReturnSpecifier(context);
 
   auto name = PopNameComponent(context, return_specifier.pattern_id,
-                               return_specifier.has_return_specifier(),
                                return_specifier.node_id);
   auto name_context = context.decl_name_stack().FinishName(name);
 

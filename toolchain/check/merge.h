@@ -111,7 +111,7 @@ struct DeclParams {
   // explicit parameter list.
   SemIR::InstBlockId param_patterns_id;
 
-  // Parse tree index for the return parameter, if present. `None` otherwise.
+  // Parse tree node for the return specifier, if present. `None` otherwise.
   Parse::NodeId return_specifier_node_id;
 };
 
@@ -131,7 +131,7 @@ inline auto CheckRedeclParamsMatch(Context& context,
                                 /*check_syntax=*/true);
 }
 
-// Checks that the syntax for any return specifiers match. If not, produces a
+// Checks that the syntax for any return specifiers matches. If not, produces a
 // diagnostic if `diagnose` is true, and returns false.
 auto CheckRedeclReturnSyntaxMatches(Context& context,
                                     const DeclParams& new_entity,

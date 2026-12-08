@@ -593,6 +593,25 @@ auto CheckRedeclParamsMatch(Context& context, const DeclParams& new_entity,
   return true;
 }
 
+// Returns the parse nodes of the return specifier of `entity`, in postorder.
+// `entity` must have a return specifier.
+static auto GetReturnSpecifierNodes(Context& context, const DeclParams& entity)
+    -> llvm::iterator_range<Parse::Tree::PostorderIterator> {
+  auto return_node_id = entity.return_specifier_node_id;
+  if (!entity.last_param_node_id.has_value()) {
+    // Without a parameter list, there is no stored node to locate the start of
+    // the return specifier from, so look up its subtree.
+    return context.parse_tree_and_subtrees().postorder(return_node_id);
+  }
+  // The return specifier is parsed immediately after the parameter lists, so
+  // its nodes are the postorder run starting right after the last parameter
+  // list and ending at its root. Walking that range directly avoids building
+  // `Parse::TreeAndSubtrees` when compiling valid code.
+  Parse::Tree::PostorderIterator first(entity.last_param_node_id);
+  ++first;
+  return Parse::Tree::PostorderIterator::MakeRange(*first, return_node_id);
+}
+
 auto CheckRedeclReturnSyntaxMatches(Context& context,
                                     const DeclParams& new_entity,
                                     const DeclParams& prev_entity,
@@ -604,14 +623,10 @@ auto CheckRedeclReturnSyntaxMatches(Context& context,
   if (!new_return_node_id.has_value() || !prev_return_node_id.has_value()) {
     return true;
   }
-  CARBON_CHECK(new_return_node_id.has_value() &&
-               prev_return_node_id.has_value());
-  auto new_iter =
-      context.parse_tree_and_subtrees().postorder(new_return_node_id);
-  auto prev_iter =
-      context.parse_tree_and_subtrees().postorder(prev_return_node_id);
+  auto new_nodes = GetReturnSpecifierNodes(context, new_entity);
+  auto prev_nodes = GetReturnSpecifierNodes(context, prev_entity);
   for (auto [maybe_new_id, maybe_prev_id] :
-       llvm::zip_longest(new_iter, prev_iter)) {
+       llvm::zip_longest(new_nodes, prev_nodes)) {
     if (!maybe_new_id || !maybe_prev_id ||
         !IsNodeSyntaxEqual(context, *maybe_new_id, *maybe_prev_id)) {
       if (!diagnose) {
@@ -621,17 +636,15 @@ auto CheckRedeclReturnSyntaxMatches(Context& context,
                         "redeclaration return specifier syntax differs here");
       CARBON_DIAGNOSTIC_LABEL(
           RedeclReturnSyntaxPrevious,
-          "comparing with previous return specifier declaration here");
+          "comparing with previous declaration's return specifier here");
       // If we are missing a syntax element from one, just use the root node for
-      // that subtree.
+      // that subtree for error emission.
       auto new_id = maybe_new_id ? *maybe_new_id : new_return_node_id;
       auto prev_id = maybe_prev_id ? *maybe_prev_id : prev_return_node_id;
-      if (maybe_new_id && maybe_prev_id) {
-        context.emitter()
-            .Build(new_id, RedeclReturnSyntaxDiffers)
-            .Attach(prev_id, RedeclReturnSyntaxPrevious)
-            .Emit();
-      }
+      context.emitter()
+          .Build(new_id, RedeclReturnSyntaxDiffers)
+          .Attach(prev_id, RedeclReturnSyntaxPrevious)
+          .Emit();
       return false;
     }
   }

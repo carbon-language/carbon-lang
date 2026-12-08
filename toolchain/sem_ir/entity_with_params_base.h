@@ -130,7 +130,7 @@ struct EntityWithParamsBase {
   // `definition_id`.
   InstId first_owning_decl_id;
 
-  // Parse tree index for the return parameter, if present. `None` otherwise.
+  // Parse tree node for the return specifier, if present. `None` otherwise.
   Parse::NodeId return_specifier_node_id;
 
   // The following members are set at the `{` of the definition.
