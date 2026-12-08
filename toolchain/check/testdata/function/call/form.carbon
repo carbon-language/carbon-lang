@@ -377,11 +377,23 @@ library "[[@TEST_NAME]]";
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F() ->? i32;
-// CHECK:STDERR:        ╭─┤ fail_return_form_not_form.carbon:[[@LINE+7]]:12
+// CHECK:STDERR:        ╭─┤ fail_return_form_not_form.carbon:[[@LINE+19]]:12
 // CHECK:STDERR: ->     │ fn F() ->? ref i32;
 // CHECK:STDERR:        ·            ━━━┳━━━
 // CHECK:STDERR:        ·               ┗━━┫ error: `ref` tag is not an argument to a `ref` parameter
 // CHECK:STDERR:        ·                  ┃        [RefTagNoRefParam]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_return_form_not_form.carbon:[[@LINE+12]]:12
+// CHECK:STDERR:        │ fn F() ->? i32;
+// CHECK:STDERR:        ·        ───┬───
+// CHECK:STDERR:        ·           ╰──┤ comparing with previous return specifier declaration here
+// CHECK:STDERR:        ·              │ [RedeclReturnSyntaxPrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F() ->? ref i32;
+// CHECK:STDERR:        ·            ━━━┳━━━
+// CHECK:STDERR:        ·               ┗━━┫ error: redeclaration return specifier syntax differs here
+// CHECK:STDERR:        ·                  ┃        [RedeclReturnSyntaxDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F() ->? ref i32;

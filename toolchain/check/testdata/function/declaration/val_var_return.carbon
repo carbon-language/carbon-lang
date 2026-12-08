@@ -92,14 +92,23 @@ fn F() -> val i32 {
   return 1;
 }
 
-// --- todo_fail_val_return_redecl_mismatch.carbon
+// --- fail_val_return_redecl_mismatch.carbon
 
 library "[[@TEST_NAME]]";
 
-// TODO: This should be diagnosed as a redeclaration with a different return
-// form. Redeclaration checking doesn't currently compare return forms (the same
-// is true for `-> ref T` versus `-> T`).
 fn F() -> val i32;
+// CHECK:STDERR:        ╭─┤ fail_val_return_redecl_mismatch.carbon:[[@LINE+12]]:11
+// CHECK:STDERR:        │ fn F() -> val i32;
+// CHECK:STDERR:        ·           ───┬───
+// CHECK:STDERR:        ·              ╰──┤ comparing with previous return specifier declaration here
+// CHECK:STDERR:        ·                 │ [RedeclReturnSyntaxPrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F() -> var i32 {
+// CHECK:STDERR:        ·           ━━━┳━━━
+// CHECK:STDERR:        ·              ┗━━┫ error: redeclaration return specifier syntax differs here
+// CHECK:STDERR:        ·                 ┃        [RedeclReturnSyntaxDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn F() -> var i32 {
   return 1;
 }
