@@ -184,8 +184,8 @@ may---under very rare circumstances---manually destroy objects by calling
 [`Core.StaticDestroy`](#corestaticdestroy).
 
 Carbon also provides [support for detecting whether destroying an object results
-contains computation](#trivial-destruction), and [support for dispatching to a
-dynamic type's `Core.Destroy` implementation](#dynamic-destruction).
+in computation](#trivial-destruction), and [support for dispatching to a dynamic
+type's `Core.Destroy` implementation](#dynamic-destruction).
 
 The following subsections describe five core entities:
 
@@ -221,6 +221,11 @@ final impl forall [T: Destroy] partial T as Destroy {
 deallocation. The operation tears down a single object that implements the
 interface. Subobjects and lifetime management are unaffected. Only
 `Core.StaticDestroy` is allowed to call `Destroy.Op`.
+
+> [!NOTE]
+> The `partial` keyword can't be applied to generics just yet. We intend to
+> relax `partial` types so that the keyword can be applied to final types, but
+> this is beyond this proposal's scope.
 
 The toolchain implements `Destroy.Op` as a built-in operation for all types that
 use the default implementiation for `Destroy`. This built-in does no work. Types
