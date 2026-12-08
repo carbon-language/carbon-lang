@@ -446,10 +446,10 @@ void G() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @MakeD__carbon_thunk(%_.param: ref %D) {
+// CHECK:STDOUT: fn @MakeD.cpp_thunk(%_.param: ref %D) [cpp_thunk file.%MakeD.decl] {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %MakeD__carbon_thunk.ref: %MakeD.type = name_ref MakeD__carbon_thunk, file.%MakeD.decl [concrete = constants.%MakeD]
-// CHECK:STDOUT:   %MakeD.call: init %D = call %MakeD__carbon_thunk.ref()
+// CHECK:STDOUT:   %MakeD.ref: %MakeD.type = name_ref MakeD, file.%MakeD.decl [concrete = constants.%MakeD]
+// CHECK:STDOUT:   %MakeD.call: init %D = call %MakeD.ref()
 // CHECK:STDOUT:   assign %_.param, %MakeD.call
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
@@ -463,14 +463,14 @@ void G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_9.2(%self.param: ref %D) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @MakeC__carbon_thunk.cbf66ee54bab59a2(%_.param.loc12_37.1: ref %D, %_.param.loc12_37.2: ref %C.fe6) {
+// CHECK:STDOUT: fn @MakeC.cpp_thunk(%_.param.loc12_37.1: ref %D, %_.param.loc12_37.2: ref %C.fe6) [cpp_thunk file.%MakeC.decl, @MakeC(file.%.loc12)] {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %MakeC__carbon_thunk.cbf66ee54bab59a2.ref: %MakeC.type = name_ref MakeC__carbon_thunk.cbf66ee54bab59a2, file.%MakeC.decl [concrete = constants.%MakeC]
+// CHECK:STDOUT:   %MakeC.ref: %MakeC.type = name_ref MakeC, file.%MakeC.decl [concrete = constants.%MakeC]
 // CHECK:STDOUT:   %Z.facet.loc12_37.1: %Z.type = facet_value constants.%D, (constants.%Z.impl_witness) [concrete = constants.%Z.facet]
 // CHECK:STDOUT:   %.loc12_37.1: %Z.type = converted constants.%D, %Z.facet.loc12_37.1 [concrete = constants.%Z.facet]
 // CHECK:STDOUT:   %Z.facet.loc12_37.2: %Z.type = facet_value constants.%D, (constants.%Z.impl_witness) [concrete = constants.%Z.facet]
 // CHECK:STDOUT:   %.loc12_37.2: %Z.type = converted constants.%D, %Z.facet.loc12_37.2 [concrete = constants.%Z.facet]
-// CHECK:STDOUT:   %MakeC.specific_fn: <specific function> = specific_function %MakeC__carbon_thunk.cbf66ee54bab59a2.ref, @MakeC(constants.%Z.facet) [concrete = constants.%MakeC.specific_fn]
+// CHECK:STDOUT:   %MakeC.specific_fn: <specific function> = specific_function %MakeC.ref, @MakeC(constants.%Z.facet) [concrete = constants.%MakeC.specific_fn]
 // CHECK:STDOUT:   %.loc12_37.3: ref %empty_struct_type = as_compatible %_.param.loc12_37.1
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:   %.loc12_37.4: %D = as_compatible %empty_struct [concrete = constants.%D.val]
@@ -873,14 +873,14 @@ void G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %A) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F__carbon_thunk.fc315863a424d24a(%_.param.loc24_23.1: ref %A, %_.param.loc24_23.2: ref %A) {
+// CHECK:STDOUT: fn @F.cpp_thunk.fc3(%_.param.loc24_23.1: ref %A, %_.param.loc24_23.2: ref %A) [cpp_thunk file.%F.decl, @F(file.%.loc24_23.1)] {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %F__carbon_thunk.fc315863a424d24a.ref: %F.type = name_ref F__carbon_thunk.fc315863a424d24a, file.%F.decl [concrete = constants.%F]
+// CHECK:STDOUT:   %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
 // CHECK:STDOUT:   %I.facet.loc24_23.1: %I.type = facet_value constants.%A, (constants.%I.impl_witness.2f8) [concrete = constants.%I.facet.a07]
 // CHECK:STDOUT:   %.loc24_23.1: %I.type = converted constants.%A, %I.facet.loc24_23.1 [concrete = constants.%I.facet.a07]
 // CHECK:STDOUT:   %I.facet.loc24_23.2: %I.type = facet_value constants.%A, (constants.%I.impl_witness.2f8) [concrete = constants.%I.facet.a07]
 // CHECK:STDOUT:   %.loc24_23.2: %I.type = converted constants.%A, %I.facet.loc24_23.2 [concrete = constants.%I.facet.a07]
-// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F__carbon_thunk.fc315863a424d24a.ref, @F(constants.%I.facet.a07) [concrete = constants.%F.specific_fn.0f3]
+// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F.ref, @F(constants.%I.facet.a07) [concrete = constants.%F.specific_fn.0f3]
 // CHECK:STDOUT:   %.loc24_23.3: ref %A = splice_block %_.param.loc24_23.2 {}
 // CHECK:STDOUT:   %.loc24_23.4: %A = acquire_value %_.param.loc24_23.1
 // CHECK:STDOUT:   %F.call: init %A to %.loc24_23.3 = call %F.specific_fn(%.loc24_23.4)
@@ -888,14 +888,14 @@ void G() {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F__carbon_thunk.af3c4dccd6079d58(%_.param.loc24_23.1: ref %B, %_.param.loc24_23.2: ref %B) {
+// CHECK:STDOUT: fn @F.cpp_thunk.af3(%_.param.loc24_23.1: ref %B, %_.param.loc24_23.2: ref %B) [cpp_thunk file.%F.decl, @F(file.%.loc24_23.2)] {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %F__carbon_thunk.af3c4dccd6079d58.ref: %F.type = name_ref F__carbon_thunk.af3c4dccd6079d58, file.%F.decl [concrete = constants.%F]
+// CHECK:STDOUT:   %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
 // CHECK:STDOUT:   %I.facet.loc24_23.1: %I.type = facet_value constants.%B, (constants.%I.impl_witness.601) [concrete = constants.%I.facet.6d5]
 // CHECK:STDOUT:   %.loc24_23.1: %I.type = converted constants.%B, %I.facet.loc24_23.1 [concrete = constants.%I.facet.6d5]
 // CHECK:STDOUT:   %I.facet.loc24_23.2: %I.type = facet_value constants.%B, (constants.%I.impl_witness.601) [concrete = constants.%I.facet.6d5]
 // CHECK:STDOUT:   %.loc24_23.2: %I.type = converted constants.%B, %I.facet.loc24_23.2 [concrete = constants.%I.facet.6d5]
-// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F__carbon_thunk.af3c4dccd6079d58.ref, @F(constants.%I.facet.6d5) [concrete = constants.%F.specific_fn.f47]
+// CHECK:STDOUT:   %F.specific_fn: <specific function> = specific_function %F.ref, @F(constants.%I.facet.6d5) [concrete = constants.%F.specific_fn.f47]
 // CHECK:STDOUT:   %.loc24_23.3: ref %B = splice_block %_.param.loc24_23.2 {}
 // CHECK:STDOUT:   %.loc24_23.4: %B = acquire_value %_.param.loc24_23.1
 // CHECK:STDOUT:   %F.call: init %B to %.loc24_23.3 = call %F.specific_fn(%.loc24_23.4)

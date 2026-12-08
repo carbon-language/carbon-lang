@@ -156,7 +156,7 @@ fn Run() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !57
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_CF__carbon_thunk.C.Main(ptr noundef nonnull align 1 %this1)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.C.Main.bd4fb75a414fe858"(ptr noundef nonnull align 1 %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -164,7 +164,7 @@ fn Run() {
 // CHECK:STDOUT: declare void @llvm.lifetime.end.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF__carbon_thunk.C.Main(ptr noundef nonnull align 1 %self) #3 !dbg !43 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.C.Main.bd4fb75a414fe858"(ptr noundef nonnull align 1 %self) #3 !dbg !43 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.C.Main.bd4fb75a414fe858(ptr %self), !dbg !45
 // CHECK:STDOUT:   ret void, !dbg !45
@@ -212,7 +212,7 @@ fn Run() {
 // CHECK:STDOUT: !40 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !41 = !{null, !40}
 // CHECK:STDOUT: !42 = !DISubroutineType(types: !41)
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk.C.Main", scope: null, file: !38, line: 7, type: !42, spFlags: DISPFlagDefinition, unit: !39, retainedNodes: !46)
+// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.C.Main.bd4fb75a414fe858", scope: null, file: !38, line: 7, type: !42, spFlags: DISPFlagDefinition, unit: !39, retainedNodes: !46)
 // CHECK:STDOUT: !44 = !DILocalVariable(arg: 1, scope: !43, type: !40)
 // CHECK:STDOUT: !45 = !DILocation(line: 7, column: 3, scope: !43)
 // CHECK:STDOUT: !46 = !{!44}

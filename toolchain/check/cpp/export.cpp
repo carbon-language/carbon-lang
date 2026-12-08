@@ -5,7 +5,6 @@
 #include "toolchain/check/cpp/export.h"
 
 #include <optional>
-#include <string_view>
 
 #include "clang/AST/ASTConsumer.h"
 #include "clang/Lex/Preprocessor.h"
@@ -1698,22 +1697,10 @@ static auto BuildCppToCarbonThunkBody(Context& context,
 
 // Create a Carbon thunk that calls the target. Pass arguments by value when
 // the Carbon and C++ calling conventions agree.
-//
-// `extra_name` will be appended to the thunk name. This is used to
-// disambiguate the names of specialized function thunks.
 static auto BuildCarbonToCarbonThunk(Context& context, SemIR::LocId loc_id,
                                      const FunctionInfo& target,
-                                     const clang::FunctionDecl& cpp_thunk,
-                                     std::string_view extra_name)
+                                     const clang::FunctionDecl& cpp_thunk)
     -> FunctionInfo {
-  // Create the thunk's name.
-  llvm::SmallString<64> thunk_name = target.GetIdentifier(context)->getName();
-  thunk_name += "__carbon_thunk";
-  thunk_name += extra_name;
-  auto& ident = context.ast_context().Idents.get(thunk_name);
-  auto thunk_name_id =
-      SemIR::NameId::ForIdentifier(context.identifiers().Add(ident.getName()));
-
   // Get the thunk's parameters. These match the callee parameters, with
   // the addition of an output parameter for the callee's return value
   // (if it has one).
@@ -1756,14 +1743,15 @@ static auto BuildCarbonToCarbonThunk(Context& context, SemIR::LocId loc_id,
       MakeGeneratedFunctionDecl(
           context, loc_id,
           {.parent_scope_id = target.function.parent_scope_id,
-           .name_id = thunk_name_id,
+           .name_id = target.function.name_id,
            .self_type_id = target.GetSelfTypeId(),
            .param_type_ids = thunk_param_type_ids,
            .param_kinds = thunk_param_kinds})
           .second;
-  context.functions()
-      .Get(carbon_thunk_function_id)
-      .SetCppThunk(target.function.first_decl_id());
+  auto thunk_id =
+      context.thunks().Add({.callee_id = target.function.first_decl_id(),
+                            .specific_id = target.specific_id});
+  context.functions().Get(carbon_thunk_function_id).SetCppThunk(thunk_id);
 
   BuildThunkDefinitionForExport(
       context, carbon_thunk_function_id, target.function_id,
@@ -1799,11 +1787,11 @@ auto ExportVirtualFunctionDeclToCpp(Context& context, SemIR::LocId loc_id,
 
 static auto BuildCppToCarbonThunk(Context& context, SemIR::LocId loc_id,
                                   const FunctionInfo& target,
-                                  clang::FunctionDecl* thunk_function_decl,
-                                  std::string_view extra_name) -> void {
+                                  clang::FunctionDecl* thunk_function_decl)
+    -> void {
   // Create a Carbon thunk with a C++-compatible calling convention.
-  auto carbon_thunk_target = BuildCarbonToCarbonThunk(
-      context, loc_id, target, *thunk_function_decl, extra_name);
+  auto carbon_thunk_target =
+      BuildCarbonToCarbonThunk(context, loc_id, target, *thunk_function_decl);
 
   // Create a `clang::FunctionDecl` that can be used to call the Carbon thunk.
   auto* carbon_function_decl = BuildCppFunctionDeclForNonGenericCarbonFn(
@@ -1851,17 +1839,14 @@ auto DefineExportedVirtualFunction(Context& context, SemIR::LocId loc_id,
       context, callee_function_id, SemIR::SpecificId::None,
       SemIR::SpecificId::None, callee, method_decl->getDeclContext(),
       /*export_as_constructor=*/false);
-  BuildCppToCarbonThunk(context, loc_id, target_function_info, method_decl, "");
+  BuildCppToCarbonThunk(context, loc_id, target_function_info, method_decl);
 }
 
-// Creates a `clang::FunctionDecl` that calls the Carbon function in
-// `target`. The `extra_name` string is appended to the Carbon thunk's
-// name.
+// Creates a `clang::FunctionDecl` that calls the Carbon function in `target`.
 //
 // Returns nullptr if an error occurs.
 static auto ExportNonGenericFunctionToCpp(Context& context, SemIR::LocId loc_id,
-                                          const FunctionInfo& target,
-                                          std::string_view extra_name = "")
+                                          const FunctionInfo& target)
     -> clang::FunctionDecl* {
   auto* thunk_function_decl =
       ExportNonGenericFunctionDeclToCpp(context, loc_id, target);
@@ -1869,8 +1854,7 @@ static auto ExportNonGenericFunctionToCpp(Context& context, SemIR::LocId loc_id,
     return nullptr;
   }
 
-  BuildCppToCarbonThunk(context, loc_id, target, thunk_function_decl,
-                        extra_name);
+  BuildCppToCarbonThunk(context, loc_id, target, thunk_function_decl);
   return thunk_function_decl;
 }
 
@@ -1910,15 +1894,8 @@ auto ExportFunctionSpecializationToCpp(
                       llvm::isa<clang::CXXConstructorDecl>(
                           function_template_decl->getTemplatedDecl()));
 
-  // This name is appended to the thunk name to disambiguate between
-  // specializations.
-  SemIR::Mangler m(context.sem_ir(), context.total_ir_count(),
-                   context.mangle_string_fingerprint());
-  auto extra_name = m.MangleSpecificId(specific_id);
-
   // Build the thunks. Mark the C++ thunk as a template specialization.
-  auto* function_decl =
-      ExportNonGenericFunctionToCpp(context, loc_id, target, extra_name);
+  auto* function_decl = ExportNonGenericFunctionToCpp(context, loc_id, target);
   if (!function_decl) {
     return false;
   }
@@ -2004,7 +1981,7 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
     return nullptr;
   }
 
-  const bool requires_template =
+  bool requires_template =
       DoesFunctionRequireTemplate(context, function, scope_specific_id);
   if (requires_template && context.name_scopes().InstIs<SemIR::ClassDecl>(
                                function.parent_scope_id)) {
