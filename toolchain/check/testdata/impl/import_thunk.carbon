@@ -162,7 +162,7 @@ fn G() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Main.import_ref.798 = import_ref Main//a, loc5_14, unloaded
 // CHECK:STDOUT:   %Main.F: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type.016) = import_ref Main//a, F, loaded [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.c09)]
-// CHECK:STDOUT:   %I.WithSelf.F.decl: %I.WithSelf.F.type.016 = fn_decl @I.WithSelf.F [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.c09)] {} {}
+// CHECK:STDOUT:   %I.WithSelf.F.decl: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type.016) = fn_decl @I.WithSelf.F [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.c09)] {} {}
 // CHECK:STDOUT:   %Main.import_ref.1c6c51.2: %I.type = import_ref Main//a, loc4_13, loaded [symbolic = constants.%Self.93d]
 // CHECK:STDOUT:   %Main.import_ref.9e9 = import_ref Main//a, loc4_13, unloaded
 // CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
@@ -455,7 +455,7 @@ fn G() {
 // CHECK:STDOUT:   %Main.import_ref.c90e1a.1: %empty_tuple.type = import_ref Main//b, loc5_10, loaded [symbolic = @C.%X (constants.%X)]
 // CHECK:STDOUT:   %Main.import_ref.d7b: %I.assoc_type = import_ref Main//a, loc5_14, loaded [concrete = constants.%assoc0.05c]
 // CHECK:STDOUT:   %Main.F.5b6 = import_ref Main//a, F, unloaded
-// CHECK:STDOUT:   %I.WithSelf.F.decl: %I.WithSelf.F.type.016 = fn_decl @I.WithSelf.F [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.c09)] {} {}
+// CHECK:STDOUT:   %I.WithSelf.F.decl: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type.016) = fn_decl @I.WithSelf.F [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.c09)] {} {}
 // CHECK:STDOUT:   %Main.import_ref.1c6c51.2: %I.type = import_ref Main//a, loc4_13, loaded [symbolic = constants.%Self.93d]
 // CHECK:STDOUT:   %Main.import_ref.9e9 = import_ref Main//a, loc4_13, unloaded
 // CHECK:STDOUT:   %Main.import_ref.e69: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type.016) = import_ref Main//a, loc5_14, loaded [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.c09)]

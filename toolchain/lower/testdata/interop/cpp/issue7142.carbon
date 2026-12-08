@@ -56,7 +56,7 @@ void f() {
 // CHECK:STDOUT: declare ptr @_CGet.Main()
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CGet__carbon_thunk.Main(ptr noundef nonnull align 8 dereferenceable(8) %_) #2 !dbg !12 {
+// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.Main"(ptr noundef nonnull align 8 dereferenceable(8) %_) #2 !dbg !12 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %Get.call = call ptr @_CGet.Main(), !dbg !14
 // CHECK:STDOUT:   store ptr %Get.call, ptr %_, align 8, !dbg !14
@@ -73,7 +73,7 @@ void f() {
 // CHECK:STDOUT: define internal noundef ptr @_ZN6Carbon4MainL3GetEv() #4 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca ptr, align 8
-// CHECK:STDOUT:   call void @_CGet__carbon_thunk.Main(ptr noundef nonnull align 8 dereferenceable(8) %retval)
+// CHECK:STDOUT:   call void @"_CGet:cpp_thunk.Main"(ptr noundef nonnull align 8 dereferenceable(8) %retval)
 // CHECK:STDOUT:   %0 = load ptr, ptr %retval, align 8
 // CHECK:STDOUT:   ret ptr %0
 // CHECK:STDOUT: }
@@ -95,7 +95,7 @@ void f() {
 // CHECK:STDOUT: !7 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !10 = !{null, !7}
 // CHECK:STDOUT: !11 = !DISubroutineType(types: !10)
-// CHECK:STDOUT: !12 = distinct !DISubprogram(name: "Get__carbon_thunk", linkageName: "_CGet__carbon_thunk.Main", scope: null, file: !4, line: 16, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !15)
+// CHECK:STDOUT: !12 = distinct !DISubprogram(name: "Get", linkageName: "_CGet:cpp_thunk.Main", scope: null, file: !4, line: 16, type: !11, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !15)
 // CHECK:STDOUT: !13 = !DILocalVariable(arg: 1, scope: !12, type: !7)
 // CHECK:STDOUT: !14 = !DILocation(line: 16, column: 1, scope: !12)
 // CHECK:STDOUT: !15 = !{!13}

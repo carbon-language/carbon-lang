@@ -73,7 +73,7 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT:   %.addr = alloca i32, align 4
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !36
 // CHECK:STDOUT:   %1 = load i32, ptr %.addr, align 4, !tbaa !36
-// CHECK:STDOUT:   call void @"\01__CF__carbon_thunk.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   call void @"\01__CF:cpp_thunk.Main"(i32 noundef %1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %2 = load i32, ptr %retval, align 4
 // CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
@@ -85,7 +85,7 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"\01__CF__carbon_thunk.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #3 !dbg !26 {
+// CHECK:STDOUT: define linkonce_odr void @"\01__CF:cpp_thunk.Main"(i32 noundef %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) #3 !dbg !26 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %F.call = call i32 @_CF.Main(i32 %_), !dbg !29
 // CHECK:STDOUT:   store i32 %F.call, ptr %_1, align 4, !dbg !29
@@ -126,7 +126,7 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT: !19 = !DILocalVariable(arg: 1, scope: !18, type: !11)
 // CHECK:STDOUT: !24 = !DILocation(line: 6, column: 23, scope: !18)
 // CHECK:STDOUT: !25 = !{!19}
-// CHECK:STDOUT: !26 = distinct !DISubprogram(name: "F__carbon_thunk", linkageName: "_CF__carbon_thunk.Main", scope: null, file: !9, line: 6, type: !15, spFlags: DISPFlagDefinition, unit: !10, retainedNodes: !30)
+// CHECK:STDOUT: !26 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Main", scope: null, file: !9, line: 6, type: !15, spFlags: DISPFlagDefinition, unit: !10, retainedNodes: !30)
 // CHECK:STDOUT: !27 = !DILocalVariable(arg: 1, scope: !26, type: !11)
 // CHECK:STDOUT: !28 = !DILocalVariable(arg: 2, scope: !26, type: !11)
 // CHECK:STDOUT: !29 = !DILocation(line: 6, column: 1, scope: !26)
@@ -174,7 +174,7 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !77
 // CHECK:STDOUT:   store i32 %0, ptr %.addr, align 4, !tbaa !36
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   %call = call noundef ptr @"\01__CC__carbon_thunk.C.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %.addr)
+// CHECK:STDOUT:   %call = call noundef ptr @"\01__CC:cpp_thunk.C.Main"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %.addr)
 // CHECK:STDOUT:   ret ptr %this1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -206,7 +206,7 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr noundef ptr @"\01__CC__carbon_thunk.C.Main"(ptr noundef nonnull returned align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) unnamed_addr #6 !dbg !65 {
+// CHECK:STDOUT: define linkonce_odr noundef ptr @"\01__CC:cpp_thunk.C.Main"(ptr noundef nonnull returned align 4 dereferenceable(4) %_, ptr noundef nonnull align 4 dereferenceable(4) %_1) unnamed_addr #6 !dbg !65 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc7_24.2 = load i32, ptr %_1, align 4, !dbg !68
 // CHECK:STDOUT:   call void @_CC.C.Main(ptr %_, i32 %.loc7_24.2), !dbg !68
@@ -305,7 +305,7 @@ fn H() -> i32 { return Cpp.G(); }
 // CHECK:STDOUT: !62 = !DILocalVariable(arg: 1, scope: !61, type: !45)
 // CHECK:STDOUT: !63 = !DILocation(line: 6, column: 1, scope: !61)
 // CHECK:STDOUT: !64 = !{!62}
-// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "C__carbon_thunk", linkageName: "_CC__carbon_thunk.C.Main", scope: null, file: !43, line: 7, type: !51, spFlags: DISPFlagDefinition, unit: !44, retainedNodes: !69)
+// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "C", linkageName: "_CC:cpp_thunk.C.Main", scope: null, file: !43, line: 7, type: !51, spFlags: DISPFlagDefinition, unit: !44, retainedNodes: !69)
 // CHECK:STDOUT: !66 = !DILocalVariable(arg: 1, scope: !65, type: !45)
 // CHECK:STDOUT: !67 = !DILocalVariable(arg: 2, scope: !65, type: !11)
 // CHECK:STDOUT: !68 = !DILocation(line: 7, column: 3, scope: !65)

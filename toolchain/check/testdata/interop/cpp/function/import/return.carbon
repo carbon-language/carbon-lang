@@ -270,6 +270,8 @@ fn Var() {
 // CHECK:STDOUT:   %GetU8: %GetU8.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ReturnU8.cpp_overload_set.type: type = cpp_overload_set_type @ReturnU8.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %ReturnU8.cpp_overload_set.value: %ReturnU8.cpp_overload_set.type = cpp_overload_set_value @ReturnU8.cpp_overload_set [concrete]
+// CHECK:STDOUT:   %ReturnU8.type: type = fn_type @ReturnU8 [concrete]
+// CHECK:STDOUT:   %ReturnU8: %ReturnU8.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr: type = ptr_type %u8 [concrete]
 // CHECK:STDOUT:   %pattern_type.60d: type = pattern_type %ptr [concrete]
 // CHECK:STDOUT:   %return.param_patt.c8e: %pattern_type.60d = value_param_pattern [concrete]
@@ -290,6 +292,16 @@ fn Var() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.UInt: %UInt.type = import_ref Core//prelude/types/uint, UInt, loaded [concrete = constants.%UInt.generic]
 // CHECK:STDOUT:   %ReturnU8.cpp_overload_set.value: %ReturnU8.cpp_overload_set.type = cpp_overload_set_value @ReturnU8.cpp_overload_set [concrete = constants.%ReturnU8.cpp_overload_set.value]
+// CHECK:STDOUT:   %ReturnU8.decl: %ReturnU8.type = fn_decl @ReturnU8 [concrete = constants.%ReturnU8] {
+// CHECK:STDOUT:     %return.param_patt: %pattern_type.e53 = out_param_pattern [concrete = constants.%return.param_patt.6de]
+// CHECK:STDOUT:     %return.patt: %pattern_type.e53 = return_slot_pattern %return.param_patt, %u8.2 [concrete = constants.%return.patt.462]
+// CHECK:STDOUT:   } {
+// CHECK:STDOUT:     %int_8: Core.IntLiteral = int_value 8 [concrete = constants.%int_8]
+// CHECK:STDOUT:     %u8.1: type = class_type @UInt, @UInt(constants.%int_8) [concrete = constants.%u8]
+// CHECK:STDOUT:     %u8.2: type = type_literal %u8.1 [concrete = constants.%u8]
+// CHECK:STDOUT:     %return.param: ref %u8 = out_param call_param0
+// CHECK:STDOUT:     %return: ref %u8 = return_slot %return.param
+// CHECK:STDOUT:   }
 // CHECK:STDOUT:   %ReturnU8__carbon_thunk.decl: %ReturnU8__carbon_thunk.type = fn_decl @ReturnU8__carbon_thunk [concrete = constants.%ReturnU8__carbon_thunk] {
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.60d = value_param_pattern [concrete = constants.%return.param_patt.c8e]
 // CHECK:STDOUT:     %return.patt: %pattern_type.60d = wrapper_binding_pattern r#return, %return.param_patt [concrete = constants.%return.patt.09f]
@@ -338,7 +350,7 @@ fn Var() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @ReturnU8() -> out %return.param: %u8;
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @ReturnU8__carbon_thunk(%return.param: %ptr);
+// CHECK:STDOUT: fn @ReturnU8__carbon_thunk(%return.param: %ptr) [cpp_thunk imports.%ReturnU8.decl];
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- var_from_thunk_by_value.carbon = $var_from_thunk_by_value
 // CHECK:STDOUT:

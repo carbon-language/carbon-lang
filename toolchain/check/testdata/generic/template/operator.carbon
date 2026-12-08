@@ -96,13 +96,13 @@ fn G() {
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T.67db0b.1 [template]
-// CHECK:STDOUT:   %.939: type = type_of_inst @F.%.loc9_4.4 [template]
-// CHECK:STDOUT:   %.fa5: %.939 = splice_inst @F.%.loc9_4.4 [template]
+// CHECK:STDOUT:   %.939: type = type_of_inst @F.%x [template]
+// CHECK:STDOUT:   %.fa5: %.939 = splice_inst @F.%x [template]
 // CHECK:STDOUT:   %int_456.010: Core.IntLiteral = int_value 456 [concrete]
 // CHECK:STDOUT:   %require_complete.906: <witness> = require_complete_type %.939 [template]
 // CHECK:STDOUT:   %tuple.type: type = tuple_type (<instruction>) [concrete]
 // CHECK:STDOUT:   %.6a7: %.939 = splice_inst @F.%tuple.elem0 [template]
-// CHECK:STDOUT:   %.cba: %.939 = splice_inst @F.%.loc9_4.7 [template]
+// CHECK:STDOUT:   %.cba: %.939 = splice_inst @F.%.loc9_4.6 [template]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
@@ -173,25 +173,25 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc8: <witness> = require_complete_type %T.loc8_16.1 [template = %require_complete.loc8 (constants.%require_complete.944)]
-// CHECK:STDOUT:   %.loc9_4.4: <instruction> = access_member_action %t.ref, x [template]
-// CHECK:STDOUT:   %.loc9_4.5: type = type_of_inst %.loc9_4.4 [template = %.loc9_4.5 (constants.%.939)]
-// CHECK:STDOUT:   %.loc9_4.6: @F.%.loc9_4.5 (%.939) = splice_inst %.loc9_4.4 [template = %.loc9_4.6 (constants.%.fa5)]
-// CHECK:STDOUT:   %require_complete.loc9: <witness> = require_complete_type %.loc9_4.5 [template = %require_complete.loc9 (constants.%require_complete.906)]
-// CHECK:STDOUT:   %.loc9_7.2: %tuple.type = initialize_action %int_456, %.loc9_4.5, %.loc9_4.2, none, false [template]
+// CHECK:STDOUT:   %x: <instruction> = access_member_action %t.ref, x [template]
+// CHECK:STDOUT:   %.loc9_4.4: type = type_of_inst %x [template = %.loc9_4.4 (constants.%.939)]
+// CHECK:STDOUT:   %.loc9_4.5: @F.%.loc9_4.4 (%.939) = splice_inst %x [template = %.loc9_4.5 (constants.%.fa5)]
+// CHECK:STDOUT:   %require_complete.loc9: <witness> = require_complete_type %.loc9_4.4 [template = %require_complete.loc9 (constants.%require_complete.906)]
+// CHECK:STDOUT:   %.loc9_7.2: %tuple.type = initialize_action %int_456, %.loc9_4.4, %.loc9_4.2, none, false [template]
 // CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc9_7.2, element0 [template]
-// CHECK:STDOUT:   %.loc9_7.3: @F.%.loc9_4.5 (%.939) = splice_inst %tuple.elem0 [template = %.loc9_7.3 (constants.%.6a7)]
-// CHECK:STDOUT:   %.loc9_4.7: <instruction> = convert_to_category_action %.loc9_4.2, element9 [template]
-// CHECK:STDOUT:   %.loc9_4.8: @F.%.loc9_4.5 (%.939) = splice_inst %.loc9_4.7 [template = %.loc9_4.8 (constants.%.cba)]
+// CHECK:STDOUT:   %.loc9_7.3: @F.%.loc9_4.4 (%.939) = splice_inst %tuple.elem0 [template = %.loc9_7.3 (constants.%.6a7)]
+// CHECK:STDOUT:   %.loc9_4.6: <instruction> = convert_to_category_action %.loc9_4.2, element9 [template]
+// CHECK:STDOUT:   %.loc9_4.7: @F.%.loc9_4.4 (%.939) = splice_inst %.loc9_4.6 [template = %.loc9_4.7 (constants.%.cba)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: ref @F.%T.loc8_16.1 (%T.67db0b.1)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %t.ref: ref @F.%T.loc8_16.1 (%T.67db0b.1) = name_ref t, %t
-// CHECK:STDOUT:     %.loc9_4.1: type = type_of_inst %.loc9_4.4 [template = %.loc9_4.5 (constants.%.939)]
-// CHECK:STDOUT:     %.loc9_4.2: @F.%.loc9_4.5 (%.939) = splice_inst %.loc9_4.4 [template = %.loc9_4.6 (constants.%.fa5)]
+// CHECK:STDOUT:     %.loc9_4.1: type = type_of_inst %x [template = %.loc9_4.4 (constants.%.939)]
+// CHECK:STDOUT:     %.loc9_4.2: @F.%.loc9_4.4 (%.939) = splice_inst %x [template = %.loc9_4.5 (constants.%.fa5)]
 // CHECK:STDOUT:     %int_456: Core.IntLiteral = int_value 456 [concrete = constants.%int_456.010]
-// CHECK:STDOUT:     %.loc9_7.1: @F.%.loc9_4.5 (%.939) = splice_inst %tuple.elem0 [template = %.loc9_7.3 (constants.%.6a7)]
+// CHECK:STDOUT:     %.loc9_7.1: @F.%.loc9_4.4 (%.939) = splice_inst %tuple.elem0 [template = %.loc9_7.3 (constants.%.6a7)]
 // CHECK:STDOUT:     assign %.loc9_4.2, %.loc9_7.1
-// CHECK:STDOUT:     %.loc9_4.3: @F.%.loc9_4.5 (%.939) = splice_inst %.loc9_4.7 [template = %.loc9_4.8 (constants.%.cba)]
+// CHECK:STDOUT:     %.loc9_4.3: @F.%.loc9_4.4 (%.939) = splice_inst %.loc9_4.6 [template = %.loc9_4.7 (constants.%.cba)]
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -213,14 +213,14 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc8 => constants.%complete_type.c49
-// CHECK:STDOUT:   %.loc9_4.4 => constants.%inst.splice_block.426619.1
-// CHECK:STDOUT:   %.loc9_4.5 => constants.%i32
-// CHECK:STDOUT:   %.loc9_4.6 => <not constant>
+// CHECK:STDOUT:   %x => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc9_4.4 => constants.%i32
+// CHECK:STDOUT:   %.loc9_4.5 => <not constant>
 // CHECK:STDOUT:   %require_complete.loc9 => constants.%complete_type.f8a
 // CHECK:STDOUT:   %.loc9_7.2 => constants.%tuple
 // CHECK:STDOUT:   %tuple.elem0 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc9_7.3 => constants.%int_456.c03
-// CHECK:STDOUT:   %.loc9_4.7 => constants.%inst.splice_block.426619.3
-// CHECK:STDOUT:   %.loc9_4.8 => <not constant>
+// CHECK:STDOUT:   %.loc9_4.6 => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc9_4.7 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

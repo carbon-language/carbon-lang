@@ -160,9 +160,9 @@ fn G() {
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T.67db0b.1 [template]
 // CHECK:STDOUT:   %n.patt: %pattern_type.d94 = value_binding_pattern n [concrete]
-// CHECK:STDOUT:   %.237: type = type_of_inst @F.%.loc6_17.4 [template]
-// CHECK:STDOUT:   %.f96: %.237 = splice_inst @F.%.loc6_17.4 [template]
-// CHECK:STDOUT:   %.232: %i32 = splice_inst @F.%.loc6_17.7 [template]
+// CHECK:STDOUT:   %.237: type = type_of_inst @F.%n.loc6_17 [template]
+// CHECK:STDOUT:   %.f96: %.237 = splice_inst @F.%n.loc6_17 [template]
+// CHECK:STDOUT:   %.232: %i32 = splice_inst @F.%.loc6_17.6 [template]
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.032: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.9dc: %Int.as.Copy.impl.Op.type.032 = struct_value () [symbolic]
@@ -244,24 +244,24 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %T.loc5_16.1 [template = %require_complete (constants.%require_complete.944)]
-// CHECK:STDOUT:   %.loc6_17.4: <instruction> = access_member_action %x.ref, n [template]
-// CHECK:STDOUT:   %.loc6_17.5: type = type_of_inst %.loc6_17.4 [template = %.loc6_17.5 (constants.%.237)]
-// CHECK:STDOUT:   %.loc6_17.6: @F.%.loc6_17.5 (%.237) = splice_inst %.loc6_17.4 [template = %.loc6_17.6 (constants.%.f96)]
-// CHECK:STDOUT:   %.loc6_17.7: <instruction> = convert_to_value_action %.loc6_17.2, constants.%i32 [template]
-// CHECK:STDOUT:   %.loc6_17.8: %i32 = splice_inst %.loc6_17.7 [template = %.loc6_17.8 (constants.%.232)]
+// CHECK:STDOUT:   %n.loc6_17: <instruction> = access_member_action %x.ref, n [template]
+// CHECK:STDOUT:   %.loc6_17.4: type = type_of_inst %n.loc6_17 [template = %.loc6_17.4 (constants.%.237)]
+// CHECK:STDOUT:   %.loc6_17.5: @F.%.loc6_17.4 (%.237) = splice_inst %n.loc6_17 [template = %.loc6_17.5 (constants.%.f96)]
+// CHECK:STDOUT:   %.loc6_17.6: <instruction> = convert_to_value_action %.loc6_17.2, constants.%i32 [template]
+// CHECK:STDOUT:   %.loc6_17.7: %i32 = splice_inst %.loc6_17.6 [template = %.loc6_17.7 (constants.%.232)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @F.%T.loc5_16.1 (%T.67db0b.1)) -> out %return.param: %i32 {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref: @F.%T.loc5_16.1 (%T.67db0b.1) = name_ref x, %x
-// CHECK:STDOUT:     %.loc6_17.1: type = type_of_inst %.loc6_17.4 [template = %.loc6_17.5 (constants.%.237)]
-// CHECK:STDOUT:     %.loc6_17.2: @F.%.loc6_17.5 (%.237) = splice_inst %.loc6_17.4 [template = %.loc6_17.6 (constants.%.f96)]
-// CHECK:STDOUT:     %.loc6_17.3: %i32 = splice_inst %.loc6_17.7 [template = %.loc6_17.8 (constants.%.232)]
+// CHECK:STDOUT:     %.loc6_17.1: type = type_of_inst %n.loc6_17 [template = %.loc6_17.4 (constants.%.237)]
+// CHECK:STDOUT:     %.loc6_17.2: @F.%.loc6_17.4 (%.237) = splice_inst %n.loc6_17 [template = %.loc6_17.5 (constants.%.f96)]
+// CHECK:STDOUT:     %.loc6_17.3: %i32 = splice_inst %.loc6_17.6 [template = %.loc6_17.7 (constants.%.232)]
 // CHECK:STDOUT:     %i32.loc6: type = type_literal constants.%i32 [concrete = constants.%i32]
-// CHECK:STDOUT:     %n: %i32 = wrapper_binding n, %.loc6_17.3
+// CHECK:STDOUT:     %n.loc6_8: %i32 = wrapper_binding n, %.loc6_17.3
 // CHECK:STDOUT:     name_binding_decl {
 // CHECK:STDOUT:       %n.patt: %pattern_type.d94 = value_binding_pattern n [concrete = constants.%n.patt]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %n.ref: %i32 = name_ref n, %n
+// CHECK:STDOUT:     %n.ref: %i32 = name_ref n, %n.loc6_8
 // CHECK:STDOUT:     %impl.elem0: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
 // CHECK:STDOUT:     %bound_method.loc7_10.1: <bound method> = bound_method %n.ref, %impl.elem0
 // CHECK:STDOUT:     %specific_fn: <specific function> = specific_function %impl.elem0, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
@@ -288,11 +288,11 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.31e
-// CHECK:STDOUT:   %.loc6_17.4 => constants.%inst.splice_block.426619.1
-// CHECK:STDOUT:   %.loc6_17.5 => constants.%i32
-// CHECK:STDOUT:   %.loc6_17.6 => <not constant>
-// CHECK:STDOUT:   %.loc6_17.7 => constants.%inst.splice_block.426619.2
-// CHECK:STDOUT:   %.loc6_17.8 => <not constant>
+// CHECK:STDOUT:   %n.loc6_17 => constants.%inst.splice_block.426619.1
+// CHECK:STDOUT:   %.loc6_17.4 => constants.%i32
+// CHECK:STDOUT:   %.loc6_17.5 => <not constant>
+// CHECK:STDOUT:   %.loc6_17.6 => constants.%inst.splice_block.426619.2
+// CHECK:STDOUT:   %.loc6_17.7 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%struct_type.m.n) {
@@ -304,11 +304,11 @@ fn G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.408
-// CHECK:STDOUT:   %.loc6_17.4 => constants.%inst.splice_block.426619.3
-// CHECK:STDOUT:   %.loc6_17.5 => constants.%i32
-// CHECK:STDOUT:   %.loc6_17.6 => <not constant>
-// CHECK:STDOUT:   %.loc6_17.7 => constants.%inst.splice_block.426619.4
-// CHECK:STDOUT:   %.loc6_17.8 => <not constant>
+// CHECK:STDOUT:   %n.loc6_17 => constants.%inst.splice_block.426619.3
+// CHECK:STDOUT:   %.loc6_17.4 => constants.%i32
+// CHECK:STDOUT:   %.loc6_17.5 => <not constant>
+// CHECK:STDOUT:   %.loc6_17.6 => constants.%inst.splice_block.426619.4
+// CHECK:STDOUT:   %.loc6_17.7 => <not constant>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- compound_member_access.carbon = $compound_member_access
