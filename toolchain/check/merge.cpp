@@ -637,7 +637,7 @@ auto CheckRedeclParamsMatch(Context& context, const DeclParams& new_entity,
         CheckRedeclReturnSyntax(context, new_entity.return_specifier_node_id,
                                 prev_entity.return_specifier_node_id, diagnose);
   }
-  return true;
+  return ok;
 }
 
 // Fills the previous class id, type id, and import ir id.
