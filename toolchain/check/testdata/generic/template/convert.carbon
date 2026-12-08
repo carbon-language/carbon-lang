@@ -1589,8 +1589,8 @@ fn Run() {
 // CHECK:STDOUT:   %struct_type.field.686: type = struct_type {.field: %T.67d} [template]
 // CHECK:STDOUT:   %complete_type.725: <witness> = complete_type_witness %struct_type.field.686 [template]
 // CHECK:STDOUT:   %require_complete.a9b: <witness> = require_complete_type %.942bfe.1 [template]
-// CHECK:STDOUT:   %.a08: type = type_of_inst @A.MakeA.%.loc13_23.3 [template]
-// CHECK:STDOUT:   %.5c2: %.a08 = splice_inst @A.MakeA.%.loc13_23.3 [template]
+// CHECK:STDOUT:   %.a08: type = type_of_inst @A.MakeA.%MakeB [template]
+// CHECK:STDOUT:   %.5c2: %.a08 = splice_inst @A.MakeA.%MakeB [template]
 // CHECK:STDOUT:   %.308: type = type_of_inst @A.MakeA.%.loc13_30.3 [template]
 // CHECK:STDOUT:   %.151: %.308 = splice_inst @A.MakeA.%.loc13_30.3 [template]
 // CHECK:STDOUT:   %struct_type.field.8e0: type = struct_type {.field: %.308} [template]
@@ -1685,9 +1685,9 @@ fn Run() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %.loc12_20.5 [template = %require_complete (constants.%require_complete.a9b)]
-// CHECK:STDOUT:   %.loc13_23.3: <instruction> = access_member_action %T.ref.loc13, MakeB [template]
-// CHECK:STDOUT:   %.loc13_23.4: type = type_of_inst %.loc13_23.3 [template = %.loc13_23.4 (constants.%.a08)]
-// CHECK:STDOUT:   %.loc13_23.5: @A.MakeA.%.loc13_23.4 (%.a08) = splice_inst %.loc13_23.3 [template = %.loc13_23.5 (constants.%.5c2)]
+// CHECK:STDOUT:   %MakeB: <instruction> = access_member_action %T.ref.loc13, MakeB [template]
+// CHECK:STDOUT:   %.loc13_23.3: type = type_of_inst %MakeB [template = %.loc13_23.3 (constants.%.a08)]
+// CHECK:STDOUT:   %.loc13_23.4: @A.MakeA.%.loc13_23.3 (%.a08) = splice_inst %MakeB [template = %.loc13_23.4 (constants.%.5c2)]
 // CHECK:STDOUT:   %.loc13_30.3: <instruction> = call_action (%.loc13_23.2), false [template]
 // CHECK:STDOUT:   %.loc13_30.4: type = type_of_inst %.loc13_30.3 [template = %.loc13_30.4 (constants.%.308)]
 // CHECK:STDOUT:   %.loc13_30.5: @A.MakeA.%.loc13_30.4 (%.308) = splice_inst %.loc13_30.3 [template = %.loc13_30.5 (constants.%.151)]
@@ -1701,8 +1701,8 @@ fn Run() {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %.loc13_22: type = specific_constant @A.%T.loc10_19.2, @A(constants.%T.67d) [template = %T (constants.%T.67d)]
 // CHECK:STDOUT:     %T.ref.loc13: type = name_ref T, %.loc13_22 [template = %T (constants.%T.67d)]
-// CHECK:STDOUT:     %.loc13_23.1: type = type_of_inst %.loc13_23.3 [template = %.loc13_23.4 (constants.%.a08)]
-// CHECK:STDOUT:     %.loc13_23.2: @A.MakeA.%.loc13_23.4 (%.a08) = splice_inst %.loc13_23.3 [template = %.loc13_23.5 (constants.%.5c2)]
+// CHECK:STDOUT:     %.loc13_23.1: type = type_of_inst %MakeB [template = %.loc13_23.3 (constants.%.a08)]
+// CHECK:STDOUT:     %.loc13_23.2: @A.MakeA.%.loc13_23.3 (%.a08) = splice_inst %MakeB [template = %.loc13_23.4 (constants.%.5c2)]
 // CHECK:STDOUT:     %.loc13_30.1: type = type_of_inst %.loc13_30.3 [template = %.loc13_30.4 (constants.%.308)]
 // CHECK:STDOUT:     %.loc13_30.2: @A.MakeA.%.loc13_30.4 (%.308) = splice_inst %.loc13_30.3 [template = %.loc13_30.5 (constants.%.151)]
 // CHECK:STDOUT:     %.loc13_31: @A.MakeA.%struct_type.field (%struct_type.field.8e0) = struct_literal (%.loc13_30.2) [template = %struct (constants.%struct)]
@@ -1788,9 +1788,9 @@ fn Run() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.08c
-// CHECK:STDOUT:   %.loc13_23.3 => constants.%inst.name_ref
-// CHECK:STDOUT:   %.loc13_23.4 => constants.%B.MakeB.type
-// CHECK:STDOUT:   %.loc13_23.5 => constants.%B.MakeB
+// CHECK:STDOUT:   %MakeB => constants.%inst.name_ref
+// CHECK:STDOUT:   %.loc13_23.3 => constants.%B.MakeB.type
+// CHECK:STDOUT:   %.loc13_23.4 => constants.%B.MakeB
 // CHECK:STDOUT:   %.loc13_30.3 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc13_30.4 => constants.%B
 // CHECK:STDOUT:   %.loc13_30.5 => <not constant>
@@ -1823,8 +1823,8 @@ fn Run() {
 // CHECK:STDOUT:   %return.patt.a6d: %pattern_type.9ef = return_slot_pattern %return.param_patt.f0c, %A [concrete]
 // CHECK:STDOUT:   %MakeA.type: type = fn_type @MakeA [concrete]
 // CHECK:STDOUT:   %MakeA: %MakeA.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.a08: type = type_of_inst @MakeA.%.loc17_16.3 [template]
-// CHECK:STDOUT:   %.5c2: %.a08 = splice_inst @MakeA.%.loc17_16.3 [template]
+// CHECK:STDOUT:   %.a08: type = type_of_inst @MakeA.%MakeB [template]
+// CHECK:STDOUT:   %.5c2: %.a08 = splice_inst @MakeA.%MakeB [template]
 // CHECK:STDOUT:   %.308: type = type_of_inst @MakeA.%.loc17_23.3 [template]
 // CHECK:STDOUT:   %.151: %.308 = splice_inst @MakeA.%.loc17_23.3 [template]
 // CHECK:STDOUT:   %struct_type.field.8e0: type = struct_type {.field: %.308} [template]
@@ -1893,9 +1893,9 @@ fn Run() {
 // CHECK:STDOUT:   %T.loc15_20.1: type = symbolic_binding T, 0, template [template = %T.loc15_20.1 (constants.%T.67d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %.loc17_16.3: <instruction> = access_member_action %T.ref, MakeB [template]
-// CHECK:STDOUT:   %.loc17_16.4: type = type_of_inst %.loc17_16.3 [template = %.loc17_16.4 (constants.%.a08)]
-// CHECK:STDOUT:   %.loc17_16.5: @MakeA.%.loc17_16.4 (%.a08) = splice_inst %.loc17_16.3 [template = %.loc17_16.5 (constants.%.5c2)]
+// CHECK:STDOUT:   %MakeB: <instruction> = access_member_action %T.ref, MakeB [template]
+// CHECK:STDOUT:   %.loc17_16.3: type = type_of_inst %MakeB [template = %.loc17_16.3 (constants.%.a08)]
+// CHECK:STDOUT:   %.loc17_16.4: @MakeA.%.loc17_16.3 (%.a08) = splice_inst %MakeB [template = %.loc17_16.4 (constants.%.5c2)]
 // CHECK:STDOUT:   %.loc17_23.3: <instruction> = call_action (%.loc17_16.2), false [template]
 // CHECK:STDOUT:   %.loc17_23.4: type = type_of_inst %.loc17_23.3 [template = %.loc17_23.4 (constants.%.308)]
 // CHECK:STDOUT:   %.loc17_23.5: @MakeA.%.loc17_23.4 (%.308) = splice_inst %.loc17_23.3 [template = %.loc17_23.5 (constants.%.151)]
@@ -1909,8 +1909,8 @@ fn Run() {
 // CHECK:STDOUT:   fn() -> out %return.param: %A {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %T.ref: type = name_ref T, %T.loc15_20.2 [template = %T.loc15_20.1 (constants.%T.67d)]
-// CHECK:STDOUT:     %.loc17_16.1: type = type_of_inst %.loc17_16.3 [template = %.loc17_16.4 (constants.%.a08)]
-// CHECK:STDOUT:     %.loc17_16.2: @MakeA.%.loc17_16.4 (%.a08) = splice_inst %.loc17_16.3 [template = %.loc17_16.5 (constants.%.5c2)]
+// CHECK:STDOUT:     %.loc17_16.1: type = type_of_inst %MakeB [template = %.loc17_16.3 (constants.%.a08)]
+// CHECK:STDOUT:     %.loc17_16.2: @MakeA.%.loc17_16.3 (%.a08) = splice_inst %MakeB [template = %.loc17_16.4 (constants.%.5c2)]
 // CHECK:STDOUT:     %.loc17_23.1: type = type_of_inst %.loc17_23.3 [template = %.loc17_23.4 (constants.%.308)]
 // CHECK:STDOUT:     %.loc17_23.2: @MakeA.%.loc17_23.4 (%.308) = splice_inst %.loc17_23.3 [template = %.loc17_23.5 (constants.%.151)]
 // CHECK:STDOUT:     %.loc18_4.1: @MakeA.%struct_type.field (%struct_type.field.8e0) = struct_literal (%.loc17_23.2) [template = %struct (constants.%struct)]
@@ -1950,9 +1950,9 @@ fn Run() {
 // CHECK:STDOUT:   %T.loc15_20.1 => constants.%B
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %.loc17_16.3 => constants.%inst.name_ref
-// CHECK:STDOUT:   %.loc17_16.4 => constants.%B.MakeB.type
-// CHECK:STDOUT:   %.loc17_16.5 => constants.%B.MakeB
+// CHECK:STDOUT:   %MakeB => constants.%inst.name_ref
+// CHECK:STDOUT:   %.loc17_16.3 => constants.%B.MakeB.type
+// CHECK:STDOUT:   %.loc17_16.4 => constants.%B.MakeB
 // CHECK:STDOUT:   %.loc17_23.3 => constants.%inst.splice_block.426619.2
 // CHECK:STDOUT:   %.loc17_23.4 => constants.%B
 // CHECK:STDOUT:   %.loc17_23.5 => <not constant>

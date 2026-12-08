@@ -34,15 +34,15 @@ interface I(template T: type, N: T.I1) {
 // CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0, template [template]
-// CHECK:STDOUT:   %.c8bd56.1: type = type_of_inst @I.%.loc16_35.1 [template]
-// CHECK:STDOUT:   %.af5dbc.1: %.c8bd56.1 = splice_inst @I.%.loc16_35.1 [template]
-// CHECK:STDOUT:   %.942bfe.1: type = splice_inst @I.%.loc16_35.4 [template]
+// CHECK:STDOUT:   %.c8bd56.1: type = type_of_inst @I.%I1 [template]
+// CHECK:STDOUT:   %.af5dbc.1: %.c8bd56.1 = splice_inst @I.%I1 [template]
+// CHECK:STDOUT:   %.942bfe.1: type = splice_inst @I.%.loc16_35.3 [template]
 // CHECK:STDOUT:   %pattern_type.23a627.1: type = pattern_type %.942bfe.1 [template]
 // CHECK:STDOUT:   %N.patt.0f7fdd.1: %pattern_type.23a627.1 = symbolic_binding_pattern N, 1 [template]
 // CHECK:STDOUT:   %N: %.942bfe.1 = symbolic_binding N, 1 [template]
-// CHECK:STDOUT:   %.528: <instruction> = access_member_action %T, I1 [template]
-// CHECK:STDOUT:   %.c8bd56.2: type = type_of_inst %.528 [template]
-// CHECK:STDOUT:   %.af5dbc.2: %.c8bd56.2 = splice_inst %.528 [template]
+// CHECK:STDOUT:   %I1: <instruction> = access_member_action %T, I1 [template]
+// CHECK:STDOUT:   %.c8bd56.2: type = type_of_inst %I1 [template]
+// CHECK:STDOUT:   %.af5dbc.2: %.c8bd56.2 = splice_inst %I1 [template]
 // CHECK:STDOUT:   %.80d: <instruction> = convert_to_value_action %.af5dbc.2, type [template]
 // CHECK:STDOUT:   %.942bfe.2: type = splice_inst %.80d [template]
 // CHECK:STDOUT:   %pattern_type.23a627.2: type = pattern_type %.942bfe.2 [template]
@@ -65,28 +65,28 @@ interface I(template T: type, N: T.I1) {
 // CHECK:STDOUT:       %.loc16_25.2: type = type_literal type [concrete = type]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc16_23.2: type = symbolic_binding T, 0, template [template = %T.loc16_23.1 (constants.%T)]
-// CHECK:STDOUT:     %.loc16_35.6: type = splice_block %.loc16_35.9 [template = %.loc16_35.5 (constants.%.942bfe.1)] {
+// CHECK:STDOUT:     %.loc16_35.5: type = splice_block %.loc16_35.8 [template = %.loc16_35.4 (constants.%.942bfe.1)] {
 // CHECK:STDOUT:       %.Self.frozen.loc16_32: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %T.ref: type = name_ref T, %T.loc16_23.2 [template = %T.loc16_23.1 (constants.%T)]
-// CHECK:STDOUT:       %.loc16_35.7: type = type_of_inst %.loc16_35.1 [template = %.loc16_35.2 (constants.%.c8bd56.1)]
-// CHECK:STDOUT:       %.loc16_35.8: @I.%.loc16_35.2 (%.c8bd56.1) = splice_inst %.loc16_35.1 [template = %.loc16_35.3 (constants.%.af5dbc.1)]
-// CHECK:STDOUT:       %.loc16_35.9: type = splice_inst %.loc16_35.4 [template = %.loc16_35.5 (constants.%.942bfe.1)]
+// CHECK:STDOUT:       %.loc16_35.6: type = type_of_inst %I1 [template = %.loc16_35.1 (constants.%.c8bd56.1)]
+// CHECK:STDOUT:       %.loc16_35.7: @I.%.loc16_35.1 (%.c8bd56.1) = splice_inst %I1 [template = %.loc16_35.2 (constants.%.af5dbc.1)]
+// CHECK:STDOUT:       %.loc16_35.8: type = splice_inst %.loc16_35.3 [template = %.loc16_35.4 (constants.%.942bfe.1)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %N.loc16_32.2: @I.%.loc16_35.5 (%.942bfe.1) = symbolic_binding N, 1 [template = %N.loc16_32.1 (constants.%N)]
+// CHECK:STDOUT:     %N.loc16_32.2: @I.%.loc16_35.4 (%.942bfe.1) = symbolic_binding N, 1 [template = %N.loc16_32.1 (constants.%N)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic interface @I(%T.loc16_23.2: type, %N.loc16_32.2: @I.%.loc16_35.5 (%.942bfe.1)) {
+// CHECK:STDOUT: generic interface @I(%T.loc16_23.2: type, %N.loc16_32.2: @I.%.loc16_35.4 (%.942bfe.1)) {
 // CHECK:STDOUT:   %T.patt.loc16_23.2: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template = %T.patt.loc16_23.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc16_23.1: type = symbolic_binding T, 0, template [template = %T.loc16_23.1 (constants.%T)]
-// CHECK:STDOUT:   %.loc16_35.1: <instruction> = access_member_action %T.ref, I1 [template]
-// CHECK:STDOUT:   %.loc16_35.2: type = type_of_inst %.loc16_35.1 [template = %.loc16_35.2 (constants.%.c8bd56.1)]
-// CHECK:STDOUT:   %.loc16_35.3: @I.%.loc16_35.2 (%.c8bd56.1) = splice_inst %.loc16_35.1 [template = %.loc16_35.3 (constants.%.af5dbc.1)]
-// CHECK:STDOUT:   %.loc16_35.4: <instruction> = convert_to_value_action %.loc16_35.8, type [template]
-// CHECK:STDOUT:   %.loc16_35.5: type = splice_inst %.loc16_35.4 [template = %.loc16_35.5 (constants.%.942bfe.1)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %.loc16_35.5 [template = %pattern_type (constants.%pattern_type.23a627.1)]
+// CHECK:STDOUT:   %I1: <instruction> = access_member_action %T.ref, I1 [template]
+// CHECK:STDOUT:   %.loc16_35.1: type = type_of_inst %I1 [template = %.loc16_35.1 (constants.%.c8bd56.1)]
+// CHECK:STDOUT:   %.loc16_35.2: @I.%.loc16_35.1 (%.c8bd56.1) = splice_inst %I1 [template = %.loc16_35.2 (constants.%.af5dbc.1)]
+// CHECK:STDOUT:   %.loc16_35.3: <instruction> = convert_to_value_action %.loc16_35.7, type [template]
+// CHECK:STDOUT:   %.loc16_35.4: type = splice_inst %.loc16_35.3 [template = %.loc16_35.4 (constants.%.942bfe.1)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %.loc16_35.4 [template = %pattern_type (constants.%pattern_type.23a627.1)]
 // CHECK:STDOUT:   %N.patt.loc16_32.2: @I.%pattern_type (%pattern_type.23a627.1) = symbolic_binding_pattern N, 1 [template = %N.patt.loc16_32.2 (constants.%N.patt.0f7fdd.1)]
-// CHECK:STDOUT:   %N.loc16_32.1: @I.%.loc16_35.5 (%.942bfe.1) = symbolic_binding N, 1 [template = %N.loc16_32.1 (constants.%N)]
+// CHECK:STDOUT:   %N.loc16_32.1: @I.%.loc16_35.4 (%.942bfe.1) = symbolic_binding N, 1 [template = %N.loc16_32.1 (constants.%N)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %I.type: type = facet_type <@I, @I(%T.loc16_23.1, %N.loc16_32.1)> [template = %I.type (constants.%I.type.2f5)]
@@ -113,11 +113,11 @@ interface I(template T: type, N: T.I1) {
 // CHECK:STDOUT: specific @I(constants.%T, constants.%N) {
 // CHECK:STDOUT:   %T.patt.loc16_23.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc16_23.1 => constants.%T
-// CHECK:STDOUT:   %.loc16_35.1 => constants.%.528
-// CHECK:STDOUT:   %.loc16_35.2 => constants.%.c8bd56.2
-// CHECK:STDOUT:   %.loc16_35.3 => constants.%.af5dbc.2
-// CHECK:STDOUT:   %.loc16_35.4 => constants.%.80d
-// CHECK:STDOUT:   %.loc16_35.5 => constants.%.942bfe.2
+// CHECK:STDOUT:   %I1 => constants.%I1
+// CHECK:STDOUT:   %.loc16_35.1 => constants.%.c8bd56.2
+// CHECK:STDOUT:   %.loc16_35.2 => constants.%.af5dbc.2
+// CHECK:STDOUT:   %.loc16_35.3 => constants.%.80d
+// CHECK:STDOUT:   %.loc16_35.4 => constants.%.942bfe.2
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.23a627.2
 // CHECK:STDOUT:   %N.patt.loc16_32.2 => constants.%N.patt.0f7fdd.2
 // CHECK:STDOUT:   %N.loc16_32.1 => constants.%N

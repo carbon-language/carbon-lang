@@ -27,6 +27,7 @@
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst_categories.h"
 #include "toolchain/sem_ir/name_scope.h"
+#include "toolchain/sem_ir/thunk.h"
 #include "toolchain/sem_ir/typed_insts.h"
 #include "toolchain/sem_ir/vtable.h"
 
@@ -606,6 +607,16 @@ auto Formatter::FormatFunction(FunctionId id, const Function& fn) -> void {
         out() << ", ";
         FormatName(thunk_info.specific_id);
       }
+    }
+    out() << "]";
+  }
+  if (fn.cpp_thunk_id().has_value()) {
+    out() << " [cpp_thunk ";
+    const auto& thunk_info = sem_ir_->thunks().Get(fn.cpp_thunk_id());
+    FormatArg(thunk_info.callee_id);
+    if (thunk_info.specific_id.has_value()) {
+      out() << ", ";
+      FormatName(thunk_info.specific_id);
     }
     out() << "]";
   }

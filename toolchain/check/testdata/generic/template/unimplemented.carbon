@@ -65,10 +65,10 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T [template]
-// CHECK:STDOUT:   %.237: type = type_of_inst @F.%.loc14_5.4 [template]
-// CHECK:STDOUT:   %.f96: %.237 = splice_inst @F.%.loc14_5.4 [template]
+// CHECK:STDOUT:   %.237: type = type_of_inst @F.%n [template]
+// CHECK:STDOUT:   %.f96: %.237 = splice_inst @F.%n [template]
 // CHECK:STDOUT:   %require_complete.b43: <witness> = require_complete_type %.237 [template]
-// CHECK:STDOUT:   %.fb1: %.237 = splice_inst @F.%.loc14_5.7 [template]
+// CHECK:STDOUT:   %.fb1: %.237 = splice_inst @F.%.loc14_5.6 [template]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -109,19 +109,19 @@ fn F(template c: C) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc6: <witness> = require_complete_type %T.loc6_16.1 [template = %require_complete.loc6 (constants.%require_complete.944)]
-// CHECK:STDOUT:   %.loc14_5.4: <instruction> = access_member_action %x.ref, n [template]
-// CHECK:STDOUT:   %.loc14_5.5: type = type_of_inst %.loc14_5.4 [template = %.loc14_5.5 (constants.%.237)]
-// CHECK:STDOUT:   %.loc14_5.6: @F.%.loc14_5.5 (%.237) = splice_inst %.loc14_5.4 [template = %.loc14_5.6 (constants.%.f96)]
-// CHECK:STDOUT:   %require_complete.loc14: <witness> = require_complete_type %.loc14_5.5 [template = %require_complete.loc14 (constants.%require_complete.b43)]
-// CHECK:STDOUT:   %.loc14_5.7: <instruction> = convert_to_category_action %.loc14_5.2, value [template]
-// CHECK:STDOUT:   %.loc14_5.8: @F.%.loc14_5.5 (%.237) = splice_inst %.loc14_5.7 [template = %.loc14_5.8 (constants.%.fb1)]
+// CHECK:STDOUT:   %n: <instruction> = access_member_action %x.ref, n [template]
+// CHECK:STDOUT:   %.loc14_5.4: type = type_of_inst %n [template = %.loc14_5.4 (constants.%.237)]
+// CHECK:STDOUT:   %.loc14_5.5: @F.%.loc14_5.4 (%.237) = splice_inst %n [template = %.loc14_5.5 (constants.%.f96)]
+// CHECK:STDOUT:   %require_complete.loc14: <witness> = require_complete_type %.loc14_5.4 [template = %require_complete.loc14 (constants.%require_complete.b43)]
+// CHECK:STDOUT:   %.loc14_5.6: <instruction> = convert_to_category_action %.loc14_5.2, value [template]
+// CHECK:STDOUT:   %.loc14_5.7: @F.%.loc14_5.4 (%.237) = splice_inst %.loc14_5.6 [template = %.loc14_5.7 (constants.%.fb1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @F.%T.loc6_16.1 (%T)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %x.ref: @F.%T.loc6_16.1 (%T) = name_ref x, %x
-// CHECK:STDOUT:     %.loc14_5.1: type = type_of_inst %.loc14_5.4 [template = %.loc14_5.5 (constants.%.237)]
-// CHECK:STDOUT:     %.loc14_5.2: @F.%.loc14_5.5 (%.237) = splice_inst %.loc14_5.4 [template = %.loc14_5.6 (constants.%.f96)]
-// CHECK:STDOUT:     %.loc14_5.3: @F.%.loc14_5.5 (%.237) = splice_inst %.loc14_5.7 [template = %.loc14_5.8 (constants.%.fb1)]
+// CHECK:STDOUT:     %.loc14_5.1: type = type_of_inst %n [template = %.loc14_5.4 (constants.%.237)]
+// CHECK:STDOUT:     %.loc14_5.2: @F.%.loc14_5.4 (%.237) = splice_inst %n [template = %.loc14_5.5 (constants.%.f96)]
+// CHECK:STDOUT:     %.loc14_5.3: @F.%.loc14_5.4 (%.237) = splice_inst %.loc14_5.6 [template = %.loc14_5.7 (constants.%.fb1)]
 // CHECK:STDOUT:     %.loc14_3: ref <error> = deref %.loc14_5.3 [concrete = <error>]
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -153,10 +153,10 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %c: %C = symbolic_binding c, 0, template [template]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
-// CHECK:STDOUT:   %.237: type = type_of_inst @F.%.loc19_5.4 [template]
-// CHECK:STDOUT:   %.f96: %.237 = splice_inst @F.%.loc19_5.4 [template]
+// CHECK:STDOUT:   %.237: type = type_of_inst @F.%n [template]
+// CHECK:STDOUT:   %.f96: %.237 = splice_inst @F.%n [template]
 // CHECK:STDOUT:   %require_complete.b43: <witness> = require_complete_type %.237 [template]
-// CHECK:STDOUT:   %.fb1: %.237 = splice_inst @F.%.loc19_5.7 [template]
+// CHECK:STDOUT:   %.fb1: %.237 = splice_inst @F.%.loc19_5.6 [template]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -204,19 +204,19 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %c.loc11_16.1: %C = symbolic_binding c, 0, template [template = %c.loc11_16.1 (constants.%c)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %.loc19_5.4: <instruction> = access_member_action %c.ref, n [template]
-// CHECK:STDOUT:   %.loc19_5.5: type = type_of_inst %.loc19_5.4 [template = %.loc19_5.5 (constants.%.237)]
-// CHECK:STDOUT:   %.loc19_5.6: @F.%.loc19_5.5 (%.237) = splice_inst %.loc19_5.4 [template = %.loc19_5.6 (constants.%.f96)]
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %.loc19_5.5 [template = %require_complete (constants.%require_complete.b43)]
-// CHECK:STDOUT:   %.loc19_5.7: <instruction> = convert_to_category_action %.loc19_5.2, value [template]
-// CHECK:STDOUT:   %.loc19_5.8: @F.%.loc19_5.5 (%.237) = splice_inst %.loc19_5.7 [template = %.loc19_5.8 (constants.%.fb1)]
+// CHECK:STDOUT:   %n: <instruction> = access_member_action %c.ref, n [template]
+// CHECK:STDOUT:   %.loc19_5.4: type = type_of_inst %n [template = %.loc19_5.4 (constants.%.237)]
+// CHECK:STDOUT:   %.loc19_5.5: @F.%.loc19_5.4 (%.237) = splice_inst %n [template = %.loc19_5.5 (constants.%.f96)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %.loc19_5.4 [template = %require_complete (constants.%require_complete.b43)]
+// CHECK:STDOUT:   %.loc19_5.6: <instruction> = convert_to_category_action %.loc19_5.2, value [template]
+// CHECK:STDOUT:   %.loc19_5.7: @F.%.loc19_5.4 (%.237) = splice_inst %.loc19_5.6 [template = %.loc19_5.7 (constants.%.fb1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %c.ref: %C = name_ref c, %c.loc11_16.2 [template = %c.loc11_16.1 (constants.%c)]
-// CHECK:STDOUT:     %.loc19_5.1: type = type_of_inst %.loc19_5.4 [template = %.loc19_5.5 (constants.%.237)]
-// CHECK:STDOUT:     %.loc19_5.2: @F.%.loc19_5.5 (%.237) = splice_inst %.loc19_5.4 [template = %.loc19_5.6 (constants.%.f96)]
-// CHECK:STDOUT:     %.loc19_5.3: @F.%.loc19_5.5 (%.237) = splice_inst %.loc19_5.7 [template = %.loc19_5.8 (constants.%.fb1)]
+// CHECK:STDOUT:     %.loc19_5.1: type = type_of_inst %n [template = %.loc19_5.4 (constants.%.237)]
+// CHECK:STDOUT:     %.loc19_5.2: @F.%.loc19_5.4 (%.237) = splice_inst %n [template = %.loc19_5.5 (constants.%.f96)]
+// CHECK:STDOUT:     %.loc19_5.3: @F.%.loc19_5.4 (%.237) = splice_inst %.loc19_5.6 [template = %.loc19_5.7 (constants.%.fb1)]
 // CHECK:STDOUT:     %.loc19_3: ref <error> = deref %.loc19_5.3 [concrete = <error>]
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }

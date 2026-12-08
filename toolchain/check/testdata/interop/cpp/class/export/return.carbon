@@ -52,7 +52,7 @@ class C {};
 // CHECK:STDOUT: |     | | `-VarDecl {{0x[a-f0-9]+}} <col:16> col:16 used return_storage 'Carbon::Main::C' nrvo destroyed
 // CHECK:STDOUT: |     | |-CallExpr {{0x[a-f0-9]+}} <col:16> 'void'
 // CHECK:STDOUT: |     | | |-ImplicitCastExpr {{0x[a-f0-9]+}} <col:16> 'void (*)(const Carbon::Main::C &)' <FunctionToPointerDecay>
-// CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:16> 'void (const Carbon::Main::C &)' Function {{0x[a-f0-9]+}} 'Make__carbon_thunk' 'void (const Carbon::Main::C &)'
+// CHECK:STDOUT: |     | | | `-DeclRefExpr {{0x[a-f0-9]+}} <col:16> 'void (const Carbon::Main::C &)' Function {{0x[a-f0-9]+}} 'Make' 'void (const Carbon::Main::C &)'
 // CHECK:STDOUT: |     | | `-ImplicitCastExpr {{0x[a-f0-9]+}} <col:16> 'const Carbon::Main::C' lvalue <NoOp>
 // CHECK:STDOUT: |     | |   `-DeclRefExpr {{0x[a-f0-9]+}} <col:16> 'Carbon::Main::C' lvalue Var {{0x[a-f0-9]+}} 'return_storage' 'Carbon::Main::C'
 // CHECK:STDOUT: |     | `-ReturnStmt {{0x[a-f0-9]+}} <col:16> nrvo_candidate(Var {{0x[a-f0-9]+}} 'return_storage' 'Carbon::Main::C')

@@ -5,7 +5,6 @@
 #include "toolchain/check/cpp/export.h"
 
 #include <optional>
-#include <string_view>
 
 #include "clang/AST/ASTConsumer.h"
 #include "clang/Lex/Preprocessor.h"
@@ -425,6 +424,7 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
     name_scope_id = name_scope_ids_to_create.pop_back_val();
 
     auto& name_scope = context.name_scopes().Get(name_scope_id);
+    bool cache_scope_decl_context = true;
 
     auto inst_id = name_scope.inst_id();
     auto const_inst_id = context.constant_values().GetConstantInstId(inst_id);
@@ -447,6 +447,9 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       const auto& class_info = context.classes().Get(class_type->class_id);
       decl_context = ExportClassToCppInDeclContext(
           context, decl_context, class_info, class_type->specific_id);
+      if (!decl_context) {
+        return nullptr;
+      }
     } else if (auto param_class_type =
                    context.insts().TryGetAs<SemIR::ParameterizedClassType>(
                        type_inst_id)) {
@@ -460,8 +463,10 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
           .class_id = param_class_type->class_id,
           .specific_id = scope_specific_id,
       };
-      decl_context = GetExistingExportedClassSpecific(context, class_type);
-      if (!decl_context) {
+      if (auto* existing_decl_context =
+              GetExistingExportedClassSpecific(context, class_type)) {
+        decl_context = existing_decl_context;
+      } else {
         auto* class_template_decl = ExportParameterizedClassToCppInDeclContext(
             context, decl_context, class_type.class_id);
         if (!class_template_decl) {
@@ -469,20 +474,27 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
         }
         decl_context = ExportClassSpecificToCpp(context, class_template_decl,
                                                 loc_id, class_type);
+        if (!decl_context) {
+          return nullptr;
+        }
       }
-      if (!decl_context) {
-        return nullptr;
-      }
+      // Do not cache the specialized DeclContext on the unspecialized
+      // ParameterizedClassType name scope, as different specializations map to
+      // distinct Clang specializations.
+      cache_scope_decl_context = false;
     } else {
       context.TODO(loc_id, "non-class non-namespace name scope");
       return nullptr;
     }
 
-    auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(
-        cast<clang::Decl>(decl_context));
-    auto clang_decl_id = context.clang_decls().Add(
-        {.key = key, .inst_id = name_scope.inst_id()});
-    name_scope.set_clang_decl_context_id(clang_decl_id, /*is_cpp_scope=*/false);
+    if (cache_scope_decl_context) {
+      auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(
+          cast<clang::Decl>(decl_context));
+      auto clang_decl_id = context.clang_decls().Add(
+          {.key = key, .inst_id = name_scope.inst_id()});
+      name_scope.set_clang_decl_context_id(clang_decl_id,
+                                           /*is_cpp_scope=*/false);
+    }
 
     // Complete the type here to avoid hitting a clang assert later when
     // adding methods.
@@ -1698,22 +1710,10 @@ static auto BuildCppToCarbonThunkBody(Context& context,
 
 // Create a Carbon thunk that calls the target. Pass arguments by value when
 // the Carbon and C++ calling conventions agree.
-//
-// `extra_name` will be appended to the thunk name. This is used to
-// disambiguate the names of specialized function thunks.
 static auto BuildCarbonToCarbonThunk(Context& context, SemIR::LocId loc_id,
                                      const FunctionInfo& target,
-                                     const clang::FunctionDecl& cpp_thunk,
-                                     std::string_view extra_name)
+                                     const clang::FunctionDecl& cpp_thunk)
     -> FunctionInfo {
-  // Create the thunk's name.
-  llvm::SmallString<64> thunk_name = target.GetIdentifier(context)->getName();
-  thunk_name += "__carbon_thunk";
-  thunk_name += extra_name;
-  auto& ident = context.ast_context().Idents.get(thunk_name);
-  auto thunk_name_id =
-      SemIR::NameId::ForIdentifier(context.identifiers().Add(ident.getName()));
-
   // Get the thunk's parameters. These match the callee parameters, with
   // the addition of an output parameter for the callee's return value
   // (if it has one).
@@ -1756,14 +1756,15 @@ static auto BuildCarbonToCarbonThunk(Context& context, SemIR::LocId loc_id,
       MakeGeneratedFunctionDecl(
           context, loc_id,
           {.parent_scope_id = target.function.parent_scope_id,
-           .name_id = thunk_name_id,
+           .name_id = target.function.name_id,
            .self_type_id = target.GetSelfTypeId(),
            .param_type_ids = thunk_param_type_ids,
            .param_kinds = thunk_param_kinds})
           .second;
-  context.functions()
-      .Get(carbon_thunk_function_id)
-      .SetCppThunk(target.function.first_decl_id());
+  auto thunk_id =
+      context.thunks().Add({.callee_id = target.function.first_decl_id(),
+                            .specific_id = target.specific_id});
+  context.functions().Get(carbon_thunk_function_id).SetCppThunk(thunk_id);
 
   BuildThunkDefinitionForExport(
       context, carbon_thunk_function_id, target.function_id,
@@ -1799,11 +1800,11 @@ auto ExportVirtualFunctionDeclToCpp(Context& context, SemIR::LocId loc_id,
 
 static auto BuildCppToCarbonThunk(Context& context, SemIR::LocId loc_id,
                                   const FunctionInfo& target,
-                                  clang::FunctionDecl* thunk_function_decl,
-                                  std::string_view extra_name) -> void {
+                                  clang::FunctionDecl* thunk_function_decl)
+    -> void {
   // Create a Carbon thunk with a C++-compatible calling convention.
-  auto carbon_thunk_target = BuildCarbonToCarbonThunk(
-      context, loc_id, target, *thunk_function_decl, extra_name);
+  auto carbon_thunk_target =
+      BuildCarbonToCarbonThunk(context, loc_id, target, *thunk_function_decl);
 
   // Create a `clang::FunctionDecl` that can be used to call the Carbon thunk.
   auto* carbon_function_decl = BuildCppFunctionDeclForNonGenericCarbonFn(
@@ -1851,17 +1852,14 @@ auto DefineExportedVirtualFunction(Context& context, SemIR::LocId loc_id,
       context, callee_function_id, SemIR::SpecificId::None,
       SemIR::SpecificId::None, callee, method_decl->getDeclContext(),
       /*export_as_constructor=*/false);
-  BuildCppToCarbonThunk(context, loc_id, target_function_info, method_decl, "");
+  BuildCppToCarbonThunk(context, loc_id, target_function_info, method_decl);
 }
 
-// Creates a `clang::FunctionDecl` that calls the Carbon function in
-// `target`. The `extra_name` string is appended to the Carbon thunk's
-// name.
+// Creates a `clang::FunctionDecl` that calls the Carbon function in `target`.
 //
 // Returns nullptr if an error occurs.
 static auto ExportNonGenericFunctionToCpp(Context& context, SemIR::LocId loc_id,
-                                          const FunctionInfo& target,
-                                          std::string_view extra_name = "")
+                                          const FunctionInfo& target)
     -> clang::FunctionDecl* {
   auto* thunk_function_decl =
       ExportNonGenericFunctionDeclToCpp(context, loc_id, target);
@@ -1869,8 +1867,7 @@ static auto ExportNonGenericFunctionToCpp(Context& context, SemIR::LocId loc_id,
     return nullptr;
   }
 
-  BuildCppToCarbonThunk(context, loc_id, target, thunk_function_decl,
-                        extra_name);
+  BuildCppToCarbonThunk(context, loc_id, target, thunk_function_decl);
   return thunk_function_decl;
 }
 
@@ -1899,31 +1896,19 @@ auto ExportFunctionSpecializationToCpp(
   if (specific_id == SemIR::SpecificId::None) {
     return false;
   }
+  if (!ResolveReturnTypeInSpecific(context, loc_id, target_function,
+                                   specific_id)) {
+    return false;
+  }
+
   auto* decl_context = function_template_decl->getDeclContext();
   FunctionInfo target(context, target_function_decl.function_id, specific_id,
                       SemIR::SpecificId::None, target_function, decl_context,
                       llvm::isa<clang::CXXConstructorDecl>(
                           function_template_decl->getTemplatedDecl()));
 
-  if (!ResolveReturnTypeInSpecific(context, loc_id, target.function,
-                                   specific_id)) {
-    return false;
-  }
-  // This name is appended to the thunk name to disambiguate between
-  // specializations.
-  SemIR::Mangler m(context.sem_ir(), context.total_ir_count(),
-                   context.mangle_string_fingerprint());
-  auto extra_name = m.MangleSpecificId(specific_id);
-  target.return_type_id =
-      target.function.GetDeclaredReturnType(context.sem_ir(), specific_id);
-  for (auto& param : target.explicit_params) {
-    param.type_id =
-        GetScrutineeTypeInSpecific(context, param.pattern_inst_id, specific_id);
-  }
-
   // Build the thunks. Mark the C++ thunk as a template specialization.
-  auto* function_decl =
-      ExportNonGenericFunctionToCpp(context, loc_id, target, extra_name);
+  auto* function_decl = ExportNonGenericFunctionToCpp(context, loc_id, target);
   if (!function_decl) {
     return false;
   }
@@ -1964,7 +1949,8 @@ static auto DoesFunctionRequireTemplate(Context& context,
 
   // If the function doesn't add any additional generic bindings on top of the
   // enclosing scope, then no template is needed.
-  return bindings.size() != scope_specific_args.size();
+  CARBON_CHECK(bindings.size() >= scope_specific_args.size());
+  return bindings.size() > scope_specific_args.size();
 }
 
 // Creates a `clang::FunctionTemplateDecl` for a generic Carbon function.
@@ -1995,37 +1981,6 @@ static auto ExportGenericFunctionToCpp(Context& context, SemIR::LocId loc_id,
   return template_decl;
 }
 
-// Makes a specific for `generic_id` with as many arguments as possible filled
-// in from `scope_specific_id`.
-//
-// For example, given `class C(T: type) { fn F() {} }`, if `generic_id` is the
-// generic for `F`, and `scope_specific_id` is for `C`, with an argument of
-// `i32`, this would create a specific for `F` with an argument of `i32`. If
-// `F` had additional generic bindings, they would match the self specific.
-static auto MakeSpecificFromScopeSpecific(Context& context, SemIR::LocId loc_id,
-                                          SemIR::GenericId generic_id,
-                                          SemIR::SpecificId scope_specific_id)
-    -> SemIR::SpecificId {
-  if (!generic_id.has_value()) {
-    return SemIR::SpecificId::None;
-  }
-
-  const auto& generic = context.generics().Get(generic_id);
-  if (!scope_specific_id.has_value()) {
-    return generic.self_specific_id;
-  }
-
-  const auto& self_specific = context.specifics().Get(generic.self_specific_id);
-  const auto& scope_specific = context.specifics().Get(scope_specific_id);
-  auto scope_specific_args = context.inst_blocks().Get(scope_specific.args_id);
-
-  llvm::SmallVector<SemIR::InstId> specific_args(
-      context.inst_blocks().Get(self_specific.args_id));
-  llvm::copy(scope_specific_args, specific_args.begin());
-
-  return MakeSpecific(context, loc_id, generic_id, specific_args);
-}
-
 // Exports the given function to C++ and returns the exported `NamedDecl`,
 // or `nullptr` if an error was diagnosed.
 static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
@@ -2039,8 +1994,24 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
     return nullptr;
   }
 
-  auto specific_id = MakeSpecificFromScopeSpecific(
-      context, loc_id, function.generic_id, scope_specific_id);
+  bool requires_template =
+      DoesFunctionRequireTemplate(context, function, scope_specific_id);
+  if (requires_template && context.name_scopes().InstIs<SemIR::ClassDecl>(
+                               function.parent_scope_id)) {
+    context.TODO(loc_id, "support exporting generic member functions");
+    return nullptr;
+  }
+
+  auto specific_id = SemIR::SpecificId::None;
+  if (!requires_template && function.generic_id.has_value()) {
+    specific_id = CopySpecificToGeneric(context, loc_id, scope_specific_id,
+                                        function.generic_id);
+    if (!ResolveReturnTypeInSpecific(context, loc_id, function, specific_id)) {
+      context.TODO(loc_id,
+                   "export of function before its return type is deduced");
+      return nullptr;
+    }
+  }
 
   auto target =
       BuildFunctionInfo(context, loc_id, callee_function_id,
@@ -2049,11 +2020,8 @@ static auto ExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
     return nullptr;
   }
 
-  if (DoesFunctionRequireTemplate(context, function, scope_specific_id)) {
-    if (llvm::isa<clang::CXXRecordDecl>(target->decl_context)) {
-      context.TODO(loc_id, "support exporting generic member functions");
-      return nullptr;
-    }
+  if (requires_template) {
+    CARBON_CHECK(!llvm::isa<clang::CXXRecordDecl>(target->decl_context));
     return ExportGenericFunctionToCpp(context, loc_id, *target);
   }
 
@@ -2065,8 +2033,8 @@ auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
                               SemIR::SpecificId scope_specific_id)
     -> clang::NamedDecl* {
   SemIR::Function& function = context.functions().Get(function_id);
-  if (auto clang_decl_id =
-          context.clang_decls().LookupId(function.first_decl_id());
+  if (auto clang_decl_id = context.clang_decls().LookupId(
+          function.first_decl_id(), scope_specific_id);
       clang_decl_id.has_value()) {
     return llvm::cast<clang::NamedDecl>(
         context.clang_decls().Get(clang_decl_id).decl());
@@ -2082,7 +2050,8 @@ auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
           llvm::dyn_cast<clang::FunctionTemplateDecl>(named_decl)) {
     context.clang_decls().Add(
         {.key = SemIR::ClangDeclKey::ForNonFunctionDecl(function_template_decl),
-         .inst_id = function.first_decl_id()});
+         .inst_id = function.first_decl_id(),
+         .specific_id = scope_specific_id});
     return function_template_decl;
   }
 
@@ -2098,7 +2067,8 @@ auto GetOrExportFunctionToCpp(Context& context, SemIR::LocId loc_id,
       {.key = SemIR::ClangDeclKey::ForFunctionDecl(
            clang_function_decl,
            context.clang_decl_signatures().Add(std::move(thunk_signature))),
-       .inst_id = function.first_decl_id()});
+       .inst_id = function.first_decl_id(),
+       .specific_id = scope_specific_id});
   return clang_function_decl;
 }
 

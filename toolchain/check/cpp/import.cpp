@@ -2048,7 +2048,8 @@ static auto DefineAsThunkCall(Context& context, SemIR::LocId loc_id,
   auto thunk_function_id =
       context.insts().GetAs<SemIR::FunctionDecl>(*thunk_decl_id).function_id;
   auto& thunk_function = context.functions().Get(thunk_function_id);
-  thunk_function.SetCppThunk(function.first_owning_decl_id);
+  thunk_function.SetCppThunk(
+      context.thunks().Add({.callee_id = function.first_owning_decl_id}));
   function.SetHasCppThunk(*thunk_decl_id);
 }
 
