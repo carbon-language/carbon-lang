@@ -1598,6 +1598,10 @@ auto InstNamer::NamingContext::NameInst() -> void {
       }
       return;
     }
+    case CARBON_KIND(AccessMemberAction inst): {
+      AddInstNameId(inst.name_id);
+      return;
+    }
     default: {
       // Sequentially number all remaining values.
       if (inst_.kind().has_type()) {
