@@ -430,6 +430,13 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
 
   auto destroy_format = witness_context.GetDestroyFormatForOneType(
       context, loc_id, context.types().GetTypeInstId(object_repr_id));
+
+  // The class's destroy format can't be determined if an error occurred while
+  // determining its object representation's destroy format.
+  if (!destroy_format) {
+    return std::nullopt;
+  }
+
   if (destroy_format == DestroyFormat::NoDestroy) {
     return DestroyFormat::NoDestroy;
   }

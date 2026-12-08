@@ -167,10 +167,24 @@ import Cpp;
 
 // This should not cause a crash.
 class InvalidBaseClass {
-  // CHECK:STDERR:        ╭─┤ fail_invalid.carbon:[[@LINE+6]]:16
+  // CHECK:STDERR:        ╭─┤ fail_invalid.carbon:[[@LINE+20]]:16
   // CHECK:STDERR: ->     │   extend base: Whoops;
   // CHECK:STDERR:        ·                ━━━┳━━
   // CHECK:STDERR:        ·                   ┗━━┫ error: name `Whoops` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_invalid.carbon:[[@LINE-7]]:1
+  // CHECK:STDERR: ->     │ class InvalidBaseClass {
+  // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┗━━┫ error: cannot convert type `InvalidBaseClass` into type implementing
+  // CHECK:STDERR:        ·    ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·    ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
+  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
+  // CHECK:STDERR:        ·    ──────┬─────
+  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   extend base: Whoops;
