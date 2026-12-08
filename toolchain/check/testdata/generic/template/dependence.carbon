@@ -62,7 +62,7 @@ fn F(template T: type, generic U: type) -> (T, U) {
 // CHECK:STDOUT:   %Copy.WithSelf.Op.type.d2f9c3.1: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Self) [symbolic]
 // CHECK:STDOUT:   %Copy.WithSelf.Op.3f89b0.1: %Copy.WithSelf.Op.type.d2f9c3.1 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.assoc_type: type = assoc_entity_type @Copy [concrete]
-// CHECK:STDOUT:   %assoc0: %Copy.assoc_type = assoc_entity element0, imports.%Core.import_ref.ea5 [concrete]
+// CHECK:STDOUT:   %assoc0: %Copy.assoc_type = assoc_entity element0, imports.%Core.Op [concrete]
 // CHECK:STDOUT:   %.8cb: type = type_of_inst @F.%.loc6_10.7 [template]
 // CHECK:STDOUT:   %.c23: %.8cb = splice_inst @F.%.loc6_10.7 [template]
 // CHECK:STDOUT:   %.57c: type = type_of_inst @F.%.loc6_10.10 [template]
@@ -113,7 +113,7 @@ fn F(template T: type, generic U: type) -> (T, U) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.ea5: @Copy.WithSelf.%Copy.WithSelf.Op.type (%Copy.WithSelf.Op.type.d2f9c3.1) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @Copy.WithSelf.%Copy.WithSelf.Op (constants.%Copy.WithSelf.Op.3f89b0.1)]
+// CHECK:STDOUT:   %Core.Op: @Copy.WithSelf.%Copy.WithSelf.Op.type (%Copy.WithSelf.Op.type.d2f9c3.1) = import_ref Core//prelude/parts/copy, Op, loaded [symbolic = @Copy.WithSelf.%Copy.WithSelf.Op (constants.%Copy.WithSelf.Op.3f89b0.1)]
 // CHECK:STDOUT:   %Core.import_ref.06a: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.20f) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.f12)]
 // CHECK:STDOUT:   %Copy.impl_witness_table.fb0 = impl_witness_table (%Core.import_ref.06a), @ptr.as.Copy.impl [concrete]
 // CHECK:STDOUT: }

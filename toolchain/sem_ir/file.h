@@ -258,6 +258,8 @@ class File : public Printable<File> {
   auto import_ir_insts() const -> const ImportIRInstStore& {
     return import_ir_insts_;
   }
+  auto import_refs() -> ImportRefStore& { return import_refs_; }
+  auto import_refs() const -> const ImportRefStore& { return import_refs_; }
   auto cpp_file() -> SemIR::CppFile* { return cpp_file_.get(); }
   auto cpp_file() const -> const SemIR::CppFile* { return cpp_file_.get(); }
   // TODO: We should be able to create the initial C++ AST before creating the
@@ -447,6 +449,9 @@ class File : public Printable<File> {
   // Related IR instructions. These are created for LocIds for instructions
   // that are import-related.
   ImportIRInstStore import_ir_insts_;
+
+  // `ImportRef` instructions, keyed by the `ImportIRInstId` they import.
+  ImportRefStore import_refs_;
 
   // The C++ file to use when looking up `Cpp` names. Null if there are no `Cpp`
   // imports.

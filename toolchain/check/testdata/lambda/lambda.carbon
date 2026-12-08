@@ -571,8 +571,8 @@ fn F() {
 // CHECK:STDOUT:   %bound_method.98e: <bound method> = bound_method %int_42.20e, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_42.db5: %i32 = int_value 42 [concrete]
 // CHECK:STDOUT:   %b.patt: %pattern_type.d94 = value_binding_pattern b [concrete]
-// CHECK:STDOUT:   %fn.type.c14: type = fn_type @fn.loc7 [concrete]
-// CHECK:STDOUT:   %fn.7c9: %fn.type.c14 = struct_value () [concrete]
+// CHECK:STDOUT:   %fn.type.b2e: type = fn_type @fn.loc7 [concrete]
+// CHECK:STDOUT:   %fn.28e: %fn.type.b2e = struct_value () [concrete]
 // CHECK:STDOUT:   %int_10.64f: Core.IntLiteral = int_value 10 [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.02d: <bound method> = bound_method %int_10.64f, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
 // CHECK:STDOUT:   %bound_method.002: <bound method> = bound_method %int_10.64f, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
@@ -620,7 +620,7 @@ fn F() {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.d94 = value_binding_pattern a [concrete = constants.%a.patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %fn.decl.loc7: %fn.type.c14 = fn_decl @fn.loc7 [concrete = constants.%fn.7c9] {
+// CHECK:STDOUT:   %fn.decl.loc7: %fn.type.b2e = fn_decl @fn.loc7 [concrete = constants.%fn.28e] {
 // CHECK:STDOUT:     %x.param_patt: %pattern_type.d94 = value_param_pattern [concrete = constants.%x.param_patt]
 // CHECK:STDOUT:     %x.patt: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt [concrete = constants.%x.patt]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
@@ -717,14 +717,14 @@ fn F() {
 // CHECK:STDOUT:   %bound_method.98e: <bound method> = bound_method %int_42.20e, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_42.db5: %i32 = int_value 42 [concrete]
 // CHECK:STDOUT:   %f.patt: %pattern_type.d94 = value_binding_pattern f [concrete]
-// CHECK:STDOUT:   %fn.type.ea8: type = fn_type @fn.loc7 [concrete]
-// CHECK:STDOUT:   %fn.8b4: %fn.type.ea8 = struct_value () [concrete]
+// CHECK:STDOUT:   %fn.type.663: type = fn_type @fn.loc7 [concrete]
+// CHECK:STDOUT:   %fn.23c: %fn.type.663 = struct_value () [concrete]
 // CHECK:STDOUT:   %int_10.64f: Core.IntLiteral = int_value 10 [concrete]
 // CHECK:STDOUT:   %Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.02d: <bound method> = bound_method %int_10.64f, %Core.IntLiteral.as.ImplicitAs.impl.Convert.f60 [concrete]
 // CHECK:STDOUT:   %bound_method.002: <bound method> = bound_method %int_10.64f, %Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
 // CHECK:STDOUT:   %int_10.6a3: %i32 = int_value 10 [concrete]
-// CHECK:STDOUT:   %fn.type.f8a: type = fn_type @fn.loc12 [concrete]
-// CHECK:STDOUT:   %fn.e17: %fn.type.f8a = struct_value () [concrete]
+// CHECK:STDOUT:   %fn.type.129: type = fn_type @fn.loc12 [concrete]
+// CHECK:STDOUT:   %fn.362: %fn.type.129 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -735,7 +735,7 @@ fn F() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
-// CHECK:STDOUT:   %fn.decl: %fn.type.f8a = fn_decl @fn.loc12 [concrete = constants.%fn.e17] {
+// CHECK:STDOUT:   %fn.decl: %fn.type.129 = fn_decl @fn.loc12 [concrete = constants.%fn.362] {
 // CHECK:STDOUT:     %x.param_patt: %pattern_type.d94 = value_param_pattern [concrete = constants.%x.param_patt]
 // CHECK:STDOUT:     %x.patt: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt [concrete = constants.%x.patt]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
@@ -749,7 +749,7 @@ fn F() {
 // CHECK:STDOUT:     %return.param: ref %i32 = out_param call_param1
 // CHECK:STDOUT:     %return: ref %i32 = return_slot %return.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %terse_id_fn: %fn.type.f8a = alias_binding terse_id_fn, %fn.decl [concrete = constants.%fn.e17]
+// CHECK:STDOUT:   %terse_id_fn: %fn.type.129 = alias_binding terse_id_fn, %fn.decl [concrete = constants.%fn.362]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @TestTerse() {
@@ -786,7 +786,7 @@ fn F() {
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %e.patt: %pattern_type.d94 = value_binding_pattern e [concrete = constants.%e.patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %fn.decl.loc7: %fn.type.ea8 = fn_decl @fn.loc7 [concrete = constants.%fn.8b4] {
+// CHECK:STDOUT:   %fn.decl.loc7: %fn.type.663 = fn_decl @fn.loc7 [concrete = constants.%fn.23c] {
 // CHECK:STDOUT:     %x.param_patt: %pattern_type.d94 = value_param_pattern [concrete = constants.%x.param_patt]
 // CHECK:STDOUT:     %x.patt: %pattern_type.d94 = wrapper_binding_pattern x, %x.param_patt [concrete = constants.%x.patt]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]

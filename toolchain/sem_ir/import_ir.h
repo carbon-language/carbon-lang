@@ -75,6 +75,36 @@ class ImportIRInst : public Printable<ImportIRInst> {
 
 using ImportIRInstStore = CanonicalValueStore<ImportIRInstId, ImportIRInst>;
 
+// Store that maps each `ImportIRInstId` to the `InstId` of the `ImportRef`
+// instruction that references it.
+class ImportRefStore {
+ public:
+  ImportRefStore() = default;
+
+  auto Get(ImportIRInstId import_ir_inst_id) const -> InstId {
+    if (static_cast<size_t>(import_ir_inst_id.index) >= import_refs_.size()) {
+      return SemIR::InstId::None;
+    }
+    return import_refs_.Get(import_ir_inst_id);
+  }
+
+  auto Set(ImportIRInstId import_ir_inst_id, InstId import_ref_id) -> void {
+    if (static_cast<size_t>(import_ir_inst_id.index) >= import_refs_.size()) {
+      import_refs_.Resize(import_ir_inst_id.index + 1, SemIR::InstId::None);
+    }
+    auto previous_id =
+        std::exchange(import_refs_.Get(import_ir_inst_id), import_ref_id);
+    CARBON_CHECK(previous_id == InstId::None);
+  }
+
+ private:
+  ValueStore<ImportIRInstId, InstId> import_refs_;
+
+  static_assert(IdTagIsUntagged<ImportIRInstStore::IdTagType>,
+                "If `ImportIRInstId`s can be tagged, this class will need to "
+                "handle the tagged-to-raw mapping");
+};
+
 // Returns the canonical `File` and `InstId` for an entity, tracing imported
 // instructions. Note the returned `File` might not be directly imported by the
 // input `sem_ir`.
@@ -87,6 +117,7 @@ namespace Carbon {
 extern template class ValueStore<SemIR::ImportIRId, SemIR::ImportIR,
                                  Tag<SemIR::CheckIRId>>;
 extern template class ValueStore<SemIR::ImportIRInstId, SemIR::ImportIRInst>;
+extern template class ValueStore<SemIR::ImportIRInstId, SemIR::InstId>;
 }  // namespace Carbon
 
 #endif  // CARBON_TOOLCHAIN_SEM_IR_IMPORT_IR_H_

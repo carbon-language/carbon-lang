@@ -521,7 +521,7 @@ fn F() -> i32 {
 // CHECK:STDOUT:   %I.impl_witness: <witness> = impl_witness imports.%I.impl_witness_table [concrete]
 // CHECK:STDOUT:   %I.facet: %I.type = facet_value %C, (%I.impl_witness) [concrete]
 // CHECK:STDOUT:   %I.assoc_type: type = assoc_entity_type @I [concrete]
-// CHECK:STDOUT:   %assoc0.030: %I.assoc_type = assoc_entity element0, imports.%Main.import_ref.995 [concrete]
+// CHECK:STDOUT:   %assoc0.03f: %I.assoc_type = assoc_entity element0, imports.%Main.value [concrete]
 // CHECK:STDOUT:   %int_1.68a: %i32 = int_value 1 [concrete]
 // CHECK:STDOUT:   %array: %Array.00c = tuple_value (%int_1.68a) [concrete]
 // CHECK:STDOUT: }
@@ -529,10 +529,10 @@ fn F() -> i32 {
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.I: type = import_ref Main//symbolic_decl, I, loaded [concrete = constants.%I.type]
 // CHECK:STDOUT:   %Main.C: type = import_ref Main//symbolic_decl, C, loaded [concrete = constants.%C]
-// CHECK:STDOUT:   %Main.import_ref.8f9: %I.assoc_type = import_ref Main//symbolic_decl, loc5_12, loaded [concrete = constants.%assoc0.030]
+// CHECK:STDOUT:   %Main.import_ref.8f9: %I.assoc_type = import_ref Main//symbolic_decl, loc5_12, loaded [concrete = constants.%assoc0.03f]
+// CHECK:STDOUT:   %Main.value: %Array.00c = import_ref Main//symbolic_decl, value, loaded [concrete = %value]
 // CHECK:STDOUT:   %Main.import_ref.178: %Array.00c = import_ref Main//symbolic_decl, loc10_33, loaded [concrete = constants.%array]
 // CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (%Main.import_ref.178), @C.as.I.impl [concrete]
-// CHECK:STDOUT:   %Main.import_ref.995: %Array.00c = import_ref Main//symbolic_decl, loc5_12, loaded [concrete = %value]
 // CHECK:STDOUT:   %value: %Array.00c = assoc_const_decl @value [concrete] {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -544,7 +544,7 @@ fn F() -> i32 {
 // CHECK:STDOUT:   %.loc7_29: %I.type = converted %C.ref, %I.facet [concrete = constants.%I.facet]
 // CHECK:STDOUT:   %as_type: type = facet_access_type %.loc7_29 [concrete = constants.%C]
 // CHECK:STDOUT:   %.loc7_34: type = converted %.loc7_29, %as_type [concrete = constants.%C]
-// CHECK:STDOUT:   %value.ref: %I.assoc_type = name_ref value, imports.%Main.import_ref.8f9 [concrete = constants.%assoc0.030]
+// CHECK:STDOUT:   %value.ref: %I.assoc_type = name_ref value, imports.%Main.import_ref.8f9 [concrete = constants.%assoc0.03f]
 // CHECK:STDOUT:   %impl.elem0.loc7: %Array.00c = impl_witness_access constants.%I.impl_witness, element0 [concrete = constants.%array]
 // CHECK:STDOUT:   %.loc7_22: type = splice_block %Array [concrete = constants.%Array.00c] {
 // CHECK:STDOUT:     %i32.loc7: type = type_literal constants.%i32 [concrete = constants.%i32]

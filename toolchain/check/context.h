@@ -444,6 +444,9 @@ class Context {
   auto import_ir_insts() -> SemIR::ImportIRInstStore& {
     return sem_ir().import_ir_insts();
   }
+  auto import_refs() -> SemIR::ImportRefStore& {
+    return sem_ir().import_refs();
+  }
   auto ast_context() -> clang::ASTContext& {
     return cpp_context()->ast_context();
   }

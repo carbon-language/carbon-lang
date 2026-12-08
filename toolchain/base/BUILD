@@ -277,6 +277,8 @@ cc_library(
     deps = [
         ":index_base",
         "//common:check",
+        "//common:hashing",
+        "//common:hashing_llvm",
         "//common:ostream",
         "@llvm-project//llvm:Support",
     ],

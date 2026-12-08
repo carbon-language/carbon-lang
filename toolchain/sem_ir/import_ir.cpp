@@ -62,4 +62,5 @@ namespace Carbon {
 template class ValueStore<SemIR::ImportIRId, SemIR::ImportIR,
                           Tag<SemIR::CheckIRId>>;
 template class ValueStore<SemIR::ImportIRInstId, SemIR::ImportIRInst>;
+template class ValueStore<SemIR::ImportIRInstId, SemIR::InstId>;
 }  // namespace Carbon

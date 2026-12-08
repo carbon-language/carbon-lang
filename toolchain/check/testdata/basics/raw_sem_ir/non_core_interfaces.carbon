@@ -214,7 +214,7 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:   clang_decls:     {}
 // CHECK:STDOUT:   clang_decl_signatures: {}
 // CHECK:STDOUT:   name_scopes:
-// CHECK:STDOUT:     name_scope0:     {inst: inst(Package), parent_scope: name_scope<none>, has_error: false, extended_scopes: [], names: {name0: inst50000010, name1: inst50000011, name4: inst50000068, name7: inst500000A7, name8: inst5000010C}}
+// CHECK:STDOUT:     name_scope0:     {inst: inst(Package), parent_scope: name_scope<none>, has_error: false, extended_scopes: [], names: {name0: inst50000010, name1: inst50000011, name4: inst50000066, name7: inst500000A5, name8: inst5000010A}}
 // CHECK:STDOUT:     name_scope50000001: {inst: inst50000010, parent_scope: name_scope0, has_error: false, extended_scopes: [], names: {name6: inst50000023}}
 // CHECK:STDOUT:     name_scope50000002: {inst: inst50000011, parent_scope: name_scope0, has_error: false, extended_scopes: [], names: {name(SelfType): inst50000013}}
 // CHECK:STDOUT:     name_scope50000003: {inst: inst50000016, parent_scope: name_scope50000002, has_error: false, extended_scopes: [], names: {name2: inst5000001A, name3: inst5000001E}}
@@ -229,15 +229,15 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:     entity_name50000005: {name: name3, parent_scope: name_scope50000005, index: -1, is_template: 0, is_unused: 0, form: inst<none>, type: inst<none>}
 // CHECK:STDOUT:     entity_name50000006: {name: name(SelfType), parent_scope: name_scope<none>, index: 0, is_template: 0, is_unused: 0, form: inst<none>, type: inst<none>}
 // CHECK:STDOUT:     entity_name50000007: {name: name5, parent_scope: name_scope<none>, index: 0, is_template: 0, is_unused: 0, form: inst<none>, type: inst5000002E}
-// CHECK:STDOUT:     entity_name50000008: {name: name(Underscore), parent_scope: name_scope<none>, index: -1, is_template: 0, is_unused: 1, form: inst<none>, type: inst50000042}
-// CHECK:STDOUT:     entity_name50000009: {name: name(Underscore), parent_scope: name_scope<none>, index: -1, is_template: 0, is_unused: 1, form: inst<none>, type: inst50000057}
-// CHECK:STDOUT:     entity_name5000000A: {name: name5, parent_scope: name_scope<none>, index: 0, is_template: 0, is_unused: 0, form: inst<none>, type: inst50000074}
-// CHECK:STDOUT:     entity_name5000000B: {name: name(Underscore), parent_scope: name_scope<none>, index: -1, is_template: 0, is_unused: 1, form: inst<none>, type: inst50000084}
-// CHECK:STDOUT:     entity_name5000000C: {name: name(Underscore), parent_scope: name_scope<none>, index: -1, is_template: 0, is_unused: 1, form: inst<none>, type: inst50000096}
+// CHECK:STDOUT:     entity_name50000008: {name: name(Underscore), parent_scope: name_scope<none>, index: -1, is_template: 0, is_unused: 1, form: inst<none>, type: inst50000041}
+// CHECK:STDOUT:     entity_name50000009: {name: name(Underscore), parent_scope: name_scope<none>, index: -1, is_template: 0, is_unused: 1, form: inst<none>, type: inst50000055}
+// CHECK:STDOUT:     entity_name5000000A: {name: name5, parent_scope: name_scope<none>, index: 0, is_template: 0, is_unused: 0, form: inst<none>, type: inst50000072}
+// CHECK:STDOUT:     entity_name5000000B: {name: name(Underscore), parent_scope: name_scope<none>, index: -1, is_template: 0, is_unused: 1, form: inst<none>, type: inst50000082}
+// CHECK:STDOUT:     entity_name5000000C: {name: name(Underscore), parent_scope: name_scope<none>, index: -1, is_template: 0, is_unused: 1, form: inst<none>, type: inst50000094}
 // CHECK:STDOUT:     entity_name5000000D: {name: name(PeriodSelf), parent_scope: name_scope<none>, index: -1, is_template: 0, is_unused: 0, is_frozen_period_self: 0, form: inst<none>, type: inst<none>}
-// CHECK:STDOUT:     entity_name5000000E: {name: name5, parent_scope: name_scope<none>, index: 0, is_template: 0, is_unused: 0, form: inst<none>, type: inst500000D5}
-// CHECK:STDOUT:     entity_name5000000F: {name: name(Underscore), parent_scope: name_scope<none>, index: -1, is_template: 0, is_unused: 1, form: inst<none>, type: inst500000EE}
-// CHECK:STDOUT:     entity_name50000010: {name: name(Underscore), parent_scope: name_scope<none>, index: -1, is_template: 0, is_unused: 1, form: inst<none>, type: inst500000FA}
+// CHECK:STDOUT:     entity_name5000000E: {name: name5, parent_scope: name_scope<none>, index: 0, is_template: 0, is_unused: 0, form: inst<none>, type: inst500000D3}
+// CHECK:STDOUT:     entity_name5000000F: {name: name(Underscore), parent_scope: name_scope<none>, index: -1, is_template: 0, is_unused: 1, form: inst<none>, type: inst500000EC}
+// CHECK:STDOUT:     entity_name50000010: {name: name(Underscore), parent_scope: name_scope<none>, index: -1, is_template: 0, is_unused: 1, form: inst<none>, type: inst500000F8}
 // CHECK:STDOUT:   functions:
 // CHECK:STDOUT:     function50000000: {name: name4, parent_scope: name_scope0, call_param_patterns_id: inst_block50000019, call_params_id: inst_block5000001A, body: [inst_block50000020]}
 // CHECK:STDOUT:     function50000001: {name: name7, parent_scope: name_scope0, call_param_patterns_id: inst_block50000029, call_params_id: inst_block5000002A, body: [inst_block50000030]}
@@ -249,16 +249,16 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:   associated_constants:
 // CHECK:STDOUT:     assoc_const50000000: {name: name2, parent_scope: name_scope50000003, decl_id: inst50000018, default_value_id: inst<none>}
 // CHECK:STDOUT:     assoc_const50000001: {name: name3, parent_scope: name_scope50000003, decl_id: inst5000001D, default_value_id: inst<none>}
-// CHECK:STDOUT:     assoc_const50000002: {name: name2, parent_scope: name_scope50000005, decl_id: inst50000041, default_value_id: inst<none>}
-// CHECK:STDOUT:     assoc_const50000003: {name: name3, parent_scope: name_scope50000005, decl_id: inst50000056, default_value_id: inst<none>}
+// CHECK:STDOUT:     assoc_const50000002: {name: name2, parent_scope: name_scope50000005, decl_id: inst50000040, default_value_id: inst<none>}
+// CHECK:STDOUT:     assoc_const50000003: {name: name3, parent_scope: name_scope50000005, decl_id: inst50000054, default_value_id: inst<none>}
 // CHECK:STDOUT:   impls:           {}
 // CHECK:STDOUT:   generics:
 // CHECK:STDOUT:     generic50000000: {decl: inst<none>, bindings: inst_block<none>, self_specific_id: specific<none>, decl_block_id: inst_block<none>, definition_block_id: inst_block<none>}
 // CHECK:STDOUT:     generic50000001: {decl: inst50000016, bindings: inst_block50000006, self_specific_id: specific50000000, decl_block_id: inst_block_empty, definition_block_id: inst_block_empty}
 // CHECK:STDOUT:     generic50000002: {decl: inst50000026, bindings: inst_block50000011, self_specific_id: specific50000001, decl_block_id: inst_block_empty, definition_block_id: inst_block_empty}
-// CHECK:STDOUT:     generic50000003: {decl: inst50000068, bindings: inst_block5000001D, self_specific_id: specific50000003, decl_block_id: inst_block5000001E, definition_block_id: inst_block50000021}
-// CHECK:STDOUT:     generic50000004: {decl: inst500000A7, bindings: inst_block5000002D, self_specific_id: specific50000005, decl_block_id: inst_block5000002E, definition_block_id: inst_block50000031}
-// CHECK:STDOUT:     generic50000005: {decl: inst5000010C, bindings: inst_block50000043, self_specific_id: specific50000009, decl_block_id: inst_block50000044, definition_block_id: inst_block50000047}
+// CHECK:STDOUT:     generic50000003: {decl: inst50000066, bindings: inst_block5000001D, self_specific_id: specific50000003, decl_block_id: inst_block5000001E, definition_block_id: inst_block50000021}
+// CHECK:STDOUT:     generic50000004: {decl: inst500000A5, bindings: inst_block5000002D, self_specific_id: specific50000005, decl_block_id: inst_block5000002E, definition_block_id: inst_block50000031}
+// CHECK:STDOUT:     generic50000005: {decl: inst5000010A, bindings: inst_block50000043, self_specific_id: specific50000009, decl_block_id: inst_block50000044, definition_block_id: inst_block50000047}
 // CHECK:STDOUT:   specifics:
 // CHECK:STDOUT:     specific50000000: {generic: generic50000001, args: inst_block50000007, identified: 0, decl_block_id: inst_block_empty, decl_has_error: 0, definition_block_id: inst_block_empty, definition_has_error: 0}
 // CHECK:STDOUT:     specific50000001: {generic: generic50000002, args: inst_block50000012, identified: 0, decl_block_id: inst_block_empty, decl_has_error: 0, definition_block_id: inst_block_empty, definition_has_error: 0}
@@ -311,13 +311,13 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
-// CHECK:STDOUT:     'type(inst50000069)':
-// CHECK:STDOUT:       value_repr:      {kind: none, type: type(inst5000006A)}
+// CHECK:STDOUT:     'type(inst50000067)':
+// CHECK:STDOUT:       value_repr:      {kind: none, type: type(inst50000068)}
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
-// CHECK:STDOUT:     'type(inst5000006A)':
-// CHECK:STDOUT:       value_repr:      {kind: none, type: type(inst5000006A)}
+// CHECK:STDOUT:     'type(inst50000068)':
+// CHECK:STDOUT:       value_repr:      {kind: none, type: type(inst50000068)}
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
@@ -336,8 +336,8 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
-// CHECK:STDOUT:     'type(inst500000A8)':
-// CHECK:STDOUT:       value_repr:      {kind: none, type: type(inst5000006A)}
+// CHECK:STDOUT:     'type(inst500000A6)':
+// CHECK:STDOUT:       value_repr:      {kind: none, type: type(inst50000068)}
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
@@ -351,13 +351,13 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       0
-// CHECK:STDOUT:     'type(inst500000D6)':
-// CHECK:STDOUT:       value_repr:      {kind: copy, type: type(inst500000D6)}
+// CHECK:STDOUT:     'type(inst500000D4)':
+// CHECK:STDOUT:       value_repr:      {kind: copy, type: type(inst500000D4)}
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
-// CHECK:STDOUT:     'type(inst5000010D)':
-// CHECK:STDOUT:       value_repr:      {kind: none, type: type(inst5000006A)}
+// CHECK:STDOUT:     'type(inst5000010B)':
+// CHECK:STDOUT:       value_repr:      {kind: none, type: type(inst50000068)}
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
@@ -370,8 +370,8 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:     'declared_facet_type(Empty)': {}
 // CHECK:STDOUT:     declared_facet_type50000001: {extends interface: [interface50000000]}
 // CHECK:STDOUT:     declared_facet_type50000002: {extends interface: [interface50000001]}
-// CHECK:STDOUT:     declared_facet_type50000003: {extends interface: [interface50000000], self impls interface: [interface50000001], rewrites: {inst500000D3: inst5000006A}}
-// CHECK:STDOUT:     declared_facet_type50000004: {extends interface: [interface50000000], self impls interface: [interface50000001], rewrites: {inst500000E9: inst5000006A}}
+// CHECK:STDOUT:     declared_facet_type50000003: {extends interface: [interface50000000], self impls interface: [interface50000001], rewrites: {inst500000D1: inst50000068}}
+// CHECK:STDOUT:     declared_facet_type50000004: {extends interface: [interface50000000], self impls interface: [interface50000001], rewrites: {inst500000E7: inst50000068}}
 // CHECK:STDOUT:   insts:
 // CHECK:STDOUT:     'inst(TypeType)':  {kind: FacetType, arg0: declared_facet_type(Empty), type: type(TypeType)}
 // CHECK:STDOUT:     'inst(Package)':   {kind: Namespace, arg0: name_scope0, type: type(inst(NamespaceType))}
@@ -402,8 +402,8 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:     inst50000027:    {kind: SymbolicBinding, arg0: entity_name50000003, arg1: inst<none>, type: type(inst50000025)}
 // CHECK:STDOUT:     inst50000028:    {kind: ImportRefLoaded, arg0: import_ir_inst2, arg1: entity_name<none>, type: type(inst5000003B)}
 // CHECK:STDOUT:     inst50000029:    {kind: ImportRefLoaded, arg0: import_ir_inst3, arg1: entity_name<none>, type: type(inst5000003B)}
-// CHECK:STDOUT:     inst5000002A:    {kind: ImportRefUnloaded, arg0: import_ir_inst4, arg1: entity_name50000004}
-// CHECK:STDOUT:     inst5000002B:    {kind: ImportRefUnloaded, arg0: import_ir_inst5, arg1: entity_name50000005}
+// CHECK:STDOUT:     inst5000002A:    {kind: ImportRefLoaded, arg0: import_ir_inst4, arg1: entity_name50000004, type: type(TypeType)}
+// CHECK:STDOUT:     inst5000002B:    {kind: ImportRefLoaded, arg0: import_ir_inst5, arg1: entity_name50000005, type: type(TypeType)}
 // CHECK:STDOUT:     inst5000002C:    {kind: ImportRefLoaded, arg0: import_ir_inst6, arg1: entity_name<none>, type: type(inst50000025)}
 // CHECK:STDOUT:     inst5000002D:    {kind: ImportRefUnloaded, arg0: import_ir_inst6, arg1: entity_name<none>}
 // CHECK:STDOUT:     inst5000002E:    {kind: NameRef, arg0: name6, arg1: inst50000023, type: type(TypeType)}
@@ -420,221 +420,219 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:     inst50000039:    {kind: FacetAccessType, arg0: inst50000035, type: type(TypeType)}
 // CHECK:STDOUT:     inst5000003A:    {kind: Converted, arg0: inst50000036, arg1: inst50000037, type: type(TypeType)}
 // CHECK:STDOUT:     inst5000003B:    {kind: AssociatedEntityType, arg0: interface50000001, arg1: specific<none>, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000003C:    {kind: ImportRefLoaded, arg0: import_ir_inst4, arg1: entity_name<none>, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000003D:    {kind: AssociatedEntity, arg0: element0, arg1: inst5000003C, type: type(inst5000003B)}
-// CHECK:STDOUT:     inst5000003E:    {kind: NameRef, arg0: name2, arg1: inst50000028, type: type(inst5000003B)}
+// CHECK:STDOUT:     inst5000003C:    {kind: AssociatedEntity, arg0: element0, arg1: inst5000002A, type: type(inst5000003B)}
+// CHECK:STDOUT:     inst5000003D:    {kind: NameRef, arg0: name2, arg1: inst50000028, type: type(inst5000003B)}
+// CHECK:STDOUT:     inst5000003E:    {kind: LookupImplWitness, arg0: inst50000034, arg1: specific_interface50000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst5000003F:    {kind: LookupImplWitness, arg0: inst50000034, arg1: specific_interface50000000, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000040:    {kind: LookupImplWitness, arg0: inst50000034, arg1: specific_interface50000000, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000041:    {kind: AssociatedConstantDecl, arg0: assoc_const50000002, arg1: inst_block_empty, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000042:    {kind: ImplWitnessAccess, arg0: inst50000040, arg1: element0, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000043:    {kind: ImplWitnessAccess, arg0: inst50000040, arg1: element0, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000044:    {kind: LookupImplWitness, arg0: inst50000035, arg1: specific_interface50000000, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000045:    {kind: ImplWitnessAccess, arg0: inst50000044, arg1: element0, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000046:    {kind: PatternType, arg0: inst50000043, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000047:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000010)}
-// CHECK:STDOUT:     inst50000048:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant5000000E)}
-// CHECK:STDOUT:     inst50000049:    {kind: PatternType, arg0: inst50000045, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000004A:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000010)}
-// CHECK:STDOUT:     inst5000004B:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst50000047, type: type(symbolic_constant50000010)}
-// CHECK:STDOUT:     inst5000004C:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst50000048, type: type(symbolic_constant5000000E)}
-// CHECK:STDOUT:     inst5000004D:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst5000004A, type: type(symbolic_constant50000010)}
-// CHECK:STDOUT:     inst5000004E:    {kind: WrapperBinding, arg0: entity_name50000008, arg1: inst50000064, type: type(symbolic_constant5000000D)}
-// CHECK:STDOUT:     inst5000004F:    {kind: NameRef, arg0: name5, arg1: inst50000033, type: type(inst50000025)}
-// CHECK:STDOUT:     inst50000050:    {kind: FacetAccessType, arg0: inst5000004F, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000051:    {kind: Converted, arg0: inst5000004F, arg1: inst50000050, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000052:    {kind: ImportRefLoaded, arg0: import_ir_inst5, arg1: entity_name<none>, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000053:    {kind: AssociatedEntity, arg0: element1, arg1: inst50000052, type: type(inst5000003B)}
-// CHECK:STDOUT:     inst50000054:    {kind: NameRef, arg0: name3, arg1: inst50000029, type: type(inst5000003B)}
-// CHECK:STDOUT:     inst50000055:    {kind: LookupImplWitness, arg0: inst50000034, arg1: specific_interface50000000, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000056:    {kind: AssociatedConstantDecl, arg0: assoc_const50000003, arg1: inst_block_empty, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000057:    {kind: ImplWitnessAccess, arg0: inst50000040, arg1: element1, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000058:    {kind: ImplWitnessAccess, arg0: inst50000040, arg1: element1, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000059:    {kind: ImplWitnessAccess, arg0: inst50000044, arg1: element1, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000005A:    {kind: PatternType, arg0: inst50000058, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000005B:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000018)}
-// CHECK:STDOUT:     inst5000005C:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000016)}
-// CHECK:STDOUT:     inst5000005D:    {kind: PatternType, arg0: inst50000059, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000005E:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000018)}
-// CHECK:STDOUT:     inst5000005F:    {kind: WrapperBindingPattern, arg0: entity_name50000009, arg1: inst5000005B, type: type(symbolic_constant50000018)}
-// CHECK:STDOUT:     inst50000060:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst5000005C, type: type(symbolic_constant50000016)}
-// CHECK:STDOUT:     inst50000061:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst5000005E, type: type(symbolic_constant50000018)}
-// CHECK:STDOUT:     inst50000062:    {kind: WrapperBinding, arg0: entity_name50000009, arg1: inst50000066, type: type(symbolic_constant50000015)}
-// CHECK:STDOUT:     inst50000063:    {kind: SpliceBlock, arg0: inst_block5000000F, arg1: inst5000002E, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000064:    {kind: ValueParam, arg0: call_param0, arg1: name(Underscore), type: type(symbolic_constant5000000D)}
-// CHECK:STDOUT:     inst50000065:    {kind: SpliceBlock, arg0: inst_block50000014, arg1: inst50000042, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000066:    {kind: ValueParam, arg0: call_param1, arg1: name(Underscore), type: type(symbolic_constant50000015)}
-// CHECK:STDOUT:     inst50000067:    {kind: SpliceBlock, arg0: inst_block50000017, arg1: inst50000057, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000068:    {kind: FunctionDecl, arg0: function50000000, arg1: inst_block5000001C, type: type(inst50000069)}
-// CHECK:STDOUT:     inst50000069:    {kind: FunctionType, arg0: function50000000, arg1: specific<none>, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000006A:    {kind: TupleType, arg0: inst_block_empty, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000006B:    {kind: StructValue, arg0: inst_block_empty, type: type(inst50000069)}
-// CHECK:STDOUT:     inst5000006C:    {kind: RequireCompleteType, arg0: inst50000043, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst5000006D:    {kind: RequireCompleteType, arg0: inst50000043, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst5000006E:    {kind: RequireCompleteType, arg0: inst50000045, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst5000006F:    {kind: RequireCompleteType, arg0: inst50000058, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000070:    {kind: RequireCompleteType, arg0: inst50000058, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000071:    {kind: RequireCompleteType, arg0: inst50000059, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000072:    {kind: Return}
-// CHECK:STDOUT:     inst50000073:    {kind: SymbolicBinding, arg0: entity_name50000001, arg1: inst<none>, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000074:    {kind: NameRef, arg0: name1, arg1: inst50000011, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000075:    {kind: PatternType, arg0: inst50000012, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000076:    {kind: SymbolicBindingPattern, arg0: entity_name5000000A, type: type(inst50000075)}
-// CHECK:STDOUT:     inst50000077:    {kind: SymbolicBindingPattern, arg0: entity_name50000007, type: type(inst50000075)}
-// CHECK:STDOUT:     inst50000078:    {kind: SymbolicBindingPattern, arg0: entity_name50000007, type: type(inst50000075)}
-// CHECK:STDOUT:     inst50000079:    {kind: SymbolicBinding, arg0: entity_name5000000A, arg1: inst<none>, type: type(inst50000012)}
-// CHECK:STDOUT:     inst5000007A:    {kind: SymbolicBinding, arg0: entity_name50000007, arg1: inst<none>, type: type(inst50000012)}
-// CHECK:STDOUT:     inst5000007B:    {kind: SymbolicBinding, arg0: entity_name50000007, arg1: inst<none>, type: type(inst50000012)}
-// CHECK:STDOUT:     inst5000007C:    {kind: NameRef, arg0: name5, arg1: inst50000079, type: type(inst50000012)}
-// CHECK:STDOUT:     inst5000007D:    {kind: FacetAccessType, arg0: inst5000007C, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000007E:    {kind: FacetAccessType, arg0: inst5000007A, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000007F:    {kind: FacetAccessType, arg0: inst5000007B, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000080:    {kind: Converted, arg0: inst5000007C, arg1: inst5000007D, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000081:    {kind: NameRef, arg0: name2, arg1: inst5000001A, type: type(inst50000019)}
-// CHECK:STDOUT:     inst50000082:    {kind: LookupImplWitness, arg0: inst5000007A, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000083:    {kind: LookupImplWitness, arg0: inst5000007A, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000084:    {kind: ImplWitnessAccess, arg0: inst50000083, arg1: element0, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000085:    {kind: ImplWitnessAccess, arg0: inst50000083, arg1: element0, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000086:    {kind: LookupImplWitness, arg0: inst5000007B, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000087:    {kind: ImplWitnessAccess, arg0: inst50000086, arg1: element0, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000088:    {kind: PatternType, arg0: inst50000085, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000089:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant5000002C)}
-// CHECK:STDOUT:     inst5000008A:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant5000002A)}
-// CHECK:STDOUT:     inst5000008B:    {kind: PatternType, arg0: inst50000087, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000008C:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant5000002C)}
-// CHECK:STDOUT:     inst5000008D:    {kind: WrapperBindingPattern, arg0: entity_name5000000B, arg1: inst50000089, type: type(symbolic_constant5000002C)}
-// CHECK:STDOUT:     inst5000008E:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst5000008A, type: type(symbolic_constant5000002A)}
-// CHECK:STDOUT:     inst5000008F:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst5000008C, type: type(symbolic_constant5000002C)}
-// CHECK:STDOUT:     inst50000090:    {kind: WrapperBinding, arg0: entity_name5000000B, arg1: inst500000A3, type: type(symbolic_constant50000029)}
-// CHECK:STDOUT:     inst50000091:    {kind: NameRef, arg0: name5, arg1: inst50000079, type: type(inst50000012)}
-// CHECK:STDOUT:     inst50000092:    {kind: FacetAccessType, arg0: inst50000091, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000093:    {kind: Converted, arg0: inst50000091, arg1: inst50000092, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000094:    {kind: NameRef, arg0: name3, arg1: inst5000001E, type: type(inst50000019)}
-// CHECK:STDOUT:     inst50000095:    {kind: LookupImplWitness, arg0: inst5000007A, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000096:    {kind: ImplWitnessAccess, arg0: inst50000083, arg1: element1, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000097:    {kind: ImplWitnessAccess, arg0: inst50000083, arg1: element1, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000098:    {kind: ImplWitnessAccess, arg0: inst50000086, arg1: element1, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000099:    {kind: PatternType, arg0: inst50000097, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000009A:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000034)}
-// CHECK:STDOUT:     inst5000009B:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000032)}
-// CHECK:STDOUT:     inst5000009C:    {kind: PatternType, arg0: inst50000098, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000009D:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000034)}
-// CHECK:STDOUT:     inst5000009E:    {kind: WrapperBindingPattern, arg0: entity_name5000000C, arg1: inst5000009A, type: type(symbolic_constant50000034)}
-// CHECK:STDOUT:     inst5000009F:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst5000009B, type: type(symbolic_constant50000032)}
-// CHECK:STDOUT:     inst500000A0:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst5000009D, type: type(symbolic_constant50000034)}
-// CHECK:STDOUT:     inst500000A1:    {kind: WrapperBinding, arg0: entity_name5000000C, arg1: inst500000A5, type: type(symbolic_constant50000031)}
-// CHECK:STDOUT:     inst500000A2:    {kind: SpliceBlock, arg0: inst_block50000022, arg1: inst50000074, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000A3:    {kind: ValueParam, arg0: call_param0, arg1: name(Underscore), type: type(symbolic_constant50000029)}
-// CHECK:STDOUT:     inst500000A4:    {kind: SpliceBlock, arg0: inst_block50000024, arg1: inst50000084, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000A5:    {kind: ValueParam, arg0: call_param1, arg1: name(Underscore), type: type(symbolic_constant50000031)}
-// CHECK:STDOUT:     inst500000A6:    {kind: SpliceBlock, arg0: inst_block50000027, arg1: inst50000096, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000A7:    {kind: FunctionDecl, arg0: function50000001, arg1: inst_block5000002C, type: type(inst500000A8)}
-// CHECK:STDOUT:     inst500000A8:    {kind: FunctionType, arg0: function50000001, arg1: specific<none>, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000A9:    {kind: StructValue, arg0: inst_block_empty, type: type(inst500000A8)}
+// CHECK:STDOUT:     inst50000040:    {kind: AssociatedConstantDecl, arg0: assoc_const50000002, arg1: inst_block_empty, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000041:    {kind: ImplWitnessAccess, arg0: inst5000003F, arg1: element0, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000042:    {kind: ImplWitnessAccess, arg0: inst5000003F, arg1: element0, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000043:    {kind: LookupImplWitness, arg0: inst50000035, arg1: specific_interface50000000, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst50000044:    {kind: ImplWitnessAccess, arg0: inst50000043, arg1: element0, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000045:    {kind: PatternType, arg0: inst50000042, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000046:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000010)}
+// CHECK:STDOUT:     inst50000047:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant5000000E)}
+// CHECK:STDOUT:     inst50000048:    {kind: PatternType, arg0: inst50000044, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000049:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000010)}
+// CHECK:STDOUT:     inst5000004A:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst50000046, type: type(symbolic_constant50000010)}
+// CHECK:STDOUT:     inst5000004B:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst50000047, type: type(symbolic_constant5000000E)}
+// CHECK:STDOUT:     inst5000004C:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst50000049, type: type(symbolic_constant50000010)}
+// CHECK:STDOUT:     inst5000004D:    {kind: WrapperBinding, arg0: entity_name50000008, arg1: inst50000062, type: type(symbolic_constant5000000D)}
+// CHECK:STDOUT:     inst5000004E:    {kind: NameRef, arg0: name5, arg1: inst50000033, type: type(inst50000025)}
+// CHECK:STDOUT:     inst5000004F:    {kind: FacetAccessType, arg0: inst5000004E, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000050:    {kind: Converted, arg0: inst5000004E, arg1: inst5000004F, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000051:    {kind: AssociatedEntity, arg0: element1, arg1: inst5000002B, type: type(inst5000003B)}
+// CHECK:STDOUT:     inst50000052:    {kind: NameRef, arg0: name3, arg1: inst50000029, type: type(inst5000003B)}
+// CHECK:STDOUT:     inst50000053:    {kind: LookupImplWitness, arg0: inst50000034, arg1: specific_interface50000000, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst50000054:    {kind: AssociatedConstantDecl, arg0: assoc_const50000003, arg1: inst_block_empty, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000055:    {kind: ImplWitnessAccess, arg0: inst5000003F, arg1: element1, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000056:    {kind: ImplWitnessAccess, arg0: inst5000003F, arg1: element1, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000057:    {kind: ImplWitnessAccess, arg0: inst50000043, arg1: element1, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000058:    {kind: PatternType, arg0: inst50000056, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000059:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000018)}
+// CHECK:STDOUT:     inst5000005A:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000016)}
+// CHECK:STDOUT:     inst5000005B:    {kind: PatternType, arg0: inst50000057, type: type(TypeType)}
+// CHECK:STDOUT:     inst5000005C:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000018)}
+// CHECK:STDOUT:     inst5000005D:    {kind: WrapperBindingPattern, arg0: entity_name50000009, arg1: inst50000059, type: type(symbolic_constant50000018)}
+// CHECK:STDOUT:     inst5000005E:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst5000005A, type: type(symbolic_constant50000016)}
+// CHECK:STDOUT:     inst5000005F:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst5000005C, type: type(symbolic_constant50000018)}
+// CHECK:STDOUT:     inst50000060:    {kind: WrapperBinding, arg0: entity_name50000009, arg1: inst50000064, type: type(symbolic_constant50000015)}
+// CHECK:STDOUT:     inst50000061:    {kind: SpliceBlock, arg0: inst_block5000000F, arg1: inst5000002E, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000062:    {kind: ValueParam, arg0: call_param0, arg1: name(Underscore), type: type(symbolic_constant5000000D)}
+// CHECK:STDOUT:     inst50000063:    {kind: SpliceBlock, arg0: inst_block50000014, arg1: inst50000041, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000064:    {kind: ValueParam, arg0: call_param1, arg1: name(Underscore), type: type(symbolic_constant50000015)}
+// CHECK:STDOUT:     inst50000065:    {kind: SpliceBlock, arg0: inst_block50000017, arg1: inst50000055, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000066:    {kind: FunctionDecl, arg0: function50000000, arg1: inst_block5000001C, type: type(inst50000067)}
+// CHECK:STDOUT:     inst50000067:    {kind: FunctionType, arg0: function50000000, arg1: specific<none>, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000068:    {kind: TupleType, arg0: inst_block_empty, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000069:    {kind: StructValue, arg0: inst_block_empty, type: type(inst50000067)}
+// CHECK:STDOUT:     inst5000006A:    {kind: RequireCompleteType, arg0: inst50000042, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst5000006B:    {kind: RequireCompleteType, arg0: inst50000042, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst5000006C:    {kind: RequireCompleteType, arg0: inst50000044, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst5000006D:    {kind: RequireCompleteType, arg0: inst50000056, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst5000006E:    {kind: RequireCompleteType, arg0: inst50000056, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst5000006F:    {kind: RequireCompleteType, arg0: inst50000057, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst50000070:    {kind: Return}
+// CHECK:STDOUT:     inst50000071:    {kind: SymbolicBinding, arg0: entity_name50000001, arg1: inst<none>, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000072:    {kind: NameRef, arg0: name1, arg1: inst50000011, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000073:    {kind: PatternType, arg0: inst50000012, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000074:    {kind: SymbolicBindingPattern, arg0: entity_name5000000A, type: type(inst50000073)}
+// CHECK:STDOUT:     inst50000075:    {kind: SymbolicBindingPattern, arg0: entity_name50000007, type: type(inst50000073)}
+// CHECK:STDOUT:     inst50000076:    {kind: SymbolicBindingPattern, arg0: entity_name50000007, type: type(inst50000073)}
+// CHECK:STDOUT:     inst50000077:    {kind: SymbolicBinding, arg0: entity_name5000000A, arg1: inst<none>, type: type(inst50000012)}
+// CHECK:STDOUT:     inst50000078:    {kind: SymbolicBinding, arg0: entity_name50000007, arg1: inst<none>, type: type(inst50000012)}
+// CHECK:STDOUT:     inst50000079:    {kind: SymbolicBinding, arg0: entity_name50000007, arg1: inst<none>, type: type(inst50000012)}
+// CHECK:STDOUT:     inst5000007A:    {kind: NameRef, arg0: name5, arg1: inst50000077, type: type(inst50000012)}
+// CHECK:STDOUT:     inst5000007B:    {kind: FacetAccessType, arg0: inst5000007A, type: type(TypeType)}
+// CHECK:STDOUT:     inst5000007C:    {kind: FacetAccessType, arg0: inst50000078, type: type(TypeType)}
+// CHECK:STDOUT:     inst5000007D:    {kind: FacetAccessType, arg0: inst50000079, type: type(TypeType)}
+// CHECK:STDOUT:     inst5000007E:    {kind: Converted, arg0: inst5000007A, arg1: inst5000007B, type: type(TypeType)}
+// CHECK:STDOUT:     inst5000007F:    {kind: NameRef, arg0: name2, arg1: inst5000001A, type: type(inst50000019)}
+// CHECK:STDOUT:     inst50000080:    {kind: LookupImplWitness, arg0: inst50000078, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst50000081:    {kind: LookupImplWitness, arg0: inst50000078, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst50000082:    {kind: ImplWitnessAccess, arg0: inst50000081, arg1: element0, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000083:    {kind: ImplWitnessAccess, arg0: inst50000081, arg1: element0, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000084:    {kind: LookupImplWitness, arg0: inst50000079, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst50000085:    {kind: ImplWitnessAccess, arg0: inst50000084, arg1: element0, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000086:    {kind: PatternType, arg0: inst50000083, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000087:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant5000002C)}
+// CHECK:STDOUT:     inst50000088:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant5000002A)}
+// CHECK:STDOUT:     inst50000089:    {kind: PatternType, arg0: inst50000085, type: type(TypeType)}
+// CHECK:STDOUT:     inst5000008A:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant5000002C)}
+// CHECK:STDOUT:     inst5000008B:    {kind: WrapperBindingPattern, arg0: entity_name5000000B, arg1: inst50000087, type: type(symbolic_constant5000002C)}
+// CHECK:STDOUT:     inst5000008C:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst50000088, type: type(symbolic_constant5000002A)}
+// CHECK:STDOUT:     inst5000008D:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst5000008A, type: type(symbolic_constant5000002C)}
+// CHECK:STDOUT:     inst5000008E:    {kind: WrapperBinding, arg0: entity_name5000000B, arg1: inst500000A1, type: type(symbolic_constant50000029)}
+// CHECK:STDOUT:     inst5000008F:    {kind: NameRef, arg0: name5, arg1: inst50000077, type: type(inst50000012)}
+// CHECK:STDOUT:     inst50000090:    {kind: FacetAccessType, arg0: inst5000008F, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000091:    {kind: Converted, arg0: inst5000008F, arg1: inst50000090, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000092:    {kind: NameRef, arg0: name3, arg1: inst5000001E, type: type(inst50000019)}
+// CHECK:STDOUT:     inst50000093:    {kind: LookupImplWitness, arg0: inst50000078, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst50000094:    {kind: ImplWitnessAccess, arg0: inst50000081, arg1: element1, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000095:    {kind: ImplWitnessAccess, arg0: inst50000081, arg1: element1, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000096:    {kind: ImplWitnessAccess, arg0: inst50000084, arg1: element1, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000097:    {kind: PatternType, arg0: inst50000095, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000098:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000034)}
+// CHECK:STDOUT:     inst50000099:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000032)}
+// CHECK:STDOUT:     inst5000009A:    {kind: PatternType, arg0: inst50000096, type: type(TypeType)}
+// CHECK:STDOUT:     inst5000009B:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000034)}
+// CHECK:STDOUT:     inst5000009C:    {kind: WrapperBindingPattern, arg0: entity_name5000000C, arg1: inst50000098, type: type(symbolic_constant50000034)}
+// CHECK:STDOUT:     inst5000009D:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst50000099, type: type(symbolic_constant50000032)}
+// CHECK:STDOUT:     inst5000009E:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst5000009B, type: type(symbolic_constant50000034)}
+// CHECK:STDOUT:     inst5000009F:    {kind: WrapperBinding, arg0: entity_name5000000C, arg1: inst500000A3, type: type(symbolic_constant50000031)}
+// CHECK:STDOUT:     inst500000A0:    {kind: SpliceBlock, arg0: inst_block50000022, arg1: inst50000072, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000A1:    {kind: ValueParam, arg0: call_param0, arg1: name(Underscore), type: type(symbolic_constant50000029)}
+// CHECK:STDOUT:     inst500000A2:    {kind: SpliceBlock, arg0: inst_block50000024, arg1: inst50000082, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000A3:    {kind: ValueParam, arg0: call_param1, arg1: name(Underscore), type: type(symbolic_constant50000031)}
+// CHECK:STDOUT:     inst500000A4:    {kind: SpliceBlock, arg0: inst_block50000027, arg1: inst50000094, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000A5:    {kind: FunctionDecl, arg0: function50000001, arg1: inst_block5000002C, type: type(inst500000A6)}
+// CHECK:STDOUT:     inst500000A6:    {kind: FunctionType, arg0: function50000001, arg1: specific<none>, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000A7:    {kind: StructValue, arg0: inst_block_empty, type: type(inst500000A6)}
+// CHECK:STDOUT:     inst500000A8:    {kind: RequireCompleteType, arg0: inst50000083, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000A9:    {kind: RequireCompleteType, arg0: inst50000083, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst500000AA:    {kind: RequireCompleteType, arg0: inst50000085, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000AB:    {kind: RequireCompleteType, arg0: inst50000085, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000AC:    {kind: RequireCompleteType, arg0: inst50000087, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000AD:    {kind: RequireCompleteType, arg0: inst50000097, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000AE:    {kind: RequireCompleteType, arg0: inst50000097, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000AF:    {kind: RequireCompleteType, arg0: inst50000098, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000B0:    {kind: Return}
-// CHECK:STDOUT:     inst500000B1:    {kind: SymbolicBinding, arg0: entity_name50000001, arg1: inst<none>, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000B2:    {kind: NameRef, arg0: name1, arg1: inst50000011, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000B3:    {kind: SymbolicBinding, arg0: entity_name50000001, arg1: inst<none>, type: type(inst50000012)}
-// CHECK:STDOUT:     inst500000B4:    {kind: SymbolicBinding, arg0: entity_name50000001, arg1: inst<none>, type: type(inst50000012)}
-// CHECK:STDOUT:     inst500000B5:    {kind: RequirementBaseFacetType, arg0: inst500000B2}
-// CHECK:STDOUT:     inst500000B6:    {kind: NameRef, arg0: name(PeriodSelf), arg1: inst500000B3, type: type(inst50000012)}
-// CHECK:STDOUT:     inst500000B7:    {kind: NameRef, arg0: name0, arg1: inst50000010, type: type(inst(NamespaceType))}
-// CHECK:STDOUT:     inst500000B8:    {kind: NameRef, arg0: name6, arg1: inst50000023, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000B9:    {kind: FacetAccessType, arg0: inst500000B6, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000BA:    {kind: FacetAccessType, arg0: inst500000B4, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000BB:    {kind: Converted, arg0: inst500000B6, arg1: inst500000B9, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000BC:    {kind: RequirementImpls, arg0: inst500000BB, arg1: inst500000B8}
-// CHECK:STDOUT:     inst500000BD:    {kind: NameRef, arg0: name(PeriodSelf), arg1: inst500000B3, type: type(inst50000012)}
-// CHECK:STDOUT:     inst500000BE:    {kind: FacetAccessType, arg0: inst500000BD, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000BF:    {kind: Converted, arg0: inst500000BD, arg1: inst500000BE, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000C0:    {kind: NameRef, arg0: name2, arg1: inst5000001A, type: type(inst50000019)}
-// CHECK:STDOUT:     inst500000C1:    {kind: SymbolicBinding, arg0: entity_name5000000D, arg1: inst<none>, type: type(inst50000012)}
-// CHECK:STDOUT:     inst500000C2:    {kind: LookupImplWitness, arg0: inst500000B4, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000C3:    {kind: LookupImplWitness, arg0: inst500000B4, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000C4:    {kind: ImplWitnessAccess, arg0: inst500000C3, arg1: element0, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000C5:    {kind: ImplWitnessAccess, arg0: inst500000C3, arg1: element0, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000C6:    {kind: TupleLiteral, arg0: inst_block_empty, type: type(inst5000006A)}
-// CHECK:STDOUT:     inst500000C7:    {kind: TupleValue, arg0: inst_block_empty, type: type(inst5000006A)}
-// CHECK:STDOUT:     inst500000C8:    {kind: Converted, arg0: inst500000C6, arg1: inst5000006A, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000C9:    {kind: RequirementRewrite, arg0: inst500000C4, arg1: inst500000C8}
-// CHECK:STDOUT:     inst500000CA:    {kind: SymbolicBinding, arg0: entity_name5000000D, arg1: inst<none>, type: type(inst50000012)}
-// CHECK:STDOUT:     inst500000CB:    {kind: NameRef, arg0: name(PeriodSelf), arg1: inst500000CA, type: type(inst50000012)}
-// CHECK:STDOUT:     inst500000CC:    {kind: FacetAccessType, arg0: inst500000CB, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000CD:    {kind: FacetAccessType, arg0: inst500000C1, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000CE:    {kind: Converted, arg0: inst500000B6, arg1: inst500000CC, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000CF:    {kind: RequirementImpls, arg0: inst500000CE, arg1: inst500000B8}
-// CHECK:STDOUT:     inst500000D0:    {kind: LookupImplWitness, arg0: inst500000C1, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000D1:    {kind: LookupImplWitness, arg0: inst500000C1, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000D2:    {kind: ImplWitnessAccess, arg0: inst500000D1, arg1: element0, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000D3:    {kind: ImplWitnessAccess, arg0: inst500000D1, arg1: element0, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000D4:    {kind: RequirementRewrite, arg0: inst500000D2, arg1: inst500000C8}
-// CHECK:STDOUT:     inst500000D5:    {kind: WhereExpr, arg0: inst_block50000036, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000D6:    {kind: FacetType, arg0: declared_facet_type50000003, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000D7:    {kind: PatternType, arg0: inst500000D6, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000D8:    {kind: SymbolicBindingPattern, arg0: entity_name5000000E, type: type(inst500000D7)}
-// CHECK:STDOUT:     inst500000D9:    {kind: SymbolicBindingPattern, arg0: entity_name50000007, type: type(inst500000D7)}
-// CHECK:STDOUT:     inst500000DA:    {kind: SymbolicBindingPattern, arg0: entity_name50000007, type: type(inst500000D7)}
-// CHECK:STDOUT:     inst500000DB:    {kind: SymbolicBinding, arg0: entity_name5000000E, arg1: inst<none>, type: type(inst500000D6)}
-// CHECK:STDOUT:     inst500000DC:    {kind: SymbolicBinding, arg0: entity_name50000007, arg1: inst<none>, type: type(inst500000D6)}
-// CHECK:STDOUT:     inst500000DD:    {kind: SymbolicBinding, arg0: entity_name50000007, arg1: inst<none>, type: type(inst500000D6)}
-// CHECK:STDOUT:     inst500000DE:    {kind: NameRef, arg0: name5, arg1: inst500000DB, type: type(inst500000D6)}
-// CHECK:STDOUT:     inst500000DF:    {kind: FacetAccessType, arg0: inst500000DE, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000E0:    {kind: FacetAccessType, arg0: inst500000DC, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000E1:    {kind: FacetAccessType, arg0: inst500000DD, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000E2:    {kind: Converted, arg0: inst500000DE, arg1: inst500000DF, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000E3:    {kind: NameRef, arg0: name2, arg1: inst5000001A, type: type(inst50000019)}
-// CHECK:STDOUT:     inst500000E4:    {kind: LookupImplWitness, arg0: inst500000DC, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000E5:    {kind: IdentifiedWitness, arg0: inst500000DC, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000E6:    {kind: FacetValue, arg0: inst500000E0, arg1: inst_block5000003A, type: type(inst50000012)}
-// CHECK:STDOUT:     inst500000E7:    {kind: LookupImplWitness, arg0: inst500000E6, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000E8:    {kind: ImplWitnessAccess, arg0: inst500000E5, arg1: element0, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000E9:    {kind: ImplWitnessAccess, arg0: inst500000E5, arg1: element0, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000EA:    {kind: FacetType, arg0: declared_facet_type50000004, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000EB:    {kind: LookupImplWitness, arg0: inst500000DC, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000EC:    {kind: LookupImplWitness, arg0: inst500000DC, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000ED:    {kind: FacetValue, arg0: inst500000E0, arg1: inst_block5000003B, type: type(inst50000012)}
-// CHECK:STDOUT:     inst500000EE:    {kind: ImplWitnessAccess, arg0: inst500000EC, arg1: element0, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000EF:    {kind: PatternType, arg0: inst5000006A, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000F0:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(inst500000EF)}
-// CHECK:STDOUT:     inst500000F1:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(inst500000EF)}
-// CHECK:STDOUT:     inst500000F2:    {kind: WrapperBindingPattern, arg0: entity_name5000000F, arg1: inst500000F0, type: type(inst500000EF)}
-// CHECK:STDOUT:     inst500000F3:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst500000F1, type: type(inst500000EF)}
-// CHECK:STDOUT:     inst500000F4:    {kind: WrapperBinding, arg0: entity_name5000000F, arg1: inst50000108, type: type(inst5000006A)}
-// CHECK:STDOUT:     inst500000F5:    {kind: NameRef, arg0: name5, arg1: inst500000DB, type: type(inst500000D6)}
-// CHECK:STDOUT:     inst500000F6:    {kind: FacetAccessType, arg0: inst500000F5, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000F7:    {kind: Converted, arg0: inst500000F5, arg1: inst500000F6, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000F8:    {kind: NameRef, arg0: name3, arg1: inst5000001E, type: type(inst50000019)}
-// CHECK:STDOUT:     inst500000F9:    {kind: LookupImplWitness, arg0: inst500000DC, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000FA:    {kind: ImplWitnessAccess, arg0: inst500000EC, arg1: element1, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000FB:    {kind: ImplWitnessAccess, arg0: inst500000EC, arg1: element1, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000FC:    {kind: LookupImplWitness, arg0: inst500000DD, arg1: specific_interface50000001, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst500000FD:    {kind: ImplWitnessAccess, arg0: inst500000FC, arg1: element1, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000FE:    {kind: PatternType, arg0: inst500000FB, type: type(TypeType)}
-// CHECK:STDOUT:     inst500000FF:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000055)}
-// CHECK:STDOUT:     inst50000100:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000053)}
-// CHECK:STDOUT:     inst50000101:    {kind: PatternType, arg0: inst500000FD, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000102:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000055)}
-// CHECK:STDOUT:     inst50000103:    {kind: WrapperBindingPattern, arg0: entity_name50000010, arg1: inst500000FF, type: type(symbolic_constant50000055)}
-// CHECK:STDOUT:     inst50000104:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst50000100, type: type(symbolic_constant50000053)}
-// CHECK:STDOUT:     inst50000105:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst50000102, type: type(symbolic_constant50000055)}
-// CHECK:STDOUT:     inst50000106:    {kind: WrapperBinding, arg0: entity_name50000010, arg1: inst5000010A, type: type(symbolic_constant50000052)}
-// CHECK:STDOUT:     inst50000107:    {kind: SpliceBlock, arg0: inst_block50000032, arg1: inst500000D5, type: type(TypeType)}
-// CHECK:STDOUT:     inst50000108:    {kind: ValueParam, arg0: call_param0, arg1: name(Underscore), type: type(inst5000006A)}
-// CHECK:STDOUT:     inst50000109:    {kind: SpliceBlock, arg0: inst_block50000038, arg1: inst500000EE, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000010A:    {kind: ValueParam, arg0: call_param1, arg1: name(Underscore), type: type(symbolic_constant50000052)}
-// CHECK:STDOUT:     inst5000010B:    {kind: SpliceBlock, arg0: inst_block5000003D, arg1: inst500000FA, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000010C:    {kind: FunctionDecl, arg0: function50000002, arg1: inst_block50000042, type: type(inst5000010D)}
-// CHECK:STDOUT:     inst5000010D:    {kind: FunctionType, arg0: function50000002, arg1: specific<none>, type: type(TypeType)}
-// CHECK:STDOUT:     inst5000010E:    {kind: StructValue, arg0: inst_block_empty, type: type(inst5000010D)}
+// CHECK:STDOUT:     inst500000AB:    {kind: RequireCompleteType, arg0: inst50000095, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000AC:    {kind: RequireCompleteType, arg0: inst50000095, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000AD:    {kind: RequireCompleteType, arg0: inst50000096, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000AE:    {kind: Return}
+// CHECK:STDOUT:     inst500000AF:    {kind: SymbolicBinding, arg0: entity_name50000001, arg1: inst<none>, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000B0:    {kind: NameRef, arg0: name1, arg1: inst50000011, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000B1:    {kind: SymbolicBinding, arg0: entity_name50000001, arg1: inst<none>, type: type(inst50000012)}
+// CHECK:STDOUT:     inst500000B2:    {kind: SymbolicBinding, arg0: entity_name50000001, arg1: inst<none>, type: type(inst50000012)}
+// CHECK:STDOUT:     inst500000B3:    {kind: RequirementBaseFacetType, arg0: inst500000B0}
+// CHECK:STDOUT:     inst500000B4:    {kind: NameRef, arg0: name(PeriodSelf), arg1: inst500000B1, type: type(inst50000012)}
+// CHECK:STDOUT:     inst500000B5:    {kind: NameRef, arg0: name0, arg1: inst50000010, type: type(inst(NamespaceType))}
+// CHECK:STDOUT:     inst500000B6:    {kind: NameRef, arg0: name6, arg1: inst50000023, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000B7:    {kind: FacetAccessType, arg0: inst500000B4, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000B8:    {kind: FacetAccessType, arg0: inst500000B2, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000B9:    {kind: Converted, arg0: inst500000B4, arg1: inst500000B7, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000BA:    {kind: RequirementImpls, arg0: inst500000B9, arg1: inst500000B6}
+// CHECK:STDOUT:     inst500000BB:    {kind: NameRef, arg0: name(PeriodSelf), arg1: inst500000B1, type: type(inst50000012)}
+// CHECK:STDOUT:     inst500000BC:    {kind: FacetAccessType, arg0: inst500000BB, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000BD:    {kind: Converted, arg0: inst500000BB, arg1: inst500000BC, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000BE:    {kind: NameRef, arg0: name2, arg1: inst5000001A, type: type(inst50000019)}
+// CHECK:STDOUT:     inst500000BF:    {kind: SymbolicBinding, arg0: entity_name5000000D, arg1: inst<none>, type: type(inst50000012)}
+// CHECK:STDOUT:     inst500000C0:    {kind: LookupImplWitness, arg0: inst500000B2, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000C1:    {kind: LookupImplWitness, arg0: inst500000B2, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000C2:    {kind: ImplWitnessAccess, arg0: inst500000C1, arg1: element0, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000C3:    {kind: ImplWitnessAccess, arg0: inst500000C1, arg1: element0, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000C4:    {kind: TupleLiteral, arg0: inst_block_empty, type: type(inst50000068)}
+// CHECK:STDOUT:     inst500000C5:    {kind: TupleValue, arg0: inst_block_empty, type: type(inst50000068)}
+// CHECK:STDOUT:     inst500000C6:    {kind: Converted, arg0: inst500000C4, arg1: inst50000068, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000C7:    {kind: RequirementRewrite, arg0: inst500000C2, arg1: inst500000C6}
+// CHECK:STDOUT:     inst500000C8:    {kind: SymbolicBinding, arg0: entity_name5000000D, arg1: inst<none>, type: type(inst50000012)}
+// CHECK:STDOUT:     inst500000C9:    {kind: NameRef, arg0: name(PeriodSelf), arg1: inst500000C8, type: type(inst50000012)}
+// CHECK:STDOUT:     inst500000CA:    {kind: FacetAccessType, arg0: inst500000C9, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000CB:    {kind: FacetAccessType, arg0: inst500000BF, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000CC:    {kind: Converted, arg0: inst500000B4, arg1: inst500000CA, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000CD:    {kind: RequirementImpls, arg0: inst500000CC, arg1: inst500000B6}
+// CHECK:STDOUT:     inst500000CE:    {kind: LookupImplWitness, arg0: inst500000BF, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000CF:    {kind: LookupImplWitness, arg0: inst500000BF, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000D0:    {kind: ImplWitnessAccess, arg0: inst500000CF, arg1: element0, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000D1:    {kind: ImplWitnessAccess, arg0: inst500000CF, arg1: element0, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000D2:    {kind: RequirementRewrite, arg0: inst500000D0, arg1: inst500000C6}
+// CHECK:STDOUT:     inst500000D3:    {kind: WhereExpr, arg0: inst_block50000036, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000D4:    {kind: FacetType, arg0: declared_facet_type50000003, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000D5:    {kind: PatternType, arg0: inst500000D4, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000D6:    {kind: SymbolicBindingPattern, arg0: entity_name5000000E, type: type(inst500000D5)}
+// CHECK:STDOUT:     inst500000D7:    {kind: SymbolicBindingPattern, arg0: entity_name50000007, type: type(inst500000D5)}
+// CHECK:STDOUT:     inst500000D8:    {kind: SymbolicBindingPattern, arg0: entity_name50000007, type: type(inst500000D5)}
+// CHECK:STDOUT:     inst500000D9:    {kind: SymbolicBinding, arg0: entity_name5000000E, arg1: inst<none>, type: type(inst500000D4)}
+// CHECK:STDOUT:     inst500000DA:    {kind: SymbolicBinding, arg0: entity_name50000007, arg1: inst<none>, type: type(inst500000D4)}
+// CHECK:STDOUT:     inst500000DB:    {kind: SymbolicBinding, arg0: entity_name50000007, arg1: inst<none>, type: type(inst500000D4)}
+// CHECK:STDOUT:     inst500000DC:    {kind: NameRef, arg0: name5, arg1: inst500000D9, type: type(inst500000D4)}
+// CHECK:STDOUT:     inst500000DD:    {kind: FacetAccessType, arg0: inst500000DC, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000DE:    {kind: FacetAccessType, arg0: inst500000DA, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000DF:    {kind: FacetAccessType, arg0: inst500000DB, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000E0:    {kind: Converted, arg0: inst500000DC, arg1: inst500000DD, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000E1:    {kind: NameRef, arg0: name2, arg1: inst5000001A, type: type(inst50000019)}
+// CHECK:STDOUT:     inst500000E2:    {kind: LookupImplWitness, arg0: inst500000DA, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000E3:    {kind: IdentifiedWitness, arg0: inst500000DA, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000E4:    {kind: FacetValue, arg0: inst500000DE, arg1: inst_block5000003A, type: type(inst50000012)}
+// CHECK:STDOUT:     inst500000E5:    {kind: LookupImplWitness, arg0: inst500000E4, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000E6:    {kind: ImplWitnessAccess, arg0: inst500000E3, arg1: element0, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000E7:    {kind: ImplWitnessAccess, arg0: inst500000E3, arg1: element0, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000E8:    {kind: FacetType, arg0: declared_facet_type50000004, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000E9:    {kind: LookupImplWitness, arg0: inst500000DA, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000EA:    {kind: LookupImplWitness, arg0: inst500000DA, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000EB:    {kind: FacetValue, arg0: inst500000DE, arg1: inst_block5000003B, type: type(inst50000012)}
+// CHECK:STDOUT:     inst500000EC:    {kind: ImplWitnessAccess, arg0: inst500000EA, arg1: element0, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000ED:    {kind: PatternType, arg0: inst50000068, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000EE:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(inst500000ED)}
+// CHECK:STDOUT:     inst500000EF:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(inst500000ED)}
+// CHECK:STDOUT:     inst500000F0:    {kind: WrapperBindingPattern, arg0: entity_name5000000F, arg1: inst500000EE, type: type(inst500000ED)}
+// CHECK:STDOUT:     inst500000F1:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst500000EF, type: type(inst500000ED)}
+// CHECK:STDOUT:     inst500000F2:    {kind: WrapperBinding, arg0: entity_name5000000F, arg1: inst50000106, type: type(inst50000068)}
+// CHECK:STDOUT:     inst500000F3:    {kind: NameRef, arg0: name5, arg1: inst500000D9, type: type(inst500000D4)}
+// CHECK:STDOUT:     inst500000F4:    {kind: FacetAccessType, arg0: inst500000F3, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000F5:    {kind: Converted, arg0: inst500000F3, arg1: inst500000F4, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000F6:    {kind: NameRef, arg0: name3, arg1: inst5000001E, type: type(inst50000019)}
+// CHECK:STDOUT:     inst500000F7:    {kind: LookupImplWitness, arg0: inst500000DA, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000F8:    {kind: ImplWitnessAccess, arg0: inst500000EA, arg1: element1, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000F9:    {kind: ImplWitnessAccess, arg0: inst500000EA, arg1: element1, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000FA:    {kind: LookupImplWitness, arg0: inst500000DB, arg1: specific_interface50000001, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst500000FB:    {kind: ImplWitnessAccess, arg0: inst500000FA, arg1: element1, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000FC:    {kind: PatternType, arg0: inst500000F9, type: type(TypeType)}
+// CHECK:STDOUT:     inst500000FD:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000055)}
+// CHECK:STDOUT:     inst500000FE:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000053)}
+// CHECK:STDOUT:     inst500000FF:    {kind: PatternType, arg0: inst500000FB, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000100:    {kind: ValueParamPattern, arg0: name(Underscore), type: type(symbolic_constant50000055)}
+// CHECK:STDOUT:     inst50000101:    {kind: WrapperBindingPattern, arg0: entity_name50000010, arg1: inst500000FD, type: type(symbolic_constant50000055)}
+// CHECK:STDOUT:     inst50000102:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst500000FE, type: type(symbolic_constant50000053)}
+// CHECK:STDOUT:     inst50000103:    {kind: WrapperBindingPattern, arg0: entity_name50000008, arg1: inst50000100, type: type(symbolic_constant50000055)}
+// CHECK:STDOUT:     inst50000104:    {kind: WrapperBinding, arg0: entity_name50000010, arg1: inst50000108, type: type(symbolic_constant50000052)}
+// CHECK:STDOUT:     inst50000105:    {kind: SpliceBlock, arg0: inst_block50000032, arg1: inst500000D3, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000106:    {kind: ValueParam, arg0: call_param0, arg1: name(Underscore), type: type(inst50000068)}
+// CHECK:STDOUT:     inst50000107:    {kind: SpliceBlock, arg0: inst_block50000038, arg1: inst500000EC, type: type(TypeType)}
+// CHECK:STDOUT:     inst50000108:    {kind: ValueParam, arg0: call_param1, arg1: name(Underscore), type: type(symbolic_constant50000052)}
+// CHECK:STDOUT:     inst50000109:    {kind: SpliceBlock, arg0: inst_block5000003D, arg1: inst500000F8, type: type(TypeType)}
+// CHECK:STDOUT:     inst5000010A:    {kind: FunctionDecl, arg0: function50000002, arg1: inst_block50000042, type: type(inst5000010B)}
+// CHECK:STDOUT:     inst5000010B:    {kind: FunctionType, arg0: function50000002, arg1: specific<none>, type: type(TypeType)}
+// CHECK:STDOUT:     inst5000010C:    {kind: StructValue, arg0: inst_block_empty, type: type(inst5000010B)}
+// CHECK:STDOUT:     inst5000010D:    {kind: RequireCompleteType, arg0: inst500000F9, type: type(inst(WitnessType))}
+// CHECK:STDOUT:     inst5000010E:    {kind: RequireCompleteType, arg0: inst500000F9, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst5000010F:    {kind: RequireCompleteType, arg0: inst500000FB, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000110:    {kind: RequireCompleteType, arg0: inst500000FB, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000111:    {kind: RequireCompleteType, arg0: inst500000FD, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst50000112:    {kind: Return}
+// CHECK:STDOUT:     inst50000110:    {kind: Return}
 // CHECK:STDOUT:   bundles:         {}
 // CHECK:STDOUT:   constant_values:
 // CHECK:STDOUT:     values:
@@ -664,10 +662,10 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:       inst50000025:    concrete_constant(inst50000025)
 // CHECK:STDOUT:       inst50000026:    concrete_constant(inst50000026)
 // CHECK:STDOUT:       inst50000027:    symbolic_constant50000003
-// CHECK:STDOUT:       inst50000028:    concrete_constant(inst5000003D)
-// CHECK:STDOUT:       inst50000029:    concrete_constant(inst50000053)
-// CHECK:STDOUT:       inst5000002A:    constant<none>
-// CHECK:STDOUT:       inst5000002B:    constant<none>
+// CHECK:STDOUT:       inst50000028:    concrete_constant(inst5000003C)
+// CHECK:STDOUT:       inst50000029:    concrete_constant(inst50000051)
+// CHECK:STDOUT:       inst5000002A:    concrete_constant(inst50000040)
+// CHECK:STDOUT:       inst5000002B:    concrete_constant(inst50000054)
 // CHECK:STDOUT:       inst5000002C:    symbolic_constant50000003
 // CHECK:STDOUT:       inst5000002D:    constant<none>
 // CHECK:STDOUT:       inst5000002E:    concrete_constant(inst50000025)
@@ -684,195 +682,193 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:       inst50000039:    symbolic_constant50000009
 // CHECK:STDOUT:       inst5000003A:    symbolic_constant50000009
 // CHECK:STDOUT:       inst5000003B:    concrete_constant(inst5000003B)
-// CHECK:STDOUT:       inst5000003C:    concrete_constant(inst50000041)
-// CHECK:STDOUT:       inst5000003D:    concrete_constant(inst5000003D)
-// CHECK:STDOUT:       inst5000003E:    concrete_constant(inst5000003D)
-// CHECK:STDOUT:       inst50000040:    symbolic_constant5000000A
-// CHECK:STDOUT:       inst50000041:    concrete_constant(inst50000041)
-// CHECK:STDOUT:       inst50000042:    symbolic_constant5000000D
-// CHECK:STDOUT:       inst50000043:    symbolic_constant5000000B
-// CHECK:STDOUT:       inst50000044:    symbolic_constant5000000C
-// CHECK:STDOUT:       inst50000045:    symbolic_constant5000000D
-// CHECK:STDOUT:       inst50000046:    symbolic_constant5000000E
-// CHECK:STDOUT:       inst50000047:    symbolic_constant50000011
-// CHECK:STDOUT:       inst50000048:    symbolic_constant5000000F
-// CHECK:STDOUT:       inst50000049:    symbolic_constant50000010
-// CHECK:STDOUT:       inst5000004A:    symbolic_constant50000011
-// CHECK:STDOUT:       inst5000004B:    symbolic_constant50000013
-// CHECK:STDOUT:       inst5000004C:    symbolic_constant50000012
-// CHECK:STDOUT:       inst5000004D:    symbolic_constant50000013
-// CHECK:STDOUT:       inst5000004F:    symbolic_constant50000007
+// CHECK:STDOUT:       inst5000003C:    concrete_constant(inst5000003C)
+// CHECK:STDOUT:       inst5000003D:    concrete_constant(inst5000003C)
+// CHECK:STDOUT:       inst5000003F:    symbolic_constant5000000A
+// CHECK:STDOUT:       inst50000040:    concrete_constant(inst50000040)
+// CHECK:STDOUT:       inst50000041:    symbolic_constant5000000D
+// CHECK:STDOUT:       inst50000042:    symbolic_constant5000000B
+// CHECK:STDOUT:       inst50000043:    symbolic_constant5000000C
+// CHECK:STDOUT:       inst50000044:    symbolic_constant5000000D
+// CHECK:STDOUT:       inst50000045:    symbolic_constant5000000E
+// CHECK:STDOUT:       inst50000046:    symbolic_constant50000011
+// CHECK:STDOUT:       inst50000047:    symbolic_constant5000000F
+// CHECK:STDOUT:       inst50000048:    symbolic_constant50000010
+// CHECK:STDOUT:       inst50000049:    symbolic_constant50000011
+// CHECK:STDOUT:       inst5000004A:    symbolic_constant50000013
+// CHECK:STDOUT:       inst5000004B:    symbolic_constant50000012
+// CHECK:STDOUT:       inst5000004C:    symbolic_constant50000013
+// CHECK:STDOUT:       inst5000004E:    symbolic_constant50000007
+// CHECK:STDOUT:       inst5000004F:    symbolic_constant50000009
 // CHECK:STDOUT:       inst50000050:    symbolic_constant50000009
-// CHECK:STDOUT:       inst50000051:    symbolic_constant50000009
-// CHECK:STDOUT:       inst50000052:    concrete_constant(inst50000056)
-// CHECK:STDOUT:       inst50000053:    concrete_constant(inst50000053)
-// CHECK:STDOUT:       inst50000054:    concrete_constant(inst50000053)
-// CHECK:STDOUT:       inst50000056:    concrete_constant(inst50000056)
+// CHECK:STDOUT:       inst50000051:    concrete_constant(inst50000051)
+// CHECK:STDOUT:       inst50000052:    concrete_constant(inst50000051)
+// CHECK:STDOUT:       inst50000054:    concrete_constant(inst50000054)
+// CHECK:STDOUT:       inst50000055:    symbolic_constant50000015
+// CHECK:STDOUT:       inst50000056:    symbolic_constant50000014
 // CHECK:STDOUT:       inst50000057:    symbolic_constant50000015
-// CHECK:STDOUT:       inst50000058:    symbolic_constant50000014
-// CHECK:STDOUT:       inst50000059:    symbolic_constant50000015
-// CHECK:STDOUT:       inst5000005A:    symbolic_constant50000016
-// CHECK:STDOUT:       inst5000005B:    symbolic_constant50000019
-// CHECK:STDOUT:       inst5000005C:    symbolic_constant50000017
-// CHECK:STDOUT:       inst5000005D:    symbolic_constant50000018
-// CHECK:STDOUT:       inst5000005E:    symbolic_constant50000019
+// CHECK:STDOUT:       inst50000058:    symbolic_constant50000016
+// CHECK:STDOUT:       inst50000059:    symbolic_constant50000019
+// CHECK:STDOUT:       inst5000005A:    symbolic_constant50000017
+// CHECK:STDOUT:       inst5000005B:    symbolic_constant50000018
+// CHECK:STDOUT:       inst5000005C:    symbolic_constant50000019
+// CHECK:STDOUT:       inst5000005D:    symbolic_constant5000001B
+// CHECK:STDOUT:       inst5000005E:    symbolic_constant5000001A
 // CHECK:STDOUT:       inst5000005F:    symbolic_constant5000001B
-// CHECK:STDOUT:       inst50000060:    symbolic_constant5000001A
-// CHECK:STDOUT:       inst50000061:    symbolic_constant5000001B
-// CHECK:STDOUT:       inst50000063:    concrete_constant(inst50000025)
-// CHECK:STDOUT:       inst50000065:    symbolic_constant5000000D
-// CHECK:STDOUT:       inst50000067:    symbolic_constant50000015
-// CHECK:STDOUT:       inst50000068:    concrete_constant(inst5000006B)
+// CHECK:STDOUT:       inst50000061:    concrete_constant(inst50000025)
+// CHECK:STDOUT:       inst50000063:    symbolic_constant5000000D
+// CHECK:STDOUT:       inst50000065:    symbolic_constant50000015
+// CHECK:STDOUT:       inst50000066:    concrete_constant(inst50000069)
+// CHECK:STDOUT:       inst50000067:    concrete_constant(inst50000067)
+// CHECK:STDOUT:       inst50000068:    concrete_constant(inst50000068)
 // CHECK:STDOUT:       inst50000069:    concrete_constant(inst50000069)
-// CHECK:STDOUT:       inst5000006A:    concrete_constant(inst5000006A)
-// CHECK:STDOUT:       inst5000006B:    concrete_constant(inst5000006B)
+// CHECK:STDOUT:       inst5000006A:    symbolic_constant5000001D
+// CHECK:STDOUT:       inst5000006B:    symbolic_constant5000001C
 // CHECK:STDOUT:       inst5000006C:    symbolic_constant5000001D
-// CHECK:STDOUT:       inst5000006D:    symbolic_constant5000001C
-// CHECK:STDOUT:       inst5000006E:    symbolic_constant5000001D
+// CHECK:STDOUT:       inst5000006D:    symbolic_constant5000001F
+// CHECK:STDOUT:       inst5000006E:    symbolic_constant5000001E
 // CHECK:STDOUT:       inst5000006F:    symbolic_constant5000001F
-// CHECK:STDOUT:       inst50000070:    symbolic_constant5000001E
-// CHECK:STDOUT:       inst50000071:    symbolic_constant5000001F
-// CHECK:STDOUT:       inst50000073:    symbolic_constant50000002
-// CHECK:STDOUT:       inst50000074:    concrete_constant(inst50000012)
-// CHECK:STDOUT:       inst50000075:    concrete_constant(inst50000075)
+// CHECK:STDOUT:       inst50000071:    symbolic_constant50000002
+// CHECK:STDOUT:       inst50000072:    concrete_constant(inst50000012)
+// CHECK:STDOUT:       inst50000073:    concrete_constant(inst50000073)
+// CHECK:STDOUT:       inst50000074:    symbolic_constant50000021
+// CHECK:STDOUT:       inst50000075:    symbolic_constant50000020
 // CHECK:STDOUT:       inst50000076:    symbolic_constant50000021
-// CHECK:STDOUT:       inst50000077:    symbolic_constant50000020
-// CHECK:STDOUT:       inst50000078:    symbolic_constant50000021
+// CHECK:STDOUT:       inst50000077:    symbolic_constant50000023
+// CHECK:STDOUT:       inst50000078:    symbolic_constant50000022
 // CHECK:STDOUT:       inst50000079:    symbolic_constant50000023
-// CHECK:STDOUT:       inst5000007A:    symbolic_constant50000022
-// CHECK:STDOUT:       inst5000007B:    symbolic_constant50000023
-// CHECK:STDOUT:       inst5000007C:    symbolic_constant50000023
+// CHECK:STDOUT:       inst5000007A:    symbolic_constant50000023
+// CHECK:STDOUT:       inst5000007B:    symbolic_constant50000025
+// CHECK:STDOUT:       inst5000007C:    symbolic_constant50000024
 // CHECK:STDOUT:       inst5000007D:    symbolic_constant50000025
-// CHECK:STDOUT:       inst5000007E:    symbolic_constant50000024
-// CHECK:STDOUT:       inst5000007F:    symbolic_constant50000025
-// CHECK:STDOUT:       inst50000080:    symbolic_constant50000025
-// CHECK:STDOUT:       inst50000081:    concrete_constant(inst5000001B)
-// CHECK:STDOUT:       inst50000083:    symbolic_constant50000026
-// CHECK:STDOUT:       inst50000084:    symbolic_constant50000029
-// CHECK:STDOUT:       inst50000085:    symbolic_constant50000027
-// CHECK:STDOUT:       inst50000086:    symbolic_constant50000028
-// CHECK:STDOUT:       inst50000087:    symbolic_constant50000029
-// CHECK:STDOUT:       inst50000088:    symbolic_constant5000002A
-// CHECK:STDOUT:       inst50000089:    symbolic_constant5000002D
-// CHECK:STDOUT:       inst5000008A:    symbolic_constant5000002B
-// CHECK:STDOUT:       inst5000008B:    symbolic_constant5000002C
-// CHECK:STDOUT:       inst5000008C:    symbolic_constant5000002D
+// CHECK:STDOUT:       inst5000007E:    symbolic_constant50000025
+// CHECK:STDOUT:       inst5000007F:    concrete_constant(inst5000001B)
+// CHECK:STDOUT:       inst50000081:    symbolic_constant50000026
+// CHECK:STDOUT:       inst50000082:    symbolic_constant50000029
+// CHECK:STDOUT:       inst50000083:    symbolic_constant50000027
+// CHECK:STDOUT:       inst50000084:    symbolic_constant50000028
+// CHECK:STDOUT:       inst50000085:    symbolic_constant50000029
+// CHECK:STDOUT:       inst50000086:    symbolic_constant5000002A
+// CHECK:STDOUT:       inst50000087:    symbolic_constant5000002D
+// CHECK:STDOUT:       inst50000088:    symbolic_constant5000002B
+// CHECK:STDOUT:       inst50000089:    symbolic_constant5000002C
+// CHECK:STDOUT:       inst5000008A:    symbolic_constant5000002D
+// CHECK:STDOUT:       inst5000008B:    symbolic_constant5000002F
+// CHECK:STDOUT:       inst5000008C:    symbolic_constant5000002E
 // CHECK:STDOUT:       inst5000008D:    symbolic_constant5000002F
-// CHECK:STDOUT:       inst5000008E:    symbolic_constant5000002E
-// CHECK:STDOUT:       inst5000008F:    symbolic_constant5000002F
-// CHECK:STDOUT:       inst50000091:    symbolic_constant50000023
-// CHECK:STDOUT:       inst50000092:    symbolic_constant50000025
-// CHECK:STDOUT:       inst50000093:    symbolic_constant50000025
-// CHECK:STDOUT:       inst50000094:    concrete_constant(inst5000001F)
+// CHECK:STDOUT:       inst5000008F:    symbolic_constant50000023
+// CHECK:STDOUT:       inst50000090:    symbolic_constant50000025
+// CHECK:STDOUT:       inst50000091:    symbolic_constant50000025
+// CHECK:STDOUT:       inst50000092:    concrete_constant(inst5000001F)
+// CHECK:STDOUT:       inst50000094:    symbolic_constant50000031
+// CHECK:STDOUT:       inst50000095:    symbolic_constant50000030
 // CHECK:STDOUT:       inst50000096:    symbolic_constant50000031
-// CHECK:STDOUT:       inst50000097:    symbolic_constant50000030
-// CHECK:STDOUT:       inst50000098:    symbolic_constant50000031
-// CHECK:STDOUT:       inst50000099:    symbolic_constant50000032
-// CHECK:STDOUT:       inst5000009A:    symbolic_constant50000035
-// CHECK:STDOUT:       inst5000009B:    symbolic_constant50000033
-// CHECK:STDOUT:       inst5000009C:    symbolic_constant50000034
-// CHECK:STDOUT:       inst5000009D:    symbolic_constant50000035
+// CHECK:STDOUT:       inst50000097:    symbolic_constant50000032
+// CHECK:STDOUT:       inst50000098:    symbolic_constant50000035
+// CHECK:STDOUT:       inst50000099:    symbolic_constant50000033
+// CHECK:STDOUT:       inst5000009A:    symbolic_constant50000034
+// CHECK:STDOUT:       inst5000009B:    symbolic_constant50000035
+// CHECK:STDOUT:       inst5000009C:    symbolic_constant50000037
+// CHECK:STDOUT:       inst5000009D:    symbolic_constant50000036
 // CHECK:STDOUT:       inst5000009E:    symbolic_constant50000037
-// CHECK:STDOUT:       inst5000009F:    symbolic_constant50000036
-// CHECK:STDOUT:       inst500000A0:    symbolic_constant50000037
-// CHECK:STDOUT:       inst500000A2:    concrete_constant(inst50000012)
-// CHECK:STDOUT:       inst500000A4:    symbolic_constant50000029
-// CHECK:STDOUT:       inst500000A6:    symbolic_constant50000031
-// CHECK:STDOUT:       inst500000A7:    concrete_constant(inst500000A9)
-// CHECK:STDOUT:       inst500000A8:    concrete_constant(inst500000A8)
-// CHECK:STDOUT:       inst500000A9:    concrete_constant(inst500000A9)
+// CHECK:STDOUT:       inst500000A0:    concrete_constant(inst50000012)
+// CHECK:STDOUT:       inst500000A2:    symbolic_constant50000029
+// CHECK:STDOUT:       inst500000A4:    symbolic_constant50000031
+// CHECK:STDOUT:       inst500000A5:    concrete_constant(inst500000A7)
+// CHECK:STDOUT:       inst500000A6:    concrete_constant(inst500000A6)
+// CHECK:STDOUT:       inst500000A7:    concrete_constant(inst500000A7)
+// CHECK:STDOUT:       inst500000A8:    symbolic_constant50000039
+// CHECK:STDOUT:       inst500000A9:    symbolic_constant50000038
 // CHECK:STDOUT:       inst500000AA:    symbolic_constant50000039
-// CHECK:STDOUT:       inst500000AB:    symbolic_constant50000038
-// CHECK:STDOUT:       inst500000AC:    symbolic_constant50000039
+// CHECK:STDOUT:       inst500000AB:    symbolic_constant5000003B
+// CHECK:STDOUT:       inst500000AC:    symbolic_constant5000003A
 // CHECK:STDOUT:       inst500000AD:    symbolic_constant5000003B
-// CHECK:STDOUT:       inst500000AE:    symbolic_constant5000003A
-// CHECK:STDOUT:       inst500000AF:    symbolic_constant5000003B
-// CHECK:STDOUT:       inst500000B1:    symbolic_constant50000002
-// CHECK:STDOUT:       inst500000B2:    concrete_constant(inst50000012)
-// CHECK:STDOUT:       inst500000B3:    symbolic_constant5000003C
+// CHECK:STDOUT:       inst500000AF:    symbolic_constant50000002
+// CHECK:STDOUT:       inst500000B0:    concrete_constant(inst50000012)
+// CHECK:STDOUT:       inst500000B1:    symbolic_constant5000003C
+// CHECK:STDOUT:       inst500000B2:    symbolic_constant5000003C
+// CHECK:STDOUT:       inst500000B3:    concrete_constant(inst500000B3)
 // CHECK:STDOUT:       inst500000B4:    symbolic_constant5000003C
-// CHECK:STDOUT:       inst500000B5:    concrete_constant(inst500000B5)
-// CHECK:STDOUT:       inst500000B6:    symbolic_constant5000003C
-// CHECK:STDOUT:       inst500000B7:    concrete_constant(inst50000010)
-// CHECK:STDOUT:       inst500000B8:    concrete_constant(inst50000025)
+// CHECK:STDOUT:       inst500000B5:    concrete_constant(inst50000010)
+// CHECK:STDOUT:       inst500000B6:    concrete_constant(inst50000025)
+// CHECK:STDOUT:       inst500000B7:    symbolic_constant5000003D
+// CHECK:STDOUT:       inst500000B8:    symbolic_constant5000003D
 // CHECK:STDOUT:       inst500000B9:    symbolic_constant5000003D
-// CHECK:STDOUT:       inst500000BA:    symbolic_constant5000003D
-// CHECK:STDOUT:       inst500000BB:    symbolic_constant5000003D
-// CHECK:STDOUT:       inst500000BC:    concrete_constant(inst500000BC)
-// CHECK:STDOUT:       inst500000BD:    symbolic_constant5000003C
-// CHECK:STDOUT:       inst500000BE:    symbolic_constant5000003D
-// CHECK:STDOUT:       inst500000BF:    symbolic_constant5000003D
-// CHECK:STDOUT:       inst500000C0:    concrete_constant(inst5000001B)
-// CHECK:STDOUT:       inst500000C1:    symbolic_constant5000003E
-// CHECK:STDOUT:       inst500000C3:    symbolic_constant5000003F
-// CHECK:STDOUT:       inst500000C4:    symbolic_constant50000040
-// CHECK:STDOUT:       inst500000C5:    symbolic_constant50000040
-// CHECK:STDOUT:       inst500000C6:    concrete_constant(inst500000C7)
+// CHECK:STDOUT:       inst500000BA:    concrete_constant(inst500000BA)
+// CHECK:STDOUT:       inst500000BB:    symbolic_constant5000003C
+// CHECK:STDOUT:       inst500000BC:    symbolic_constant5000003D
+// CHECK:STDOUT:       inst500000BD:    symbolic_constant5000003D
+// CHECK:STDOUT:       inst500000BE:    concrete_constant(inst5000001B)
+// CHECK:STDOUT:       inst500000BF:    symbolic_constant5000003E
+// CHECK:STDOUT:       inst500000C1:    symbolic_constant5000003F
+// CHECK:STDOUT:       inst500000C2:    symbolic_constant50000040
+// CHECK:STDOUT:       inst500000C3:    symbolic_constant50000040
+// CHECK:STDOUT:       inst500000C4:    concrete_constant(inst500000C5)
+// CHECK:STDOUT:       inst500000C5:    concrete_constant(inst500000C5)
+// CHECK:STDOUT:       inst500000C6:    concrete_constant(inst50000068)
 // CHECK:STDOUT:       inst500000C7:    concrete_constant(inst500000C7)
-// CHECK:STDOUT:       inst500000C8:    concrete_constant(inst5000006A)
-// CHECK:STDOUT:       inst500000C9:    concrete_constant(inst500000C9)
-// CHECK:STDOUT:       inst500000CA:    symbolic_constant5000003E
-// CHECK:STDOUT:       inst500000CB:    symbolic_constant5000003E
+// CHECK:STDOUT:       inst500000C8:    symbolic_constant5000003E
+// CHECK:STDOUT:       inst500000C9:    symbolic_constant5000003E
+// CHECK:STDOUT:       inst500000CA:    symbolic_constant50000041
+// CHECK:STDOUT:       inst500000CB:    symbolic_constant50000041
 // CHECK:STDOUT:       inst500000CC:    symbolic_constant50000041
-// CHECK:STDOUT:       inst500000CD:    symbolic_constant50000041
-// CHECK:STDOUT:       inst500000CE:    symbolic_constant50000041
-// CHECK:STDOUT:       inst500000CF:    concrete_constant(inst500000CF)
-// CHECK:STDOUT:       inst500000D1:    symbolic_constant50000042
-// CHECK:STDOUT:       inst500000D2:    symbolic_constant50000043
-// CHECK:STDOUT:       inst500000D3:    symbolic_constant50000043
+// CHECK:STDOUT:       inst500000CD:    concrete_constant(inst500000CD)
+// CHECK:STDOUT:       inst500000CF:    symbolic_constant50000042
+// CHECK:STDOUT:       inst500000D0:    symbolic_constant50000043
+// CHECK:STDOUT:       inst500000D1:    symbolic_constant50000043
+// CHECK:STDOUT:       inst500000D2:    concrete_constant(inst500000D2)
+// CHECK:STDOUT:       inst500000D3:    concrete_constant(inst500000D4)
 // CHECK:STDOUT:       inst500000D4:    concrete_constant(inst500000D4)
-// CHECK:STDOUT:       inst500000D5:    concrete_constant(inst500000D6)
-// CHECK:STDOUT:       inst500000D6:    concrete_constant(inst500000D6)
-// CHECK:STDOUT:       inst500000D7:    concrete_constant(inst500000D7)
+// CHECK:STDOUT:       inst500000D5:    concrete_constant(inst500000D5)
+// CHECK:STDOUT:       inst500000D6:    symbolic_constant50000045
+// CHECK:STDOUT:       inst500000D7:    symbolic_constant50000044
 // CHECK:STDOUT:       inst500000D8:    symbolic_constant50000045
-// CHECK:STDOUT:       inst500000D9:    symbolic_constant50000044
-// CHECK:STDOUT:       inst500000DA:    symbolic_constant50000045
+// CHECK:STDOUT:       inst500000D9:    symbolic_constant50000047
+// CHECK:STDOUT:       inst500000DA:    symbolic_constant50000046
 // CHECK:STDOUT:       inst500000DB:    symbolic_constant50000047
-// CHECK:STDOUT:       inst500000DC:    symbolic_constant50000046
-// CHECK:STDOUT:       inst500000DD:    symbolic_constant50000047
-// CHECK:STDOUT:       inst500000DE:    symbolic_constant50000047
+// CHECK:STDOUT:       inst500000DC:    symbolic_constant50000047
+// CHECK:STDOUT:       inst500000DD:    symbolic_constant50000049
+// CHECK:STDOUT:       inst500000DE:    symbolic_constant50000048
 // CHECK:STDOUT:       inst500000DF:    symbolic_constant50000049
-// CHECK:STDOUT:       inst500000E0:    symbolic_constant50000048
-// CHECK:STDOUT:       inst500000E1:    symbolic_constant50000049
-// CHECK:STDOUT:       inst500000E2:    symbolic_constant50000049
-// CHECK:STDOUT:       inst500000E3:    concrete_constant(inst5000001B)
-// CHECK:STDOUT:       inst500000E5:    symbolic_constant5000004A
-// CHECK:STDOUT:       inst500000E6:    symbolic_constant5000004B
-// CHECK:STDOUT:       inst500000E9:    symbolic_constant5000004C
-// CHECK:STDOUT:       inst500000EA:    symbolic_constant5000004D
-// CHECK:STDOUT:       inst500000EC:    symbolic_constant5000004E
-// CHECK:STDOUT:       inst500000ED:    symbolic_constant5000004F
-// CHECK:STDOUT:       inst500000EE:    concrete_constant(inst5000006A)
+// CHECK:STDOUT:       inst500000E0:    symbolic_constant50000049
+// CHECK:STDOUT:       inst500000E1:    concrete_constant(inst5000001B)
+// CHECK:STDOUT:       inst500000E3:    symbolic_constant5000004A
+// CHECK:STDOUT:       inst500000E4:    symbolic_constant5000004B
+// CHECK:STDOUT:       inst500000E7:    symbolic_constant5000004C
+// CHECK:STDOUT:       inst500000E8:    symbolic_constant5000004D
+// CHECK:STDOUT:       inst500000EA:    symbolic_constant5000004E
+// CHECK:STDOUT:       inst500000EB:    symbolic_constant5000004F
+// CHECK:STDOUT:       inst500000EC:    concrete_constant(inst50000068)
+// CHECK:STDOUT:       inst500000ED:    concrete_constant(inst500000ED)
+// CHECK:STDOUT:       inst500000EE:    concrete_constant(inst500000EF)
 // CHECK:STDOUT:       inst500000EF:    concrete_constant(inst500000EF)
 // CHECK:STDOUT:       inst500000F0:    concrete_constant(inst500000F1)
 // CHECK:STDOUT:       inst500000F1:    concrete_constant(inst500000F1)
-// CHECK:STDOUT:       inst500000F2:    concrete_constant(inst500000F3)
-// CHECK:STDOUT:       inst500000F3:    concrete_constant(inst500000F3)
-// CHECK:STDOUT:       inst500000F5:    symbolic_constant50000047
-// CHECK:STDOUT:       inst500000F6:    symbolic_constant50000049
-// CHECK:STDOUT:       inst500000F7:    symbolic_constant50000049
-// CHECK:STDOUT:       inst500000F8:    concrete_constant(inst5000001F)
-// CHECK:STDOUT:       inst500000FA:    symbolic_constant50000052
-// CHECK:STDOUT:       inst500000FB:    symbolic_constant50000050
-// CHECK:STDOUT:       inst500000FC:    symbolic_constant50000051
-// CHECK:STDOUT:       inst500000FD:    symbolic_constant50000052
-// CHECK:STDOUT:       inst500000FE:    symbolic_constant50000053
-// CHECK:STDOUT:       inst500000FF:    symbolic_constant50000056
-// CHECK:STDOUT:       inst50000100:    symbolic_constant50000054
-// CHECK:STDOUT:       inst50000101:    symbolic_constant50000055
-// CHECK:STDOUT:       inst50000102:    symbolic_constant50000056
+// CHECK:STDOUT:       inst500000F3:    symbolic_constant50000047
+// CHECK:STDOUT:       inst500000F4:    symbolic_constant50000049
+// CHECK:STDOUT:       inst500000F5:    symbolic_constant50000049
+// CHECK:STDOUT:       inst500000F6:    concrete_constant(inst5000001F)
+// CHECK:STDOUT:       inst500000F8:    symbolic_constant50000052
+// CHECK:STDOUT:       inst500000F9:    symbolic_constant50000050
+// CHECK:STDOUT:       inst500000FA:    symbolic_constant50000051
+// CHECK:STDOUT:       inst500000FB:    symbolic_constant50000052
+// CHECK:STDOUT:       inst500000FC:    symbolic_constant50000053
+// CHECK:STDOUT:       inst500000FD:    symbolic_constant50000056
+// CHECK:STDOUT:       inst500000FE:    symbolic_constant50000054
+// CHECK:STDOUT:       inst500000FF:    symbolic_constant50000055
+// CHECK:STDOUT:       inst50000100:    symbolic_constant50000056
+// CHECK:STDOUT:       inst50000101:    symbolic_constant50000058
+// CHECK:STDOUT:       inst50000102:    symbolic_constant50000057
 // CHECK:STDOUT:       inst50000103:    symbolic_constant50000058
-// CHECK:STDOUT:       inst50000104:    symbolic_constant50000057
-// CHECK:STDOUT:       inst50000105:    symbolic_constant50000058
-// CHECK:STDOUT:       inst50000107:    concrete_constant(inst500000D6)
-// CHECK:STDOUT:       inst50000109:    concrete_constant(inst5000006A)
-// CHECK:STDOUT:       inst5000010B:    symbolic_constant50000052
-// CHECK:STDOUT:       inst5000010C:    concrete_constant(inst5000010E)
-// CHECK:STDOUT:       inst5000010D:    concrete_constant(inst5000010D)
-// CHECK:STDOUT:       inst5000010E:    concrete_constant(inst5000010E)
+// CHECK:STDOUT:       inst50000105:    concrete_constant(inst500000D4)
+// CHECK:STDOUT:       inst50000107:    concrete_constant(inst50000068)
+// CHECK:STDOUT:       inst50000109:    symbolic_constant50000052
+// CHECK:STDOUT:       inst5000010A:    concrete_constant(inst5000010C)
+// CHECK:STDOUT:       inst5000010B:    concrete_constant(inst5000010B)
+// CHECK:STDOUT:       inst5000010C:    concrete_constant(inst5000010C)
+// CHECK:STDOUT:       inst5000010D:    symbolic_constant5000005A
+// CHECK:STDOUT:       inst5000010E:    symbolic_constant50000059
 // CHECK:STDOUT:       inst5000010F:    symbolic_constant5000005A
-// CHECK:STDOUT:       inst50000110:    symbolic_constant50000059
-// CHECK:STDOUT:       inst50000111:    symbolic_constant5000005A
 // CHECK:STDOUT:     symbolic_constants:
 // CHECK:STDOUT:       symbolic_constant50000000: {inst: inst50000014, kind: checked, attached: null}
 // CHECK:STDOUT:       symbolic_constant50000001: {inst: inst50000014, kind: checked, attached: {generic: generic50000000, index: generic_inst_in_def0}}
@@ -884,94 +880,94 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:       symbolic_constant50000007: {inst: inst50000034, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl1}}
 // CHECK:STDOUT:       symbolic_constant50000008: {inst: inst50000038, kind: checked, attached: null}
 // CHECK:STDOUT:       symbolic_constant50000009: {inst: inst50000038, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant5000000A: {inst: inst50000040, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000000B: {inst: inst50000043, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000000C: {inst: inst50000040, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant5000000D: {inst: inst50000043, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant5000000E: {inst: inst50000046, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000000F: {inst: inst50000048, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000010: {inst: inst50000046, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant50000011: {inst: inst50000048, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant50000012: {inst: inst5000004C, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000013: {inst: inst5000004C, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant50000014: {inst: inst50000058, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000015: {inst: inst50000058, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl8}}
-// CHECK:STDOUT:       symbolic_constant50000016: {inst: inst5000005A, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000017: {inst: inst5000005C, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000018: {inst: inst5000005A, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl9}}
-// CHECK:STDOUT:       symbolic_constant50000019: {inst: inst5000005C, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl10}}
-// CHECK:STDOUT:       symbolic_constant5000001A: {inst: inst50000060, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000001B: {inst: inst50000060, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl11}}
-// CHECK:STDOUT:       symbolic_constant5000001C: {inst: inst5000006D, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000001D: {inst: inst5000006D, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_def0}}
-// CHECK:STDOUT:       symbolic_constant5000001E: {inst: inst50000070, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000001F: {inst: inst50000070, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant50000020: {inst: inst50000077, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000021: {inst: inst50000077, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant50000022: {inst: inst5000007A, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000023: {inst: inst5000007A, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant50000024: {inst: inst5000007E, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000025: {inst: inst5000007E, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant50000026: {inst: inst50000083, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000027: {inst: inst50000085, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000028: {inst: inst50000083, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant50000029: {inst: inst50000085, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant5000002A: {inst: inst50000088, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000002B: {inst: inst5000008A, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000002C: {inst: inst50000088, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant5000002D: {inst: inst5000008A, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant5000002E: {inst: inst5000008E, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000002F: {inst: inst5000008E, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant50000030: {inst: inst50000097, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000031: {inst: inst50000097, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl8}}
-// CHECK:STDOUT:       symbolic_constant50000032: {inst: inst50000099, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000033: {inst: inst5000009B, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000034: {inst: inst50000099, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl9}}
-// CHECK:STDOUT:       symbolic_constant50000035: {inst: inst5000009B, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl10}}
-// CHECK:STDOUT:       symbolic_constant50000036: {inst: inst5000009F, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000037: {inst: inst5000009F, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl11}}
-// CHECK:STDOUT:       symbolic_constant50000038: {inst: inst500000AB, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000039: {inst: inst500000AB, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_def0}}
-// CHECK:STDOUT:       symbolic_constant5000003A: {inst: inst500000AE, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000003B: {inst: inst500000AE, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant5000003C: {inst: inst500000B4, kind: self, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000003D: {inst: inst500000BA, kind: self, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000003E: {inst: inst500000C1, kind: self, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000003F: {inst: inst500000C3, kind: self, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000040: {inst: inst500000C5, kind: self, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000041: {inst: inst500000CD, kind: self, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000042: {inst: inst500000D1, kind: self, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000043: {inst: inst500000D3, kind: self, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000044: {inst: inst500000D9, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000045: {inst: inst500000D9, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant50000046: {inst: inst500000DC, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000047: {inst: inst500000DC, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant50000048: {inst: inst500000E0, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000049: {inst: inst500000E0, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant5000004A: {inst: inst500000E5, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000004B: {inst: inst500000E6, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000004C: {inst: inst500000E9, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000004D: {inst: inst500000EA, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000004E: {inst: inst500000EC, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000004F: {inst: inst500000ED, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000050: {inst: inst500000FB, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000051: {inst: inst500000EC, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant50000052: {inst: inst500000FB, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant50000053: {inst: inst500000FE, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000054: {inst: inst50000100, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000055: {inst: inst500000FE, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant50000056: {inst: inst50000100, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant50000057: {inst: inst50000104, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant50000058: {inst: inst50000104, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant50000059: {inst: inst50000110, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant5000005A: {inst: inst50000110, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_def0}}
+// CHECK:STDOUT:       symbolic_constant5000000A: {inst: inst5000003F, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000000B: {inst: inst50000042, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000000C: {inst: inst5000003F, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant5000000D: {inst: inst50000042, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant5000000E: {inst: inst50000045, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000000F: {inst: inst50000047, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000010: {inst: inst50000045, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant50000011: {inst: inst50000047, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant50000012: {inst: inst5000004B, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000013: {inst: inst5000004B, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant50000014: {inst: inst50000056, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000015: {inst: inst50000056, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl8}}
+// CHECK:STDOUT:       symbolic_constant50000016: {inst: inst50000058, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000017: {inst: inst5000005A, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000018: {inst: inst50000058, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl9}}
+// CHECK:STDOUT:       symbolic_constant50000019: {inst: inst5000005A, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl10}}
+// CHECK:STDOUT:       symbolic_constant5000001A: {inst: inst5000005E, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000001B: {inst: inst5000005E, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_decl11}}
+// CHECK:STDOUT:       symbolic_constant5000001C: {inst: inst5000006B, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000001D: {inst: inst5000006B, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_def0}}
+// CHECK:STDOUT:       symbolic_constant5000001E: {inst: inst5000006E, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000001F: {inst: inst5000006E, kind: checked, attached: {generic: generic50000003, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant50000020: {inst: inst50000075, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000021: {inst: inst50000075, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant50000022: {inst: inst50000078, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000023: {inst: inst50000078, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant50000024: {inst: inst5000007C, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000025: {inst: inst5000007C, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant50000026: {inst: inst50000081, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000027: {inst: inst50000083, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000028: {inst: inst50000081, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant50000029: {inst: inst50000083, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant5000002A: {inst: inst50000086, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000002B: {inst: inst50000088, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000002C: {inst: inst50000086, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant5000002D: {inst: inst50000088, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant5000002E: {inst: inst5000008C, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000002F: {inst: inst5000008C, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant50000030: {inst: inst50000095, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000031: {inst: inst50000095, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl8}}
+// CHECK:STDOUT:       symbolic_constant50000032: {inst: inst50000097, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000033: {inst: inst50000099, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000034: {inst: inst50000097, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl9}}
+// CHECK:STDOUT:       symbolic_constant50000035: {inst: inst50000099, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl10}}
+// CHECK:STDOUT:       symbolic_constant50000036: {inst: inst5000009D, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000037: {inst: inst5000009D, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_decl11}}
+// CHECK:STDOUT:       symbolic_constant50000038: {inst: inst500000A9, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000039: {inst: inst500000A9, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_def0}}
+// CHECK:STDOUT:       symbolic_constant5000003A: {inst: inst500000AC, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000003B: {inst: inst500000AC, kind: checked, attached: {generic: generic50000004, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant5000003C: {inst: inst500000B2, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000003D: {inst: inst500000B8, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000003E: {inst: inst500000BF, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000003F: {inst: inst500000C1, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000040: {inst: inst500000C3, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000041: {inst: inst500000CB, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000042: {inst: inst500000CF, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000043: {inst: inst500000D1, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000044: {inst: inst500000D7, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000045: {inst: inst500000D7, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant50000046: {inst: inst500000DA, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000047: {inst: inst500000DA, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant50000048: {inst: inst500000DE, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000049: {inst: inst500000DE, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant5000004A: {inst: inst500000E3, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000004B: {inst: inst500000E4, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000004C: {inst: inst500000E7, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000004D: {inst: inst500000E8, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000004E: {inst: inst500000EA, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000004F: {inst: inst500000EB, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000050: {inst: inst500000F9, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000051: {inst: inst500000EA, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant50000052: {inst: inst500000F9, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant50000053: {inst: inst500000FC, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000054: {inst: inst500000FE, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000055: {inst: inst500000FC, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant50000056: {inst: inst500000FE, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant50000057: {inst: inst50000102, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant50000058: {inst: inst50000102, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant50000059: {inst: inst5000010E, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant5000005A: {inst: inst5000010E, kind: checked, attached: {generic: generic50000005, index: generic_inst_in_def0}}
 // CHECK:STDOUT:   inst_blocks:
 // CHECK:STDOUT:     inst_block_empty: {}
 // CHECK:STDOUT:     exports:
 // CHECK:STDOUT:       0:               inst50000011
-// CHECK:STDOUT:       1:               inst50000068
-// CHECK:STDOUT:       2:               inst500000A7
-// CHECK:STDOUT:       3:               inst5000010C
+// CHECK:STDOUT:       1:               inst50000066
+// CHECK:STDOUT:       2:               inst500000A5
+// CHECK:STDOUT:       3:               inst5000010A
 // CHECK:STDOUT:     generated:       {}
 // CHECK:STDOUT:     imports:
 // CHECK:STDOUT:       0:               inst50000010
@@ -984,10 +980,8 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:       7:               inst5000002B
 // CHECK:STDOUT:       8:               inst5000002C
 // CHECK:STDOUT:       9:               inst5000002D
-// CHECK:STDOUT:       10:              inst5000003C
-// CHECK:STDOUT:       11:              inst50000041
-// CHECK:STDOUT:       12:              inst50000052
-// CHECK:STDOUT:       13:              inst50000056
+// CHECK:STDOUT:       10:              inst50000040
+// CHECK:STDOUT:       11:              inst50000054
 // CHECK:STDOUT:     global_init:     {}
 // CHECK:STDOUT:     extra_global_variables: {}
 // CHECK:STDOUT:     inst_block50000006:
@@ -1028,269 +1022,269 @@ fn HasRewrites[T: Copy where .Self impls NonCore.SubobjectDestroy and .T1 = ()](
 // CHECK:STDOUT:       0:               inst50000036
 // CHECK:STDOUT:       1:               inst50000037
 // CHECK:STDOUT:       2:               inst5000003A
-// CHECK:STDOUT:       3:               inst5000003E
-// CHECK:STDOUT:       4:               inst50000042
+// CHECK:STDOUT:       3:               inst5000003D
+// CHECK:STDOUT:       4:               inst50000041
 // CHECK:STDOUT:     inst_block50000015:
 // CHECK:STDOUT:       0:               inst50000034
 // CHECK:STDOUT:     inst_block50000016:
-// CHECK:STDOUT:       0:               inst50000040
+// CHECK:STDOUT:       0:               inst5000003F
 // CHECK:STDOUT:     inst_block50000017:
-// CHECK:STDOUT:       0:               inst5000004F
-// CHECK:STDOUT:       1:               inst50000050
-// CHECK:STDOUT:       2:               inst50000051
-// CHECK:STDOUT:       3:               inst50000054
-// CHECK:STDOUT:       4:               inst50000057
+// CHECK:STDOUT:       0:               inst5000004E
+// CHECK:STDOUT:       1:               inst5000004F
+// CHECK:STDOUT:       2:               inst50000050
+// CHECK:STDOUT:       3:               inst50000052
+// CHECK:STDOUT:       4:               inst50000055
 // CHECK:STDOUT:     inst_block50000018:
-// CHECK:STDOUT:       0:               inst5000004B
-// CHECK:STDOUT:       1:               inst5000005F
+// CHECK:STDOUT:       0:               inst5000004A
+// CHECK:STDOUT:       1:               inst5000005D
 // CHECK:STDOUT:     inst_block50000019:
-// CHECK:STDOUT:       0:               inst50000047
-// CHECK:STDOUT:       1:               inst5000005B
+// CHECK:STDOUT:       0:               inst50000046
+// CHECK:STDOUT:       1:               inst50000059
 // CHECK:STDOUT:     inst_block5000001A:
-// CHECK:STDOUT:       0:               inst50000064
-// CHECK:STDOUT:       1:               inst50000066
+// CHECK:STDOUT:       0:               inst50000062
+// CHECK:STDOUT:       1:               inst50000064
 // CHECK:STDOUT:     inst_block5000001B:
 // CHECK:STDOUT:       0:               inst50000030
-// CHECK:STDOUT:       1:               inst50000047
-// CHECK:STDOUT:       2:               inst5000004B
-// CHECK:STDOUT:       3:               inst5000005B
-// CHECK:STDOUT:       4:               inst5000005F
+// CHECK:STDOUT:       1:               inst50000046
+// CHECK:STDOUT:       2:               inst5000004A
+// CHECK:STDOUT:       3:               inst50000059
+// CHECK:STDOUT:       4:               inst5000005D
 // CHECK:STDOUT:     inst_block5000001C:
-// CHECK:STDOUT:       0:               inst50000063
+// CHECK:STDOUT:       0:               inst50000061
 // CHECK:STDOUT:       1:               inst50000033
-// CHECK:STDOUT:       2:               inst50000064
-// CHECK:STDOUT:       3:               inst50000065
-// CHECK:STDOUT:       4:               inst5000004E
-// CHECK:STDOUT:       5:               inst50000066
-// CHECK:STDOUT:       6:               inst50000067
-// CHECK:STDOUT:       7:               inst50000062
+// CHECK:STDOUT:       2:               inst50000062
+// CHECK:STDOUT:       3:               inst50000063
+// CHECK:STDOUT:       4:               inst5000004D
+// CHECK:STDOUT:       5:               inst50000064
+// CHECK:STDOUT:       6:               inst50000065
+// CHECK:STDOUT:       7:               inst50000060
 // CHECK:STDOUT:     inst_block5000001D:
 // CHECK:STDOUT:       0:               inst50000033
 // CHECK:STDOUT:     inst_block5000001E:
 // CHECK:STDOUT:       0:               inst50000032
 // CHECK:STDOUT:       1:               inst50000035
 // CHECK:STDOUT:       2:               inst50000039
-// CHECK:STDOUT:       3:               inst50000044
-// CHECK:STDOUT:       4:               inst50000045
-// CHECK:STDOUT:       5:               inst50000049
-// CHECK:STDOUT:       6:               inst5000004A
-// CHECK:STDOUT:       7:               inst5000004D
-// CHECK:STDOUT:       8:               inst50000059
-// CHECK:STDOUT:       9:               inst5000005D
-// CHECK:STDOUT:       10:              inst5000005E
-// CHECK:STDOUT:       11:              inst50000061
+// CHECK:STDOUT:       3:               inst50000043
+// CHECK:STDOUT:       4:               inst50000044
+// CHECK:STDOUT:       5:               inst50000048
+// CHECK:STDOUT:       6:               inst50000049
+// CHECK:STDOUT:       7:               inst5000004C
+// CHECK:STDOUT:       8:               inst50000057
+// CHECK:STDOUT:       9:               inst5000005B
+// CHECK:STDOUT:       10:              inst5000005C
+// CHECK:STDOUT:       11:              inst5000005F
 // CHECK:STDOUT:     inst_block5000001F:
 // CHECK:STDOUT:       0:               inst50000031
 // CHECK:STDOUT:       1:               inst50000034
 // CHECK:STDOUT:       2:               inst50000038
-// CHECK:STDOUT:       3:               inst50000040
-// CHECK:STDOUT:       4:               inst50000043
-// CHECK:STDOUT:       5:               inst50000046
-// CHECK:STDOUT:       6:               inst50000048
-// CHECK:STDOUT:       7:               inst5000004C
-// CHECK:STDOUT:       8:               inst50000058
-// CHECK:STDOUT:       9:               inst5000005A
-// CHECK:STDOUT:       10:              inst5000005C
-// CHECK:STDOUT:       11:              inst50000060
+// CHECK:STDOUT:       3:               inst5000003F
+// CHECK:STDOUT:       4:               inst50000042
+// CHECK:STDOUT:       5:               inst50000045
+// CHECK:STDOUT:       6:               inst50000047
+// CHECK:STDOUT:       7:               inst5000004B
+// CHECK:STDOUT:       8:               inst50000056
+// CHECK:STDOUT:       9:               inst50000058
+// CHECK:STDOUT:       10:              inst5000005A
+// CHECK:STDOUT:       11:              inst5000005E
 // CHECK:STDOUT:     inst_block50000020:
-// CHECK:STDOUT:       0:               inst50000072
+// CHECK:STDOUT:       0:               inst50000070
 // CHECK:STDOUT:     inst_block50000021:
-// CHECK:STDOUT:       0:               inst5000006E
-// CHECK:STDOUT:       1:               inst50000071
+// CHECK:STDOUT:       0:               inst5000006C
+// CHECK:STDOUT:       1:               inst5000006F
 // CHECK:STDOUT:     inst_block50000022:
-// CHECK:STDOUT:       0:               inst50000073
-// CHECK:STDOUT:       1:               inst50000074
+// CHECK:STDOUT:       0:               inst50000071
+// CHECK:STDOUT:       1:               inst50000072
 // CHECK:STDOUT:     inst_block50000023:
-// CHECK:STDOUT:       0:               inst50000076
+// CHECK:STDOUT:       0:               inst50000074
 // CHECK:STDOUT:     inst_block50000024:
-// CHECK:STDOUT:       0:               inst5000007C
-// CHECK:STDOUT:       1:               inst5000007D
-// CHECK:STDOUT:       2:               inst50000080
-// CHECK:STDOUT:       3:               inst50000081
-// CHECK:STDOUT:       4:               inst50000084
-// CHECK:STDOUT:     inst_block50000025:
 // CHECK:STDOUT:       0:               inst5000007A
-// CHECK:STDOUT:     inst_block50000026:
-// CHECK:STDOUT:       0:               inst50000083
-// CHECK:STDOUT:     inst_block50000027:
-// CHECK:STDOUT:       0:               inst50000091
-// CHECK:STDOUT:       1:               inst50000092
-// CHECK:STDOUT:       2:               inst50000093
-// CHECK:STDOUT:       3:               inst50000094
-// CHECK:STDOUT:       4:               inst50000096
-// CHECK:STDOUT:     inst_block50000028:
-// CHECK:STDOUT:       0:               inst5000008D
-// CHECK:STDOUT:       1:               inst5000009E
-// CHECK:STDOUT:     inst_block50000029:
-// CHECK:STDOUT:       0:               inst50000089
-// CHECK:STDOUT:       1:               inst5000009A
-// CHECK:STDOUT:     inst_block5000002A:
-// CHECK:STDOUT:       0:               inst500000A3
-// CHECK:STDOUT:       1:               inst500000A5
-// CHECK:STDOUT:     inst_block5000002B:
-// CHECK:STDOUT:       0:               inst50000076
-// CHECK:STDOUT:       1:               inst50000089
-// CHECK:STDOUT:       2:               inst5000008D
-// CHECK:STDOUT:       3:               inst5000009A
-// CHECK:STDOUT:       4:               inst5000009E
-// CHECK:STDOUT:     inst_block5000002C:
-// CHECK:STDOUT:       0:               inst500000A2
-// CHECK:STDOUT:       1:               inst50000079
-// CHECK:STDOUT:       2:               inst500000A3
-// CHECK:STDOUT:       3:               inst500000A4
-// CHECK:STDOUT:       4:               inst50000090
-// CHECK:STDOUT:       5:               inst500000A5
-// CHECK:STDOUT:       6:               inst500000A6
-// CHECK:STDOUT:       7:               inst500000A1
-// CHECK:STDOUT:     inst_block5000002D:
-// CHECK:STDOUT:       0:               inst50000079
-// CHECK:STDOUT:     inst_block5000002E:
-// CHECK:STDOUT:       0:               inst50000078
 // CHECK:STDOUT:       1:               inst5000007B
-// CHECK:STDOUT:       2:               inst5000007F
-// CHECK:STDOUT:       3:               inst50000086
-// CHECK:STDOUT:       4:               inst50000087
-// CHECK:STDOUT:       5:               inst5000008B
-// CHECK:STDOUT:       6:               inst5000008C
-// CHECK:STDOUT:       7:               inst5000008F
-// CHECK:STDOUT:       8:               inst50000098
-// CHECK:STDOUT:       9:               inst5000009C
-// CHECK:STDOUT:       10:              inst5000009D
-// CHECK:STDOUT:       11:              inst500000A0
-// CHECK:STDOUT:     inst_block5000002F:
-// CHECK:STDOUT:       0:               inst50000077
-// CHECK:STDOUT:       1:               inst5000007A
 // CHECK:STDOUT:       2:               inst5000007E
-// CHECK:STDOUT:       3:               inst50000083
+// CHECK:STDOUT:       3:               inst5000007F
+// CHECK:STDOUT:       4:               inst50000082
+// CHECK:STDOUT:     inst_block50000025:
+// CHECK:STDOUT:       0:               inst50000078
+// CHECK:STDOUT:     inst_block50000026:
+// CHECK:STDOUT:       0:               inst50000081
+// CHECK:STDOUT:     inst_block50000027:
+// CHECK:STDOUT:       0:               inst5000008F
+// CHECK:STDOUT:       1:               inst50000090
+// CHECK:STDOUT:       2:               inst50000091
+// CHECK:STDOUT:       3:               inst50000092
+// CHECK:STDOUT:       4:               inst50000094
+// CHECK:STDOUT:     inst_block50000028:
+// CHECK:STDOUT:       0:               inst5000008B
+// CHECK:STDOUT:       1:               inst5000009C
+// CHECK:STDOUT:     inst_block50000029:
+// CHECK:STDOUT:       0:               inst50000087
+// CHECK:STDOUT:       1:               inst50000098
+// CHECK:STDOUT:     inst_block5000002A:
+// CHECK:STDOUT:       0:               inst500000A1
+// CHECK:STDOUT:       1:               inst500000A3
+// CHECK:STDOUT:     inst_block5000002B:
+// CHECK:STDOUT:       0:               inst50000074
+// CHECK:STDOUT:       1:               inst50000087
+// CHECK:STDOUT:       2:               inst5000008B
+// CHECK:STDOUT:       3:               inst50000098
+// CHECK:STDOUT:       4:               inst5000009C
+// CHECK:STDOUT:     inst_block5000002C:
+// CHECK:STDOUT:       0:               inst500000A0
+// CHECK:STDOUT:       1:               inst50000077
+// CHECK:STDOUT:       2:               inst500000A1
+// CHECK:STDOUT:       3:               inst500000A2
+// CHECK:STDOUT:       4:               inst5000008E
+// CHECK:STDOUT:       5:               inst500000A3
+// CHECK:STDOUT:       6:               inst500000A4
+// CHECK:STDOUT:       7:               inst5000009F
+// CHECK:STDOUT:     inst_block5000002D:
+// CHECK:STDOUT:       0:               inst50000077
+// CHECK:STDOUT:     inst_block5000002E:
+// CHECK:STDOUT:       0:               inst50000076
+// CHECK:STDOUT:       1:               inst50000079
+// CHECK:STDOUT:       2:               inst5000007D
+// CHECK:STDOUT:       3:               inst50000084
 // CHECK:STDOUT:       4:               inst50000085
-// CHECK:STDOUT:       5:               inst50000088
+// CHECK:STDOUT:       5:               inst50000089
 // CHECK:STDOUT:       6:               inst5000008A
-// CHECK:STDOUT:       7:               inst5000008E
-// CHECK:STDOUT:       8:               inst50000097
-// CHECK:STDOUT:       9:               inst50000099
+// CHECK:STDOUT:       7:               inst5000008D
+// CHECK:STDOUT:       8:               inst50000096
+// CHECK:STDOUT:       9:               inst5000009A
 // CHECK:STDOUT:       10:              inst5000009B
-// CHECK:STDOUT:       11:              inst5000009F
+// CHECK:STDOUT:       11:              inst5000009E
+// CHECK:STDOUT:     inst_block5000002F:
+// CHECK:STDOUT:       0:               inst50000075
+// CHECK:STDOUT:       1:               inst50000078
+// CHECK:STDOUT:       2:               inst5000007C
+// CHECK:STDOUT:       3:               inst50000081
+// CHECK:STDOUT:       4:               inst50000083
+// CHECK:STDOUT:       5:               inst50000086
+// CHECK:STDOUT:       6:               inst50000088
+// CHECK:STDOUT:       7:               inst5000008C
+// CHECK:STDOUT:       8:               inst50000095
+// CHECK:STDOUT:       9:               inst50000097
+// CHECK:STDOUT:       10:              inst50000099
+// CHECK:STDOUT:       11:              inst5000009D
 // CHECK:STDOUT:     inst_block50000030:
-// CHECK:STDOUT:       0:               inst500000B0
+// CHECK:STDOUT:       0:               inst500000AE
 // CHECK:STDOUT:     inst_block50000031:
-// CHECK:STDOUT:       0:               inst500000AC
-// CHECK:STDOUT:       1:               inst500000AF
+// CHECK:STDOUT:       0:               inst500000AA
+// CHECK:STDOUT:       1:               inst500000AD
 // CHECK:STDOUT:     inst_block50000032:
-// CHECK:STDOUT:       0:               inst500000B1
-// CHECK:STDOUT:       1:               inst500000B2
-// CHECK:STDOUT:       2:               inst500000B3
-// CHECK:STDOUT:       3:               inst500000B5
-// CHECK:STDOUT:       4:               inst500000B6
-// CHECK:STDOUT:       5:               inst500000B7
-// CHECK:STDOUT:       6:               inst500000B8
-// CHECK:STDOUT:       7:               inst500000B9
-// CHECK:STDOUT:       8:               inst500000BB
-// CHECK:STDOUT:       9:               inst500000BC
-// CHECK:STDOUT:       10:              inst500000BD
-// CHECK:STDOUT:       11:              inst500000BE
-// CHECK:STDOUT:       12:              inst500000BF
-// CHECK:STDOUT:       13:              inst500000C0
-// CHECK:STDOUT:       14:              inst500000C4
-// CHECK:STDOUT:       15:              inst500000C6
-// CHECK:STDOUT:       16:              inst500000C8
-// CHECK:STDOUT:       17:              inst500000C9
-// CHECK:STDOUT:       18:              inst500000CA
-// CHECK:STDOUT:       19:              inst500000CB
-// CHECK:STDOUT:       20:              inst500000CC
-// CHECK:STDOUT:       21:              inst500000CE
-// CHECK:STDOUT:       22:              inst500000CF
-// CHECK:STDOUT:       23:              inst500000D2
-// CHECK:STDOUT:       24:              inst500000D4
-// CHECK:STDOUT:       25:              inst500000D5
+// CHECK:STDOUT:       0:               inst500000AF
+// CHECK:STDOUT:       1:               inst500000B0
+// CHECK:STDOUT:       2:               inst500000B1
+// CHECK:STDOUT:       3:               inst500000B3
+// CHECK:STDOUT:       4:               inst500000B4
+// CHECK:STDOUT:       5:               inst500000B5
+// CHECK:STDOUT:       6:               inst500000B6
+// CHECK:STDOUT:       7:               inst500000B7
+// CHECK:STDOUT:       8:               inst500000B9
+// CHECK:STDOUT:       9:               inst500000BA
+// CHECK:STDOUT:       10:              inst500000BB
+// CHECK:STDOUT:       11:              inst500000BC
+// CHECK:STDOUT:       12:              inst500000BD
+// CHECK:STDOUT:       13:              inst500000BE
+// CHECK:STDOUT:       14:              inst500000C2
+// CHECK:STDOUT:       15:              inst500000C4
+// CHECK:STDOUT:       16:              inst500000C6
+// CHECK:STDOUT:       17:              inst500000C7
+// CHECK:STDOUT:       18:              inst500000C8
+// CHECK:STDOUT:       19:              inst500000C9
+// CHECK:STDOUT:       20:              inst500000CA
+// CHECK:STDOUT:       21:              inst500000CC
+// CHECK:STDOUT:       22:              inst500000CD
+// CHECK:STDOUT:       23:              inst500000D0
+// CHECK:STDOUT:       24:              inst500000D2
+// CHECK:STDOUT:       25:              inst500000D3
 // CHECK:STDOUT:     inst_block50000033:
-// CHECK:STDOUT:       0:               inst500000B4
+// CHECK:STDOUT:       0:               inst500000B2
 // CHECK:STDOUT:     inst_block50000034:
-// CHECK:STDOUT:       0:               inst500000C3
+// CHECK:STDOUT:       0:               inst500000C1
 // CHECK:STDOUT:     inst_block50000035:
-// CHECK:STDOUT:       0:               inst500000B5
-// CHECK:STDOUT:       1:               inst500000BC
-// CHECK:STDOUT:       2:               inst500000C9
+// CHECK:STDOUT:       0:               inst500000B3
+// CHECK:STDOUT:       1:               inst500000BA
+// CHECK:STDOUT:       2:               inst500000C7
 // CHECK:STDOUT:     inst_block50000036:
-// CHECK:STDOUT:       0:               inst500000B5
-// CHECK:STDOUT:       1:               inst500000CF
-// CHECK:STDOUT:       2:               inst500000D4
+// CHECK:STDOUT:       0:               inst500000B3
+// CHECK:STDOUT:       1:               inst500000CD
+// CHECK:STDOUT:       2:               inst500000D2
 // CHECK:STDOUT:     inst_block50000037:
-// CHECK:STDOUT:       0:               inst500000D8
+// CHECK:STDOUT:       0:               inst500000D6
 // CHECK:STDOUT:     inst_block50000038:
-// CHECK:STDOUT:       0:               inst500000DE
-// CHECK:STDOUT:       1:               inst500000DF
-// CHECK:STDOUT:       2:               inst500000E2
-// CHECK:STDOUT:       3:               inst500000E3
-// CHECK:STDOUT:       4:               inst500000EE
-// CHECK:STDOUT:     inst_block50000039:
 // CHECK:STDOUT:       0:               inst500000DC
-// CHECK:STDOUT:     inst_block5000003A:
-// CHECK:STDOUT:       0:               inst500000E5
-// CHECK:STDOUT:     inst_block5000003B:
-// CHECK:STDOUT:       0:               inst500000EC
-// CHECK:STDOUT:     inst_block5000003C:
-// CHECK:STDOUT:       0:               inst500000ED
-// CHECK:STDOUT:     inst_block5000003D:
-// CHECK:STDOUT:       0:               inst500000F5
-// CHECK:STDOUT:       1:               inst500000F6
-// CHECK:STDOUT:       2:               inst500000F7
-// CHECK:STDOUT:       3:               inst500000F8
-// CHECK:STDOUT:       4:               inst500000FA
-// CHECK:STDOUT:     inst_block5000003E:
-// CHECK:STDOUT:       0:               inst500000F2
-// CHECK:STDOUT:       1:               inst50000103
-// CHECK:STDOUT:     inst_block5000003F:
-// CHECK:STDOUT:       0:               inst500000F0
-// CHECK:STDOUT:       1:               inst500000FF
-// CHECK:STDOUT:     inst_block50000040:
-// CHECK:STDOUT:       0:               inst50000108
-// CHECK:STDOUT:       1:               inst5000010A
-// CHECK:STDOUT:     inst_block50000041:
-// CHECK:STDOUT:       0:               inst500000D8
-// CHECK:STDOUT:       1:               inst500000F0
-// CHECK:STDOUT:       2:               inst500000F2
-// CHECK:STDOUT:       3:               inst500000FF
-// CHECK:STDOUT:       4:               inst50000103
-// CHECK:STDOUT:     inst_block50000042:
-// CHECK:STDOUT:       0:               inst50000107
-// CHECK:STDOUT:       1:               inst500000DB
-// CHECK:STDOUT:       2:               inst50000108
-// CHECK:STDOUT:       3:               inst50000109
-// CHECK:STDOUT:       4:               inst500000F4
-// CHECK:STDOUT:       5:               inst5000010A
-// CHECK:STDOUT:       6:               inst5000010B
-// CHECK:STDOUT:       7:               inst50000106
-// CHECK:STDOUT:     inst_block50000043:
-// CHECK:STDOUT:       0:               inst500000DB
-// CHECK:STDOUT:     inst_block50000044:
-// CHECK:STDOUT:       0:               inst500000DA
 // CHECK:STDOUT:       1:               inst500000DD
-// CHECK:STDOUT:       2:               inst500000E1
-// CHECK:STDOUT:       3:               inst500000FC
-// CHECK:STDOUT:       4:               inst500000FD
-// CHECK:STDOUT:       5:               inst50000101
-// CHECK:STDOUT:       6:               inst50000102
-// CHECK:STDOUT:       7:               inst50000105
-// CHECK:STDOUT:     inst_block50000045:
-// CHECK:STDOUT:       0:               inst500000D9
-// CHECK:STDOUT:       1:               inst500000DC
 // CHECK:STDOUT:       2:               inst500000E0
-// CHECK:STDOUT:       3:               inst500000EC
-// CHECK:STDOUT:       4:               inst500000FB
-// CHECK:STDOUT:       5:               inst500000FE
-// CHECK:STDOUT:       6:               inst50000100
+// CHECK:STDOUT:       3:               inst500000E1
+// CHECK:STDOUT:       4:               inst500000EC
+// CHECK:STDOUT:     inst_block50000039:
+// CHECK:STDOUT:       0:               inst500000DA
+// CHECK:STDOUT:     inst_block5000003A:
+// CHECK:STDOUT:       0:               inst500000E3
+// CHECK:STDOUT:     inst_block5000003B:
+// CHECK:STDOUT:       0:               inst500000EA
+// CHECK:STDOUT:     inst_block5000003C:
+// CHECK:STDOUT:       0:               inst500000EB
+// CHECK:STDOUT:     inst_block5000003D:
+// CHECK:STDOUT:       0:               inst500000F3
+// CHECK:STDOUT:       1:               inst500000F4
+// CHECK:STDOUT:       2:               inst500000F5
+// CHECK:STDOUT:       3:               inst500000F6
+// CHECK:STDOUT:       4:               inst500000F8
+// CHECK:STDOUT:     inst_block5000003E:
+// CHECK:STDOUT:       0:               inst500000F0
+// CHECK:STDOUT:       1:               inst50000101
+// CHECK:STDOUT:     inst_block5000003F:
+// CHECK:STDOUT:       0:               inst500000EE
+// CHECK:STDOUT:       1:               inst500000FD
+// CHECK:STDOUT:     inst_block50000040:
+// CHECK:STDOUT:       0:               inst50000106
+// CHECK:STDOUT:       1:               inst50000108
+// CHECK:STDOUT:     inst_block50000041:
+// CHECK:STDOUT:       0:               inst500000D6
+// CHECK:STDOUT:       1:               inst500000EE
+// CHECK:STDOUT:       2:               inst500000F0
+// CHECK:STDOUT:       3:               inst500000FD
+// CHECK:STDOUT:       4:               inst50000101
+// CHECK:STDOUT:     inst_block50000042:
+// CHECK:STDOUT:       0:               inst50000105
+// CHECK:STDOUT:       1:               inst500000D9
+// CHECK:STDOUT:       2:               inst50000106
+// CHECK:STDOUT:       3:               inst50000107
+// CHECK:STDOUT:       4:               inst500000F2
+// CHECK:STDOUT:       5:               inst50000108
+// CHECK:STDOUT:       6:               inst50000109
 // CHECK:STDOUT:       7:               inst50000104
+// CHECK:STDOUT:     inst_block50000043:
+// CHECK:STDOUT:       0:               inst500000D9
+// CHECK:STDOUT:     inst_block50000044:
+// CHECK:STDOUT:       0:               inst500000D8
+// CHECK:STDOUT:       1:               inst500000DB
+// CHECK:STDOUT:       2:               inst500000DF
+// CHECK:STDOUT:       3:               inst500000FA
+// CHECK:STDOUT:       4:               inst500000FB
+// CHECK:STDOUT:       5:               inst500000FF
+// CHECK:STDOUT:       6:               inst50000100
+// CHECK:STDOUT:       7:               inst50000103
+// CHECK:STDOUT:     inst_block50000045:
+// CHECK:STDOUT:       0:               inst500000D7
+// CHECK:STDOUT:       1:               inst500000DA
+// CHECK:STDOUT:       2:               inst500000DE
+// CHECK:STDOUT:       3:               inst500000EA
+// CHECK:STDOUT:       4:               inst500000F9
+// CHECK:STDOUT:       5:               inst500000FC
+// CHECK:STDOUT:       6:               inst500000FE
+// CHECK:STDOUT:       7:               inst50000102
 // CHECK:STDOUT:     inst_block50000046:
-// CHECK:STDOUT:       0:               inst50000112
+// CHECK:STDOUT:       0:               inst50000110
 // CHECK:STDOUT:     inst_block50000047:
-// CHECK:STDOUT:       0:               inst50000111
+// CHECK:STDOUT:       0:               inst5000010F
 // CHECK:STDOUT:     inst_block50000048:
 // CHECK:STDOUT:       0:               inst(Package)
 // CHECK:STDOUT:       1:               inst5000000F
 // CHECK:STDOUT:       2:               inst50000011
-// CHECK:STDOUT:       3:               inst50000068
-// CHECK:STDOUT:       4:               inst500000A7
-// CHECK:STDOUT:       5:               inst5000010C
+// CHECK:STDOUT:       3:               inst50000066
+// CHECK:STDOUT:       4:               inst500000A5
+// CHECK:STDOUT:       5:               inst5000010A
 // CHECK:STDOUT:   value_stores:
 // CHECK:STDOUT:     shared_values:
 // CHECK:STDOUT:       ints:            {}

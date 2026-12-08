@@ -786,8 +786,8 @@ auto BuildCustomWitness(Context& context, SemIR::LocId loc_id,
 auto AsCoreIdentifier(SemIR::CoreInterface core_interface) -> CoreIdentifier {
   switch (core_interface) {
 #define CARBON_SEM_IR_CORE_INTERFACE_EXCLUDE_UNKNOWN
-#define CARBON_SEM_IR_CORE_INTERFACE_KIND(Name)      \
-  case SemIR::CoreInterface::Name: \
+#define CARBON_SEM_IR_CORE_INTERFACE_KIND(Name) \
+  case SemIR::CoreInterface::Name:              \
     return CoreIdentifier::Name;
 #include "toolchain/sem_ir/core_interface_kind.def"
     case SemIR::CoreInterface::Unknown:

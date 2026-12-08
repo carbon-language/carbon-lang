@@ -125,7 +125,7 @@ impl C as AddWith(C) {
 // CHECK:STDOUT:   %AddWith.WithSelf.F.type.906: type = fn_type @AddWith.WithSelf.F, @AddWith.WithSelf(%C, %Self.cca) [symbolic]
 // CHECK:STDOUT:   %AddWith.WithSelf.F.411: %AddWith.WithSelf.F.type.906 = struct_value () [symbolic]
 // CHECK:STDOUT:   %AddWith.assoc_type.df6: type = assoc_entity_type @AddWith, @AddWith(%C) [concrete]
-// CHECK:STDOUT:   %assoc0.cb9: %AddWith.assoc_type.df6 = assoc_entity element0, imports.%Main.import_ref.26a [concrete]
+// CHECK:STDOUT:   %assoc0.e05: %AddWith.assoc_type.df6 = assoc_entity element0, imports.%Main.F [concrete]
 // CHECK:STDOUT:   %C.as.AddWith.impl.F.type: type = fn_type @C.as.AddWith.impl.F [concrete]
 // CHECK:STDOUT:   %C.as.AddWith.impl.F: %C.as.AddWith.impl.F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %AddWith.facet: %AddWith.type.5e1 = facet_value %C, (%AddWith.impl_witness) [concrete]
@@ -137,7 +137,6 @@ impl C as AddWith(C) {
 // CHECK:STDOUT:   %Main.AddWith: %AddWith.type.097 = import_ref Main//a, AddWith, loaded [concrete = constants.%AddWith.generic]
 // CHECK:STDOUT:   %Main.import_ref.693 = import_ref Main//a, loc5_9, unloaded
 // CHECK:STDOUT:   %Main.F: @AddWith.WithSelf.%AddWith.WithSelf.F.type (%AddWith.WithSelf.F.type.206) = import_ref Main//a, F, loaded [symbolic = @AddWith.WithSelf.%AddWith.WithSelf.F (constants.%AddWith.WithSelf.F.b6b)]
-// CHECK:STDOUT:   %Main.import_ref.26a = import_ref Main//a, loc5_9, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.2: type = import_ref Main//a, loc4_20, loaded [symbolic = @AddWith.%T (constants.%T)]
 // CHECK:STDOUT:   %Main.import_ref.d09fa4.2: @AddWith.%AddWith.type (%AddWith.type.3cd) = import_ref Main//a, loc4_28, loaded [symbolic = @AddWith.%Self (constants.%Self.cca)]
 // CHECK:STDOUT:   %Main.import_ref.5e9 = import_ref Main//a, loc4_28, unloaded
@@ -232,7 +231,7 @@ impl C as AddWith(C) {
 // CHECK:STDOUT:   %AddWith.WithSelf.F.type => constants.%AddWith.WithSelf.F.type.906
 // CHECK:STDOUT:   %AddWith.WithSelf.F => constants.%AddWith.WithSelf.F.411
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.df6
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.cb9
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.e05
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AddWith.WithSelf(constants.%C, constants.%AddWith.facet) {
@@ -243,7 +242,7 @@ impl C as AddWith(C) {
 // CHECK:STDOUT:   %AddWith.WithSelf.F.type => constants.%AddWith.WithSelf.F.type.302
 // CHECK:STDOUT:   %AddWith.WithSelf.F => constants.%AddWith.WithSelf.F.956
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.df6
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.cb9
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.e05
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AddWith.WithSelf.F(constants.%C, constants.%AddWith.facet) {}

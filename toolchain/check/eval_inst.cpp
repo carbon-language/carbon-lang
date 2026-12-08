@@ -61,6 +61,10 @@ auto EvalConstantInst(Context& /*context*/, SemIR::ArrayInit inst)
 
 // Returns the `LocId` corresponding to `source_inst_id`, where `import_ir_id`
 // identifies the IR that `source_inst_id` belongs to.
+//
+// TODO: We shouldn't need to add state to the SemIR just to emit a diagnostic,
+// but fixing that will require changing a lot of functions to to take some
+// other type in place of `LocId`.
 static auto LocIdFromSourceInst(Context& context,
                                 SemIR::ImportIRId import_ir_id,
                                 SemIR::InstId source_inst_id) -> SemIR::LocId {
@@ -470,8 +474,10 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
           // specific definition, which we must ensure is resolved before
           // accessing them.
           if (witness.specific_id.has_value()) {
-            ResolveSpecificDefinition(context, SemIR::LocId(source_inst_id),
-                                      witness.specific_id);
+            ResolveSpecificDefinition(
+                context,
+                LocIdFromSourceInst(context, import_ir_id, source_inst_id),
+                witness.specific_id);
           }
           return ConstantEvalResult::Existing(GetConstantValueInSpecific(
               context.sem_ir(), witness.specific_id, element));
