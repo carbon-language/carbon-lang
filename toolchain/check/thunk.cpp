@@ -311,7 +311,8 @@ static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
                            SemIR::InstId callee_id,
                            llvm::ArrayRef<SemIR::InstId> param_pattern_ids,
                            llvm::ArrayRef<SemIR::InstId> call_arg_ids,
-                           SemIR::TypeId override_self_type_id)
+                           SemIR::TypeId override_self_type_id,
+                           SemIR::SpecificId scope_specific_id)
     -> SemIR::InstId {
   auto& function = context.functions().Get(function_id);
 
@@ -319,8 +320,11 @@ static auto BuildThunkCall(Context& context, SemIR::FunctionId function_id,
   auto loc_id = SemIR::LocId(callee_id);
   auto callee_type = context.types().GetAs<SemIR::FunctionType>(
       context.insts().Get(callee_id).type_id());
+  if (!scope_specific_id.has_value()) {
+    scope_specific_id = callee_type.specific_id;
+  }
   callee_id = BuildNameRef(context, loc_id, function.name_id, callee_id,
-                           callee_type.specific_id);
+                           scope_specific_id);
 
   return PerformThunkCall(context, loc_id, function_id, param_pattern_ids,
                           call_arg_ids, callee_id, override_self_type_id);
@@ -371,9 +375,9 @@ static auto BuildThunkDefinition(Context& context,
   }
   auto call_param_ids = context.inst_blocks().Get(function.call_params_id);
 
-  auto call_id =
-      BuildThunkCall(context, function_id, callee_id, param_pattern_ids,
-                     call_param_ids, override_self_type_id);
+  auto call_id = BuildThunkCall(
+      context, function_id, callee_id, param_pattern_ids, call_param_ids,
+      override_self_type_id, /*scope_specific_id=*/SemIR::SpecificId::None);
   if (HasDeclaredReturnType(context, function_id)) {
     BuildReturnWithExpr(context, SemIR::LocId(callee_id), call_id);
   } else {
@@ -389,6 +393,7 @@ auto BuildThunkDefinitionForExport(Context& context,
                                    SemIR::FunctionId callee_function_id,
                                    SemIR::InstId thunk_id,
                                    SemIR::InstId callee_id,
+                                   SemIR::SpecificId scope_specific_id,
                                    bool export_as_constructor) -> void {
   auto& thunk_function = context.functions().Get(thunk_function_id);
   auto& callee_function = context.functions().Get(callee_function_id);
@@ -420,9 +425,9 @@ auto BuildThunkDefinitionForExport(Context& context,
     }
   }
 
-  auto call_id = BuildThunkCall(context, thunk_function_id, callee_id,
-                                param_pattern_ids, call_param_ids,
-                                /*override_self_type_id=*/SemIR::TypeId::None);
+  auto call_id = BuildThunkCall(
+      context, thunk_function_id, callee_id, param_pattern_ids, call_param_ids,
+      /*override_self_type_id=*/SemIR::TypeId::None, scope_specific_id);
   if (out_param_id.has_value()) {
     SemIR::LocId loc_id(out_param_id);
     auto init_id = InitializeExisting(context, loc_id, out_param_id, call_id,

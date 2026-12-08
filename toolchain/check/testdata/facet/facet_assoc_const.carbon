@@ -24,6 +24,44 @@ interface I { let T: type; let U: type; }
 
 fn F(unused generic T: I where .T = .U) {}
 
+// --- rewrite_same_as_named_constraint.carbon
+library "[[@TEST_NAME]]";
+
+interface L { let W: type; }
+
+constraint N { extend require impls L where .W = {}; }
+
+fn F(unused generic T: N where .W = {}) {}
+
+// --- rewrite_same_in_two_named_constraints.carbon
+library "[[@TEST_NAME]]";
+
+interface L { let W: type; }
+
+constraint N { extend require impls L where .W = {}; }
+constraint M { extend require impls L where .W = {}; }
+
+fn F(unused generic T: N & M) {}
+
+// --- fail_todo_rewrite_into_interface_named_twice.carbon
+library "[[@TEST_NAME]]";
+
+interface L { let W: type; }
+
+constraint N { extend require impls L where .W = {}; }
+
+// TODO: L is named in the facet type and in the named constraint, which
+// makes it incorrectly ambiguous.
+// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_into_interface_named_twice.carbon:[[@LINE+8]]:36
+// CHECK:STDERR: ->     │ fn F(unused generic T: L & N where .W = {}) {}
+// CHECK:STDERR:        ·                                    ┳━
+// CHECK:STDERR:        ·                                    ┗━━┫ error: ambiguous use of name `W` found
+// CHECK:STDERR:        ·                                       ┃        in multiple extended scopes
+// CHECK:STDERR:        ·                                       ┃        [NameAmbiguousDueToExtend]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(unused generic T: L & N where .W = {}) {}
+
 // --- fail_two_different.carbon
 library "[[@TEST_NAME]]";
 
@@ -134,6 +172,204 @@ interface L { let W: type; }
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(unused generic T: (L where .W = {}) & (L where .W = ())) {}
+
+// --- todo_fail_two_different_from_named_constraint.carbon
+library "[[@TEST_NAME]]";
+
+interface L { let W: type; }
+
+constraint N { extend require impls L where .W = {}; }
+
+// TODO: .W has been given two different values, which should be diagnosed.
+fn F(generic T: N where .W = ()) -> T.W {
+  return {};
+}
+
+// --- todo_fail_two_different_in_two_named_constraints.carbon
+library "[[@TEST_NAME]]";
+
+interface L { let W: type; }
+
+constraint N { extend require impls L where .W = {}; }
+constraint M { extend require impls L where .W = (); }
+
+// TODO: .W has been given two different values, which should be diagnosed.
+fn F(generic _: N & M) {}
+
+// --- todo_fail_different_from_named_constraint_symbolic_in_facet_type.carbon
+library "[[@TEST_NAME]]";
+
+interface L {
+  let W: type;
+  let X: type;
+}
+
+constraint N {
+  extend require impls L where .W = {};
+}
+
+// TODO: .W has been given two different values, which should be diagnosed.
+fn F(unused generic T: N where .W = .X) {}
+
+// --- fail_todo_different_from_named_constraint_symbolic_in_named_constraint.carbon
+library "[[@TEST_NAME]]";
+
+interface L {
+  let W: type;
+  let X: type;
+}
+
+constraint N {
+  extend require impls L where .W = .X;
+}
+
+// TODO: .W has been given two different values, which should be diagnosed.
+// CHECK:STDERR:        ╭─┤ fail_todo_different_from_named_constraint_symbolic_in_named_constraint.carbon:[[@LINE+10]]:32
+// CHECK:STDERR: ->     │ fn F(unused generic T: N where .W = {}) {}
+// CHECK:STDERR:        ·                                ┳━
+// CHECK:STDERR:        ·                                ┗━━┫ error: found cycle in facet type constraint
+// CHECK:STDERR:        ·                                │  ┃        for `.(L.X)`
+// CHECK:STDERR:        ·                                │  ┃        [FacetTypeConstraintCycle]
+// CHECK:STDERR:        ·                                ╰────┤ in monomorphization of `N` here
+// CHECK:STDERR:        ·                                     │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(unused generic T: N where .W = {}) {}
+
+// --- todo_fail_different_indirect_conflict_with_value_from_named_constraint_indirect_constraint_last.carbon
+library "[[@TEST_NAME]]";
+
+interface L {
+  let W: type;
+  let X: type;
+}
+
+constraint N {
+  extend require impls L where .X = {};
+}
+
+// TODO: .X has been given two different values, which should be diagnosed.
+fn F(unused generic T: N where .W = () and .X = .W) {}
+
+// --- todo_fail_different_indirect_conflict_with_value_in_two_named_constraints_indirect_constraint_last.carbon
+library "[[@TEST_NAME]]";
+
+interface L {
+  let W: type;
+  let X: type;
+}
+
+constraint N {
+  extend require impls L where .X = {};
+}
+constraint M {
+  extend require impls L where .W = () and .X = .W;
+}
+
+// TODO: .X has been given two different values, which should be diagnosed.
+fn F(unused generic T: N & M) {}
+
+// --- todo_fail_different_indirect_conflict_with_value_from_named_constraint_indirect_constraint_first.carbon
+library "[[@TEST_NAME]]";
+
+interface L {
+  let W: type;
+  let X: type;
+}
+
+constraint N {
+  extend require impls L where .X = {};
+}
+
+// TODO: .X has been given two different values, which should be diagnosed.
+fn F(unused generic T: N where .X = .W and .W = ()) {}
+
+// --- todo_fail_different_indirect_conflict_with_value_in_two_named_constraints_indirect_constraint_first.carbon
+library "[[@TEST_NAME]]";
+
+interface L {
+  let W: type;
+  let X: type;
+}
+
+constraint N {
+  extend require impls L where .X = {};
+}
+constraint M {
+  extend require impls L where .X = .W and .W = ();
+}
+
+// TODO: .X has been given two different values, which should be diagnosed.
+fn F(unused generic T: N & M) {}
+
+// --- fail_different_assigned_value_from_named_constraint.carbon
+library "[[@TEST_NAME]]";
+
+interface L {
+  let W: type;
+  let X: type;
+}
+
+constraint N {
+  extend require impls L where .X = {};
+}
+
+// CHECK:STDERR:        ╭─┤ fail_different_assigned_value_from_named_constraint.carbon:[[@LINE+8]]:24
+// CHECK:STDERR: ->     │ fn F(unused generic T: N where .W = () and .W = .X) {}
+// CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                        ┗━━┫ error: associated constant `.(L.W)` given two
+// CHECK:STDERR:        ·                           ┃        different values `{}` and `()`
+// CHECK:STDERR:        ·                           ┃        [AssociatedConstantWithDifferentValues]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(unused generic T: N where .W = () and .W = .X) {}
+
+// --- fail_different_assigned_error_after_named_constraint_concrete.carbon
+library "[[@TEST_NAME]]";
+
+interface L { let W: type; }
+
+constraint N {
+  extend require impls L where .W = {};
+}
+
+// CHECK:STDERR:        ╭─┤ fail_different_assigned_error_after_named_constraint_concrete.carbon:[[@LINE+7]]:37
+// CHECK:STDERR: ->     │ fn F(unused generic T: N where .W = Z) {}
+// CHECK:STDERR:        ·                                     ┳
+// CHECK:STDERR:        ·                                     ┗━━┫ error: name `Z` not found
+// CHECK:STDERR:        ·                                        ┃        [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(unused generic T: N where .W = Z) {}
+
+// --- fail_todo_different_assigned_error_after_named_constraint_symbolic.carbon
+library "[[@TEST_NAME]]";
+
+interface L { let W: type; let X: type; }
+
+constraint N {
+  extend require impls L where .W = .X;
+}
+
+// TODO: There is no cycle here.
+// CHECK:STDERR:        ╭─┤ fail_todo_different_assigned_error_after_named_constraint_symbolic.carbon:[[@LINE+17]]:32
+// CHECK:STDERR: ->     │ fn F(unused generic T: N where .W = Z) {}
+// CHECK:STDERR:        ·                                ┳━
+// CHECK:STDERR:        ·                                ┗━━┫ error: found cycle in facet type constraint
+// CHECK:STDERR:        ·                                │  ┃        for `.(L.X)`
+// CHECK:STDERR:        ·                                │  ┃        [FacetTypeConstraintCycle]
+// CHECK:STDERR:        ·                                ╰────┤ in monomorphization of `N` here
+// CHECK:STDERR:        ·                                     │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_different_assigned_error_after_named_constraint_symbolic.carbon:[[@LINE+7]]:37
+// CHECK:STDERR: ->     │ fn F(unused generic T: N where .W = Z) {}
+// CHECK:STDERR:        ·                                     ┳
+// CHECK:STDERR:        ·                                     ┗━━┫ error: name `Z` not found
+// CHECK:STDERR:        ·                                        ┃        [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(unused generic T: N where .W = Z) {}
 
 // --- two_different_combined_from_impl_and_facet.carbon
 library "[[@TEST_NAME]]";
@@ -341,7 +577,7 @@ interface M { let X: type; let Y: type; let Z: type; }
 // CHECK:STDERR: ->     │ fn F(unused generic T: M where .X = .Y and .Y = .X and .Z = ()) {}
 // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                        ┗━━┫ error: found cycle in facet type constraint for
-// CHECK:STDERR:        ·                           ┃        `.(M.Y)`
+// CHECK:STDERR:        ·                           ┃        `.(M.X)`
 // CHECK:STDERR:        ·                           ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -365,7 +601,7 @@ interface J {
 // CHECK:STDERR: ->     │ fn G(unused generic T: I & J where .X1 = .X3 and .X2 = .X1 and .X3 = .X2) {}
 // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                        ┗━━┫ error: found cycle in facet type constraint for
-// CHECK:STDERR:        ·                           ┃        `.(J.X3)`
+// CHECK:STDERR:        ·                           ┃        `.(I.X1)`
 // CHECK:STDERR:        ·                           ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -384,7 +620,7 @@ interface I {
 // CHECK:STDERR:        ╭─┤ fail_indirect_cycle.carbon:[[@LINE+7]]:17
 // CHECK:STDERR: ->     │ fn F(generic T: I where .X1 = .X2* and .X2 = .X1*);
 // CHECK:STDERR:        ·                 ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.X2)`
+// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.X1)`
 // CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -445,6 +681,8 @@ interface Z {
 // complete, since the resulting RHS values are exponential in size, and a naive
 // approach can recursively rebuild the RHS values from the ground up
 // repeatedly.
+
+// This has a concrete value for .T9 that propagates through.
 fn F(
     generic T: Z where
       .T0 = (.T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1) and
@@ -457,6 +695,21 @@ fn F(
       .T7 = (.T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8) and
       .T8 = (.T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9) and
       .T9 = ()
+    );
+
+// This has a symbolic value for .T9 as it's never set that propagates
+// through.
+fn G(
+    generic T: Z where
+      .T0 = (.T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1, .T1) and
+      .T1 = (.T2, .T2, .T2, .T2, .T2, .T2, .T2, .T2, .T2, .T2, .T2, .T2) and
+      .T2 = (.T3, .T3, .T3, .T3, .T3, .T3, .T3, .T3, .T3, .T3, .T3, .T3) and
+      .T3 = (.T4, .T4, .T4, .T4, .T4, .T4, .T4, .T4, .T4, .T4, .T4, .T4) and
+      .T4 = (.T5, .T5, .T5, .T5, .T5, .T5, .T5, .T5, .T5, .T5, .T5, .T5) and
+      .T5 = (.T6, .T6, .T6, .T6, .T6, .T6, .T6, .T6, .T6, .T6, .T6, .T6) and
+      .T6 = (.T7, .T7, .T7, .T7, .T7, .T7, .T7, .T7, .T7, .T7, .T7, .T7) and
+      .T7 = (.T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8, .T8) and
+      .T8 = (.T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9, .T9)
     );
 
 // --- fail_exponential_large_cycle.carbon
@@ -610,7 +863,7 @@ interface Z {
 // CHECK:STDERR: ->     │ fn F(unused generic T: Z where .T0 = .T1 and .T1 = .T0 and .T2 = .T3) {}
 // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                        ┗━━┫ error: found cycle in facet type constraint for
-// CHECK:STDERR:        ·                           ┃        `.(Z.T1)`
+// CHECK:STDERR:        ·                           ┃        `.(Z.T0)`
 // CHECK:STDERR:        ·                           ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -633,7 +886,7 @@ interface Z {
 // CHECK:STDERR: ->     │ ...unused generic T: Z where .T0 = .T1 and .T1 = (.T2, .T3) and .T2 = .T4 and...
 // CHECK:STDERR:        ·                      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                      ┗━━┫ error: found cycle in facet type constraint for
-// CHECK:STDERR:        ·                         ┃        `.(Z.T3)`
+// CHECK:STDERR:        ·                         ┃        `.(Z.T1)`
 // CHECK:STDERR:        ·                         ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -643,7 +896,7 @@ fn F(unused generic T: Z where .T0 = .T1 and .T1 = (.T2, .T3) and .T2 = .T4 and 
 // CHECK:STDERR: ->     │ ...unused generic T: Z where .T0 = .T1 and .T1 = (.T2, .T3) and .T2 = .T4 and...
 // CHECK:STDERR:        ·                      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                      ┗━━┫ error: found cycle in facet type constraint for
-// CHECK:STDERR:        ·                         ┃        `.(Z.T1)`
+// CHECK:STDERR:        ·                         ┃        `.(Z.T3)`
 // CHECK:STDERR:        ·                         ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -739,6 +992,176 @@ interface J {
 // that it does not resolve further.
 fn F(unused generic T: I & J where .I1 = .J1.I2) {}
 
+// --- cycle_broken_by_earlier_rewrite.carbon
+library "[[@TEST_NAME]]";
+
+interface I {
+  let I1: type;
+  let I2: type;
+  let I3: type;
+  let I4: type;
+}
+
+fn F1(generic _: I where .I1 = () and .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
+fn F2(generic _: I where .I2 = () and .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
+fn F3(generic _: I where .I3 = () and .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
+fn F4(generic _: I where .I4 = () and .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
+
+// --- fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon
+library "[[@TEST_NAME]]";
+
+interface I {
+  let I1: type;
+  let I2: type;
+  let I3: type;
+  let I4: type;
+}
+
+constraint N1 { extend require impls I where .I1 = (); }
+constraint N2 { extend require impls I where .I2 = (); }
+constraint N3 { extend require impls I where .I3 = (); }
+constraint N4 { extend require impls I where .I4 = (); }
+
+fn F1(generic _: N1 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
+fn F2(generic _: N2 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
+fn F3(generic _: N3 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
+fn F4(generic _: N4 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
+
+class C1;
+// CHECK:STDERR:        ╭─┤ fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon:[[@LINE+7]]:12
+// CHECK:STDERR: ->     │ impl C1 as N1 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
+// CHECK:STDERR:        ·            ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I3)`
+// CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl C1 as N1 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
+class C2;
+// CHECK:STDERR:        ╭─┤ fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon:[[@LINE+7]]:12
+// CHECK:STDERR: ->     │ impl C2 as N2 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
+// CHECK:STDERR:        ·            ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I3)`
+// CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl C2 as N2 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
+class C3;
+// CHECK:STDERR:        ╭─┤ fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon:[[@LINE+7]]:12
+// CHECK:STDERR: ->     │ impl C3 as N3 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
+// CHECK:STDERR:        ·            ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I3)`
+// CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl C3 as N3 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
+class C4;
+// CHECK:STDERR:        ╭─┤ fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon:[[@LINE+7]]:12
+// CHECK:STDERR: ->     │ impl C4 as N4 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
+// CHECK:STDERR:        ·            ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I3)`
+// CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+impl C4 as N4 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
+
+// --- todo_fail_where_stack_key_collision_with_named_constraint.carbon
+library "[[@TEST_NAME]]";
+
+interface X { let X1: type; let X2: type; }
+constraint N { extend require impls X where .X1 = () and .X2 = (); }
+
+interface Y { let Y1: type; }
+
+// .X2 is () so .Y1 should be also. But if we store the constant value of
+// rewrite LHS into the `where_stack`, the query `.X2` (which evals to
+// `()`) through the named constraint can find an early rewrite of
+// `() = {}` in the stack and use that.
+// TODO: We should diagnose .X1 being given two different values (() and {}).
+fn F(generic T: N & Y where .X1 = {} and .Y1 = .X2) -> T.Y1 {
+  return ();
+}
+
+// --- fail_unused_facet_type_cycle.carbon
+library "[[@TEST_NAME]]";
+
+interface X { let X1: type; let X2: type; }
+
+// The design says we resolve rewrites and diagnose cycles when we use a
+// facet type as a constraint for a type. An alias does not use the facet
+// type. But it also mentions "trial resolution" for facet types that are
+// unused.
+//
+// Issue #2409 also maintains this idea, suggesting that all facet types
+// are "resolved" (which I think we can read as "identified" now) at the
+// end of the file. Identification is allowed to fail silently, but any
+// invalid facet types due to cycles would be diagnosed.
+//
+// Either way, this error must persist regardless of when/how rewrite
+// constraints are resolved.
+//
+// CHECK:STDERR:        ╭─┤ fail_unused_facet_type_cycle.carbon:[[@LINE+7]]:11
+// CHECK:STDERR: ->     │ alias A = X where .X1 = .X2 and .X2 = .X1;
+// CHECK:STDERR:        ·           ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(X.X1)`
+// CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = X where .X1 = .X2 and .X2 = .X1;
+
+// --- same_constant_type_different_order.carbon
+library "[[@TEST_NAME]]";
+
+interface X { let X1: type; let X2: type; }
+
+// Issue #2409 makes the case that the order of constraints in a facet
+// type does not change its type. So both of these facet types should be
+// the same type (and same constant id internally).
+
+class Wrap(T: type) {}
+class SameType[T: type](_: Wrap(T), _: Wrap(T)) {}
+
+alias A = SameType({} as Wrap(X where .X1 = () and .X2 = {}),
+                   {} as Wrap(X where .X2 = {} and .X1 = ()));
+
+// --- fail_todo_facet_type_preserved_in_generic_facet_type.carbon
+library "[[@TEST_NAME]]";
+
+interface X { let X1: type; let X2: type; }
+
+// Issue #2409 makes the case that the order of constraints in a facet
+// type does not change its type. So both of these facet types should be
+// the same type (and same constant id internally).
+
+// Here we test that equality by putting a facet type into a generic facet
+// type `Expected(U)`, ensuring that the facet type is not modified by
+// appearing in the specific argument for another facet type.
+
+interface Expected(U: type) {}
+impl forall [T: type] T as Expected(T) {}
+class SameType(U: type, T: Expected(U)) {}
+
+// TODO: .Self substitution in identify does the wrong thing here when
+// identifying `Expected(X where .X1 = () and .X2 = {})` which causes a
+// type mismatch. We end up with `T` being substituted into those rewrite
+// constraints.
+// CHECK:STDERR:        ╭─┤ fail_todo_facet_type_preserved_in_generic_facet_type.carbon:[[@LINE+15]]:11
+// CHECK:STDERR:        │ class SameType(U: type, T: Expected(U)) {}
+// CHECK:STDERR:        ·       ────┬───
+// CHECK:STDERR:        ·           ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·              │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ alias A = SameType(X where .X1 = () and .X2 = {},
+// CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·              ┃        `X where .(X.X1) = () and .(X.X2) = {}` into type
+// CHECK:STDERR:        ·              ┃        implementing
+// CHECK:STDERR:        ·              ┃        `Expected(X where .(X.X1) = () and .(X.X2) = {})`
+// CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = SameType(X where .X1 = () and .X2 = {},
+                   X where .X2 = {} and .X1 = ());
+
 // CHECK:STDOUT: --- fail_cycle.carbon = $fail_cycle
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -795,9 +1218,8 @@ fn F(unused generic T: I & J where .I1 = .J1.I2) {}
 // CHECK:STDOUT:       %.Self.as_type.loc17_49: type = facet_access_type %.Self.ref.loc17_49 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %.loc17_49: type = converted %.Self.ref.loc17_49, %.Self.as_type.loc17_49 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %X.ref.loc17_49: %M.assoc_type = name_ref X, @X.%assoc0 [concrete = constants.%assoc0]
-// CHECK:STDOUT:       %impl.elem0.loc17_49.1: type = impl_witness_access constants.%M.lookup_impl_witness.302, element0 [symbolic_self = constants.%impl.elem0.c8a]
-// CHECK:STDOUT:       %impl.elem0.subst.loc17_49.1: type = impl_witness_access_substituted %impl.elem0.loc17_49.1, %impl.elem1.loc17_37.1 [symbolic_self = constants.%impl.elem1.e1e]
-// CHECK:STDOUT:       %rewrite.loc17_47.1 = requirement_rewrite %impl.elem1.loc17_44.1, %impl.elem0.subst.loc17_49.1 [concrete]
+// CHECK:STDOUT:       %impl.elem0.loc17_49.1: type = impl_witness_access constants.%M.lookup_impl_witness.302, element0 [symbolic_self = constants.%impl.elem1.e1e]
+// CHECK:STDOUT:       %rewrite.loc17_47.1 = requirement_rewrite %impl.elem1.loc17_44.1, %impl.elem0.loc17_49.1 [concrete]
 // CHECK:STDOUT:       %.Self.ref.loc17_56: %M.type = name_ref .Self, %.Self.frozen.loc17_26 [symbolic_self = constants.%.Self.frozen.3f0]
 // CHECK:STDOUT:       %.Self.as_type.loc17_56: type = facet_access_type %.Self.ref.loc17_56 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %.loc17_56: type = converted %.Self.ref.loc17_56, %.Self.as_type.loc17_56 [symbolic_self = constants.%.Self.frozen.as_type]
@@ -811,15 +1233,13 @@ fn F(unused generic T: I & J where .I1 = .J1.I2) {}
 // CHECK:STDOUT:       %rewrite.loc17_35.2 = requirement_rewrite %impl.elem0.loc17_32.2, %impl.elem1.loc17_37.2 [concrete]
 // CHECK:STDOUT:       %impl.elem1.loc17_44.2: type = impl_witness_access constants.%M.lookup_impl_witness.a56, element1 [symbolic_self = constants.%impl.elem1.700]
 // CHECK:STDOUT:       %impl.elem0.loc17_49.2: type = impl_witness_access constants.%M.lookup_impl_witness.a56, element0 [symbolic_self = constants.%impl.elem0.b9a]
-// CHECK:STDOUT:       %impl.elem1.loc17_37.3: type = impl_witness_access constants.%M.lookup_impl_witness.a56, element1 [symbolic_self = constants.%impl.elem1.700]
-// CHECK:STDOUT:       %impl.elem0.subst.loc17_49.2: type = impl_witness_access_substituted %impl.elem0.loc17_49.2, %impl.elem1.loc17_37.3 [symbolic_self = constants.%impl.elem1.700]
-// CHECK:STDOUT:       %rewrite.loc17_47.2 = requirement_rewrite %impl.elem1.loc17_44.2, %impl.elem0.subst.loc17_49.2 [concrete]
+// CHECK:STDOUT:       %rewrite.loc17_47.2 = requirement_rewrite %impl.elem1.loc17_44.2, %impl.elem0.loc17_49.2 [concrete]
 // CHECK:STDOUT:       %impl.elem2.loc17_56.2: type = impl_witness_access constants.%M.lookup_impl_witness.a56, element2 [symbolic_self = constants.%impl.elem2.f19]
 // CHECK:STDOUT:       %rewrite.loc17_59.2 = requirement_rewrite %impl.elem2.loc17_56.2, %.loc17_62.2 [concrete]
 // CHECK:STDOUT:       %.loc17_26.2: type = where_expr [concrete = <error>] {
 // CHECK:STDOUT:         %base_facet_type = requirement_base_facet_type %M.ref [concrete]
 // CHECK:STDOUT:         %rewrite.loc17_35.2 = requirement_rewrite %impl.elem0.loc17_32.2, %impl.elem1.loc17_37.2 [concrete]
-// CHECK:STDOUT:         %rewrite.loc17_47.2 = requirement_rewrite %impl.elem1.loc17_44.2, %impl.elem0.subst.loc17_49.2 [concrete]
+// CHECK:STDOUT:         %rewrite.loc17_47.2 = requirement_rewrite %impl.elem1.loc17_44.2, %impl.elem0.loc17_49.2 [concrete]
 // CHECK:STDOUT:         %rewrite.loc17_59.2 = requirement_rewrite %impl.elem2.loc17_56.2, %.loc17_62.2 [concrete]
 // CHECK:STDOUT:       }
 // CHECK:STDOUT:     }

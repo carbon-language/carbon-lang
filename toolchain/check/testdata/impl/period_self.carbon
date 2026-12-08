@@ -305,39 +305,19 @@ interface Y {}
 impl forall [T: Z where .Z1 = {}] T as Y {}
 
 class C(T: Y) {}
-// TODO: Currently `Z where .Z1 = {}` in the impl above can't see the
-// rewrite of `.Z1 = {}` in this impl. Once it does, we also need the fact
-// that `.Self impls Z` and `.Z1 = {}` to survive when `.Self` is being
-// converted to `Y`.
-// CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_in_deduce.carbon:[[@LINE+14]]:39
-// CHECK:STDERR:        │ class C(T: Y) {}
-// CHECK:STDERR:        ·         ──┬─
-// CHECK:STDERR:        ·           ╰──┤ initializing generic parameter `T` declared here
-// CHECK:STDERR:        ·              │ [InitializingGenericParam]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ impl () as Z where .Z1 = {} and .Z2 = C(.Self) {}
-// CHECK:STDERR:        ·                                       ┳━━━━━━━
-// CHECK:STDERR:        ·                                       ┗━━┫ error: cannot convert type `.Self`
-// CHECK:STDERR:        ·                                          ┃        that implements `Z` into type
-// CHECK:STDERR:        ·                                          ┃        implementing `Y`
-// CHECK:STDERR:        ·                                          ┃        [ConversionFailureFacetToFacet]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 impl () as Z where .Z1 = {} and .Z2 = C(.Self) {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_in_deduce.carbon:[[@LINE+14]]:37
-  // CHECK:STDERR:        │ class C(T: Y) {}
-  // CHECK:STDERR:        ·         ──┬─
-  // CHECK:STDERR:        ·           ╰──┤ initializing generic parameter `T` declared here
-  // CHECK:STDERR:        ·              │ [InitializingGenericParam]
-  // CHECK:STDERR:        ┆
+  // TODO: We need the fact that `.Self impls Z` and `.Z1 = {}` to survive
+  // when `.Self` is being converted to `Y`. We end up with a symbolic
+  // witness for `() as Y` in the witness table for `.Z2` but a  final
+  // witness from the `T as Y` impl above in the facet type here.
+  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_in_deduce.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   () as (Z where .Z1 = {} and .Z2 = C(.Self));
-  // CHECK:STDERR:        ·                                     ┳━━━━━━━
-  // CHECK:STDERR:        ·                                     ┗━━┫ error: cannot convert type `.Self` that
-  // CHECK:STDERR:        ·                                        ┃        implements `Z` into type
-  // CHECK:STDERR:        ·                                        ┃        implementing `Y`
-  // CHECK:STDERR:        ·                                        ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `()` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = C(.Self as Y)`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as (Z where .Z1 = {} and .Z2 = C(.Self));

@@ -201,7 +201,8 @@ These tools are essential for work on Carbon.
 -   Main tools
     -   [Bazel](https://www.bazel.build/)
         -   [Bazelisk](https://docs.bazel.build/versions/master/install-bazelisk.html):
-            Downloads and runs the [configured Bazel version](/.bazelversion).
+            Downloads and runs the
+            [configured Bazel version](https://github.com/carbon-language/carbon-lang/blob/trunk/.bazelversion).
     -   [Clang](https://clang.llvm.org/) and [LLVM](https://llvm.org/)
         -   NOTE: Most LLVM 21+ installs should build Carbon. If you're having
             issues, see
@@ -268,8 +269,10 @@ considering if they fit your workflow.
     for [Prettier](https://prettier.io/), which we use for formatting.
 
 -   [Visual Studio Code](https://code.visualstudio.com/): A code editor.
-    -   We provide [recommended extensions](/.vscode/extensions.json) to assist
-        Carbon development. Some settings changes must be made separately:
+    -   We provide
+        [recommended extensions](https://github.com/carbon-language/carbon-lang/blob/trunk/.vscode/extensions.json)
+        to assist Carbon development. Some settings changes must be made
+        separately:
         -   Python › Formatting: Provider: `ruff`
         -   Markdown › Formatting: Default Formatter: `rumdl`
     -   **WARNING:** Visual Studio Code modifies the `PATH` environment

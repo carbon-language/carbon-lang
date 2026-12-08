@@ -1180,20 +1180,18 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:     %.Self.as_type.loc14_32: type = facet_access_type %.Self.ref.loc14_32 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %.loc14_32: type = converted %.Self.ref.loc14_32, %.Self.as_type.loc14_32 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %T.ref.loc14_32: %I.assoc_type = name_ref T, imports.%Main.import_ref.b8f [concrete = constants.%assoc0]
-// CHECK:STDOUT:     %impl.elem0.loc14_32.1: type = impl_witness_access constants.%.1a4, element0 [symbolic_self = constants.%impl.elem0.e9c]
-// CHECK:STDOUT:     %impl.elem0.subst.loc14_32.1: type = impl_witness_access_substituted %impl.elem0.loc14_32.1, %.loc14_26.2 [concrete = constants.%empty_struct_type]
+// CHECK:STDOUT:     %impl.elem0.loc14_32.1: type = impl_witness_access constants.%.1a4, element0 [concrete = constants.%empty_struct_type]
 // CHECK:STDOUT:     %.loc14_38.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc14_38.2: type = converted %.loc14_38.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
-// CHECK:STDOUT:     %rewrite.loc14_35.1 = requirement_rewrite %impl.elem0.subst.loc14_32.1, %.loc14_38.2 [concrete]
+// CHECK:STDOUT:     %rewrite.loc14_35.1 = requirement_rewrite %impl.elem0.loc14_32.1, %.loc14_38.2 [concrete]
 // CHECK:STDOUT:     %impl.elem0.loc14_20.2: type = impl_witness_access constants.%.474, element0 [symbolic_self = constants.%impl.elem0.8f1]
 // CHECK:STDOUT:     %rewrite.loc14_23.2 = requirement_rewrite %impl.elem0.loc14_20.2, %.loc14_26.2 [concrete]
 // CHECK:STDOUT:     %impl.elem0.loc14_32.2: type = impl_witness_access constants.%.474, element0 [symbolic_self = constants.%impl.elem0.8f1]
-// CHECK:STDOUT:     %impl.elem0.subst.loc14_32.2: type = impl_witness_access_substituted %impl.elem0.loc14_32.2, %.loc14_26.2 [concrete = constants.%empty_struct_type]
-// CHECK:STDOUT:     %rewrite.loc14_35.2 = requirement_rewrite %impl.elem0.subst.loc14_32.2, %.loc14_38.2 [concrete]
+// CHECK:STDOUT:     %rewrite.loc14_35.2 = requirement_rewrite %impl.elem0.loc14_32.2, %.loc14_38.2 [concrete]
 // CHECK:STDOUT:     %.loc14_14: type = where_expr [concrete = <error>] {
 // CHECK:STDOUT:       %base_facet_type = requirement_base_facet_type %I.ref [concrete]
 // CHECK:STDOUT:       %rewrite.loc14_23.2 = requirement_rewrite %impl.elem0.loc14_20.2, %.loc14_26.2 [concrete]
-// CHECK:STDOUT:       %rewrite.loc14_35.2 = requirement_rewrite %impl.elem0.subst.loc14_32.2, %.loc14_38.2 [concrete]
+// CHECK:STDOUT:       %rewrite.loc14_35.2 = requirement_rewrite %impl.elem0.loc14_32.2, %.loc14_38.2 [concrete]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1288,20 +1286,18 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:     %.Self.as_type.loc12_34: type = facet_access_type %.Self.ref.loc12_34 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %.loc12_34: type = converted %.Self.ref.loc12_34, %.Self.as_type.loc12_34 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %T.ref.loc12_34: %I.assoc_type = name_ref T, imports.%Main.import_ref.b8f [concrete = constants.%assoc0]
-// CHECK:STDOUT:     %impl.elem0.loc12_34.1: type = impl_witness_access constants.%.1a4, element0 [symbolic_self = constants.%impl.elem0.e9c]
-// CHECK:STDOUT:     %impl.elem0.subst.loc12_34.1: type = impl_witness_access_substituted %impl.elem0.loc12_34.1, <error> [concrete = <error>]
+// CHECK:STDOUT:     %impl.elem0.loc12_34.1: type = impl_witness_access constants.%.1a4, element0 [concrete = <error>]
 // CHECK:STDOUT:     %.loc12_40.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc12_40.2: type = converted %.loc12_40.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
-// CHECK:STDOUT:     %rewrite.loc12_37.1 = requirement_rewrite %impl.elem0.subst.loc12_34.1, %.loc12_40.2 [concrete]
+// CHECK:STDOUT:     %rewrite.loc12_37.1 = requirement_rewrite %impl.elem0.loc12_34.1, %.loc12_40.2 [concrete]
 // CHECK:STDOUT:     %impl.elem0.loc12_20.2: type = impl_witness_access constants.%.474, element0 [symbolic_self = constants.%impl.elem0.8f1]
 // CHECK:STDOUT:     %rewrite.loc12_23.2 = requirement_rewrite %impl.elem0.loc12_20.2, <error> [concrete]
 // CHECK:STDOUT:     %impl.elem0.loc12_34.2: type = impl_witness_access constants.%.474, element0 [symbolic_self = constants.%impl.elem0.8f1]
-// CHECK:STDOUT:     %impl.elem0.subst.loc12_34.2: type = impl_witness_access_substituted %impl.elem0.loc12_34.2, <error> [concrete = <error>]
-// CHECK:STDOUT:     %rewrite.loc12_37.2 = requirement_rewrite %impl.elem0.subst.loc12_34.2, %.loc12_40.2 [concrete]
+// CHECK:STDOUT:     %rewrite.loc12_37.2 = requirement_rewrite %impl.elem0.loc12_34.2, %.loc12_40.2 [concrete]
 // CHECK:STDOUT:     %.loc12_14: type = where_expr [concrete = <error>] {
 // CHECK:STDOUT:       %base_facet_type = requirement_base_facet_type %I.ref [concrete]
 // CHECK:STDOUT:       %rewrite.loc12_23.2 = requirement_rewrite %impl.elem0.loc12_20.2, <error> [concrete]
-// CHECK:STDOUT:       %rewrite.loc12_37.2 = requirement_rewrite %impl.elem0.subst.loc12_34.2, %.loc12_40.2 [concrete]
+// CHECK:STDOUT:       %rewrite.loc12_37.2 = requirement_rewrite %impl.elem0.loc12_34.2, %.loc12_40.2 [concrete]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1396,19 +1392,17 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:     %.Self.as_type.loc13_32: type = facet_access_type %.Self.ref.loc13_32 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %.loc13_32: type = converted %.Self.ref.loc13_32, %.Self.as_type.loc13_32 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %T.ref.loc13_32: %I.assoc_type = name_ref T, imports.%Main.import_ref.b8f [concrete = constants.%assoc0]
-// CHECK:STDOUT:     %impl.elem0.loc13_32.1: type = impl_witness_access constants.%.1a4, element0 [symbolic_self = constants.%impl.elem0.e9c]
-// CHECK:STDOUT:     %impl.elem0.subst.loc13_32.1: type = impl_witness_access_substituted %impl.elem0.loc13_32.1, %.loc13_26.2 [concrete = constants.%empty_struct_type]
+// CHECK:STDOUT:     %impl.elem0.loc13_32.1: type = impl_witness_access constants.%.1a4, element0 [concrete = constants.%empty_struct_type]
 // CHECK:STDOUT:     %BAD6.ref: <error> = name_ref BAD6, <error> [concrete = <error>]
-// CHECK:STDOUT:     %rewrite.loc13_35.1 = requirement_rewrite %impl.elem0.subst.loc13_32.1, <error> [concrete]
+// CHECK:STDOUT:     %rewrite.loc13_35.1 = requirement_rewrite %impl.elem0.loc13_32.1, <error> [concrete]
 // CHECK:STDOUT:     %impl.elem0.loc13_20.2: type = impl_witness_access constants.%.474, element0 [symbolic_self = constants.%impl.elem0.8f1]
 // CHECK:STDOUT:     %rewrite.loc13_23.2 = requirement_rewrite %impl.elem0.loc13_20.2, %.loc13_26.2 [concrete]
 // CHECK:STDOUT:     %impl.elem0.loc13_32.2: type = impl_witness_access constants.%.474, element0 [symbolic_self = constants.%impl.elem0.8f1]
-// CHECK:STDOUT:     %impl.elem0.subst.loc13_32.2: type = impl_witness_access_substituted %impl.elem0.loc13_32.2, %.loc13_26.2 [concrete = constants.%empty_struct_type]
-// CHECK:STDOUT:     %rewrite.loc13_35.2 = requirement_rewrite %impl.elem0.subst.loc13_32.2, <error> [concrete]
+// CHECK:STDOUT:     %rewrite.loc13_35.2 = requirement_rewrite %impl.elem0.loc13_32.2, <error> [concrete]
 // CHECK:STDOUT:     %.loc13_14: type = where_expr [concrete = <error>] {
 // CHECK:STDOUT:       %base_facet_type = requirement_base_facet_type %I.ref [concrete]
 // CHECK:STDOUT:       %rewrite.loc13_23.2 = requirement_rewrite %impl.elem0.loc13_20.2, %.loc13_26.2 [concrete]
-// CHECK:STDOUT:       %rewrite.loc13_35.2 = requirement_rewrite %impl.elem0.subst.loc13_32.2, <error> [concrete]
+// CHECK:STDOUT:       %rewrite.loc13_35.2 = requirement_rewrite %impl.elem0.loc13_32.2, <error> [concrete]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1502,19 +1496,17 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:     %.Self.as_type.loc19_34: type = facet_access_type %.Self.ref.loc19_34 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %.loc19_34: type = converted %.Self.ref.loc19_34, %.Self.as_type.loc19_34 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %T.ref.loc19_34: %I.assoc_type = name_ref T, imports.%Main.import_ref.b8f [concrete = constants.%assoc0]
-// CHECK:STDOUT:     %impl.elem0.loc19_34.1: type = impl_witness_access constants.%.1a4, element0 [symbolic_self = constants.%impl.elem0.e9c]
-// CHECK:STDOUT:     %impl.elem0.subst.loc19_34.1: type = impl_witness_access_substituted %impl.elem0.loc19_34.1, <error> [concrete = <error>]
+// CHECK:STDOUT:     %impl.elem0.loc19_34.1: type = impl_witness_access constants.%.1a4, element0 [concrete = <error>]
 // CHECK:STDOUT:     %BAD8.ref: <error> = name_ref BAD8, <error> [concrete = <error>]
-// CHECK:STDOUT:     %rewrite.loc19_37.1 = requirement_rewrite %impl.elem0.subst.loc19_34.1, <error> [concrete]
+// CHECK:STDOUT:     %rewrite.loc19_37.1 = requirement_rewrite %impl.elem0.loc19_34.1, <error> [concrete]
 // CHECK:STDOUT:     %impl.elem0.loc19_20.2: type = impl_witness_access constants.%.474, element0 [symbolic_self = constants.%impl.elem0.8f1]
 // CHECK:STDOUT:     %rewrite.loc19_23.2 = requirement_rewrite %impl.elem0.loc19_20.2, <error> [concrete]
 // CHECK:STDOUT:     %impl.elem0.loc19_34.2: type = impl_witness_access constants.%.474, element0 [symbolic_self = constants.%impl.elem0.8f1]
-// CHECK:STDOUT:     %impl.elem0.subst.loc19_34.2: type = impl_witness_access_substituted %impl.elem0.loc19_34.2, <error> [concrete = <error>]
-// CHECK:STDOUT:     %rewrite.loc19_37.2 = requirement_rewrite %impl.elem0.subst.loc19_34.2, <error> [concrete]
+// CHECK:STDOUT:     %rewrite.loc19_37.2 = requirement_rewrite %impl.elem0.loc19_34.2, <error> [concrete]
 // CHECK:STDOUT:     %.loc19_14: type = where_expr [concrete = <error>] {
 // CHECK:STDOUT:       %base_facet_type = requirement_base_facet_type %I.ref [concrete]
 // CHECK:STDOUT:       %rewrite.loc19_23.2 = requirement_rewrite %impl.elem0.loc19_20.2, <error> [concrete]
-// CHECK:STDOUT:       %rewrite.loc19_37.2 = requirement_rewrite %impl.elem0.subst.loc19_34.2, <error> [concrete]
+// CHECK:STDOUT:       %rewrite.loc19_37.2 = requirement_rewrite %impl.elem0.loc19_34.2, <error> [concrete]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
@@ -1612,20 +1604,18 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:     %.Self.as_type.loc6_32: type = facet_access_type %.Self.ref.loc6_32 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %.loc6_32: type = converted %.Self.ref.loc6_32, %.Self.as_type.loc6_32 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %T.ref.loc6_32: %I.assoc_type = name_ref T, imports.%Main.import_ref.b8f [concrete = constants.%assoc0]
-// CHECK:STDOUT:     %impl.elem0.loc6_32.1: type = impl_witness_access constants.%.1a4, element0 [symbolic_self = constants.%impl.elem0.e9c]
-// CHECK:STDOUT:     %impl.elem0.subst.loc6_32.1: type = impl_witness_access_substituted %impl.elem0.loc6_32.1, %.loc6_26.2 [concrete = constants.%empty_struct_type]
+// CHECK:STDOUT:     %impl.elem0.loc6_32.1: type = impl_witness_access constants.%.1a4, element0 [concrete = constants.%empty_struct_type]
 // CHECK:STDOUT:     %.loc6_38.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:     %.loc6_38.2: type = converted %.loc6_38.1, constants.%empty_struct_type [concrete = constants.%empty_struct_type]
-// CHECK:STDOUT:     %rewrite.loc6_35.1 = requirement_rewrite %impl.elem0.subst.loc6_32.1, %.loc6_38.2 [concrete]
+// CHECK:STDOUT:     %rewrite.loc6_35.1 = requirement_rewrite %impl.elem0.loc6_32.1, %.loc6_38.2 [concrete]
 // CHECK:STDOUT:     %impl.elem0.loc6_20.2: type = impl_witness_access constants.%.474, element0 [symbolic_self = constants.%impl.elem0.8f1]
 // CHECK:STDOUT:     %rewrite.loc6_23.2 = requirement_rewrite %impl.elem0.loc6_20.2, %.loc6_26.2 [concrete]
 // CHECK:STDOUT:     %impl.elem0.loc6_32.2: type = impl_witness_access constants.%.474, element0 [symbolic_self = constants.%impl.elem0.8f1]
-// CHECK:STDOUT:     %impl.elem0.subst.loc6_32.2: type = impl_witness_access_substituted %impl.elem0.loc6_32.2, %.loc6_26.2 [concrete = constants.%empty_struct_type]
-// CHECK:STDOUT:     %rewrite.loc6_35.2 = requirement_rewrite %impl.elem0.subst.loc6_32.2, %.loc6_38.2 [concrete]
+// CHECK:STDOUT:     %rewrite.loc6_35.2 = requirement_rewrite %impl.elem0.loc6_32.2, %.loc6_38.2 [concrete]
 // CHECK:STDOUT:     %.loc6_14: type = where_expr [concrete = constants.%I_where.type.dc1] {
 // CHECK:STDOUT:       %base_facet_type = requirement_base_facet_type %I.ref [concrete]
 // CHECK:STDOUT:       %rewrite.loc6_23.2 = requirement_rewrite %impl.elem0.loc6_20.2, %.loc6_26.2 [concrete]
-// CHECK:STDOUT:       %rewrite.loc6_35.2 = requirement_rewrite %impl.elem0.subst.loc6_32.2, %.loc6_38.2 [concrete]
+// CHECK:STDOUT:       %rewrite.loc6_35.2 = requirement_rewrite %impl.elem0.loc6_32.2, %.loc6_38.2 [concrete]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc6: <witness> = impl_self_witness @CB.as.I.impl.%CB.ref, @I [symbolic_self = constants.%.160]

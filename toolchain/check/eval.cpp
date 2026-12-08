@@ -867,7 +867,7 @@ static auto GetConstantValue(EvalContext& eval_context,
                              SemIR::DeclaredFacetTypeId declared_facet_type_id,
                              Phase* phase) -> SemIR::DeclaredFacetTypeId {
   SemIR::DeclaredFacetType declared_facet_type = GetConstantDeclaredFacetType(
-      eval_context, SemIR::LocId::None,
+      eval_context, eval_context.fallback_loc_id(),
       eval_context.declared_facet_types().Get(declared_facet_type_id), phase);
   return eval_context.declared_facet_types().Add(declared_facet_type);
 }
@@ -3522,17 +3522,29 @@ auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
   // to make this a more clear pattern?
 
   // The `declaring_impl_decls` is a global state that modifies the evaluation
-  // of LookupImplWitness. As a global state, it should only affect new
-  // instructions introduced during a given state. When we are evaluating for a
-  // specific, we are resolving existing instructions in the eval block for a
-  // generic. The global state should not apply to anything done while resolving
-  // a specific.
+  // of LookupImplWitness. The flag can not affect resolving a specific since a
+  // specific must be equally correct after `declaring_impl_decls` changes.
   //
   // TODO: Instead of moving the whole stack here, track an index on Context
   // that is the start of the stack that we're going to consider (in practice we
   // only consider a single value right now, but we'd only consider the latest
   // value at least at that tracked index).
-  CheckedSaveAndRestore declaring(context.declaring_impl_decls(), {});
+  CheckedSaveAndRestore declaring(
+      context.declaring_impl_decls(), {},
+      [](const auto& expected, const auto& actual) -> bool {
+        CARBON_CHECK(expected.empty());
+        return actual.empty();
+      });
+
+  // The `where_stack` affects evaluation of accesses through `.Self`. These
+  // can not affect resolving a specific since a specific must be equally
+  // correct after `where_stack` changes.
+  CheckedSaveAndRestore where(
+      context.where_stack(), {},
+      [](const auto& expected, const auto& actual) -> bool {
+        CARBON_CHECK(expected.empty());
+        return actual.empty();
+      });
 
   // The `eval_impl_lookup_to_identified_witness` is also a global state that
   // modifies the evaluation of LookupImplWitness. We don't want to apply that

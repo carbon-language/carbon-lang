@@ -124,13 +124,17 @@ base class A {
 class B(template T: type) {
   extend base: A;
 
+  fn Make() -> Self {
+    return {.base = {}};
+  }
+
   fn F(self) -> i32 {
     return self.n;
   }
 }
 
 fn G() {
-  let b: B(i32) = {.base = {}};
+  let b: B(i32) = B(i32).Make();
   b.F();
 }
 

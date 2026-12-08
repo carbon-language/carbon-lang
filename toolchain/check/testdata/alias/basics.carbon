@@ -121,6 +121,22 @@ var b: ()* = &a;
 // CHECK:STDERR:
 alias c = *b;
 
+// --- fail_use_not_constant.carbon
+
+library "[[@TEST_NAME]]";
+
+fn Make() -> ();
+// CHECK:STDERR:        ╭─┤ fail_use_not_constant.carbon:[[@LINE+7]]:11
+// CHECK:STDERR: ->     │ alias T = Make();
+// CHECK:STDERR:        ·           ━━━┳━━
+// CHECK:STDERR:        ·              ┗━━┫ error: alias refers to a runtime value
+// CHECK:STDERR:        ·                 ┃        [AliasRequiresConstantValue]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias T = Make();
+
+fn F() { T; }
+
 // --- fail_params.carbon
 
 library "[[@TEST_NAME]]";
