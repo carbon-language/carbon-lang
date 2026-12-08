@@ -561,6 +561,50 @@ static auto CheckRedeclParamSyntax(Context& context,
   return true;
 }
 
+static auto CheckRedeclReturnSyntax(Context& context,
+                                    Parse::NodeId new_return_node_id,
+                                    Parse::NodeId prev_return_node_id,
+                                    bool diagnose) -> bool {
+  // Some imports or other scenarios may not have the parse nodes for both new
+  // and previous available, so we skip syntax checking in those situations.
+  if (!new_return_node_id.has_value() || !prev_return_node_id.has_value()) {
+    return true;
+  }
+  CARBON_CHECK(new_return_node_id.has_value() &&
+               prev_return_node_id.has_value());
+  auto new_iter =
+      context.parse_tree_and_subtrees().postorder(new_return_node_id);
+  auto prev_iter =
+      context.parse_tree_and_subtrees().postorder(prev_return_node_id);
+  for (auto [maybe_new_id, maybe_prev_id] :
+       llvm::zip_longest(new_iter, prev_iter)) {
+    if (!maybe_new_id || !maybe_prev_id ||
+        !IsNodeSyntaxEqual(context, *maybe_new_id, *maybe_prev_id)) {
+      if (!diagnose) {
+        return false;
+      }
+      CARBON_DIAGNOSTIC(RedeclReturnSyntaxDiffers, Error,
+                        "redeclaration return specifier syntax differs here");
+      CARBON_DIAGNOSTIC_LABEL(
+          RedeclReturnSyntaxPrevious,
+          "comparing with previous return specifier declaration here");
+      // If we are missing a syntax element from one, just use the root node for
+      // that subtree.
+      auto new_id = maybe_new_id ? *maybe_new_id : new_return_node_id;
+      auto prev_id = maybe_prev_id ? *maybe_prev_id : prev_return_node_id;
+      if (maybe_new_id && maybe_prev_id) {
+        context.emitter()
+            .Build(new_id, RedeclReturnSyntaxDiffers)
+            .Attach(prev_id, RedeclReturnSyntaxPrevious)
+            .Emit();
+      }
+      return false;
+    }
+  }
+
+  return true;
+}
+
 auto CheckRedeclParamsMatch(Context& context, const DeclParams& new_entity,
                             const DeclParams& prev_entity,
                             SemIR::SpecificId prev_specific_id, bool diagnose,
@@ -583,12 +627,15 @@ auto CheckRedeclParamsMatch(Context& context, const DeclParams& new_entity,
                          diagnose, check_syntax)) {
     return false;
   }
-  if (check_syntax &&
-      !CheckRedeclParamSyntax(context, new_entity.first_param_node_id,
-                              new_entity.last_param_node_id,
-                              prev_entity.first_param_node_id,
-                              prev_entity.last_param_node_id, diagnose)) {
-    return false;
+  bool ok = true;
+  if (check_syntax) {
+    ok = CheckRedeclParamSyntax(context, new_entity.first_param_node_id,
+                                new_entity.last_param_node_id,
+                                prev_entity.first_param_node_id,
+                                prev_entity.last_param_node_id, diagnose);
+    ok &=
+        CheckRedeclReturnSyntax(context, new_entity.return_specifier_node_id,
+                                prev_entity.return_specifier_node_id, diagnose);
   }
   return true;
 }
