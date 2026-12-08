@@ -447,7 +447,6 @@ static auto TryGetDestroyFormatFromKind(SemIR::InstKind type)
     -> std::optional<DestroyFormat> {
   switch (type) {
     // Built-in types have trivial destruction.
-    case SemIR::AssociatedEntityType::Kind:
     case SemIR::BoolType::Kind:
     case SemIR::BoundMethodType::Kind:
     case SemIR::CharLiteralType::Kind:
@@ -459,18 +458,23 @@ static auto TryGetDestroyFormatFromKind(SemIR::InstKind type)
     case SemIR::FloatType::Kind:
     case SemIR::FormType::Kind:
     case SemIR::FunctionType::Kind:
+    case SemIR::IntLiteralType::Kind:
+    case SemIR::IntType::Kind:
+    case SemIR::PointerType::Kind:
+    case SemIR::SpecificConstant::Kind:
+      return DestroyFormat::Trivial;
+
+    // Types that don't have values don't have destruction
+    case SemIR::AssociatedEntityType::Kind:
     case SemIR::FunctionTypeWithSelfType::Kind:
     case SemIR::GenericInterfaceType::Kind:
     case SemIR::GenericNamedConstraintType::Kind:
-    case SemIR::IntLiteralType::Kind:
-    case SemIR::IntType::Kind:
     case SemIR::NamespaceType::Kind:
     case SemIR::ParameterizedClassType::Kind:
-    case SemIR::PointerType::Kind:
-    case SemIR::SpecificConstant::Kind:
     case SemIR::TupleAccess::Kind:
     case SemIR::UnboundElementType::Kind:
-      return DestroyFormat::Trivial;
+      return DestroyFormat::NoDestroy;
+
     // A dependent type constructor calls that cannot be resolved under the
     // generic context.
     case SemIR::Call::Kind:
