@@ -201,6 +201,34 @@ void G() {
 }
 ''';
 
+// --- fail_todo_static_generic_member.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {
+  // CHECK:STDERR:        ╭─┤ fail_todo_static_generic_member.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   fn F[U: type](unused x: U) {}
+  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: semantics TODO: `support exporting generic member functions`
+  // CHECK:STDERR:        ·            ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn F[U: type](unused x: U) {}
+}
+
+inline Cpp '''
+void G() {
+  // CHECK:STDERR:        ╭─┤ fail_todo_static_generic_member.carbon:[[@LINE+7]]:14
+  // CHECK:STDERR: ->     │   Carbon::A::F(1);
+  // CHECK:STDERR:        ·              ┳
+  // CHECK:STDERR:        ·              ┗━━┫ error: no member named 'F' in 'Carbon::Main::A'
+  // CHECK:STDERR:        ·                 ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Carbon::A::F(1);
+}
+''';
+
 // CHECK:STDOUT: --- generic_facet.carbon = $generic_facet
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

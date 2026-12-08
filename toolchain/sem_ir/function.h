@@ -47,11 +47,10 @@ struct FunctionFields {
     //
     // `special_function_kind_data` is the corresponding `ThunkId`, whose
     // `callee_id` is the `InstId` of the wrapped function and whose
-    // `specific_id`
-    // is the specific of the wrapped function if it is generic. If the wrapped
-    // function is in Carbon, the Carbon version of the thunk will be a
-    // definition. If the wrapped function is in C++, the C++ version of the
-    // thunk will be a definition.
+    // `specific_id` is the specific of the wrapped function if it is generic.
+    // If the wrapped function is in Carbon, the Carbon version of the thunk
+    // will be a definition. If the wrapped function is in C++, the C++ version
+    // of the thunk will be a definition.
     CppThunk,
     // A function that was imported from C++, for which we generated a
     // `CppThunk`. `special_function_kind_data` is the `InstId` of that thunk.
@@ -437,6 +436,7 @@ struct Function : public EntityWithParamsBase,
   // Sets that this function is a C++ interop thunk.
   auto SetCppThunk(ThunkId thunk_id) -> void {
     CARBON_CHECK(special_function_kind == SpecialFunctionKind::None);
+    CARBON_CHECK(thunk_id.has_value());
     special_function_kind = SpecialFunctionKind::CppThunk;
     special_function_kind_data = AnyRawId(thunk_id.index);
   }

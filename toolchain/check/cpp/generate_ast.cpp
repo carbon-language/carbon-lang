@@ -231,11 +231,17 @@ auto CarbonExternalASTSource::MapInstIdToClangDeclOrType(LookupResult lookup)
     case SemIR::StructValue::Kind: {
       auto type_inst_id =
           context_->types().GetTypeInstId(target_inst.type_id());
-      auto callee = GetCallee(context_->sem_ir(), target_inst_id);
+      auto callee =
+          GetCallee(context_->sem_ir(), target_inst_id, lookup.specific_id);
       if (auto* callee_function = std::get_if<SemIR::CalleeFunction>(&callee)) {
+        if (callee_function->resolved_specific_id.has_value()) {
+          context_->TODO(GetCurrentCppLocId(),
+                         "interop with specific function");
+          return nullptr;
+        }
         return GetOrExportFunctionToCpp(*context_, SemIR::LocId(target_inst_id),
                                         callee_function->function_id,
-                                        lookup.specific_id);
+                                        callee_function->enclosing_specific_id);
       } else if (auto param_class_type =
                      context_->insts().TryGetAs<SemIR::ParameterizedClassType>(
                          type_inst_id)) {
@@ -406,6 +412,14 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
   // Map the found Carbon entity to a Clang NamedDecl.
   CARBON_KIND_SWITCH(MapInstIdToClangDeclOrType(result)) {
     case CARBON_KIND(clang::NamedDecl* mapped_decl): {
+      if (mapped_decl && isa<clang::CXXRecordDecl>(decl_context) &&
+          mapped_decl->getDeclContext()->getPrimaryContext() !=
+              decl_context->getPrimaryContext()) {
+        context_->TODO(
+            GetCurrentCppLocId(),
+            "interop with class member alias to entity from another scope");
+        mapped_decl = nullptr;
+      }
       if (mapped_decl) {
         SetExternalVisibleDeclsForName(decl_context, decl_name, {mapped_decl});
         return true;
