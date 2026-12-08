@@ -235,7 +235,8 @@ class Vector(T) {
   private var capacity: i64;
 
   fn StartWithSize(n: i64) -> Vector(T) {
-    return Vector(T){Cpp.std.malloc(n as u64), n, capacity};
+    return {.data = Cpp.std.malloc(n as u64) unsafe as T*,
+            .size = n, .capacity = capacity};
   }
 
   impl Destroy {
