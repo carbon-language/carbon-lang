@@ -616,11 +616,15 @@ auto CheckRedeclReturnSyntaxMatches(Context& context,
                                     const DeclParams& new_entity,
                                     const DeclParams& prev_entity,
                                     bool diagnose) -> bool {
+  // Some redeclarations may not have parse nodes for the previous decl. This
+  // can happen in the case of redeclaration of imported functions decls, for
+  // example, or for some generated functions (like thunks or imports) which
+  // don't have associated Carbon source code. Unfortunately in those cases the
+  // presence or absence of the new_return_node_id can't be determined to be a
+  // match, so we treat the absence of one or both nodes as a syntax match.
   auto new_return_node_id = new_entity.return_specifier_node_id;
   auto prev_return_node_id = prev_entity.return_specifier_node_id;
-  // Some imports or other scenarios may not have the parse nodes for both new
-  // and previous available, so we skip syntax checking in those situations.
-  if (!new_return_node_id.has_value() || !prev_return_node_id.has_value()) {
+  if (!prev_return_node_id.has_value() || !new_return_node_id.has_value()) {
     return true;
   }
   auto new_nodes = GetReturnSpecifierNodes(context, new_entity);
