@@ -343,9 +343,8 @@ auto SetView<InputKeyT, InputKeyContextT>::entries() const -> Range {
 
 template <typename InputKeyT, typename InputKeyContextT>
 template <typename LookupKeyT>
-auto SetBase<InputKeyT, InputKeyContextT>::Insert(LookupKeyT lookup_key,
-                                                  KeyContextT key_context)
-    -> InsertResult {
+[[clang::always_inline]] auto SetBase<InputKeyT, InputKeyContextT>::Insert(
+    LookupKeyT lookup_key, KeyContextT key_context) -> InsertResult {
   return Insert(
       lookup_key,
       [](LookupKeyT lookup_key, void* key_storage) {
@@ -356,9 +355,8 @@ auto SetBase<InputKeyT, InputKeyContextT>::Insert(LookupKeyT lookup_key,
 
 template <typename InputKeyT, typename InputKeyContextT>
 template <typename LookupKeyT, typename KeyCallbackT>
-auto SetBase<InputKeyT, InputKeyContextT>::Insert(LookupKeyT lookup_key,
-                                                  KeyCallbackT key_cb,
-                                                  KeyContextT key_context)
+[[clang::always_inline]] auto SetBase<InputKeyT, InputKeyContextT>::Insert(
+    LookupKeyT lookup_key, KeyCallbackT key_cb, KeyContextT key_context)
     -> InsertResult
   requires(!std::same_as<KeyT, KeyCallbackT> &&
            std::convertible_to<decltype(std::declval<KeyCallbackT>()()), KeyT>)
@@ -375,9 +373,8 @@ auto SetBase<InputKeyT, InputKeyContextT>::Insert(LookupKeyT lookup_key,
 
 template <typename InputKeyT, typename InputKeyContextT>
 template <typename LookupKeyT, typename InsertCallbackT>
-auto SetBase<InputKeyT, InputKeyContextT>::Insert(LookupKeyT lookup_key,
-                                                  InsertCallbackT insert_cb,
-                                                  KeyContextT key_context)
+[[clang::always_inline]] auto SetBase<InputKeyT, InputKeyContextT>::Insert(
+    LookupKeyT lookup_key, InsertCallbackT insert_cb, KeyContextT key_context)
     -> InsertResult
   requires std::invocable<InsertCallbackT, LookupKeyT, void*>
 {
