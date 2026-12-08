@@ -762,7 +762,7 @@ auto PerformCppThunkCall(Context& context, SemIR::LocId loc_id,
     SemIR::InstId arg_id = callee_arg_id;
     if (callee_param_type_id != thunk_param_type_id) {
       arg_id = Convert(context, loc_id, arg_id,
-                       {.kind = ConversionTarget::CppThunkRef,
+                       {.kind = ConversionTarget::Kind::CppThunkRef,
                         .type_id = callee_param_type_id});
       arg_id = AddInst<SemIR::AddrOf>(
           context, loc_id,

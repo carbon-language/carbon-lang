@@ -225,6 +225,7 @@ cc_library(
         ":typed_insts",
         "//common:check",
         "//common:concepts",
+        "//common:ostream",
         "//common:raw_string_ostream",
         "//toolchain/base:kind_switch",
         "@llvm-project//clang:ast",

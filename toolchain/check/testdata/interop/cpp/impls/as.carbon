@@ -116,8 +116,8 @@ fn ConstructorExplicit(s: Cpp.Source) {
   // CHECK:STDERR: ->     │   let _: Cpp.ConditionallyExplicitTrue = s;
   // CHECK:STDERR:        ·                                          ┳
   // CHECK:STDERR:        ·                                          ┗━━┫ error: cannot implicitly convert
-  // CHECK:STDERR:        ·                                             ┃        expression of type `Source`
-  // CHECK:STDERR:        ·                                             ┃        to
+  // CHECK:STDERR:        ·                                             ┃        expression of type
+  // CHECK:STDERR:        ·                                             ┃        `Cpp.Source` to
   // CHECK:STDERR:        ·                                             ┃        `Cpp.ConditionallyExplicit`
   // CHECK:STDERR:        ·                                             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────

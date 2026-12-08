@@ -107,7 +107,8 @@ template <typename IdT>
   requires SemIR::Internal::IsIdKindType<IdT> &&
            SameAsOneOf<IdT, SemIR::IdAndKind::NoneType, SemIR::AbsoluteInstId,
                        SemIR::BoolValue, SemIR::CallParamIndex,
-                       SemIR::ClangDeclId, SemIR::ElementIndex, SemIR::NameId>
+                       SemIR::ClangDeclId, SemIR::ConversionTargetKind,
+                       SemIR::ElementIndex, SemIR::NameId>
 static auto OperandDependenceInSpecific(const SemIR::File& /*sem_ir*/,
                                         SemIR::SpecificId /*specific_id*/,
                                         IdT /*id*/)
