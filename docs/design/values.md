@@ -18,7 +18,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
         -   [Temporary materialization](#temporary-materialization)
 -   [Object destruction](#object-destruction)
     -   [`Core.Destroy`](#coredestroy)
-        -   [`Core.SelfDestruct`](#coreselfdestruct)
+        -   [`Core.StaticDestroy`](#corestaticdestroy)
     -   [`Core.SubobjectDestroy`](#coresubobjectdestroy)
     -   [Trivial destruction](#trivial-destruction)
     -   [Dynamic destruction](#dynamic-destruction)
@@ -181,7 +181,7 @@ An object will eventually be destroyed provided its type implements
 for most types. Users may provide an alternative implementation if necessary.
 Similarly, the toolchain automatically destroys objects by default. Users
 may---under very rare circumstances---manually destroy objects by calling
-[`Core.SelfDestruct`](#coreselfdestruct).
+[`Core.StaticDestroy`](#corestaticdestroy).
 
 Carbon also provides [support for detecting whether destroying an object results
 contains computation](#trivial-destruction), and [support for dispatching to a
@@ -190,7 +190,7 @@ dynamic type's `Core.Destroy` implementation](#dynamic-destruction).
 The following subsections describe five core entities:
 
 1.  [`Core.Destroy`](#coredestroy)
-2.  [`Core.SelfDestruct`](#coreselfdestruct)
+2.  [`Core.StaticDestroy`](#corestaticdestroy)
 3.  [`Core.SubobjectDestroy`](#coresubobjectdestroy)
 4.  [`Core.TrivialDestroy`](#trivial-destruction)
 5.  [`Core.DynamicDestroy`](#dynamic-destruction)
@@ -206,7 +206,7 @@ interface Destroy {
   require impls SubobjectDestroy;
   private fn Op(ref self: partial Self) = "no_op";
 
-  final fn SelfDestruct(ref self) {
+  final fn StaticDestroy(ref self) {
     self.Op();
     self.(SubobjectDestroy.Op)();
   }
@@ -220,7 +220,7 @@ final impl forall [T: Destroy] partial T as Destroy {
 `Destroy.Op` describes how an object performs clean-up and resource
 deallocation. The operation tears down a single object that implements the
 interface. Subobjects and lifetime management are unaffected. Only
-`Core.SelfDestruct` is allowed to call `Destroy.Op`.
+`Core.StaticDestroy` is allowed to call `Destroy.Op`.
 
 The toolchain implements `Destroy.Op` as a built-in operation for all types that
 use the default implementiation for `Destroy`. This built-in does no work. Types
@@ -247,18 +247,18 @@ class Vector(T) {
 }
 ```
 
-#### `Core.SelfDestruct`
+#### `Core.StaticDestroy`
 
-`Core.SelfDestruct` destroys a complete object, including all subobjects, and
-ends their lifetimes. `Core.SelfDestruct(x)` calls `x.(Destroy.Op)`, then calls
-`x.(SubobjectDestroy.Op)`. `SelfDestruct` may omit calling `Destroy.Op` if `x`'s
-type does not manually implement `Destroy`.
+`Core.StaticDestroy` destroys a complete object, including all subobjects, and
+ends their lifetimes. `Core.StaticDestroy(x)` calls `x.(Destroy.Op)`, then calls
+`x.(SubobjectDestroy.Op)`. `StaticDestroy` may omit calling `Destroy.Op` if
+`x`'s type does not manually implement `Destroy`.
 
-The behavior for `SelfDestruct` cannot be customized. Types requiring control
+The behavior for `StaticDestroy` cannot be customized. Types requiring control
 over how their subobjects are destroyed must use a raw storage type for their
 subobjects.
 
-The toolchain automatically calls `SelfDestruct` for all destructible objects
+The toolchain automatically calls `StaticDestroy` for all destructible objects
 that go out of scope. For example, the toolchain treats the first `F` as if it
 were the second in the snippet below:
 
@@ -280,17 +280,17 @@ fn F() {
   if (v.Len() == 56) {
     var exaggerated_length: i64 = v.Len() * 2;
     v.Push(exaggerated_length);
-    exaggerated_length.SelfDestruct(); // The toolchain inserts this on behalf of the user.
+    exaggerated_length.StaticDestroy(); // The toolchain inserts this on behalf of the user.
   }
 
-  Core.SelfDestruct(v); // The toolchain inserts this on behalf of the user.
+  Core.StaticDestroy(v); // The toolchain inserts this on behalf of the user.
 }
 ```
 
-Users may manually call `Core.SelfDestruct`. Users should only manually call
-`Core.SelfDestruct` when explicit lifetime management is necessary. For example,
-a vector type manages its elements' lifetimes in addition to its storage. We
-rewrite the above vector implementation to account for this:
+Users may manually call `Core.StaticDestroy`. Users should only manually call
+`Core.StaticDestroy` when explicit lifetime management is necessary. For
+example, a vector type manages its elements' lifetimes in addition to its
+storage. We rewrite the above vector implementation to account for this:
 
 ```carbon
 // TODO: change to use a raw storage type, and perform correct explicit object
@@ -309,7 +309,7 @@ class Vector(T: Core.Destroy) {
   impl as Core.Destroy {
     fn Op(ref self) {
       for (i: i64 in Range(0, size)) {
-        Core.SelfDestruct(self[i]);
+        Core.StaticDestroy(self[i]);
       }
 
       Cpp.std.free(self.data);
@@ -319,13 +319,13 @@ class Vector(T: Core.Destroy) {
 ```
 
 > [!WARNING]
-Manually calling `Core.SelfDestruct` is unsafe.
+Manually calling `Core.StaticDestroy` is unsafe.
 
 ### `Core.SubobjectDestroy`
 
 The interface `SubobjectDestroy` is a toolchain-implemented interface that
-`Core.SelfDestruct` calls to destroy an object's subobjects. Types automatically
-implement `SubobjectDestroy` unless they:
+`Core.StaticDestroy` calls to destroy an object's subobjects. Types
+automatically implement `SubobjectDestroy` unless they:
 
 -   are abstract and not partial; or
 -   have a subobject that cannot be destroyed; or
@@ -342,15 +342,15 @@ private interface SubobjectDestroy {
 `SubobjectDestroy.Op` behaves uniformly for all types:
 
 1.  Remove qualifiers from the `Self` type.
-2.  Calls `Core.SelfDestruct` for each subobject in `self` in reverse
+2.  Calls `Core.StaticDestroy` for each subobject in `self` in reverse
     declaration order.
 
 ### Trivial destruction
 
 A type has _trivial destruction_ if, and only if, the type and all of its
 subobjects use the default implementation for `Core.Destroy`. Types with trivial
-destruction do not need to call `SelfDestruct` at the end of their lifetime. The
-toolchain does not automatically call `SelfDestruct` for types with trivial
+destruction do not need to call `StaticDestroy` at the end of their lifetime.
+The toolchain does not automatically call `StaticDestroy` for types with trivial
 destruction.
 
 The interface `TrivialDestroy` represents types that have trivial destruction.
