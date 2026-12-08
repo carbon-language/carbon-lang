@@ -249,6 +249,7 @@ auto MakeGeneratedFunctionDecl(Context& context, SemIR::LocId loc_id,
               .non_owning_decl_id = SemIR::InstId::None,
               // Set by `MakeFunctionDecl`.
               .first_owning_decl_id = SemIR::InstId::None,
+              .return_specifier_node_id = Parse::NodeId::None,
           },
           {
               .call_param_patterns_id = insts.call_param_patterns_id,

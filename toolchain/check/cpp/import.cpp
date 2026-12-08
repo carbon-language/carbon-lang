@@ -580,7 +580,8 @@ static auto BuildClassDecl(Context& context,
        .is_extern = false,
        .extern_library_id = SemIR::LibraryNameId::None,
        .non_owning_decl_id = SemIR::InstId::None,
-       .first_owning_decl_id = class_decl_id},
+       .first_owning_decl_id = class_decl_id,
+       .return_specifier_node_id = Parse::NodeId::None},
       {// `.self_type_id` depends on the ClassType, so is set below.
        .self_type_id = SemIR::TypeId::None,
        // TODO: Support Dynamic classes.
@@ -1995,6 +1996,7 @@ static auto ImportFunction(Context& context, SemIR::LocId loc_id,
               .non_owning_decl_id = SemIR::InstId::None,
               // Set by `MakeFunctionDecl`.
               .first_owning_decl_id = SemIR::InstId::None,
+              .return_specifier_node_id = Parse::NodeId::None,
           },
           {
               .call_param_patterns_id =

@@ -107,6 +107,7 @@ static auto HandleLambdaSignature(Context& context,
               .extern_library_id = SemIR::LibraryNameId::None,
               .non_owning_decl_id = SemIR::InstId::None,
               .first_owning_decl_id = SemIR::InstId::None,
+              .return_specifier_node_id = return_specifier.node_id,
           },
           {
               .call_param_patterns_id = match_results.call_param_patterns_id,

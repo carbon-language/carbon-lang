@@ -455,7 +455,8 @@ static auto BuildFunctionDecl(Context& context,
   auto return_specifier = PopReturnSpecifier(context);
 
   auto name = PopNameComponent(context, return_specifier.pattern_id,
-                               return_specifier.has_return_specifier());
+                               return_specifier.has_return_specifier(),
+                               return_specifier.node_id);
   auto name_context = context.decl_name_stack().FinishName(name);
 
   bool is_terse_definition = context.parse_tree().node_kind(node_id) ==
