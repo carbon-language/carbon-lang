@@ -1022,6 +1022,42 @@ constraint N {
 // impl.
 fn F(_: N where .Self impls X(.Self.(Y.Y1))) {}
 
+// --- type_with_witness_of_self.carbon
+library "[[@TEST_NAME]]";
+
+interface I {
+  let I1: type;
+  let I2: I1;
+}
+interface J(T: type, U: T) {
+  let J1: type;
+}
+constraint N {
+  require impls I;
+  // The type of `U` is `Self.(I.I1)` here. That is, an access through a
+  // witness for `Self as I`. When we identify a facet type containing `N`
+  // we will replace `Self` in the type of `U`, which will rebuild a
+  // modified witness.
+  require impls J(Self.(I.I1), Self.(I.I2));
+}
+fn F(generic S: N) {
+  // This makes a specific for `J` with `S` in all the same places as `Self`
+  // exists in the constraint `N`.
+  //
+  // Then we convert `S` to it. To find a witness we identify `N` and replace
+  // all the `Self` with `S`, which should give us the same specific interface
+  // for `J`.
+  //
+  // This test is notable because it puts `Self` in the _type_ of `I2` inside a
+  // witness for I (inside an access of `I1`), and thus in the type of the `U`
+  // parameter. So when we replace all `Self` with `S` during identify to form
+  // the specific interface of `J`, we must be sure to substitute witnesses in
+  // the type of `U` or the witness (and access) coming from the facet type
+  // written on the RHS of the `as` will not match.
+  //
+  S as J(S.(I.I1), S.(I.I2));
+}
+
 // --- access_in_rewrite_lhs_with_period_self_in_specific.carbon
 library "[[@TEST_NAME]]";
 
