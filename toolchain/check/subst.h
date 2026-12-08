@@ -89,13 +89,17 @@ class SubstInstCallbacks {
   //
   // This can be used to implement `Rebuild` in straightforward cases. The
   // `new_inst` should have the same kind as the original.
-  auto RebuildNewInst(SemIR::InstId orig_inst_id, SemIR::LocId loc_id,
+  //
+  // The location attached to the subst operation, `subst_loc_id` will be used
+  // if the original instruction is not able to provide a location for the
+  // rebuilt instruction.
+  auto RebuildNewInst(SemIR::InstId orig_inst_id, SemIR::LocId subst_loc_id,
                       SemIR::Inst new_inst) const -> SemIR::InstId;
 
   template <typename InstT>
-  auto RebuildNewInst(SemIR::InstId orig_inst_id, SemIR::LocId loc_id,
+  auto RebuildNewInst(SemIR::InstId orig_inst_id, SemIR::LocId subst_loc_id,
                       InstT new_inst) const -> SemIR::InstId {
-    return RebuildNewInst(orig_inst_id, loc_id,
+    return RebuildNewInst(orig_inst_id, subst_loc_id,
                           static_cast<SemIR::Inst>(new_inst));
   }
 

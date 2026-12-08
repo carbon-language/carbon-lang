@@ -46,7 +46,7 @@ auto SubstInstCallbacks::RebuildSpecific(SemIR::SpecificId orig_specific_id,
 }
 
 auto SubstInstCallbacks::RebuildNewInst(SemIR::InstId orig_inst_id,
-                                        SemIR::LocId loc_id,
+                                        SemIR::LocId subst_loc_id,
                                         SemIR::Inst new_inst) const
     -> SemIR::InstId {
   // If the inst kind differs, GetLocIdForRebuildInst() may do the wrong thing.
@@ -54,9 +54,10 @@ auto SubstInstCallbacks::RebuildNewInst(SemIR::InstId orig_inst_id,
                "RebuildNewInst for a different inst kind. Use AddInst helpers "
                "to construct a new inst kind.");
   auto const_id = EvalOrAddInst(
-      context(), SemIR::LocIdAndInst::RuntimeVerified(
-                     context().sem_ir(),
-                     GetLocIdForRebuildInst(orig_inst_id, loc_id), new_inst));
+      context(),
+      SemIR::LocIdAndInst::RuntimeVerified(
+          context().sem_ir(),
+          GetLocIdForRebuildInst(orig_inst_id, subst_loc_id), new_inst));
   CARBON_CHECK(const_id.has_value(),
                "Substitution into constant produced non-constant");
   CARBON_CHECK(const_id.is_constant(),
