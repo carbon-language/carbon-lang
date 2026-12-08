@@ -93,7 +93,7 @@ fn Run() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !67
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_CGet__carbon_thunk.C.Main(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
+// CHECK:STDOUT:   call void @"_CGet:cpp_thunk.C.Main.c1e78edb0fdb70ce"(ptr noundef nonnull align 4 dereferenceable(4) %this1, ptr noundef nonnull align 4 dereferenceable(4) %retval)
 // CHECK:STDOUT:   %0 = load i32, ptr %retval, align 4
 // CHECK:STDOUT:   ret i32 %0
 // CHECK:STDOUT: }
@@ -104,7 +104,7 @@ fn Run() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !69
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   call void @_CM__carbon_thunk.TemplateC.Main(ptr noundef nonnull align 1 %this1)
+// CHECK:STDOUT:   call void @"_CM:cpp_thunk.TemplateC.Main.55456748a8a2eb70"(ptr noundef nonnull align 1 %this1)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -112,7 +112,7 @@ fn Run() {
 // CHECK:STDOUT: declare void @llvm.lifetime.end.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CGet__carbon_thunk.C.Main(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !38 {
+// CHECK:STDOUT: define linkonce_odr void @"_CGet:cpp_thunk.C.Main.c1e78edb0fdb70ce"(ptr noundef nonnull align 4 dereferenceable(4) %self, ptr noundef nonnull align 4 dereferenceable(4) %_) #3 !dbg !38 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main.c1e78edb0fdb70ce(ptr %self), !dbg !41
 // CHECK:STDOUT:   store i32 %C.Get.call, ptr %_, align 4, !dbg !41
@@ -120,7 +120,7 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CM__carbon_thunk.TemplateC.Main(ptr noundef nonnull align 1 %self) #3 !dbg !45 {
+// CHECK:STDOUT: define linkonce_odr void @"_CM:cpp_thunk.TemplateC.Main.55456748a8a2eb70"(ptr noundef nonnull align 1 %self) #3 !dbg !45 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CM.TemplateC.Main.55456748a8a2eb70(ptr %self), !dbg !47
 // CHECK:STDOUT:   ret void, !dbg !47
@@ -176,14 +176,14 @@ fn Run() {
 // CHECK:STDOUT: !33 = !DISubroutineType(types: !32)
 // CHECK:STDOUT: !34 = !{!28}
 // CHECK:STDOUT: !35 = !DISubroutineType(types: !34)
-// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "Get__carbon_thunk", linkageName: "_CGet__carbon_thunk.C.Main", scope: null, file: !24, line: 5, type: !31, spFlags: DISPFlagDefinition, unit: !27, retainedNodes: !44)
+// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "Get", linkageName: "_CGet:cpp_thunk.C.Main.c1e78edb0fdb70ce", scope: null, file: !24, line: 5, type: !31, spFlags: DISPFlagDefinition, unit: !27, retainedNodes: !44)
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !29)
 // CHECK:STDOUT: !40 = !DILocalVariable(arg: 2, scope: !38, type: !28)
 // CHECK:STDOUT: !41 = !DILocation(line: 5, column: 3, scope: !38)
 // CHECK:STDOUT: !42 = !{!28, !29}
 // CHECK:STDOUT: !43 = !DISubroutineType(types: !42)
 // CHECK:STDOUT: !44 = !{!39, !40}
-// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "M__carbon_thunk", linkageName: "_CM__carbon_thunk.TemplateC.Main", scope: null, file: !24, line: 11, type: !33, spFlags: DISPFlagDefinition, unit: !27, retainedNodes: !48)
+// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "M", linkageName: "_CM:cpp_thunk.TemplateC.Main.55456748a8a2eb70", scope: null, file: !24, line: 11, type: !33, spFlags: DISPFlagDefinition, unit: !27, retainedNodes: !48)
 // CHECK:STDOUT: !46 = !DILocalVariable(arg: 1, scope: !45, type: !29)
 // CHECK:STDOUT: !47 = !DILocation(line: 11, column: 3, scope: !45)
 // CHECK:STDOUT: !48 = !{!46}

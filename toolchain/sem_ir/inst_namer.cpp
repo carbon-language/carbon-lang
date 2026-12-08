@@ -27,6 +27,7 @@
 #include "toolchain/sem_ir/singleton_insts.h"
 #include "toolchain/sem_ir/specific_interface.h"
 #include "toolchain/sem_ir/specific_named_constraint.h"
+#include "toolchain/sem_ir/thunk.h"
 #include "toolchain/sem_ir/type_info.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
@@ -646,12 +647,27 @@ auto InstNamer::PushEntity(FunctionId function_id, ScopeId scope_id,
 
   auto scope_prefix = GetNameForParentNameScope(fn.parent_scope_id);
 
+  llvm::StringRef suffix;
+  std::variant<LocId, uint64_t> disambiguator = fn_loc;
+  if (auto cpp_thunk_id = fn.cpp_thunk_id(); cpp_thunk_id.has_value()) {
+    const auto* clang_decl = sem_ir_->clang_decls().Lookup(fn.first_decl_id());
+    if (!clang_decl || !clang_decl->is_imported) {
+      suffix = ".cpp_thunk";
+    }
+    if (auto specific_id = sem_ir_->thunks().Get(cpp_thunk_id).specific_id;
+        specific_id.has_value()) {
+      disambiguator = fingerprinter_.GetOrCompute(
+          sem_ir_, sem_ir_->specifics().Get(specific_id).args_id);
+    }
+  }
+
   scope.name = globals_.AllocateName(
-      *this, fn_loc,
-      llvm::formatv("{0}{1}{2}", scope_prefix, scope_prefix.empty() ? "" : ".",
-                    fn.name_id.has_value()
-                        ? sem_ir_->names().GetIRBaseName(fn.name_id)
-                        : "fn"));
+      *this, disambiguator,
+      llvm::formatv(
+          "{0}{1}{2}{3}", scope_prefix, scope_prefix.empty() ? "" : ".",
+          fn.name_id.has_value() ? sem_ir_->names().GetIRBaseName(fn.name_id)
+                                 : "fn",
+          suffix));
   if (!fn.body_block_ids.empty()) {
     AddBlockLabel(scope_id, fn.body_block_ids.front(), "entry", fn_loc);
   }
