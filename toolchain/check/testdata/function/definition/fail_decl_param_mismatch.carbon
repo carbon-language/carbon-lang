@@ -83,16 +83,16 @@ fn J() -> ();
 fn J() {}
 
 fn K() -> ();
-// CHECK:STDERR:        ╭─┤ fail_decl_param_mismatch.carbon:[[@LINE+12]]:11
+// CHECK:STDERR:        ╭─┤ fail_decl_param_mismatch.carbon:[[@LINE+12]]:1
 // CHECK:STDERR:        │ fn K() -> ();
-// CHECK:STDERR:        ·           ┬
-// CHECK:STDERR:        ·           ╰──┤ comparing with previous return specifier declaration here
-// CHECK:STDERR:        ·              │ [RedeclReturnSyntaxPrevious]
+// CHECK:STDERR:        · ──────┬──────
+// CHECK:STDERR:        ·       ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·          │ [FunctionRedeclReturnTypePrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn K() -> {} { return {}; }
-// CHECK:STDERR:        ·           ┳
-// CHECK:STDERR:        ·           ┗━━┫ error: redeclaration return specifier syntax differs here
-// CHECK:STDERR:        ·              ┃        [RedeclReturnSyntaxDiffers]
+// CHECK:STDERR:        · ━━━━━━━┳━━━━━━
+// CHECK:STDERR:        ·        ┗━━┫ error: function redeclaration differs because return type is `{}`
+// CHECK:STDERR:        ·           ┃        [FunctionRedeclReturnTypeDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn K() -> {} { return {}; }

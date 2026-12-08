@@ -561,10 +561,44 @@ static auto CheckRedeclParamSyntax(Context& context,
   return true;
 }
 
-static auto CheckRedeclReturnSyntax(Context& context,
-                                    Parse::NodeId new_return_node_id,
-                                    Parse::NodeId prev_return_node_id,
+auto CheckRedeclParamsMatch(Context& context, const DeclParams& new_entity,
+                            const DeclParams& prev_entity,
+                            SemIR::SpecificId prev_specific_id, bool diagnose,
+                            bool check_syntax) -> bool {
+  if (EntityHasParamError(context, new_entity) ||
+      EntityHasParamError(context, prev_entity)) {
+    return false;
+  }
+  if (!CheckRedeclParams(
+          context, new_entity.loc_id, new_entity.implicit_param_patterns_id,
+          prev_entity.loc_id, prev_entity.implicit_param_patterns_id,
+          /*is_implicit_param=*/true, prev_specific_id, diagnose,
+          check_syntax)) {
+    return false;
+  }
+  if (!CheckRedeclParams(context, new_entity.loc_id,
+                         new_entity.param_patterns_id, prev_entity.loc_id,
+                         prev_entity.param_patterns_id,
+                         /*is_implicit_param=*/false, prev_specific_id,
+                         diagnose, check_syntax)) {
+    return false;
+  }
+  if (check_syntax &&
+      !CheckRedeclParamSyntax(context, new_entity.first_param_node_id,
+                              new_entity.last_param_node_id,
+                              prev_entity.first_param_node_id,
+                              prev_entity.last_param_node_id, diagnose)) {
+    return false;
+  }
+  return true;
+}
+
+auto CheckRedeclReturnSyntaxMatches(Context& context,
+                                    const DeclParams& new_entity,
+                                    const DeclParams& prev_entity,
                                     bool diagnose) -> bool {
+  auto new_return_node_id = new_entity.return_specifier_node_id;
+  auto prev_return_node_id = prev_entity.return_specifier_node_id;
   // Some imports or other scenarios may not have the parse nodes for both new
   // and previous available, so we skip syntax checking in those situations.
   if (!new_return_node_id.has_value() || !prev_return_node_id.has_value()) {
@@ -603,41 +637,6 @@ static auto CheckRedeclReturnSyntax(Context& context,
   }
 
   return true;
-}
-
-auto CheckRedeclParamsMatch(Context& context, const DeclParams& new_entity,
-                            const DeclParams& prev_entity,
-                            SemIR::SpecificId prev_specific_id, bool diagnose,
-                            bool check_syntax) -> bool {
-  if (EntityHasParamError(context, new_entity) ||
-      EntityHasParamError(context, prev_entity)) {
-    return false;
-  }
-  if (!CheckRedeclParams(
-          context, new_entity.loc_id, new_entity.implicit_param_patterns_id,
-          prev_entity.loc_id, prev_entity.implicit_param_patterns_id,
-          /*is_implicit_param=*/true, prev_specific_id, diagnose,
-          check_syntax)) {
-    return false;
-  }
-  if (!CheckRedeclParams(context, new_entity.loc_id,
-                         new_entity.param_patterns_id, prev_entity.loc_id,
-                         prev_entity.param_patterns_id,
-                         /*is_implicit_param=*/false, prev_specific_id,
-                         diagnose, check_syntax)) {
-    return false;
-  }
-  bool ok = true;
-  if (check_syntax) {
-    ok = CheckRedeclParamSyntax(context, new_entity.first_param_node_id,
-                                new_entity.last_param_node_id,
-                                prev_entity.first_param_node_id,
-                                prev_entity.last_param_node_id, diagnose);
-    ok &=
-        CheckRedeclReturnSyntax(context, new_entity.return_specifier_node_id,
-                                prev_entity.return_specifier_node_id, diagnose);
-  }
-  return ok;
 }
 
 // Fills the previous class id, type id, and import ir id.

@@ -131,6 +131,13 @@ inline auto CheckRedeclParamsMatch(Context& context,
                                 /*check_syntax=*/true);
 }
 
+// Checks that the syntax for any return specifiers match. If not, produces a
+// diagnostic if `diagnose` is true, and returns false.
+auto CheckRedeclReturnSyntaxMatches(Context& context,
+                                    const DeclParams& new_entity,
+                                    const DeclParams& prev_entity,
+                                    bool diagnose) -> bool;
+
 // Provides type traits and data for merging redeclarations.
 template <typename EntityT>
 struct MergeRedeclEntityInfo;

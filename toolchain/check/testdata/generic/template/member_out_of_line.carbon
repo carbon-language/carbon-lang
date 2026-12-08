@@ -21,48 +21,38 @@ class Class(template T: type) {
   var n: T;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_todo_basic.carbon:[[@LINE+26]]:35
+// CHECK:STDERR:        ╭─┤ fail_todo_basic.carbon:[[@LINE+16]]:30
 // CHECK:STDERR:        │   fn F(n: T) -> T;
 // CHECK:STDERR:        ·        ──┬─
-// CHECK:STDERR:        ·          ╰──┤ comparing with previous declaration here
-// CHECK:STDERR:        ·             │ [RedeclParamSyntaxPrevious]
+// CHECK:STDERR:        ·          ╰──┤ previous declaration's corresponding parameter here
+// CHECK:STDERR:        ·             │ [RedeclParamPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Class(template T: type).F(n: T.U) -> T.U {
-// CHECK:STDERR:        ·                                   ┳
-// CHECK:STDERR:        ·                                   ┗━━┫ error: redeclaration syntax differs here
-// CHECK:STDERR:        ·                                      ┃        [RedeclParamSyntaxDiffers]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_basic.carbon:[[@LINE+14]]:43
-// CHECK:STDERR:        │   fn F(n: T) -> T;
-// CHECK:STDERR:        ·              ──┬─
-// CHECK:STDERR:        ·                ╰──┤ comparing with previous return specifier declaration here
-// CHECK:STDERR:        ·                   │ [RedeclReturnSyntaxPrevious]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ fn Class(template T: type).F(n: T.U) -> T.U {
-// CHECK:STDERR:        ·                                           ┳
-// CHECK:STDERR:        ·                                           ┗━━┫ error: redeclaration return
-// CHECK:STDERR:        ·                                              ┃        specifier syntax differs
-// CHECK:STDERR:        ·                                              ┃        here
-// CHECK:STDERR:        ·                                              ┃        [RedeclReturnSyntaxDiffers]
+// CHECK:STDERR:        ·                              ━━━┳━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: type
+// CHECK:STDERR:        · ┃        `<pattern for <splice of <cannot stringify inst7800007E: {kind: ConvertToValueAction, arg0: inst7800007B, arg1: inst(TypeType), type: type(inst(InstType))}>>>`
+// CHECK:STDERR:        · ┃        of parameter 1 in redeclaration differs from previous parameter type
+// CHECK:STDERR:        · ┃        `<pattern for T>`
+// CHECK:STDERR:        · ┃        [RedeclParamDiffersType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Class(template T: type).F(n: T.U) -> T.U {
   return n;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_todo_basic.carbon:[[@LINE+14]]:41
+// CHECK:STDERR:        ╭─┤ fail_todo_basic.carbon:[[@LINE+14]]:1
 // CHECK:STDERR:        │   fn G(self) -> T;
-// CHECK:STDERR:        ·              ──┬─
-// CHECK:STDERR:        ·                ╰──┤ comparing with previous return specifier declaration here
-// CHECK:STDERR:        ·                   │ [RedeclReturnSyntaxPrevious]
+// CHECK:STDERR:        ·   ────────┬───────
+// CHECK:STDERR:        ·           ╰──┤ previously declared with return type `T`
+// CHECK:STDERR:        ·              │ [FunctionRedeclReturnTypePrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn Class(template T: type).G(self) -> T.U {
-// CHECK:STDERR:        ·                                         ┳
-// CHECK:STDERR:        ·                                         ┗━━┫ error: redeclaration return
-// CHECK:STDERR:        ·                                            ┃        specifier syntax differs
-// CHECK:STDERR:        ·                                            ┃        here
-// CHECK:STDERR:        ·                                            ┃        [RedeclReturnSyntaxDiffers]
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: function redeclaration differs because return type is
+// CHECK:STDERR:        · ┃        `<splice of <cannot stringify inst780000DE: {kind: ConvertToValueAction, arg0: inst780000DB, arg1: inst(TypeType), type: type(inst(InstType))}>>`
+// CHECK:STDERR:        · ┃        [FunctionRedeclReturnTypeDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Class(template T: type).G(self) -> T.U {
