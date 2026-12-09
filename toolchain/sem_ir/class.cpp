@@ -71,6 +71,22 @@ auto Class::GetStructTypeFields(const File& sem_ir,
   return sem_ir.struct_type_fields().Get(struct_type.fields_id);
 }
 
+auto GetClassSpecializationConstantId(const File& sem_ir,
+                                      const ClangDecl& clang_decl)
+    -> ConstantId {
+  if (!clang_decl.specific_id.has_value()) {
+    return ConstantId::None;
+  }
+  auto class_decl = sem_ir.insts().TryGetAs<ClassDecl>(clang_decl.inst_id);
+  if (!class_decl) {
+    return ConstantId::None;
+  }
+  return sem_ir.constants().Get(
+      ClassType{.type_id = TypeType::TypeId,
+                .class_id = class_decl->class_id,
+                .specific_id = clang_decl.specific_id});
+}
+
 auto GetAsCarbonOwnedClass(const File& sem_ir, const clang::TagDecl* tag_decl)
     -> std::optional<std::pair<SemIR::TypeId, SemIR::ClassType>> {
   // Quickly check whether we could possibly own this class. Carbon-owned

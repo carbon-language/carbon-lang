@@ -20,6 +20,7 @@ class TagDecl;
 
 namespace Carbon::SemIR {
 
+struct ClangDecl;
 class File;
 class NameScope;
 
@@ -148,6 +149,13 @@ struct Class : public EntityWithParamsBase,
 };
 
 using ClassStore = ValueStore<ClassId, Class, Tag<CheckIRId>>;
+
+// Returns the constant ID of the specialized `ClassType` if `clang_decl` maps
+// to a `ClassDecl` with a `specific_id`, or `None` otherwise. The `ClassType`
+// constant must already exist in `sem_ir.constants()`.
+auto GetClassSpecializationConstantId(const File& sem_ir,
+                                      const ClangDecl& clang_decl)
+    -> ConstantId;
 
 // If this declaration declares a class type that is "owned" by Carbon, and not
 // imported from C++, returns the corresponding type ID and `ClassType`.
