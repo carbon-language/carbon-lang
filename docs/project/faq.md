@@ -502,7 +502,7 @@ This upgrade approach stands in comparison to enforcing
 ### Where does development occur?
 
 Carbon is using GitHub for its repository and code reviews. Most non-review
-discussion occurs on our [Discord server](https://discord.gg/ZjVdShJDAs).
+discussion occurs on our [Discord server](https://discord.gg/y56KzHQPhW).
 
 If you're interested in contributing, you can find more information in our
 [Contributing file](/CONTRIBUTING.md).
