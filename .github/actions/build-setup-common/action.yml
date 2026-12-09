@@ -71,6 +71,12 @@ runs:
         build --remote_cache=https://storage.googleapis.com/carbon-builds-github-v${CACHE_VERSION}
         build --remote_download_outputs=minimal
 
+        # Speculative fix for macos-26 runners sometimes hanging until they
+        # time out. Limit concurrent HTTP remote-cache connections (down from
+        # default of 100) to avoid exhausting socket buffers, leading to an
+        # ENOBUFS error during large parallel transfers.
+        build:macos --remote_max_connections=16
+
         # Allow passing targets that are incompatible so that our explicit
         # target lists work more like //... wild card patterns in CI. In CI,
         # we're using explicit target lists to prune to a minimal set of
