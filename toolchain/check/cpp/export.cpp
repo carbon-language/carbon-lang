@@ -225,11 +225,20 @@ static auto CreateClassTemplateSpecializationDecl(
   class_template_specialization_decl->setHasExternalLexicalStorage();
   class_template_specialization_decl->setHasExternalVisibleStorage();
 
+  // Ensure the specialized `ClassType` constant exists for read-only lookups
+  // via `SemIR::GetClassSpecializationConstantId`.
+  auto class_type_id = GetClassType(context, class_id, specific_id);
+  CARBON_CHECK(
+      context.types().GetAs<SemIR::ClassType>(class_type_id).specific_id ==
+      specific_id);
+
   // Create and store the `ClangDecl`.
-  auto class_type_inst_id = GetClassTypeInstId(context, class_id, specific_id);
+  const auto& class_info = context.classes().Get(class_id);
   auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(
       class_template_specialization_decl);
-  context.clang_decls().Add({.key = key, .inst_id = class_type_inst_id});
+  context.clang_decls().Add({.key = key,
+                             .inst_id = class_info.first_decl_id(),
+                             .specific_id = specific_id});
 
   return class_template_specialization_decl;
 }
@@ -327,10 +336,9 @@ static auto ExportParameterizedClassToCppInDeclContext(
 static auto GetExistingExportedClassSpecific(Context& context,
                                              SemIR::ClassType class_type)
     -> clang::ClassTemplateSpecializationDecl* {
-  auto class_type_inst_id =
-      GetClassTypeInstId(context, class_type.class_id, class_type.specific_id);
-  if (const auto* clang_decl =
-          context.clang_decls().Lookup(class_type_inst_id)) {
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  if (const auto* clang_decl = context.clang_decls().Lookup(
+          class_info.first_decl_id(), class_type.specific_id)) {
     return cast<clang::ClassTemplateSpecializationDecl>(clang_decl->decl());
   }
   return nullptr;
@@ -769,10 +777,8 @@ auto ExportAllFieldsToCpp(Context& context,
     }
 
     // Get the field's record decl.
-    auto lookup_key = class_type.specific_id == SemIR::SpecificId::None
-                          ? class_info.first_decl_id()
-                          : class_type_inst_id;
-    const auto* clang_decl = context.clang_decls().Lookup(lookup_key);
+    const auto* clang_decl = context.clang_decls().Lookup(
+        class_info.first_decl_id(), class_type.specific_id);
     auto* record_decl = llvm::cast<clang::CXXRecordDecl>(clang_decl->decl());
 
     auto* cpp_field_decl = CreateCppFieldDecl(
