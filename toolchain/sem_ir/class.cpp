@@ -103,8 +103,10 @@ auto GetAsCarbonOwnedClass(const File& sem_ir, const clang::TagDecl* tag_decl)
     return std::nullopt;
   }
 
-  auto inst_id = sem_ir.clang_decls().Get(clang_decl_id).inst_id;
-  auto const_id = sem_ir.constant_values().Get(inst_id);
+  const auto& clang_decl = sem_ir.clang_decls().Get(clang_decl_id);
+  auto const_id = clang_decl.specific_id.has_value()
+                      ? GetClassSpecializationConstantId(sem_ir, clang_decl)
+                      : sem_ir.constant_values().Get(clang_decl.inst_id);
   if (!const_id.has_value()) {
     return std::nullopt;
   }
