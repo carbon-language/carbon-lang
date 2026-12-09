@@ -71,7 +71,7 @@ auto SubstInstCallbacks::GetLocIdForRebuildInst(SemIR::InstId orig_inst_id,
   // If the instruction had a location, preserve it for the new instruction.
   auto canon_loc_id = context().insts().GetCanonicalLocId(orig_inst_id);
   if (canon_loc_id.has_value()) {
-    return canon_loc_id.AsDesugared();
+    return canon_loc_id;
   }
 
   // If the new location is a NodeId kind, desugar it, which allows us to attach
