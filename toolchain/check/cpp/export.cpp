@@ -1425,21 +1425,8 @@ static auto GetClassInfoForClangDecl(Context& context, clang::Decl* decl)
   auto clang_decl_id = context.clang_decls().LookupId(
       SemIR::ClangDeclKey::ForNonFunctionDecl(decl));
   const auto& clang_decl = context.clang_decls().Get(clang_decl_id);
-  auto class_id = SemIR::ClassId::None;
-  // Regular classes are mapped in `clang_decls` to a `ClassDecl`
-  // inst. Specific classes are mapped to a `ClassType` plus a specific.
-  if (auto class_decl =
-          context.insts().TryGetAs<SemIR::ClassDecl>(clang_decl.inst_id)) {
-    class_id = class_decl->class_id;
-
-  } else if (auto class_type = context.insts().TryGetAs<SemIR::ClassType>(
-                 clang_decl.inst_id)) {
-    class_id = class_type->class_id;
-
-  } else {
-    CARBON_FATAL("failed to map clang decl to a Carbon class");
-  }
-  return context.classes().Get(class_id);
+  auto class_decl = context.insts().GetAs<SemIR::ClassDecl>(clang_decl.inst_id);
+  return context.classes().Get(class_decl.class_id);
 }
 
 // Create the declaration of the C++ thunk.
