@@ -47,7 +47,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 Thank you for your interest in contributing to Carbon! There are many ways to
 contribute, and we appreciate all of them. If you have questions, please feel
-free to ask on [Discord](https://discord.gg/ZjVdShJDAs) `#contributing-help`
+free to ask on [Discord](https://discord.gg/y56KzHQPhW) `#contributing-help`
 channel or [GitHub](https://github.com/carbon-language/carbon-lang/discussions).
 
 Everyone who contributes to Carbon is expected to:
@@ -173,7 +173,7 @@ the Code of Conduct.
 
 -   [The GitHub carbon-language organization](https://github.com/carbon-language)
     is used for our repositories.
--   [Discord](https://discord.gg/ZjVdShJDAs) is used for chat.
+-   [Discord](https://discord.gg/y56KzHQPhW) is used for chat.
 -   [A shared Google Drive](https://drive.google.com/drive/folders/1aC5JJ5EcI8B7cgVDrLvO7WNw97F0LpS2)
     is used for all of our Google Docs, particularly proposal drafts.
 -   [Google Calendar](https://calendar.google.com/calendar/embed?src=c_07td7k4qjq0ssb4gdl6bmbnkik%40group.calendar.google.com)
