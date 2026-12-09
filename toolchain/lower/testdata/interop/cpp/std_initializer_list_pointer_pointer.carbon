@@ -131,11 +131,11 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT:   %list.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
 // CHECK:STDOUT:   %agg.tmp = alloca %"class.std::initializer_list", align 8
-// CHECK:STDOUT:   store ptr %list, ptr %list.addr, align 8, !tbaa !62
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !64
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !64
-// CHECK:STDOUT:   %1 = load ptr, ptr %list.addr, align 8, !tbaa !62
-// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %agg.tmp, ptr align 8 %1, i64 16, i1 false), !tbaa.struct !69
+// CHECK:STDOUT:   store ptr %list, ptr %list.addr, align 8, !tbaa !78
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !80
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !80
+// CHECK:STDOUT:   %1 = load ptr, ptr %list.addr, align 8, !tbaa !78
+// CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %agg.tmp, ptr align 8 %1, i64 16, i1 false), !tbaa.struct !85
 // CHECK:STDOUT:   %2 = getelementptr inbounds nuw { ptr, ptr }, ptr %agg.tmp, i32 0, i32 0
 // CHECK:STDOUT:   %3 = load ptr, ptr %2, align 8
 // CHECK:STDOUT:   %4 = getelementptr inbounds nuw { ptr, ptr }, ptr %agg.tmp, i32 0, i32 1
@@ -148,7 +148,7 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN11vector_likeD2Ev(ptr noundef nonnull align 1 dereferenceable(1) %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !64
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !80
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -172,7 +172,7 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT:   %initializer_list.initializer_list.call.array.end = getelementptr inbounds i8, ptr %.loc23_69.19.temp, i64 3, !dbg !27
 // CHECK:STDOUT:   store ptr %initializer_list.initializer_list.call.array.end, ptr %initializer_list.initializer_list.call.init_list.end, align 8, !dbg !27
 // CHECK:STDOUT:   call void @_CWithinLifetime.Main(), !dbg !30
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.325bb3e00190c871(ptr %.loc23_69.19.temp), !dbg !28
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a944d427ed10f033(ptr %.loc23_69.19.temp), !dbg !28
 // CHECK:STDOUT:   ret void, !dbg !31
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -180,8 +180,8 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: define internal void @_ZN15nontrivial_dtorC1Ev.carbon_thunk_tuple.(ptr noundef %return) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %return.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !71
-// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !71
+// CHECK:STDOUT:   store ptr %return, ptr %return.addr, align 8, !tbaa !87
+// CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !87
 // CHECK:STDOUT:   call void @_ZN15nontrivial_dtorC2Ev(ptr noundef nonnull align 1 dereferenceable(1) %0)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -190,7 +190,7 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN15nontrivial_dtorD2Ev(ptr noundef nonnull align 1 dereferenceable(1) %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !71
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !87
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -198,12 +198,6 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define weak_odr void @"_COp.9e21ffe3f520886e:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !32 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc23_69.1.array.index = getelementptr inbounds i8, ptr %self, i64 2, !dbg !34
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b268a8553f104879(ptr %.loc23_69.1.array.index), !dbg !34
-// CHECK:STDOUT:   %.loc23_69.4.array.index = getelementptr inbounds i8, ptr %self, i64 1, !dbg !34
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b268a8553f104879(ptr %.loc23_69.4.array.index), !dbg !34
-// CHECK:STDOUT:   %.loc23_69.7.array.index = getelementptr inbounds i8, ptr %self, i64 0, !dbg !34
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b268a8553f104879(ptr %.loc23_69.7.array.index), !dbg !34
 // CHECK:STDOUT:   ret void, !dbg !34
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -217,15 +211,42 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.325bb3e00190c871(ptr %t) #0 !dbg !44 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a944d427ed10f033(ptr %t) #0 !dbg !44 {
+// CHECK:STDOUT:   call void @"_COp.Array.389e4c8497f7c408.Core:DestroyImpl.Core.df93cf6df8f0e40f"(ptr %t), !dbg !47
 // CHECK:STDOUT:   call void @"_COp.9e21ffe3f520886e:core.SubobjectDestroy.Core"(ptr %t), !dbg !48
 // CHECK:STDOUT:   ret void, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b268a8553f104879(ptr %t) #0 !dbg !51 {
-// CHECK:STDOUT:   call void @_ZN15nontrivial_dtorD2Ev(ptr %t), !dbg !55
-// CHECK:STDOUT:   ret void, !dbg !56
+// CHECK:STDOUT: define linkonce_odr void @"_COp.Array.389e4c8497f7c408.Core:DestroyImpl.Core.df93cf6df8f0e40f"(ptr %self) #0 !dbg !52 {
+// CHECK:STDOUT:   %1 = alloca i32, align 4, !dbg !55
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %1), !dbg !55
+// CHECK:STDOUT:   store i32 3, ptr %1, align 4, !dbg !55
+// CHECK:STDOUT:   br label %2, !dbg !57
+// CHECK:STDOUT:
+// CHECK:STDOUT: 2:                                                ; preds = %5, %0
+// CHECK:STDOUT:   %3 = load i32, ptr %1, align 4, !dbg !58
+// CHECK:STDOUT:   %4 = icmp sgt i32 %3, 0, !dbg !58
+// CHECK:STDOUT:   br i1 %4, label %5, label %10, !dbg !57
+// CHECK:STDOUT:
+// CHECK:STDOUT: 5:                                                ; preds = %2
+// CHECK:STDOUT:   %6 = load i32, ptr %1, align 4, !dbg !59
+// CHECK:STDOUT:   %7 = sub i32 %6, 1, !dbg !59
+// CHECK:STDOUT:   store i32 %7, ptr %1, align 4, !dbg !59
+// CHECK:STDOUT:   %8 = load i32, ptr %1, align 4, !dbg !61
+// CHECK:STDOUT:   %9 = sext i32 %8 to i64, !dbg !60
+// CHECK:STDOUT:   %array.index = getelementptr inbounds i8, ptr %self, i64 %9, !dbg !60
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b268a8553f104879(ptr %array.index), !dbg !63
+// CHECK:STDOUT:   br label %2, !dbg !64
+// CHECK:STDOUT:
+// CHECK:STDOUT: 10:                                               ; preds = %2
+// CHECK:STDOUT:   ret void, !dbg !65
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b268a8553f104879(ptr %t) #0 !dbg !67 {
+// CHECK:STDOUT:   call void @_ZN15nontrivial_dtorD2Ev(ptr %t), !dbg !71
+// CHECK:STDOUT:   ret void, !dbg !72
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
@@ -240,7 +261,7 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT:   store ptr %list.coerce0, ptr %0, align 8
 // CHECK:STDOUT:   %1 = getelementptr inbounds nuw { ptr, ptr }, ptr %list, i32 0, i32 1
 // CHECK:STDOUT:   store ptr %list.coerce1, ptr %1, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !64
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !80
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -249,15 +270,14 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: define linkonce_odr dso_local void @_ZN15nontrivial_dtorC2Ev(ptr noundef nonnull align 1 dereferenceable(1) %this) unnamed_addr #2 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !71
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !87
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_ZN15nontrivial_dtorC1Ev.carbon_thunk_tuple., { 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 6, 5, 4, 3, 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.b268a8553f104879, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 0, 7, 6, 5, 4, 3, 2, 1 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
@@ -265,8 +285,8 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: attributes #3 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
-// CHECK:STDOUT: !llvm.module.flags = !{!72, !73, !74, !75, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!77}
+// CHECK:STDOUT: !llvm.module.flags = !{!88, !89, !90, !91, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!93}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -302,33 +322,47 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: !41 = !DILocation(line: 37, column: 5, scope: !37)
 // CHECK:STDOUT: !42 = !DILocation(line: 35, column: 1, scope: !37)
 // CHECK:STDOUT: !43 = !{!38}
-// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.325bb3e00190c871", scope: null, file: !36, line: 35, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !50)
+// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a944d427ed10f033", scope: null, file: !36, line: 35, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !50)
 // CHECK:STDOUT: !45 = !DILocalVariable(arg: 1, scope: !44, type: !9)
+// CHECK:STDOUT: !47 = !DILocation(line: 36, column: 5, scope: !44)
 // CHECK:STDOUT: !48 = !DILocation(line: 37, column: 5, scope: !44)
 // CHECK:STDOUT: !49 = !DILocation(line: 35, column: 1, scope: !44)
 // CHECK:STDOUT: !50 = !{!45}
-// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b268a8553f104879", scope: null, file: !36, line: 35, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !57)
-// CHECK:STDOUT: !52 = !DILocalVariable(arg: 1, scope: !51, type: !9)
-// CHECK:STDOUT: !55 = !DILocation(line: 37, column: 5, scope: !51)
-// CHECK:STDOUT: !56 = !DILocation(line: 35, column: 1, scope: !51)
-// CHECK:STDOUT: !57 = !{!52}
-// CHECK:STDOUT: !58 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !59 = !{!"omnipotent char", !58, i64 0}
-// CHECK:STDOUT: !60 = !{!"any pointer", !59, i64 0}
-// CHECK:STDOUT: !61 = !{!"p1 _ZTSSt16initializer_listIiE", !60, i64 0}
-// CHECK:STDOUT: !62 = !{!61, !61, i64 0}
-// CHECK:STDOUT: !63 = !{!"p1 _ZTS11vector_like", !60, i64 0}
-// CHECK:STDOUT: !64 = !{!63, !63, i64 0}
-// CHECK:STDOUT: !65 = !{!"int", !59, i64 0}
-// CHECK:STDOUT: !66 = !{!"p1 int", !60, i64 0}
-// CHECK:STDOUT: !68 = !{!66, !66, i64 0}
-// CHECK:STDOUT: !69 = !{i64 0, i64 8, !68, i64 8, i64 8, !68}
-// CHECK:STDOUT: !70 = !{!"p1 _ZTS15nontrivial_dtor", !60, i64 0}
-// CHECK:STDOUT: !71 = !{!70, !70, i64 0}
-// CHECK:STDOUT: !72 = !{i32 2, !"debugger-tuning", !"gdb"}
-// CHECK:STDOUT: !73 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !74 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !75 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !76 = !{!"__libc_errno", !65, i64 0}
-// CHECK:STDOUT: !77 = !{!76, !65, i64 0}
+// CHECK:STDOUT: !51 = !DIFile(filename: "{{.*}}/prelude/types/array.carbon", directory: "")
+// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Array.389e4c8497f7c408.Core:DestroyImpl.Core.df93cf6df8f0e40f", scope: null, file: !51, line: 34, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !66)
+// CHECK:STDOUT: !53 = !DILocalVariable(arg: 1, scope: !52, type: !9)
+// CHECK:STDOUT: !55 = !DILocation(line: 35, column: 7, scope: !52)
+// CHECK:STDOUT: !57 = !DILocation(line: 36, column: 13, scope: !52)
+// CHECK:STDOUT: !58 = !DILocation(line: 36, column: 14, scope: !52)
+// CHECK:STDOUT: !59 = !DILocation(line: 37, column: 9, scope: !52)
+// CHECK:STDOUT: !60 = !DILocation(line: 38, column: 26, scope: !52)
+// CHECK:STDOUT: !61 = !DILocation(line: 38, column: 31, scope: !52)
+// CHECK:STDOUT: !63 = !DILocation(line: 38, column: 9, scope: !52)
+// CHECK:STDOUT: !64 = !DILocation(line: 36, column: 7, scope: !52)
+// CHECK:STDOUT: !65 = !DILocation(line: 34, column: 5, scope: !52)
+// CHECK:STDOUT: !66 = !{!53}
+// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b268a8553f104879", scope: null, file: !36, line: 35, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !73)
+// CHECK:STDOUT: !68 = !DILocalVariable(arg: 1, scope: !67, type: !9)
+// CHECK:STDOUT: !71 = !DILocation(line: 37, column: 5, scope: !67)
+// CHECK:STDOUT: !72 = !DILocation(line: 35, column: 1, scope: !67)
+// CHECK:STDOUT: !73 = !{!68}
+// CHECK:STDOUT: !74 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !75 = !{!"omnipotent char", !74, i64 0}
+// CHECK:STDOUT: !76 = !{!"any pointer", !75, i64 0}
+// CHECK:STDOUT: !77 = !{!"p1 _ZTSSt16initializer_listIiE", !76, i64 0}
+// CHECK:STDOUT: !78 = !{!77, !77, i64 0}
+// CHECK:STDOUT: !79 = !{!"p1 _ZTS11vector_like", !76, i64 0}
+// CHECK:STDOUT: !80 = !{!79, !79, i64 0}
+// CHECK:STDOUT: !81 = !{!"int", !75, i64 0}
+// CHECK:STDOUT: !82 = !{!"p1 int", !76, i64 0}
+// CHECK:STDOUT: !84 = !{!82, !82, i64 0}
+// CHECK:STDOUT: !85 = !{i64 0, i64 8, !84, i64 8, i64 8, !84}
+// CHECK:STDOUT: !86 = !{!"p1 _ZTS15nontrivial_dtor", !76, i64 0}
+// CHECK:STDOUT: !87 = !{!86, !86, i64 0}
+// CHECK:STDOUT: !88 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !89 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !90 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !91 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !92 = !{!"__libc_errno", !81, i64 0}
+// CHECK:STDOUT: !93 = !{!92, !81, i64 0}
 // CHECK:STDOUT:
