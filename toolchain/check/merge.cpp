@@ -600,7 +600,9 @@ static auto GetReturnSpecifierNodes(Context& context, const DeclParams& entity)
   auto return_node_id = entity.return_specifier_node_id;
   if (!entity.last_param_node_id.has_value()) {
     // Without a parameter list, there is no stored node to locate the start of
-    // the return specifier from, so look up its subtree.
+    // the return specifier from, so look up its subtree. Note this only happens
+    // on invalid parse trees, so this potentially expensive tree extraction
+    // will only happen on invalid input.
     return context.parse_tree_and_subtrees().postorder(return_node_id);
   }
   // The return specifier is parsed immediately after the parameter lists, so
