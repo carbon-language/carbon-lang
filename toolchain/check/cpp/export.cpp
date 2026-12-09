@@ -206,8 +206,9 @@ static auto GetClassTypeInstId(Context& context, SemIR::ClassId class_id,
 static auto CreateClassTemplateSpecializationDecl(
     Context& context, clang::ClassTemplateDecl* class_template_decl,
     llvm::ArrayRef<clang::TemplateArgument> template_args,
-    SemIR::TypeInstId class_type_inst_id)
+    SemIR::ClassId class_id, SemIR::SpecificId specific_id)
     -> clang::ClassTemplateSpecializationDecl* {
+  CARBON_CHECK(specific_id.has_value());
   auto* class_template_specialization_decl =
       clang::ClassTemplateSpecializationDecl::Create(
           context.ast_context(),
@@ -225,6 +226,7 @@ static auto CreateClassTemplateSpecializationDecl(
   class_template_specialization_decl->setHasExternalVisibleStorage();
 
   // Create and store the `ClangDecl`.
+  auto class_type_inst_id = GetClassTypeInstId(context, class_id, specific_id);
   auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(
       class_template_specialization_decl);
   context.clang_decls().Add({.key = key, .inst_id = class_type_inst_id});
@@ -377,10 +379,9 @@ static auto ExportClassSpecificToCpp(
     template_args.push_back(cpp_type);
   }
 
-  auto class_type_inst_id =
-      GetClassTypeInstId(context, class_type.class_id, class_type.specific_id);
   return CreateClassTemplateSpecializationDecl(
-      context, class_template_decl, template_args, class_type_inst_id);
+      context, class_template_decl, template_args, class_type.class_id,
+      class_type.specific_id);
 }
 
 auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
@@ -654,10 +655,9 @@ auto ExportClassSpecializationToCpp(
     return false;
   }
 
-  auto class_type_inst_id =
-      GetClassTypeInstId(context, class_decl.class_id, specific_id);
   CreateClassTemplateSpecializationDecl(context, class_template_decl,
-                                        template_args, class_type_inst_id);
+                                        template_args, class_decl.class_id,
+                                        specific_id);
 
   return true;
 }
