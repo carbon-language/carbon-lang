@@ -1,4 +1,4 @@
-# TODO
+# Test code style guide
 
 <!--
 Part of the Carbon Language project, under the Apache License v2.0 with LLVM
@@ -6,13 +6,12 @@ Exceptions. See /LICENSE for license information.
 SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -->
 
-[Pull request](https://github.com/carbon-language/carbon-lang/pull/####)
+[Pull request](https://github.com/carbon-language/carbon-lang/pull/8283)
 
 <!-- toc -->
 
 ## Table of contents
 
--   [TODO: Initial proposal setup](#todo-initial-proposal-setup)
 -   [Abstract](#abstract)
 -   [Problem](#problem)
 -   [Background](#background)
@@ -23,31 +22,18 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 <!-- tocstop -->
 
-## TODO: Initial proposal setup
-
-> TIP: Run `./new_proposal.py "TITLE"` to do new proposal setup.
-
-1.  Copy this template to `new.md`, and create a commit.
-2.  Create a GitHub pull request, to get a pull request number.
-    -   Add the `proposal` label to the pull request.
-3.  Rename `new.md` to `/proposals/p####.md`, where `####` should be the pull
-    request number.
-4.  Update the title of the proposal (the `TODO` on line 1).
-5.  Update the link to the pull request (the `####` on line 11).
-6.  Delete this section.
-
-TODOs indicate where content should be updated for a proposal. See
-[Carbon Governance and Evolution](/docs/project/evolution.md) for more details.
-
 ## Abstract
 
-TODO: Describe, in a succinct paragraph, the gist of this document. This
-paragraph should be reproduced verbatim in the PR summary.
+Here we propose a set of rules and guidelines for writing Carbon testdata code,
+to maintain consistent high quality and speed of testing during Carbon
+development.
 
 ## Problem
 
-TODO: What problem are you trying to solve? How important is that problem? Who
-is impacted by it?
+As Carbon grows in scale and complexity our test cases also grow to cover that
+complexity. As the testdata grows in scale, different styles of test code have
+emerged, and the inconsistency in our test cases adds cognitive burden to
+developers and reviewers of Carbon code.
 
 ## Background
 
@@ -61,7 +47,34 @@ will that in fact solve it?
 
 ## Details
 
-TODO: Fully explain the details of the proposed solution.
+### Naming Conventions
+
+We propose the following naming conventions for entities in Carbon:
+
+#### Classes
+
+Classes are named with a single character in alphabetical order, starting with
+`C`, e.g.:
+
+```carbon
+class C {}
+class D {}
+```
+
+#### Local Variables
+
+Counters are named starting with `i`. Other variables are named starting with
+`x`.
+
+#### Symbolic Types
+
+Are named starting with `T`.
+
+### Minimize prelude use
+
+### Document "corner case" or other nonobvious test cases
+
+### Avoid importing Core
 
 ## Rationale
 
