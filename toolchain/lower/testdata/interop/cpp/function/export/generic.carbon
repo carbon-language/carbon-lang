@@ -132,7 +132,7 @@ fn Run() {
 // CHECK:STDOUT: define internal void @_ZN6Carbon4MainL1FENS0_1AE() #2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %0 = alloca %"class.Carbon::Main::A", align 1
-// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Main.fc315863a424d24a"(ptr noundef nonnull align 1 %0)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Main.82937cbcfdbbd0f0"(ptr noundef nonnull align 1 %0)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -152,7 +152,7 @@ fn Run() {
 // CHECK:STDOUT: define internal void @_ZN6Carbon4MainL1FENS0_1BE() #2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %0 = alloca %"class.Carbon::Main::B", align 1
-// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Main.af3c4dccd6079d58"(ptr noundef nonnull align 1 %0)
+// CHECK:STDOUT:   call void @"_CF:cpp_thunk.Main.dbc299b2e8cdec53"(ptr noundef nonnull align 1 %0)
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -194,14 +194,14 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Main.fc315863a424d24a"(ptr noundef nonnull align 1 %_) #6 !dbg !42 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Main.82937cbcfdbbd0f0"(ptr noundef nonnull align 1 %_) #6 !dbg !42 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.Main.82937cbcfdbbd0f0(ptr %_), !dbg !44
 // CHECK:STDOUT:   ret void, !dbg !44
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Main.af3c4dccd6079d58"(ptr noundef nonnull align 1 %_) #6 !dbg !46 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:cpp_thunk.Main.dbc299b2e8cdec53"(ptr noundef nonnull align 1 %_) #6 !dbg !46 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CF.Main.dbc299b2e8cdec53(ptr %_), !dbg !48
 // CHECK:STDOUT:   ret void, !dbg !48
@@ -272,11 +272,11 @@ fn Run() {
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !16)
 // CHECK:STDOUT: !40 = !DILocation(line: 13, column: 1, scope: !38)
 // CHECK:STDOUT: !41 = !{!39}
-// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Main.fc315863a424d24a", scope: null, file: !14, line: 19, type: !18, spFlags: DISPFlagDefinition, unit: !15, retainedNodes: !45)
+// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Main.82937cbcfdbbd0f0", scope: null, file: !14, line: 19, type: !18, spFlags: DISPFlagDefinition, unit: !15, retainedNodes: !45)
 // CHECK:STDOUT: !43 = !DILocalVariable(arg: 1, scope: !42, type: !16)
 // CHECK:STDOUT: !44 = !DILocation(line: 19, column: 1, scope: !42)
 // CHECK:STDOUT: !45 = !{!43}
-// CHECK:STDOUT: !46 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Main.af3c4dccd6079d58", scope: null, file: !14, line: 19, type: !18, spFlags: DISPFlagDefinition, unit: !15, retainedNodes: !49)
+// CHECK:STDOUT: !46 = distinct !DISubprogram(name: "F", linkageName: "_CF:cpp_thunk.Main.dbc299b2e8cdec53", scope: null, file: !14, line: 19, type: !18, spFlags: DISPFlagDefinition, unit: !15, retainedNodes: !49)
 // CHECK:STDOUT: !47 = !DILocalVariable(arg: 1, scope: !46, type: !16)
 // CHECK:STDOUT: !48 = !DILocation(line: 19, column: 1, scope: !46)
 // CHECK:STDOUT: !49 = !{!47}
