@@ -2206,8 +2206,8 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
     }
   }
 
-  // Create Carbon thunk that destroys the object, and get a C++
-  // function decl for calling it.
+  // Create the Carbon thunk that runs the class's own `DestroyImpl.Op`, and
+  // get a C++ function decl for calling it.
   // TODO: Once we support exporting specific classes, export the specific
   // destructor here rather than a generic one.
   auto thunk_function_id = BuildDestroyThunk(context, loc_id, class_info);

@@ -88,18 +88,12 @@ struct VirtualDestructor {
 };
 ''';
 
-// CHECK:STDERR:        ╭─┤ fail_abstract.carbon:[[@LINE+14]]:1
+// CHECK:STDERR:        ╭─┤ fail_abstract.carbon:[[@LINE+8]]:1
 // CHECK:STDERR: ->     │ abstract class AbstractWithVdtor {
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: cannot convert type `AbstractWithVdtor` into type implementing
-// CHECK:STDERR:        ·    ┃        `Core.Destroy`
-// CHECK:STDERR:        ·    ┃        [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-// CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-// CHECK:STDERR:        ·    ──────┬─────
-// CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·             │ [DeductionGenericHere]
+// CHECK:STDERR:        · ┗━━┫ error: cannot access member of interface `Core.DestroyImpl` in type
+// CHECK:STDERR:        ·    ┃        `AbstractWithVdtor` that does not implement that interface
+// CHECK:STDERR:        ·    ┃        [MissingImplInMemberAccess]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 abstract class AbstractWithVdtor {
@@ -133,7 +127,7 @@ import Cpp;
 
 // TODO: Find a way to export this to C++ as an abstract class, despite not
 // having a vptr.
-// CHECK:STDERR:        ╭─┤ fail_todo_abstract_nonvirtual_dtor.carbon:[[@LINE+23]]:1
+// CHECK:STDERR:        ╭─┤ fail_todo_abstract_nonvirtual_dtor.carbon:[[@LINE+17]]:1
 // CHECK:STDERR: ->     │ abstract class AbstractNonvirtualDtor {}
 // CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━┛
@@ -142,18 +136,12 @@ import Cpp;
 // CHECK:STDERR:        · ┃        [SemanticsTodo]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_todo_abstract_nonvirtual_dtor.carbon:[[@LINE+14]]:1
+// CHECK:STDERR:        ╭─┤ fail_todo_abstract_nonvirtual_dtor.carbon:[[@LINE+8]]:1
 // CHECK:STDERR: ->     │ abstract class AbstractNonvirtualDtor {}
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: cannot convert type `AbstractNonvirtualDtor` into type implementing
-// CHECK:STDERR:        ·    ┃        `Core.Destroy`
-// CHECK:STDERR:        ·    ┃        [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-// CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-// CHECK:STDERR:        ·    ──────┬─────
-// CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·             │ [DeductionGenericHere]
+// CHECK:STDERR:        · ┗━━┫ error: cannot access member of interface `Core.DestroyImpl` in type
+// CHECK:STDERR:        ·    ┃        `AbstractNonvirtualDtor` that does not implement that interface
+// CHECK:STDERR:        ·    ┃        [MissingImplInMemberAccess]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 abstract class AbstractNonvirtualDtor {}
@@ -170,18 +158,12 @@ import Cpp;
 // TODO: We should support generating a base subobject destructor for an
 // abstract class, even though we refuse to generate a complete object
 // destructor.
-// CHECK:STDERR:        ╭─┤ fail_todo_abstract_nonvirtual_dtor_but_virtual_fns.carbon:[[@LINE+14]]:1
+// CHECK:STDERR:        ╭─┤ fail_todo_abstract_nonvirtual_dtor_but_virtual_fns.carbon:[[@LINE+8]]:1
 // CHECK:STDERR: ->     │ abstract class AbstractWithMethodNoVptr {
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: cannot convert type `AbstractWithMethodNoVptr` into type
-// CHECK:STDERR:        ·    ┃        implementing `Core.Destroy`
-// CHECK:STDERR:        ·    ┃        [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-// CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-// CHECK:STDERR:        ·    ──────┬─────
-// CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·             │ [DeductionGenericHere]
+// CHECK:STDERR:        · ┗━━┫ error: cannot access member of interface `Core.DestroyImpl` in type
+// CHECK:STDERR:        ·    ┃        `AbstractWithMethodNoVptr` that does not implement that interface
+// CHECK:STDERR:        ·    ┃        [MissingImplInMemberAccess]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 abstract class AbstractWithMethodNoVptr {
@@ -201,18 +183,12 @@ import Cpp;
 // TODO: We should support generating a base subobject destructor for an
 // abstract class, even though we refuse to generate a complete object
 // destructor.
-// CHECK:STDERR:        ╭─┤ fail_variable_with_abstract_method.carbon:[[@LINE+14]]:1
+// CHECK:STDERR:        ╭─┤ fail_variable_with_abstract_method.carbon:[[@LINE+8]]:1
 // CHECK:STDERR: ->     │ abstract class AbstractWithMethod {
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: cannot convert type `AbstractWithMethod` into type implementing
-// CHECK:STDERR:        ·    ┃        `Core.Destroy`
-// CHECK:STDERR:        ·    ┃        [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-// CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-// CHECK:STDERR:        ·    ──────┬─────
-// CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·             │ [DeductionGenericHere]
+// CHECK:STDERR:        · ┗━━┫ error: cannot access member of interface `Core.DestroyImpl` in type
+// CHECK:STDERR:        ·    ┃        `AbstractWithMethod` that does not implement that interface
+// CHECK:STDERR:        ·    ┃        [MissingImplInMemberAccess]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 abstract class AbstractWithMethod {
@@ -247,18 +223,12 @@ import Cpp;
 // TODO: We should support generating a base subobject destructor for an
 // abstract class, even though we refuse to generate a complete object
 // destructor.
-// CHECK:STDERR:        ╭─┤ fail_todo_abstract_method_overridden_in_cpp.carbon:[[@LINE+14]]:1
+// CHECK:STDERR:        ╭─┤ fail_todo_abstract_method_overridden_in_cpp.carbon:[[@LINE+8]]:1
 // CHECK:STDERR: ->     │ abstract class AbstractToOverride {
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: cannot convert type `AbstractToOverride` into type implementing
-// CHECK:STDERR:        ·    ┃        `Core.Destroy`
-// CHECK:STDERR:        ·    ┃        [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-// CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-// CHECK:STDERR:        ·    ──────┬─────
-// CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·             │ [DeductionGenericHere]
+// CHECK:STDERR:        · ┗━━┫ error: cannot access member of interface `Core.DestroyImpl` in type
+// CHECK:STDERR:        ·    ┃        `AbstractToOverride` that does not implement that interface
+// CHECK:STDERR:        ·    ┃        [MissingImplInMemberAccess]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 abstract class AbstractToOverride {
