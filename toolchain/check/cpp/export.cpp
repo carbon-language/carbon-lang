@@ -548,7 +548,7 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
   const auto& class_info = context.classes().Get(class_type.class_id);
   SemIR::LocId loc_id(class_info.first_decl_id());
 
-  if (class_type.specific_id.has_value()) {
+  if (class_type.specific_id.has_value() && class_info.has_parameters()) {
     SemIR::ParameterizedClassType param_class_type{
         .type_id = SemIR::TypeType::TypeId,
         .class_id = class_type.class_id,
