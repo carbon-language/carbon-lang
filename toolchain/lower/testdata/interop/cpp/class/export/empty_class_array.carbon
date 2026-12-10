@@ -10,10 +10,6 @@
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/lower/testdata/interop/cpp/class/export/empty_class_array.carbon
 
-// An empty Carbon class is exported to C++ with size zero. C++ walks an array
-// by comparing element addresses, and all elements of an array of such a class
-// have the same address, so C++ code visits the wrong number of elements.
-
 // --- todo_local.carbon
 library "[[@TEST_NAME]]";
 
@@ -31,7 +27,10 @@ class D {
 inline Cpp '''
 // TODO: This should destroy two objects. The loop below stops after one,
 // because the address of the element it destroyed equals the address of the
-// start of the array.
+// start of the array. Carbon exports empty classes as having zero size,
+// and C++ walks an array by comparing element addresses, and all elements
+// of an array of an exported Carbon empty class have the same address, so
+// C++ code visits the wrong number of elements.
 void F() { Carbon::D a[2]; }
 ''';
 
@@ -51,8 +50,12 @@ class D {
 
 
 inline Cpp '''
-// TODO: `delete[]` should destroy every element. It destroys none: the end of
-// the array equals its start, so the array is treated as empty.
+// TODO: `delete[]` should destroy every element. It destroys none: the end
+// of the array equals its start, so the array is treated as empty. Carbon
+// exports empty classes as having zero size, and C++ walks an array by
+// comparing element addresses, and all elements of an array of an exported
+// Carbon empty class have the same address, so C++ code visits the wrong
+// number of elements.
 void F(Carbon::D* p) { delete[] p; }
 ''';
 
