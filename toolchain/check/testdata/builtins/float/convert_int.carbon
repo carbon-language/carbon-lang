@@ -9,6 +9,19 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/builtins/float/convert_int.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/builtins/float/convert_int.carbon
+// CHECK:STDERR:        ╭─┤ min_prelude/parts/int.carbon:11:9
+// CHECK:STDERR: ->     │   adapt MakeInt(N);
+// CHECK:STDERR:        ·         ━━━━━┳━━━━
+// CHECK:STDERR:        ·              ┗━━┫ error: integer type width of 0 is not positive
+// CHECK:STDERR:        ·                 ┃        [IntWidthNotPositive]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_invalid_width.carbon
+// CHECK:STDERR:        │ let unused a: Core.Int(0) = ConvertToInt(0).FromF64(1.0);
+// CHECK:STDERR:        ·               ─────┬─────
+// CHECK:STDERR:        ·                    ╰──┤ in monomorphization of `i0` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                    ╰────┤ in completion of type `i0` here [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 
 // --- float_to_int.carbon
 library "[[@TEST_NAME]]";
@@ -90,6 +103,22 @@ fn F() {
   Test(ConvertF64ToIntLiteral(1.0)) as Expect(1);
   Test(ConvertF64ToIntLiteral(Negate(1.0))) as Expect(-1);
 }
+
+// --- fail_invalid_width.carbon
+library "[[@TEST_NAME]]";
+
+class ConvertToInt(N: Core.IntLiteral) {
+  fn FromF64(a: f64) -> Core.Int(N) = "float.convert_int";
+  fn FromFloatLiteral(a: Core.FloatLiteral) -> Core.Int(N) =
+      "float.convert_int";
+}
+
+// Each conversion to the invalid type `Core.Int(0)` produces an error value.
+// The only diagnostic is the one for the invalid bit width.
+//@dump-sem-ir-begin
+let unused a: Core.Int(0) = ConvertToInt(0).FromF64(1.0);
+let unused b: Core.Int(0) = ConvertToInt(0).FromFloatLiteral(1.0);
+//@dump-sem-ir-end
 
 // --- fail_overflow.carbon
 library "[[@TEST_NAME]]";
@@ -296,6 +325,124 @@ let nan_val: i32 = ConvertF64ToI32(Div(0.0, 0.0));
 let inf_val: i32 = ConvertF64ToI32(Div(1.0, 0.0));
 //@dump-sem-ir-end
 
+// CHECK:STDOUT: --- fail_invalid_width.carbon = $fail_invalid_width
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %ConvertToInt.type: type = parameterized_class_name_type @ConvertToInt [concrete]
+// CHECK:STDOUT:   %ConvertToInt.generic: %ConvertToInt.type = struct_value () [concrete]
+// CHECK:STDOUT:   %int_64: Core.IntLiteral = int_value 64 [concrete]
+// CHECK:STDOUT:   %Float.type: type = parameterized_class_name_type @Float [concrete]
+// CHECK:STDOUT:   %Float.generic: %Float.type = struct_value () [concrete]
+// CHECK:STDOUT:   %f64.761: type = class_type @Float, @Float(%int_64) [concrete]
+// CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
+// CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
+// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete]
+// CHECK:STDOUT:   %i0: type = class_type @Int, @Int(%int_0) [concrete]
+// CHECK:STDOUT:   %pattern_type.4ed: type = pattern_type %i0 [concrete]
+// CHECK:STDOUT:   %a.patt.462: %pattern_type.4ed = value_binding_pattern a [concrete]
+// CHECK:STDOUT:   %ConvertToInt.cf9: type = class_type @ConvertToInt, @ConvertToInt(%int_0) [concrete]
+// CHECK:STDOUT:   %ConvertToInt.FromF64.type.cf5: type = fn_type @ConvertToInt.FromF64, @ConvertToInt(%int_0) [concrete]
+// CHECK:STDOUT:   %ConvertToInt.FromF64.509: %ConvertToInt.FromF64.type.cf5 = struct_value () [concrete]
+// CHECK:STDOUT:   %ConvertToInt.FromFloatLiteral.type.195: type = fn_type @ConvertToInt.FromFloatLiteral, @ConvertToInt(%int_0) [concrete]
+// CHECK:STDOUT:   %ConvertToInt.FromFloatLiteral.11e: %ConvertToInt.FromFloatLiteral.type.195 = struct_value () [concrete]
+// CHECK:STDOUT:   %float.6daae3.1: Core.FloatLiteral = float_literal_value 10e-1 [concrete]
+// CHECK:STDOUT:   %ConvertToInt.FromF64.specific_fn: <specific function> = specific_function %ConvertToInt.FromF64.509, @ConvertToInt.FromF64(%int_0) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.0ff: type = generic_interface_type @ImplicitAs [concrete]
+// CHECK:STDOUT:   %ImplicitAs.generic: %ImplicitAs.type.0ff = struct_value () [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.04b: type = facet_type <@ImplicitAs, @ImplicitAs(%f64.761)> [concrete]
+// CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
+// CHECK:STDOUT:   %Core.FloatLiteral.as.ImplicitAs.impl.Convert.type.b23: type = fn_type @Core.FloatLiteral.as.ImplicitAs.impl.Convert, @Core.FloatLiteral.as.ImplicitAs.impl(%To) [symbolic]
+// CHECK:STDOUT:   %Core.FloatLiteral.as.ImplicitAs.impl.Convert.b01: %Core.FloatLiteral.as.ImplicitAs.impl.Convert.type.b23 = struct_value () [symbolic]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness.77d: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table, @Core.FloatLiteral.as.ImplicitAs.impl(%int_64) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.04b = facet_value Core.FloatLiteral, (%ImplicitAs.impl_witness.77d) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.edc: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%f64.761, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.fd4: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.edc, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %Core.FloatLiteral.as.ImplicitAs.impl.Convert.type.43f: type = fn_type @Core.FloatLiteral.as.ImplicitAs.impl.Convert, @Core.FloatLiteral.as.ImplicitAs.impl(%int_64) [concrete]
+// CHECK:STDOUT:   %Core.FloatLiteral.as.ImplicitAs.impl.Convert.bbb: %Core.FloatLiteral.as.ImplicitAs.impl.Convert.type.43f = struct_value () [concrete]
+// CHECK:STDOUT:   %Core.FloatLiteral.as.ImplicitAs.impl.Convert.bound: <bound method> = bound_method %float.6daae3.1, %Core.FloatLiteral.as.ImplicitAs.impl.Convert.bbb [concrete]
+// CHECK:STDOUT:   %Core.FloatLiteral.as.ImplicitAs.impl.Convert.specific_fn: <specific function> = specific_function %Core.FloatLiteral.as.ImplicitAs.impl.Convert.bbb, @Core.FloatLiteral.as.ImplicitAs.impl.Convert(%int_64) [concrete]
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %float.6daae3.1, %Core.FloatLiteral.as.ImplicitAs.impl.Convert.specific_fn [concrete]
+// CHECK:STDOUT:   %float.a71: %f64.761 = float_value 1 [concrete]
+// CHECK:STDOUT:   %b.patt: %pattern_type.4ed = value_binding_pattern b [concrete]
+// CHECK:STDOUT:   %float.6daae3.2: Core.FloatLiteral = float_literal_value 10e-1 [concrete]
+// CHECK:STDOUT:   %ConvertToInt.FromFloatLiteral.specific_fn: <specific function> = specific_function %ConvertToInt.FromFloatLiteral.11e, @ConvertToInt.FromFloatLiteral(%int_0) [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
+// CHECK:STDOUT:     .IntLiteral = %Core.IntLiteral
+// CHECK:STDOUT:     .Float = %Core.Float
+// CHECK:STDOUT:     .Int = %Core.Int
+// CHECK:STDOUT:     .FloatLiteral = %Core.FloatLiteral
+// CHECK:STDOUT:     .ImplicitAs = %Core.ImplicitAs
+// CHECK:STDOUT:     import Core//prelude
+// CHECK:STDOUT:     import Core//prelude/...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.IntLiteral: type = import_ref Core//prelude/parts/int_literal, IntLiteral, loaded [concrete = Core.IntLiteral]
+// CHECK:STDOUT:   %Core.Float: %Float.type = import_ref Core//prelude/parts/float, Float, loaded [concrete = constants.%Float.generic]
+// CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/parts/int, Int, loaded [concrete = constants.%Int.generic]
+// CHECK:STDOUT:   %Core.FloatLiteral: type = import_ref Core//prelude/parts/float_literal, FloatLiteral, loaded [concrete = Core.FloatLiteral]
+// CHECK:STDOUT:   %Core.ImplicitAs: %ImplicitAs.type.0ff = import_ref Core//prelude/parts/as, ImplicitAs, loaded [concrete = constants.%ImplicitAs.generic]
+// CHECK:STDOUT:   %Core.import_ref.13c: @Core.FloatLiteral.as.ImplicitAs.impl.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.type (%Core.FloatLiteral.as.ImplicitAs.impl.Convert.type.b23) = import_ref Core//prelude/parts/float, loc{{\d+_\d+}}, loaded [symbolic = @Core.FloatLiteral.as.ImplicitAs.impl.%Core.FloatLiteral.as.ImplicitAs.impl.Convert (constants.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.b01)]
+// CHECK:STDOUT:   %ImplicitAs.impl_witness_table = impl_witness_table (%Core.import_ref.13c), @Core.FloatLiteral.as.ImplicitAs.impl [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   %.loc12: type = splice_block %i0.loc12 [concrete = constants.%i0] {
+// CHECK:STDOUT:     %Core.ref.loc12: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
+// CHECK:STDOUT:     %Int.ref.loc12: %Int.type = name_ref Int, imports.%Core.Int [concrete = constants.%Int.generic]
+// CHECK:STDOUT:     %int_0.loc12: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
+// CHECK:STDOUT:     %i0.loc12: type = class_type @Int, @Int(constants.%int_0) [concrete = constants.%i0]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %a: %i0 = wrapper_binding a, @__global_init.%.loc12_56.2 [concrete = <error>]
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %a.patt: %pattern_type.4ed = value_binding_pattern a [concrete = constants.%a.patt.462]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %.loc13: type = splice_block %i0.loc13 [concrete = constants.%i0] {
+// CHECK:STDOUT:     %Core.ref.loc13: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
+// CHECK:STDOUT:     %Int.ref.loc13: %Int.type = name_ref Int, imports.%Core.Int [concrete = constants.%Int.generic]
+// CHECK:STDOUT:     %int_0.loc13: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
+// CHECK:STDOUT:     %i0.loc13: type = class_type @Int, @Int(constants.%int_0) [concrete = constants.%i0]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %b: %i0 = wrapper_binding b, @__global_init.%.loc13_65.2 [concrete = <error>]
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %b.patt: %pattern_type.4ed = value_binding_pattern b [concrete = constants.%b.patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @__global_init() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %ConvertToInt.ref.loc12: %ConvertToInt.type = name_ref ConvertToInt, file.%ConvertToInt.decl [concrete = constants.%ConvertToInt.generic]
+// CHECK:STDOUT:   %int_0.loc12: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
+// CHECK:STDOUT:   %ConvertToInt.loc12: type = class_type @ConvertToInt, @ConvertToInt(constants.%int_0) [concrete = constants.%ConvertToInt.cf9]
+// CHECK:STDOUT:   %.loc12_44: %ConvertToInt.FromF64.type.cf5 = specific_constant @ConvertToInt.%ConvertToInt.FromF64.decl, @ConvertToInt(constants.%int_0) [concrete = constants.%ConvertToInt.FromF64.509]
+// CHECK:STDOUT:   %FromF64.ref: %ConvertToInt.FromF64.type.cf5 = name_ref FromF64, %.loc12_44 [concrete = constants.%ConvertToInt.FromF64.509]
+// CHECK:STDOUT:   %float.loc12: Core.FloatLiteral = float_literal_value 10e-1 [concrete = constants.%float.6daae3.1]
+// CHECK:STDOUT:   %ConvertToInt.FromF64.specific_fn: <specific function> = specific_function %FromF64.ref, @ConvertToInt.FromF64(constants.%int_0) [concrete = constants.%ConvertToInt.FromF64.specific_fn]
+// CHECK:STDOUT:   %impl.elem0: %.fd4 = impl_witness_access constants.%ImplicitAs.impl_witness.77d, element0 [concrete = constants.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.bbb]
+// CHECK:STDOUT:   %bound_method.loc12_53.1: <bound method> = bound_method %float.loc12, %impl.elem0 [concrete = constants.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.bound]
+// CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Core.FloatLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc12_53.2: <bound method> = bound_method %float.loc12, %specific_fn [concrete = constants.%bound_method]
+// CHECK:STDOUT:   %Core.FloatLiteral.as.ImplicitAs.impl.Convert.call: init %f64.761 = call %bound_method.loc12_53.2(%float.loc12) [concrete = constants.%float.a71]
+// CHECK:STDOUT:   %.loc12_53.1: %f64.761 = value_of_initializer %Core.FloatLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%float.a71]
+// CHECK:STDOUT:   %.loc12_53.2: %f64.761 = converted %float.loc12, %.loc12_53.1 [concrete = constants.%float.a71]
+// CHECK:STDOUT:   %ConvertToInt.FromF64.call: init %i0 = call %ConvertToInt.FromF64.specific_fn(%.loc12_53.2) [concrete = <error>]
+// CHECK:STDOUT:   %.loc12_56.1: %i0 = value_of_initializer %ConvertToInt.FromF64.call [concrete = <error>]
+// CHECK:STDOUT:   %.loc12_56.2: %i0 = converted %ConvertToInt.FromF64.call, %.loc12_56.1 [concrete = <error>]
+// CHECK:STDOUT:   %ConvertToInt.ref.loc13: %ConvertToInt.type = name_ref ConvertToInt, file.%ConvertToInt.decl [concrete = constants.%ConvertToInt.generic]
+// CHECK:STDOUT:   %int_0.loc13: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
+// CHECK:STDOUT:   %ConvertToInt.loc13: type = class_type @ConvertToInt, @ConvertToInt(constants.%int_0) [concrete = constants.%ConvertToInt.cf9]
+// CHECK:STDOUT:   %.loc13_44: %ConvertToInt.FromFloatLiteral.type.195 = specific_constant @ConvertToInt.%ConvertToInt.FromFloatLiteral.decl, @ConvertToInt(constants.%int_0) [concrete = constants.%ConvertToInt.FromFloatLiteral.11e]
+// CHECK:STDOUT:   %FromFloatLiteral.ref: %ConvertToInt.FromFloatLiteral.type.195 = name_ref FromFloatLiteral, %.loc13_44 [concrete = constants.%ConvertToInt.FromFloatLiteral.11e]
+// CHECK:STDOUT:   %float.loc13: Core.FloatLiteral = float_literal_value 10e-1 [concrete = constants.%float.6daae3.2]
+// CHECK:STDOUT:   %ConvertToInt.FromFloatLiteral.specific_fn: <specific function> = specific_function %FromFloatLiteral.ref, @ConvertToInt.FromFloatLiteral(constants.%int_0) [concrete = constants.%ConvertToInt.FromFloatLiteral.specific_fn]
+// CHECK:STDOUT:   %ConvertToInt.FromFloatLiteral.call: init %i0 = call %ConvertToInt.FromFloatLiteral.specific_fn(%float.loc13) [concrete = <error>]
+// CHECK:STDOUT:   %.loc13_65.1: %i0 = value_of_initializer %ConvertToInt.FromFloatLiteral.call [concrete = <error>]
+// CHECK:STDOUT:   %.loc13_65.2: %i0 = converted %ConvertToInt.FromFloatLiteral.call, %.loc13_65.1 [concrete = <error>]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_overflow.carbon = $fail_overflow
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
