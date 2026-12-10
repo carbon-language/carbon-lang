@@ -124,7 +124,10 @@ class EvaluateSubstCallbacks : public SubstInstCallbacks {
     }
     if (auto witness =
             context().insts().TryGetAs<SemIR::ImplSelfWitness>(orig_inst_id)) {
-      return SubstImplSelfWitness(orig_inst_id, *witness);
+      if (auto subst_id = SubstImplSelfWitness(*witness);
+          subst_id.has_value()) {
+        return subst_id;
+      }
     }
     return orig_inst_id;
   }
@@ -135,7 +138,10 @@ class EvaluateSubstCallbacks : public SubstInstCallbacks {
       return SubstIdentifiedWitness(*witness);
     }
     if (auto witness = new_inst.TryAs<SemIR::ImplSelfWitness>()) {
-      return SubstImplSelfWitness(orig_inst_id, *witness);
+      if (auto subst_id = SubstImplSelfWitness(*witness);
+          subst_id.has_value()) {
+        return subst_id;
+      }
     }
     return RebuildNewInst(orig_inst_id, loc_id_, new_inst);
   }
@@ -172,15 +178,11 @@ class EvaluateSubstCallbacks : public SubstInstCallbacks {
     return inst_id;
   }
 
-  auto SubstImplSelfWitness(SemIR::InstId orig_inst_id,
-                            SemIR::ImplSelfWitness witness) -> SemIR::InstId {
+  auto SubstImplSelfWitness(SemIR::ImplSelfWitness witness) -> SemIR::InstId {
     if (subst_callbacks_) {
-      auto replaced_id = subst_callbacks_->ReplaceImplSelfWitness(witness);
-      if (replaced_id.has_value()) {
-        return replaced_id;
-      }
+      return subst_callbacks_->ReplaceImplSelfWitness(witness);
     }
-    return orig_inst_id;
+    return SemIR::InstId::None;
   }
 
   SemIR::LocId loc_id_;
