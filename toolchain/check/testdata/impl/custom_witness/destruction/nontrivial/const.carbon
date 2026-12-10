@@ -22,6 +22,27 @@ class HasNonTrivialDestruction {
   }
 }
 
+// --- fail_todo_nontrivial_const_struct.carbon
+library "[[@TEST_NAME]]";
+
+import library "types";
+
+// TODO: `const {.x: HasNonTrivialDestruction}` not supported yet.
+alias Struct = const {.x: HasNonTrivialDestruction};
+fn MakeStruct() -> Struct;
+
+fn Test() {
+  //@dump-sem-ir-begin
+  Struct as Core.SubobjectDestroy;
+  //@dump-sem-ir-end
+
+  Struct as Core.Destroy;
+
+  //@dump-sem-ir-begin
+  MakeStruct();
+  //@dump-sem-ir-end
+}
+
 // --- fail_todo_nontrivial_const_tuple.carbon
 library "[[@TEST_NAME]]";
 
@@ -115,6 +136,60 @@ fn Test() {
   //@dump-sem-ir-begin
   MakeClass();
   //@dump-sem-ir-end
+}
+
+// --- nontrivial_const_class_with_field.carbon
+library "[[@TEST_NAME]]";
+
+import library "types";
+
+class C {
+  var x: HasNonTrivialDestruction;
+
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+alias Class = const C;
+fn MakeClass() -> Class;
+
+fn Test() {
+  //@dump-sem-ir-begin
+  Class as Core.SubobjectDestroy;
+  //@dump-sem-ir-end
+
+  Class as Core.Destroy;
+
+  //@dump-sem-ir-begin
+  MakeClass();
+  //@dump-sem-ir-end
+}
+
+// --- nontrivial_const_generic.carbon
+library "[[@TEST_NAME]]";
+
+import library "types";
+
+alias Class = const HasNonTrivialDestruction;
+fn MakeClass() -> Class*;
+
+fn DestroyGeneric[T: Core.Destroy](ref x: T) {
+  // Explicitly call `Core.SelfDestruct` so destruction happens inside the
+  // generic body through the `T: Core.Destroy` witness rather than at the
+  // concrete call site (as happens for a `var` parameter).
+  //@dump-sem-ir-begin
+  Core.SelfDestruct(ref x);
+  //@dump-sem-ir-end
+}
+
+fn Test(p: Class*) {
+  //@dump-sem-ir-begin
+  Class as Core.SubobjectDestroy;
+  //@dump-sem-ir-end
+
+  Class as Core.Destroy;
+  DestroyGeneric(ref *p);
 }
 
 // --- nontrivial_const_partial.carbon

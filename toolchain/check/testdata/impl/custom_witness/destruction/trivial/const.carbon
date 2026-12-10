@@ -19,7 +19,7 @@ class HasNonTrivialDestruction {
   }
 }
 
-// --- trivial_const_struct.carbon
+// --- trivial_const_empty_struct.carbon
 library "[[@TEST_NAME]]";
 
 alias Struct = const {};
@@ -36,6 +36,38 @@ fn Test() {
   //@dump-sem-ir-begin
   var unused x: Struct = Make();
   //@dump-sem-ir-end
+}
+
+// --- trivial_const_nonempty_struct.carbon
+library "[[@TEST_NAME]]";
+
+class HasTrivialDestruction {}
+alias Struct = const {.x: HasTrivialDestruction};
+fn Make() -> Struct;
+
+fn Test() {
+  //@dump-sem-ir-begin
+  Struct as Core.SubobjectDestroy;
+  //@dump-sem-ir-end
+
+  Struct as Core.Destroy;
+  Struct as Core.TrivialDestroy;
+
+  //@dump-sem-ir-begin
+  var unused x: Struct = Make();
+  //@dump-sem-ir-end
+}
+
+// --- fail_nontrivial_const_struct.carbon
+library "[[@TEST_NAME]]";
+
+import library "types";
+
+// TODO: `const {.x: HasNonTrivialDestruction}` not supported yet.
+alias Struct = const {.x: HasNonTrivialDestruction};
+
+fn Test() {
+  Struct as Core.TrivialDestroy;
 }
 
 // --- trivial_const_tuple.carbon
@@ -192,6 +224,106 @@ fn Test() {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Const as Core.TrivialDestroy;
+}
+
+// --- trivial_const_class_with_field.carbon
+library "[[@TEST_NAME]]";
+
+class HasTrivialDestruction {
+  class C {}
+
+  var c: C;
+}
+
+alias Class = const HasTrivialDestruction;
+fn MakeClass() -> Class;
+
+fn Test() {
+  //@dump-sem-ir-begin
+  Class as Core.SubobjectDestroy;
+  //@dump-sem-ir-end
+
+  Class as Core.Destroy;
+  Class as Core.TrivialDestroy;
+
+  //@dump-sem-ir-begin
+  MakeClass();
+  //@dump-sem-ir-end
+}
+
+// --- fail_nontrivial_const_class_with_field.carbon
+library "[[@TEST_NAME]]";
+
+import library "types";
+
+class C {
+  var x: HasNonTrivialDestruction;
+
+  impl as Core.DestroyImpl {
+    fn Op(unused ref self) {}
+  }
+}
+
+alias Class = const C;
+
+fn Test() {
+  Class as Core.TrivialDestroy;
+}
+
+// --- trivial_const_generic.carbon
+library "[[@TEST_NAME]]";
+
+class HasTrivialDestruction {}
+alias Class = const HasTrivialDestruction;
+
+interface Make {
+  fn Op() -> Self;
+}
+
+impl HasTrivialDestruction as Make {
+  fn Op() -> Self {
+    returned var result: Self = {};
+    return var;
+  }
+}
+
+impl const HasTrivialDestruction as Make {
+  fn Op() -> Self {
+    returned var result: Self = {};
+    return var;
+  }
+}
+
+fn DestroyGeneric(generic T: Core.TrivialDestroy & Make) {
+  //@dump-sem-ir-begin
+  var _: T = T.(Make.Op)();
+  //@dump-sem-ir-end
+}
+
+fn Test() {
+  //@dump-sem-ir-begin
+  Class as Core.SubobjectDestroy;
+  //@dump-sem-ir-end
+
+  Class as Core.Destroy;
+  Class as Core.TrivialDestroy;
+  DestroyGeneric(Class);
+}
+
+// --- fail_nontrivial_const_generic.carbon
+library "[[@TEST_NAME]]";
+
+import library "types";
+
+alias Class = const HasNonTrivialDestruction;
+fn MakeClass() -> Class*;
+
+fn DestroyGeneric[T: Core.TrivialDestroy](ref x: T) {
+  Core.SelfDestruct(ref x);
+}
+
+fn Test(p: Class*) {
+  DestroyGeneric(ref *p);
 }
 
 // --- trivial_const_partial.carbon
