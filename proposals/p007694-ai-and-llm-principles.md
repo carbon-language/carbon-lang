@@ -169,7 +169,7 @@ little automated translation tools contributors want to use.
 Some content is a blend of communication and simply providing information. There
 are examples across the spectrum of different balances between these. Code
 itself is _mostly_ providing information. To a lesser extent, so are comments in
-code. Documentation tends to be more about providing providing information than
+code. Documentation tends to be more about providing information than
 communication, but the line can be very blurry. Proposals for example contain
 important aspects of communication: the abstract that becomes the PR
 description, and often other key parts. For content that is a mixture,
