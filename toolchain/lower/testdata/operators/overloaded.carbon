@@ -242,7 +242,7 @@ fn TestGeneric(a: Number, b: Number, ref c: Number, ref x: u32, y: u32) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc91_34.5.temp), !dbg !119
 // CHECK:STDOUT:   call void @_CGenericDiv.Main.b1d4ae8ad1c16599(ptr %.loc91_34.5.temp, ptr %a, ptr %b), !dbg !119
 // CHECK:STDOUT:   call void @_CGenericMulAssign.Main.27c973a5132522bb(ptr %c, ptr %b), !dbg !125
-// CHECK:STDOUT:   %GenericArithmetic.call = call i32 @_CGenericArithmetic.Main.94d98573d649e32d(ptr %x, i32 %y), !dbg !129
+// CHECK:STDOUT:   %GenericArithmetic.call = call i32 @_CGenericArithmetic.Main.05b6fac56de70e47(ptr %x, i32 %y), !dbg !129
 // CHECK:STDOUT:   %GenericBitwise.call = call i32 @_CGenericBitwise.Main.389f443149430e18(ptr %x, i32 %y), !dbg !137
 // CHECK:STDOUT:   ret void, !dbg !140
 // CHECK:STDOUT: }
@@ -272,7 +272,7 @@ fn TestGeneric(a: Number, b: Number, ref c: Number, ref x: u32, y: u32) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CGenericArithmetic.Main.94d98573d649e32d(ptr %a, i32 %b) #0 !dbg !173 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CGenericArithmetic.Main.05b6fac56de70e47(ptr %a, i32 %b) #0 !dbg !173 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc73_13.2.temp = alloca i32, align 4, !dbg !192
 // CHECK:STDOUT:   %.loc73_23.2.temp = alloca i32, align 4, !dbg !194
@@ -585,7 +585,7 @@ fn TestGeneric(a: Number, b: Number, ref c: Number, ref x: u32, y: u32) {
 // CHECK:STDOUT: !169 = !DILocation(line: 61, column: 3, scope: !164)
 // CHECK:STDOUT: !171 = !DILocation(line: 60, column: 1, scope: !164)
 // CHECK:STDOUT: !172 = !{!165, !166}
-// CHECK:STDOUT: !173 = distinct !DISubprogram(name: "GenericArithmetic", linkageName: "_CGenericArithmetic.Main.94d98573d649e32d", scope: null, file: !4, line: 64, type: !131, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !202)
+// CHECK:STDOUT: !173 = distinct !DISubprogram(name: "GenericArithmetic", linkageName: "_CGenericArithmetic.Main.05b6fac56de70e47", scope: null, file: !4, line: 64, type: !131, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !202)
 // CHECK:STDOUT: !174 = !DILocalVariable(arg: 1, scope: !173, type: !6)
 // CHECK:STDOUT: !175 = !DILocalVariable(arg: 2, scope: !173, type: !6)
 // CHECK:STDOUT: !180 = !DILocation(line: 68, column: 3, scope: !173)

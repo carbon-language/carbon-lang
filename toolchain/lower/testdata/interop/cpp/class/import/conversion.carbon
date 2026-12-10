@@ -163,10 +163,10 @@ fn ConvertToValue(b: Cpp.IntB) {
 // CHECK:STDOUT: !39 = !DILocation(line: 20, column: 25, scope: !36)
 // CHECK:STDOUT: !42 = !DILocation(line: 19, column: 1, scope: !36)
 // CHECK:STDOUT: !43 = !{!37}
-// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.8258ec0c28705217", scope: null, file: !12, line: 32, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !50)
+// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.8258ec0c28705217", scope: null, file: !12, line: 28, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !50)
 // CHECK:STDOUT: !45 = !DILocalVariable(arg: 1, scope: !44, type: !23)
-// CHECK:STDOUT: !48 = !DILocation(line: 34, column: 5, scope: !44)
-// CHECK:STDOUT: !49 = !DILocation(line: 32, column: 1, scope: !44)
+// CHECK:STDOUT: !48 = !DILocation(line: 30, column: 5, scope: !44)
+// CHECK:STDOUT: !49 = !DILocation(line: 28, column: 1, scope: !44)
 // CHECK:STDOUT: !50 = !{!45}
 // CHECK:STDOUT: !51 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !52 = !{!"omnipotent char", !51, i64 0}

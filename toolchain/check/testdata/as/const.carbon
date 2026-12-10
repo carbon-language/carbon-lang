@@ -103,35 +103,35 @@ fn Use() {
 // CHECK:STDOUT:   %Init.type: type = fn_type @Init [concrete]
 // CHECK:STDOUT:   %Init: %Init.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.db8: type = ptr_type %X [concrete]
-// CHECK:STDOUT:   %const: type = const_type %X [concrete]
-// CHECK:STDOUT:   %pattern_type.dfd: type = pattern_type %const [concrete]
+// CHECK:STDOUT:   %const.435: type = const_type %X [concrete]
+// CHECK:STDOUT:   %pattern_type.dfd: type = pattern_type %const.435 [concrete]
 // CHECK:STDOUT:   %i.patt: %pattern_type.dfd = ref_binding_pattern i [concrete]
 // CHECK:STDOUT:   %i.var_patt: %pattern_type.dfd = var_pattern %i.patt [concrete]
 // CHECK:STDOUT:   %v.patt: %pattern_type.dfd = value_binding_pattern v [concrete]
-// CHECK:STDOUT:   %ptr.faf: type = ptr_type %const [concrete]
+// CHECK:STDOUT:   %ptr.faf: type = ptr_type %const.435 [concrete]
 // CHECK:STDOUT:   %pattern_type.7f7: type = pattern_type %ptr.faf [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type.7f7 = value_binding_pattern a [concrete]
-// CHECK:STDOUT:   %reference.var: ref %const = var_storage file.%reference.var_patt [concrete]
+// CHECK:STDOUT:   %reference.var: ref %const.435 = var_storage file.%reference.var_patt [concrete]
 // CHECK:STDOUT:   %addr.daa: %ptr.faf = addr_of %reference.var [concrete]
 // CHECK:STDOUT:   %b.patt: %pattern_type.7f7 = value_binding_pattern b [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Use() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %i.var: ref %const = var_storage %i.var_patt
+// CHECK:STDOUT:   %i.var: ref %const.435 = var_storage %i.var_patt
 // CHECK:STDOUT:   %Init.ref: %Init.type = name_ref Init, file.%Init.decl [concrete = constants.%Init]
-// CHECK:STDOUT:   %.loc14_3: ref %const = splice_block %i.var {}
+// CHECK:STDOUT:   %.loc14_3: ref %const.435 = splice_block %i.var {}
 // CHECK:STDOUT:   %Init.call: init %X to %.loc14_3 = call %Init.ref()
 // CHECK:STDOUT:   %X.ref.loc14_43: type = name_ref X, file.%X.decl [concrete = constants.%X]
-// CHECK:STDOUT:   %const.loc14_37: type = const_type %X.ref.loc14_43 [concrete = constants.%const]
-// CHECK:STDOUT:   %.loc14_34.1: init %const = as_compatible %Init.call
-// CHECK:STDOUT:   %.loc14_34.2: init %const = converted %Init.call, %.loc14_34.1
+// CHECK:STDOUT:   %const.loc14_37: type = const_type %X.ref.loc14_43 [concrete = constants.%const.435]
+// CHECK:STDOUT:   %.loc14_34.1: init %const.435 = as_compatible %Init.call
+// CHECK:STDOUT:   %.loc14_34.2: init %const.435 = converted %Init.call, %.loc14_34.1
 // CHECK:STDOUT:   assign %i.var, %.loc14_34.2
-// CHECK:STDOUT:   %.loc14_17: type = splice_block %const.loc14_17 [concrete = constants.%const] {
+// CHECK:STDOUT:   %.loc14_17: type = splice_block %const.loc14_17 [concrete = constants.%const.435] {
 // CHECK:STDOUT:     %X.ref.loc14_23: type = name_ref X, file.%X.decl [concrete = constants.%X]
-// CHECK:STDOUT:     %const.loc14_17: type = const_type %X.ref.loc14_23 [concrete = constants.%const]
+// CHECK:STDOUT:     %const.loc14_17: type = const_type %X.ref.loc14_23 [concrete = constants.%const.435]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %i: ref %const = wrapper_binding i, %i.var
+// CHECK:STDOUT:   %i: ref %const.435 = wrapper_binding i, %i.var
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %i.patt: %pattern_type.dfd = ref_binding_pattern i [concrete = constants.%i.patt]
 // CHECK:STDOUT:     %i.var_patt: %pattern_type.dfd = var_pattern %i.patt [concrete = constants.%i.var_patt]
@@ -139,26 +139,26 @@ fn Use() {
 // CHECK:STDOUT:   %value.global_ref: %X = global_ref @__global_init.%value
 // CHECK:STDOUT:   %value.ref: %X = name_ref value, %value.global_ref
 // CHECK:STDOUT:   %X.ref.loc15_42: type = name_ref X, file.%X.decl [concrete = constants.%X]
-// CHECK:STDOUT:   %const.loc15_36: type = const_type %X.ref.loc15_42 [concrete = constants.%const]
-// CHECK:STDOUT:   %.loc15_33.1: %const = as_compatible %value.ref
-// CHECK:STDOUT:   %.loc15_33.2: %const = converted %value.ref, %.loc15_33.1
-// CHECK:STDOUT:   %.loc15_17: type = splice_block %const.loc15_17 [concrete = constants.%const] {
+// CHECK:STDOUT:   %const.loc15_36: type = const_type %X.ref.loc15_42 [concrete = constants.%const.435]
+// CHECK:STDOUT:   %.loc15_33.1: %const.435 = as_compatible %value.ref
+// CHECK:STDOUT:   %.loc15_33.2: %const.435 = converted %value.ref, %.loc15_33.1
+// CHECK:STDOUT:   %.loc15_17: type = splice_block %const.loc15_17 [concrete = constants.%const.435] {
 // CHECK:STDOUT:     %X.ref.loc15_23: type = name_ref X, file.%X.decl [concrete = constants.%X]
-// CHECK:STDOUT:     %const.loc15_17: type = const_type %X.ref.loc15_23 [concrete = constants.%const]
+// CHECK:STDOUT:     %const.loc15_17: type = const_type %X.ref.loc15_23 [concrete = constants.%const.435]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %v: %const = wrapper_binding v, %.loc15_33.2
+// CHECK:STDOUT:   %v: %const.435 = wrapper_binding v, %.loc15_33.2
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %v.patt: %pattern_type.dfd = value_binding_pattern v [concrete = constants.%v.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %reference.ref: ref %X = name_ref reference, file.%reference [concrete = file.%reference.var]
 // CHECK:STDOUT:   %X.ref.loc16_49: type = name_ref X, file.%X.decl [concrete = constants.%X]
-// CHECK:STDOUT:   %const.loc16_43: type = const_type %X.ref.loc16_49 [concrete = constants.%const]
-// CHECK:STDOUT:   %.loc16_40.1: ref %const = as_compatible %reference.ref [concrete = constants.%reference.var]
-// CHECK:STDOUT:   %.loc16_40.2: ref %const = converted %reference.ref, %.loc16_40.1 [concrete = constants.%reference.var]
+// CHECK:STDOUT:   %const.loc16_43: type = const_type %X.ref.loc16_49 [concrete = constants.%const.435]
+// CHECK:STDOUT:   %.loc16_40.1: ref %const.435 = as_compatible %reference.ref [concrete = constants.%reference.var]
+// CHECK:STDOUT:   %.loc16_40.2: ref %const.435 = converted %reference.ref, %.loc16_40.1 [concrete = constants.%reference.var]
 // CHECK:STDOUT:   %addr: %ptr.faf = addr_of %.loc16_40.2 [concrete = constants.%addr.daa]
 // CHECK:STDOUT:   %.loc16_24: type = splice_block %ptr.loc16 [concrete = constants.%ptr.faf] {
 // CHECK:STDOUT:     %X.ref.loc16_23: type = name_ref X, file.%X.decl [concrete = constants.%X]
-// CHECK:STDOUT:     %const.loc16_17: type = const_type %X.ref.loc16_23 [concrete = constants.%const]
+// CHECK:STDOUT:     %const.loc16_17: type = const_type %X.ref.loc16_23 [concrete = constants.%const.435]
 // CHECK:STDOUT:     %ptr.loc16: type = ptr_type %const.loc16_17 [concrete = constants.%ptr.faf]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %a: %ptr.faf = wrapper_binding a, %addr
@@ -168,13 +168,13 @@ fn Use() {
 // CHECK:STDOUT:   %ptr.global_ref: %ptr.db8 = global_ref file.%ptr.loc9_8
 // CHECK:STDOUT:   %ptr.ref: %ptr.db8 = name_ref ptr, %ptr.global_ref
 // CHECK:STDOUT:   %X.ref.loc17_41: type = name_ref X, file.%X.decl [concrete = constants.%X]
-// CHECK:STDOUT:   %const.loc17_35: type = const_type %X.ref.loc17_41 [concrete = constants.%const]
+// CHECK:STDOUT:   %const.loc17_35: type = const_type %X.ref.loc17_41 [concrete = constants.%const.435]
 // CHECK:STDOUT:   %ptr.loc17_42: type = ptr_type %const.loc17_35 [concrete = constants.%ptr.faf]
 // CHECK:STDOUT:   %.loc17_32.1: %ptr.faf = as_compatible %ptr.ref
 // CHECK:STDOUT:   %.loc17_32.2: %ptr.faf = converted %ptr.ref, %.loc17_32.1
 // CHECK:STDOUT:   %.loc17_24: type = splice_block %ptr.loc17_24 [concrete = constants.%ptr.faf] {
 // CHECK:STDOUT:     %X.ref.loc17_23: type = name_ref X, file.%X.decl [concrete = constants.%X]
-// CHECK:STDOUT:     %const.loc17_17: type = const_type %X.ref.loc17_23 [concrete = constants.%const]
+// CHECK:STDOUT:     %const.loc17_17: type = const_type %X.ref.loc17_23 [concrete = constants.%const.435]
 // CHECK:STDOUT:     %ptr.loc17_24: type = ptr_type %const.loc17_17 [concrete = constants.%ptr.faf]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %b: %ptr.faf = wrapper_binding b, %.loc17_32.2
@@ -188,7 +188,7 @@ fn Use() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.2(%self.param: ref %X) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.3(%self.param: ref %const) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.3(%self.param: ref %const.435) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {
 // CHECK:STDOUT: !entry:
@@ -201,7 +201,7 @@ fn Use() {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %X: type = class_type @X [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
-// CHECK:STDOUT:   %const: type = const_type %X [concrete]
+// CHECK:STDOUT:   %const.435: type = const_type %X [concrete]
 // CHECK:STDOUT:   %Init.type: type = fn_type @Init [concrete]
 // CHECK:STDOUT:   %Init: %Init.type = struct_value () [concrete]
 // CHECK:STDOUT:   %pattern_type.6cb: type = pattern_type %X [concrete]
@@ -215,7 +215,7 @@ fn Use() {
 // CHECK:STDOUT:   %i.var: ref %X = var_storage %i.var_patt
 // CHECK:STDOUT:   %Init.ref: %Init.type = name_ref Init, file.%Init.decl [concrete = constants.%Init]
 // CHECK:STDOUT:   %.loc12_3: ref %X = splice_block %i.var {}
-// CHECK:STDOUT:   %Init.call: init %const to %.loc12_3 = call %Init.ref()
+// CHECK:STDOUT:   %Init.call: init %const.435 to %.loc12_3 = call %Init.ref()
 // CHECK:STDOUT:   %X.ref.loc12_31: type = name_ref X, file.%X.decl [concrete = constants.%X]
 // CHECK:STDOUT:   %.loc12_28.1: init %X = as_compatible %Init.call
 // CHECK:STDOUT:   %.loc12_28.2: init %X = converted %Init.call, %.loc12_28.1
@@ -226,8 +226,8 @@ fn Use() {
 // CHECK:STDOUT:     %i.patt: %pattern_type.6cb = ref_binding_pattern i [concrete = constants.%i.patt]
 // CHECK:STDOUT:     %i.var_patt: %pattern_type.6cb = var_pattern %i.patt [concrete = constants.%i.var_patt]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %value.global_ref: %const = global_ref @__global_init.%value
-// CHECK:STDOUT:   %value.ref: %const = name_ref value, %value.global_ref
+// CHECK:STDOUT:   %value.global_ref: %const.435 = global_ref @__global_init.%value
+// CHECK:STDOUT:   %value.ref: %const.435 = name_ref value, %value.global_ref
 // CHECK:STDOUT:   %X.ref.loc13_30: type = name_ref X, file.%X.decl [concrete = constants.%X]
 // CHECK:STDOUT:   %.loc13_27.1: %X = as_compatible %value.ref
 // CHECK:STDOUT:   %.loc13_27.2: %X = converted %value.ref, %.loc13_27.1

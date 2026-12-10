@@ -427,10 +427,10 @@ void delete_new_Base() {
 // CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !31)
 // CHECK:STDOUT: !70 = !DILocation(line: 19, column: 3, scope: !68)
 // CHECK:STDOUT: !71 = !{!69}
-// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.644591d9c591bb2d", scope: null, file: !21, line: 32, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !78)
+// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.644591d9c591bb2d", scope: null, file: !21, line: 28, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !78)
 // CHECK:STDOUT: !73 = !DILocalVariable(arg: 1, scope: !72, type: !31)
-// CHECK:STDOUT: !76 = !DILocation(line: 34, column: 5, scope: !72)
-// CHECK:STDOUT: !77 = !DILocation(line: 32, column: 1, scope: !72)
+// CHECK:STDOUT: !76 = !DILocation(line: 30, column: 5, scope: !72)
+// CHECK:STDOUT: !77 = !DILocation(line: 28, column: 1, scope: !72)
 // CHECK:STDOUT: !78 = !{!73}
 // CHECK:STDOUT: !79 = !{!"p1 _ZTS1A", !2, i64 0}
 // CHECK:STDOUT: !80 = !{!79, !79, i64 0}
