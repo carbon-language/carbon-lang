@@ -464,7 +464,7 @@ static auto TryGetDestroyFormatFromKind(SemIR::InstKind type)
     case SemIR::SpecificConstant::Kind:
       return DestroyFormat::Trivial;
 
-    // Types that don't have values don't have destruction
+    // Types that don't have objects don't have destruction.
     case SemIR::AssociatedEntityType::Kind:
     case SemIR::FunctionTypeWithSelfType::Kind:
     case SemIR::GenericInterfaceType::Kind:
