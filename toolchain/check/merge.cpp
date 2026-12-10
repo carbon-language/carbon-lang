@@ -242,10 +242,6 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
   pattern_stack.push_back({.prev_id = orig_prev_param_pattern_id,
                            .new_id = orig_new_param_pattern_id});
 
-  // When `self_type_override_id` is specified, we need to disable type checking
-  // as soon as we determine this is a `self` parameter, and that decision needs
-  // to persist across the handling of any subpatterns.
-  bool check_type = true;
   do {
     auto patterns = pattern_stack.pop_back_val();
     // Typically the new decl (redecl) is a local instruction and we can just
@@ -267,8 +263,20 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
     // Conditionally checks for and diagnoses a type mismatch between the old
     // and new parameter patterns. Returns false if a mismatch was found.
     auto check_for_type_mismatch_with = [&](SemIR::TypeId prev_param_type_id) {
-      if (check_type && !context.types().AreEqualAcrossDeclarations(
-                            new_param_pattern.type_id(), prev_param_type_id)) {
+      if (!context.types().AreEqualAcrossDeclarations(
+              new_param_pattern.type_id(), prev_param_type_id)) {
+        // Template types may not have enough information to compare
+        // successfully, so we fall back to syntax comparison between the decls
+        // for those.
+        auto prev_type_dep = context.constant_values().GetDependence(
+            context.types().GetConstantId(prev_param_type_id));
+        auto new_type_dep = context.constant_values().GetDependence(
+            context.types().GetConstantId(new_param_pattern.type_id()));
+        if (prev_type_dep == SemIR::ConstantDependence::Template &&
+            new_type_dep == SemIR::ConstantDependence::Template) {
+          return true;
+        }
+
         if (diagnose) {
           CARBON_DIAGNOSTIC(
               RedeclParamDiffersType, Error,
