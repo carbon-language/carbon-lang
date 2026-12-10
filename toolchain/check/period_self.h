@@ -66,14 +66,11 @@ auto ThawPeriodSelf(Context& context, SemIR::LocId loc_id,
 // prevents substituting `.Self` while inside the construction of a facet type,
 // but this is used to enable comparison between the instructions and other
 // frozen instructions inside the construction of a facet type.
-//
-// Pass `false` for `substing_full_facet_type` when a facet type is broken apart
-// and substituted piecewise.
 auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
-                      SemIR::ConstantId const_id,
-                      bool substing_full_facet_type = true)
-    -> SemIR::ConstantId;
+                      SemIR::ConstantId const_id) -> SemIR::ConstantId;
 
+auto GetWhereStackRewriteTarget(Context& context, SemIR::RewriteTarget rewrite)
+    -> Context::WhereStackEntry::Target;
 auto TryGetWhereStackRewriteTarget(Context& context,
                                    SemIR::ImplWitnessAccess access)
     -> std::optional<Context::WhereStackEntry::Target>;

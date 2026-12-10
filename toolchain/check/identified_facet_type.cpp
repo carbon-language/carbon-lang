@@ -12,7 +12,9 @@
 #include "toolchain/check/generic.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/subst.h"
+#include "toolchain/check/type.h"
 #include "toolchain/sem_ir/specific_interface.h"
+#include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
 
@@ -202,14 +204,39 @@ auto IdentifiedFacetType::EvaluateImplWitnessesToGetImplAsTarget(
   return ImplAsTarget(std::move(targets));
 }
 
+// Replace RewriteTargets with ImplWitnessAccess when pulling
+// evaluated/substituted constraints out of an IdentifiedFacetType.
+static auto EvalAndAccessRewriteTarget(Context& context, SemIR::LocId loc_id,
+                                       SemIR::ConstantId const_id)
+    -> SemIR::ConstantId {
+  if (auto rewrite =
+          context.constant_values().TryGetInstAs<SemIR::RewriteTarget>(
+              const_id)) {
+    auto payload =
+        context.insts().GetAs<SemIR::RewriteTargetPayload>(rewrite->payload_id);
+    auto witness_const_id = EvalOrAddInst<SemIR::IdentifiedWitness>(
+        context, loc_id,
+        {.type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+         .query_self_inst_id = payload.query_self_inst_id,
+         .query_specific_interface_id = payload.query_specific_interface_id});
+    auto witness_id = context.constant_values().GetInstId(witness_const_id);
+    return EvalOrAddInst<SemIR::ImplWitnessAccess>(context, loc_id,
+                                                   {.type_id = rewrite->type_id,
+                                                    .witness_id = witness_id,
+                                                    .index = rewrite->index});
+  }
+  return const_id;
+}
+
 auto ConstantWithIdentifiedWitnesses::EvaluateIdentifiedWitnesses(
     Context& context, SemIR::LocId loc_id) const -> SemIR::ConstantId {
   if (context.eval_impl_lookup_to_identified_witness()) {
     return const_id_;
   }
   EvaluateSubstCallbacks callbacks(&context, loc_id);
+  auto const_id = EvalAndAccessRewriteTarget(context, loc_id, const_id_);
   auto inst_id = SubstInst(
-      context, context.constant_values().GetInstId(const_id_), callbacks);
+      context, context.constant_values().GetInstId(const_id), callbacks);
   return context.constant_values().Get(inst_id);
 }
 
@@ -226,8 +253,9 @@ auto ConstantWithIdentifiedWitnesses::SubstIdentifiedWitnesses(
                "SubstIdentifiedWitnesses called during identify");
 
   EvaluateSubstCallbacks subst_callbacks(&context, loc_id, &callbacks);
+  auto const_id = EvalAndAccessRewriteTarget(context, loc_id, const_id_);
   auto inst_id = SubstInst(
-      context, context.constant_values().GetInstId(const_id_), subst_callbacks);
+      context, context.constant_values().GetInstId(const_id), subst_callbacks);
   return context.constant_values().Get(inst_id);
 }
 

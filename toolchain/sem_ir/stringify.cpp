@@ -1383,6 +1383,47 @@ class Stringifier {
     }
   }
 
+  auto StringifyInst(InstId /*inst_id*/, RewriteTarget inst) -> void {
+    auto payload =
+        sem_ir_->insts().GetAs<RewriteTargetPayload>(inst.payload_id);
+
+    auto specific_interface =
+        sem_ir_->specific_interfaces().Get(payload.query_specific_interface_id);
+
+    const auto& interface =
+        sem_ir_->interfaces().Get(specific_interface.interface_id);
+    if (!interface.associated_entities_id.has_value()) {
+      step_stack_->Push(".(TODO: element ", inst.index, " in incomplete ",
+                        interface.name_id, ")");
+    } else {
+      auto entities =
+          sem_ir_->inst_blocks().Get(interface.associated_entities_id);
+      size_t index = inst.index.index;
+      CARBON_CHECK(index < entities.size(), "Access out of bounds.");
+      auto entity_inst_id = entities[index];
+      step_stack_->PushString(")");
+      step_stack_->PushResumeQualfiedNames();
+      PushAssociatedEntityName(entity_inst_id);
+      // Don't qualify names after the `.` operator, until the closing `)`.
+      step_stack_->PushStopQualfiedNames();
+      step_stack_->Push(".");
+      step_stack_->Push(
+          StepStack::EntityNameItem{interface, specific_interface.specific_id});
+      step_stack_->Push(".(");
+    }
+
+    bool is_period_self = false;
+    if (auto sym_name = sem_ir_->insts().TryGetAs<SymbolicBinding>(
+            payload.query_self_inst_id)) {
+      auto name_id =
+          sem_ir_->entity_names().Get(sym_name->entity_name_id).name_id;
+      is_period_self = (name_id == NameId::PeriodSelf);
+    }
+    if (!is_period_self) {
+      step_stack_->PushInstId(payload.query_self_inst_id);
+    }
+  }
+
   auto StringifyInst(InstId /*inst_id*/, ImportRefUnloaded inst) -> void {
     if (inst.entity_name_id.has_value()) {
       step_stack_->PushEntityNameId(inst.entity_name_id);

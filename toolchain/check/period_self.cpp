@@ -538,13 +538,22 @@ auto ThawPeriodSelf(Context& context, SemIR::LocId loc_id,
 }
 
 auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
-                      SemIR::ConstantId const_id, bool substing_full_facet_type)
-    -> SemIR::ConstantId {
+                      SemIR::ConstantId const_id) -> SemIR::ConstantId {
   FreezeAndThawCallbacks callbacks(&context, loc_id, /*match_frozen=*/false,
-                                   substing_full_facet_type);
+                                   /*is_initial_subst_inst=*/true);
   auto inst_id = SubstInst(
       context, context.constant_values().GetInstId(const_id), callbacks);
   return context.constant_values().Get(inst_id);
+}
+
+auto GetWhereStackRewriteTarget(Context& context, SemIR::RewriteTarget rewrite)
+    -> Context::WhereStackEntry::Target {
+  auto payload =
+      context.insts().GetAs<SemIR::RewriteTargetPayload>(rewrite.payload_id);
+  return Context::WhereStackEntry::Target{
+      .period_self = context.constant_values().Get(payload.query_self_inst_id),
+      .interface = payload.query_specific_interface_id,
+      .index = rewrite.index};
 }
 
 auto TryGetWhereStackRewriteTarget(Context& context,
@@ -560,6 +569,11 @@ auto TryGetWhereStackRewriteTarget(Context& context,
       break;
     }
     case CARBON_KIND(SemIR::LookupImplWitness witness): {
+      self = witness.query_self_inst_id;
+      interface = witness.query_specific_interface_id;
+      break;
+    }
+    case CARBON_KIND(SemIR::IdentifiedWitness witness): {
       self = witness.query_self_inst_id;
       interface = witness.query_specific_interface_id;
       break;

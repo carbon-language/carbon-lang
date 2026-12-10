@@ -284,7 +284,8 @@ class TypeCompleter {
              SemIR::AutoType, SemIR::BoundMethodType, SemIR::CharLiteralType,
              SemIR::ErrorInst, SemIR::FacetType, SemIR::FloatLiteralType,
              SemIR::FormType, SemIR::IntLiteralType, SemIR::NamespaceType,
-             SemIR::PatternType, SemIR::SpecificFunctionType, SemIR::VtableType,
+             SemIR::PatternType, SemIR::RewriteTargetPayloadType,
+             SemIR::SpecificFunctionType, SemIR::VtableType,
              SemIR::WitnessType>())
   auto BuildInfoForInst(SemIR::TypeId type_id, InstT /*inst*/) const
       -> SemIR::CompleteTypeInfo {
@@ -365,6 +366,10 @@ class TypeCompleter {
 
   auto BuildInfoForInst(SemIR::TypeId /*type_id*/,
                         SemIR::ImplWitnessAccess inst) const
+      -> SemIR::CompleteTypeInfo;
+
+  auto BuildInfoForInst(SemIR::TypeId /*type_id*/,
+                        SemIR::RewriteTarget inst) const
       -> SemIR::CompleteTypeInfo;
 
   template <typename InstT>
@@ -883,6 +888,13 @@ auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
   return MakeDependentTypeInfo(type_id);
 }
 
+auto TypeCompleter::BuildInfoForInst(SemIR::TypeId type_id,
+                                     SemIR::RewriteTarget /*inst*/) const
+    -> SemIR::CompleteTypeInfo {
+  // The type is dependent on the targeted associated constant.
+  return MakeDependentTypeInfo(type_id);
+}
+
 // Builds and returns the value representation for the given type. All nested
 // types, as found by AddNestedIncompleteTypes, are known to be complete.
 auto TypeCompleter::BuildInfo(SemIR::TypeId type_id, SemIR::Inst inst) const
@@ -1116,9 +1128,7 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
     if (facet_type_extends) {
       auto rewrite_as_constants =
           [&](auto rewrite) -> IdentifiedFacetType::Rewrite {
-        return {context.constant_values().Get(
-                    GetImplWitnessAccessWithoutSubstitution(context.sem_ir(),
-                                                            rewrite.lhs_id)),
+        return {context.constant_values().Get(rewrite.lhs_id),
                 context.constant_values().Get(rewrite.rhs_id)};
       };
       llvm::append_range(
@@ -1127,9 +1137,7 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
     } else {
       auto rewrite_as_constants =
           [&](auto rewrite) -> IdentifiedFacetType::Equivalent {
-        return {context.constant_values().Get(
-                    GetImplWitnessAccessWithoutSubstitution(context.sem_ir(),
-                                                            rewrite.lhs_id)),
+        return {context.constant_values().Get(rewrite.lhs_id),
                 context.constant_values().Get(rewrite.rhs_id)};
       };
       llvm::append_range(

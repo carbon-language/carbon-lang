@@ -261,10 +261,22 @@ auto EvalConstantInst(Context& /*context*/, SemIR::IdentifiedWitness inst)
 
 auto EvalConstantInst(Context& context, SemIR::ImplSelfWitness inst)
     -> ConstantEvalResult {
-  // Canonicalize the self in the same way as LookupImplWitness.
+  // Canonicalize the self in the same way as LookupImplWitness so that we can
+  // compare them.
   inst.period_self = context.constant_values().GetInstId(
       GetCanonicalQuerySelfForLookupImplWitness(
           context, context.constant_values().Get(inst.period_self), nullptr));
+  return ConstantEvalResult::NewSamePhase(inst);
+}
+
+auto EvalConstantInst(Context& context, SemIR::RewriteTargetPayload inst)
+    -> ConstantEvalResult {
+  // Canonicalize the self in the same way as LookupImplWitness so that we can
+  // compare them.
+  inst.query_self_inst_id = context.constant_values().GetInstId(
+      GetCanonicalQuerySelfForLookupImplWitness(
+          context, context.constant_values().Get(inst.query_self_inst_id),
+          nullptr));
   return ConstantEvalResult::NewSamePhase(inst);
 }
 
@@ -329,7 +341,7 @@ static auto TryFindValueInRewriteConstraints(
   // can evaluate to the RHS of that rewrite.
   for (auto rewrite : access_identified.rewrites()) {
     auto rewrite_lhs_access =
-        context.constant_values().TryGetInstAs<SemIR::ImplWitnessAccess>(
+        context.constant_values().TryGetInstAs<SemIR::RewriteTarget>(
             rewrite.lhs.RawValue());
     if (!rewrite_lhs_access) {
       continue;
@@ -338,8 +350,9 @@ static auto TryFindValueInRewriteConstraints(
       continue;
     }
 
-    auto rewrite_lhs_witness = context.insts().GetAs<SemIR::IdentifiedWitness>(
-        rewrite_lhs_access->witness_id);
+    auto rewrite_lhs_payload =
+        context.insts().GetAs<SemIR::RewriteTargetPayload>(
+            rewrite_lhs_access->payload_id);
 
     // The LHS of a rewrite can be an arbitrary type. For example:
     // ```
@@ -375,7 +388,7 @@ static auto TryFindValueInRewriteConstraints(
     // ImplWitnessAccess. But we should also be searching facets in the specific
     // interfaces that would be part of the type structure. That is, we should
     // match the search in `CollectFacetWitnessSources()`.
-    auto rewrite_lhs_self = rewrite_lhs_witness.query_self_inst_id;
+    auto rewrite_lhs_self = rewrite_lhs_payload.query_self_inst_id;
     bool mismatching_qualifier = false;
     for (auto qualifier : access_qualifiers) {
       auto rewrite_lhs_access =
@@ -416,7 +429,7 @@ static auto TryFindValueInRewriteConstraints(
     auto rewrite_lhs_interface = EvaluateIdentifiedWitnesses(
         context, loc_id,
         context.specific_interfaces().Get(
-            rewrite_lhs_witness.query_specific_interface_id));
+            rewrite_lhs_payload.query_specific_interface_id));
 
     if (rewrite_lhs_interface !=
         context.specific_interfaces().Get(specific_interface_id)) {
@@ -481,19 +494,23 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       context.emitter().Emit(inst_id, ImplAccessMemberBeforeSet);
       return ConstantEvalResult::Error;
     }
+    case SemIR::LookupImplWitness::Kind:
     case SemIR::ImplSelfWitness::Kind: {
-      if (!context.where_stack().empty()) {
-        if (auto target = TryGetWhereStackRewriteTarget(context, inst)) {
-          if (auto result =
-                  context.where_stack().Peek().rewrites.Lookup(*target)) {
-            return ConstantEvalResult::Existing(
-                context.constant_values().Get(result.value()));
+      auto destructure_witness = [&](SemIR::InstId witness_id) {
+        CARBON_KIND_SWITCH(context.insts().Get(witness_id)) {
+          case CARBON_KIND(SemIR::LookupImplWitness witness): {
+            return std::make_pair(witness.query_self_inst_id,
+                                  witness.query_specific_interface_id);
           }
+          case CARBON_KIND(SemIR::ImplSelfWitness witness): {
+            return std::make_pair(witness.period_self,
+                                  witness.specific_interface_id);
+          }
+          default:
+            CARBON_FATAL("unexpected witness {0}",
+                         context.insts().Get(witness_id));
         }
-      }
-      break;
-    }
-    case CARBON_KIND(SemIR::LookupImplWitness witness): {
+      };
       // If the witness is symbolic but has a self type that is a FacetType, it
       // can pull rewrite values from the self's facet type. If the access is
       // for one of those rewrites, evaluate to the RHS of the rewrite.
@@ -502,20 +519,19 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       // look for a rewrite constraint that provides the value for .Z1. But if
       // we don't find it, we try .X1 and .Self.
       llvm::SmallVector<SemIR::ImplWitnessAccess> access_qualifiers;
-      auto search_facet = witness.query_self_inst_id;
+      auto [search_facet, search_interface] =
+          destructure_witness(inst.witness_id);
       while (true) {
         auto const_id = TryFindValueInRewriteConstraints(
-            context, SemIR::LocId(inst_id), access_qualifiers,
-            witness.query_specific_interface_id, inst.index, search_facet);
+            context, SemIR::LocId(inst_id), access_qualifiers, search_interface,
+            inst.index, search_facet);
         if (const_id.has_value()) {
           return ConstantEvalResult::Existing(const_id);
         }
         if (auto access = context.insts().TryGetAs<SemIR::ImplWitnessAccess>(
                 search_facet)) {
-          auto witness = context.insts().GetAs<SemIR::LookupImplWitness>(
-              access->witness_id);
           access_qualifiers.push_back(*access);
-          search_facet = witness.query_self_inst_id;
+          search_facet = destructure_witness(access->witness_id).first;
         } else {
           break;
         }
@@ -536,13 +552,6 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       break;
   }
   return ConstantEvalResult::NewSamePhase(inst);
-}
-
-auto EvalConstantInst(Context& context,
-                      SemIR::ImplWitnessAccessSubstituted inst)
-    -> ConstantEvalResult {
-  return ConstantEvalResult::Existing(
-      context.constant_values().Get(inst.value_id));
 }
 
 auto EvalConstantInst(Context& context,
