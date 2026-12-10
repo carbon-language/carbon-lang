@@ -246,6 +246,7 @@ static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
               .non_owning_decl_id = SemIR::InstId::None,
               // Set by `MakeFunctionDecl`.
               .first_owning_decl_id = SemIR::InstId::None,
+              .return_specifier_node_id = signature.return_specifier_node_id,
           },
           {
               .call_param_patterns_id = match_results.call_param_patterns_id,

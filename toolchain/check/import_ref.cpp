@@ -1563,6 +1563,7 @@ static auto GetIncompleteLocalEntityBase(
       .first_owning_decl_id = import_base.first_owning_decl_id.has_value()
                                   ? decl_id
                                   : SemIR::InstId::None,
+      .return_specifier_node_id = Parse::NodeId::None,
   };
 }
 

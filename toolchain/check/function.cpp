@@ -249,6 +249,7 @@ auto MakeGeneratedFunctionDecl(Context& context, SemIR::LocId loc_id,
               .non_owning_decl_id = SemIR::InstId::None,
               // Set by `MakeFunctionDecl`.
               .first_owning_decl_id = SemIR::InstId::None,
+              .return_specifier_node_id = Parse::NodeId::None,
           },
           {
               .call_param_patterns_id = insts.call_param_patterns_id,
@@ -371,13 +372,18 @@ auto CheckFunctionTypeMatches(Context& context,
                               const SemIR::Function& prev_function,
                               SemIR::SpecificId prev_specific_id,
                               bool check_syntax, bool diagnose) -> bool {
-  if (!CheckRedeclParamsMatch(context, DeclParams(new_function),
-                              DeclParams(prev_function), prev_specific_id,
-                              diagnose, check_syntax)) {
+  auto new_entity = DeclParams(new_function);
+  auto prev_entity = DeclParams(prev_function);
+  if (!CheckRedeclParamsMatch(context, new_entity, prev_entity,
+                              prev_specific_id, diagnose, check_syntax)) {
     return false;
   }
   if (!CheckFunctionReturnTypeMatches(context, new_function, prev_function,
                                       prev_specific_id, diagnose)) {
+    return false;
+  }
+  if (check_syntax && !CheckRedeclReturnSyntaxMatches(context, new_entity,
+                                                      prev_entity, diagnose)) {
     return false;
   }
   if (!CheckFunctionEvaluationModeMatches(context, new_function, prev_function,
