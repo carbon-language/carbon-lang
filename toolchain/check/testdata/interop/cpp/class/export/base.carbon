@@ -82,6 +82,8 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 // TODO: Add a way to give a class a virtual destructor without C++ interop.
+// TODO: The error message doesn't indicate the problem is with the base
+// class, it should include that information if possible.
 inline Cpp '''
 struct VirtualDestructor {
   virtual ~VirtualDestructor() {}
