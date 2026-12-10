@@ -538,10 +538,9 @@ auto ThawPeriodSelf(Context& context, SemIR::LocId loc_id,
 }
 
 auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
-                      SemIR::ConstantId const_id, bool substing_full_facet_type)
-    -> SemIR::ConstantId {
+                      SemIR::ConstantId const_id) -> SemIR::ConstantId {
   FreezeAndThawCallbacks callbacks(&context, loc_id, /*match_frozen=*/false,
-                                   substing_full_facet_type);
+                                   /*is_initial_subst_inst=*/true);
   auto inst_id = SubstInst(
       context, context.constant_values().GetInstId(const_id), callbacks);
   return context.constant_values().Get(inst_id);
