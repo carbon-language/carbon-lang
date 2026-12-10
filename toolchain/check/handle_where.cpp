@@ -143,11 +143,14 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
     // already been handled, so we need to freeze them again here.
     for (const auto& rewrite : base_declared_facet_type.rewrite_constraints) {
       if (rewrite.lhs_id != SemIR::ErrorInst::InstId) {
+        // Use `substing_full_facet_type=false` because we're substituting into
+        // individual constraints of the base facet type.
         auto frozen_access =
             FreezePeriodSelf(context, node_id,
                              context.constant_values().Get(
                                  GetImplWitnessAccessWithoutSubstitution(
-                                     context.sem_ir(), rewrite.lhs_id)));
+                                     context.sem_ir(), rewrite.lhs_id)),
+                             /*substing_full_facet_type=*/false);
         if (auto access =
                 context.constant_values()
                     .TryGetInstAs<SemIR::ImplWitnessAccess>(frozen_access)) {
@@ -172,8 +175,10 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
       auto type_const_id =
           GetInterfaceType(context, impls.interface_id, impls.specific_id)
               .AsConstantId();
-      auto type_frozen_const_id =
-          FreezePeriodSelf(context, node_id, type_const_id);
+      // Use `substing_full_facet_type=false` because we're substituting into
+      // individual constraints of the base facet type.
+      auto type_frozen_const_id = FreezePeriodSelf(
+          context, node_id, type_const_id, /*substing_full_facet_type=*/false);
       context.where_stack().Peek().impls.push_back(
           {.self_const_id = self_frozen_const_id,
            .facet_type_const_id = type_frozen_const_id});
@@ -185,8 +190,10 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
           GetNamedConstraintType(context, impls.named_constraint_id,
                                  impls.specific_id)
               .AsConstantId();
-      auto type_frozen_const_id =
-          FreezePeriodSelf(context, node_id, type_const_id);
+      // Use `substing_full_facet_type=false` because we're substituting into
+      // individual constraints of the base facet type.
+      auto type_frozen_const_id = FreezePeriodSelf(
+          context, node_id, type_const_id, /*substing_full_facet_type=*/false);
       context.where_stack().Peek().impls.push_back(
           {.self_const_id = self_frozen_const_id,
            .facet_type_const_id = type_frozen_const_id});
@@ -194,14 +201,18 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
     for (const auto& type_impls :
          base_declared_facet_type.type_impls_interfaces) {
       auto self_const_id = context.constant_values().Get(type_impls.self_type);
-      auto self_frozen_const_id =
-          FreezePeriodSelf(context, node_id, self_const_id);
+      // Use `substing_full_facet_type=false` because we're substituting into
+      // individual constraints of the base facet type.
+      auto self_frozen_const_id = FreezePeriodSelf(
+          context, node_id, self_const_id, /*substing_full_facet_type=*/false);
       auto type_const_id =
           GetInterfaceType(context, type_impls.specific_interface.interface_id,
                            type_impls.specific_interface.specific_id)
               .AsConstantId();
-      auto type_frozen_const_id =
-          FreezePeriodSelf(context, node_id, type_const_id);
+      // Use `substing_full_facet_type=false` because we're substituting into
+      // individual constraints of the base facet type.
+      auto type_frozen_const_id = FreezePeriodSelf(
+          context, node_id, type_const_id, /*substing_full_facet_type=*/false);
       context.where_stack().Peek().impls.push_back(
           {.self_const_id = self_frozen_const_id,
            .facet_type_const_id = type_frozen_const_id});
@@ -209,15 +220,19 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
     for (const auto& type_impls :
          base_declared_facet_type.type_impls_named_constraints) {
       auto self_const_id = context.constant_values().Get(type_impls.self_type);
-      auto self_frozen_const_id =
-          FreezePeriodSelf(context, node_id, self_const_id);
+      // Use `substing_full_facet_type=false` because we're substituting into
+      // individual constraints of the base facet type.
+      auto self_frozen_const_id = FreezePeriodSelf(
+          context, node_id, self_const_id, /*substing_full_facet_type=*/false);
       auto type_const_id =
           GetNamedConstraintType(
               context, type_impls.specific_named_constraint.named_constraint_id,
               type_impls.specific_named_constraint.specific_id)
               .AsConstantId();
-      auto type_frozen_const_id =
-          FreezePeriodSelf(context, node_id, type_const_id);
+      // Use `substing_full_facet_type=false` because we're substituting into
+      // individual constraints of the base facet type.
+      auto type_frozen_const_id = FreezePeriodSelf(
+          context, node_id, type_const_id, /*substing_full_facet_type=*/false);
       context.where_stack().Peek().impls.push_back(
           {.self_const_id = self_frozen_const_id,
            .facet_type_const_id = type_frozen_const_id});
@@ -550,7 +565,10 @@ static auto ThawPeriodSelfInRequirements(Context& context, SemIR::LocId loc_id,
   llvm::SmallVector<SemIR::InstId> ids(
       context.inst_blocks().Get(requirements_id));
   for (SemIR::InstId& inst_id : ids) {
-    auto subst_id = ThawPeriodSelf(context, loc_id, inst_id);
+    // Use `substing_full_facet_type=false` because we're substituting into
+    // individual constraints of the resulting facet type.
+    auto subst_id = ThawPeriodSelf(context, loc_id, inst_id,
+                                   /*substing_full_facet_type=*/false);
     if (subst_id != inst_id) {
       changed = true;
       inst_id = subst_id;

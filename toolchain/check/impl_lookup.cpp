@@ -294,7 +294,10 @@ static auto ThawPeriodSelfInRequiredImpl(Context& context, SemIR::LocId loc_id,
                                          SemIR::SpecificInterface interface)
     -> std::pair<SemIR::ConstantId, SemIR::SpecificInterface> {
   auto self_inst_id = context.constant_values().GetInstId(self_facet);
-  self_inst_id = ThawPeriodSelf(context, loc_id, self_inst_id);
+  // Use `substing_full_facet_type=false` because we're substituting into
+  // individual constraints of a facet type.
+  self_inst_id = ThawPeriodSelf(context, loc_id, self_inst_id,
+                                /*substing_full_facet_type=*/false);
   self_facet = context.constant_values().Get(self_inst_id);
 
   if (interface.specific_id.has_value()) {
@@ -302,7 +305,8 @@ static auto ThawPeriodSelfInRequiredImpl(Context& context, SemIR::LocId loc_id,
     llvm::SmallVector<SemIR::InstId> args(
         context.inst_blocks().Get(specific.args_id));
     for (auto& arg_id : args) {
-      arg_id = ThawPeriodSelf(context, loc_id, arg_id);
+      arg_id = ThawPeriodSelf(context, loc_id, arg_id,
+                              /*substing_full_facet_type=*/false);
     }
     interface.specific_id =
         MakeSpecific(context, loc_id, specific.generic_id, args);

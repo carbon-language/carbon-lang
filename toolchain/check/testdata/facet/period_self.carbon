@@ -943,7 +943,7 @@ interface Z(T: type);
 // CHECK:STDERR:
 fn F(generic _: C(Z(.Self))) {}
 
-// --- fail_todo_period_self_in_interface_generic_argument.carbon
+// --- fail_period_self_in_interface_generic_argument.carbon
 library "[[@TEST_NAME]]";
 
 interface Z {
@@ -952,21 +952,28 @@ interface Z {
 interface Y(T: type) {
   // The type here is `Z where .Z1 = ()` with a thawed `.Self` in the access of `.Z1`.
   let Y1: Z where .Z1 = ();
-  // The type here ends up being `Z where .Z1 = ()` with a frozen `.Self` in the
-  // access of `.Z1`. So it can't convert to the type of `Y1`, which is a bug.
+  // If freezing `.Self` recurses into nested `where` facet types, the type here
+  // ends up being `Z where .Z1 = ()` with a frozen `.Self` in the access of
+  // `.Z1`, which would fail to convert to the type of `Y1`.
   eval fn YF() -> T;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_todo_period_self_in_interface_generic_argument.carbon:[[@LINE+9]]:44
-// CHECK:STDERR: ->     │ impl () as Y(Z where .Z1 = ()) where .Y1 = .YF() {}
-// CHECK:STDERR:        ·                                            ━━┳━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-// CHECK:STDERR:        · ┃ error: cannot convert type `.(Y(Z where .(Z.Z1) = ()).YF)()` that implements
-// CHECK:STDERR:        · ┃        `Z where .(Z.Z1) = ()` into type implementing `Z where .(Z.Z1) = ()`
-// CHECK:STDERR:        · ┃        [ConversionFailureFacetToFacet]
+// We don't get an error that .YF() can't convert to .Y1. But we do find
+// a where expression on the RHS of a where expression.
+// CHECK:STDERR:        ╭─┤ fail_period_self_in_interface_generic_argument.carbon:[[@LINE+13]]:49
+// CHECK:STDERR: ->     │ fn F(generic _: Y(Z where .Z1 = ()) where .Y1 = .YF());
+// CHECK:STDERR:        ·                 ────────────┬────────────       ┳━━━━
+// CHECK:STDERR:        ·                             │                   ┗━━┫ error: found `where`
+// CHECK:STDERR:        ·                             │                      ┃        expression nested on
+// CHECK:STDERR:        ·                             │                      ┃        the right-hand side
+// CHECK:STDERR:        ·                             │                      ┃        of `where`
+// CHECK:STDERR:        ·                             │                      ┃        [NestedWhereInsideWhere]
+// CHECK:STDERR:        ·                             ╰────────────────────────┤ on right-hand side of
+// CHECK:STDERR:        ·                                                      │ `where` here
+// CHECK:STDERR:        ·                                                      │ [NestedWhereInsideWhereOuterNote]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-impl () as Y(Z where .Z1 = ()) where .Y1 = .YF() {}
+fn F(generic _: Y(Z where .Z1 = ()) where .Y1 = .YF());
 
 // --- period_self_in_function_generic_argument.carbon
 library "[[@TEST_NAME]]";
@@ -1399,6 +1406,29 @@ fn F(generic _: Z where .Z1 = () and .Z2 = NeedY(.Self)) {}
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn G(generic _: Z where .Z1 = {} and .Z2 = NeedY(.Self)) {}
+
+// --- subst_period_self_in_types.carbon
+library "[[@TEST_NAME]]";
+
+interface X(U: type) {}
+interface Y(U: type, x: X(U)) {}
+interface Z {
+  let Z1: type;
+}
+
+fn F(generic T: Z where .Self impls X(.Self) and .Z1 = Y(.Self, .Self),
+     generic U: Y(T, T)) {
+  // The value of .Z1 is `Y(.Self, .Self as X(.Self))`. Notably this encodes
+  // `X(.Self)` into the _type_ of a FacetValue in the specific of `Y`.
+  //
+  // When we identify `T.(Z.Z1)` we need to find the `.Self` everywhere in
+  // the specific of `Y` including in the FacetValue's type, or the specific
+  // won't match `Y(T, T)` and this conversion will fail.
+  //
+  // The same is true if we don't thaw the `.Self` everywhere, as that also
+  // prevents replacement during identify.
+  U as T.(Z.Z1);
+}
 
 // CHECK:STDOUT: --- period_self_param.carbon = $period_self_param
 // CHECK:STDOUT:
