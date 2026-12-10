@@ -192,3 +192,71 @@ void F() {
   (void)b;
 }
 ''';
+
+// --- generic_class_with_generic_member_alias.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {}
+class B {}
+
+class C(T: type) {
+  alias Elem = T;
+}
+
+inline Cpp '''
+void F() {
+  Carbon::C<Carbon::A>::Elem a = Carbon::A();
+  Carbon::C<Carbon::B>::Elem b = Carbon::B();
+  (void)a;
+  (void)b;
+}
+''';
+
+// --- fail_nested_generic_class_in_generic_class.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {}
+
+class C(T: type) {
+  class N(U: type) {}
+}
+
+inline Cpp '''
+void F() {
+  // CHECK:STDERR:        ╭─┤ fail_nested_generic_class_in_generic_class.carbon:[[@LINE+32]]:25
+  // CHECK:STDERR: ->     │   Carbon::C<Carbon::A>::N<Carbon::A> n;
+  // CHECK:STDERR:        ·                         ┳
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO: `interop with generic class nested in generic scope`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_nested_generic_class_in_generic_class.carbon:[[@LINE+24]]:25
+  // CHECK:STDERR: ->     │   Carbon::C<Carbon::A>::N<Carbon::A> n;
+  // CHECK:STDERR:        ·                         ┳
+  // CHECK:STDERR:        ·                         ┗━━┫ error: no member named 'N' in
+  // CHECK:STDERR:        ·                            ┃        'Carbon::Main::C<Carbon::Main::A>'
+  // CHECK:STDERR:        ·                            ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_nested_generic_class_in_generic_class.carbon:[[@LINE+16]]:36
+  // CHECK:STDERR: ->     │   Carbon::C<Carbon::A>::N<Carbon::A> n;
+  // CHECK:STDERR:        ·                           ━━━━━━━━╸╻
+  // CHECK:STDERR:        ·                                    ┗━━┫ error: expected '(' for function-style
+  // CHECK:STDERR:        ·                                       ┃        cast or type construction
+  // CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_nested_generic_class_in_generic_class.carbon:[[@LINE+8]]:38
+  // CHECK:STDERR: ->     │   Carbon::C<Carbon::A>::N<Carbon::A> n;
+  // CHECK:STDERR:        ·                                      ┳
+  // CHECK:STDERR:        ·                                      ┗━━┫ error: use of undeclared identifier
+  // CHECK:STDERR:        ·                                         ┃        'n'
+  // CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Carbon::C<Carbon::A>::N<Carbon::A> n;
+}
+''';
