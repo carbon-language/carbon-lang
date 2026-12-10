@@ -110,7 +110,7 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT:   %.loc8_13.1.temp = alloca {}, align 1, !dbg !24
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc8_13.1.temp), !dbg !24
 // CHECK:STDOUT:   call void @_CMakeConst.Main(ptr %.loc8_13.1.temp), !dbg !24
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.13bc9f5db2cbae96(ptr %.loc8_13.1.temp), !dbg !24
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.39dd08879b350e3f(ptr %.loc8_13.1.temp), !dbg !24
 // CHECK:STDOUT:   ret void, !dbg !25
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -126,9 +126,16 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.13bc9f5db2cbae96(ptr %t) #0 !dbg !30 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.39dd08879b350e3f(ptr %t) #0 !dbg !30 {
+// CHECK:STDOUT:   call void @"_COp.58c0630135b566d8:DestroyImpl.Core.e91bd10ea7547baa"(ptr %t), !dbg !33
 // CHECK:STDOUT:   call void @"_COp.85d9c11f02ff9acb:core.SubobjectDestroy.Core"(ptr %t), !dbg !34
 // CHECK:STDOUT:   ret void, !dbg !35
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_COp.58c0630135b566d8:DestroyImpl.Core.e91bd10ea7547baa"(ptr %self) #0 !dbg !37 {
+// CHECK:STDOUT:   call void @"_COp.HasNonTrivialDestruction.Main:DestroyImpl.Core"(ptr %self), !dbg !42
+// CHECK:STDOUT:   ret void, !dbg !43
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
@@ -154,11 +161,17 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: !27 = !DILocalVariable(arg: 1, scope: !26, type: !14)
 // CHECK:STDOUT: !28 = !DILocation(line: 8, column: 3, scope: !26)
 // CHECK:STDOUT: !29 = !{!27}
-// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.13bc9f5db2cbae96", scope: null, file: !4, line: 32, type: !16, spFlags: DISPFlagDefinition, unit: !18, retainedNodes: !36)
+// CHECK:STDOUT: !30 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.39dd08879b350e3f", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !18, retainedNodes: !36)
 // CHECK:STDOUT: !31 = !DILocalVariable(arg: 1, scope: !30, type: !14)
-// CHECK:STDOUT: !34 = !DILocation(line: 34, column: 5, scope: !30)
-// CHECK:STDOUT: !35 = !DILocation(line: 32, column: 1, scope: !30)
+// CHECK:STDOUT: !33 = !DILocation(line: 29, column: 5, scope: !30)
+// CHECK:STDOUT: !34 = !DILocation(line: 30, column: 5, scope: !30)
+// CHECK:STDOUT: !35 = !DILocation(line: 28, column: 1, scope: !30)
 // CHECK:STDOUT: !36 = !{!31}
+// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "Op", linkageName: "_COp.58c0630135b566d8:DestroyImpl.Core.e91bd10ea7547baa", scope: null, file: !4, line: 47, type: !16, spFlags: DISPFlagDefinition, unit: !18, retainedNodes: !44)
+// CHECK:STDOUT: !38 = !DILocalVariable(arg: 1, scope: !37, type: !14)
+// CHECK:STDOUT: !42 = !DILocation(line: 48, column: 7, scope: !37)
+// CHECK:STDOUT: !43 = !DILocation(line: 47, column: 5, scope: !37)
+// CHECK:STDOUT: !44 = !{!38}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'const_class_with_field.carbon'
@@ -169,66 +182,80 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: declare void @_CMakeConst.Main(ptr sret({ {} }))
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CTest.Main() #0 !dbg !39 {
+// CHECK:STDOUT: define void @_CTest.Main() #0 !dbg !47 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc16_13.1.temp = alloca { {} }, align 1, !dbg !40
-// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc16_13.1.temp), !dbg !40
-// CHECK:STDOUT:   call void @_CMakeConst.Main(ptr %.loc16_13.1.temp), !dbg !40
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.532d23a02bbfa92e(ptr %.loc16_13.1.temp), !dbg !40
-// CHECK:STDOUT:   ret void, !dbg !41
+// CHECK:STDOUT:   %.loc16_13.1.temp = alloca { {} }, align 1, !dbg !48
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc16_13.1.temp), !dbg !48
+// CHECK:STDOUT:   call void @_CMakeConst.Main(ptr %.loc16_13.1.temp), !dbg !48
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.1e5324fe4fa43393(ptr %.loc16_13.1.temp), !dbg !48
+// CHECK:STDOUT:   ret void, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.HasNonTrivialDestruction.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.11ffe6dfe346d6c1:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !42 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc16_13.1.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !44
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.28d4458dd1d7a3a5(ptr %.loc16_13.1.x), !dbg !44
-// CHECK:STDOUT:   ret void, !dbg !44
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.e396a6d79af5a9e1:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !46 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %.loc16_13.1.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !48
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.28d4458dd1d7a3a5(ptr %.loc16_13.1.x), !dbg !48
-// CHECK:STDOUT:   ret void, !dbg !48
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.cba4320f7981027b:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !50 {
+// CHECK:STDOUT: define weak_odr void @"_COp.11ffe6dfe346d6c1:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !50 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc16_13.1.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !52
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ce25ce4ab6c0e490(ptr %.loc16_13.1.x), !dbg !52
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.28d4458dd1d7a3a5(ptr %.loc16_13.1.x), !dbg !52
 // CHECK:STDOUT:   ret void, !dbg !52
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.85d9c11f02ff9acb:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !54 {
+// CHECK:STDOUT: define weak_odr void @"_COp.e396a6d79af5a9e1:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !54 {
 // CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc16_13.1.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !56
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.28d4458dd1d7a3a5(ptr %.loc16_13.1.x), !dbg !56
 // CHECK:STDOUT:   ret void, !dbg !56
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define weak_odr void @"_COp.cba4320f7981027b:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !58 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %.loc16_13.1.x = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !60
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.099ddf018135f5ca(ptr %.loc16_13.1.x), !dbg !60
+// CHECK:STDOUT:   ret void, !dbg !60
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define weak_odr void @"_COp.85d9c11f02ff9acb:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !62 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   ret void, !dbg !64
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.532d23a02bbfa92e(ptr %t) #0 !dbg !58 {
-// CHECK:STDOUT:   call void @"_COp.cba4320f7981027b:core.SubobjectDestroy.Core"(ptr %t), !dbg !62
-// CHECK:STDOUT:   ret void, !dbg !63
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.1e5324fe4fa43393(ptr %t) #0 !dbg !66 {
+// CHECK:STDOUT:   call void @"_COp.58c0630135b566d8:DestroyImpl.Core.19aad5ab38da6057"(ptr %t), !dbg !69
+// CHECK:STDOUT:   call void @"_COp.cba4320f7981027b:core.SubobjectDestroy.Core"(ptr %t), !dbg !70
+// CHECK:STDOUT:   ret void, !dbg !71
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.28d4458dd1d7a3a5(ptr %t) #0 !dbg !65 {
-// CHECK:STDOUT:   call void @"_COp.HasNonTrivialDestruction.Main:DestroyImpl.Core"(ptr %t), !dbg !68
-// CHECK:STDOUT:   ret void, !dbg !70
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.28d4458dd1d7a3a5(ptr %t) #0 !dbg !73 {
+// CHECK:STDOUT:   call void @"_COp.HasNonTrivialDestruction.Main:DestroyImpl.Core"(ptr %t), !dbg !76
+// CHECK:STDOUT:   ret void, !dbg !78
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ce25ce4ab6c0e490(ptr %t) #0 !dbg !72 {
-// CHECK:STDOUT:   call void @"_COp.85d9c11f02ff9acb:core.SubobjectDestroy.Core"(ptr %t), !dbg !76
-// CHECK:STDOUT:   ret void, !dbg !77
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.099ddf018135f5ca(ptr %t) #0 !dbg !80 {
+// CHECK:STDOUT:   call void @"_COp.58c0630135b566d8:DestroyImpl.Core.28d4458dd1d7a3a5"(ptr %t), !dbg !83
+// CHECK:STDOUT:   call void @"_COp.85d9c11f02ff9acb:core.SubobjectDestroy.Core"(ptr %t), !dbg !84
+// CHECK:STDOUT:   ret void, !dbg !85
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_COp.58c0630135b566d8:DestroyImpl.Core.19aad5ab38da6057"(ptr %self) #0 !dbg !87 {
+// CHECK:STDOUT:   call void @"_COp.Outer.Main:DestroyImpl.Core"(ptr %self), !dbg !92
+// CHECK:STDOUT:   ret void, !dbg !93
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_COp.58c0630135b566d8:DestroyImpl.Core.28d4458dd1d7a3a5"(ptr %self) #0 !dbg !95 {
+// CHECK:STDOUT:   call void @"_COp.HasNonTrivialDestruction.Main:DestroyImpl.Core"(ptr %self), !dbg !100
+// CHECK:STDOUT:   ret void, !dbg !101
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
@@ -237,7 +264,7 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!38}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!46}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -248,78 +275,97 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: !16 = !DISubroutineType(types: !15)
 // CHECK:STDOUT: !21 = !{null}
 // CHECK:STDOUT: !22 = !DISubroutineType(types: !21)
-// CHECK:STDOUT: !37 = !DIFile(filename: "const_class_with_field.carbon", directory: "")
-// CHECK:STDOUT: !38 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !37, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !37, line: 15, type: !22, spFlags: DISPFlagDefinition, unit: !38)
-// CHECK:STDOUT: !40 = !DILocation(line: 16, column: 3, scope: !39)
-// CHECK:STDOUT: !41 = !DILocation(line: 15, column: 1, scope: !39)
-// CHECK:STDOUT: !42 = distinct !DISubprogram(name: "Op", linkageName: "_COp.11ffe6dfe346d6c1:core.SubobjectDestroy.Core", scope: null, file: !37, line: 16, type: !16, spFlags: DISPFlagDefinition, unit: !38, retainedNodes: !45)
-// CHECK:STDOUT: !43 = !DILocalVariable(arg: 1, scope: !42, type: !14)
-// CHECK:STDOUT: !44 = !DILocation(line: 16, column: 3, scope: !42)
-// CHECK:STDOUT: !45 = !{!43}
-// CHECK:STDOUT: !46 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e396a6d79af5a9e1:core.SubobjectDestroy.Core", scope: null, file: !37, line: 16, type: !16, spFlags: DISPFlagDefinition, unit: !38, retainedNodes: !49)
-// CHECK:STDOUT: !47 = !DILocalVariable(arg: 1, scope: !46, type: !14)
-// CHECK:STDOUT: !48 = !DILocation(line: 16, column: 3, scope: !46)
-// CHECK:STDOUT: !49 = !{!47}
-// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "Op", linkageName: "_COp.cba4320f7981027b:core.SubobjectDestroy.Core", scope: null, file: !37, line: 16, type: !16, spFlags: DISPFlagDefinition, unit: !38, retainedNodes: !53)
+// CHECK:STDOUT: !45 = !DIFile(filename: "const_class_with_field.carbon", directory: "")
+// CHECK:STDOUT: !46 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !45, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !47 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !45, line: 15, type: !22, spFlags: DISPFlagDefinition, unit: !46)
+// CHECK:STDOUT: !48 = !DILocation(line: 16, column: 3, scope: !47)
+// CHECK:STDOUT: !49 = !DILocation(line: 15, column: 1, scope: !47)
+// CHECK:STDOUT: !50 = distinct !DISubprogram(name: "Op", linkageName: "_COp.11ffe6dfe346d6c1:core.SubobjectDestroy.Core", scope: null, file: !45, line: 16, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !53)
 // CHECK:STDOUT: !51 = !DILocalVariable(arg: 1, scope: !50, type: !14)
 // CHECK:STDOUT: !52 = !DILocation(line: 16, column: 3, scope: !50)
 // CHECK:STDOUT: !53 = !{!51}
-// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "Op", linkageName: "_COp.85d9c11f02ff9acb:core.SubobjectDestroy.Core", scope: null, file: !37, line: 16, type: !16, spFlags: DISPFlagDefinition, unit: !38, retainedNodes: !57)
+// CHECK:STDOUT: !54 = distinct !DISubprogram(name: "Op", linkageName: "_COp.e396a6d79af5a9e1:core.SubobjectDestroy.Core", scope: null, file: !45, line: 16, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !57)
 // CHECK:STDOUT: !55 = !DILocalVariable(arg: 1, scope: !54, type: !14)
 // CHECK:STDOUT: !56 = !DILocation(line: 16, column: 3, scope: !54)
 // CHECK:STDOUT: !57 = !{!55}
-// CHECK:STDOUT: !58 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.532d23a02bbfa92e", scope: null, file: !4, line: 32, type: !16, spFlags: DISPFlagDefinition, unit: !38, retainedNodes: !64)
+// CHECK:STDOUT: !58 = distinct !DISubprogram(name: "Op", linkageName: "_COp.cba4320f7981027b:core.SubobjectDestroy.Core", scope: null, file: !45, line: 16, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !61)
 // CHECK:STDOUT: !59 = !DILocalVariable(arg: 1, scope: !58, type: !14)
-// CHECK:STDOUT: !62 = !DILocation(line: 34, column: 5, scope: !58)
-// CHECK:STDOUT: !63 = !DILocation(line: 32, column: 1, scope: !58)
-// CHECK:STDOUT: !64 = !{!59}
-// CHECK:STDOUT: !65 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.28d4458dd1d7a3a5", scope: null, file: !4, line: 32, type: !16, spFlags: DISPFlagDefinition, unit: !38, retainedNodes: !71)
-// CHECK:STDOUT: !66 = !DILocalVariable(arg: 1, scope: !65, type: !14)
-// CHECK:STDOUT: !68 = !DILocation(line: 33, column: 5, scope: !65)
-// CHECK:STDOUT: !70 = !DILocation(line: 32, column: 1, scope: !65)
-// CHECK:STDOUT: !71 = !{!66}
-// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ce25ce4ab6c0e490", scope: null, file: !4, line: 32, type: !16, spFlags: DISPFlagDefinition, unit: !38, retainedNodes: !78)
-// CHECK:STDOUT: !73 = !DILocalVariable(arg: 1, scope: !72, type: !14)
-// CHECK:STDOUT: !76 = !DILocation(line: 34, column: 5, scope: !72)
-// CHECK:STDOUT: !77 = !DILocation(line: 32, column: 1, scope: !72)
-// CHECK:STDOUT: !78 = !{!73}
+// CHECK:STDOUT: !60 = !DILocation(line: 16, column: 3, scope: !58)
+// CHECK:STDOUT: !61 = !{!59}
+// CHECK:STDOUT: !62 = distinct !DISubprogram(name: "Op", linkageName: "_COp.85d9c11f02ff9acb:core.SubobjectDestroy.Core", scope: null, file: !45, line: 16, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !65)
+// CHECK:STDOUT: !63 = !DILocalVariable(arg: 1, scope: !62, type: !14)
+// CHECK:STDOUT: !64 = !DILocation(line: 16, column: 3, scope: !62)
+// CHECK:STDOUT: !65 = !{!63}
+// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.1e5324fe4fa43393", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !72)
+// CHECK:STDOUT: !67 = !DILocalVariable(arg: 1, scope: !66, type: !14)
+// CHECK:STDOUT: !69 = !DILocation(line: 29, column: 5, scope: !66)
+// CHECK:STDOUT: !70 = !DILocation(line: 30, column: 5, scope: !66)
+// CHECK:STDOUT: !71 = !DILocation(line: 28, column: 1, scope: !66)
+// CHECK:STDOUT: !72 = !{!67}
+// CHECK:STDOUT: !73 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.28d4458dd1d7a3a5", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !79)
+// CHECK:STDOUT: !74 = !DILocalVariable(arg: 1, scope: !73, type: !14)
+// CHECK:STDOUT: !76 = !DILocation(line: 29, column: 5, scope: !73)
+// CHECK:STDOUT: !78 = !DILocation(line: 28, column: 1, scope: !73)
+// CHECK:STDOUT: !79 = !{!74}
+// CHECK:STDOUT: !80 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.099ddf018135f5ca", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !86)
+// CHECK:STDOUT: !81 = !DILocalVariable(arg: 1, scope: !80, type: !14)
+// CHECK:STDOUT: !83 = !DILocation(line: 29, column: 5, scope: !80)
+// CHECK:STDOUT: !84 = !DILocation(line: 30, column: 5, scope: !80)
+// CHECK:STDOUT: !85 = !DILocation(line: 28, column: 1, scope: !80)
+// CHECK:STDOUT: !86 = !{!81}
+// CHECK:STDOUT: !87 = distinct !DISubprogram(name: "Op", linkageName: "_COp.58c0630135b566d8:DestroyImpl.Core.19aad5ab38da6057", scope: null, file: !4, line: 47, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !94)
+// CHECK:STDOUT: !88 = !DILocalVariable(arg: 1, scope: !87, type: !14)
+// CHECK:STDOUT: !92 = !DILocation(line: 48, column: 7, scope: !87)
+// CHECK:STDOUT: !93 = !DILocation(line: 47, column: 5, scope: !87)
+// CHECK:STDOUT: !94 = !{!88}
+// CHECK:STDOUT: !95 = distinct !DISubprogram(name: "Op", linkageName: "_COp.58c0630135b566d8:DestroyImpl.Core.28d4458dd1d7a3a5", scope: null, file: !4, line: 47, type: !16, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !102)
+// CHECK:STDOUT: !96 = !DILocalVariable(arg: 1, scope: !95, type: !14)
+// CHECK:STDOUT: !100 = !DILocation(line: 48, column: 7, scope: !95)
+// CHECK:STDOUT: !101 = !DILocation(line: 47, column: 5, scope: !95)
+// CHECK:STDOUT: !102 = !{!96}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'nontrivial_const_generic.carbon'
 // CHECK:STDOUT: source_filename = "nontrivial_const_generic.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CTest.Main(ptr %x) #0 !dbg !81 {
+// CHECK:STDOUT: define void @_CTest.Main(ptr %x) #0 !dbg !105 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CDestroyGeneric.Main.ce25ce4ab6c0e490(ptr %x), !dbg !86
-// CHECK:STDOUT:   ret void, !dbg !87
+// CHECK:STDOUT:   call void @_CDestroyGeneric.Main.099ddf018135f5ca(ptr %x), !dbg !110
+// CHECK:STDOUT:   ret void, !dbg !111
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @"_COp.HasNonTrivialDestruction.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp.85d9c11f02ff9acb:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !89 {
+// CHECK:STDOUT: define weak_odr void @"_COp.85d9c11f02ff9acb:core.SubobjectDestroy.Core"(ptr %self) #0 !dbg !113 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !91
+// CHECK:STDOUT:   ret void, !dbg !115
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CDestroyGeneric.Main.ce25ce4ab6c0e490(ptr %x) #0 !dbg !93 {
+// CHECK:STDOUT: define linkonce_odr void @_CDestroyGeneric.Main.099ddf018135f5ca(ptr %x) #0 !dbg !117 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ce25ce4ab6c0e490(ptr %x), !dbg !98
-// CHECK:STDOUT:   ret void, !dbg !99
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.099ddf018135f5ca(ptr %x), !dbg !122
+// CHECK:STDOUT:   ret void, !dbg !123
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ce25ce4ab6c0e490(ptr %t) #0 !dbg !101 {
-// CHECK:STDOUT:   call void @"_COp.85d9c11f02ff9acb:core.SubobjectDestroy.Core"(ptr %t), !dbg !105
-// CHECK:STDOUT:   ret void, !dbg !106
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.099ddf018135f5ca(ptr %t) #0 !dbg !125 {
+// CHECK:STDOUT:   call void @"_COp.58c0630135b566d8:DestroyImpl.Core.28d4458dd1d7a3a5"(ptr %t), !dbg !128
+// CHECK:STDOUT:   call void @"_COp.85d9c11f02ff9acb:core.SubobjectDestroy.Core"(ptr %t), !dbg !129
+// CHECK:STDOUT:   ret void, !dbg !130
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define linkonce_odr void @"_COp.58c0630135b566d8:DestroyImpl.Core.28d4458dd1d7a3a5"(ptr %self) #0 !dbg !132 {
+// CHECK:STDOUT:   call void @"_COp.HasNonTrivialDestruction.Main:DestroyImpl.Core"(ptr %self), !dbg !137
+// CHECK:STDOUT:   ret void, !dbg !138
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!80}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!104}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -328,54 +374,60 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: !14 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !15 = !{null, !14}
 // CHECK:STDOUT: !16 = !DISubroutineType(types: !15)
-// CHECK:STDOUT: !79 = !DIFile(filename: "nontrivial_const_generic.carbon", directory: "")
-// CHECK:STDOUT: !80 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !79, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !81 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !79, line: 12, type: !16, spFlags: DISPFlagDefinition, unit: !80, retainedNodes: !88)
-// CHECK:STDOUT: !82 = !DILocalVariable(arg: 1, scope: !81, type: !14)
-// CHECK:STDOUT: !86 = !DILocation(line: 13, column: 3, scope: !81)
-// CHECK:STDOUT: !87 = !DILocation(line: 12, column: 1, scope: !81)
-// CHECK:STDOUT: !88 = !{!82}
-// CHECK:STDOUT: !89 = distinct !DISubprogram(name: "Op", linkageName: "_COp.85d9c11f02ff9acb:core.SubobjectDestroy.Core", scope: null, file: !79, line: 13, type: !16, spFlags: DISPFlagDefinition, unit: !80, retainedNodes: !92)
-// CHECK:STDOUT: !90 = !DILocalVariable(arg: 1, scope: !89, type: !14)
-// CHECK:STDOUT: !91 = !DILocation(line: 13, column: 3, scope: !89)
-// CHECK:STDOUT: !92 = !{!90}
-// CHECK:STDOUT: !93 = distinct !DISubprogram(name: "DestroyGeneric", linkageName: "_CDestroyGeneric.Main.ce25ce4ab6c0e490", scope: null, file: !79, line: 5, type: !16, spFlags: DISPFlagDefinition, unit: !80, retainedNodes: !100)
-// CHECK:STDOUT: !94 = !DILocalVariable(arg: 1, scope: !93, type: !14)
-// CHECK:STDOUT: !98 = !DILocation(line: 9, column: 3, scope: !93)
-// CHECK:STDOUT: !99 = !DILocation(line: 5, column: 1, scope: !93)
-// CHECK:STDOUT: !100 = !{!94}
-// CHECK:STDOUT: !101 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ce25ce4ab6c0e490", scope: null, file: !4, line: 32, type: !16, spFlags: DISPFlagDefinition, unit: !80, retainedNodes: !107)
-// CHECK:STDOUT: !102 = !DILocalVariable(arg: 1, scope: !101, type: !14)
-// CHECK:STDOUT: !105 = !DILocation(line: 34, column: 5, scope: !101)
-// CHECK:STDOUT: !106 = !DILocation(line: 32, column: 1, scope: !101)
-// CHECK:STDOUT: !107 = !{!102}
+// CHECK:STDOUT: !103 = !DIFile(filename: "nontrivial_const_generic.carbon", directory: "")
+// CHECK:STDOUT: !104 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !103, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !105 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !103, line: 12, type: !16, spFlags: DISPFlagDefinition, unit: !104, retainedNodes: !112)
+// CHECK:STDOUT: !106 = !DILocalVariable(arg: 1, scope: !105, type: !14)
+// CHECK:STDOUT: !110 = !DILocation(line: 13, column: 3, scope: !105)
+// CHECK:STDOUT: !111 = !DILocation(line: 12, column: 1, scope: !105)
+// CHECK:STDOUT: !112 = !{!106}
+// CHECK:STDOUT: !113 = distinct !DISubprogram(name: "Op", linkageName: "_COp.85d9c11f02ff9acb:core.SubobjectDestroy.Core", scope: null, file: !103, line: 13, type: !16, spFlags: DISPFlagDefinition, unit: !104, retainedNodes: !116)
+// CHECK:STDOUT: !114 = !DILocalVariable(arg: 1, scope: !113, type: !14)
+// CHECK:STDOUT: !115 = !DILocation(line: 13, column: 3, scope: !113)
+// CHECK:STDOUT: !116 = !{!114}
+// CHECK:STDOUT: !117 = distinct !DISubprogram(name: "DestroyGeneric", linkageName: "_CDestroyGeneric.Main.099ddf018135f5ca", scope: null, file: !103, line: 5, type: !16, spFlags: DISPFlagDefinition, unit: !104, retainedNodes: !124)
+// CHECK:STDOUT: !118 = !DILocalVariable(arg: 1, scope: !117, type: !14)
+// CHECK:STDOUT: !122 = !DILocation(line: 9, column: 3, scope: !117)
+// CHECK:STDOUT: !123 = !DILocation(line: 5, column: 1, scope: !117)
+// CHECK:STDOUT: !124 = !{!118}
+// CHECK:STDOUT: !125 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.099ddf018135f5ca", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !104, retainedNodes: !131)
+// CHECK:STDOUT: !126 = !DILocalVariable(arg: 1, scope: !125, type: !14)
+// CHECK:STDOUT: !128 = !DILocation(line: 29, column: 5, scope: !125)
+// CHECK:STDOUT: !129 = !DILocation(line: 30, column: 5, scope: !125)
+// CHECK:STDOUT: !130 = !DILocation(line: 28, column: 1, scope: !125)
+// CHECK:STDOUT: !131 = !{!126}
+// CHECK:STDOUT: !132 = distinct !DISubprogram(name: "Op", linkageName: "_COp.58c0630135b566d8:DestroyImpl.Core.28d4458dd1d7a3a5", scope: null, file: !4, line: 47, type: !16, spFlags: DISPFlagDefinition, unit: !104, retainedNodes: !139)
+// CHECK:STDOUT: !133 = !DILocalVariable(arg: 1, scope: !132, type: !14)
+// CHECK:STDOUT: !137 = !DILocation(line: 48, column: 7, scope: !132)
+// CHECK:STDOUT: !138 = !DILocation(line: 47, column: 5, scope: !132)
+// CHECK:STDOUT: !139 = !{!133}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'trivial_const_generic.carbon'
 // CHECK:STDOUT: source_filename = "trivial_const_generic.carbon"
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define void @_CTest.Main(ptr %x) #0 !dbg !110 {
+// CHECK:STDOUT: define void @_CTest.Main(ptr %x) #0 !dbg !142 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CDestroyGeneric.Main.1e31dd311dc59d7c(ptr %x), !dbg !115
-// CHECK:STDOUT:   ret void, !dbg !116
+// CHECK:STDOUT:   call void @_CDestroyGeneric.Main.f2a43bef64a3cfca(ptr %x), !dbg !147
+// CHECK:STDOUT:   ret void, !dbg !148
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CDestroyGeneric.Main.1e31dd311dc59d7c(ptr %x) #0 !dbg !118 {
+// CHECK:STDOUT: define linkonce_odr void @_CDestroyGeneric.Main.f2a43bef64a3cfca(ptr %x) #0 !dbg !150 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.1e31dd311dc59d7c(ptr %x), !dbg !123
-// CHECK:STDOUT:   ret void, !dbg !124
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.f2a43bef64a3cfca(ptr %x), !dbg !155
+// CHECK:STDOUT:   ret void, !dbg !156
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.1e31dd311dc59d7c(ptr %t) #0 !dbg !126 {
-// CHECK:STDOUT:   ret void, !dbg !131
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.f2a43bef64a3cfca(ptr %t) #0 !dbg !158 {
+// CHECK:STDOUT:   ret void, !dbg !163
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!109}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!141}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
@@ -384,20 +436,20 @@ fn Test(ref x: const HasTrivialDestruction) {
 // CHECK:STDOUT: !14 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !15 = !{null, !14}
 // CHECK:STDOUT: !16 = !DISubroutineType(types: !15)
-// CHECK:STDOUT: !108 = !DIFile(filename: "trivial_const_generic.carbon", directory: "")
-// CHECK:STDOUT: !109 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !108, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !108, line: 12, type: !16, spFlags: DISPFlagDefinition, unit: !109, retainedNodes: !117)
-// CHECK:STDOUT: !111 = !DILocalVariable(arg: 1, scope: !110, type: !14)
-// CHECK:STDOUT: !115 = !DILocation(line: 13, column: 3, scope: !110)
-// CHECK:STDOUT: !116 = !DILocation(line: 12, column: 1, scope: !110)
-// CHECK:STDOUT: !117 = !{!111}
-// CHECK:STDOUT: !118 = distinct !DISubprogram(name: "DestroyGeneric", linkageName: "_CDestroyGeneric.Main.1e31dd311dc59d7c", scope: null, file: !108, line: 5, type: !16, spFlags: DISPFlagDefinition, unit: !109, retainedNodes: !125)
-// CHECK:STDOUT: !119 = !DILocalVariable(arg: 1, scope: !118, type: !14)
-// CHECK:STDOUT: !123 = !DILocation(line: 9, column: 3, scope: !118)
-// CHECK:STDOUT: !124 = !DILocation(line: 5, column: 1, scope: !118)
-// CHECK:STDOUT: !125 = !{!119}
-// CHECK:STDOUT: !126 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.1e31dd311dc59d7c", scope: null, file: !4, line: 32, type: !16, spFlags: DISPFlagDefinition, unit: !109, retainedNodes: !132)
-// CHECK:STDOUT: !127 = !DILocalVariable(arg: 1, scope: !126, type: !14)
-// CHECK:STDOUT: !131 = !DILocation(line: 32, column: 1, scope: !126)
-// CHECK:STDOUT: !132 = !{!127}
+// CHECK:STDOUT: !140 = !DIFile(filename: "trivial_const_generic.carbon", directory: "")
+// CHECK:STDOUT: !141 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !140, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !142 = distinct !DISubprogram(name: "Test", linkageName: "_CTest.Main", scope: null, file: !140, line: 12, type: !16, spFlags: DISPFlagDefinition, unit: !141, retainedNodes: !149)
+// CHECK:STDOUT: !143 = !DILocalVariable(arg: 1, scope: !142, type: !14)
+// CHECK:STDOUT: !147 = !DILocation(line: 13, column: 3, scope: !142)
+// CHECK:STDOUT: !148 = !DILocation(line: 12, column: 1, scope: !142)
+// CHECK:STDOUT: !149 = !{!143}
+// CHECK:STDOUT: !150 = distinct !DISubprogram(name: "DestroyGeneric", linkageName: "_CDestroyGeneric.Main.f2a43bef64a3cfca", scope: null, file: !140, line: 5, type: !16, spFlags: DISPFlagDefinition, unit: !141, retainedNodes: !157)
+// CHECK:STDOUT: !151 = !DILocalVariable(arg: 1, scope: !150, type: !14)
+// CHECK:STDOUT: !155 = !DILocation(line: 9, column: 3, scope: !150)
+// CHECK:STDOUT: !156 = !DILocation(line: 5, column: 1, scope: !150)
+// CHECK:STDOUT: !157 = !{!151}
+// CHECK:STDOUT: !158 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.f2a43bef64a3cfca", scope: null, file: !4, line: 28, type: !16, spFlags: DISPFlagDefinition, unit: !141, retainedNodes: !164)
+// CHECK:STDOUT: !159 = !DILocalVariable(arg: 1, scope: !158, type: !14)
+// CHECK:STDOUT: !163 = !DILocation(line: 28, column: 1, scope: !158)
+// CHECK:STDOUT: !164 = !{!159}
 // CHECK:STDOUT:
