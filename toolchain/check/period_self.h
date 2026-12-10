@@ -49,7 +49,7 @@ auto IsPeriodSelf(Context& context, SemIR::InstId inst_id,
 
 // Find all `.Self` with their frozen flag set in the EntityName and replace
 // them with a new `.Self` where the frozen flag is disabled. The frozen flag
-// prevents substiting `.Self` while inside the construction of a facet type,
+// prevents substituting `.Self` while inside the construction of a facet type,
 // and this frees them up to be replaced from outside the facet type, or allows
 // to constant comparison with values from outside the facet type.
 //
@@ -63,7 +63,7 @@ auto ThawPeriodSelf(Context& context, SemIR::LocId loc_id,
 
 // Find all `.Self` with their frozen flag unset in the EntityName and replace
 // them with a new `.Self` where the frozen flag is enabled. The frozen flag
-// prevents substiting `.Self` while inside the construction of a facet type,
+// prevents substituting `.Self` while inside the construction of a facet type,
 // but this is used to enable comparison between the instructions and other
 // frozen instructions inside the construction of a facet type.
 //
