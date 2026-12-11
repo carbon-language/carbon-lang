@@ -103,9 +103,9 @@ fn F() {
 // CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !18
 // CHECK:STDOUT:   %2 = load { i64, i64 }, ptr %1, align 8, !tbaa !19
 // CHECK:STDOUT:   store { i64, i64 } %2, ptr %coerce, align 8, !tbaa !19
-// CHECK:STDOUT:   %3 = getelementptr inbounds nuw { i64, i64 }, ptr %coerce, i32 0, i32 0
+// CHECK:STDOUT:   %3 = getelementptr inbounds nuw i8, ptr %coerce, i64 0
 // CHECK:STDOUT:   %4 = load i64, ptr %3, align 8
-// CHECK:STDOUT:   %5 = getelementptr inbounds nuw { i64, i64 }, ptr %coerce, i32 0, i32 1
+// CHECK:STDOUT:   %5 = getelementptr inbounds nuw i8, ptr %coerce, i64 8
 // CHECK:STDOUT:   %6 = load i64, ptr %5, align 8
 // CHECK:STDOUT:   call void @_Z13TakeMethodPtrM1CKFvvE(i64 %4, i64 %6)
 // CHECK:STDOUT:   ret void
@@ -266,9 +266,9 @@ fn F() {
 // CHECK:STDOUT:   %0 = load ptr, ptr %ptr.addr, align 8, !tbaa !18
 // CHECK:STDOUT:   %1 = load { i64, i64 }, ptr %0, align 8, !tbaa !19
 // CHECK:STDOUT:   store { i64, i64 } %1, ptr %coerce, align 8, !tbaa !19
-// CHECK:STDOUT:   %2 = getelementptr inbounds nuw { i64, i64 }, ptr %coerce, i32 0, i32 0
+// CHECK:STDOUT:   %2 = getelementptr inbounds nuw i8, ptr %coerce, i64 0
 // CHECK:STDOUT:   %3 = load i64, ptr %2, align 8
-// CHECK:STDOUT:   %4 = getelementptr inbounds nuw { i64, i64 }, ptr %coerce, i32 0, i32 1
+// CHECK:STDOUT:   %4 = getelementptr inbounds nuw i8, ptr %coerce, i64 8
 // CHECK:STDOUT:   %5 = load i64, ptr %4, align 8
 // CHECK:STDOUT:   call void @_Z20TakeGenericMethodPtrIN6Carbon4Main1CEEvMT_KFvvE(i64 %3, i64 %5)
 // CHECK:STDOUT:   ret void

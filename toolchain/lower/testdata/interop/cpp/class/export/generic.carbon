@@ -205,7 +205,7 @@ fn Run() {
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline likely_module_local mustprogress nounwind uwtable
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_ZNR6Carbon4Main1CINS0_1AEE1FEv(ptr noundef nonnull align 1 %this) #2 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
@@ -240,7 +240,7 @@ fn Run() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
-// CHECK:STDOUT: attributes #2 = { alwaysinline likely_module_local mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #3 = { nounwind "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #4 = { nounwind }
 // CHECK:STDOUT:
@@ -315,11 +315,11 @@ fn Run() {
 // CHECK:STDOUT:   %agg.tmp7 = alloca %"class.Carbon::Main::B", align 8
 // CHECK:STDOUT:   %rb = alloca %"class.Carbon::Main::B", align 8
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a)
-// CHECK:STDOUT:   %a1 = getelementptr inbounds nuw %"class.Carbon::Main::A", ptr %a, i32 0, i32 0
+// CHECK:STDOUT:   %a1 = getelementptr inbounds nuw i8, ptr %a, i64 0
 // CHECK:STDOUT:   store ptr null, ptr %a1, align 8, !tbaa !10
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ca)
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %agg.tmp, ptr align 8 %a, i64 8, i1 false), !tbaa.struct !13
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %"class.Carbon::Main::A", ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %0 = load ptr, ptr %coerce.dive, align 8
 // CHECK:STDOUT:   invoke void @_ZNR6Carbon4Main1CINS0_1AEE3SetES2_(ptr noundef nonnull align 8 dereferenceable(8) %ca, ptr %0)
 // CHECK:STDOUT:           to label %invoke.cont unwind label %lpad
@@ -331,18 +331,18 @@ fn Run() {
 // CHECK:STDOUT:           to label %invoke.cont3 unwind label %lpad2
 // CHECK:STDOUT:
 // CHECK:STDOUT: invoke.cont3:                                     ; preds = %invoke.cont
-// CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw %"class.Carbon::Main::A", ptr %ra, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw i8, ptr %ra, i64 0
 // CHECK:STDOUT:   store ptr %call, ptr %coerce.dive4, align 8
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b)
-// CHECK:STDOUT:   %a5 = getelementptr inbounds nuw %"class.Carbon::Main::B", ptr %b, i32 0, i32 0
+// CHECK:STDOUT:   %a5 = getelementptr inbounds nuw i8, ptr %b, i64 0
 // CHECK:STDOUT:   store ptr null, ptr %a5, align 8, !tbaa !15
-// CHECK:STDOUT:   %b6 = getelementptr inbounds nuw %"class.Carbon::Main::B", ptr %b, i32 0, i32 1
+// CHECK:STDOUT:   %b6 = getelementptr inbounds nuw i8, ptr %b, i64 8
 // CHECK:STDOUT:   store ptr null, ptr %b6, align 8, !tbaa !16
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %cb)
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %agg.tmp7, ptr align 8 %b, i64 16, i1 false), !tbaa.struct !18
-// CHECK:STDOUT:   %1 = getelementptr inbounds nuw { ptr, ptr }, ptr %agg.tmp7, i32 0, i32 0
+// CHECK:STDOUT:   %1 = getelementptr inbounds nuw i8, ptr %agg.tmp7, i64 0
 // CHECK:STDOUT:   %2 = load ptr, ptr %1, align 8
-// CHECK:STDOUT:   %3 = getelementptr inbounds nuw { ptr, ptr }, ptr %agg.tmp7, i32 0, i32 1
+// CHECK:STDOUT:   %3 = getelementptr inbounds nuw i8, ptr %agg.tmp7, i64 8
 // CHECK:STDOUT:   %4 = load ptr, ptr %3, align 8
 // CHECK:STDOUT:   invoke void @_ZNR6Carbon4Main1CINS0_1BEE3SetES2_(ptr noundef nonnull align 8 dereferenceable(16) %cb, ptr %2, ptr %4)
 // CHECK:STDOUT:           to label %invoke.cont9 unwind label %lpad8
@@ -354,10 +354,10 @@ fn Run() {
 // CHECK:STDOUT:           to label %invoke.cont11 unwind label %lpad10
 // CHECK:STDOUT:
 // CHECK:STDOUT: invoke.cont11:                                    ; preds = %invoke.cont9
-// CHECK:STDOUT:   %5 = getelementptr inbounds nuw { ptr, ptr }, ptr %rb, i32 0, i32 0
+// CHECK:STDOUT:   %5 = getelementptr inbounds nuw i8, ptr %rb, i64 0
 // CHECK:STDOUT:   %6 = extractvalue { ptr, ptr } %call12, 0
 // CHECK:STDOUT:   store ptr %6, ptr %5, align 8
-// CHECK:STDOUT:   %7 = getelementptr inbounds nuw { ptr, ptr }, ptr %rb, i32 0, i32 1
+// CHECK:STDOUT:   %7 = getelementptr inbounds nuw i8, ptr %rb, i64 8
 // CHECK:STDOUT:   %8 = extractvalue { ptr, ptr } %call12, 1
 // CHECK:STDOUT:   store ptr %8, ptr %7, align 8
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1BD2Ev(ptr noundef nonnull align 8 dead_on_return(16) dereferenceable(16) %rb) #4
@@ -450,12 +450,12 @@ fn Run() {
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline likely_module_local mustprogress nounwind uwtable
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_ZNR6Carbon4Main1CINS0_1AEE3SetES2_(ptr noundef nonnull align 8 dereferenceable(8) %this, ptr %.coerce) #2 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %0 = alloca %"class.Carbon::Main::A", align 8
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %"class.Carbon::Main::A", ptr %0, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %0, i64 0
 // CHECK:STDOUT:   store ptr %.coerce, ptr %coerce.dive, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !68
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
@@ -478,7 +478,7 @@ fn Run() {
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline likely_module_local mustprogress nounwind uwtable
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal ptr @_ZNK6Carbon4Main1CINS0_1AEE3GetEv(ptr noundef nonnull align 8 dereferenceable(8) %this) #2 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::A", align 8
@@ -497,19 +497,19 @@ fn Run() {
 // CHECK:STDOUT:   br label %nrvo.skipdtor
 // CHECK:STDOUT:
 // CHECK:STDOUT: nrvo.skipdtor:                                    ; preds = %nrvo.unused, %entry
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %"class.Carbon::Main::A", ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   %0 = load ptr, ptr %coerce.dive, align 8
 // CHECK:STDOUT:   ret ptr %0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline likely_module_local mustprogress nounwind uwtable
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal void @_ZNR6Carbon4Main1CINS0_1BEE3SetES2_(ptr noundef nonnull align 8 dereferenceable(16) %this, ptr %.coerce0, ptr %.coerce1) #2 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %0 = alloca %"class.Carbon::Main::B", align 8
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   %1 = getelementptr inbounds nuw { ptr, ptr }, ptr %0, i32 0, i32 0
+// CHECK:STDOUT:   %1 = getelementptr inbounds nuw i8, ptr %0, i64 0
 // CHECK:STDOUT:   store ptr %.coerce0, ptr %1, align 8
-// CHECK:STDOUT:   %2 = getelementptr inbounds nuw { ptr, ptr }, ptr %0, i32 0, i32 1
+// CHECK:STDOUT:   %2 = getelementptr inbounds nuw i8, ptr %0, i64 8
 // CHECK:STDOUT:   store ptr %.coerce1, ptr %2, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !162
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
@@ -527,7 +527,7 @@ fn Run() {
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline likely_module_local mustprogress nounwind uwtable
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress nounwind uwtable
 // CHECK:STDOUT: define internal { ptr, ptr } @_ZNK6Carbon4Main1CINS0_1BEE3GetEv(ptr noundef nonnull align 8 dereferenceable(16) %this) #2 align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %"class.Carbon::Main::B", align 8
@@ -559,7 +559,7 @@ fn Run() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !162
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   %x = getelementptr inbounds nuw %"class.Carbon::Main::C.3", ptr %this1, i32 0, i32 0
+// CHECK:STDOUT:   %x = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1BD2Ev(ptr noundef nonnull align 8 dead_on_return(16) dereferenceable(16) %x) #4
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -570,7 +570,7 @@ fn Run() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !68
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   %x = getelementptr inbounds nuw %"class.Carbon::Main::C.2", ptr %this1, i32 0, i32 0
+// CHECK:STDOUT:   %x = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1AD2Ev(ptr noundef nonnull align 8 dead_on_return(8) dereferenceable(8) %x) #4
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -687,7 +687,7 @@ fn Run() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
-// CHECK:STDOUT: attributes #2 = { alwaysinline likely_module_local mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #2 = { alwaysinline mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #3 = { inlinehint likely_module_local mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #4 = { nounwind }
 // CHECK:STDOUT: attributes #5 = { alwaysinline nounwind }
