@@ -61,8 +61,7 @@ class AccessRewriteValues {
   auto InsertNotRewritten(Context& context, SemIR::RewriteTarget rewrite,
                           SemIR::InstId inst_id) -> void {
     auto target = GetWhereStackRewriteTarget(context, rewrite);
-    map_.Insert(KeyFromWhereStackTarget(context, target),
-                {NotRewritten, inst_id});
+    map_.Insert(target, {NotRewritten, inst_id});
   }
 
   // Finds and returns a pointer into the cache for an associated constant. The
@@ -70,7 +69,7 @@ class AccessRewriteValues {
   // `target` is not found.
   auto FindRef(Context& context, SemIR::RewriteTarget rewrite) -> Value* {
     auto target = GetWhereStackRewriteTarget(context, rewrite);
-    auto result = map_.Lookup(KeyFromWhereStackTarget(context, target));
+    auto result = map_.Lookup(target);
     if (!result) {
       return nullptr;
     }
@@ -81,7 +80,7 @@ class AccessRewriteValues {
     if (!target) {
       return nullptr;
     }
-    auto result = map_.Lookup(KeyFromWhereStackTarget(context, *target));
+    auto result = map_.Lookup(*target);
     if (!result) {
       return nullptr;
     }
@@ -104,30 +103,13 @@ class AccessRewriteValues {
   }
 
  private:
-  // The first value is None if the access is into `.Self`. This is done to
-  // normalize all `.Self` to the same value, regardless of their type. It is
-  // the self of the access otherwise, as we can resolve a facet type after
-  // substituting all `.Self`.
-  using Key = std::tuple<SemIR::ConstantId, SemIR::SpecificInterfaceId,
-                         SemIR::ElementIndex>;
-
-  auto KeyFromWhereStackTarget(Context& context,
-                               Context::WhereStackEntry::Target target) -> Key {
-    auto self_const_id =
-        IsPeriodSelf(context,
-                     context.constant_values().GetInstId(target.period_self))
-            ? SemIR::ConstantId::None
-            : target.period_self;
-    return {self_const_id, target.interface, target.index};
-  }
-
   // Try avoid heap allocations in the common case where there are a small
   // number of rewrite rules referring to each other by keeping up to 16 on
   // the stack.
   //
   // TODO: Revisit if 16 is an appropriate number when we can measure how deep
   // rewrite constraint chains go in practice.
-  Map<Key, Value, 16> map_;
+  Map<Context::WhereStackEntry::Target, Value, 16> map_;
 };
 
 // To be used for substituting into the RHS of a rewrite constraint.

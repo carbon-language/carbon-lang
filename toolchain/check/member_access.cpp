@@ -339,8 +339,8 @@ static auto PerformImplAccess(Context& context, SemIR::LocId loc_id,
   auto self_type_id = context.types().GetTypeIdForTypeConstantId(type_const_id);
   auto specific_interface = assoc_type.GetSpecificInterface();
 
-  auto witness_id = LookupSingleImplWitness(context, loc_id, type_const_id,
-                                            specific_interface);
+  auto witness_id = LookupSingleImplWitness(
+      context, loc_id, self_type_id.AsConstantId(), specific_interface);
   if (!witness_id.has_value()) {
     if (diagnose) {
       auto interface_type_id =
@@ -364,17 +364,39 @@ static auto PerformImplAccess(Context& context, SemIR::LocId loc_id,
 
   auto rewrite_payload_id = SemIR::InstId::None;
   if (rewrite_target) {
+    // We normalize the `.Self` in a rewrite target to contain only the
+    // interface of the associated constant it is targeting. This means
+    // regardless of what constraints exist before the rewrite, a `.X = Y`
+    // constraint always looks the same, which helps facet types maintain
+    // identity regardless of where a rewrite appears across `&`.
+    auto canon_self =
+        GetCanonicalFacet(context, context.types().GetTypeInstId(self_type_id));
+    auto self_bind = context.insts().GetAs<SemIR::SymbolicBinding>(canon_self);
+    auto single_interface_type_id =
+        GetInterfaceType(context, specific_interface.interface_id,
+                         specific_interface.specific_id);
+
+    auto query_self_inst_id = canon_self;
+    if (self_bind.type_id != single_interface_type_id) {
+      auto restricted_self = EvalOrAddInst<SemIR::SymbolicBinding>(
+          context, loc_id,
+          SemIR::SymbolicBinding{.type_id = single_interface_type_id,
+                                 .entity_name_id = self_bind.entity_name_id,
+                                 .value_id = self_bind.value_id});
+      query_self_inst_id = context.constant_values().GetInstId(restricted_self);
+    }
+
     // This is a lookup of a member through `.Self`. We already performed name
     // lookup to see that it's a member of the `specific_interface`. We don't
     // need an actual witness for RewriteTarget, and in particular want to avoid
-    // evaluation changing the shape of the RewriteTarget at all.
+    // evaluation changing the shape of the RewriteTarget at all, so we have a
+    // RewriteTargetPayload instruction for this case that always evaluates to
+    // the same kind.
     rewrite_payload_id = GetOrAddInst<SemIR::RewriteTargetPayload>(
         context, loc_id,
         {.type_id = GetSingletonType(
              context, SemIR::RewriteTargetPayloadType::TypeInstId),
-         .query_self_inst_id = context.constant_values().GetInstId(
-             GetCanonicalQuerySelfForLookupImplWitness(
-                 context, self_type_id.AsConstantId())),
+         .query_self_inst_id = query_self_inst_id,
          .query_specific_interface_id =
              context.specific_interfaces().Add(specific_interface)});
   }
