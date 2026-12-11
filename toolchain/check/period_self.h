@@ -69,6 +69,15 @@ auto ThawPeriodSelf(Context& context, SemIR::LocId loc_id,
 auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
                       SemIR::ConstantId const_id) -> SemIR::ConstantId;
 
+// Get a key representing the LHS of a rewrite from a RewriteTarget or
+// ImplWitnessAccess, which can be used for comparison.
+//
+// Because within a facet type, all rewrites into `.Self` target the same self
+// type, we normalize `.Self` by returning `None` for the `self` in that case.
+// This prevents differences in the type of `.Self` from interfering with key
+// comparisons.
+auto GetWhereStackRewriteTarget(Context& context, SemIR::RewriteTarget rewrite)
+    -> Context::WhereStackEntry::Target;
 auto TryGetWhereStackRewriteTarget(Context& context,
                                    SemIR::ImplWitnessAccess access)
     -> std::optional<Context::WhereStackEntry::Target>;

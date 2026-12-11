@@ -297,7 +297,7 @@ class Context {
     // the contents of an ImplWitnessAccess for a rewrite constraint, without
     // encoding the specific witness type.
     struct Target {
-      SemIR::ConstantId period_self;
+      SemIR::ConstantId self;
       SemIR::SpecificInterfaceId interface;
       SemIR::ElementIndex index;
       auto operator==(const Target& /*rhs*/) const -> bool = default;

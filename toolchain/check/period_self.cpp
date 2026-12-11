@@ -546,6 +546,26 @@ auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
   return context.constant_values().Get(inst_id);
 }
 
+auto GetWhereStackRewriteTarget(Context& context, SemIR::RewriteTarget rewrite)
+    -> Context::WhereStackEntry::Target {
+  auto payload =
+      context.insts().GetAs<SemIR::RewriteTargetPayload>(rewrite.payload_id);
+
+  // We normalize all rewrites into `.Self` to be the same key by using `None`
+  // to represent `.Self`.
+  auto self_const_id =
+      context.constant_values().Get(payload.query_self_inst_id);
+  if (IsPeriodSelf(context, payload.query_self_inst_id,
+                   /*canonicalize=*/false)) {
+    self_const_id = SemIR::ConstantId::None;
+  }
+
+  return Context::WhereStackEntry::Target{
+      .self = self_const_id,
+      .interface = payload.query_specific_interface_id,
+      .index = rewrite.index};
+}
+
 auto TryGetWhereStackRewriteTarget(Context& context,
                                    SemIR::ImplWitnessAccess access)
     -> std::optional<Context::WhereStackEntry::Target> {
@@ -563,6 +583,11 @@ auto TryGetWhereStackRewriteTarget(Context& context,
       interface = witness.query_specific_interface_id;
       break;
     }
+    case CARBON_KIND(SemIR::IdentifiedWitness witness): {
+      self = witness.query_self_inst_id;
+      interface = witness.query_specific_interface_id;
+      break;
+    }
     case SemIR::CustomWitness::Kind:
       return {};
     case SemIR::ImplWitness::Kind:
@@ -573,10 +598,16 @@ auto TryGetWhereStackRewriteTarget(Context& context,
       CARBON_FATAL("unexpected witness in access {0}",
                    context.insts().Get(access.witness_id));
   }
+
+  // We normalize all rewrites into `.Self` to be the same key by using `None`
+  // to represent `.Self`.
+  auto self_const_id = context.constant_values().Get(self);
+  if (IsPeriodSelf(context, self, /*canonicalize=*/false)) {
+    self_const_id = SemIR::ConstantId::None;
+  }
+
   return Context::WhereStackEntry::Target{
-      .period_self = context.constant_values().Get(self),
-      .interface = interface,
-      .index = access.index};
+      .self = self_const_id, .interface = interface, .index = access.index};
 }
 
 }  // namespace Carbon::Check
