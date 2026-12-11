@@ -136,9 +136,9 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !80
 // CHECK:STDOUT:   %1 = load ptr, ptr %list.addr, align 8, !tbaa !78
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %agg.tmp, ptr align 8 %1, i64 16, i1 false), !tbaa.struct !85
-// CHECK:STDOUT:   %2 = getelementptr inbounds nuw { ptr, ptr }, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %2 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %3 = load ptr, ptr %2, align 8
-// CHECK:STDOUT:   %4 = getelementptr inbounds nuw { ptr, ptr }, ptr %agg.tmp, i32 0, i32 1
+// CHECK:STDOUT:   %4 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 8
 // CHECK:STDOUT:   %5 = load ptr, ptr %4, align 8
 // CHECK:STDOUT:   call void @_ZN11vector_likeC2ESt16initializer_listIiE(ptr noundef nonnull align 1 dereferenceable(1) %0, ptr %3, ptr %5)
 // CHECK:STDOUT:   ret void
@@ -257,9 +257,9 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %list = alloca %"class.std::initializer_list", align 8
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   %0 = getelementptr inbounds nuw { ptr, ptr }, ptr %list, i32 0, i32 0
+// CHECK:STDOUT:   %0 = getelementptr inbounds nuw i8, ptr %list, i64 0
 // CHECK:STDOUT:   store ptr %list.coerce0, ptr %0, align 8
-// CHECK:STDOUT:   %1 = getelementptr inbounds nuw { ptr, ptr }, ptr %list, i32 0, i32 1
+// CHECK:STDOUT:   %1 = getelementptr inbounds nuw i8, ptr %list, i64 8
 // CHECK:STDOUT:   store ptr %list.coerce1, ptr %1, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !80
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
