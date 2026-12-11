@@ -213,6 +213,47 @@ fn Test() {
              Type(I & J where .A = () and .B = {}));
 }
 
+// --- fail_todo_compare_equal_with_rewrite_symbolic_rewrite_target_type.carbon
+library "[[@TEST_NAME]]";
+
+class WrapType(T: type) {}
+fn AssertSame[T: type](unused a: WrapType(T), unused b: WrapType(T)) {}
+fn Type(generic T: type) -> WrapType(T) { return {}; }
+
+interface J {}
+class NeedJ(T: J) {}
+
+interface I {
+  let U: J;
+  let V: NeedJ(U);
+}
+
+impl () as J {}
+
+// The type of `.V` is symbolic and depends on `Self` so it captures
+// differences in the type of .Self` producing a different facet type when
+// the type includes `J` (as in `A`) and when it doesn't (as in `B`).
+//
+// TODO: Should A and B be the same type?
+alias A = (J & I) where .U = () and .V = ({} as NeedJ(.U));
+alias B = J & (I where .U = () and .V = ({} as NeedJ(.U)));
+
+fn F() {
+  // CHECK:STDERR:        ╭─┤ fail_todo_compare_equal_with_rewrite_symbolic_rewrite_target_type.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn AssertSame[T: type](unused a: WrapType(T), unused b: WrapType(T)) {}
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AssertSame(Type(A), Type(B));
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: inconsistent deductions for value of generic parameter `T`
+  // CHECK:STDERR:        ·              ┃        [DeductionInconsistent]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  AssertSame(Type(A), Type(B));
+}
+
 // --- fail_compare_not_equal.carbon
 library "[[@TEST_NAME]]";
 
