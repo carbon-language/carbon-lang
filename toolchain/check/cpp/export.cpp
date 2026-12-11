@@ -506,7 +506,8 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
     }
   }
 
-  if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context)) {
+  if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl && !record_decl->isBeingDefined()) {
     // We can't use a class as a name scope until it's complete, so we need to
     // ensure it's complete here.
     context.clang_sema().RequireCompleteType(
