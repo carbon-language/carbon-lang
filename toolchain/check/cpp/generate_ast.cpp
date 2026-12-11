@@ -49,6 +49,7 @@
 #include "toolchain/diagnostics/emitter.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/parse/node_ids.h"
+#include "toolchain/sem_ir/class.h"
 #include "toolchain/sem_ir/cpp_domain.h"
 #include "toolchain/sem_ir/cpp_file.h"
 #include "toolchain/sem_ir/ids.h"
@@ -347,11 +348,18 @@ auto CarbonExternalASTSource::FindExternalVisibleDeclsByName(
 
   llvm::SmallVector<Check::LookupScope> lookup_scopes;
 
+  auto lookup_const_id = SemIR::ConstantId::None;
+  if (clang_decl->specific_id.has_value()) {
+    lookup_const_id = SemIR::GetClassSpecializationConstantId(
+        context_->sem_ir(), *clang_decl);
+    CARBON_CHECK(lookup_const_id.has_value());
+  } else {
+    lookup_const_id = context_->constant_values().Get(clang_decl->inst_id);
+  }
   // LocId::None seems fine here because we shouldn't produce any diagnostics
   // here - completeness should've been checked by clang before this point.
   if (!AppendLookupScopesForConstant(
-          *context_, SemIR::LocId::None,
-          context_->constant_values().Get(clang_decl->inst_id),
+          *context_, SemIR::LocId::None, lookup_const_id,
           SemIR::ConstantId::None, /*extended_scope=*/false, &lookup_scopes)) {
     return false;
   }
