@@ -548,6 +548,9 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
 
   auto* decl_context =
       ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id);
+  if (!decl_context) {
+    return nullptr;
+  }
   auto* record_decl = ExportClassToCppInDeclContext(
       context, decl_context, class_info, class_type.specific_id);
 
