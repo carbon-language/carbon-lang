@@ -57,6 +57,9 @@ class ConvertToInt(N: Core.IntLiteral) {
 
 // The conversion to the invalid type `Core.Int(0)` produces an error value.
 // The only diagnostic is the one for the invalid bit width.
+// TODO: That diagnostic is at the top of the file, because its primary
+// location is in the prelude. Find a way to put the test expectation here
+// instead.
 //@dump-sem-ir-begin
 let unused a: Core.Int(0) = ConvertToInt(0).FromCharLiteral('a');
 //@dump-sem-ir-end
