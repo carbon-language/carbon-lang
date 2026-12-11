@@ -433,7 +433,7 @@ auto FunctionTypeInfoBuilder::TryHandleParameter(
                                    .call_param_patterns_id)[index.index];
   auto param_pattern = sem_ir.insts().Get(
       sem_ir.constant_values().GetConstantInstId(param_pattern_id));
-  auto param_type_id = ExtractScrutineeType(
+  auto param_type_id = ExtractExpectedScrutineeType(
       sem_ir, SemIR::GetTypeOfInstInSpecific(sem_ir, func_ctx.specific_id,
                                              param_pattern_id));
 

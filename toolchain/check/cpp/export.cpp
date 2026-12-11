@@ -839,8 +839,8 @@ struct FunctionInfo {
           SemIR::SpecificId specific_id,
           SemIR::ConstantId default_value_const_id)
         : pattern_inst_id(param_inst_id),
-          type_id(
-              GetScrutineeTypeInSpecific(context, param_inst_id, specific_id)),
+          type_id(GetExpectedScrutineeTypeInSpecific(context, param_inst_id,
+                                                     specific_id)),
           kind(GetParamPatternKind(context, param_inst_id)),
           default_value_const_id(default_value_const_id) {}
 
@@ -951,7 +951,7 @@ struct FunctionInfo {
   // `CXXRecordDecl`.
   clang::DeclContext* decl_context;
 
-  // For each of the function's explicit parameters, the scrutinee type
+  // For each of the function's explicit parameters, the expected scrutinee type
   // and whether the parameter is a reference.
   llvm::SmallVector<Param> explicit_params;
 
@@ -1111,7 +1111,7 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   auto var_storage_id = AddInstInNoBlock(
       context,
       SemIR::LocIdAndInst(
-          loc_id, SemIR::VarStorage({.type_id = ExtractScrutineeType(
+          loc_id, SemIR::VarStorage({.type_id = ExtractExpectedScrutineeType(
                                          context.sem_ir(), pattern_type_id),
                                      .pattern_id = var_pattern_id})));
   context.extra_global_variables().push_back(var_storage_id);

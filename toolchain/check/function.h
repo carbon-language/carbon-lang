@@ -148,10 +148,10 @@ inline auto CheckFunctionTypeMatches(Context& context,
                                   /*check_syntax=*/true);
 }
 
-// Checks that the scrutinee type of `return_pattern_id` in `specific_id` is
-// concrete. If so, it returns that type; if not, it issues an error and returns
-// SemIR::ErrorInst::TypeId. `return_pattern_id` must be part of a function's
-// return form, or the error message will be nonsensical.
+// Checks that the expected scrutinee type of `return_pattern_id` in
+// `specific_id` is concrete. If so, it returns that type; if not, it issues an
+// error and returns SemIR::ErrorInst::TypeId. `return_pattern_id` must be part
+// of a function's return form, or the error message will be nonsensical.
 auto CheckFunctionReturnPatternType(Context& context, SemIR::LocId loc_id,
                                     SemIR::InstId return_pattern_id,
                                     SemIR::SpecificId specific_id)

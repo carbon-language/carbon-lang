@@ -4319,15 +4319,15 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::PatternType inst) -> ResolveResult {
   CARBON_CHECK(inst.type_id == SemIR::TypeType::TypeId);
-  auto scrutinee_type_inst_id =
-      GetLocalTypeInstId(resolver, inst.scrutinee_type_inst_id);
+  auto expected_type_inst_id =
+      GetLocalTypeInstId(resolver, inst.expected_type_inst_id);
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
 
   return ResolveResult::Deduplicated<SemIR::PatternType>(
       resolver, {.type_id = SemIR::TypeType::TypeId,
-                 .scrutinee_type_inst_id = scrutinee_type_inst_id});
+                 .expected_type_inst_id = expected_type_inst_id});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
