@@ -1843,6 +1843,8 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT:   %.b43: <witness> = impl_self_witness %.Self, @IF [symbolic_self]
 // CHECK:STDOUT:   %impl.elem0.8c2: %.791 = impl_witness_access %.b43, element0 [symbolic_self]
 // CHECK:STDOUT:   %IF_where.type.eae: type = facet_type <@IF where %impl.elem0.8c2 = %int_0> [concrete]
+// CHECK:STDOUT:   %.07d: <witness> = identified_witness %CD, @IF [symbolic_self]
+// CHECK:STDOUT:   %IF.facet.84e: %IF.type = facet_value %CD, (%.07d) [symbolic_self]
 // CHECK:STDOUT:   %.1f4: <witness> = impl_self_witness %CD, @IF [symbolic_self]
 // CHECK:STDOUT:   %IF.impl_witness: <witness> = impl_witness @CD.as.IF.impl.%IF.impl_witness_table [concrete]
 // CHECK:STDOUT:   %CD.as.IF.impl.F.type: type = fn_type @CD.as.IF.impl.F [concrete]
@@ -1944,6 +1946,8 @@ impl CD as IF where .F = 0 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @IF.WithSelf(constants.%.Self) {}
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @IF.WithSelf(constants.%IF.facet.84e):identified {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @IF.WithSelf(constants.%IF.facet.658) {
 // CHECK:STDOUT: !definition:

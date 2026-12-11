@@ -242,10 +242,6 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
   pattern_stack.push_back({.prev_id = orig_prev_param_pattern_id,
                            .new_id = orig_new_param_pattern_id});
 
-  // When `self_type_override_id` is specified, we need to disable type checking
-  // as soon as we determine this is a `self` parameter, and that decision needs
-  // to persist across the handling of any subpatterns.
-  bool check_type = true;
   do {
     auto patterns = pattern_stack.pop_back_val();
     // Typically the new decl (redecl) is a local instruction and we can just
@@ -267,8 +263,20 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
     // Conditionally checks for and diagnoses a type mismatch between the old
     // and new parameter patterns. Returns false if a mismatch was found.
     auto check_for_type_mismatch_with = [&](SemIR::TypeId prev_param_type_id) {
-      if (check_type && !context.types().AreEqualAcrossDeclarations(
-                            new_param_pattern.type_id(), prev_param_type_id)) {
+      if (!context.types().AreEqualAcrossDeclarations(
+              new_param_pattern.type_id(), prev_param_type_id)) {
+        // Template types may not have enough information to compare
+        // successfully, so we fall back to syntax comparison between the decls
+        // for those.
+        auto prev_type_dep = context.constant_values().GetDependence(
+            context.types().GetConstantId(prev_param_type_id));
+        auto new_type_dep = context.constant_values().GetDependence(
+            context.types().GetConstantId(new_param_pattern.type_id()));
+        if (prev_type_dep == SemIR::ConstantDependence::Template &&
+            new_type_dep == SemIR::ConstantDependence::Template) {
+          return true;
+        }
+
         if (diagnose) {
           CARBON_DIAGNOSTIC(
               RedeclParamDiffersType, Error,
@@ -590,6 +598,71 @@ auto CheckRedeclParamsMatch(Context& context, const DeclParams& new_entity,
                               prev_entity.last_param_node_id, diagnose)) {
     return false;
   }
+  return true;
+}
+
+// Returns the parse nodes of the return specifier of `entity`, in postorder.
+// `entity` must have a return specifier.
+static auto GetReturnSpecifierNodes(Context& context, const DeclParams& entity)
+    -> llvm::iterator_range<Parse::Tree::PostorderIterator> {
+  auto return_node_id = entity.return_specifier_node_id;
+  if (!entity.last_param_node_id.has_value()) {
+    // Without a parameter list, there is no stored node to locate the start of
+    // the return specifier from, so look up its subtree. Note this only happens
+    // on invalid parse trees, so this potentially expensive tree extraction
+    // will only happen on invalid input.
+    return context.parse_tree_and_subtrees().postorder(return_node_id);
+  }
+  // The return specifier is parsed immediately after the parameter lists, so
+  // its nodes are the postorder run starting right after the last parameter
+  // list and ending at its root. Walking that range directly avoids building
+  // `Parse::TreeAndSubtrees` when compiling valid code.
+  Parse::Tree::PostorderIterator first(entity.last_param_node_id);
+  ++first;
+  return Parse::Tree::PostorderIterator::MakeRange(*first, return_node_id);
+}
+
+auto CheckRedeclReturnSyntaxMatches(Context& context,
+                                    const DeclParams& new_entity,
+                                    const DeclParams& prev_entity,
+                                    bool diagnose) -> bool {
+  // Some redeclarations may not have parse nodes for the previous decl. This
+  // can happen in the case of redeclaration of imported functions decls, for
+  // example, or for some generated functions (like thunks or imports) which
+  // don't have associated Carbon source code. Unfortunately in those cases the
+  // presence or absence of the new_return_node_id can't be determined to be a
+  // match, so we treat the absence of one or both nodes as a syntax match.
+  auto new_return_node_id = new_entity.return_specifier_node_id;
+  auto prev_return_node_id = prev_entity.return_specifier_node_id;
+  if (!prev_return_node_id.has_value() || !new_return_node_id.has_value()) {
+    return true;
+  }
+  auto new_nodes = GetReturnSpecifierNodes(context, new_entity);
+  auto prev_nodes = GetReturnSpecifierNodes(context, prev_entity);
+  for (auto [maybe_new_id, maybe_prev_id] :
+       llvm::zip_longest(new_nodes, prev_nodes)) {
+    if (!maybe_new_id || !maybe_prev_id ||
+        !IsNodeSyntaxEqual(context, *maybe_new_id, *maybe_prev_id)) {
+      if (!diagnose) {
+        return false;
+      }
+      CARBON_DIAGNOSTIC(RedeclReturnSyntaxDiffers, Error,
+                        "redeclaration return specifier syntax differs here");
+      CARBON_DIAGNOSTIC_LABEL(
+          RedeclReturnSyntaxPrevious,
+          "comparing with previous declaration's return specifier here");
+      // If we are missing a syntax element from one, just use the root node for
+      // that subtree for error emission.
+      auto new_id = maybe_new_id ? *maybe_new_id : new_return_node_id;
+      auto prev_id = maybe_prev_id ? *maybe_prev_id : prev_return_node_id;
+      context.emitter()
+          .Build(new_id, RedeclReturnSyntaxDiffers)
+          .Attach(prev_id, RedeclReturnSyntaxPrevious)
+          .Emit();
+      return false;
+    }
+  }
+
   return true;
 }
 

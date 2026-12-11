@@ -48,6 +48,7 @@ struct EntityWithParamsBase {
     implicit_param_patterns_id = definition.implicit_param_patterns_id;
     param_patterns_id = definition.param_patterns_id;
     definition_id = definition.definition_id;
+    return_specifier_node_id = definition.return_specifier_node_id;
   }
 
   // Determines whether the definition of this entity has begun. This is false
@@ -128,6 +129,9 @@ struct EntityWithParamsBase {
   // <entity>Decl. It may either be a forward declaration, or the same as
   // `definition_id`.
   InstId first_owning_decl_id;
+
+  // Parse tree node for the return specifier, if present. `None` otherwise.
+  Parse::NodeId return_specifier_node_id;
 
   // The following members are set at the `{` of the definition.
 

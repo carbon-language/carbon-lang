@@ -112,6 +112,7 @@ class DeclNameStack {
               extern_library.has_value() ? decl_id : SemIR::InstId::None,
           .first_owning_decl_id =
               extern_library.has_value() ? SemIR::InstId::None : decl_id,
+          .return_specifier_node_id = name.return_specifier_node_id,
       };
     }
 

@@ -29,6 +29,9 @@ static auto HandleLambdaSignature(Context& context,
                                   Parse::AnyLambdaDefinitionStartId node_id,
                                   bool is_terse_definition) -> bool {
   auto return_specifier = PopReturnSpecifier(context);
+  // Capture the return specifier's node before a terse definition replaces it
+  // with the definition start, as `BuildFunctionDecl` does.
+  auto return_specifier_node_id = return_specifier.node_id;
   if (is_terse_definition) {
     AdjustReturnSpecifierForTerseDefinition(context, node_id, return_specifier);
   }
@@ -107,6 +110,7 @@ static auto HandleLambdaSignature(Context& context,
               .extern_library_id = SemIR::LibraryNameId::None,
               .non_owning_decl_id = SemIR::InstId::None,
               .first_owning_decl_id = SemIR::InstId::None,
+              .return_specifier_node_id = return_specifier_node_id,
           },
           {
               .call_param_patterns_id = match_results.call_param_patterns_id,

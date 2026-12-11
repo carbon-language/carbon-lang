@@ -4,6 +4,8 @@
 
 #include "toolchain/check/period_self.h"
 
+#include <utility>
+
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/control_flow.h"
 #include "toolchain/check/convert.h"
@@ -68,23 +70,97 @@ static auto TryGetAsPeriodSelf(Context& context, SemIR::InstId inst_id,
   return std::nullopt;
 }
 
+enum class ExtendedFacetTypeKind {
+  // Not a facet type.
+  None,
+  // The facet type contains only extend constraints naming interfaces or named
+  // constraints.
+  ExtendedOnly,
+  // The facet type is constructed from a `where` expression and introduces a
+  // `.Self` value.
+  ContainsWhere,
+};
+
+// Returns whether `inst_id` is a facet type, and whether it is constructed from
+// a `where` expression or only from a set of interfaces/named constraints which
+// it then extends.
+static auto GetExtendedFacetTypeKind(Context& context, SemIR::InstId inst_id)
+    -> ExtendedFacetTypeKind {
+  if (auto facet_type = context.insts().TryGetAs<SemIR::FacetType>(inst_id)) {
+    const auto& declared =
+        context.declared_facet_types().Get(facet_type->declared_facet_type_id);
+    return declared.IsExtendedOnly() ? ExtendedFacetTypeKind::ExtendedOnly
+                                     : ExtendedFacetTypeKind::ContainsWhere;
+  }
+  return ExtendedFacetTypeKind::None;
+}
+
+// Return whether `inst_id` is an inst that contains `.Self` values which are
+// the top-level `.Self`. When true, we want to recurse into `inst_id` to find
+// `.Self` values to subst.
+static auto ShouldRecurseForTopLevelPeriodSelf(Context& context,
+                                               SemIR::InstId inst_id,
+                                               bool is_initial_subst_inst)
+    -> bool {
+  // A `where` cannot appear on the RHS of another `where` expression. This
+  // has implications for how we can find all the top-level `.Self` values while
+  // avoiding nested non-top-level `.Self` values.
+  //
+  // First, a reference to a generic binding may contain `.Self` inside its
+  // type, but that would not be a top-level `.Self` for the facet type. So we
+  // should not recurse into these instructions to look for `.Self` values.
+  if (context.insts().Is<SemIR::SymbolicBinding>(inst_id) &&
+      !IsPeriodSelf(context, inst_id,
+                    /*canonicalize=*/false)) {
+    return false;
+  }
+  // Second, if `inst_id` is a facet type but is the top-level facet type being
+  // substituted, then `is_initial_subst_inst` is true, and we do want to
+  // recurse into the facet type instruction to find top-level `.Self` values.
+  if (is_initial_subst_inst) {
+    return true;
+  }
+  // Otherwise, if `inst_id` is a declared facet type with a `where`
+  // expression, then it must _not_ be appearing on the RHS of the top-level
+  // `where`, because that is an error. That makes it a nested facet type
+  // embedded in an extend constraint. A nested where expression introduces
+  // its own `.Self` and cannot contain the top-level `.Self` even in its
+  // extend constraints (otherwise we have an ambiguous `.Self`), so we skip
+  // it without recursing.
+  if (GetExtendedFacetTypeKind(context, inst_id) ==
+      ExtendedFacetTypeKind::ContainsWhere) {
+    return false;
+  }
+  // But if `inst_id` is a declared facet type with no `where` expression (it
+  // has extended constraints only), then it does not introduce any new
+  // `.Self` value. If it does contain a `.Self` value, it would be the
+  // top-level one, and we want to recurse into the instruction to find them.
+  return true;
+}
+
 class SubstPeriodSelfCallbacks : public SubstInstCallbacks {
  public:
   explicit SubstPeriodSelfCallbacks(
       Context* context, SemIR::LocId loc_id,
-      SemIR::ConstantId period_self_replacement_id,
-      SubstPeriodSelfRebuildInst rebuild)
+      SemIR::ConstantId period_self_replacement_id, bool is_initial_subst_inst)
       : SubstInstCallbacks(context),
         loc_id_(loc_id),
         period_self_replacement_id_(period_self_replacement_id),
-        rebuild_callback_(rebuild) {}
+        is_initial_subst_inst_(is_initial_subst_inst) {}
 
   auto Subst(SemIR::InstId& inst_id) -> SubstResult override {
+    bool is_initial_subst_inst = std::exchange(is_initial_subst_inst_, false);
+
     // We need to recurse into facet types that are concrete to find `.Self`,
     // because the top level instruction being substituted could be such a facet
     // type. So we can't early out if the inst has a concrete constant value.
     if (inst_id == SemIR::TypeType::TypeInstId ||
         inst_id == SemIR::ErrorInst::InstId) {
+      return FullySubstituted;
+    }
+
+    if (!ShouldRecurseForTopLevelPeriodSelf(context(), inst_id,
+                                            is_initial_subst_inst)) {
       return FullySubstituted;
     }
 
@@ -99,16 +175,11 @@ class SubstPeriodSelfCallbacks : public SubstInstCallbacks {
       return FullySubstituted;
     }
 
-    return SubstOperandsSkipType;
+    return SubstOperands;
   }
 
   auto Rebuild(SemIR::InstId orig_inst_id, SemIR::Inst new_inst)
       -> SemIR::InstId override {
-    if (rebuild_callback_) {
-      if (auto inst_id = rebuild_callback_(new_inst); inst_id.has_value()) {
-        return inst_id;
-      }
-    }
     return RebuildNewInst(orig_inst_id, loc_id_, new_inst);
   }
 
@@ -185,7 +256,7 @@ class SubstPeriodSelfCallbacks : public SubstInstCallbacks {
 
   SemIR::LocId loc_id_;
   SemIR::ConstantId period_self_replacement_id_;
-  SubstPeriodSelfRebuildInst rebuild_callback_;
+  bool is_initial_subst_inst_;
 
   // The last output of GetReplacement().
   SemIR::InstId cached_replacement_id_ = SemIR::InstId::None;
@@ -196,19 +267,30 @@ class SubstPeriodSelfCallbacks : public SubstInstCallbacks {
 
 auto SubstPeriodSelf(Context& context, SemIR::LocId loc_id,
                      SemIR::ConstantId const_id,
-                     SemIR::ConstantId period_self_replacement_id,
-                     SubstPeriodSelfRebuildInst rebuild) -> SemIR::ConstantId {
+                     SemIR::ConstantId period_self_replacement_id)
+    -> SemIR::ConstantId {
   SubstPeriodSelfCallbacks callbacks(&context, loc_id,
-                                     period_self_replacement_id, rebuild);
+                                     period_self_replacement_id,
+                                     /*is_initial_subst_inst=*/true);
   auto subst_id = SubstInst(
       context, context.constant_values().GetInstId(const_id), callbacks);
   return context.constant_values().Get(subst_id);
 }
 
-static auto SubstPeriodSelfInSpecific(
+static auto SubstInteriorPeriodSelf(
+    Context& context, SemIR::LocId loc_id, SemIR::ConstantId const_id,
+    SemIR::ConstantId period_self_replacement_id) -> SemIR::ConstantId {
+  SubstPeriodSelfCallbacks callbacks(&context, loc_id,
+                                     period_self_replacement_id,
+                                     /*is_initial_subst_inst=*/false);
+  auto subst_id = SubstInst(
+      context, context.constant_values().GetInstId(const_id), callbacks);
+  return context.constant_values().Get(subst_id);
+}
+
+static auto SubstInteriorPeriodSelf(
     Context& context, SemIR::LocId loc_id, SemIR::SpecificId specific_id,
-    SemIR::ConstantId period_self_replacement_id,
-    SubstPeriodSelfRebuildInst rebuild) -> SemIR::SpecificId {
+    SemIR::ConstantId period_self_replacement_id) -> SemIR::SpecificId {
   if (!specific_id.has_value()) {
     return specific_id;
   }
@@ -221,31 +303,28 @@ static auto SubstPeriodSelfInSpecific(
       context.inst_blocks().Get(specific.args_id));
   for (auto& arg_id : args) {
     auto const_id = context.constant_values().Get(arg_id);
-    const_id = SubstPeriodSelf(context, loc_id, const_id,
-                               period_self_replacement_id, rebuild);
+    const_id = SubstInteriorPeriodSelf(context, loc_id, const_id,
+                                       period_self_replacement_id);
     arg_id = context.constant_values().GetInstId(const_id);
   }
   return MakeSpecific(context, loc_id, specific.generic_id, args);
 }
 
-auto SubstPeriodSelf(Context& context, SemIR::LocId loc_id,
-                     SemIR::SpecificInterface interface,
-                     SemIR::ConstantId period_self_replacement_id,
-                     SubstPeriodSelfRebuildInst rebuild)
-    -> SemIR::SpecificInterface {
-  interface.specific_id =
-      SubstPeriodSelfInSpecific(context, loc_id, interface.specific_id,
-                                period_self_replacement_id, rebuild);
+static auto SubstInteriorPeriodSelf(
+    Context& context, SemIR::LocId loc_id, SemIR::SpecificInterface interface,
+    SemIR::ConstantId period_self_replacement_id) -> SemIR::SpecificInterface {
+  interface.specific_id = SubstInteriorPeriodSelf(
+      context, loc_id, interface.specific_id, period_self_replacement_id);
   return interface;
 }
-auto SubstPeriodSelf(Context& context, SemIR::LocId loc_id,
-                     SemIR::SpecificNamedConstraint constraint,
-                     SemIR::ConstantId period_self_replacement_id,
-                     SubstPeriodSelfRebuildInst rebuild)
+
+static auto SubstInteriorPeriodSelf(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::SpecificNamedConstraint constraint,
+    SemIR::ConstantId period_self_replacement_id)
     -> SemIR::SpecificNamedConstraint {
-  constraint.specific_id =
-      SubstPeriodSelfInSpecific(context, loc_id, constraint.specific_id,
-                                period_self_replacement_id, rebuild);
+  constraint.specific_id = SubstInteriorPeriodSelf(
+      context, loc_id, constraint.specific_id, period_self_replacement_id);
   return constraint;
 }
 
@@ -267,40 +346,42 @@ auto SubstPeriodSelfInFacetType(Context& context, SemIR::LocId loc_id,
       orig_facet_type.declared_facet_type_id);
 
   auto replace_interface = [&](SemIR::SpecificInterface si) {
-    return SubstPeriodSelf(context, loc_id, si, period_self_replacement_id);
+    return SubstInteriorPeriodSelf(context, loc_id, si,
+                                   period_self_replacement_id);
   };
   auto replace_constraint = [&](SemIR::SpecificNamedConstraint sc) {
-    return SubstPeriodSelf(context, loc_id, sc, period_self_replacement_id);
+    return SubstInteriorPeriodSelf(context, loc_id, sc,
+                                   period_self_replacement_id);
   };
   auto replace_type_impls_interface =
       [&](SemIR::DeclaredFacetType::TypeImplsInterface impls)
       -> SemIR::DeclaredFacetType::TypeImplsInterface {
-    auto self = SubstPeriodSelf(context, loc_id,
-                                context.constant_values().Get(impls.self_type),
-                                period_self_replacement_id);
-    auto interface = SubstPeriodSelf(context, loc_id, impls.specific_interface,
-                                     period_self_replacement_id);
+    auto self = SubstInteriorPeriodSelf(
+        context, loc_id, context.constant_values().Get(impls.self_type),
+        period_self_replacement_id);
+    auto interface = SubstInteriorPeriodSelf(
+        context, loc_id, impls.specific_interface, period_self_replacement_id);
     return {context.constant_values().GetInstId(self), interface};
   };
   auto replace_type_impls_constraint =
       [&](SemIR::DeclaredFacetType::TypeImplsNamedConstraint impls)
       -> SemIR::DeclaredFacetType::TypeImplsNamedConstraint {
-    auto self = SubstPeriodSelf(context, loc_id,
-                                context.constant_values().Get(impls.self_type),
-                                period_self_replacement_id);
-    auto constraint =
-        SubstPeriodSelf(context, loc_id, impls.specific_named_constraint,
-                        period_self_replacement_id);
+    auto self = SubstInteriorPeriodSelf(
+        context, loc_id, context.constant_values().Get(impls.self_type),
+        period_self_replacement_id);
+    auto constraint = SubstInteriorPeriodSelf(context, loc_id,
+                                              impls.specific_named_constraint,
+                                              period_self_replacement_id);
     return {context.constant_values().GetInstId(self), constraint};
   };
   auto replace_rewrite = [&](SemIR::DeclaredFacetType::RewriteConstraint r)
       -> SemIR::DeclaredFacetType::RewriteConstraint {
-    auto lhs = SubstPeriodSelf(context, loc_id,
-                               context.constant_values().Get(r.lhs_id),
-                               period_self_replacement_id);
-    auto rhs = SubstPeriodSelf(context, loc_id,
-                               context.constant_values().Get(r.rhs_id),
-                               period_self_replacement_id);
+    auto lhs = SubstInteriorPeriodSelf(context, loc_id,
+                                       context.constant_values().Get(r.lhs_id),
+                                       period_self_replacement_id);
+    auto rhs = SubstInteriorPeriodSelf(context, loc_id,
+                                       context.constant_values().Get(r.rhs_id),
+                                       period_self_replacement_id);
     return {context.constant_values().GetInstId(lhs),
             context.constant_values().GetInstId(rhs)};
   };
@@ -361,11 +442,14 @@ auto IsPeriodSelf(Context& context, SemIR::InstId inst_id, bool canonicalize)
 class FreezeAndThawCallbacks : public SubstInstCallbacks {
  public:
   explicit FreezeAndThawCallbacks(Context* context, SemIR::LocId loc_id,
-                                  bool match_frozen)
+                                  bool match_frozen, bool is_initial_subst_inst)
       : SubstInstCallbacks(context),
         loc_id_(loc_id),
-        match_frozen_(match_frozen) {}
+        match_frozen_(match_frozen),
+        is_initial_subst_inst_(is_initial_subst_inst) {}
   auto Subst(SemIR::InstId& inst_id) -> SubstResult override {
+    bool is_initial_subst_inst = std::exchange(is_initial_subst_inst_, false);
+
     if (inst_id == SemIR::TypeType::TypeInstId ||
         inst_id == SemIR::ErrorInst::InstId) {
       return FullySubstituted;
@@ -373,6 +457,11 @@ class FreezeAndThawCallbacks : public SubstInstCallbacks {
 
     if (auto found = cache_.Lookup(inst_id)) {
       inst_id = found.value();
+      return FullySubstituted;
+    }
+
+    if (!ShouldRecurseForTopLevelPeriodSelf(context(), inst_id,
+                                            is_initial_subst_inst)) {
       return FullySubstituted;
     }
 
@@ -430,6 +519,8 @@ class FreezeAndThawCallbacks : public SubstInstCallbacks {
   // If true, we are finding frozen `.Self` and thawing them. If false, then the
   // inverse.
   bool match_frozen_;
+  // Whether the next Subst call will be for the initial inst being substituted.
+  bool is_initial_subst_inst_;
 
   // Track replacements that have been done, so that we avoid re-evaluating
   // the same instructions repeatedly. Without this, a facet type can create a
@@ -439,14 +530,17 @@ class FreezeAndThawCallbacks : public SubstInstCallbacks {
 };
 
 auto ThawPeriodSelf(Context& context, SemIR::LocId loc_id,
-                    SemIR::InstId inst_id) -> SemIR::InstId {
-  FreezeAndThawCallbacks callbacks(&context, loc_id, /*match_frozen=*/true);
+                    SemIR::InstId inst_id, bool substing_full_facet_type)
+    -> SemIR::InstId {
+  FreezeAndThawCallbacks callbacks(&context, loc_id, /*match_frozen=*/true,
+                                   substing_full_facet_type);
   return SubstInst(context, inst_id, callbacks);
 }
 
 auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
                       SemIR::ConstantId const_id) -> SemIR::ConstantId {
-  FreezeAndThawCallbacks callbacks(&context, loc_id, /*match_frozen=*/false);
+  FreezeAndThawCallbacks callbacks(&context, loc_id, /*match_frozen=*/false,
+                                   /*is_initial_subst_inst=*/true);
   auto inst_id = SubstInst(
       context, context.constant_values().GetInstId(const_id), callbacks);
   return context.constant_values().Get(inst_id);

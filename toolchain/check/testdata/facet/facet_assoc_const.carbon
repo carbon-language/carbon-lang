@@ -1123,7 +1123,7 @@ class SameType[T: type](_: Wrap(T), _: Wrap(T)) {}
 alias A = SameType({} as Wrap(X where .X1 = () and .X2 = {}),
                    {} as Wrap(X where .X2 = {} and .X1 = ()));
 
-// --- fail_todo_facet_type_preserved_in_generic_facet_type.carbon
+// --- facet_type_preserved_in_generic_facet_type.carbon
 library "[[@TEST_NAME]]";
 
 interface X { let X1: type; let X2: type; }
@@ -1134,31 +1134,15 @@ interface X { let X1: type; let X2: type; }
 
 // Here we test that equality by putting a facet type into a generic facet
 // type `Expected(U)`, ensuring that the facet type is not modified by
-// appearing in the specific argument for another facet type.
+// appearing in the specific argument for another facet type. If `.Self`
+// substitution during identify recursed into nested `where` facet types, `T`
+// would be substituted into the rewrite constraints of
+// `X where .X1 = () and .X2 = {}`, causing a type mismatch.
 
 interface Expected(U: type) {}
 impl forall [T: type] T as Expected(T) {}
 class SameType(U: type, T: Expected(U)) {}
 
-// TODO: .Self substitution in identify does the wrong thing here when
-// identifying `Expected(X where .X1 = () and .X2 = {})` which causes a
-// type mismatch. We end up with `T` being substituted into those rewrite
-// constraints.
-// CHECK:STDERR:        ╭─┤ fail_todo_facet_type_preserved_in_generic_facet_type.carbon:[[@LINE+15]]:11
-// CHECK:STDERR:        │ class SameType(U: type, T: Expected(U)) {}
-// CHECK:STDERR:        ·       ────┬───
-// CHECK:STDERR:        ·           ╰──┤ while deducing parameters of generic declared here
-// CHECK:STDERR:        ·              │ [DeductionGenericHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR: ->     │ alias A = SameType(X where .X1 = () and .X2 = {},
-// CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type
-// CHECK:STDERR:        ·              ┃        `X where .(X.X1) = () and .(X.X2) = {}` into type
-// CHECK:STDERR:        ·              ┃        implementing
-// CHECK:STDERR:        ·              ┃        `Expected(X where .(X.X1) = () and .(X.X2) = {})`
-// CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 alias A = SameType(X where .X1 = () and .X2 = {},
                    X where .X2 = {} and .X1 = ());
 

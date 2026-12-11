@@ -531,6 +531,81 @@ interface Z { let Z1: C(()); }
 // don't match when they should.
 impl () as Z where .Z1 = ({} as C(())) {}
 
+// --- nested_period_self_not_substed_in_identify.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+  let Z2: type;
+}
+interface Y(T: type) {}
+
+// Provides an impl for `Y(Z where .Z2 = .Self.(Z.Z1))`. Notably this `.Self`
+// does not refer to the `()` type from the `impl as`, it remains abstract.
+impl () as Y(Z where .Z2 = .Z1) {}
+
+// Pollute lookups for `().(Z.Z1)` so that we can find mistakes below.
+impl () as Z where .Z1 = {} and .Z2 = {} {}
+
+fn F() {
+  // Identifies the facet type `Y(Z where .Z2 = .Self.(Z.Z1))`. We are testing
+  // that identify does not recurse into the nested facet type and replace the
+  // `.Self` in the .Z1 access. If it does, we get `Y(Z where .Z2 = {})` which
+  // does not match the `impl as`, so the conversion fails.
+  () as Y(Z where .Z2 = .Z1);
+}
+
+// --- nested_where_facet_type_in_require.carbon
+library "[[@TEST_NAME]]";
+
+interface Z {
+  let Z1: type;
+  let Z2: type;
+}
+interface Y(T: type) {}
+
+constraint N {
+  // Extends facet type `Y(Z where .Z2 = .Self.(Z.Z1))`. Notably this `.Self`
+  // does not refer to the `Self` binding, it remains abstract.
+  extend require impls Y(Z where .Z2 = .Z1);
+}
+// Provides an impl for `Y(Z where .Z2 = .Self.(Z.Z1))`. When identifying the
+// facet type N, we must not substitute `()` into the nested `.Self` found in
+// the extended facet type.
+impl () as N {}
+
+// Pollute lookups for `().(Z.Z1)` so that we can find mistakes below.
+impl () as Z where .Z1 = {} and .Z2 = {} {}
+
+fn F() {
+  // Verifies we don't substitute .Self in the access of .Z1 here, and that we
+  // didn't substitute it in the targeted interface of `impl () as N`. If we did
+  // the former, we get `.Z2 = {}` here. If we did the latter, we get
+  // `.Z2 = ().(Z.Z1)` in the impl's constraint. In either case, this
+  // conversion would fail.
+  () as Y(Z where .Z2 = .Z1);
+}
+
+// --- period_self_in_forall_binding_type.carbon
+library "[[@TEST_NAME]]";
+
+interface Z(T: type) {}
+interface Y(T: type) {}
+class C(T: type) {}
+
+// The type of `T` contains a `.Self` that refers to `T`. When we identify
+// `Y(T)` we must not recurse into the type of `T` and replace `.Self` with
+// `C(T)`.
+impl forall [T: Z(.Self)] C(T) as Y(T) {}
+
+impl forall [T: type] T as Z(T) {}
+
+fn F(generic T: type) {
+  // Verify that we're converting to `Y(T)` where `T impls Z(T)`. Not where
+  // `T impls Z(C(T))`, which would mean we replaced the `.Self` incorrectly.
+  C(T) as Y(T);
+}
+
 // CHECK:STDOUT: --- period_self_converted_in_impl_as_decl.carbon = $period_self_converted_in_impl_as_decl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
