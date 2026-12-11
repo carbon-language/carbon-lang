@@ -125,8 +125,8 @@ struct AnyBindingPattern {
 
   InstKind kind;
 
-  // Always a PatternType whose scrutinee type is the declared type of the
-  // binding.
+  // Always a PatternType whose expected scrutinee type is the declared type of
+  // the binding.
   TypeId type_id;
 
   // The name declared by the binding pattern. `None` indicates that the

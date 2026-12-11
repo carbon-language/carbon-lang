@@ -1474,7 +1474,7 @@ class Stringifier {
 
   auto StringifyInst(InstId /*inst_id*/, PatternType inst) -> void {
     *out_ << "<pattern for ";
-    step_stack_->Push(inst.scrutinee_type_inst_id, ">");
+    step_stack_->Push(inst.expected_type_inst_id, ">");
   }
 
   auto StringifyInst(InstId /*inst_id*/, PointerType inst) -> void {

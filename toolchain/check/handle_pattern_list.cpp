@@ -129,8 +129,8 @@ auto HandleParseNode(Context& context, Parse::TuplePatternId node_id) -> bool {
   llvm::SmallVector<SemIR::InstId> type_inst_ids;
   type_inst_ids.reserve(inst_block.size());
   for (auto inst : inst_block) {
-    auto type_id = ExtractScrutineeType(context.sem_ir(),
-                                        context.insts().Get(inst).type_id());
+    auto type_id = ExtractExpectedScrutineeType(
+        context.sem_ir(), context.insts().Get(inst).type_id());
     type_inst_ids.push_back(context.types().GetTypeInstId(type_id));
   }
   auto type_id = GetPatternType(context, GetTupleType(context, type_inst_ids));
@@ -209,7 +209,8 @@ auto HandleParseNode(Context& context,
   // Patterns. See the TODO in the HandleParseNode function for the
   // StructPatternId.
   if (context.sem_ir().types().TryGetAs<SemIR::PatternType>(pattern_type_id)) {
-    auto type_id = ExtractScrutineeType(context.sem_ir(), pattern_type_id);
+    auto type_id =
+        ExtractExpectedScrutineeType(context.sem_ir(), pattern_type_id);
 
     auto type_inst = context.types().GetTypeInstId(type_id);
 
@@ -283,10 +284,10 @@ auto HandleParseNode(Context& context, Parse::DefaultValuePatternId node_id)
   // place.
   auto pattern_inst_id = context.node_stack().PopPattern();
   auto pattern_type_id = context.insts().Get(pattern_inst_id).type_id();
-  auto scrutinee_type_id =
-      SemIR::ExtractScrutineeType(context.sem_ir(), pattern_type_id);
+  auto expected_type_id =
+      SemIR::ExtractExpectedScrutineeType(context.sem_ir(), pattern_type_id);
   auto converted_inst_id = ConvertToValueOfType(
-      context, SemIR::LocId(expr_inst_id), expr_inst_id, scrutinee_type_id);
+      context, SemIR::LocId(expr_inst_id), expr_inst_id, expected_type_id);
 
   // The default value pattern should have the same type as the subpattern.
   auto default_value_inst_id =

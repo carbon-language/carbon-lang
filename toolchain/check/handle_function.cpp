@@ -238,7 +238,7 @@ static auto IsValidEntryPointParamList(Context& context, Parse::NodeId node_id,
 
     auto param_type_inst_id = context.types()
                                   .GetAs<SemIR::PatternType>(type_id)
-                                  .scrutinee_type_inst_id;
+                                  .expected_type_inst_id;
     switch (index) {
       case 0: {
         // `argc` should be a 32-bit integer.

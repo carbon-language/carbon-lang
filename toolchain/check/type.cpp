@@ -311,15 +311,15 @@ auto TryGetAsArrayType(Context& context, SemIR::LocId loc_id,
   return context.types().TryGetAs<SemIR::ArrayType>(type_id);
 }
 
-auto GetPatternType(Context& context, SemIR::TypeId scrutinee_type_id)
+auto GetPatternType(Context& context, SemIR::TypeId expected_type_id)
     -> SemIR::TypeId {
-  CARBON_CHECK(!context.types().Is<SemIR::PatternType>(scrutinee_type_id),
+  CARBON_CHECK(!context.types().Is<SemIR::PatternType>(expected_type_id),
                "Type is already a pattern type");
-  if (scrutinee_type_id == SemIR::ErrorInst::TypeId) {
+  if (expected_type_id == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::TypeId;
   }
   return GetTypeImpl<SemIR::PatternType>(
-      context, context.types().GetTypeInstId(scrutinee_type_id));
+      context, context.types().GetTypeInstId(expected_type_id));
 }
 
 auto GetUnboundElementType(Context& context, SemIR::TypeInstId class_type_id,
