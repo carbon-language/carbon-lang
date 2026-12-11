@@ -41,7 +41,7 @@ static auto PopExprRegion(Context& context, SemIR::InstId result_id)
 
   // TODO: Is it possible to validate that this region is genuinely
   // single-entry, single-exit?
-  return context.sem_ir().expr_regions().Add(
+  return context.expr_regions().Add(
       {.block_ids = context.region_stack().PopRegion(),
        .result_id = result_id});
 }
@@ -87,7 +87,7 @@ auto EndExprRegionForPattern(Context& context, NodeStack& node_stack) -> void {
 
 auto MakeEmptyRegion(Context& context, SemIR::InstId result_id)
     -> SemIR::ExprRegionId {
-  return context.sem_ir().expr_regions().Add(
+  return context.expr_regions().Add(
       {.block_ids = {SemIR::InstBlockId::Empty}, .result_id = result_id});
 }
 

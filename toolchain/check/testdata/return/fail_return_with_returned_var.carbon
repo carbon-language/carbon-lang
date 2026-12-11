@@ -156,10 +156,10 @@ fn G() -> C {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {
-// CHECK:STDOUT:   %field_decl.loc31_16: %C.elem = field_decl a, element0, %i32.loc31_18 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc31_16: %C.elem = field_decl a, element0, %i32.loc31_18 [concrete] in {
 // CHECK:STDOUT:     %i32.loc31_18: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc31_28: %C.elem = field_decl b, element1, %i32.loc31_30 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc31_28: %C.elem = field_decl b, element1, %i32.loc31_30 [concrete] in {
 // CHECK:STDOUT:     %i32.loc31_30: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.a.b.250 [concrete = constants.%complete_type.eb8]

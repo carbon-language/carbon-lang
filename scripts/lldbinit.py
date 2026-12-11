@@ -94,6 +94,7 @@ Example usage:
         "constraint": "SemIR::MakeNamedConstraintId",
         "declared_facet_type": "SemIR::MakeDeclaredFacetTypeId",
         "entity_name": "SemIR::MakeEntityNameId",
+        "expr_region": "SemIR::MakeExprRegionId",
         "function": "SemIR::MakeFunctionId",
         "generated_function": "SemIR::MakeGeneratedFunctionId",
         "generic": "SemIR::MakeGenericId",

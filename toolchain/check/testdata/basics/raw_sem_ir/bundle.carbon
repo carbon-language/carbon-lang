@@ -87,6 +87,8 @@ fn F(generic Form: Core.Form) ->? Form;
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
+// CHECK:STDOUT:   expr_regions:
+// CHECK:STDOUT:     region70000000:  { result_id: inst70000015, block_ids: {inst_block70000006}}
 // CHECK:STDOUT:   declared_facet_types:
 // CHECK:STDOUT:     'declared_facet_type(Empty)': {}
 // CHECK:STDOUT:   insts:

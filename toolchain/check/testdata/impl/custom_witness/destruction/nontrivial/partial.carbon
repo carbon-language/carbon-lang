@@ -390,9 +390,9 @@ fn Test() {
 // CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT:   %Core.SelfDestruct: %SelfDestruct.type = import_ref Core//prelude/parts/destroy, SelfDestruct, loaded [concrete = constants.%SelfDestruct]
 // CHECK:STDOUT:   %Main.import_ref.eb6 = import_ref Main//types, loc20_10, unloaded
-// CHECK:STDOUT:   %field_decl.44d: %Abstract.elem.21f = field_decl y, element1, %Main.import_ref.eb6 in [concrete] {}
+// CHECK:STDOUT:   %field_decl.44d: %Abstract.elem.21f = field_decl y, element1, %Main.import_ref.eb6 [concrete] in {}
 // CHECK:STDOUT:   %Main.import_ref.63f = import_ref Main//types, loc19_10, unloaded
-// CHECK:STDOUT:   %field_decl.443: %Abstract.elem.da6 = field_decl x, element0, %Main.import_ref.63f in [concrete] {}
+// CHECK:STDOUT:   %field_decl.443: %Abstract.elem.da6 = field_decl x, element0, %Main.import_ref.63f [concrete] in {}
 // CHECK:STDOUT:   %Core.Destroy: type = import_ref Core//prelude/parts/destroy, Destroy, loaded [concrete = constants.%Destroy.type]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

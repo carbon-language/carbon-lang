@@ -140,7 +140,7 @@ fn Class.F(self) -> i32 {
 // CHECK:STDOUT:     %return.param: ref %Class = out_param call_param0
 // CHECK:STDOUT:     %return: ref %Class = return_slot %return.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl: %Class.elem = field_decl p, element0, %ptr in [concrete] {
+// CHECK:STDOUT:   %field_decl: %Class.elem = field_decl p, element0, %ptr [concrete] in {
 // CHECK:STDOUT:     %Self.ref: type = name_ref Self, constants.%Class [concrete = constants.%Class]
 // CHECK:STDOUT:     %ptr: type = ptr_type %Self.ref [concrete = constants.%ptr.7ee]
 // CHECK:STDOUT:   }

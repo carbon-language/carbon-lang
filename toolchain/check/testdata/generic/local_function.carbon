@@ -295,7 +295,7 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:       %return.param_patt.loc13_47.1: @Local.%pattern_type.loc13_47 (%pattern_type.940805.2) = out_param_pattern [template = %return.param_patt.loc13_47.2 (constants.%return.param_patt.bcf038.1)]
 // CHECK:STDOUT:       %return.patt.loc13_34.1: @Local.%pattern_type.loc13_47 (%pattern_type.940805.2) = return_slot_pattern %return.param_patt.loc13_47.1, %.loc13_47.2 [template = %return.patt.loc13_34.2 (constants.%return.patt.690db9.1)]
 // CHECK:STDOUT:     } {
-// CHECK:STDOUT:       %.loc13_47.2: type = type_of %.loc13_45.4 in [template = %.loc13_45.1 (constants.%.237907.2)] {
+// CHECK:STDOUT:       %.loc13_47.2: type = type_of %.loc13_45.4 [template = %.loc13_45.1 (constants.%.237907.2)] in {
 // CHECK:STDOUT:         %.loc13_44: @Local.%T (%T.67db0b.1) = specific_inst @EnclosingTemplate.%a, @EnclosingTemplate(constants.%T.67db0b.1)
 // CHECK:STDOUT:         %a.ref.loc13_44: @Local.%T (%T.67db0b.1) = name_ref a, %.loc13_44
 // CHECK:STDOUT:         %.loc13_45.3: type = type_of_inst %n.loc13_45 [template = %.loc13_45.1 (constants.%.237907.2)]
@@ -309,7 +309,7 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:       }
 // CHECK:STDOUT:       %_: @Local.%T (%T.67db0b.1) = wrapper_binding _, %_.param
 // CHECK:STDOUT:       %y.param: @Local.%.loc13_29.1 (%.237907.1) = value_param call_param1
-// CHECK:STDOUT:       %.loc13_31: type = type_of %.loc13_29.4 in [template = %.loc13_29.1 (constants.%.237907.1)] {
+// CHECK:STDOUT:       %.loc13_31: type = type_of %.loc13_29.4 [template = %.loc13_29.1 (constants.%.237907.1)] in {
 // CHECK:STDOUT:         %.loc13_28: @Local.%T (%T.67db0b.1) = specific_inst @EnclosingTemplate.%a, @EnclosingTemplate(constants.%T.67db0b.1)
 // CHECK:STDOUT:         %a.ref.loc13_28: @Local.%T (%T.67db0b.1) = name_ref a, %.loc13_28
 // CHECK:STDOUT:         %.loc13_29.3: type = type_of_inst %n.loc13_29 [template = %.loc13_29.1 (constants.%.237907.1)]

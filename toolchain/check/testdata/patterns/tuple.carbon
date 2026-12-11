@@ -364,11 +364,11 @@ class C {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {
-// CHECK:STDOUT:   %field_decl.loc13_9: %C.elem = field_decl a, element0, %.loc13_12.2 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc13_9: %C.elem = field_decl a, element0, %.loc13_12.2 [concrete] in {
 // CHECK:STDOUT:     %.loc13_12.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc13_12.2: type = converted %.loc13_12.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc13_16: %C.elem = field_decl b, element1, %.loc13_19.2 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc13_16: %C.elem = field_decl b, element1, %.loc13_19.2 [concrete] in {
 // CHECK:STDOUT:     %.loc13_19.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc13_19.2: type = converted %.loc13_19.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:   }
