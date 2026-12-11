@@ -626,6 +626,12 @@ auto MatchContext::DoPreWork(State /*state*/, SemIR::FieldDecl field_decl,
     return;
   }
 
+  if (field_decl.type_id == SemIR::ErrorInst::TypeId) {
+    context_.fields().Get(field_decl.field_id).initializer_id =
+        SemIR::ErrorInst::InstId;
+    return;
+  }
+
   // Get the field initializer.
   auto unbound_element_type = context_.insts().GetAs<SemIR::UnboundElementType>(
       context_.types().GetTypeInstId(field_decl.type_id));
@@ -634,9 +640,6 @@ auto MatchContext::DoPreWork(State /*state*/, SemIR::FieldDecl field_decl,
   auto converted_id = ConvertToValueOfType(context_, SemIR::LocId(scrutinee_id),
                                            scrutinee_id, element_type,
                                            /*diagnose=*/true);
-  if (converted_id == SemIR::ErrorInst::InstId) {
-    return;
-  }
 
   // Store the field's initializer.
   context_.fields().Get(field_decl.field_id).initializer_id = converted_id;
