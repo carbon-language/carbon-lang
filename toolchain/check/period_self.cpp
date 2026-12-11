@@ -546,6 +546,16 @@ auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
   return context.constant_values().Get(inst_id);
 }
 
+auto GetWhereStackRewriteTarget(Context& context, SemIR::RewriteTarget rewrite)
+    -> Context::WhereStackEntry::Target {
+  auto payload =
+      context.insts().GetAs<SemIR::RewriteTargetPayload>(rewrite.payload_id);
+  return Context::WhereStackEntry::Target{
+      .period_self = context.constant_values().Get(payload.query_self_inst_id),
+      .interface = payload.query_specific_interface_id,
+      .index = rewrite.index};
+}
+
 auto TryGetWhereStackRewriteTarget(Context& context,
                                    SemIR::ImplWitnessAccess access)
     -> std::optional<Context::WhereStackEntry::Target> {
@@ -559,6 +569,11 @@ auto TryGetWhereStackRewriteTarget(Context& context,
       break;
     }
     case CARBON_KIND(SemIR::LookupImplWitness witness): {
+      self = witness.query_self_inst_id;
+      interface = witness.query_specific_interface_id;
+      break;
+    }
+    case CARBON_KIND(SemIR::IdentifiedWitness witness): {
       self = witness.query_self_inst_id;
       interface = witness.query_specific_interface_id;
       break;
