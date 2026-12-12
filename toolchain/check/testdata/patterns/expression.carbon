@@ -129,6 +129,26 @@ fn F() {
   //@dump-sem-ir-end
 }
 
+// --- fail_todo_unused.carbon
+
+library "[[@TEST_NAME]]";
+
+let a: () = ();
+// CHECK:STDERR:        ╭─┤ fail_todo_unused.carbon:[[@LINE+13]]:5
+// CHECK:STDERR: ->     │ let unused a = ();
+// CHECK:STDERR:        ·     ━━━━┳━━━
+// CHECK:STDERR:        ·         ┗━━┫ warning: `unused` modifier on pattern without bindings
+// CHECK:STDERR:        ·            ┃          [UnusedPatternNoBindings]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_unused.carbon:[[@LINE+6]]:12
+// CHECK:STDERR: ->     │ let unused a = ();
+// CHECK:STDERR:        ·            ┳
+// CHECK:STDERR:        ·            ┗━━┫ error: semantics TODO: `expression pattern` [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+let unused a = ();
+
 // CHECK:STDOUT: --- fail_todo_control_flow.carbon = $fail_todo_control_flow
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
