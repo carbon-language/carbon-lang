@@ -550,24 +550,28 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
   // If this class was produced by importing a C++ declaration or has
   // already been exported to C++, return the corresponding Clang declaration.
   // That could either be a CXXRecordDecl or an EnumDecl.
-  if (const auto* clang_decl =
-          context.clang_decls().Lookup(class_info.first_decl_id())) {
+  if (const auto* clang_decl = context.clang_decls().Lookup(
+          class_info.first_decl_id(), class_type.specific_id)) {
     return cast<clang::TagDecl>(clang_decl->decl());
   }
 
-  auto* decl_context =
-      ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id);
+  auto* decl_context = ExportNameScopeToCpp(
+      context, loc_id, class_info.parent_scope_id, class_type.specific_id);
   if (!decl_context) {
     return nullptr;
   }
   auto* record_decl = ExportClassToCppInDeclContext(
-      context, decl_context, class_info, class_type.specific_id);
+      context, decl_context, class_info, SemIR::SpecificId::None);
 
   auto key =
       SemIR::ClangDeclKey::ForNonFunctionDecl(cast<clang::Decl>(record_decl));
-  auto clang_decl_id = context.clang_decls().Add(
-      {.key = key, .inst_id = class_info.first_decl_id()});
-  if (class_info.scope_id.has_value()) {
+  auto clang_decl_id =
+      context.clang_decls().Add({.key = key,
+                                 .inst_id = class_info.first_decl_id(),
+                                 .specific_id = class_type.specific_id});
+  // Do not cache the DeclContext on the shared class scope when exporting a
+  // specific, as different specializations map to distinct Clang records.
+  if (class_info.scope_id.has_value() && !class_type.specific_id.has_value()) {
     // TODO: Record the Carbon class -> clang declaration mapping for incomplete
     // classes too.
     context.name_scopes()
