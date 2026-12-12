@@ -71,7 +71,16 @@ auto SubstInstCallbacks::GetLocIdForRebuildInst(SemIR::InstId orig_inst_id,
   // If the instruction had a location, preserve it for the new instruction.
   auto canon_loc_id = context().insts().GetCanonicalLocId(orig_inst_id);
   if (canon_loc_id.has_value()) {
-    return canon_loc_id;
+    if (canon_loc_id.kind() == SemIR::LocId::Kind::NodeId) {
+      return canon_loc_id.AsDesugared();
+    }
+    if (canon_loc_id.kind() == SemIR::LocId::Kind::ImportIRInstId) {
+      // Don't reuse an imported location derived from `orig_inst_id` directly,
+      // as the rebuilt instruction is not imported. But point to the imported
+      // location by using the original instruction as the location.
+      return SemIR::LocId(orig_inst_id);
+    }
+    CARBON_FATAL("unexpected canonical LocId kind");
   }
 
   // If the new location is a NodeId kind, desugar it, which allows us to attach
@@ -83,7 +92,7 @@ auto SubstInstCallbacks::GetLocIdForRebuildInst(SemIR::InstId orig_inst_id,
 
   // Imported locations cannot be desugared, and we CHECK that we attach
   // imported locations only to the insts that were imported from there. So
-  // we can't provide any location when we're substituting at an import
+  // we can't provide any location when we're running subst at an import
   // location.
   return SemIR::LocId::None;
 }
