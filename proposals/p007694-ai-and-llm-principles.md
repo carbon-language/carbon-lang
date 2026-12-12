@@ -224,14 +224,14 @@ _correct_, and there can always be parts of the codebase or system that they
 are not yet familiar with. But they need to have the basic expertise to
 understand the _change being made_ and why that change matches their intent.
 
-This also doesn't mean that new contributors cannot work on efforts that they
-don't have the expertise to understand at the start. The requirement is that if
+This also doesn't prohibit new contributors from working on efforts that they
+initially lack the expertise to fully understand. The requirement is that if
 and when new contributors do that, they need to both develop their own
 expertise _and_ the contribution. New contributors can join Discord or
 discussions, ask questions, and work to expand their expertise. But if a new
 contributor doesn't understand what the LLM is generating, they should not
 contribute it. This largely means starting small and with things that don't
-require deep knowledge of the toolchain internals, and building up over time
+require deep knowledge of the toolchain internals, and building up over time.
 
 ### New contributors should not make autonomous or fully automated contributions
 
