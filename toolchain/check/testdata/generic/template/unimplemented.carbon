@@ -22,7 +22,7 @@ fn F[template T: type](x: T) {
   // CHECK:STDERR:        ╭─┤ fail_todo_unimplemented_operator.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   *x.n;
   // CHECK:STDERR:        ·   ┳
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot dereference operand of non-pointer type `<dependent type>`
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot dereference operand of non-pointer type `typeof(x.n)`
   // CHECK:STDERR:        ·      ┃        [DerefOfNonPointer]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -44,7 +44,7 @@ fn F(template c: C) {
   // CHECK:STDERR:        ╭─┤ fail_todo_unimplemented_value.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   *c.n;
   // CHECK:STDERR:        ·   ┳
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot dereference operand of non-pointer type `<dependent type>`
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot dereference operand of non-pointer type `typeof(c.n)`
   // CHECK:STDERR:        ·      ┃        [DerefOfNonPointer]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -113,7 +113,7 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %.loc14_5.4: type = type_of_inst %n [template = %.loc14_5.4 (constants.%.237)]
 // CHECK:STDOUT:   %.loc14_5.5: @F.%.loc14_5.4 (%.237) = splice_inst %n [template = %.loc14_5.5 (constants.%.f96)]
 // CHECK:STDOUT:   %require_complete.loc14: <witness> = require_complete_type %.loc14_5.4 [template = %require_complete.loc14 (constants.%require_complete.b43)]
-// CHECK:STDOUT:   %.loc14_5.6: <instruction> = convert_to_category_action %.loc14_5.2, element1 [template]
+// CHECK:STDOUT:   %.loc14_5.6: <instruction> = convert_to_category_action %.loc14_5.2, value [template]
 // CHECK:STDOUT:   %.loc14_5.7: @F.%.loc14_5.4 (%.237) = splice_inst %.loc14_5.6 [template = %.loc14_5.7 (constants.%.fb1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%x.param: @F.%T.loc6_16.1 (%T)) {
@@ -208,7 +208,7 @@ fn F(template c: C) {
 // CHECK:STDOUT:   %.loc19_5.4: type = type_of_inst %n [template = %.loc19_5.4 (constants.%.237)]
 // CHECK:STDOUT:   %.loc19_5.5: @F.%.loc19_5.4 (%.237) = splice_inst %n [template = %.loc19_5.5 (constants.%.f96)]
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %.loc19_5.4 [template = %require_complete (constants.%require_complete.b43)]
-// CHECK:STDOUT:   %.loc19_5.6: <instruction> = convert_to_category_action %.loc19_5.2, element1 [template]
+// CHECK:STDOUT:   %.loc19_5.6: <instruction> = convert_to_category_action %.loc19_5.2, value [template]
 // CHECK:STDOUT:   %.loc19_5.7: @F.%.loc19_5.4 (%.237) = splice_inst %.loc19_5.6 [template = %.loc19_5.7 (constants.%.fb1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() {

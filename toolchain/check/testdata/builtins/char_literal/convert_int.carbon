@@ -9,7 +9,7 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/builtins/char_literal/convert_int.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/builtins/char_literal/convert_int.carbon
-// CHECK:STDERR:        ╭─┤ min_prelude/parts/int.carbon:11:9
+// CHECK:STDERR:        ╭─┤ min_prelude/parts/int.carbon:12:9
 // CHECK:STDERR: ->     │   adapt MakeInt(N);
 // CHECK:STDERR:        ·         ━━━━━┳━━━━
 // CHECK:STDERR:        ·              ┗━━┫ error: integer type width of 0 is not positive
@@ -241,13 +241,13 @@ let g: u8 = ConvertToU8('\u{100}');
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
-// CHECK:STDOUT:   %.loc12: type = splice_block %i0 [concrete = constants.%i0] {
+// CHECK:STDOUT:   %.loc15: type = splice_block %i0 [concrete = constants.%i0] {
 // CHECK:STDOUT:     %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:     %Int.ref: %Int.type = name_ref Int, imports.%Core.Int [concrete = constants.%Int.generic]
 // CHECK:STDOUT:     %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
 // CHECK:STDOUT:     %i0: type = class_type @Int, @Int(constants.%int_0) [concrete = constants.%i0]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %a: %i0 = wrapper_binding a, @__global_init.%.loc12_64.2 [concrete = <error>]
+// CHECK:STDOUT:   %a: %i0 = wrapper_binding a, @__global_init.%.loc15_64.2 [concrete = <error>]
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.4ed = value_binding_pattern a [concrete = constants.%a.patt]
 // CHECK:STDOUT:   }
@@ -258,13 +258,13 @@ let g: u8 = ConvertToU8('\u{100}');
 // CHECK:STDOUT:   %ConvertToInt.ref: %ConvertToInt.type = name_ref ConvertToInt, file.%ConvertToInt.decl [concrete = constants.%ConvertToInt.generic]
 // CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
 // CHECK:STDOUT:   %ConvertToInt: type = class_type @ConvertToInt, @ConvertToInt(constants.%int_0) [concrete = constants.%ConvertToInt.cf9]
-// CHECK:STDOUT:   %.loc12_44: %ConvertToInt.FromCharLiteral.type.4d4 = specific_constant @ConvertToInt.%ConvertToInt.FromCharLiteral.decl, @ConvertToInt(constants.%int_0) [concrete = constants.%ConvertToInt.FromCharLiteral.171]
-// CHECK:STDOUT:   %FromCharLiteral.ref: %ConvertToInt.FromCharLiteral.type.4d4 = name_ref FromCharLiteral, %.loc12_44 [concrete = constants.%ConvertToInt.FromCharLiteral.171]
-// CHECK:STDOUT:   %.loc12_61: Core.CharLiteral = char_value U+0061 [concrete = constants.%.54f]
+// CHECK:STDOUT:   %.loc15_44: %ConvertToInt.FromCharLiteral.type.4d4 = specific_constant @ConvertToInt.%ConvertToInt.FromCharLiteral.decl, @ConvertToInt(constants.%int_0) [concrete = constants.%ConvertToInt.FromCharLiteral.171]
+// CHECK:STDOUT:   %FromCharLiteral.ref: %ConvertToInt.FromCharLiteral.type.4d4 = name_ref FromCharLiteral, %.loc15_44 [concrete = constants.%ConvertToInt.FromCharLiteral.171]
+// CHECK:STDOUT:   %.loc15_61: Core.CharLiteral = char_value U+0061 [concrete = constants.%.54f]
 // CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.specific_fn: <specific function> = specific_function %FromCharLiteral.ref, @ConvertToInt.FromCharLiteral(constants.%int_0) [concrete = constants.%ConvertToInt.FromCharLiteral.specific_fn]
-// CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.call: init %i0 = call %ConvertToInt.FromCharLiteral.specific_fn(%.loc12_61) [concrete = <error>]
-// CHECK:STDOUT:   %.loc12_64.1: %i0 = value_of_initializer %ConvertToInt.FromCharLiteral.call [concrete = <error>]
-// CHECK:STDOUT:   %.loc12_64.2: %i0 = converted %ConvertToInt.FromCharLiteral.call, %.loc12_64.1 [concrete = <error>]
+// CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.call: init %i0 = call %ConvertToInt.FromCharLiteral.specific_fn(%.loc15_61) [concrete = <error>]
+// CHECK:STDOUT:   %.loc15_64.1: %i0 = value_of_initializer %ConvertToInt.FromCharLiteral.call [concrete = <error>]
+// CHECK:STDOUT:   %.loc15_64.2: %i0 = converted %ConvertToInt.FromCharLiteral.call, %.loc15_64.1 [concrete = <error>]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -68,6 +68,8 @@ class SubstInstCallbacks {
   // `orig_inst_id` is the instruction prior to substitution, and `new_inst` is
   // the substituted instruction. Returns the new instruction ID to use to refer
   // to `new_inst`.
+  //
+  // The inst kind of `new_inst` and `orig_inst_id` will always be the same.
   virtual auto Rebuild(SemIR::InstId orig_inst_id, SemIR::Inst new_inst)
       -> SemIR::InstId = 0;
 
@@ -87,15 +89,26 @@ class SubstInstCallbacks {
 
   // Builds a new constant by evaluating `new_inst`, and returns its `InstId`.
   //
-  // This can be used to implement `Rebuild` in straightforward cases.
-  auto RebuildNewInst(SemIR::LocId loc_id, SemIR::Inst new_inst) const
-      -> SemIR::InstId;
+  // This can be used to implement `Rebuild` in straightforward cases. The
+  // `new_inst` should have the same kind as the original.
+  //
+  // The location attached to the subst operation, `subst_loc_id` will be used
+  // if the original instruction is not able to provide a location for the
+  // rebuilt instruction.
+  auto RebuildNewInst(SemIR::InstId orig_inst_id, SemIR::LocId subst_loc_id,
+                      SemIR::Inst new_inst) const -> SemIR::InstId;
 
   template <typename InstT>
-  auto RebuildNewInst(SemIR::LocId loc_id, InstT new_inst) const
-      -> SemIR::InstId {
-    return RebuildNewInst(loc_id, static_cast<SemIR::Inst>(new_inst));
+  auto RebuildNewInst(SemIR::InstId orig_inst_id, SemIR::LocId subst_loc_id,
+                      InstT new_inst) const -> SemIR::InstId {
+    return RebuildNewInst(orig_inst_id, subst_loc_id,
+                          static_cast<SemIR::Inst>(new_inst));
   }
+
+  // The the location to use for a rebuilt instruction. Assumes the new
+  // instruction has the same kind as the original.
+  auto GetLocIdForRebuildInst(SemIR::InstId orig_inst_id,
+                              SemIR::LocId loc_id) const -> SemIR::LocId;
 
  private:
   Context* context_;

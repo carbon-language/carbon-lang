@@ -118,7 +118,7 @@ auto MakeGeneratedFunctionDecl(Context& context, SemIR::LocId loc_id,
     -> std::pair<SemIR::InstId, SemIR::FunctionId>;
 
 // Checks that `new_function` has the same return type as `prev_function`, or if
-// `prev_function_id` is specified, a specific version of `prev_function`.
+// `prev_specific_id` is specified, a specific version of `prev_function`.
 // Prints a suitable diagnostic and returns false if not. Never checks for a
 // syntactic match.
 auto CheckFunctionReturnTypeMatches(Context& context,
@@ -128,7 +128,7 @@ auto CheckFunctionReturnTypeMatches(Context& context,
                                     bool diagnose = true) -> bool;
 
 // Checks that `new_function` has the same parameter types and return type as
-// `prev_function`, or if `prev_function_id` is specified, a specific version of
+// `prev_function`, or if `prev_specific_id` is specified, a specific version of
 // `prev_function`. Prints a suitable diagnostic and returns false if not.
 //
 // `check_syntax` is false if the redeclaration can be called via a thunk with

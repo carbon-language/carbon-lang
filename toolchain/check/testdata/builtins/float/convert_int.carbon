@@ -9,7 +9,7 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/builtins/float/convert_int.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/builtins/float/convert_int.carbon
-// CHECK:STDERR:        ╭─┤ min_prelude/parts/int.carbon:11:9
+// CHECK:STDERR:        ╭─┤ min_prelude/parts/int.carbon:12:9
 // CHECK:STDERR: ->     │   adapt MakeInt(N);
 // CHECK:STDERR:        ·         ━━━━━┳━━━━
 // CHECK:STDERR:        ·              ┗━━┫ error: integer type width of 0 is not positive

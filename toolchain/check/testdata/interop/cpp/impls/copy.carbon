@@ -137,7 +137,7 @@ fn CopyNonConstCopy(c: Cpp.NonConstCopy) -> Cpp.NonConstCopy {
   // CHECK:STDERR:        ╭─┤ fail_copy_noncopyable.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return c;
   // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `NonConstCopy`
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `Cpp.NonConstCopy`
   // CHECK:STDERR:        ·             ┃        [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -149,7 +149,7 @@ fn CopyAmbiguousCopy(c: Cpp.AmbiguousCopy) -> Cpp.AmbiguousCopy {
   // CHECK:STDERR:        ╭─┤ fail_copy_noncopyable.carbon:[[@LINE+7]]:10
   // CHECK:STDERR: ->     │   return c;
   // CHECK:STDERR:        ·          ┳
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `AmbiguousCopy`
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `Cpp.AmbiguousCopy`
   // CHECK:STDERR:        ·             ┃        [CopyOfUncopyableType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

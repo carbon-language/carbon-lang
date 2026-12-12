@@ -249,6 +249,7 @@ auto MakeGeneratedFunctionDecl(Context& context, SemIR::LocId loc_id,
               .non_owning_decl_id = SemIR::InstId::None,
               // Set by `MakeFunctionDecl`.
               .first_owning_decl_id = SemIR::InstId::None,
+              .return_specifier_node_id = Parse::NodeId::None,
           },
           {
               .call_param_patterns_id = insts.call_param_patterns_id,
@@ -283,6 +284,16 @@ auto CheckFunctionReturnTypeMatches(Context& context,
                                                   prev_return_type_id)) {
     if (new_function.name_id == SemIR::NameId::CppOperator &&
         !prev_return_type_id.has_value()) {
+      return true;
+    }
+    // Template types may not have enough information to compare successfully,
+    // so we fall back to syntax comparison between the decls for those.
+    auto prev_type_dep = context.constant_values().GetDependence(
+        context.types().GetConstantId(prev_return_type_id));
+    auto new_type_dep = context.constant_values().GetDependence(
+        context.types().GetConstantId(new_return_type_id));
+    if (prev_type_dep == SemIR::ConstantDependence::Template &&
+        new_type_dep == SemIR::ConstantDependence::Template) {
       return true;
     }
     if (!diagnose) {
@@ -371,13 +382,18 @@ auto CheckFunctionTypeMatches(Context& context,
                               const SemIR::Function& prev_function,
                               SemIR::SpecificId prev_specific_id,
                               bool check_syntax, bool diagnose) -> bool {
-  if (!CheckRedeclParamsMatch(context, DeclParams(new_function),
-                              DeclParams(prev_function), prev_specific_id,
-                              diagnose, check_syntax)) {
+  auto new_entity = DeclParams(new_function);
+  auto prev_entity = DeclParams(prev_function);
+  if (!CheckRedeclParamsMatch(context, new_entity, prev_entity,
+                              prev_specific_id, diagnose, check_syntax)) {
     return false;
   }
   if (!CheckFunctionReturnTypeMatches(context, new_function, prev_function,
                                       prev_specific_id, diagnose)) {
+    return false;
+  }
+  if (check_syntax && !CheckRedeclReturnSyntaxMatches(context, new_entity,
+                                                      prev_entity, diagnose)) {
     return false;
   }
   if (!CheckFunctionEvaluationModeMatches(context, new_function, prev_function,

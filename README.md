@@ -441,7 +441,7 @@ committed to a welcoming and inclusive environment where everyone can
 contribute.
 
 -   Most of Carbon's design discussions occur on
-    [Discord](https://discord.gg/ZjVdShJDAs).
+    [Discord](https://discord.gg/y56KzHQPhW).
 -   To watch for major release announcements, subscribe to our
     [Carbon release post on GitHub](https://github.com/carbon-language/carbon-lang/discussions/1020)
     and [star carbon-lang](https://github.com/carbon-language/carbon-lang).
@@ -461,5 +461,5 @@ You can also directly:
 You can **check out some
 ["good first issues"](https://github.com/carbon-language/carbon-lang/labels/good%20first%20issue)**,
 or join the `#contributing-help` channel on
-[Discord](https://discord.gg/ZjVdShJDAs). See our full
+[Discord](https://discord.gg/y56KzHQPhW). See our full
 [`CONTRIBUTING`](CONTRIBUTING.md) documentation for more details.

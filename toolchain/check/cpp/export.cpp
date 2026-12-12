@@ -206,8 +206,9 @@ static auto GetClassTypeInstId(Context& context, SemIR::ClassId class_id,
 static auto CreateClassTemplateSpecializationDecl(
     Context& context, clang::ClassTemplateDecl* class_template_decl,
     llvm::ArrayRef<clang::TemplateArgument> template_args,
-    SemIR::TypeInstId class_type_inst_id)
+    SemIR::ClassId class_id, SemIR::SpecificId specific_id)
     -> clang::ClassTemplateSpecializationDecl* {
+  CARBON_CHECK(specific_id.has_value());
   auto* class_template_specialization_decl =
       clang::ClassTemplateSpecializationDecl::Create(
           context.ast_context(),
@@ -224,10 +225,20 @@ static auto CreateClassTemplateSpecializationDecl(
   class_template_specialization_decl->setHasExternalLexicalStorage();
   class_template_specialization_decl->setHasExternalVisibleStorage();
 
+  // Ensure the specialized `ClassType` constant exists for read-only lookups
+  // via `SemIR::GetClassSpecializationConstantId`.
+  auto class_type_id = GetClassType(context, class_id, specific_id);
+  CARBON_CHECK(
+      context.types().GetAs<SemIR::ClassType>(class_type_id).specific_id ==
+      specific_id);
+
   // Create and store the `ClangDecl`.
+  const auto& class_info = context.classes().Get(class_id);
   auto key = SemIR::ClangDeclKey::ForNonFunctionDecl(
       class_template_specialization_decl);
-  context.clang_decls().Add({.key = key, .inst_id = class_type_inst_id});
+  context.clang_decls().Add({.key = key,
+                             .inst_id = class_info.first_decl_id(),
+                             .specific_id = specific_id});
 
   return class_template_specialization_decl;
 }
@@ -325,10 +336,9 @@ static auto ExportParameterizedClassToCppInDeclContext(
 static auto GetExistingExportedClassSpecific(Context& context,
                                              SemIR::ClassType class_type)
     -> clang::ClassTemplateSpecializationDecl* {
-  auto class_type_inst_id =
-      GetClassTypeInstId(context, class_type.class_id, class_type.specific_id);
-  if (const auto* clang_decl =
-          context.clang_decls().Lookup(class_type_inst_id)) {
+  const auto& class_info = context.classes().Get(class_type.class_id);
+  if (const auto* clang_decl = context.clang_decls().Lookup(
+          class_info.first_decl_id(), class_type.specific_id)) {
     return cast<clang::ClassTemplateSpecializationDecl>(clang_decl->decl());
   }
   return nullptr;
@@ -377,10 +387,9 @@ static auto ExportClassSpecificToCpp(
     template_args.push_back(cpp_type);
   }
 
-  auto class_type_inst_id =
-      GetClassTypeInstId(context, class_type.class_id, class_type.specific_id);
   return CreateClassTemplateSpecializationDecl(
-      context, class_template_decl, template_args, class_type_inst_id);
+      context, class_template_decl, template_args, class_type.class_id,
+      class_type.specific_id);
 }
 
 auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
@@ -506,7 +515,8 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
     }
   }
 
-  if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context)) {
+  if (auto* record_decl = llvm::dyn_cast<clang::CXXRecordDecl>(decl_context);
+      record_decl && !record_decl->isBeingDefined()) {
     // We can't use a class as a name scope until it's complete, so we need to
     // ensure it's complete here.
     context.clang_sema().RequireCompleteType(
@@ -547,6 +557,9 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
 
   auto* decl_context =
       ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id);
+  if (!decl_context) {
+    return nullptr;
+  }
   auto* record_decl = ExportClassToCppInDeclContext(
       context, decl_context, class_info, class_type.specific_id);
 
@@ -604,9 +617,11 @@ static auto MakeSpecificForTemplateArgs(
     auto binding_const_inst_id =
         context.constant_values().GetConstantInstId(binding_inst_id);
 
-    specific_arg_ids.push_back(ConvertToValueOfType(
+    auto arg_inst_id = ConvertToValueOfType(
         context, loc_id, type_expr.inst_id,
-        context.insts().Get(binding_const_inst_id).type_id()));
+        context.insts().Get(binding_const_inst_id).type_id());
+    specific_arg_ids.push_back(
+        context.constant_values().GetConstantInstId(arg_inst_id));
   }
 
   return MakeSpecific(context, loc_id, generic_id, specific_arg_ids);
@@ -652,10 +667,9 @@ auto ExportClassSpecializationToCpp(
     return false;
   }
 
-  auto class_type_inst_id =
-      GetClassTypeInstId(context, class_decl.class_id, specific_id);
   CreateClassTemplateSpecializationDecl(context, class_template_decl,
-                                        template_args, class_type_inst_id);
+                                        template_args, class_decl.class_id,
+                                        specific_id);
 
   return true;
 }
@@ -767,10 +781,8 @@ auto ExportAllFieldsToCpp(Context& context,
     }
 
     // Get the field's record decl.
-    auto lookup_key = class_type.specific_id == SemIR::SpecificId::None
-                          ? class_info.first_decl_id()
-                          : class_type_inst_id;
-    const auto* clang_decl = context.clang_decls().Lookup(lookup_key);
+    const auto* clang_decl = context.clang_decls().Lookup(
+        class_info.first_decl_id(), class_type.specific_id);
     auto* record_decl = llvm::cast<clang::CXXRecordDecl>(clang_decl->decl());
 
     auto* cpp_field_decl = CreateCppFieldDecl(
@@ -1417,21 +1429,8 @@ static auto GetClassInfoForClangDecl(Context& context, clang::Decl* decl)
   auto clang_decl_id = context.clang_decls().LookupId(
       SemIR::ClangDeclKey::ForNonFunctionDecl(decl));
   const auto& clang_decl = context.clang_decls().Get(clang_decl_id);
-  auto class_id = SemIR::ClassId::None;
-  // Regular classes are mapped in `clang_decls` to a `ClassDecl`
-  // inst. Specific classes are mapped to a `ClassType` plus a specific.
-  if (auto class_decl =
-          context.insts().TryGetAs<SemIR::ClassDecl>(clang_decl.inst_id)) {
-    class_id = class_decl->class_id;
-
-  } else if (auto class_type = context.insts().TryGetAs<SemIR::ClassType>(
-                 clang_decl.inst_id)) {
-    class_id = class_type->class_id;
-
-  } else {
-    CARBON_FATAL("failed to map clang decl to a Carbon class");
-  }
-  return context.classes().Get(class_id);
+  auto class_decl = context.insts().GetAs<SemIR::ClassDecl>(clang_decl.inst_id);
+  return context.classes().Get(class_decl.class_id);
 }
 
 // Create the declaration of the C++ thunk.
@@ -2206,8 +2205,8 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
     }
   }
 
-  // Create Carbon thunk that destroys the object, and get a C++
-  // function decl for calling it.
+  // Create the Carbon thunk that runs the class's own `DestroyImpl.Op`, and
+  // get a C++ function decl for calling it.
   // TODO: Once we support exporting specific classes, export the specific
   // destructor here rather than a generic one.
   auto thunk_function_id = BuildDestroyThunk(context, loc_id, class_info);

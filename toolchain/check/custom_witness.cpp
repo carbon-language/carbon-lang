@@ -601,59 +601,19 @@ static auto DestroyStructFields(
 }
 
 // Returns the body for `SubobjectDestroy.Op`.
-//
-// TODO: This is a placeholder still not actually destroying things, intended to
-// maintain mostly-consistent behavior with current logic while working. That
-// also means using `self`.
 static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
                                        SemIR::InstId callee_self_param_id,
                                        SemIR::TypeId self_type_id) -> void {
   while (self_type_id.has_value()) {
     auto inst = context.types().GetAsInst(self_type_id);
     CARBON_KIND_SWITCH(inst) {
-      case CARBON_KIND(SemIR::ArrayType array_type): {
-        auto size = context.ints()
-                        .Get(context.insts()
-                                 .GetAs<SemIR::IntValue>(array_type.bound_id)
-                                 .int_id)
-                        .getSExtValue();
-        auto index_type_id =
-            GetSingletonType(context, SemIR::IntLiteralType::TypeInstId);
-
-        // TODO: Significantly reduce how much SemIR we output by replacing O(N)
-        // calls to `Destroy.SelfDestruct` loop over the array that calls the
-        // method in its body.
-        //
-        // Add an `impl` for `Core.Destroy` on `Core.Array` containing a loop,
-        // and make primitive array destruction a no-op.
-        while (--size >= 0) {
-          auto int_id = context.ints().Add(size);
-          auto index_id = AddInst(
-              context, loc_id,
-              SemIR::IntValue{.type_id = index_type_id, .int_id = int_id});
-          auto element_id = AddInst<SemIR::ArrayIndex>(
-              context, loc_id,
-              {.type_id = context.types().GetTypeIdForTypeInstId(
-                   array_type.element_type_inst_id),
-               .array_id = callee_self_param_id,
-               .index_id = index_id});
-          BuildSelfDestructCall(context, element_id);
-        }
+      case SemIR::ArrayType::Kind: {
         return;
       }
       case CARBON_KIND(SemIR::ClassType class_type): {
-        // An adapter for a primitive array type, such as `Core.Array`, is
-        // destroyed by destroying its elements in place.
         // TODO: Handle destruction of adapters generally by destroying the
         // adapted type.
         const auto& class_info = context.classes().Get(class_type.class_id);
-        if (auto adapted_type_id = class_info.GetAdaptedType(
-                context.sem_ir(), class_type.specific_id);
-            adapted_type_id.has_value() &&
-            context.types().Is<SemIR::ArrayType>(adapted_type_id)) {
-          self_type_id = adapted_type_id;
-          break;
-        }
         auto access_context =
             llvm::SaveAndRestore(context.access_context(),
                                  SemIR::NameScopeId::AllowHighestAccessLevel);
@@ -677,14 +637,14 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
         break;
       }
       case CARBON_KIND(SemIR::MaybeUnformedType maybe_unformed_type): {
-        // TODO: implement destruction for `Core.MaybeUnformed(T)`.
-        (void)maybe_unformed_type;
-        return;
+        self_type_id = context.types().GetTypeIdForTypeInstId(
+            maybe_unformed_type.inner_id);
+        break;
       }
       case CARBON_KIND(SemIR::PartialType partial_type): {
-        // TODO: implement destruction for partial types.
-        (void)partial_type;
-        return;
+        self_type_id =
+            context.types().GetTypeIdForTypeInstId(partial_type.inner_id);
+        break;
       }
       case CARBON_KIND(SemIR::StructType struct_type): {
         DestroyStructFields(

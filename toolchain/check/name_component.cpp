@@ -10,7 +10,8 @@
 namespace Carbon::Check {
 
 auto PopNameComponent(Context& context, SemIR::InstId return_pattern_id,
-                      bool has_return_specifier) -> NameComponent {
+                      Parse::NodeId return_specifier_node_id) -> NameComponent {
+  bool has_return_specifier = return_specifier_node_id.has_value();
   CARBON_CHECK(has_return_specifier || !return_pattern_id.has_value());
   Parse::NodeId first_param_node_id = Parse::NoneNodeId();
   Parse::NodeId last_param_node_id = Parse::NoneNodeId();
@@ -75,7 +76,8 @@ auto PopNameComponent(Context& context, SemIR::InstId return_pattern_id,
           .call_param_patterns_id = call_param_patterns_id,
           .call_params_id = call_params_id,
           .param_ranges = param_ranges,
-          .pattern_block_id = pattern_block_id};
+          .pattern_block_id = pattern_block_id,
+          .return_specifier_node_id = return_specifier_node_id};
 }
 
 // Pop the name of a declaration from the node stack, and diagnose if it has

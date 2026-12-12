@@ -391,7 +391,7 @@
     },
     "//bazel/llvm_project:llvm_project.bzl%llvm_project": {
       "general": {
-        "bzlTransitiveDigest": "BesailZYJyJqPDJ/ynPjInvZu+JASxSJffnbcw4mhzY=",
+        "bzlTransitiveDigest": "l7yM2lHHLxqszqEMi0fM1QGnCsZtYGgKadTrflT2Zjk=",
         "usagesDigest": "uwwVdRj/NhFVoOIaadPP393kgC/Uu3/nTX9ln69oWp4=",
         "recordedFileInputs": {},
         "recordedDirentsInputs": {},

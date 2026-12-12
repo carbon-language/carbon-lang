@@ -612,9 +612,8 @@ struct ConvertAction {
   struct Target {
     // The target type for the conversion.
     TypeInstId target_type_inst_id;
-    // The target conversion kind, a member of the ConversionTarget::Kind enum.
-    // TODO: Consider moving that type into SemIR so we can use it from here.
-    ElementIndex conversion_kind;
+    // The target conversion kind.
+    ConversionTargetKind conversion_kind;
   };
 
   TypeId type_id;
@@ -633,9 +632,8 @@ struct ConvertToCategoryAction {
 
   TypeId type_id;
   MetaInstId inst_id;
-  // The target conversion kind, a member of the ConversionTarget::Kind enum.
-  // TODO: Consider moving that type into SemIR so we can use it from here.
-  ElementIndex conversion_kind;
+  // The target conversion kind.
+  ConversionTargetKind conversion_kind;
 };
 
 // An action that performs simple conversion to a value expression of a given

@@ -90,8 +90,8 @@ git_override(
     build_file_content = "# empty",
     # We pin to specific upstream commits and try to track top-of-tree
     # reasonably closely rather than pinning to a specific release.
-    # HEAD as of 2026-11-17.
-    commit = "c03c4571b1b00894a559a265baefe1924db73a27",
+    # HEAD as of 2026-12-04.
+    commit = "9e224cf17fbeae8e3933870d113f09d7c9c5910d",
     patch_cmds = ["echo \"module(name='llvm-raw')\" > MODULE.bazel"],
     patch_strip = 1,
     patches = [

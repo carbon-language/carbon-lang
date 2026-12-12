@@ -57,6 +57,14 @@ common --experimental_disk_cache_gc_max_size=100G
 # Enable some safety when using the build cache. Defaults to `lite`.
 common --guard_against_concurrent_changes=full
 
+# Default to using a repo contents cache to avoid re-fetching external
+# repositories (especially `llvm-raw`, which uses `git_override` and does not
+# use `--repository_cache`) across branch switches and git worktrees. This is
+# disabled by default in Bazel 8 and enabled by default in Bazel 9. The location
+# can be overridden or disabled (`common --repo_contents_cache=`) in
+# `user.bazelrc`.
+common --repo_contents_cache=~/.cache/carbon-lang-repo-contents-cache
+
 # Used by clang_configuration.bzl.
 common --action_env=CC --host_action_env=CC
 common --action_env=CMAKE_SYSROOT --host_action_env=CMAKE_SYSROOT

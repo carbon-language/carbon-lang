@@ -180,7 +180,7 @@ fn G() {
 // CHECK:STDOUT:   %.loc9_7.2: %tuple.type = initialize_action %int_456, %.loc9_4.4, %.loc9_4.2, none, false [template]
 // CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc9_7.2, element0 [template]
 // CHECK:STDOUT:   %.loc9_7.3: @F.%.loc9_4.4 (%.939) = splice_inst %tuple.elem0 [template = %.loc9_7.3 (constants.%.6a7)]
-// CHECK:STDOUT:   %.loc9_4.6: <instruction> = convert_to_category_action %.loc9_4.2, element9 [template]
+// CHECK:STDOUT:   %.loc9_4.6: <instruction> = convert_to_category_action %.loc9_4.2, discarded [template]
 // CHECK:STDOUT:   %.loc9_4.7: @F.%.loc9_4.4 (%.939) = splice_inst %.loc9_4.6 [template = %.loc9_4.7 (constants.%.cba)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: ref @F.%T.loc8_16.1 (%T.67db0b.1)) {

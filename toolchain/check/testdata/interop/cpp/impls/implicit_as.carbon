@@ -96,7 +96,7 @@ fn NonConstConversionTest(s: Cpp.NonConstConversion) {
   // CHECK:STDERR: ->     │   let _: Cpp.Dest = s;
   // CHECK:STDERR:        ·                     ┳
   // CHECK:STDERR:        ·                     ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·                        ┃        `NonConstConversion` to `Cpp.Dest`
+  // CHECK:STDERR:        ·                        ┃        `Cpp.NonConstConversion` to `Cpp.Dest`
   // CHECK:STDERR:        ·                        ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -162,7 +162,7 @@ fn DeletedConstructorTest(s: Cpp.Source) {
   // CHECK:STDERR: ->     │   let _: Cpp.DeletedConstructor = s;
   // CHECK:STDERR:        ·                                   ┳
   // CHECK:STDERR:        ·                                   ┗━━┫ error: cannot implicitly convert
-  // CHECK:STDERR:        ·                                      ┃        expression of type `Source` to
+  // CHECK:STDERR:        ·                                      ┃        expression of type `Cpp.Source` to
   // CHECK:STDERR:        ·                                      ┃        `Cpp.DeletedConstructor`
   // CHECK:STDERR:        ·                                      ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
@@ -177,7 +177,7 @@ fn DeletedConversionTest(s: Cpp.DeletedConversion) {
   // CHECK:STDERR: ->     │   let _: Cpp.Dest = s;
   // CHECK:STDERR:        ·                     ┳
   // CHECK:STDERR:        ·                     ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·                        ┃        `DeletedConversion` to `Cpp.Dest`
+  // CHECK:STDERR:        ·                        ┃        `Cpp.DeletedConversion` to `Cpp.Dest`
   // CHECK:STDERR:        ·                        ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -197,8 +197,8 @@ fn ExplicitConstructorTest(s: Cpp.Source) {
   // CHECK:STDERR: ->     │   let _: Cpp.ExplicitConstructor = s;
   // CHECK:STDERR:        ·                                    ┳
   // CHECK:STDERR:        ·                                    ┗━━┫ error: cannot implicitly convert
-  // CHECK:STDERR:        ·                                       ┃        expression of type `Source` to
-  // CHECK:STDERR:        ·                                       ┃        `Cpp.ExplicitConstructor`
+  // CHECK:STDERR:        ·                                       ┃        expression of type `Cpp.Source`
+  // CHECK:STDERR:        ·                                       ┃        to `Cpp.ExplicitConstructor`
   // CHECK:STDERR:        ·                                       ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
@@ -212,7 +212,7 @@ fn ExplicitConversionTest(s: Cpp.ExplicitConversion) {
   // CHECK:STDERR: ->     │   let _: Cpp.Dest = s;
   // CHECK:STDERR:        ·                     ┳
   // CHECK:STDERR:        ·                     ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·                        ┃        `ExplicitConversion` to `Cpp.Dest`
+  // CHECK:STDERR:        ·                        ┃        `Cpp.ExplicitConversion` to `Cpp.Dest`
   // CHECK:STDERR:        ·                        ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

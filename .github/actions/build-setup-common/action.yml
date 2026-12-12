@@ -14,7 +14,7 @@ runs:
   steps:
     # Setup Python and related tools with uv.
     - name: Set up uv and Python
-      uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
       with:
         enable-cache: true
         version: '0.11.15'
@@ -70,6 +70,12 @@ runs:
         # Enable remote cache for our CI but minimize downloads.
         build --remote_cache=https://storage.googleapis.com/carbon-builds-github-v${CACHE_VERSION}
         build --remote_download_outputs=minimal
+
+        # Speculative fix for macos-26 runners sometimes hanging until they
+        # time out. Limit concurrent HTTP remote-cache connections (down from
+        # default of 100) to avoid exhausting socket buffers, leading to an
+        # ENOBUFS error during large parallel transfers.
+        build:macos --remote_max_connections=16
 
         # Allow passing targets that are incompatible so that our explicit
         # target lists work more like //... wild card patterns in CI. In CI,
