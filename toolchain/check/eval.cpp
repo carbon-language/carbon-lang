@@ -1098,6 +1098,9 @@ static auto PerformCharLiteralConvertInt(Context& context, SemIR::LocId loc_id,
                                          SemIR::TypeId dest_type_id)
     -> SemIR::ConstantId {
   auto arg = context.insts().GetAs<SemIR::CharLiteralValue>(arg_id);
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto [is_signed, bit_width_id] =
       context.sem_ir().types().GetIntTypeInfo(dest_type_id);
   CARBON_CHECK(bit_width_id.has_value());
@@ -1277,14 +1280,11 @@ static auto PerformIntConvert(Context& context, SemIR::InstId arg_id,
                               SemIR::TypeId dest_type_id) -> SemIR::ConstantId {
   auto arg_val =
       context.ints().Get(context.insts().GetAs<SemIR::IntValue>(arg_id).int_id);
-  auto dest_int_info = context.sem_ir().types().TryGetIntTypeInfo(dest_type_id);
-  if (!dest_int_info) {
-    // The destination is not a valid integer type, such as when its bit width
-    // was diagnosed as invalid. The error was already diagnosed when forming
-    // the type, so just produce an error value.
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::ConstantId;
   }
-  auto [dest_is_signed, bit_width_id] = *dest_int_info;
+  auto [dest_is_signed, bit_width_id] =
+      context.sem_ir().types().GetIntTypeInfo(dest_type_id);
   if (bit_width_id.has_value()) {
     // TODO: If the value fits in the destination type, reuse the existing
     // int_id rather than recomputing it. This is probably the most common case.
@@ -1307,12 +1307,11 @@ static auto PerformCheckedIntConvert(Context& context, SemIR::LocId loc_id,
   auto arg = context.insts().GetAs<SemIR::IntValue>(arg_id);
   auto arg_val = context.ints().Get(arg.int_id);
 
-  auto dest_int_info = context.sem_ir().types().TryGetIntTypeInfo(dest_type_id);
-  if (!dest_int_info) {
-    // The destination is not a valid integer type; see PerformIntConvert.
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::ConstantId;
   }
-  auto [is_signed, bit_width_id] = *dest_int_info;
+  auto [is_signed, bit_width_id] =
+      context.sem_ir().types().GetIntTypeInfo(dest_type_id);
   auto width = bit_width_id.has_value()
                    ? context.ints().Get(bit_width_id).getZExtValue()
                    : arg_val.getBitWidth();
@@ -1382,6 +1381,9 @@ static auto PerformFloatConvert(Context& context, SemIR::LocId loc_id,
   auto dest_type_object_rep_id = context.types().GetObjectRepr(dest_type_id);
   CARBON_CHECK(dest_type_object_rep_id.has_value(),
                "Conversion to incomplete type");
+  if (dest_type_object_rep_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto dest_float_type =
       context.types().TryGetAs<SemIR::FloatType>(dest_type_object_rep_id);
   CARBON_CHECK(dest_float_type || context.types().Is<SemIR::FloatLiteralType>(
@@ -1456,8 +1458,13 @@ static auto PerformIntToFloatConvert(Context& context, SemIR::LocId loc_id,
   auto dest_type_object_rep_id = context.types().GetObjectRepr(dest_type_id);
   CARBON_CHECK(dest_type_object_rep_id.has_value(),
                "Conversion to incomplete type");
+  if (dest_type_object_rep_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto dest_float_type =
       context.types().TryGetAs<SemIR::FloatType>(dest_type_object_rep_id);
+  CARBON_CHECK(dest_float_type || context.types().Is<SemIR::FloatLiteralType>(
+                                      dest_type_object_rep_id));
 
   if (!dest_float_type) {
     // Target is Core.FloatLiteral, which is always exact.
@@ -1696,6 +1703,9 @@ static auto PerformFloatToIntConvert(Context& context, SemIR::LocId loc_id,
                                      SemIR::InstId arg_id,
                                      SemIR::TypeId dest_type_id)
     -> SemIR::ConstantId {
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto [dest_is_signed, bit_width_id] =
       context.sem_ir().types().GetIntTypeInfo(dest_type_id);
 
