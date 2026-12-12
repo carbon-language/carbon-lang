@@ -166,6 +166,9 @@ output is desired. Only use these markers and **not**
 `//@dump-sem-ir...` to naturally filter output to the highlighted segments based
 on the default behavior.
 
+`fail_*` splits normally have no `//@dump-sem-ir` markers: the expected
+diagnostics are what they test.
+
 ```carbon
 //@dump-sem-ir-begin
 fn F(x:? form(ref i32));
