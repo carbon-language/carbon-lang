@@ -30,3 +30,7 @@ interface BitAndWith(Other: type) {
 impl type as BitAndWith(type) {
   fn Op(self, other: Self) -> Self = "type.and";
 }
+
+impl forall [T: type, U: type] T* as UnsafeAs(U*) {
+  fn Convert(self) -> U* = "pointer.unsafe_convert";
+}

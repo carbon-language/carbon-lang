@@ -548,10 +548,10 @@ fn Call(x: Cpp.D) -> Cpp.C {
 // CHECK:STDOUT: !180 = !DILocation(line: 13, column: 18, scope: !178)
 // CHECK:STDOUT: !182 = !DILocation(line: 12, column: 1, scope: !178)
 // CHECK:STDOUT: !183 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !184 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b72fc5ace53216db", scope: null, file: !183, line: 35, type: !18, spFlags: DISPFlagDefinition, unit: !165, retainedNodes: !190)
+// CHECK:STDOUT: !184 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b72fc5ace53216db", scope: null, file: !183, line: 31, type: !18, spFlags: DISPFlagDefinition, unit: !165, retainedNodes: !190)
 // CHECK:STDOUT: !185 = !DILocalVariable(arg: 1, scope: !184, type: !16)
-// CHECK:STDOUT: !188 = !DILocation(line: 37, column: 5, scope: !184)
-// CHECK:STDOUT: !189 = !DILocation(line: 35, column: 1, scope: !184)
+// CHECK:STDOUT: !188 = !DILocation(line: 33, column: 5, scope: !184)
+// CHECK:STDOUT: !189 = !DILocation(line: 31, column: 1, scope: !184)
 // CHECK:STDOUT: !190 = !{!185}
 // CHECK:STDOUT: !191 = !{!"p1 _ZTS1X", !149, i64 0}
 // CHECK:STDOUT: !192 = !{!191, !191, i64 0}

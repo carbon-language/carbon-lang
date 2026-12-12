@@ -94,17 +94,17 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc12), !dbg !37
 // CHECK:STDOUT:   call void @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.99c5159c4c22aad9"(ptr %_.var.loc12, i32 %a), !dbg !37
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc13), !dbg !40
-// CHECK:STDOUT:   call void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.40c0eea93712b6db"(ptr %_.var.loc13, i32 %a), !dbg !40
+// CHECK:STDOUT:   call void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.bdb94d8adfd0b7f4"(ptr %_.var.loc13, i32 %a), !dbg !40
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc14), !dbg !43
-// CHECK:STDOUT:   call void @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.1be55eef278abef5"(ptr %_.var.loc14, i32 %a), !dbg !43
+// CHECK:STDOUT:   call void @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.486dd042fab7a183"(ptr %_.var.loc14, i32 %a), !dbg !43
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc15), !dbg !46
 // CHECK:STDOUT:   call void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.99c5159c4c22aad9"(ptr %_.var.loc15, i32 %b), !dbg !46
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc16), !dbg !49
 // CHECK:STDOUT:   call void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.094171784c3464e3"(ptr %_.var.loc16, i32 %b), !dbg !49
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc17), !dbg !52
-// CHECK:STDOUT:   call void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.1be55eef278abef5"(ptr %_.var.loc17, i32 %b), !dbg !52
+// CHECK:STDOUT:   call void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.486dd042fab7a183"(ptr %_.var.loc17, i32 %b), !dbg !52
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc18), !dbg !55
-// CHECK:STDOUT:   call void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.85aa3b1199c4cf5a"(ptr %_.var.loc18, i32 %b), !dbg !55
+// CHECK:STDOUT:   call void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.c8b9a3433ffb875a"(ptr %_.var.loc18, i32 %b), !dbg !55
 // CHECK:STDOUT:   ret void, !dbg !58
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -142,14 +142,14 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.40c0eea93712b6db"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !101 {
-// CHECK:STDOUT:   call void @"_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.e4c031786142999b"(ptr %return, i32 %self), !dbg !106
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.bdb94d8adfd0b7f4"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !101 {
+// CHECK:STDOUT:   call void @"_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.e477e1a008345e66"(ptr %return, i32 %self), !dbg !106
 // CHECK:STDOUT:   ret void, !dbg !107
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.1be55eef278abef5"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !109 {
-// CHECK:STDOUT:   call void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.40c0eea93712b6db"(ptr %return, i32 %self), !dbg !114
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.486dd042fab7a183"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !109 {
+// CHECK:STDOUT:   call void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.bdb94d8adfd0b7f4"(ptr %return, i32 %self), !dbg !114
 // CHECK:STDOUT:   ret void, !dbg !115
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -166,14 +166,14 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.1be55eef278abef5"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !135 {
-// CHECK:STDOUT:   call void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.40c0eea93712b6db"(ptr %return, i32 %self), !dbg !141
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.486dd042fab7a183"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !135 {
+// CHECK:STDOUT:   call void @"_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.bdb94d8adfd0b7f4"(ptr %return, i32 %self), !dbg !141
 // CHECK:STDOUT:   ret void, !dbg !142
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.85aa3b1199c4cf5a"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !144 {
-// CHECK:STDOUT:   call void @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.1be55eef278abef5"(ptr %return, i32 %self), !dbg !150
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.c8b9a3433ffb875a"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !144 {
+// CHECK:STDOUT:   call void @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.486dd042fab7a183"(ptr %return, i32 %self), !dbg !150
 // CHECK:STDOUT:   ret void, !dbg !151
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -203,13 +203,13 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.e4c031786142999b"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !189 {
+// CHECK:STDOUT: define linkonce_odr void @"_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.e477e1a008345e66"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !189 {
 // CHECK:STDOUT:   %temp = alloca i32, align 4, !dbg !194
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %temp), !dbg !194
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.2f2e47b9370d6524"(i32 %self), !dbg !194
 // CHECK:STDOUT:   store i32 %1, ptr %temp, align 4, !dbg !194
 // CHECK:STDOUT:   %2 = load i32, ptr %temp, align 4, !dbg !194
-// CHECK:STDOUT:   call void @_CSome.Optional.Core.f4418a9dbf721b6c(ptr %return, i32 %2), !dbg !195
+// CHECK:STDOUT:   call void @_CSome.Optional.Core.8b5a014ea0a9ed6d(ptr %return, i32 %2), !dbg !195
 // CHECK:STDOUT:   ret void, !dbg !196
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -226,8 +226,8 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Core.f4418a9dbf721b6c(ptr sret(<{ i32, i1 }>) %return, i32 %value) #0 !dbg !216 {
-// CHECK:STDOUT:   call void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.2671158437125000"(ptr %return, i32 %value), !dbg !221
+// CHECK:STDOUT: define linkonce_odr void @_CSome.Optional.Core.8b5a014ea0a9ed6d(ptr sret(<{ i32, i1 }>) %return, i32 %value) #0 !dbg !216 {
+// CHECK:STDOUT:   call void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.d019171404fe18f2"(ptr %return, i32 %value), !dbg !221
 // CHECK:STDOUT:   ret void, !dbg !222
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -247,7 +247,7 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.2671158437125000"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !248 {
+// CHECK:STDOUT: define linkonce_odr void @"_CSome.e84c9080b8e55e9f:OptionalStorage.Core.d019171404fe18f2"(ptr sret(<{ i32, i1 }>) %return, i32 %self) #0 !dbg !248 {
 // CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !257
 // CHECK:STDOUT:   %1 = call i32 @"_COp.52b08fd2ad6c3e09:Copy.Core.c1e78edb0fdb70ce"(i32 %self), !dbg !258
 // CHECK:STDOUT:   store i32 %1, ptr %value, align 4, !dbg !257
@@ -338,12 +338,12 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: !98 = !DILocation(line: 43, column: 40, scope: !93)
 // CHECK:STDOUT: !99 = !DILocation(line: 43, column: 33, scope: !93)
 // CHECK:STDOUT: !100 = !{!94}
-// CHECK:STDOUT: !101 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.40c0eea93712b6db", scope: null, file: !60, line: 105, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !108)
+// CHECK:STDOUT: !101 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.a76f5e6c550432a0:ImplicitAs.a34c10f5d12f2d0b.Core.bdb94d8adfd0b7f4", scope: null, file: !60, line: 105, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !108)
 // CHECK:STDOUT: !102 = !DILocalVariable(arg: 1, scope: !101, type: !6)
 // CHECK:STDOUT: !106 = !DILocation(line: 106, column: 12, scope: !101)
 // CHECK:STDOUT: !107 = !DILocation(line: 106, column: 5, scope: !101)
 // CHECK:STDOUT: !108 = !{!102}
-// CHECK:STDOUT: !109 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.1be55eef278abef5", scope: null, file: !92, line: 43, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !116)
+// CHECK:STDOUT: !109 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.25cfd2b7d1dce46a:ImplicitAs.ad22d1bbc0605210.Core.486dd042fab7a183", scope: null, file: !92, line: 43, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !116)
 // CHECK:STDOUT: !110 = !DILocalVariable(arg: 1, scope: !109, type: !6)
 // CHECK:STDOUT: !114 = !DILocation(line: 43, column: 40, scope: !109)
 // CHECK:STDOUT: !115 = !DILocation(line: 43, column: 33, scope: !109)
@@ -358,12 +358,12 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: !132 = !DILocation(line: 47, column: 34, scope: !126)
 // CHECK:STDOUT: !133 = !DILocation(line: 47, column: 27, scope: !126)
 // CHECK:STDOUT: !134 = !{!127}
-// CHECK:STDOUT: !135 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.1be55eef278abef5", scope: null, file: !92, line: 47, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !143)
+// CHECK:STDOUT: !135 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.486dd042fab7a183", scope: null, file: !92, line: 47, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !143)
 // CHECK:STDOUT: !136 = !DILocalVariable(arg: 1, scope: !135, type: !6)
 // CHECK:STDOUT: !141 = !DILocation(line: 47, column: 34, scope: !135)
 // CHECK:STDOUT: !142 = !DILocation(line: 47, column: 27, scope: !135)
 // CHECK:STDOUT: !143 = !{!136}
-// CHECK:STDOUT: !144 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.85aa3b1199c4cf5a", scope: null, file: !92, line: 47, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !152)
+// CHECK:STDOUT: !144 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.a106fbe50652aa4e:ImplicitAs.eb057aa32837c84e.Core.c8b9a3433ffb875a", scope: null, file: !92, line: 47, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !152)
 // CHECK:STDOUT: !145 = !DILocalVariable(arg: 1, scope: !144, type: !6)
 // CHECK:STDOUT: !150 = !DILocation(line: 47, column: 34, scope: !144)
 // CHECK:STDOUT: !151 = !DILocation(line: 47, column: 27, scope: !144)
@@ -386,7 +386,7 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: !180 = distinct !DISubprogram(name: "None", linkageName: "_CNone.e84c9080b8e55e9f:OptionalStorage.Core.aa25305c681a8dd8", scope: null, file: !60, line: 125, type: !26, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !187 = !DILocation(line: 128, column: 5, scope: !180)
 // CHECK:STDOUT: !188 = !DILocation(line: 129, column: 5, scope: !180)
-// CHECK:STDOUT: !189 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.e4c031786142999b", scope: null, file: !60, line: 87, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !197)
+// CHECK:STDOUT: !189 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.14f6512b3cc362f8:OptionalAs.3408cc1fbc238388.Core.e477e1a008345e66", scope: null, file: !60, line: 87, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !197)
 // CHECK:STDOUT: !190 = !DILocalVariable(arg: 1, scope: !189, type: !6)
 // CHECK:STDOUT: !194 = !DILocation(line: 88, column: 29, scope: !189)
 // CHECK:STDOUT: !195 = !DILocation(line: 88, column: 12, scope: !189)
@@ -404,7 +404,7 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: !213 = !DISubroutineType(types: !212)
 // CHECK:STDOUT: !214 = !DILocation(line: 43, column: 33, scope: !206)
 // CHECK:STDOUT: !215 = !{!207}
-// CHECK:STDOUT: !216 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.Optional.Core.f4418a9dbf721b6c", scope: null, file: !60, line: 33, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !223)
+// CHECK:STDOUT: !216 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.Optional.Core.8b5a014ea0a9ed6d", scope: null, file: !60, line: 33, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !223)
 // CHECK:STDOUT: !217 = !DILocalVariable(arg: 1, scope: !216, type: !6)
 // CHECK:STDOUT: !221 = !DILocation(line: 34, column: 12, scope: !216)
 // CHECK:STDOUT: !222 = !DILocation(line: 34, column: 5, scope: !216)
@@ -421,7 +421,7 @@ fn F(c: Core.Optional(C*)) -> Core.Optional(C*) {
 // CHECK:STDOUT: !244 = !DILocation(line: 66, column: 17, scope: !239)
 // CHECK:STDOUT: !246 = !DILocation(line: 66, column: 5, scope: !239)
 // CHECK:STDOUT: !247 = !{!240}
-// CHECK:STDOUT: !248 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.e84c9080b8e55e9f:OptionalStorage.Core.2671158437125000", scope: null, file: !60, line: 131, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !261)
+// CHECK:STDOUT: !248 = distinct !DISubprogram(name: "Some", linkageName: "_CSome.e84c9080b8e55e9f:OptionalStorage.Core.d019171404fe18f2", scope: null, file: !60, line: 131, type: !23, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !261)
 // CHECK:STDOUT: !249 = !DILocalVariable(arg: 1, scope: !248, type: !6)
 // CHECK:STDOUT: !257 = !DILocation(line: 137, column: 5, scope: !248)
 // CHECK:STDOUT: !258 = !DILocation(line: 137, column: 28, scope: !248)
