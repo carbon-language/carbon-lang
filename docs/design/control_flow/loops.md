@@ -188,14 +188,14 @@ while (!f.EOF()) {
 ## References
 
 -   Proposal
-    [#340: `while`](https://github.com/carbon-language/carbon-lang/pull/340)
+    [#340: `while`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000340-while-loops.md)
 -   Proposal
-    [#353: `for`](https://github.com/carbon-language/carbon-lang/pull/353)
+    [#353: `for`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000353-for-loops.md)
 -   Proposal
-    [#618: `var` ordering](https://github.com/carbon-language/carbon-lang/pull/618)
+    [#618: `var` ordering](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000618-var-ordering.md)
 -   Proposal
-    [#623: Require braces](https://github.com/carbon-language/carbon-lang/pull/623)
+    [#623: Require braces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000623-require-braces.md)
 -   Proposal
-    [#1885: `for` statement and user types](https://github.com/carbon-language/carbon-lang/pull/1885)
+    [#1885: `for` statement and user types](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001885-for-statement-and-user-types.md)
 -   Proposal
-    [#7381: Adopt `ref` in `Core.Iterate.Next`](https://github.com/carbon-language/carbon-lang/pull/7381)
+    [#7381: Adopt `ref` in `Core.Iterate.Next`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007381-adopt-ref-in-core-iterate-next.md)

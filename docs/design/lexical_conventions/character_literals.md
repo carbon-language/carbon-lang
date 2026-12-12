@@ -67,8 +67,8 @@ letters (for example, `\x0A`, not `\x0a`).
 ## References
 
 -   Proposal
-    [#1964: Character Literals](https://github.com/carbon-language/carbon-lang/pull/1964)
+    [#1964: Character Literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001964-character-literals.md)
 -   Proposal
-    [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/pull/6710)
+    [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006710-char-redesign.md)
 -   Proposal
-    [#7441: Trailing comments](https://github.com/carbon-language/carbon-lang/pull/7441)
+    [#7441: Trailing comments](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007441-trailing-comments.md)

@@ -79,6 +79,6 @@ This code will:
 ## References
 
 -   Proposal
-    [#285: `if` and `else`](https://github.com/carbon-language/carbon-lang/pull/285)
+    [#285: `if` and `else`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000285-if-else.md)
 -   Proposal
-    [#623: Require braces](https://github.com/carbon-language/carbon-lang/pull/623)
+    [#623: Require braces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000623-require-braces.md)

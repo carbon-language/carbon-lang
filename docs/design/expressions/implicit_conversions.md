@@ -253,8 +253,8 @@ types.
 
 -   [Implicit conversions in C++](https://en.cppreference.com/w/cpp/language/implicit_conversion)
 -   Proposal
-    [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/pull/820).
+    [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000820-implicit-conversions.md).
 -   Proposal
-    [#866: Allow ties in floating literals](https://github.com/carbon-language/carbon-lang/pull/866).
+    [#866: Allow ties in floating literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000866-allow-ties-in-floating-literals.md).
 -   Proposal
-    [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/pull/6710)
+    [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006710-char-redesign.md)

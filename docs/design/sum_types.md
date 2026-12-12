@@ -241,4 +241,4 @@ return an index that identifies the `case` body to be executed.
 ## References
 
 -   Proposal
-    [#157: Design direction for sum types](https://github.com/carbon-language/carbon-lang/pull/157)
+    [#157: Design direction for sum types](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000157-design-direction-for-sum-types.md)

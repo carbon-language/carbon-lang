@@ -123,7 +123,7 @@ floating-point value.
 Conversions in which `X` lies exactly half-way between two values are rounded to
 the value in which the mantissa is even, as defined in the IEEE 754 standard and
 as was decided in
-[proposal #866](https://github.com/carbon-language/carbon-lang/pull/866).
+[proposal #866](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000866-allow-ties-in-floating-literals.md).
 
 Conversions in which `X` is outside the range of finite values of the
 floating-point type are rejected rather than saturating to the finite range or
@@ -278,18 +278,18 @@ an adapter for `u8`.
 ## References
 
 -   Proposal
-    [#143: Numeric literals](https://github.com/carbon-language/carbon-lang/pull/143)
+    [#143: Numeric literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000143-numeric-literals.md)
 -   Proposal
-    [#144: Numeric literal semantics](https://github.com/carbon-language/carbon-lang/pull/144)
+    [#144: Numeric literal semantics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000144-numeric-literal-semantics.md)
 -   Question-for-leads issue
     [#543: pick names for fixed-size integer types](https://github.com/carbon-language/carbon-lang/issues/543)
 -   Proposal
-    [#866: Allow ties in floating literals](https://github.com/carbon-language/carbon-lang/pull/866)
+    [#866: Allow ties in floating literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000866-allow-ties-in-floating-literals.md)
 -   Proposal
-    [#1964: Character Literals](https://github.com/carbon-language/carbon-lang/pull/1964)
+    [#1964: Character Literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001964-character-literals.md)
 -   Proposal
-    [#2015: Numeric type literal syntax](https://github.com/carbon-language/carbon-lang/pull/2015)
+    [#2015: Numeric type literal syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002015-numeric-type-literal-syntax.md)
 -   Question-for-leads issue
     [#2113: Structure, scope, and naming of the prelude and syntax aliases](https://github.com/carbon-language/carbon-lang/issues/2113)
 -   Proposal
-    [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/pull/6710)
+    [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006710-char-redesign.md)

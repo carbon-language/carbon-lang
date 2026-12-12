@@ -187,4 +187,4 @@ type `type`. The program is invalid if this conversion is not possible.
 
 -   [Implicit conversions in C++](https://en.cppreference.com/w/cpp/language/implicit_conversion)
 -   Proposal
-    [#845: `as` expressions](https://github.com/carbon-language/carbon-lang/pull/845).
+    [#845: `as` expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000845-as-expressions.md).
