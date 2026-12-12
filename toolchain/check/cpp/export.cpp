@@ -2161,14 +2161,14 @@ static auto HasAnyAbstractMethods(Context& context,
   return false;
 }
 
-auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
+auto ExportDestructorToCpp(Context& context, SemIR::TypeId class_type_id,
                            clang::CXXRecordDecl* record_decl)
     -> clang::CXXDestructorDecl* {
+  auto carbon_class_type =
+      context.types().GetAs<SemIR::ClassType>(class_type_id);
+  const auto& class_info = context.classes().Get(carbon_class_type.class_id);
   SemIR::LocId loc_id(class_info.first_decl_id());
   auto clang_loc = record_decl->getLocation();
-
-  // TODO: Add support for exporting specific classes.
-  const auto specific_id = SemIR::SpecificId::None;
 
   // Create C++ destructor decl.
   auto class_type = context.ast_context().getCanonicalTagType(record_decl);
@@ -2195,7 +2195,8 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
   // If the class is abstract and has no abstract methods, we need to mark the
   // destructor as pure virtual.
   if (class_info.inheritance_kind == SemIR::Class::InheritanceKind::Abstract &&
-      !HasAnyAbstractMethods(context, class_info, specific_id)) {
+      !HasAnyAbstractMethods(context, class_info,
+                             carbon_class_type.specific_id)) {
     if (cpp_destructor_decl->isVirtual()) {
       cpp_destructor_decl->setIsPureVirtual(true);
     } else {
@@ -2206,10 +2207,9 @@ auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
   }
 
   // Create the Carbon thunk that runs the class's own `DestroyImpl.Op`, and
-  // get a C++ function decl for calling it.
-  // TODO: Once we support exporting specific classes, export the specific
-  // destructor here rather than a generic one.
-  auto thunk_function_id = BuildDestroyThunk(context, loc_id, class_info);
+  // get a C++ function decl for calling it. The thunk is never generic: for a
+  // specific of a generic class, it takes an object of that specific.
+  auto thunk_function_id = BuildDestroyThunk(context, loc_id, class_type_id);
   FunctionInfo thunk_target(context, thunk_function_id, SemIR::SpecificId::None,
                             SemIR::SpecificId::None,
                             context.functions().Get(thunk_function_id),
