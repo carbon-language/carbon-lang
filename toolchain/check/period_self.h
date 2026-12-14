@@ -52,12 +52,13 @@ auto IsPeriodSelf(const SemIR::File& sem_ir, SemIR::InstId inst_id,
 // to constant comparison with values from outside the facet type.
 //
 // Pass `false` for `substing_full_facet_type` when a facet type is broken apart
-// and substituted piecewise.
+// and substituted piecewise. If `filter` contains any values, only `.Self`
+// values mentioned in the filter will be thawed.
 //
 // This supports substitution in a canonical or non-canonical instruction.
 auto ThawPeriodSelf(Context& context, SemIR::LocId loc_id,
-                    SemIR::InstId inst_id, bool substing_full_facet_type = true)
-    -> SemIR::InstId;
+                    SemIR::InstId inst_id, bool substing_full_facet_type = true,
+                    llvm::ArrayRef<SemIR::InstId> filter = {}) -> SemIR::InstId;
 
 // Find all `.Self` with their frozen flag unset in the EntityName and replace
 // them with a new `.Self` where the frozen flag is enabled. The frozen flag
@@ -65,8 +66,7 @@ auto ThawPeriodSelf(Context& context, SemIR::LocId loc_id,
 // but this is used to enable comparison between the instructions and other
 // frozen instructions inside the construction of a facet type.
 auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
-                      SemIR::ConstantId const_id, bool inside_impl_decl)
-    -> SemIR::ConstantId;
+                      SemIR::ConstantId const_id) -> SemIR::ConstantId;
 
 auto GetWhereStackRewriteTarget(Context& context, SemIR::RewriteTarget rewrite)
     -> Context::WhereStackEntry::Target;

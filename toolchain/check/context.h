@@ -314,7 +314,7 @@ class Context {
     };
     llvm::SmallVector<SelfImplsFacetType> impls;
 
-    SemIR::LocId loc_id;
+    SemIR::InstId period_self;
   };
 
   auto where_stack() -> StableStack<WhereStackEntry, 4>& {

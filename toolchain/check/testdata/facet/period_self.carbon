@@ -1453,11 +1453,11 @@ fn F(generic T: Z where .Self impls X(.Self) and .Z1 = Y(.Self, .Self),
 // CHECK:STDOUT:   %.Self.frozen.as_type: type = facet_access_type %.Self.frozen.51f [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.c5e: type = rewrite_target %.Self.frozen.51f, @I, @I(%.Self.frozen.bde), element0 [symbolic_self]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %.Self.b06: %I.type.8f4 = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.ac7: type = rewrite_target %.Self.b06, @I, @I(%.Self.frozen.bde), element0 [symbolic_self]
+// CHECK:STDOUT:   %I_where.type.398: type = facet_type <@I, @I(%.Self.frozen.bde) where %rewrite.elem0.ac7 = %empty_tuple.type> [symbolic_self]
 // CHECK:STDOUT:   %.Self.df2: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %I.type.c91: type = facet_type <@I, @I(%.Self.df2)> [symbolic_self]
-// CHECK:STDOUT:   %.Self.b06: %I.type.8f4 = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem0.7b5: type = rewrite_target %.Self.b06, @I, @I(%.Self.df2), element0 [symbolic_self]
-// CHECK:STDOUT:   %I_where.type.1fa: type = facet_type <@I, @I(%.Self.df2) where %rewrite.elem0.7b5 = %empty_tuple.type> [symbolic_self]
 // CHECK:STDOUT:   %.Self.6c1: %I.type.c91 = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %rewrite.elem0.f20: type = rewrite_target %.Self.6c1, @I, @I(%.Self.df2), element0 [symbolic_self]
 // CHECK:STDOUT:   %I_where.type.cf3: type = facet_type <@I, @I(%.Self.df2) where %rewrite.elem0.f20 = %empty_tuple.type> [symbolic_self]
@@ -1518,14 +1518,14 @@ fn F(generic T: Z where .Self impls X(.Self) and .Z1 = Y(.Self, .Self),
 // CHECK:STDOUT:       %.loc8_39.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:       %.loc8_39.2: type = converted %.loc8_39.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:       %rewrite.loc8_36.1 = requirement_rewrite %rewrite.elem0.loc8_32.1, %.loc8_39.2 [concrete]
-// CHECK:STDOUT:       %I.type.loc8_24.2: type = facet_type <@I, @I(constants.%.Self.df2)> [symbolic_self = constants.%I.type.c91]
-// CHECK:STDOUT:       %base_facet_type.loc8_26.2 = requirement_base_facet_type %I.type.loc8_24.2 [concrete]
-// CHECK:STDOUT:       %rewrite.elem0.loc8_32.2: type = rewrite_target constants.%.Self.b06, @I, @I(constants.%.Self.df2), element0 [symbolic_self = constants.%rewrite.elem0.7b5]
+// CHECK:STDOUT:       %rewrite.elem0.loc8_32.2: type = rewrite_target constants.%.Self.b06, @I, @I(constants.%.Self.frozen.bde), element0 [symbolic_self = constants.%rewrite.elem0.ac7]
 // CHECK:STDOUT:       %rewrite.loc8_36.2 = requirement_rewrite %rewrite.elem0.loc8_32.2, %.loc8_39.2 [concrete]
-// CHECK:STDOUT:       %.loc8_26.2: type = where_expr [symbolic_self = constants.%I_where.type.1fa] {
-// CHECK:STDOUT:         %base_facet_type.loc8_26.2 = requirement_base_facet_type %I.type.loc8_24.2 [concrete]
+// CHECK:STDOUT:       %.loc8_26.2: type = where_expr [symbolic_self = constants.%I_where.type.398] {
+// CHECK:STDOUT:         %base_facet_type.loc8_26.1 = requirement_base_facet_type %I.type.loc8_24.1 [concrete]
 // CHECK:STDOUT:         %rewrite.loc8_36.2 = requirement_rewrite %rewrite.elem0.loc8_32.2, %.loc8_39.2 [concrete]
 // CHECK:STDOUT:       }
+// CHECK:STDOUT:       %I.type.loc8_24.2: type = facet_type <@I, @I(constants.%.Self.df2)> [symbolic_self = constants.%I.type.c91]
+// CHECK:STDOUT:       %base_facet_type.loc8_26.2 = requirement_base_facet_type %I.type.loc8_24.2 [concrete]
 // CHECK:STDOUT:       %rewrite.elem0.loc8_32.3: type = rewrite_target constants.%.Self.6c1, @I, @I(constants.%.Self.df2), element0 [symbolic_self = constants.%rewrite.elem0.f20]
 // CHECK:STDOUT:       %rewrite.loc8_36.3 = requirement_rewrite %rewrite.elem0.loc8_32.3, %.loc8_39.2 [concrete]
 // CHECK:STDOUT:       %.loc8_26.3: type = where_expr [symbolic_self = constants.%I_where.type.cf3] {
@@ -1566,14 +1566,14 @@ fn F(generic T: Z where .Self impls X(.Self) and .Z1 = Y(.Self, .Self),
 // CHECK:STDOUT:       %.loc12_47.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:       %.loc12_47.2: type = converted %.loc12_47.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:       %rewrite.loc12_44.1 = requirement_rewrite %rewrite.elem0.loc12_40.1, %.loc12_47.2 [concrete]
-// CHECK:STDOUT:       %I.type.loc12_32.2: type = facet_type <@I, @I(constants.%.Self.df2)> [symbolic_self = constants.%I.type.c91]
-// CHECK:STDOUT:       %base_facet_type.loc12_34.2 = requirement_base_facet_type %I.type.loc12_32.2 [concrete]
-// CHECK:STDOUT:       %rewrite.elem0.loc12_40.2: type = rewrite_target constants.%.Self.b06, @I, @I(constants.%.Self.df2), element0 [symbolic_self = constants.%rewrite.elem0.7b5]
+// CHECK:STDOUT:       %rewrite.elem0.loc12_40.2: type = rewrite_target constants.%.Self.b06, @I, @I(constants.%.Self.frozen.bde), element0 [symbolic_self = constants.%rewrite.elem0.ac7]
 // CHECK:STDOUT:       %rewrite.loc12_44.2 = requirement_rewrite %rewrite.elem0.loc12_40.2, %.loc12_47.2 [concrete]
-// CHECK:STDOUT:       %.loc12_34.2: type = where_expr [symbolic_self = constants.%I_where.type.1fa] {
-// CHECK:STDOUT:         %base_facet_type.loc12_34.2 = requirement_base_facet_type %I.type.loc12_32.2 [concrete]
+// CHECK:STDOUT:       %.loc12_34.2: type = where_expr [symbolic_self = constants.%I_where.type.398] {
+// CHECK:STDOUT:         %base_facet_type.loc12_34.1 = requirement_base_facet_type %I.type.loc12_32.1 [concrete]
 // CHECK:STDOUT:         %rewrite.loc12_44.2 = requirement_rewrite %rewrite.elem0.loc12_40.2, %.loc12_47.2 [concrete]
 // CHECK:STDOUT:       }
+// CHECK:STDOUT:       %I.type.loc12_32.2: type = facet_type <@I, @I(constants.%.Self.df2)> [symbolic_self = constants.%I.type.c91]
+// CHECK:STDOUT:       %base_facet_type.loc12_34.2 = requirement_base_facet_type %I.type.loc12_32.2 [concrete]
 // CHECK:STDOUT:       %rewrite.elem0.loc12_40.3: type = rewrite_target constants.%.Self.6c1, @I, @I(constants.%.Self.df2), element0 [symbolic_self = constants.%rewrite.elem0.f20]
 // CHECK:STDOUT:       %rewrite.loc12_44.3 = requirement_rewrite %rewrite.elem0.loc12_40.3, %.loc12_47.2 [concrete]
 // CHECK:STDOUT:       %.loc12_34.3: type = where_expr [symbolic_self = constants.%I_where.type.cf3] {

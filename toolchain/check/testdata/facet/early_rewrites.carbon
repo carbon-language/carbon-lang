@@ -622,3 +622,19 @@ class C(T: Tuple) {}
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(generic _: Z where .Z1 = .Z2 and .Z2 = .Z3 and .Z3 = () and () == .Z1 and .Z4 = C(.Z1));
+
+// --- different_period_self_type_in_rewrite_and_use.carbon
+library "[[@TEST_NAME]]";
+
+interface Z { let Z1: type; let Z2: type; }
+interface Y {}
+
+interface Tuple {}
+impl () as Tuple {}
+class NeedTuple(T: Tuple) {}
+
+// The type of `.Self` in the rewrite `.Z1 = ()` is `Z`. The type of `.Self`
+// in the use of `.Z1` is `(Z & Y)`. If we need the `.Self` to have an equal
+// constant value, then the lookup of `.Z1` will not find the rewrite.
+
+fn F(generic _: (Z where .Z1 = ()) & Y where .Z2 = NeedTuple(.Z1));

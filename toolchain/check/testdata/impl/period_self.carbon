@@ -731,6 +731,34 @@ impl D as ZW where .Z1 = NeedX(C(HoldSelf(.Self)));
 impl C(HoldSelf(D)) as X {}
 impl D as ZW where .Z1 = NeedX(C(HoldSelf(.Self))) {}
 
+// --- different_period_self_type_in_rewrite_and_use.carbon
+library "[[@TEST_NAME]]";
+
+interface Y {}
+impl () as Y {}
+interface Z { let Z1: type; }
+constraint Empty {}
+
+// The access `.Z1` contains a `.Self` with type `Z`, and a symbolic
+// LookupImplWitness.
+alias ZW = Z where .Z1 impls Y;
+
+// A forward declaration that we could end up finding with a
+// LookupImplWitness.
+final impl forall [T: type] T as (ZW & Empty) where .Self impls type;
+
+// The access in `.Z1` has `.Self` with type `.Z`. But the `.Self`
+// introduced by the `where` keyword below has type `Z & Empty`. If `.Self`
+// equality is required, that would prevent us from treating the `.Z1`
+// access into an access of the impl under declaration. If we don't do that
+// when we freeze `.Self` on the LHS of the `where`, we'll evaluate the
+// access `.Z1` and we'd try to get a value from the empty witness table of
+// the impl forward declaration above, which produces an error.
+
+final impl forall [T: type] T as (ZW & Empty) where .Self impls type {
+  where Z1 = ();
+}
+
 // CHECK:STDOUT: --- period_self_converted_in_impl_as_decl.carbon = $period_self_converted_in_impl_as_decl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
