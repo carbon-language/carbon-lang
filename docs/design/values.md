@@ -212,8 +212,20 @@ interface Destroy {
   }
 }
 
-final impl forall [T: Destroy] partial T as Destroy {
-  alias Op = T.Op;
+final match_first {
+  impl forall [T: TrivialDestroy] const T as Destroy {
+    fn Op(ref self) = "no_op";
+  }
+
+  impl forall [T: Destroy] const T as Destroy {
+    fn Op(ref self) {
+      (&self unsafe as T*)->(DestroyImpl.Op)();
+    }
+  }
+
+  impl forall [T: Destroy] partial T as Destroy {
+    alias Op = T.Op;
+  }
 }
 ```
 
