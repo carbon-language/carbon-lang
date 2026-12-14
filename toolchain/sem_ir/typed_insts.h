@@ -1667,8 +1667,7 @@ struct PartialType {
 };
 
 // The type of a pattern whose expected scrutinee type is
-// `expected_type_inst_id`. A scrutinee of a different type is converted to the
-// expected scrutinee type before it is matched.
+// `expected_type_inst_id`.
 struct PatternType {
   static constexpr auto Kind = InstKind::PatternType.Define<Parse::NoneNodeId>(
       {.ir_name = "pattern_type",
