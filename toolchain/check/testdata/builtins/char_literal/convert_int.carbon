@@ -9,6 +9,19 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/builtins/char_literal/convert_int.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/builtins/char_literal/convert_int.carbon
+// CHECK:STDERR:        ╭─┤ min_prelude/parts/int.carbon:12:9
+// CHECK:STDERR: ->     │   adapt MakeInt(N);
+// CHECK:STDERR:        ·         ━━━━━┳━━━━
+// CHECK:STDERR:        ·              ┗━━┫ error: integer type width of 0 is not positive
+// CHECK:STDERR:        ·                 ┃        [IntWidthNotPositive]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_invalid_width.carbon
+// CHECK:STDERR:        │ let unused a: Core.Int(0) = ConvertToInt(0).FromCharLiteral('a');
+// CHECK:STDERR:        ·               ─────┬─────
+// CHECK:STDERR:        ·                    ╰──┤ in monomorphization of `i0` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                    ╰────┤ in completion of type `i0` here [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 
 // --- success.carbon
 
@@ -31,6 +44,24 @@ let d: u64 = ConvertToU64('\0');
 // Code points in [U+0080, U+00FF] fit in u8 but not in char.
 let e: u8 = ConvertToU8('\u{80}');
 let f: u8 = ConvertToU8('\u{FF}');
+//@dump-sem-ir-end
+
+// --- fail_invalid_width.carbon
+
+library "[[@TEST_NAME]]";
+
+class ConvertToInt(N: Core.IntLiteral) {
+  fn FromCharLiteral(c: Core.CharLiteral) -> Core.Int(N) =
+      "char_literal.convert_int";
+}
+
+// The conversion to the invalid type `Core.Int(0)` produces an error value.
+// The only diagnostic is the one for the invalid bit width.
+// TODO: That diagnostic is at the top of the file, because its primary
+// location is in the prelude. Find a way to put the test expectation here
+// instead.
+//@dump-sem-ir-begin
+let unused a: Core.Int(0) = ConvertToInt(0).FromCharLiteral('a');
 //@dump-sem-ir-end
 
 // --- fail_overflow.carbon
@@ -174,6 +205,66 @@ let g: u8 = ConvertToU8('\u{100}');
 // CHECK:STDOUT:   %ConvertToU8.call.loc20: init %u8 = call %ConvertToU8.ref.loc20(%.loc20_25) [concrete = constants.%int_255]
 // CHECK:STDOUT:   %.loc20_33.1: %u8 = value_of_initializer %ConvertToU8.call.loc20 [concrete = constants.%int_255]
 // CHECK:STDOUT:   %.loc20_33.2: %u8 = converted %ConvertToU8.call.loc20, %.loc20_33.1 [concrete = constants.%int_255]
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- fail_invalid_width.carbon = $fail_invalid_width
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %ConvertToInt.type: type = parameterized_class_name_type @ConvertToInt [concrete]
+// CHECK:STDOUT:   %ConvertToInt.generic: %ConvertToInt.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
+// CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
+// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete]
+// CHECK:STDOUT:   %i0: type = class_type @Int, @Int(%int_0) [concrete]
+// CHECK:STDOUT:   %pattern_type.4ed: type = pattern_type %i0 [concrete]
+// CHECK:STDOUT:   %a.patt: %pattern_type.4ed = value_binding_pattern a [concrete]
+// CHECK:STDOUT:   %ConvertToInt.cf9: type = class_type @ConvertToInt, @ConvertToInt(%int_0) [concrete]
+// CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.type.4d4: type = fn_type @ConvertToInt.FromCharLiteral, @ConvertToInt(%int_0) [concrete]
+// CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.171: %ConvertToInt.FromCharLiteral.type.4d4 = struct_value () [concrete]
+// CHECK:STDOUT:   %.54f: Core.CharLiteral = char_value U+0061 [concrete]
+// CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.specific_fn: <specific function> = specific_function %ConvertToInt.FromCharLiteral.171, @ConvertToInt.FromCharLiteral(%int_0) [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
+// CHECK:STDOUT:     .IntLiteral = %Core.IntLiteral
+// CHECK:STDOUT:     .CharLiteral = %Core.CharLiteral
+// CHECK:STDOUT:     .Int = %Core.Int
+// CHECK:STDOUT:     import Core//prelude
+// CHECK:STDOUT:     import Core//prelude/...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.IntLiteral: type = import_ref Core//prelude/parts/int_literal, IntLiteral, loaded [concrete = Core.IntLiteral]
+// CHECK:STDOUT:   %Core.CharLiteral: type = import_ref Core//prelude/parts/char, CharLiteral, loaded [concrete = Core.CharLiteral]
+// CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//prelude/parts/int, Int, loaded [concrete = constants.%Int.generic]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   %.loc15: type = splice_block %i0 [concrete = constants.%i0] {
+// CHECK:STDOUT:     %Core.ref: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
+// CHECK:STDOUT:     %Int.ref: %Int.type = name_ref Int, imports.%Core.Int [concrete = constants.%Int.generic]
+// CHECK:STDOUT:     %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
+// CHECK:STDOUT:     %i0: type = class_type @Int, @Int(constants.%int_0) [concrete = constants.%i0]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %a: %i0 = wrapper_binding a, @__global_init.%.loc15_64.2 [concrete = <error>]
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %a.patt: %pattern_type.4ed = value_binding_pattern a [concrete = constants.%a.patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @__global_init() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %ConvertToInt.ref: %ConvertToInt.type = name_ref ConvertToInt, file.%ConvertToInt.decl [concrete = constants.%ConvertToInt.generic]
+// CHECK:STDOUT:   %int_0: Core.IntLiteral = int_value 0 [concrete = constants.%int_0]
+// CHECK:STDOUT:   %ConvertToInt: type = class_type @ConvertToInt, @ConvertToInt(constants.%int_0) [concrete = constants.%ConvertToInt.cf9]
+// CHECK:STDOUT:   %.loc15_44: %ConvertToInt.FromCharLiteral.type.4d4 = specific_constant @ConvertToInt.%ConvertToInt.FromCharLiteral.decl, @ConvertToInt(constants.%int_0) [concrete = constants.%ConvertToInt.FromCharLiteral.171]
+// CHECK:STDOUT:   %FromCharLiteral.ref: %ConvertToInt.FromCharLiteral.type.4d4 = name_ref FromCharLiteral, %.loc15_44 [concrete = constants.%ConvertToInt.FromCharLiteral.171]
+// CHECK:STDOUT:   %.loc15_61: Core.CharLiteral = char_value U+0061 [concrete = constants.%.54f]
+// CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.specific_fn: <specific function> = specific_function %FromCharLiteral.ref, @ConvertToInt.FromCharLiteral(constants.%int_0) [concrete = constants.%ConvertToInt.FromCharLiteral.specific_fn]
+// CHECK:STDOUT:   %ConvertToInt.FromCharLiteral.call: init %i0 = call %ConvertToInt.FromCharLiteral.specific_fn(%.loc15_61) [concrete = <error>]
+// CHECK:STDOUT:   %.loc15_64.1: %i0 = value_of_initializer %ConvertToInt.FromCharLiteral.call [concrete = <error>]
+// CHECK:STDOUT:   %.loc15_64.2: %i0 = converted %ConvertToInt.FromCharLiteral.call, %.loc15_64.1 [concrete = <error>]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
