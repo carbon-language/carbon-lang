@@ -832,16 +832,15 @@ auto ExportFieldToCpp(Context& context, SemIR::InstId field_inst_id,
 namespace {
 struct FunctionInfo {
   struct Param {
-    // Construct a `Param`. The `type_id` will be set to the type of the
-    // parameter's scrutinee. If `specific_id` is not `None`, the type of the
-    // parameter's scrutinee inside the specific will be used.
-    Param(Context& context, SemIR::InstId param_inst_id,
+    // Construct a `Param`. The `type_id` will be set to the parameter pattern's
+    // expected scrutinee type (in `specific_id`, if it is not `None`).
+    Param(Context& context, SemIR::InstId param_pattern_inst_id,
           SemIR::SpecificId specific_id,
           SemIR::ConstantId default_value_const_id)
-        : pattern_inst_id(param_inst_id),
-          type_id(GetExpectedScrutineeTypeInSpecific(context, param_inst_id,
-                                                     specific_id)),
-          kind(GetParamPatternKind(context, param_inst_id)),
+        : pattern_inst_id(param_pattern_inst_id),
+          type_id(GetExpectedScrutineeTypeInSpecific(
+              context, param_pattern_inst_id, specific_id)),
+          kind(GetParamPatternKind(context, param_pattern_inst_id)),
           default_value_const_id(default_value_const_id) {}
 
     // The parameter's pattern type.
