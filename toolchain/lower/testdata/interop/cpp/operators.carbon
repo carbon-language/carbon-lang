@@ -135,7 +135,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   ret void, !dbg !25
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline likely_module_local mustprogress uwtable
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
 // CHECK:STDOUT: define internal void @_Zeq3EqAS_.carbon_thunk.__(ptr noundef %x, ptr noundef %y, ptr noundef %return) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %x.addr = alloca ptr, align 8
@@ -151,9 +151,9 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %1, i64 4, i1 false), !tbaa.struct !72
 // CHECK:STDOUT:   %2 = load ptr, ptr %y.addr, align 8, !tbaa !65
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp1, ptr align 4 %2, i64 4, i1 false), !tbaa.struct !72
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.EqA, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %3 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw %struct.EqA, ptr %agg.tmp1, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw i8, ptr %agg.tmp1, i64 0
 // CHECK:STDOUT:   %4 = load i32, ptr %coerce.dive2, align 4
 // CHECK:STDOUT:   %call = call noundef zeroext i1 @_Zeq3EqAS_(i32 %3, i32 %4)
 // CHECK:STDOUT:   %storedv = zext i1 %call to i8
@@ -161,7 +161,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline likely_module_local mustprogress uwtable
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
 // CHECK:STDOUT: define internal void @_Zne3EqAS_.carbon_thunk.__(ptr noundef %x, ptr noundef %y, ptr noundef %return) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %x.addr = alloca ptr, align 8
@@ -177,9 +177,9 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %1, i64 4, i1 false), !tbaa.struct !72
 // CHECK:STDOUT:   %2 = load ptr, ptr %y.addr, align 8, !tbaa !65
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp1, ptr align 4 %2, i64 4, i1 false), !tbaa.struct !72
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.EqA, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %3 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw %struct.EqA, ptr %agg.tmp1, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw i8, ptr %agg.tmp1, i64 0
 // CHECK:STDOUT:   %4 = load i32, ptr %coerce.dive2, align 4
 // CHECK:STDOUT:   %call = call noundef zeroext i1 @_Zne3EqAS_(i32 %3, i32 %4)
 // CHECK:STDOUT:   %storedv = zext i1 %call to i8
@@ -231,13 +231,13 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %x = alloca %struct.EqA, align 4
 // CHECK:STDOUT:   %y = alloca %struct.EqA, align 4
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.EqA, ptr %x, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %x, i64 0
 // CHECK:STDOUT:   store i32 %x.coerce, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw %struct.EqA, ptr %y, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw i8, ptr %y, i64 0
 // CHECK:STDOUT:   store i32 %y.coerce, ptr %coerce.dive1, align 4
-// CHECK:STDOUT:   %value = getelementptr inbounds nuw %struct.EqA, ptr %x, i32 0, i32 0
+// CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %x, i64 0
 // CHECK:STDOUT:   %0 = load i32, ptr %value, align 4, !tbaa !74
-// CHECK:STDOUT:   %value2 = getelementptr inbounds nuw %struct.EqA, ptr %y, i32 0, i32 0
+// CHECK:STDOUT:   %value2 = getelementptr inbounds nuw i8, ptr %y, i64 0
 // CHECK:STDOUT:   %1 = load i32, ptr %value2, align 4, !tbaa !74
 // CHECK:STDOUT:   %cmp = icmp eq i32 %0, %1
 // CHECK:STDOUT:   ret i1 %cmp
@@ -253,15 +253,15 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   %y = alloca %struct.EqA, align 4
 // CHECK:STDOUT:   %agg.tmp = alloca %struct.EqA, align 4
 // CHECK:STDOUT:   %agg.tmp2 = alloca %struct.EqA, align 4
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.EqA, ptr %x, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %x, i64 0
 // CHECK:STDOUT:   store i32 %x.coerce, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw %struct.EqA, ptr %y, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw i8, ptr %y, i64 0
 // CHECK:STDOUT:   store i32 %y.coerce, ptr %coerce.dive1, align 4
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %x, i64 4, i1 false), !tbaa.struct !72
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp2, ptr align 4 %y, i64 4, i1 false), !tbaa.struct !72
-// CHECK:STDOUT:   %coerce.dive3 = getelementptr inbounds nuw %struct.EqA, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive3 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %0 = load i32, ptr %coerce.dive3, align 4
-// CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw %struct.EqA, ptr %agg.tmp2, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw i8, ptr %agg.tmp2, i64 0
 // CHECK:STDOUT:   %1 = load i32, ptr %coerce.dive4, align 4
 // CHECK:STDOUT:   %call = call noundef zeroext i1 @_Zeq3EqAS_(i32 %0, i32 %1)
 // CHECK:STDOUT:   %lnot = xor i1 %call, true
@@ -273,7 +273,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 0, 1, 5, 4, 3, 2 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { alwaysinline likely_module_local mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #2 = { alwaysinline nounwind }
 // CHECK:STDOUT: attributes #3 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT: attributes #4 = { likely_module_local mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
@@ -367,7 +367,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   ret void, !dbg !94
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline likely_module_local mustprogress uwtable
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
 // CHECK:STDOUT: define internal void @_Zlt8OrderedAS_.carbon_thunk.__(ptr noundef %x, ptr noundef %y, ptr noundef %return) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %x.addr = alloca ptr, align 8
@@ -383,9 +383,9 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %1, i64 4, i1 false), !tbaa.struct !72
 // CHECK:STDOUT:   %2 = load ptr, ptr %y.addr, align 8, !tbaa !151
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp1, ptr align 4 %2, i64 4, i1 false), !tbaa.struct !72
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %3 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp1, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw i8, ptr %agg.tmp1, i64 0
 // CHECK:STDOUT:   %4 = load i32, ptr %coerce.dive2, align 4
 // CHECK:STDOUT:   %call = call noundef zeroext i1 @_Zlt8OrderedAS_(i32 %3, i32 %4)
 // CHECK:STDOUT:   %storedv = zext i1 %call to i8
@@ -393,7 +393,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline likely_module_local mustprogress uwtable
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
 // CHECK:STDOUT: define internal void @_Zle8OrderedAS_.carbon_thunk.__(ptr noundef %x, ptr noundef %y, ptr noundef %return) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %x.addr = alloca ptr, align 8
@@ -409,9 +409,9 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %1, i64 4, i1 false), !tbaa.struct !72
 // CHECK:STDOUT:   %2 = load ptr, ptr %y.addr, align 8, !tbaa !151
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp1, ptr align 4 %2, i64 4, i1 false), !tbaa.struct !72
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %3 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp1, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw i8, ptr %agg.tmp1, i64 0
 // CHECK:STDOUT:   %4 = load i32, ptr %coerce.dive2, align 4
 // CHECK:STDOUT:   %call = call noundef zeroext i1 @_Zle8OrderedAS_(i32 %3, i32 %4)
 // CHECK:STDOUT:   %storedv = zext i1 %call to i8
@@ -419,7 +419,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline likely_module_local mustprogress uwtable
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
 // CHECK:STDOUT: define internal void @_Zgt8OrderedAS_.carbon_thunk.__(ptr noundef %x, ptr noundef %y, ptr noundef %return) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %x.addr = alloca ptr, align 8
@@ -435,9 +435,9 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %1, i64 4, i1 false), !tbaa.struct !72
 // CHECK:STDOUT:   %2 = load ptr, ptr %y.addr, align 8, !tbaa !151
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp1, ptr align 4 %2, i64 4, i1 false), !tbaa.struct !72
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %3 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp1, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw i8, ptr %agg.tmp1, i64 0
 // CHECK:STDOUT:   %4 = load i32, ptr %coerce.dive2, align 4
 // CHECK:STDOUT:   %call = call noundef zeroext i1 @_Zgt8OrderedAS_(i32 %3, i32 %4)
 // CHECK:STDOUT:   %storedv = zext i1 %call to i8
@@ -445,7 +445,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline likely_module_local mustprogress uwtable
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
 // CHECK:STDOUT: define internal void @_Zge8OrderedAS_.carbon_thunk.__(ptr noundef %x, ptr noundef %y, ptr noundef %return) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %x.addr = alloca ptr, align 8
@@ -461,9 +461,9 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %1, i64 4, i1 false), !tbaa.struct !72
 // CHECK:STDOUT:   %2 = load ptr, ptr %y.addr, align 8, !tbaa !151
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp1, ptr align 4 %2, i64 4, i1 false), !tbaa.struct !72
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %3 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp1, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw i8, ptr %agg.tmp1, i64 0
 // CHECK:STDOUT:   %4 = load i32, ptr %coerce.dive2, align 4
 // CHECK:STDOUT:   %call = call noundef zeroext i1 @_Zge8OrderedAS_(i32 %3, i32 %4)
 // CHECK:STDOUT:   %storedv = zext i1 %call to i8
@@ -539,13 +539,13 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %x = alloca %struct.OrderedA, align 4
 // CHECK:STDOUT:   %y = alloca %struct.OrderedA, align 4
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.OrderedA, ptr %x, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %x, i64 0
 // CHECK:STDOUT:   store i32 %x.coerce, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw %struct.OrderedA, ptr %y, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw i8, ptr %y, i64 0
 // CHECK:STDOUT:   store i32 %y.coerce, ptr %coerce.dive1, align 4
-// CHECK:STDOUT:   %value = getelementptr inbounds nuw %struct.OrderedA, ptr %x, i32 0, i32 0
+// CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %x, i64 0
 // CHECK:STDOUT:   %0 = load i32, ptr %value, align 4, !tbaa !153
-// CHECK:STDOUT:   %value2 = getelementptr inbounds nuw %struct.OrderedA, ptr %y, i32 0, i32 0
+// CHECK:STDOUT:   %value2 = getelementptr inbounds nuw i8, ptr %y, i64 0
 // CHECK:STDOUT:   %1 = load i32, ptr %value2, align 4, !tbaa !153
 // CHECK:STDOUT:   %cmp = icmp slt i32 %0, %1
 // CHECK:STDOUT:   ret i1 %cmp
@@ -561,15 +561,15 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   %y = alloca %struct.OrderedA, align 4
 // CHECK:STDOUT:   %agg.tmp = alloca %struct.OrderedA, align 4
 // CHECK:STDOUT:   %agg.tmp2 = alloca %struct.OrderedA, align 4
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.OrderedA, ptr %x, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %x, i64 0
 // CHECK:STDOUT:   store i32 %x.coerce, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw %struct.OrderedA, ptr %y, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw i8, ptr %y, i64 0
 // CHECK:STDOUT:   store i32 %y.coerce, ptr %coerce.dive1, align 4
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %y, i64 4, i1 false), !tbaa.struct !72
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp2, ptr align 4 %x, i64 4, i1 false), !tbaa.struct !72
-// CHECK:STDOUT:   %coerce.dive3 = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive3 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %0 = load i32, ptr %coerce.dive3, align 4
-// CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp2, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw i8, ptr %agg.tmp2, i64 0
 // CHECK:STDOUT:   %1 = load i32, ptr %coerce.dive4, align 4
 // CHECK:STDOUT:   %call = call noundef zeroext i1 @_Zlt8OrderedAS_(i32 %0, i32 %1)
 // CHECK:STDOUT:   %lnot = xor i1 %call, true
@@ -583,15 +583,15 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   %y = alloca %struct.OrderedA, align 4
 // CHECK:STDOUT:   %agg.tmp = alloca %struct.OrderedA, align 4
 // CHECK:STDOUT:   %agg.tmp2 = alloca %struct.OrderedA, align 4
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.OrderedA, ptr %x, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %x, i64 0
 // CHECK:STDOUT:   store i32 %x.coerce, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw %struct.OrderedA, ptr %y, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw i8, ptr %y, i64 0
 // CHECK:STDOUT:   store i32 %y.coerce, ptr %coerce.dive1, align 4
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %y, i64 4, i1 false), !tbaa.struct !72
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp2, ptr align 4 %x, i64 4, i1 false), !tbaa.struct !72
-// CHECK:STDOUT:   %coerce.dive3 = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive3 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %0 = load i32, ptr %coerce.dive3, align 4
-// CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp2, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw i8, ptr %agg.tmp2, i64 0
 // CHECK:STDOUT:   %1 = load i32, ptr %coerce.dive4, align 4
 // CHECK:STDOUT:   %call = call noundef zeroext i1 @_Zlt8OrderedAS_(i32 %0, i32 %1)
 // CHECK:STDOUT:   ret i1 %call
@@ -604,15 +604,15 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   %y = alloca %struct.OrderedA, align 4
 // CHECK:STDOUT:   %agg.tmp = alloca %struct.OrderedA, align 4
 // CHECK:STDOUT:   %agg.tmp2 = alloca %struct.OrderedA, align 4
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.OrderedA, ptr %x, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %x, i64 0
 // CHECK:STDOUT:   store i32 %x.coerce, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw %struct.OrderedA, ptr %y, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw i8, ptr %y, i64 0
 // CHECK:STDOUT:   store i32 %y.coerce, ptr %coerce.dive1, align 4
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %x, i64 4, i1 false), !tbaa.struct !72
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp2, ptr align 4 %y, i64 4, i1 false), !tbaa.struct !72
-// CHECK:STDOUT:   %coerce.dive3 = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive3 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %0 = load i32, ptr %coerce.dive3, align 4
-// CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw %struct.OrderedA, ptr %agg.tmp2, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw i8, ptr %agg.tmp2, i64 0
 // CHECK:STDOUT:   %1 = load i32, ptr %coerce.dive4, align 4
 // CHECK:STDOUT:   %call = call noundef zeroext i1 @_Zlt8OrderedAS_(i32 %0, i32 %1)
 // CHECK:STDOUT:   %lnot = xor i1 %call, true
@@ -624,7 +624,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 0, 1, 4, 5, 8, 9, 13, 12, 11, 10, 7, 6, 3, 2 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { alwaysinline likely_module_local mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #2 = { alwaysinline nounwind }
 // CHECK:STDOUT: attributes #3 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT: attributes #4 = { likely_module_local mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
@@ -727,7 +727,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   ret void, !dbg !167
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline likely_module_local mustprogress uwtable
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
 // CHECK:STDOUT: define internal void @_Zpl4AddAS_.carbon_thunk.__(ptr noundef %x, ptr noundef %y, ptr noundef %return) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %x.addr = alloca ptr, align 8
@@ -743,12 +743,12 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %1, i64 4, i1 false), !tbaa.struct !72
 // CHECK:STDOUT:   %2 = load ptr, ptr %y.addr, align 8, !tbaa !195
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp1, ptr align 4 %2, i64 4, i1 false), !tbaa.struct !72
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.AddA, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %3 = load i32, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw %struct.AddA, ptr %agg.tmp1, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive2 = getelementptr inbounds nuw i8, ptr %agg.tmp1, i64 0
 // CHECK:STDOUT:   %4 = load i32, ptr %coerce.dive2, align 4
 // CHECK:STDOUT:   %call = call i32 @_Zpl4AddAS_(i32 %3, i32 %4)
-// CHECK:STDOUT:   %coerce.dive3 = getelementptr inbounds nuw %struct.AddA, ptr %0, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive3 = getelementptr inbounds nuw i8, ptr %0, i64 0
 // CHECK:STDOUT:   store i32 %call, ptr %coerce.dive3, align 4
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -760,7 +760,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   ret void, !dbg !173
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: alwaysinline likely_module_local mustprogress uwtable
+// CHECK:STDOUT: ; Function Attrs: alwaysinline mustprogress uwtable
 // CHECK:STDOUT: define internal void @_ZN4AddApLES_.carbon_thunk.__(ptr noundef nonnull align 4 dereferenceable(4) %this, ptr noundef %other) #1 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
@@ -771,7 +771,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   %0 = load ptr, ptr %this.addr, align 8, !tbaa !195, !nonnull !198, !align !199
 // CHECK:STDOUT:   %1 = load ptr, ptr %other.addr, align 8, !tbaa !195
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %1, i64 4, i1 false), !tbaa.struct !72
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.AddA, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive, align 4
 // CHECK:STDOUT:   call void @_ZN4AddApLES_(ptr noundef nonnull align 4 dereferenceable(4) %0, i32 %2)
 // CHECK:STDOUT:   ret void
@@ -798,18 +798,18 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT:   %retval = alloca %struct.AddA, align 4
 // CHECK:STDOUT:   %x = alloca %struct.AddA, align 4
 // CHECK:STDOUT:   %y = alloca %struct.AddA, align 4
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.AddA, ptr %x, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %x, i64 0
 // CHECK:STDOUT:   store i32 %x.coerce, ptr %coerce.dive, align 4
-// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw %struct.AddA, ptr %y, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive1 = getelementptr inbounds nuw i8, ptr %y, i64 0
 // CHECK:STDOUT:   store i32 %y.coerce, ptr %coerce.dive1, align 4
-// CHECK:STDOUT:   %value = getelementptr inbounds nuw %struct.AddA, ptr %retval, i32 0, i32 0
-// CHECK:STDOUT:   %value2 = getelementptr inbounds nuw %struct.AddA, ptr %x, i32 0, i32 0
+// CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %retval, i64 0
+// CHECK:STDOUT:   %value2 = getelementptr inbounds nuw i8, ptr %x, i64 0
 // CHECK:STDOUT:   %0 = load i32, ptr %value2, align 4, !tbaa !197
-// CHECK:STDOUT:   %value3 = getelementptr inbounds nuw %struct.AddA, ptr %y, i32 0, i32 0
+// CHECK:STDOUT:   %value3 = getelementptr inbounds nuw i8, ptr %y, i64 0
 // CHECK:STDOUT:   %1 = load i32, ptr %value3, align 4, !tbaa !197
 // CHECK:STDOUT:   %add = add nsw i32 %0, %1
 // CHECK:STDOUT:   store i32 %add, ptr %value, align 4, !tbaa !197
-// CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw %struct.AddA, ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive4 = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   %2 = load i32, ptr %coerce.dive4, align 4
 // CHECK:STDOUT:   ret i32 %2
 // CHECK:STDOUT: }
@@ -822,13 +822,13 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %other = alloca %struct.AddA, align 4
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw %struct.AddA, ptr %other, i32 0, i32 0
+// CHECK:STDOUT:   %coerce.dive = getelementptr inbounds nuw i8, ptr %other, i64 0
 // CHECK:STDOUT:   store i32 %other.coerce, ptr %coerce.dive, align 4
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !195
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   %value = getelementptr inbounds nuw %struct.AddA, ptr %other, i32 0, i32 0
+// CHECK:STDOUT:   %value = getelementptr inbounds nuw i8, ptr %other, i64 0
 // CHECK:STDOUT:   %0 = load i32, ptr %value, align 4, !tbaa !197
-// CHECK:STDOUT:   %value2 = getelementptr inbounds nuw %struct.AddA, ptr %this1, i32 0, i32 0
+// CHECK:STDOUT:   %value2 = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   %1 = load i32, ptr %value2, align 4, !tbaa !197
 // CHECK:STDOUT:   %add = add nsw i32 %1, %0
 // CHECK:STDOUT:   store i32 %add, ptr %value2, align 4, !tbaa !197
@@ -839,7 +839,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
-// CHECK:STDOUT: attributes #1 = { alwaysinline likely_module_local mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #2 = { alwaysinline nounwind }
 // CHECK:STDOUT: attributes #3 = { likely_module_local mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #4 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }

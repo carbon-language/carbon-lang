@@ -601,10 +601,6 @@ static auto DestroyStructFields(
 }
 
 // Returns the body for `SubobjectDestroy.Op`.
-//
-// TODO: This is a placeholder still not actually destroying things, intended to
-// maintain mostly-consistent behavior with current logic while working. That
-// also means using `self`.
 static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
                                        SemIR::InstId callee_self_param_id,
                                        SemIR::TypeId self_type_id) -> void {
@@ -646,9 +642,9 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
         break;
       }
       case CARBON_KIND(SemIR::PartialType partial_type): {
-        // TODO: implement destruction for partial types.
-        (void)partial_type;
-        return;
+        self_type_id =
+            context.types().GetTypeIdForTypeInstId(partial_type.inner_id);
+        break;
       }
       case CARBON_KIND(SemIR::StructType struct_type): {
         DestroyStructFields(

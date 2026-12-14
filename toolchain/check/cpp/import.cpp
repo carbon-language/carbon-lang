@@ -468,9 +468,13 @@ static auto LookupClangDeclInstId(Context& context, SemIR::ClangDeclKey key)
     const auto& clang_decl = clang_decls.Get(context_clang_decl_id);
     if (clang_decl.var_storage_inst_id.has_value()) {
       return clang_decl.var_storage_inst_id;
-    } else {
-      return clang_decls.Get(context_clang_decl_id).inst_id;
     }
+    if (auto const_id = SemIR::GetClassSpecializationConstantId(
+            context.sem_ir(), clang_decl);
+        const_id.has_value()) {
+      return context.constant_values().GetInstId(const_id);
+    }
+    return clang_decl.inst_id;
   }
   return SemIR::InstId::None;
 }

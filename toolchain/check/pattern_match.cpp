@@ -316,7 +316,7 @@ auto MatchContext::MatchWithResult(State state, WorkItem entry)
 // called more than once for the same region.
 static auto InsertHere(Context& context, SemIR::ExprRegionId region_id)
     -> SemIR::InstId {
-  auto region = context.sem_ir().expr_regions().Get(region_id);
+  auto region = context.expr_regions().Get(region_id);
   auto exit_block = context.inst_blocks().Get(region.block_ids.back());
   if (region.block_ids.size() == 1) {
     // TODO: Is it possible to avoid leaving an "orphan" block in the IR in the

@@ -1876,7 +1876,7 @@ fn Run() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @A {
-// CHECK:STDOUT:   %field_decl: %A.elem = field_decl field, element0, %B.ref in [concrete] {
+// CHECK:STDOUT:   %field_decl: %A.elem = field_decl field, element0, %B.ref [concrete] in {
 // CHECK:STDOUT:     %B.ref: type = name_ref B, file.%B.decl [concrete = constants.%B]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.field.8fb [concrete = constants.%complete_type.08c]

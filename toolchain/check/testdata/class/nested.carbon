@@ -178,15 +178,15 @@ fn F(a: Outer*) {
 // CHECK:STDOUT:   %Outer.F.decl: %Outer.F.type = fn_decl @Outer.F [concrete = constants.%Outer.F] {} {}
 // CHECK:STDOUT:   %Inner.decl: type = class_decl @Inner [concrete = constants.%Inner] {} {}
 // CHECK:STDOUT:   %Outer.H.decl: %Outer.H.type = fn_decl @Outer.H [concrete = constants.%Outer.H] {} {}
-// CHECK:STDOUT:   %field_decl.loc40: %Outer.elem.3ef = field_decl po, element0, %ptr.loc40 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc40: %Outer.elem.3ef = field_decl po, element0, %ptr.loc40 [concrete] in {
 // CHECK:STDOUT:     %Self.ref: type = name_ref Self, constants.%Outer [concrete = constants.%Outer]
 // CHECK:STDOUT:     %ptr.loc40: type = ptr_type %Self.ref [concrete = constants.%ptr.286]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc41: %Outer.elem.3ef = field_decl qo, element1, %ptr.loc41 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc41: %Outer.elem.3ef = field_decl qo, element1, %ptr.loc41 [concrete] in {
 // CHECK:STDOUT:     %Outer.ref: type = name_ref Outer, file.%Outer.decl [concrete = constants.%Outer]
 // CHECK:STDOUT:     %ptr.loc41: type = ptr_type %Outer.ref [concrete = constants.%ptr.286]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc42: %Outer.elem.fe3 = field_decl pi, element2, %ptr.loc42 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc42: %Outer.elem.fe3 = field_decl pi, element2, %ptr.loc42 [concrete] in {
 // CHECK:STDOUT:     %Inner.ref: type = name_ref Inner, %Inner.decl [concrete = constants.%Inner]
 // CHECK:STDOUT:     %ptr.loc42: type = ptr_type %Inner.ref [concrete = constants.%ptr.001]
 // CHECK:STDOUT:   }
@@ -205,15 +205,15 @@ fn F(a: Outer*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Inner {
-// CHECK:STDOUT:   %field_decl.loc23: %Inner.elem.df9 = field_decl pi, element0, %ptr.loc23 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc23: %Inner.elem.df9 = field_decl pi, element0, %ptr.loc23 [concrete] in {
 // CHECK:STDOUT:     %Self.ref: type = name_ref Self, constants.%Inner [concrete = constants.%Inner]
 // CHECK:STDOUT:     %ptr.loc23: type = ptr_type %Self.ref [concrete = constants.%ptr.001]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc24: %Inner.elem.2a2 = field_decl po, element1, %ptr.loc24 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc24: %Inner.elem.2a2 = field_decl po, element1, %ptr.loc24 [concrete] in {
 // CHECK:STDOUT:     %Outer.ref: type = name_ref Outer, file.%Outer.decl [concrete = constants.%Outer]
 // CHECK:STDOUT:     %ptr.loc24: type = ptr_type %Outer.ref [concrete = constants.%ptr.286]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc25: %Inner.elem.df9 = field_decl qi, element2, %ptr.loc25 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc25: %Inner.elem.df9 = field_decl qi, element2, %ptr.loc25 [concrete] in {
 // CHECK:STDOUT:     %Inner.ref: type = name_ref Inner, @Outer.%Inner.decl [concrete = constants.%Inner]
 // CHECK:STDOUT:     %ptr.loc25: type = ptr_type %Inner.ref [concrete = constants.%ptr.001]
 // CHECK:STDOUT:   }

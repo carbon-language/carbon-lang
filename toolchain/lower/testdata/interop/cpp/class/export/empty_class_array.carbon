@@ -74,13 +74,13 @@ void F(Carbon::D* p) { delete[] p; }
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %a = alloca [2 x %"class.Carbon::Main::D"], align 1
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a)
-// CHECK:STDOUT:   %array.begin = getelementptr inbounds [2 x %"class.Carbon::Main::D"], ptr %a, i32 0, i32 0
-// CHECK:STDOUT:   %0 = getelementptr inbounds %"class.Carbon::Main::D", ptr %array.begin, i64 2
+// CHECK:STDOUT:   %array.begin = getelementptr inbounds i8, ptr %a, i64 0
+// CHECK:STDOUT:   %0 = getelementptr inbounds i8, ptr %array.begin, i64 0
 // CHECK:STDOUT:   br label %arraydestroy.body
 // CHECK:STDOUT:
 // CHECK:STDOUT: arraydestroy.body:                                ; preds = %arraydestroy.body, %entry
 // CHECK:STDOUT:   %arraydestroy.elementPast = phi ptr [ %0, %entry ], [ %arraydestroy.element, %arraydestroy.body ]
-// CHECK:STDOUT:   %arraydestroy.element = getelementptr inbounds %"class.Carbon::Main::D", ptr %arraydestroy.elementPast, i64 -1
+// CHECK:STDOUT:   %arraydestroy.element = getelementptr inbounds i8, ptr %arraydestroy.elementPast, i64 0
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1DD2Ev(ptr noundef nonnull align 1 %arraydestroy.element) #4
 // CHECK:STDOUT:   %arraydestroy.done = icmp eq ptr %arraydestroy.element, %array.begin
 // CHECK:STDOUT:   br i1 %arraydestroy.done, label %arraydestroy.done1, label %arraydestroy.body
@@ -158,8 +158,6 @@ void F(Carbon::D* p) { delete[] p; }
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %"class.Carbon::Main::D.0" = type {}
-// CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN6Carbon4Main1DD2Ev = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
@@ -174,13 +172,13 @@ void F(Carbon::D* p) { delete[] p; }
 // CHECK:STDOUT: delete.notnull:                                   ; preds = %entry
 // CHECK:STDOUT:   %1 = getelementptr inbounds i8, ptr %0, i64 -8
 // CHECK:STDOUT:   %2 = load i64, ptr %1, align 1
-// CHECK:STDOUT:   %delete.end = getelementptr inbounds %"class.Carbon::Main::D.0", ptr %0, i64 %2
+// CHECK:STDOUT:   %delete.end = getelementptr inbounds [0 x i8], ptr %0, i64 %2
 // CHECK:STDOUT:   %arraydestroy.isempty = icmp eq ptr %0, %delete.end
 // CHECK:STDOUT:   br i1 %arraydestroy.isempty, label %arraydestroy.done1, label %arraydestroy.body
 // CHECK:STDOUT:
 // CHECK:STDOUT: arraydestroy.body:                                ; preds = %arraydestroy.body, %delete.notnull
 // CHECK:STDOUT:   %arraydestroy.elementPast = phi ptr [ %delete.end, %delete.notnull ], [ %arraydestroy.element, %arraydestroy.body ]
-// CHECK:STDOUT:   %arraydestroy.element = getelementptr inbounds %"class.Carbon::Main::D.0", ptr %arraydestroy.elementPast, i64 -1
+// CHECK:STDOUT:   %arraydestroy.element = getelementptr inbounds i8, ptr %arraydestroy.elementPast, i64 0
 // CHECK:STDOUT:   call void @_ZN6Carbon4Main1DD2Ev(ptr noundef nonnull align 1 %arraydestroy.element) #4
 // CHECK:STDOUT:   %arraydestroy.done = icmp eq ptr %arraydestroy.element, %0
 // CHECK:STDOUT:   br i1 %arraydestroy.done, label %arraydestroy.done1, label %arraydestroy.body

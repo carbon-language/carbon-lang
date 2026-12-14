@@ -249,9 +249,10 @@ auto HandleParseNode(Context& context, Parse::DefaultValueUnspecifiedId node_id)
 
 auto HandleParseNode(Context& context,
                      Parse::DefaultValueExprStartId /*node_id*/) -> bool {
-  // We want to check the default value expression as a normal expression,
-  // and not convert it into a pattern.
-  EndEmptyExprRegionForPattern(context);
+  // End the pending region for the pattern before the `=`. We want to check
+  // the default value expression as a normal expression, so we don't begin a
+  // new region here.
+  EndExprRegionForPattern(context, context.node_stack());
   return true;
 }
 

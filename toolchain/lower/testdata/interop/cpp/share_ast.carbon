@@ -119,9 +119,9 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local i64 @_Z6make_av() #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %struct.A, align 4
-// CHECK:STDOUT:   %a = getelementptr inbounds nuw %struct.A, ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %a = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   store i32 1, ptr %a, align 4, !tbaa !63
-// CHECK:STDOUT:   %b = getelementptr inbounds nuw %struct.A, ptr %retval, i32 0, i32 1
+// CHECK:STDOUT:   %b = getelementptr inbounds nuw i8, ptr %retval, i64 4
 // CHECK:STDOUT:   store i32 2, ptr %b, align 4, !tbaa !64
 // CHECK:STDOUT:   %0 = load i64, ptr %retval, align 4
 // CHECK:STDOUT:   ret i64 %0
@@ -203,9 +203,9 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local i64 @_Z6make_bv() #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %struct.B, align 4
-// CHECK:STDOUT:   %x = getelementptr inbounds nuw %struct.B, ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %x = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   store i32 3, ptr %x, align 4, !tbaa !78
-// CHECK:STDOUT:   %y = getelementptr inbounds nuw %struct.B, ptr %retval, i32 0, i32 1
+// CHECK:STDOUT:   %y = getelementptr inbounds nuw i8, ptr %retval, i64 4
 // CHECK:STDOUT:   store i32 4, ptr %y, align 4, !tbaa !79
 // CHECK:STDOUT:   %0 = load i64, ptr %retval, align 4
 // CHECK:STDOUT:   ret i64 %0
@@ -312,9 +312,9 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local i64 @_Z6make_av() #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %struct.A.34, align 4
-// CHECK:STDOUT:   %a = getelementptr inbounds nuw %struct.A.34, ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %a = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   store i32 1, ptr %a, align 4, !tbaa !63
-// CHECK:STDOUT:   %b = getelementptr inbounds nuw %struct.A.34, ptr %retval, i32 0, i32 1
+// CHECK:STDOUT:   %b = getelementptr inbounds nuw i8, ptr %retval, i64 4
 // CHECK:STDOUT:   store i32 2, ptr %b, align 4, !tbaa !64
 // CHECK:STDOUT:   %0 = load i64, ptr %retval, align 4
 // CHECK:STDOUT:   ret i64 %0
@@ -324,9 +324,9 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local i64 @_Z6make_bv() #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %struct.B.35, align 4
-// CHECK:STDOUT:   %x = getelementptr inbounds nuw %struct.B.35, ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %x = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   store i32 3, ptr %x, align 4, !tbaa !78
-// CHECK:STDOUT:   %y = getelementptr inbounds nuw %struct.B.35, ptr %retval, i32 0, i32 1
+// CHECK:STDOUT:   %y = getelementptr inbounds nuw i8, ptr %retval, i64 4
 // CHECK:STDOUT:   store i32 4, ptr %y, align 4, !tbaa !79
 // CHECK:STDOUT:   %0 = load i64, ptr %retval, align 4
 // CHECK:STDOUT:   ret i64 %0
@@ -407,9 +407,9 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local i64 @_Z6make_av() #1 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %struct.A.38, align 4
-// CHECK:STDOUT:   %a = getelementptr inbounds nuw %struct.A.38, ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %a = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   store i32 1, ptr %a, align 4, !tbaa !63
-// CHECK:STDOUT:   %b = getelementptr inbounds nuw %struct.A.38, ptr %retval, i32 0, i32 1
+// CHECK:STDOUT:   %b = getelementptr inbounds nuw i8, ptr %retval, i64 4
 // CHECK:STDOUT:   store i32 2, ptr %b, align 4, !tbaa !64
 // CHECK:STDOUT:   %0 = load i64, ptr %retval, align 4
 // CHECK:STDOUT:   ret i64 %0
@@ -487,9 +487,9 @@ fn CallGeneric() -> i32 {
 // CHECK:STDOUT: define linkonce_odr dso_local i64 @_Z6make_av() #3 comdat {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %retval = alloca %struct.A.41, align 4
-// CHECK:STDOUT:   %a = getelementptr inbounds nuw %struct.A.41, ptr %retval, i32 0, i32 0
+// CHECK:STDOUT:   %a = getelementptr inbounds nuw i8, ptr %retval, i64 0
 // CHECK:STDOUT:   store i32 1, ptr %a, align 4, !tbaa !63
-// CHECK:STDOUT:   %b = getelementptr inbounds nuw %struct.A.41, ptr %retval, i32 0, i32 1
+// CHECK:STDOUT:   %b = getelementptr inbounds nuw i8, ptr %retval, i64 4
 // CHECK:STDOUT:   store i32 2, ptr %b, align 4, !tbaa !64
 // CHECK:STDOUT:   %0 = load i64, ptr %retval, align 4
 // CHECK:STDOUT:   ret i64 %0

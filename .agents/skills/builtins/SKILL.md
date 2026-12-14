@@ -244,7 +244,9 @@ Create validation splits under
     must be named after the builtin they are testing, replacing `.` characters
     in the builtin name with `/` (directories). For example, a test for the
     builtin `"char_literal.convert"` must be located at
-    `toolchain/check/testdata/builtins/char_literal/convert.carbon`.
+    `toolchain/check/testdata/builtins/char_literal/convert.carbon`. When a
+    change affects several builtins, add a `fail_` split to each builtin's
+    existing file rather than creating a new combined file.
 -   **Minimal Prelude & Direct Call Isolation**: Builtin tests must **not** test
     the prelude library or operators. They must use the minimal primitive
     prelude (`// INCLUDE-FILE:

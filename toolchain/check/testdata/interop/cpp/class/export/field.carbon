@@ -210,3 +210,19 @@ int AccessPrivateField() {
   return c.x;
 }
 ''';
+
+// --- nested_class_field.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {
+  class B {}
+  var b: B;
+}
+
+inline Cpp '''
+void F() {
+  Carbon::A a;
+  (void)a.b;
+}
+''';

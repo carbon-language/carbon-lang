@@ -491,7 +491,7 @@ void G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_9.2(%self.param: ref %D) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @MakeC.cpp_thunk(%_.param.loc12_37.1: ref %D, %_.param.loc12_37.2: ref %C.fe6) [cpp_thunk file.%MakeC.decl, @MakeC(file.%.loc12)] {
+// CHECK:STDOUT: fn @MakeC.cpp_thunk(%_.param.loc12_37.1: ref %D, %_.param.loc12_37.2: ref %C.fe6) [cpp_thunk file.%MakeC.decl, @MakeC(constants.%Z.facet)] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %MakeC.ref: %MakeC.type = name_ref MakeC, file.%MakeC.decl [concrete = constants.%MakeC]
 // CHECK:STDOUT:   %Z.facet.loc12_37.1: %Z.type = facet_value constants.%D, (constants.%Z.impl_witness) [concrete = constants.%Z.facet]
@@ -537,30 +537,11 @@ void G() {
 // CHECK:STDOUT:   %return.patt.loc12_29.2 => constants.%return.patt.268
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @C(file.%.loc11) {
-// CHECK:STDOUT:   %T.patt.loc11_10.2 => constants.%T.patt.e47
-// CHECK:STDOUT:   %T.loc11_10.1 => constants.%Z.facet
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: specific @C(constants.%Z.facet) {
 // CHECK:STDOUT:   %T.patt.loc11_10.2 => constants.%T.patt.e47
 // CHECK:STDOUT:   %T.loc11_10.1 => constants.%Z.facet
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: specific @MakeC(file.%.loc12) {
-// CHECK:STDOUT:   %T.patt.loc12_11.2 => constants.%T.patt.e47
-// CHECK:STDOUT:   %T.loc12_11.1 => constants.%Z.facet
-// CHECK:STDOUT:   %T.as_type.loc12_26.1 => constants.%D
-// CHECK:STDOUT:   %pattern_type.loc12_24 => constants.%pattern_type.d8d
-// CHECK:STDOUT:   %t.param_patt.loc12_24.2 => constants.%t.param_patt.862
-// CHECK:STDOUT:   %t.patt.loc12_24.2 => constants.%t.patt.0d1
-// CHECK:STDOUT:   %C.loc12_35.1 => constants.%C.fe6
-// CHECK:STDOUT:   %.loc12_35.1 => constants.%.3ff
-// CHECK:STDOUT:   %pattern_type.loc12_35 => constants.%pattern_type.b6d
-// CHECK:STDOUT:   %return.param_patt.loc12_35.2 => constants.%return.param_patt.f5f
-// CHECK:STDOUT:   %return.patt.loc12_29.2 => constants.%return.patt.c89
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @MakeC(constants.%Z.facet) {
@@ -949,7 +930,7 @@ void G() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc9(%self.param: ref %A) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F.cpp_thunk.fc3(%_.param.loc24_23.1: ref %A, %_.param.loc24_23.2: ref %A) [cpp_thunk file.%F.decl, @F(file.%.loc24_23.1)] {
+// CHECK:STDOUT: fn @F.cpp_thunk.829(%_.param.loc24_23.1: ref %A, %_.param.loc24_23.2: ref %A) [cpp_thunk file.%F.decl, @F(constants.%I.facet.a07)] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
 // CHECK:STDOUT:   %I.facet.loc24_23.1: %I.type = facet_value constants.%A, (constants.%I.impl_witness.2f8) [concrete = constants.%I.facet.a07]
@@ -964,7 +945,7 @@ void G() {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @F.cpp_thunk.af3(%_.param.loc24_23.1: ref %B, %_.param.loc24_23.2: ref %B) [cpp_thunk file.%F.decl, @F(file.%.loc24_23.2)] {
+// CHECK:STDOUT: fn @F.cpp_thunk.dbc(%_.param.loc24_23.1: ref %B, %_.param.loc24_23.2: ref %B) [cpp_thunk file.%F.decl, @F(constants.%I.facet.6d5)] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
 // CHECK:STDOUT:   %I.facet.loc24_23.1: %I.type = facet_value constants.%B, (constants.%I.impl_witness.601) [concrete = constants.%I.facet.6d5]
@@ -1063,18 +1044,6 @@ void G() {
 // CHECK:STDOUT:   %return.patt.loc6_17.2 => constants.%return.patt.beb
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @F(file.%.loc24_23.1) {
-// CHECK:STDOUT:   %T.patt.loc24_7.2 => constants.%T.patt.2f5
-// CHECK:STDOUT:   %T.loc24_7.1 => constants.%I.facet.a07
-// CHECK:STDOUT:   %T.as_type.loc24_15.1 => constants.%A
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.9ef
-// CHECK:STDOUT:   %t.param_patt.loc24_13.2 => constants.%t.param_patt.169
-// CHECK:STDOUT:   %t.patt.loc24_13.2 => constants.%t.patt.490
-// CHECK:STDOUT:   %.loc24_21.2 => constants.%.cbf
-// CHECK:STDOUT:   %return.param_patt.loc24_21.2 => constants.%return.param_patt.f0c
-// CHECK:STDOUT:   %return.patt.loc24_18.2 => constants.%return.patt.a6d
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%I.facet.a07) {
 // CHECK:STDOUT:   %T.patt.loc24_7.2 => constants.%T.patt.2f5
 // CHECK:STDOUT:   %T.loc24_7.1 => constants.%I.facet.a07
@@ -1093,18 +1062,6 @@ void G() {
 // CHECK:STDOUT:   %I.lookup_impl_witness => constants.%I.impl_witness.2f8
 // CHECK:STDOUT:   %impl.elem0.loc25_11.2 => constants.%A.as.I.impl.Doit
 // CHECK:STDOUT:   %specific_impl_fn.loc25_11.2 => constants.%A.as.I.impl.Doit
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: specific @F(file.%.loc24_23.2) {
-// CHECK:STDOUT:   %T.patt.loc24_7.2 => constants.%T.patt.2f5
-// CHECK:STDOUT:   %T.loc24_7.1 => constants.%I.facet.6d5
-// CHECK:STDOUT:   %T.as_type.loc24_15.1 => constants.%B
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e39
-// CHECK:STDOUT:   %t.param_patt.loc24_13.2 => constants.%t.param_patt.267
-// CHECK:STDOUT:   %t.patt.loc24_13.2 => constants.%t.patt.614
-// CHECK:STDOUT:   %.loc24_21.2 => constants.%.d83
-// CHECK:STDOUT:   %return.param_patt.loc24_21.2 => constants.%return.param_patt.934
-// CHECK:STDOUT:   %return.patt.loc24_18.2 => constants.%return.patt.911
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @F(constants.%I.facet.6d5) {

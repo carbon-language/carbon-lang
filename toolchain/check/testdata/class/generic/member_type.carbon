@@ -260,7 +260,7 @@ fn Test() -> i32 {
 // CHECK:STDOUT:   %complete_type.loc7_3.2: <witness> = complete_type_witness %struct_type.n [symbolic = %complete_type.loc7_3.2 (constants.%complete_type.f57)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     %field_decl: @Inner.%Inner.elem (%Inner.elem.e66) = field_decl n, element0, %.loc6_12.2 in [concrete] {
+// CHECK:STDOUT:     %field_decl: @Inner.%Inner.elem (%Inner.elem.e66) = field_decl n, element0, %.loc6_12.2 [concrete] in {
 // CHECK:STDOUT:       %.loc6_12.1: %Copy.type = specific_constant @Outer.%T.loc4_14.2, @Outer(constants.%T.dd2) [symbolic = %T (constants.%T.dd2)]
 // CHECK:STDOUT:       %T.ref: %Copy.type = name_ref T, %.loc6_12.1 [symbolic = %T (constants.%T.dd2)]
 // CHECK:STDOUT:       %T.as_type.loc6_12.1: type = facet_access_type %T.ref [symbolic = %T.as_type.loc6_12.2 (constants.%T.as_type.39d)]
