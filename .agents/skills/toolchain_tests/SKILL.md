@@ -167,7 +167,7 @@ output is desired. Only use these markers and **not**
 on the default behavior.
 
 `fail_*` splits normally have no `//@dump-sem-ir` markers: the expected
-diagnostics are what they test.
+diagnostics are what they test, unless testing the propagation of ErrorInst.
 
 ```carbon
 //@dump-sem-ir-begin
