@@ -124,10 +124,11 @@ static auto CloneBindingPattern(Context& context, SemIR::InstId pattern_id,
         CloneInstId(context, specific_id, pattern.subpattern_id);
   }
   // Rebuild the binding pattern.
-  return AddBindingPattern(
-             context, SemIR::LocId(pattern_id), SemIR::ExprRegionId::None,
-             SemIR::ExtractScrutineeType(context.sem_ir(), new_pattern_type_id),
-             pattern)
+  return AddBindingPattern(context, SemIR::LocId(pattern_id),
+                           SemIR::ExprRegionId::None,
+                           SemIR::ExtractExpectedScrutineeType(
+                               context.sem_ir(), new_pattern_type_id),
+                           pattern)
       .pattern_id;
 }
 

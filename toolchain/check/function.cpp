@@ -407,7 +407,7 @@ auto CheckFunctionReturnPatternType(Context& context, SemIR::LocId loc_id,
                                     SemIR::InstId return_pattern_id,
                                     SemIR::SpecificId specific_id)
     -> SemIR::TypeId {
-  auto arg_type_id = SemIR::ExtractScrutineeType(
+  auto arg_type_id = SemIR::ExtractExpectedScrutineeType(
       context.sem_ir(), SemIR::GetTypeOfInstInSpecific(
                             context.sem_ir(), specific_id, return_pattern_id));
   auto init_repr = SemIR::InitRepr::ForType(context.sem_ir(), arg_type_id);

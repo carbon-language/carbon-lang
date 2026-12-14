@@ -308,8 +308,8 @@ auto DeductionContext::Deduce() -> bool {
       return false;
     }
     if (context().types().Is<SemIR::PatternType>(param_type_id)) {
-      param_type_id =
-          SemIR::ExtractScrutineeType(context().sem_ir(), param_type_id);
+      param_type_id = SemIR::ExtractExpectedScrutineeType(context().sem_ir(),
+                                                          param_type_id);
     } else if (context().types().Is<SemIR::FacetType>(param_type_id)) {
       // Given `fn F[G: Interface](g: G)`, the type of `g` is `G as type`. For
       // deduction, we want to ignore the `as type`, and check that the argument
