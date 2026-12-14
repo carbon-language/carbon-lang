@@ -70,7 +70,6 @@ final match_first {
   }
 
   // TODO: uncomment when `partial` can be applied to all types.
-  //
   // impl forall [T: SubobjectDestroy] partial T as Destroy {
   //   alias Op = T.Op;
   // }
