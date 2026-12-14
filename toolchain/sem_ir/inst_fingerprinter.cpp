@@ -5,13 +5,17 @@
 #include "toolchain/sem_ir/inst_fingerprinter.h"
 
 #include <array>
+#include <cstddef>
+#include <iterator>
 #include <optional>
 #include <utility>
 #include <variant>
 
+#include "common/check.h"
 #include "common/concepts.h"
 #include "common/ostream.h"
 #include "common/raw_string_ostream.h"
+#include "llvm/ADT/ArrayRef.h"
 #include "llvm/ADT/STLExtras.h"
 #include "llvm/ADT/SmallString.h"
 #include "llvm/ADT/SmallVector.h"
@@ -31,6 +35,41 @@
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::SemIR {
+
+namespace {
+
+// Reorders whole contiguous slices of `contents` delimited by `offsets` (where
+// `offsets.front()` is the start of the first slice and `offsets.back() ==
+// contents.size()`) into lexicographical order of the slices themselves.
+// Callers must ensure each slice uses a prefix-free (self-delimiting) encoding
+// so the flattened concatenation after reordering remains unambiguous.
+template <typename T>
+auto SortContentRangesImpl(llvm::SmallVectorImpl<T>& contents,
+                           llvm::ArrayRef<size_t> offsets) -> void {
+  if (offsets.size() <= 2) {
+    return;
+  }
+  CARBON_DCHECK(offsets.back() == contents.size());
+  llvm::SmallVector<llvm::MutableArrayRef<T>> slices;
+  slices.reserve(offsets.size() - 1);
+  auto contents_ref = llvm::MutableArrayRef(contents);
+  for (size_t i = 0; i + 1 < offsets.size(); ++i) {
+    CARBON_DCHECK(offsets[i] <= offsets[i + 1]);
+    slices.push_back(
+        contents_ref.slice(offsets[i], offsets[i + 1] - offsets[i]));
+  }
+  llvm::sort(slices, [](llvm::ArrayRef<T> lhs, llvm::ArrayRef<T> rhs) {
+    return lhs < rhs;
+  });
+  llvm::SmallVector<T> sorted;
+  sorted.reserve(contents.size() - offsets.front());
+  for (auto slice : slices) {
+    llvm::move(slice, std::back_inserter(sorted));
+  }
+  llvm::move(sorted, contents.begin() + offsets.front());
+}
+
+}  // namespace
 
 // A fingerprint store that computes a hash via a Merkle tree.
 class HashFingerprintStore {
@@ -91,6 +130,16 @@ class HashFingerprintStore {
     contents_.push_back(value.getBitWidth());
     contents_.append(value.getRawData(),
                      value.getRawData() + value.getNumWords());
+  }
+
+  auto ContentSize() const -> size_t { return contents_.size(); }
+
+  auto SortContentsFrom(size_t start) -> void {
+    llvm::sort(contents_.begin() + start, contents_.end());
+  }
+
+  auto SortContentRanges(llvm::ArrayRef<size_t> offsets) -> void {
+    SortContentRangesImpl(contents_, offsets);
   }
 
  private:
@@ -194,6 +243,16 @@ class StringFingerprintStore {
         SaveString(llvm::toString(value, 10, /*isSigned=*/true)));
   }
 
+  auto ContentSize() const -> size_t { return contents_.size(); }
+
+  auto SortContentsFrom(size_t start) -> void {
+    llvm::sort(contents_.begin() + start, contents_.end());
+  }
+
+  auto SortContentRanges(llvm::ArrayRef<size_t> offsets) -> void {
+    SortContentRangesImpl(contents_, offsets);
+  }
+
  private:
   auto SaveString(std::string str) -> llvm::StringRef {
     auto& entry = allocated_strings_.emplace_back(
@@ -224,6 +283,14 @@ struct Worklist {
       todo;
   // Known cached instruction fingerprints.
   StoreT* store;
+  // Size of `todo` at the start of the current `Run()` iteration.
+  int init_todo_size = 0;
+
+  // Returns whether the current work item is known to need another pass because
+  // an operand queued uncached work onto `todo`.
+  auto NeedsAnotherPass() const -> bool {
+    return static_cast<int>(todo.size()) != init_todo_size;
+  }
 
   // Finish fingerprinting and compute the fingerprint.
   auto Finish() -> ResultType { return store->Finish(); }
@@ -343,6 +410,26 @@ struct Worklist {
       return;
     }
     AddBlock(sem_ir->inst_blocks().Get(inst_block_id));
+  }
+
+  // Adds an instruction block whose element order is not semantically
+  // significant (such as `FacetValue::witnesses_block_id`, whose order depends
+  // on file-local numeric IDs), sorting the element fingerprints canonically.
+  auto AddUnorderedInstBlock(InstBlockId inst_block_id) -> void {
+    if (!inst_block_id.has_value()) {
+      AddInvalid();
+      return;
+    }
+    auto block = sem_ir->inst_blocks().Get(inst_block_id);
+    AddInteger(block.size());
+    const size_t start = store->ContentSize();
+    for (auto inner_id : block) {
+      Add(inner_id);
+    }
+    if (!NeedsAnotherPass()) {
+      CARBON_DCHECK(store->ContentSize() == start + block.size());
+      store->SortContentsFrom(start);
+    }
   }
 
   auto Add(StructTypeField field) -> void {
@@ -560,11 +647,25 @@ struct Worklist {
   auto Add(DeclaredFacetTypeId declared_facet_type_id) -> void {
     const auto& facet_type =
         sem_ir->declared_facet_types().Get(declared_facet_type_id);
-    auto add_constraints = [&](auto constraints) {
+    // Constraint vectors in `DeclaredFacetType` are canonicalized in file-local
+    // numeric ID order, so sort each vector's fingerprinted elements
+    // lexicographically to make the fingerprint independent of local ID order.
+    auto add_constraints = [&](const auto& constraints) {
       AddInteger(constraints.size());
-      for (auto [first, second] : constraints) {
+      llvm::SmallVector<size_t> offsets;
+      if (!NeedsAnotherPass()) {
+        offsets.reserve(constraints.size() + 1);
+      }
+      for (const auto& [first, second] : constraints) {
+        if (!NeedsAnotherPass()) {
+          offsets.push_back(store->ContentSize());
+        }
         Add(first);
         Add(second);
+      }
+      if (!NeedsAnotherPass()) {
+        offsets.push_back(store->ContentSize());
+        store->SortContentRanges(offsets);
       }
     };
     add_constraints(facet_type.extend_constraints);
@@ -732,14 +833,14 @@ struct Worklist {
     int cycle_detector_index = todo.size() - 1;
 
     while (true) {
-      const int init_size = todo.size();
+      init_todo_size = todo.size();
       auto [next_sem_ir, next] = todo.back();
 
       // Check that we're not in a cycle.
-      if (cycle_detector_index < init_size - 1 &&
-          init_size - 1 < cycle_detector_index * 2) {
+      if (cycle_detector_index < init_todo_size - 1 &&
+          init_todo_size - 1 < cycle_detector_index * 2) {
         CARBON_CHECK(
-            todo[init_size - 1] != todo[cycle_detector_index],
+            todo[init_todo_size - 1] != todo[cycle_detector_index],
             "Fingerprinting got stuck in a cycle"
 #ifndef NDEBUG
             ":{0}",
@@ -747,7 +848,7 @@ struct Worklist {
               RawStringOstream out;
               for (auto [next_sem_ir, next] : llvm::ArrayRef(todo).slice(
                        cycle_detector_index,
-                       init_size - cycle_detector_index)) {
+                       init_todo_size - cycle_detector_index)) {
                 out << "\n";
                 std::visit([&](auto id) { out << Dump(*next_sem_ir, id); },
                            next);
@@ -759,7 +860,7 @@ struct Worklist {
       } else {
         // We've left the region of the stack in which we're looking for this
         // item. Switch to looking for the current item.
-        cycle_detector_index = init_size - 1;
+        cycle_detector_index = init_todo_size - 1;
       }
 
       sem_ir = next_sem_ir;
@@ -789,7 +890,7 @@ struct Worklist {
         // the fingerprint for things other than `InstId`, but we really only
         // expect other `next` types to be at the bottom of the `todo` stack
         // since they are not added to `todo` during Run().
-        if (static_cast<int>(todo.size()) == init_size) {
+        if (!NeedsAnotherPass()) {
           auto fingerprint = Finish();
           todo.pop_back();
           CARBON_CHECK(todo.empty(),
@@ -833,6 +934,12 @@ struct Worklist {
       // value is not a part of the identity of the instruction.
       if (auto impl_witness_table = inst.TryAs<SemIR::ImplWitnessTable>()) {
         Add(impl_witness_table->impl_id);
+      } else if (auto facet_value = inst.TryAs<SemIR::FacetValue>()) {
+        // TODO: use a dedicated unordered block ID type for
+        // `FacetValue::witnesses_block_id` so `FacetValue` does not need
+        // special-casing here.
+        Add(facet_value->type_inst_id);
+        AddUnorderedInstBlock(facet_value->witnesses_block_id);
       } else {
         AddWithKind(inst.arg0_and_kind());
         AddWithKind(inst.arg1_and_kind());
@@ -841,7 +948,7 @@ struct Worklist {
       // If we didn't add any work, we have a fingerprint for this instruction;
       // pop it from the todo list. Otherwise, we leave it on the todo list so
       // we can compute its fingerprint once we've finished the work we added.
-      if (static_cast<int>(todo.size()) == init_size) {
+      if (!NeedsAnotherPass()) {
         ResultType fingerprint = Finish();
         SetFingerprint(next_sem_ir, next_inst_id, fingerprint);
         todo.pop_back();

@@ -120,20 +120,20 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %type.as.BitAndWith.impl.Op: %type.as.BitAndWith.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.bound: <bound method> = bound_method %Animal.type, %type.as.BitAndWith.impl.Op [concrete]
 // CHECK:STDOUT:   %facet_type: type = facet_type <@Eats & @Animal> [concrete]
-// CHECK:STDOUT:   %pattern_type.9c3: type = pattern_type %facet_type [concrete]
-// CHECK:STDOUT:   %U.patt: %pattern_type.9c3 = symbolic_binding_pattern U, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.d21: type = pattern_type %facet_type [concrete]
+// CHECK:STDOUT:   %U.patt: %pattern_type.d21 = symbolic_binding_pattern U, 0 [symbolic]
 // CHECK:STDOUT:   %U: %facet_type = symbolic_binding U, 0 [symbolic]
 // CHECK:STDOUT:   %U.as_type: type = facet_access_type %U [symbolic]
-// CHECK:STDOUT:   %pattern_type.222: type = pattern_type %U.as_type [symbolic]
-// CHECK:STDOUT:   %a.param_patt: %pattern_type.222 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %a.patt: %pattern_type.222 = wrapper_binding_pattern a, %a.param_patt [symbolic]
+// CHECK:STDOUT:   %pattern_type.532: type = pattern_type %U.as_type [symbolic]
+// CHECK:STDOUT:   %a.param_patt: %pattern_type.532 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %a.patt: %pattern_type.532 = wrapper_binding_pattern a, %a.param_patt [symbolic]
 // CHECK:STDOUT:   %HandleAnimal.type: type = fn_type @HandleAnimal [concrete]
 // CHECK:STDOUT:   %HandleAnimal: %HandleAnimal.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.d48: <witness> = require_complete_type %U.as_type [symbolic]
+// CHECK:STDOUT:   %require_complete.c98: <witness> = require_complete_type %U.as_type [symbolic]
 // CHECK:STDOUT:   %Eats.lookup_impl_witness: <witness> = lookup_impl_witness %U, @Eats [symbolic]
 // CHECK:STDOUT:   %Eats.facet: %Eats.type = facet_value %U.as_type, (%Eats.lookup_impl_witness) [symbolic]
-// CHECK:STDOUT:   %e.param_patt.919: %pattern_type.222 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %e.patt.610: %pattern_type.222 = wrapper_binding_pattern e, %e.param_patt.919 [symbolic]
+// CHECK:STDOUT:   %e.param_patt.0e7: %pattern_type.532 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %e.patt.6ef: %pattern_type.532 = wrapper_binding_pattern e, %e.param_patt.0e7 [symbolic]
 // CHECK:STDOUT:   %Feed.specific_fn: <specific function> = specific_function %Feed, @Feed(%Eats.facet) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -178,9 +178,9 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:     %e: @Feed.%T.as_type.loc6_28.1 (%T.as_type) = wrapper_binding e, %e.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %HandleAnimal.decl: %HandleAnimal.type = fn_decl @HandleAnimal [concrete = constants.%HandleAnimal] {
-// CHECK:STDOUT:     %U.patt.loc8_18.1: %pattern_type.9c3 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc8_18.2 (constants.%U.patt)]
-// CHECK:STDOUT:     %a.param_patt.loc8_36.1: @HandleAnimal.%pattern_type (%pattern_type.222) = value_param_pattern [symbolic = %a.param_patt.loc8_36.2 (constants.%a.param_patt)]
-// CHECK:STDOUT:     %a.patt.loc8_36.1: @HandleAnimal.%pattern_type (%pattern_type.222) = wrapper_binding_pattern a, %a.param_patt.loc8_36.1 [symbolic = %a.patt.loc8_36.2 (constants.%a.patt)]
+// CHECK:STDOUT:     %U.patt.loc8_18.1: %pattern_type.d21 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc8_18.2 (constants.%U.patt)]
+// CHECK:STDOUT:     %a.param_patt.loc8_36.1: @HandleAnimal.%pattern_type (%pattern_type.532) = value_param_pattern [symbolic = %a.param_patt.loc8_36.2 (constants.%a.param_patt)]
+// CHECK:STDOUT:     %a.patt.loc8_36.1: @HandleAnimal.%pattern_type (%pattern_type.532) = wrapper_binding_pattern a, %a.param_patt.loc8_36.1 [symbolic = %a.patt.loc8_36.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc8_27.1: type = splice_block %.loc8_27.3 [concrete = constants.%facet_type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -243,15 +243,15 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @HandleAnimal(%U.loc8_18.2: %facet_type) {
-// CHECK:STDOUT:   %U.patt.loc8_18.2: %pattern_type.9c3 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc8_18.2 (constants.%U.patt)]
+// CHECK:STDOUT:   %U.patt.loc8_18.2: %pattern_type.d21 = symbolic_binding_pattern U, 0 [symbolic = %U.patt.loc8_18.2 (constants.%U.patt)]
 // CHECK:STDOUT:   %U.loc8_18.1: %facet_type = symbolic_binding U, 0 [symbolic = %U.loc8_18.1 (constants.%U)]
 // CHECK:STDOUT:   %U.as_type.loc8_38.1: type = facet_access_type %U.loc8_18.1 [symbolic = %U.as_type.loc8_38.1 (constants.%U.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %U.as_type.loc8_38.1 [symbolic = %pattern_type (constants.%pattern_type.222)]
-// CHECK:STDOUT:   %a.param_patt.loc8_36.2: @HandleAnimal.%pattern_type (%pattern_type.222) = value_param_pattern [symbolic = %a.param_patt.loc8_36.2 (constants.%a.param_patt)]
-// CHECK:STDOUT:   %a.patt.loc8_36.2: @HandleAnimal.%pattern_type (%pattern_type.222) = wrapper_binding_pattern a, %a.param_patt.loc8_36.2 [symbolic = %a.patt.loc8_36.2 (constants.%a.patt)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %U.as_type.loc8_38.1 [symbolic = %pattern_type (constants.%pattern_type.532)]
+// CHECK:STDOUT:   %a.param_patt.loc8_36.2: @HandleAnimal.%pattern_type (%pattern_type.532) = value_param_pattern [symbolic = %a.param_patt.loc8_36.2 (constants.%a.param_patt)]
+// CHECK:STDOUT:   %a.patt.loc8_36.2: @HandleAnimal.%pattern_type (%pattern_type.532) = wrapper_binding_pattern a, %a.param_patt.loc8_36.2 [symbolic = %a.patt.loc8_36.2 (constants.%a.patt)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %U.as_type.loc8_38.1 [symbolic = %require_complete (constants.%require_complete.d48)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %U.as_type.loc8_38.1 [symbolic = %require_complete (constants.%require_complete.c98)]
 // CHECK:STDOUT:   %Eats.lookup_impl_witness: <witness> = lookup_impl_witness %U.loc8_18.1, @Eats [symbolic = %Eats.lookup_impl_witness (constants.%Eats.lookup_impl_witness)]
 // CHECK:STDOUT:   %Eats.facet.loc8_49.3: %Eats.type = facet_value %U.as_type.loc8_38.1, (%Eats.lookup_impl_witness) [symbolic = %Eats.facet.loc8_49.3 (constants.%Eats.facet)]
 // CHECK:STDOUT:   %Feed.specific_fn.loc8_43.2: <specific function> = specific_function constants.%Feed, @Feed(%Eats.facet.loc8_49.3) [symbolic = %Feed.specific_fn.loc8_43.2 (constants.%Feed.specific_fn)]
@@ -287,7 +287,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %U.patt.loc8_18.2 => constants.%U.patt
 // CHECK:STDOUT:   %U.loc8_18.1 => constants.%U
 // CHECK:STDOUT:   %U.as_type.loc8_38.1 => constants.%U.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.222
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.532
 // CHECK:STDOUT:   %a.param_patt.loc8_36.2 => constants.%a.param_patt
 // CHECK:STDOUT:   %a.patt.loc8_36.2 => constants.%a.patt
 // CHECK:STDOUT: }
@@ -296,12 +296,12 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %T.patt.loc6_10.2 => constants.%T.patt
 // CHECK:STDOUT:   %T.loc6_10.1 => constants.%Eats.facet
 // CHECK:STDOUT:   %T.as_type.loc6_28.1 => constants.%U.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.222
-// CHECK:STDOUT:   %e.param_patt.loc6_26.2 => constants.%e.param_patt.919
-// CHECK:STDOUT:   %e.patt.loc6_26.2 => constants.%e.patt.610
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.532
+// CHECK:STDOUT:   %e.param_patt.loc6_26.2 => constants.%e.param_patt.0e7
+// CHECK:STDOUT:   %e.patt.loc6_26.2 => constants.%e.patt.6ef
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%require_complete.d48
+// CHECK:STDOUT:   %require_complete => constants.%require_complete.c98
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- bigger.carbon = $bigger
@@ -338,24 +338,24 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %FeedTame: %FeedTame.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.079: <witness> = require_complete_type %V.as_type [symbolic]
 // CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.bound.574: <bound method> = bound_method %Eats.type, %type.as.BitAndWith.impl.Op [concrete]
-// CHECK:STDOUT:   %facet_type.7d1: type = facet_type <@Eats & @Animal> [concrete]
-// CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.bound.d00: <bound method> = bound_method %facet_type.7d1, %type.as.BitAndWith.impl.Op [concrete]
-// CHECK:STDOUT:   %facet_type.919: type = facet_type <@Eats & @Animal & @Tame> [concrete]
-// CHECK:STDOUT:   %pattern_type.6dd: type = pattern_type %facet_type.919 [concrete]
-// CHECK:STDOUT:   %W.patt: %pattern_type.6dd = symbolic_binding_pattern W, 0 [symbolic]
-// CHECK:STDOUT:   %W: %facet_type.919 = symbolic_binding W, 0 [symbolic]
+// CHECK:STDOUT:   %facet_type.a37: type = facet_type <@Eats & @Animal> [concrete]
+// CHECK:STDOUT:   %type.as.BitAndWith.impl.Op.bound.6f9: <bound method> = bound_method %facet_type.a37, %type.as.BitAndWith.impl.Op [concrete]
+// CHECK:STDOUT:   %facet_type.aa9: type = facet_type <@Eats & @Animal & @Tame> [concrete]
+// CHECK:STDOUT:   %pattern_type.851: type = pattern_type %facet_type.aa9 [concrete]
+// CHECK:STDOUT:   %W.patt: %pattern_type.851 = symbolic_binding_pattern W, 0 [symbolic]
+// CHECK:STDOUT:   %W: %facet_type.aa9 = symbolic_binding W, 0 [symbolic]
 // CHECK:STDOUT:   %W.as_type: type = facet_access_type %W [symbolic]
-// CHECK:STDOUT:   %pattern_type.9bf: type = pattern_type %W.as_type [symbolic]
-// CHECK:STDOUT:   %w.param_patt: %pattern_type.9bf = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %w.patt: %pattern_type.9bf = wrapper_binding_pattern w, %w.param_patt [symbolic]
+// CHECK:STDOUT:   %pattern_type.4fd: type = pattern_type %W.as_type [symbolic]
+// CHECK:STDOUT:   %w.param_patt: %pattern_type.4fd = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %w.patt: %pattern_type.4fd = wrapper_binding_pattern w, %w.param_patt [symbolic]
 // CHECK:STDOUT:   %HandleTameAnimal.type: type = fn_type @HandleTameAnimal [concrete]
 // CHECK:STDOUT:   %HandleTameAnimal: %HandleTameAnimal.type = struct_value () [concrete]
-// CHECK:STDOUT:   %require_complete.c67: <witness> = require_complete_type %W.as_type [symbolic]
+// CHECK:STDOUT:   %require_complete.039: <witness> = require_complete_type %W.as_type [symbolic]
 // CHECK:STDOUT:   %Eats.lookup_impl_witness: <witness> = lookup_impl_witness %W, @Eats [symbolic]
 // CHECK:STDOUT:   %Tame.lookup_impl_witness: <witness> = lookup_impl_witness %W, @Tame [symbolic]
 // CHECK:STDOUT:   %facet_value: %facet_type.954 = facet_value %W.as_type, (%Eats.lookup_impl_witness, %Tame.lookup_impl_witness) [symbolic]
-// CHECK:STDOUT:   %v.param_patt.c78: %pattern_type.9bf = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %v.patt.9be: %pattern_type.9bf = wrapper_binding_pattern v, %v.param_patt.c78 [symbolic]
+// CHECK:STDOUT:   %v.param_patt.775: %pattern_type.4fd = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %v.patt.114: %pattern_type.4fd = wrapper_binding_pattern v, %v.param_patt.775 [symbolic]
 // CHECK:STDOUT:   %FeedTame.specific_fn: <specific function> = specific_function %FeedTame, @FeedTame(%facet_value) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -408,30 +408,30 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:     %v: @FeedTame.%V.as_type.loc7_39.1 (%V.as_type) = wrapper_binding v, %v.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %HandleTameAnimal.decl: %HandleTameAnimal.type = fn_decl @HandleTameAnimal [concrete = constants.%HandleTameAnimal] {
-// CHECK:STDOUT:     %W.patt.loc9_22.1: %pattern_type.6dd = symbolic_binding_pattern W, 0 [symbolic = %W.patt.loc9_22.2 (constants.%W.patt)]
-// CHECK:STDOUT:     %w.param_patt.loc9_47.1: @HandleTameAnimal.%pattern_type (%pattern_type.9bf) = value_param_pattern [symbolic = %w.param_patt.loc9_47.2 (constants.%w.param_patt)]
-// CHECK:STDOUT:     %w.patt.loc9_47.1: @HandleTameAnimal.%pattern_type (%pattern_type.9bf) = wrapper_binding_pattern w, %w.param_patt.loc9_47.1 [symbolic = %w.patt.loc9_47.2 (constants.%w.patt)]
+// CHECK:STDOUT:     %W.patt.loc9_22.1: %pattern_type.851 = symbolic_binding_pattern W, 0 [symbolic = %W.patt.loc9_22.2 (constants.%W.patt)]
+// CHECK:STDOUT:     %w.param_patt.loc9_47.1: @HandleTameAnimal.%pattern_type (%pattern_type.4fd) = value_param_pattern [symbolic = %w.param_patt.loc9_47.2 (constants.%w.param_patt)]
+// CHECK:STDOUT:     %w.patt.loc9_47.1: @HandleTameAnimal.%pattern_type (%pattern_type.4fd) = wrapper_binding_pattern w, %w.param_patt.loc9_47.1 [symbolic = %w.patt.loc9_47.2 (constants.%w.patt)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %.loc9_38.1: type = splice_block %.loc9_38.3 [concrete = constants.%facet_type.919] {
+// CHECK:STDOUT:     %.loc9_38.1: type = splice_block %.loc9_38.3 [concrete = constants.%facet_type.aa9] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %Eats.ref: type = name_ref Eats, file.%Eats.decl [concrete = constants.%Eats.type]
 // CHECK:STDOUT:       %Animal.ref: type = name_ref Animal, file.%Animal.decl [concrete = constants.%Animal.type]
 // CHECK:STDOUT:       %impl.elem0.loc9_29: %.c76 = impl_witness_access constants.%BitAndWith.impl_witness, element0 [concrete = constants.%type.as.BitAndWith.impl.Op]
 // CHECK:STDOUT:       %bound_method.loc9_29: <bound method> = bound_method %Eats.ref, %impl.elem0.loc9_29 [concrete = constants.%type.as.BitAndWith.impl.Op.bound.574]
-// CHECK:STDOUT:       %type.as.BitAndWith.impl.Op.call.loc9_29: init type = call %bound_method.loc9_29(%Eats.ref, %Animal.ref) [concrete = constants.%facet_type.7d1]
+// CHECK:STDOUT:       %type.as.BitAndWith.impl.Op.call.loc9_29: init type = call %bound_method.loc9_29(%Eats.ref, %Animal.ref) [concrete = constants.%facet_type.a37]
 // CHECK:STDOUT:       %Tame.ref: type = name_ref Tame, file.%Tame.decl [concrete = constants.%Tame.type]
 // CHECK:STDOUT:       %impl.elem0.loc9_38: %.c76 = impl_witness_access constants.%BitAndWith.impl_witness, element0 [concrete = constants.%type.as.BitAndWith.impl.Op]
-// CHECK:STDOUT:       %bound_method.loc9_38: <bound method> = bound_method %type.as.BitAndWith.impl.Op.call.loc9_29, %impl.elem0.loc9_38 [concrete = constants.%type.as.BitAndWith.impl.Op.bound.d00]
-// CHECK:STDOUT:       %.loc9_29.1: type = value_of_initializer %type.as.BitAndWith.impl.Op.call.loc9_29 [concrete = constants.%facet_type.7d1]
-// CHECK:STDOUT:       %.loc9_29.2: type = converted %type.as.BitAndWith.impl.Op.call.loc9_29, %.loc9_29.1 [concrete = constants.%facet_type.7d1]
-// CHECK:STDOUT:       %type.as.BitAndWith.impl.Op.call.loc9_38: init type = call %bound_method.loc9_38(%.loc9_29.2, %Tame.ref) [concrete = constants.%facet_type.919]
-// CHECK:STDOUT:       %.loc9_38.2: type = value_of_initializer %type.as.BitAndWith.impl.Op.call.loc9_38 [concrete = constants.%facet_type.919]
-// CHECK:STDOUT:       %.loc9_38.3: type = converted %type.as.BitAndWith.impl.Op.call.loc9_38, %.loc9_38.2 [concrete = constants.%facet_type.919]
+// CHECK:STDOUT:       %bound_method.loc9_38: <bound method> = bound_method %type.as.BitAndWith.impl.Op.call.loc9_29, %impl.elem0.loc9_38 [concrete = constants.%type.as.BitAndWith.impl.Op.bound.6f9]
+// CHECK:STDOUT:       %.loc9_29.1: type = value_of_initializer %type.as.BitAndWith.impl.Op.call.loc9_29 [concrete = constants.%facet_type.a37]
+// CHECK:STDOUT:       %.loc9_29.2: type = converted %type.as.BitAndWith.impl.Op.call.loc9_29, %.loc9_29.1 [concrete = constants.%facet_type.a37]
+// CHECK:STDOUT:       %type.as.BitAndWith.impl.Op.call.loc9_38: init type = call %bound_method.loc9_38(%.loc9_29.2, %Tame.ref) [concrete = constants.%facet_type.aa9]
+// CHECK:STDOUT:       %.loc9_38.2: type = value_of_initializer %type.as.BitAndWith.impl.Op.call.loc9_38 [concrete = constants.%facet_type.aa9]
+// CHECK:STDOUT:       %.loc9_38.3: type = converted %type.as.BitAndWith.impl.Op.call.loc9_38, %.loc9_38.2 [concrete = constants.%facet_type.aa9]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %W.loc9_22.2: %facet_type.919 = symbolic_binding W, 0 [symbolic = %W.loc9_22.1 (constants.%W)]
+// CHECK:STDOUT:     %W.loc9_22.2: %facet_type.aa9 = symbolic_binding W, 0 [symbolic = %W.loc9_22.1 (constants.%W)]
 // CHECK:STDOUT:     %w.param: @HandleTameAnimal.%W.as_type.loc9_49.1 (%W.as_type) = value_param call_param0
 // CHECK:STDOUT:     %.loc9_49.1: type = splice_block %.loc9_49.2 [symbolic = %W.as_type.loc9_49.1 (constants.%W.as_type)] {
-// CHECK:STDOUT:       %W.ref: %facet_type.919 = name_ref W, %W.loc9_22.2 [symbolic = %W.loc9_22.1 (constants.%W)]
+// CHECK:STDOUT:       %W.ref: %facet_type.aa9 = name_ref W, %W.loc9_22.2 [symbolic = %W.loc9_22.1 (constants.%W)]
 // CHECK:STDOUT:       %W.as_type.loc9_49.2: type = facet_access_type %W.ref [symbolic = %W.as_type.loc9_49.1 (constants.%W.as_type)]
 // CHECK:STDOUT:       %.loc9_49.2: type = converted %W.ref, %W.as_type.loc9_49.2 [symbolic = %W.as_type.loc9_49.1 (constants.%W.as_type)]
 // CHECK:STDOUT:     }
@@ -489,16 +489,16 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @HandleTameAnimal(%W.loc9_22.2: %facet_type.919) {
-// CHECK:STDOUT:   %W.patt.loc9_22.2: %pattern_type.6dd = symbolic_binding_pattern W, 0 [symbolic = %W.patt.loc9_22.2 (constants.%W.patt)]
-// CHECK:STDOUT:   %W.loc9_22.1: %facet_type.919 = symbolic_binding W, 0 [symbolic = %W.loc9_22.1 (constants.%W)]
+// CHECK:STDOUT: generic fn @HandleTameAnimal(%W.loc9_22.2: %facet_type.aa9) {
+// CHECK:STDOUT:   %W.patt.loc9_22.2: %pattern_type.851 = symbolic_binding_pattern W, 0 [symbolic = %W.patt.loc9_22.2 (constants.%W.patt)]
+// CHECK:STDOUT:   %W.loc9_22.1: %facet_type.aa9 = symbolic_binding W, 0 [symbolic = %W.loc9_22.1 (constants.%W)]
 // CHECK:STDOUT:   %W.as_type.loc9_49.1: type = facet_access_type %W.loc9_22.1 [symbolic = %W.as_type.loc9_49.1 (constants.%W.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %W.as_type.loc9_49.1 [symbolic = %pattern_type (constants.%pattern_type.9bf)]
-// CHECK:STDOUT:   %w.param_patt.loc9_47.2: @HandleTameAnimal.%pattern_type (%pattern_type.9bf) = value_param_pattern [symbolic = %w.param_patt.loc9_47.2 (constants.%w.param_patt)]
-// CHECK:STDOUT:   %w.patt.loc9_47.2: @HandleTameAnimal.%pattern_type (%pattern_type.9bf) = wrapper_binding_pattern w, %w.param_patt.loc9_47.2 [symbolic = %w.patt.loc9_47.2 (constants.%w.patt)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %W.as_type.loc9_49.1 [symbolic = %pattern_type (constants.%pattern_type.4fd)]
+// CHECK:STDOUT:   %w.param_patt.loc9_47.2: @HandleTameAnimal.%pattern_type (%pattern_type.4fd) = value_param_pattern [symbolic = %w.param_patt.loc9_47.2 (constants.%w.param_patt)]
+// CHECK:STDOUT:   %w.patt.loc9_47.2: @HandleTameAnimal.%pattern_type (%pattern_type.4fd) = wrapper_binding_pattern w, %w.param_patt.loc9_47.2 [symbolic = %w.patt.loc9_47.2 (constants.%w.patt)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %W.as_type.loc9_49.1 [symbolic = %require_complete (constants.%require_complete.c67)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %W.as_type.loc9_49.1 [symbolic = %require_complete (constants.%require_complete.039)]
 // CHECK:STDOUT:   %Eats.lookup_impl_witness: <witness> = lookup_impl_witness %W.loc9_22.1, @Eats [symbolic = %Eats.lookup_impl_witness (constants.%Eats.lookup_impl_witness)]
 // CHECK:STDOUT:   %Tame.lookup_impl_witness: <witness> = lookup_impl_witness %W.loc9_22.1, @Tame [symbolic = %Tame.lookup_impl_witness (constants.%Tame.lookup_impl_witness)]
 // CHECK:STDOUT:   %facet_value.loc10_13.3: %facet_type.954 = facet_value %W.as_type.loc9_49.1, (%Eats.lookup_impl_witness, %Tame.lookup_impl_witness) [symbolic = %facet_value.loc10_13.3 (constants.%facet_value)]
@@ -537,7 +537,7 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %W.patt.loc9_22.2 => constants.%W.patt
 // CHECK:STDOUT:   %W.loc9_22.1 => constants.%W
 // CHECK:STDOUT:   %W.as_type.loc9_49.1 => constants.%W.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.9bf
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.4fd
 // CHECK:STDOUT:   %w.param_patt.loc9_47.2 => constants.%w.param_patt
 // CHECK:STDOUT:   %w.patt.loc9_47.2 => constants.%w.patt
 // CHECK:STDOUT: }
@@ -546,12 +546,12 @@ fn CallsWithTypeExplicit(generic U: type) {
 // CHECK:STDOUT:   %V.patt.loc7_14.2 => constants.%V.patt
 // CHECK:STDOUT:   %V.loc7_14.1 => constants.%facet_value
 // CHECK:STDOUT:   %V.as_type.loc7_39.1 => constants.%W.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.9bf
-// CHECK:STDOUT:   %v.param_patt.loc7_37.2 => constants.%v.param_patt.c78
-// CHECK:STDOUT:   %v.patt.loc7_37.2 => constants.%v.patt.9be
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.4fd
+// CHECK:STDOUT:   %v.param_patt.loc7_37.2 => constants.%v.param_patt.775
+// CHECK:STDOUT:   %v.patt.loc7_37.2 => constants.%v.patt.114
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete => constants.%require_complete.c67
+// CHECK:STDOUT:   %require_complete => constants.%require_complete.039
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- with_blanket.carbon = $with_blanket

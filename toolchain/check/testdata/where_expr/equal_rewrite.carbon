@@ -359,10 +359,10 @@ let K: (E where .F = .Self.G) = bool;
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
 // CHECK:STDOUT:   %impl.elem1.1c7: type = impl_witness_access %A.lookup_impl_witness.e63, element1 [symbolic_self]
-// CHECK:STDOUT:   %A_where.type.3e8: type = facet_type <@A where %impl.elem0.eb8 = bool and %impl.elem1.1c7 = %empty_tuple.type> [concrete]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %A_where.type.3e8 [concrete]
+// CHECK:STDOUT:   %A_where.type.0a0: type = facet_type <@A where %impl.elem0.eb8 = bool and %impl.elem1.1c7 = %empty_tuple.type> [concrete]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %A_where.type.0a0 [concrete]
 // CHECK:STDOUT:   %D.patt: %pattern_type = symbolic_binding_pattern D, 0 [symbolic]
-// CHECK:STDOUT:   %D: %A_where.type.3e8 = symbolic_binding D, 0 [symbolic]
+// CHECK:STDOUT:   %D: %A_where.type.0a0 = symbolic_binding D, 0 [symbolic]
 // CHECK:STDOUT:   %NestedRewrite.type: type = fn_type @NestedRewrite [concrete]
 // CHECK:STDOUT:   %NestedRewrite: %NestedRewrite.type = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -371,7 +371,7 @@ let K: (E where .F = .Self.G) = bool;
 // CHECK:STDOUT:   %NestedRewrite.decl: %NestedRewrite.type = fn_decl @NestedRewrite [concrete = constants.%NestedRewrite] {
 // CHECK:STDOUT:     %D.patt.loc10_27.1: %pattern_type = symbolic_binding_pattern D, 0 [symbolic = %D.patt.loc10_27.2 (constants.%D.patt)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %.loc10_49.1: type = splice_block %.loc10_49.2 [concrete = constants.%A_where.type.3e8] {
+// CHECK:STDOUT:     %.loc10_49.1: type = splice_block %.loc10_49.2 [concrete = constants.%A_where.type.0a0] {
 // CHECK:STDOUT:       %.Self.frozen.loc10_27: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
 // CHECK:STDOUT:       %A.ref: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
 // CHECK:STDOUT:       %.Self.frozen.loc10_32: %A.type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.881]
@@ -401,18 +401,18 @@ let K: (E where .F = .Self.G) = bool;
 // CHECK:STDOUT:       %rewrite.loc10_58.1 = requirement_rewrite %impl.elem1.loc10_55.1, %.loc10_61.2 [concrete]
 // CHECK:STDOUT:       %impl.elem1.loc10_55.2: type = impl_witness_access constants.%A.lookup_impl_witness.e63, element1 [symbolic_self = constants.%impl.elem1.1c7]
 // CHECK:STDOUT:       %rewrite.loc10_58.2 = requirement_rewrite %impl.elem1.loc10_55.2, %.loc10_61.2 [concrete]
-// CHECK:STDOUT:       %.loc10_49.2: type = where_expr [concrete = constants.%A_where.type.3e8] {
+// CHECK:STDOUT:       %.loc10_49.2: type = where_expr [concrete = constants.%A_where.type.0a0] {
 // CHECK:STDOUT:         %base_facet_type.loc10_49 = requirement_base_facet_type %.loc10_32 [concrete]
 // CHECK:STDOUT:         %rewrite.loc10_58.2 = requirement_rewrite %impl.elem1.loc10_55.2, %.loc10_61.2 [concrete]
 // CHECK:STDOUT:       }
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %D.loc10_27.2: %A_where.type.3e8 = symbolic_binding D, 0 [symbolic = %D.loc10_27.1 (constants.%D)]
+// CHECK:STDOUT:     %D.loc10_27.2: %A_where.type.0a0 = symbolic_binding D, 0 [symbolic = %D.loc10_27.1 (constants.%D)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @NestedRewrite(%D.loc10_27.2: %A_where.type.3e8) {
+// CHECK:STDOUT: generic fn @NestedRewrite(%D.loc10_27.2: %A_where.type.0a0) {
 // CHECK:STDOUT:   %D.patt.loc10_27.2: %pattern_type = symbolic_binding_pattern D, 0 [symbolic = %D.patt.loc10_27.2 (constants.%D.patt)]
-// CHECK:STDOUT:   %D.loc10_27.1: %A_where.type.3e8 = symbolic_binding D, 0 [symbolic = %D.loc10_27.1 (constants.%D)]
+// CHECK:STDOUT:   %D.loc10_27.1: %A_where.type.0a0 = symbolic_binding D, 0 [symbolic = %D.loc10_27.1 (constants.%D)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn();
 // CHECK:STDOUT: }

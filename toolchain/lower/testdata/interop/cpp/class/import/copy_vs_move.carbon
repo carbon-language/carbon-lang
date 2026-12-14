@@ -156,7 +156,7 @@ fn PassTemporary() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc21_39.1.temp), !dbg !24
 // CHECK:STDOUT:   call void @_Z13make_copyablev.carbon_thunk.(ptr %.loc21_39.1.temp), !dbg !24
 // CHECK:STDOUT:   call void @_Z13pass_copyable8Copyable.carbon_thunk._(ptr %.loc21_39.1.temp), !dbg !25
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.09e16a32b09f5cb5(ptr %.loc21_39.1.temp), !dbg !24
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4a82eff73bdd2c0e(ptr %.loc21_39.1.temp), !dbg !24
 // CHECK:STDOUT:   ret void, !dbg !26
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -181,7 +181,7 @@ fn PassTemporary() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.09e16a32b09f5cb5(ptr %t) #1 !dbg !45 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.4a82eff73bdd2c0e(ptr %t) #1 !dbg !45 {
 // CHECK:STDOUT:   call void @_ZN8CopyableD1Ev(ptr %t), !dbg !49
 // CHECK:STDOUT:   ret void, !dbg !50
 // CHECK:STDOUT: }
@@ -242,7 +242,7 @@ fn PassTemporary() {
 // CHECK:STDOUT: !41 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !12, type: !18, spFlags: DISPFlagDefinition, unit: !13)
 // CHECK:STDOUT: !42 = !DILocation(line: 14, column: 23, scope: !41)
 // CHECK:STDOUT: !44 = !DILocation(line: 0, scope: !41)
-// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.09e16a32b09f5cb5", scope: null, file: !4, line: 32, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !51)
+// CHECK:STDOUT: !45 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.4a82eff73bdd2c0e", scope: null, file: !4, line: 32, type: !16, spFlags: DISPFlagDefinition, unit: !13, retainedNodes: !51)
 // CHECK:STDOUT: !46 = !DILocalVariable(arg: 1, scope: !45, type: !14)
 // CHECK:STDOUT: !49 = !DILocation(line: 34, column: 5, scope: !45)
 // CHECK:STDOUT: !50 = !DILocation(line: 32, column: 1, scope: !45)
@@ -308,7 +308,7 @@ fn PassTemporary() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !72
 // CHECK:STDOUT:   call void @_Z17make_copy_or_movev.carbon_thunk.(ptr %_.var), !dbg !73
 // CHECK:STDOUT:   call void @_Z17pass_copy_or_move10CopyOrMove.carbon_thunk.v(ptr %_.var), !dbg !74
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.ddeb7beaf8d965f1(ptr %_.var), !dbg !72
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b6f64ed75b9fa9d6(ptr %_.var), !dbg !72
 // CHECK:STDOUT:   ret void, !dbg !75
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -346,7 +346,7 @@ fn PassTemporary() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.ddeb7beaf8d965f1(ptr %t) #1 !dbg !94 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b6f64ed75b9fa9d6(ptr %t) #1 !dbg !94 {
 // CHECK:STDOUT:   call void @_ZN10CopyOrMoveD1Ev(ptr %t), !dbg !98
 // CHECK:STDOUT:   ret void, !dbg !99
 // CHECK:STDOUT: }
@@ -421,7 +421,7 @@ fn PassTemporary() {
 // CHECK:STDOUT: !90 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !65, type: !18, spFlags: DISPFlagDefinition, unit: !66)
 // CHECK:STDOUT: !91 = !DILocation(line: 16, column: 25, scope: !90)
 // CHECK:STDOUT: !93 = !DILocation(line: 0, scope: !90)
-// CHECK:STDOUT: !94 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.ddeb7beaf8d965f1", scope: null, file: !4, line: 32, type: !16, spFlags: DISPFlagDefinition, unit: !66, retainedNodes: !100)
+// CHECK:STDOUT: !94 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b6f64ed75b9fa9d6", scope: null, file: !4, line: 32, type: !16, spFlags: DISPFlagDefinition, unit: !66, retainedNodes: !100)
 // CHECK:STDOUT: !95 = !DILocalVariable(arg: 1, scope: !94, type: !14)
 // CHECK:STDOUT: !98 = !DILocation(line: 34, column: 5, scope: !94)
 // CHECK:STDOUT: !99 = !DILocation(line: 32, column: 1, scope: !94)
@@ -463,7 +463,7 @@ fn PassTemporary() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !109
 // CHECK:STDOUT:   call void @_Z14make_move_onlyv.carbon_thunk.(ptr %_.var), !dbg !110
 // CHECK:STDOUT:   call void @_Z14pass_move_only8MoveOnly.carbon_thunk.v(ptr %_.var), !dbg !111
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.536992baec9f1362(ptr %_.var), !dbg !109
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.4238e269436db1aa(ptr %_.var), !dbg !109
 // CHECK:STDOUT:   ret void, !dbg !112
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -487,7 +487,7 @@ fn PassTemporary() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.536992baec9f1362(ptr %t) #1 !dbg !117 {
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.4238e269436db1aa(ptr %t) #1 !dbg !117 {
 // CHECK:STDOUT:   call void @_ZN8MoveOnlyD1Ev(ptr %t), !dbg !121
 // CHECK:STDOUT:   ret void, !dbg !122
 // CHECK:STDOUT: }
@@ -548,7 +548,7 @@ fn PassTemporary() {
 // CHECK:STDOUT: !113 = distinct !DISubprogram(name: "__global_init", linkageName: "_C__global_init.Main", scope: null, file: !104, type: !18, spFlags: DISPFlagDefinition, unit: !105)
 // CHECK:STDOUT: !114 = !DILocation(line: 20, column: 23, scope: !113)
 // CHECK:STDOUT: !116 = !DILocation(line: 0, scope: !113)
-// CHECK:STDOUT: !117 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.536992baec9f1362", scope: null, file: !4, line: 32, type: !16, spFlags: DISPFlagDefinition, unit: !105, retainedNodes: !123)
+// CHECK:STDOUT: !117 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.4238e269436db1aa", scope: null, file: !4, line: 32, type: !16, spFlags: DISPFlagDefinition, unit: !105, retainedNodes: !123)
 // CHECK:STDOUT: !118 = !DILocalVariable(arg: 1, scope: !117, type: !14)
 // CHECK:STDOUT: !121 = !DILocation(line: 34, column: 5, scope: !117)
 // CHECK:STDOUT: !122 = !DILocation(line: 32, column: 1, scope: !117)

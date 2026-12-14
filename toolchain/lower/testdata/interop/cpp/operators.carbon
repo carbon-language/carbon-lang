@@ -723,7 +723,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CDriver.Main(ptr sret([4 x i8]) %return, ptr %x, ptr %y) #0 !dbg !156 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CCheckAdd.Main.f56f76d97f9aa575(ptr %return, ptr %x, ptr %y), !dbg !166
+// CHECK:STDOUT:   call void @_CCheckAdd.Main.5a6cf110ea024b9d(ptr %return, ptr %x, ptr %y), !dbg !166
 // CHECK:STDOUT:   ret void, !dbg !167
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -785,7 +785,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCheckAdd.Main.f56f76d97f9aa575(ptr sret([4 x i8]) %return, ptr %x, ptr %y) #0 !dbg !181 {
+// CHECK:STDOUT: define linkonce_odr void @_CCheckAdd.Main.5a6cf110ea024b9d(ptr sret([4 x i8]) %return, ptr %x, ptr %y) #0 !dbg !181 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_COp:thunk:AddAssignWith.7a3b04bd28d61b72.Core:AddA.Cpp"(ptr %x, ptr %y), !dbg !188
 // CHECK:STDOUT:   call void @"_COp:thunk:AddWith.5e5110af3285079a.Core:Cpp"(ptr %return, ptr %x, ptr %y), !dbg !190
@@ -885,7 +885,7 @@ fn Driver(ref x: Cpp.AddA, y: Cpp.AddA) -> Cpp.AddA {
 // CHECK:STDOUT: !177 = !DILocalVariable(arg: 2, scope: !175, type: !7)
 // CHECK:STDOUT: !179 = !DILocation(line: 12, column: 8, scope: !175)
 // CHECK:STDOUT: !180 = !{!176, !177}
-// CHECK:STDOUT: !181 = distinct !DISubprogram(name: "CheckAdd", linkageName: "_CCheckAdd.Main.f56f76d97f9aa575", scope: null, file: !154, line: 18, type: !13, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !193)
+// CHECK:STDOUT: !181 = distinct !DISubprogram(name: "CheckAdd", linkageName: "_CCheckAdd.Main.5a6cf110ea024b9d", scope: null, file: !154, line: 18, type: !13, spFlags: DISPFlagDefinition, unit: !155, retainedNodes: !193)
 // CHECK:STDOUT: !182 = !DILocalVariable(arg: 1, scope: !181, type: !7)
 // CHECK:STDOUT: !183 = !DILocalVariable(arg: 2, scope: !181, type: !7)
 // CHECK:STDOUT: !188 = !DILocation(line: 19, column: 3, scope: !181)

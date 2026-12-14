@@ -212,7 +212,7 @@ fn L() -> (bool, bool) { return K(true); }
 // CHECK:STDOUT:   %facet_value: %facet_type.130 = facet_value bool, (%Copy.impl_witness.9c1, %DestroyImpl.impl_witness.198, %custom_witness.b80) [concrete]
 // CHECK:STDOUT:   %u.param_patt.56f: %pattern_type.831 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %u.patt.0d7: %pattern_type.831 = wrapper_binding_pattern u, %u.param_patt.56f [concrete]
-// CHECK:STDOUT:   %tuple.648: %tuple.type.ac5 = tuple_value (%facet_value, %facet_value) [concrete]
+// CHECK:STDOUT:   %tuple.3e2: %tuple.type.ac5 = tuple_value (%facet_value, %facet_value) [concrete]
 // CHECK:STDOUT:   %complete_type.127: <witness> = complete_type_witness bool [concrete]
 // CHECK:STDOUT:   %complete_type.e0b: <witness> = complete_type_witness %tuple.type.784 [concrete]
 // CHECK:STDOUT:   %Copy.facet.767: %Copy.type = facet_value bool, (%Copy.impl_witness.9c1) [concrete]
@@ -409,7 +409,7 @@ fn L() -> (bool, bool) { return K(true); }
 // CHECK:STDOUT:   %pattern_type.loc7_36 => constants.%pattern_type.831
 // CHECK:STDOUT:   %u.param_patt.loc7_36.2 => constants.%u.param_patt.56f
 // CHECK:STDOUT:   %u.patt.loc7_36.2 => constants.%u.patt.0d7
-// CHECK:STDOUT:   %tuple => constants.%tuple.648
+// CHECK:STDOUT:   %tuple => constants.%tuple.3e2
 // CHECK:STDOUT:   %tuple.type => constants.%tuple.type.784
 // CHECK:STDOUT:   %.loc7_49.2 => constants.%.7b8
 // CHECK:STDOUT:   %pattern_type.loc7_49 => constants.%pattern_type.860

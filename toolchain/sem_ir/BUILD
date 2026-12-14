@@ -247,6 +247,7 @@ cc_library(
         ":dump",
         ":file",
         ":typed_insts",
+        "//common:check",
         "//common:concepts",
         "//common:ostream",
         "//common:raw_string_ostream",

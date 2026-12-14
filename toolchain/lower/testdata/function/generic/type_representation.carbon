@@ -87,7 +87,7 @@ fn F_nested_tuple(a: ((i32, i32), X)) -> ((i32, i32), X) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @_CF_i32.Main(i32 %a) #0 !dbg !38 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %F.call = call i32 @_CF.Main.23ab206822c7713c(i32 %a), !dbg !44
+// CHECK:STDOUT:   %F.call = call i32 @_CF.Main.8dc4d1d636c4c21a(i32 %a), !dbg !44
 // CHECK:STDOUT:   ret i32 %F.call, !dbg !45
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -108,7 +108,7 @@ fn F_nested_tuple(a: ((i32, i32), X)) -> ((i32, i32), X) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF_X.Main(ptr sret({ i32, i32 }) %return, ptr %a) #0 !dbg !57 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CF.Main.6787b8f85e72e5ce(ptr %return, ptr %a), !dbg !63
+// CHECK:STDOUT:   call void @_CF.Main.928ca78cf93b41e3(ptr %return, ptr %a), !dbg !63
 // CHECK:STDOUT:   ret void, !dbg !64
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -142,7 +142,7 @@ fn F_nested_tuple(a: ((i32, i32), X)) -> ((i32, i32), X) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF_two_tuple.Main(ptr sret({ i32, i32 }) %return, ptr %a) #0 !dbg !86 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CF.Main.4773ada742ecc172(ptr %return, ptr %a), !dbg !92
+// CHECK:STDOUT:   call void @_CF.Main.ece93a9c34ea14e7(ptr %return, ptr %a), !dbg !92
 // CHECK:STDOUT:   ret void, !dbg !93
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -163,12 +163,12 @@ fn F_nested_tuple(a: ((i32, i32), X)) -> ((i32, i32), X) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CF_nested_tuple.Main(ptr sret({ { i32, i32 }, { i32, i32 } }) %return, ptr %a) #0 !dbg !105 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CF.Main.ba6eaedb3392c446(ptr %return, ptr %a), !dbg !111
+// CHECK:STDOUT:   call void @_CF.Main.3ebb1bcd96e098bf(ptr %return, ptr %a), !dbg !111
 // CHECK:STDOUT:   ret void, !dbg !112
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CF.Main.23ab206822c7713c(i32 %a) #0 !dbg !114 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CF.Main.8dc4d1d636c4c21a(i32 %a) #0 !dbg !114 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %_.var = alloca i32, align 4, !dbg !119
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !119
@@ -179,7 +179,7 @@ fn F_nested_tuple(a: ((i32, i32), X)) -> ((i32, i32), X) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF.Main.6787b8f85e72e5ce(ptr sret({ i32, i32 }) %return, ptr %a) #0 !dbg !125 {
+// CHECK:STDOUT: define linkonce_odr void @_CF.Main.928ca78cf93b41e3(ptr sret({ i32, i32 }) %return, ptr %a) #0 !dbg !125 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %_.var = alloca { i32, i32 }, align 4, !dbg !130
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !130
@@ -199,7 +199,7 @@ fn F_nested_tuple(a: ((i32, i32), X)) -> ((i32, i32), X) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF.Main.4773ada742ecc172(ptr sret({ i32, i32 }) %return, ptr %a) #0 !dbg !145 {
+// CHECK:STDOUT: define linkonce_odr void @_CF.Main.ece93a9c34ea14e7(ptr sret({ i32, i32 }) %return, ptr %a) #0 !dbg !145 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %_.var = alloca { i32, i32 }, align 4, !dbg !150
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !150
@@ -209,7 +209,7 @@ fn F_nested_tuple(a: ((i32, i32), X)) -> ((i32, i32), X) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CF.Main.ba6eaedb3392c446(ptr sret({ { i32, i32 }, { i32, i32 } }) %return, ptr %a) #0 !dbg !156 {
+// CHECK:STDOUT: define linkonce_odr void @_CF.Main.3ebb1bcd96e098bf(ptr sret({ { i32, i32 }, { i32, i32 } }) %return, ptr %a) #0 !dbg !156 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %_.var = alloca { { i32, i32 }, { i32, i32 } }, align 4, !dbg !161
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !161
@@ -290,14 +290,14 @@ fn F_nested_tuple(a: ((i32, i32), X)) -> ((i32, i32), X) {
 // CHECK:STDOUT: !111 = !DILocation(line: 74, column: 10, scope: !105)
 // CHECK:STDOUT: !112 = !DILocation(line: 74, column: 3, scope: !105)
 // CHECK:STDOUT: !113 = !{!106}
-// CHECK:STDOUT: !114 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.23ab206822c7713c", scope: null, file: !20, line: 17, type: !24, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !124)
+// CHECK:STDOUT: !114 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.8dc4d1d636c4c21a", scope: null, file: !20, line: 17, type: !24, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !124)
 // CHECK:STDOUT: !115 = !DILocalVariable(arg: 1, scope: !114, type: !22)
 // CHECK:STDOUT: !119 = !DILocation(line: 18, column: 3, scope: !114)
 // CHECK:STDOUT: !120 = !DILocation(line: 18, column: 14, scope: !114)
 // CHECK:STDOUT: !122 = !DILocation(line: 19, column: 10, scope: !114)
 // CHECK:STDOUT: !123 = !DILocation(line: 19, column: 3, scope: !114)
 // CHECK:STDOUT: !124 = !{!115}
-// CHECK:STDOUT: !125 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.6787b8f85e72e5ce", scope: null, file: !20, line: 17, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !135)
+// CHECK:STDOUT: !125 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.928ca78cf93b41e3", scope: null, file: !20, line: 17, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !135)
 // CHECK:STDOUT: !126 = !DILocalVariable(arg: 1, scope: !125, type: !25)
 // CHECK:STDOUT: !130 = !DILocation(line: 18, column: 3, scope: !125)
 // CHECK:STDOUT: !131 = !DILocation(line: 18, column: 14, scope: !125)
@@ -309,14 +309,14 @@ fn F_nested_tuple(a: ((i32, i32), X)) -> ((i32, i32), X) {
 // CHECK:STDOUT: !141 = !DILocation(line: 18, column: 14, scope: !136)
 // CHECK:STDOUT: !143 = !DILocation(line: 19, column: 10, scope: !136)
 // CHECK:STDOUT: !144 = !DILocation(line: 19, column: 3, scope: !136)
-// CHECK:STDOUT: !145 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.4773ada742ecc172", scope: null, file: !20, line: 17, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !155)
+// CHECK:STDOUT: !145 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.ece93a9c34ea14e7", scope: null, file: !20, line: 17, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !155)
 // CHECK:STDOUT: !146 = !DILocalVariable(arg: 1, scope: !145, type: !25)
 // CHECK:STDOUT: !150 = !DILocation(line: 18, column: 3, scope: !145)
 // CHECK:STDOUT: !151 = !DILocation(line: 18, column: 14, scope: !145)
 // CHECK:STDOUT: !153 = !DILocation(line: 19, column: 10, scope: !145)
 // CHECK:STDOUT: !154 = !DILocation(line: 19, column: 3, scope: !145)
 // CHECK:STDOUT: !155 = !{!146}
-// CHECK:STDOUT: !156 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.ba6eaedb3392c446", scope: null, file: !20, line: 17, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !166)
+// CHECK:STDOUT: !156 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.3ebb1bcd96e098bf", scope: null, file: !20, line: 17, type: !27, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !166)
 // CHECK:STDOUT: !157 = !DILocalVariable(arg: 1, scope: !156, type: !25)
 // CHECK:STDOUT: !161 = !DILocation(line: 18, column: 3, scope: !156)
 // CHECK:STDOUT: !162 = !DILocation(line: 18, column: 14, scope: !156)

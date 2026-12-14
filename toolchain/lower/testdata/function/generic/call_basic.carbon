@@ -82,7 +82,7 @@ fn M() {
 // CHECK:STDOUT:   %.loc52 = load i32, ptr %n.var, align 4, !dbg !54
 // CHECK:STDOUT:   call void @_CF.Main.55456748a8a2eb70(i32 %.loc52), !dbg !55
 // CHECK:STDOUT:   %.loc53_18 = load i32, ptr %n.var, align 4, !dbg !58
-// CHECK:STDOUT:   %G.call.loc53 = call i32 @_CG.Main.772bfcb3c68a801a(i32 %.loc53_18), !dbg !59
+// CHECK:STDOUT:   %G.call.loc53 = call i32 @_CG.Main.80db46ca24e511ae(i32 %.loc53_18), !dbg !59
 // CHECK:STDOUT:   %.loc54 = load double, ptr %p.var, align 8, !dbg !64
 // CHECK:STDOUT:   call void @_CF.Main.b709b3b9ccbae883(double %.loc54), !dbg !65
 // CHECK:STDOUT:   %.loc55_18 = load double, ptr %p.var, align 8, !dbg !68
@@ -103,7 +103,7 @@ fn M() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.772bfcb3c68a801a(i32 %x) #0 !dbg !78 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.80db46ca24e511ae(i32 %x) #0 !dbg !78 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc29_6.3.temp = alloca i32, align 4, !dbg !84
 // CHECK:STDOUT:   %.loc31_8.3.temp = alloca i32, align 4, !dbg !87
@@ -119,7 +119,7 @@ fn M() {
 // CHECK:STDOUT:   store i32 %H.call.loc29, ptr %.loc29_6.3.temp, align 4, !dbg !84
 // CHECK:STDOUT:   %H.call.loc30 = call %type.28 @_CH.Main.42749e446ad0e500(%type.28 zeroinitializer), !dbg !85
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc31_8.3.temp), !dbg !87
-// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.772bfcb3c68a801a(i32 %x), !dbg !87
+// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.80db46ca24e511ae(i32 %x), !dbg !87
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc31_9.3.temp), !dbg !88
 // CHECK:STDOUT:   store i32 %G.call, ptr %.loc31_8.3.temp, align 4, !dbg !87
 // CHECK:STDOUT:   %.loc31_8.5 = load i32, ptr %.loc31_8.3.temp, align 4, !dbg !87
@@ -279,7 +279,7 @@ fn M() {
 // CHECK:STDOUT: !74 = !DILocalVariable(arg: 1, scope: !73, type: !6)
 // CHECK:STDOUT: !76 = !DILocation(line: 19, column: 1, scope: !73)
 // CHECK:STDOUT: !77 = !{!74}
-// CHECK:STDOUT: !78 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.772bfcb3c68a801a", scope: null, file: !35, line: 28, type: !61, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !111)
+// CHECK:STDOUT: !78 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.80db46ca24e511ae", scope: null, file: !35, line: 28, type: !61, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !111)
 // CHECK:STDOUT: !79 = !DILocalVariable(arg: 1, scope: !78, type: !6)
 // CHECK:STDOUT: !84 = !DILocation(line: 29, column: 3, scope: !78)
 // CHECK:STDOUT: !85 = !DILocation(line: 30, column: 3, scope: !78)
