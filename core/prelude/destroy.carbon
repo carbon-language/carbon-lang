@@ -19,6 +19,12 @@ interface DestroyImpl {
   fn Op(ref self);
 }
 
+// All types implementing `SubobjectDestroy` also implement `Destroy`. The core
+// library provides a default impl for types without custom destruction logic.
+impl forall [T: SubobjectDestroy] T as DestroyImpl {
+  fn Op(ref self) = "no_op";
+}
+
 constraint Destroy {
   extend require impls SubobjectDestroy & DestroyImpl;
 }
@@ -36,12 +42,8 @@ constraint TrivialDestroy {
   require impls Destroy;
 }
 
-// All types implementing `SubobjectDestroy` also implement `Destroy`. The core
-// library provides a default impl for types without custom destruction logic.
-//
-// It also provides special cases for `const T` and `partial T`, which require
-// unwrapping before they can be destroyed.
-match_first {
+// `const T` and `partial T` require unwrapping before they can be destroyed.
+final match_first {
   // Blanket impl for all `const`-qualified types with trivial destruction so
   // the `const`-qualified type also has trivial destruction.
   //
@@ -72,9 +74,4 @@ match_first {
   // impl forall [T: SubobjectDestroy] partial T as Destroy {
   //   alias Op = T.Op;
   // }
-
-  // Default blanket impl for all types that implement `SubobjectDestroy`.
-  impl forall [T: SubobjectDestroy] T as DestroyImpl {
-    fn Op(ref self) = "no_op";
-  }
 }
