@@ -225,6 +225,19 @@ auto HandleParseNode(Context& context, Parse::DesignatorExprId node_id)
   return true;
 }
 
+auto HandleParseNode(Context& context, Parse::RewriteDesignatorExprId node_id)
+    -> bool {
+  SemIR::NameId name_id = context.node_stack().PopName();
+
+  // Look up `.Self` and then `Member` in `.Self`.
+  SemIR::InstId period_self_id =
+      HandleNameAsExpr(context, node_id, SemIR::NameId::PeriodSelf);
+  auto member_id =
+      PerformMemberAccess(context, node_id, period_self_id, name_id);
+  context.node_stack().Push(node_id, member_id);
+  return true;
+}
+
 auto HandleParseNode(Context& context, Parse::PackageExprId node_id) -> bool {
   AddInstAndPush<SemIR::NameRef>(
       context, node_id,

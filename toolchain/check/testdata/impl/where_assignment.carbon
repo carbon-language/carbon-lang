@@ -543,7 +543,7 @@ impl C as Z {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %Z.generic: %Z.type.c39 = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
-// CHECK:STDOUT:   %Z.type.cf0: type = facet_type <@Z, @Z(%empty_tuple.type)> [concrete]
+// CHECK:STDOUT:   %Z.type.37d: type = facet_type <@Z, @Z(%empty_tuple.type)> [concrete]
 // CHECK:STDOUT:   %.87d: <witness> = impl_self_witness %empty_tuple.type, @Z, @Z(%empty_tuple.type) [symbolic_self]
 // CHECK:STDOUT:   %Z.impl_witness: <witness> = impl_witness @empty_tuple.type.as.Z.impl.%Z.impl_witness_table [concrete]
 // CHECK:STDOUT: }
@@ -555,7 +555,7 @@ impl C as Z {
 // CHECK:STDOUT:     %Z.ref: %Z.type.c39 = name_ref Z, file.%Z.decl [concrete = constants.%Z.generic]
 // CHECK:STDOUT:     %.loc8_15: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc8_16: type = converted %.loc8_15, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
-// CHECK:STDOUT:     %Z.type: type = facet_type <@Z, @Z(constants.%empty_tuple.type)> [concrete = constants.%Z.type.cf0]
+// CHECK:STDOUT:     %Z.type: type = facet_type <@Z, @Z(constants.%empty_tuple.type)> [concrete = constants.%Z.type.37d]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc8: <witness> = impl_self_witness @empty_tuple.type.as.Z.impl.%.loc8_7.2, @Z, @Z(constants.%empty_tuple.type) [symbolic_self = constants.%.87d]
 // CHECK:STDOUT: }

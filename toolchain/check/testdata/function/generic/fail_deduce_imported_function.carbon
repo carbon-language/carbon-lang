@@ -62,14 +62,14 @@ fn B() {
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
 // CHECK:STDOUT:   %Self: %Z.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %pattern_type.1d1: type = pattern_type %Z.type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.1d1 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.cd9: type = pattern_type %Z.type [concrete]
+// CHECK:STDOUT:   %T.patt: %pattern_type.cd9 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: %Z.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type: type = facet_access_type %T [symbolic]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %T.as_type} [symbolic]
-// CHECK:STDOUT:   %pattern_type.662: type = pattern_type %struct_type.a [symbolic]
-// CHECK:STDOUT:   %x.param_patt: %pattern_type.662 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %x.patt: %pattern_type.662 = wrapper_binding_pattern x, %x.param_patt [symbolic]
+// CHECK:STDOUT:   %pattern_type.a52: type = pattern_type %struct_type.a [symbolic]
+// CHECK:STDOUT:   %x.param_patt: %pattern_type.a52 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %x.patt: %pattern_type.a52 = wrapper_binding_pattern x, %x.param_patt [symbolic]
 // CHECK:STDOUT:   %A.type: type = fn_type @A [concrete]
 // CHECK:STDOUT:   %A: %A.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %struct_type.a [symbolic]
@@ -82,9 +82,9 @@ fn B() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Z.decl: type = interface_decl @Z [concrete = constants.%Z.type] {} {}
 // CHECK:STDOUT:   %A.decl: %A.type = fn_decl @A [concrete = constants.%A] {
-// CHECK:STDOUT:     %T.patt.loc4_7.1: %pattern_type.1d1 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_7.2 (constants.%T.patt)]
-// CHECK:STDOUT:     %x.param_patt.loc4_20.1: @A.%pattern_type (%pattern_type.662) = value_param_pattern [symbolic = %x.param_patt.loc4_20.2 (constants.%x.param_patt)]
-// CHECK:STDOUT:     %x.patt.loc4_20.1: @A.%pattern_type (%pattern_type.662) = wrapper_binding_pattern x, %x.param_patt.loc4_20.1 [symbolic = %x.patt.loc4_20.2 (constants.%x.patt)]
+// CHECK:STDOUT:     %T.patt.loc4_7.1: %pattern_type.cd9 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_7.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %x.param_patt.loc4_20.1: @A.%pattern_type (%pattern_type.a52) = value_param_pattern [symbolic = %x.param_patt.loc4_20.2 (constants.%x.param_patt)]
+// CHECK:STDOUT:     %x.patt.loc4_20.1: @A.%pattern_type (%pattern_type.a52) = wrapper_binding_pattern x, %x.param_patt.loc4_20.1 [symbolic = %x.patt.loc4_20.2 (constants.%x.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc4_9: type = splice_block %Z.ref [concrete = constants.%Z.type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -114,13 +114,13 @@ fn B() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @A(%T.loc4_7.2: %Z.type) {
-// CHECK:STDOUT:   %T.patt.loc4_7.2: %pattern_type.1d1 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_7.2 (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt.loc4_7.2: %pattern_type.cd9 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_7.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc4_7.1: %Z.type = symbolic_binding T, 0 [symbolic = %T.loc4_7.1 (constants.%T)]
 // CHECK:STDOUT:   %T.as_type.loc4_27.1: type = facet_access_type %T.loc4_7.1 [symbolic = %T.as_type.loc4_27.1 (constants.%T.as_type)]
 // CHECK:STDOUT:   %struct_type.a.loc4_28.1: type = struct_type {.a: @A.%T.as_type.loc4_27.1 (%T.as_type)} [symbolic = %struct_type.a.loc4_28.1 (constants.%struct_type.a)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %struct_type.a.loc4_28.1 [symbolic = %pattern_type (constants.%pattern_type.662)]
-// CHECK:STDOUT:   %x.param_patt.loc4_20.2: @A.%pattern_type (%pattern_type.662) = value_param_pattern [symbolic = %x.param_patt.loc4_20.2 (constants.%x.param_patt)]
-// CHECK:STDOUT:   %x.patt.loc4_20.2: @A.%pattern_type (%pattern_type.662) = wrapper_binding_pattern x, %x.param_patt.loc4_20.2 [symbolic = %x.patt.loc4_20.2 (constants.%x.patt)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %struct_type.a.loc4_28.1 [symbolic = %pattern_type (constants.%pattern_type.a52)]
+// CHECK:STDOUT:   %x.param_patt.loc4_20.2: @A.%pattern_type (%pattern_type.a52) = value_param_pattern [symbolic = %x.param_patt.loc4_20.2 (constants.%x.param_patt)]
+// CHECK:STDOUT:   %x.patt.loc4_20.2: @A.%pattern_type (%pattern_type.a52) = wrapper_binding_pattern x, %x.param_patt.loc4_20.2 [symbolic = %x.patt.loc4_20.2 (constants.%x.patt)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %struct_type.a.loc4_28.1 [symbolic = %require_complete (constants.%require_complete)]
@@ -138,7 +138,7 @@ fn B() {
 // CHECK:STDOUT:   %T.loc4_7.1 => constants.%T
 // CHECK:STDOUT:   %T.as_type.loc4_27.1 => constants.%T.as_type
 // CHECK:STDOUT:   %struct_type.a.loc4_28.1 => constants.%struct_type.a
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.662
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.a52
 // CHECK:STDOUT:   %x.param_patt.loc4_20.2 => constants.%x.param_patt
 // CHECK:STDOUT:   %x.patt.loc4_20.2 => constants.%x.patt
 // CHECK:STDOUT: }
@@ -150,14 +150,14 @@ fn B() {
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %Z.type: type = facet_type <@Z> [concrete]
 // CHECK:STDOUT:   %Self: %Z.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %pattern_type.1d1: type = pattern_type %Z.type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.1d1 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.cd9: type = pattern_type %Z.type [concrete]
+// CHECK:STDOUT:   %T.patt: %pattern_type.cd9 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: %Z.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type: type = facet_access_type %T [symbolic]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %T.as_type} [symbolic]
-// CHECK:STDOUT:   %pattern_type.662: type = pattern_type %struct_type.a [symbolic]
-// CHECK:STDOUT:   %x.param_patt: %pattern_type.662 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %x.patt.e7f6fb.1: %pattern_type.662 = wrapper_binding_pattern x, %x.param_patt [symbolic]
+// CHECK:STDOUT:   %pattern_type.a52: type = pattern_type %struct_type.a [symbolic]
+// CHECK:STDOUT:   %x.param_patt: %pattern_type.a52 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %x.patt.9c94ba.1: %pattern_type.a52 = wrapper_binding_pattern x, %x.param_patt [symbolic]
 // CHECK:STDOUT:   %A.type.9f4: type = fn_type @A.loc4 [concrete]
 // CHECK:STDOUT:   %A.921: %A.type.9f4 = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %struct_type.a [symbolic]
@@ -169,7 +169,7 @@ fn B() {
 // CHECK:STDOUT:   %struct: %struct_type.b = struct_value (%empty_struct) [concrete]
 // CHECK:STDOUT:   %A.type.42a: type = fn_type @A.1 [concrete]
 // CHECK:STDOUT:   %A.b9a: %A.type.42a = struct_value () [concrete]
-// CHECK:STDOUT:   %x.patt.e7f6fb.2: %pattern_type.662 = wrapper_binding_pattern x, %x.param_patt [symbolic]
+// CHECK:STDOUT:   %x.patt.9c94ba.2: %pattern_type.a52 = wrapper_binding_pattern x, %x.param_patt [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -179,9 +179,9 @@ fn B() {
 // CHECK:STDOUT:     import Lib//default
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Lib.Z: type = import_ref Lib//default, Z, loaded [concrete = constants.%Z.type]
-// CHECK:STDOUT:   %Lib.import_ref.4cd = import_ref Lib//default, loc3_13, unloaded
+// CHECK:STDOUT:   %Lib.import_ref.2ae = import_ref Lib//default, loc3_13, unloaded
 // CHECK:STDOUT:   %Lib.A: %A.type.42a = import_ref Lib//default, A, loaded [concrete = constants.%A.b9a]
-// CHECK:STDOUT:   %Lib.import_ref.78f: %Z.type = import_ref Lib//default, loc4_7, loaded [symbolic = @A.1.%T (constants.%T)]
+// CHECK:STDOUT:   %Lib.import_ref.385: %Z.type = import_ref Lib//default, loc4_7, loaded [symbolic = @A.1.%T (constants.%T)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -192,9 +192,9 @@ fn B() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Lib.import = import Lib
 // CHECK:STDOUT:   %A.decl: %A.type.9f4 = fn_decl @A.loc4 [concrete = constants.%A.921] {
-// CHECK:STDOUT:     %T.patt.loc4_7.1: %pattern_type.1d1 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_7.2 (constants.%T.patt)]
-// CHECK:STDOUT:     %x.param_patt.loc4_24.1: @A.loc4.%pattern_type (%pattern_type.662) = value_param_pattern [symbolic = %x.param_patt.loc4_24.2 (constants.%x.param_patt)]
-// CHECK:STDOUT:     %x.patt.loc4_24.1: @A.loc4.%pattern_type (%pattern_type.662) = wrapper_binding_pattern x, %x.param_patt.loc4_24.1 [symbolic = %x.patt.loc4_24.2 (constants.%x.patt.e7f6fb.1)]
+// CHECK:STDOUT:     %T.patt.loc4_7.1: %pattern_type.cd9 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_7.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %x.param_patt.loc4_24.1: @A.loc4.%pattern_type (%pattern_type.a52) = value_param_pattern [symbolic = %x.param_patt.loc4_24.2 (constants.%x.param_patt)]
+// CHECK:STDOUT:     %x.patt.loc4_24.1: @A.loc4.%pattern_type (%pattern_type.a52) = wrapper_binding_pattern x, %x.param_patt.loc4_24.1 [symbolic = %x.patt.loc4_24.2 (constants.%x.patt.9c94ba.1)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc4_12: type = splice_block %Z.ref [concrete = constants.%Z.type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -216,20 +216,20 @@ fn B() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Z [from "lib.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Lib.import_ref.4cd
+// CHECK:STDOUT:   .Self = imports.%Lib.import_ref.2ae
 // CHECK:STDOUT:   witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @A.loc4(%T.loc4_7.2: %Z.type) {
-// CHECK:STDOUT:   %T.patt.loc4_7.2: %pattern_type.1d1 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_7.2 (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt.loc4_7.2: %pattern_type.cd9 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_7.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc4_7.1: %Z.type = symbolic_binding T, 0 [symbolic = %T.loc4_7.1 (constants.%T)]
 // CHECK:STDOUT:   %T.as_type.loc4_31.1: type = facet_access_type %T.loc4_7.1 [symbolic = %T.as_type.loc4_31.1 (constants.%T.as_type)]
 // CHECK:STDOUT:   %struct_type.a.loc4_32.1: type = struct_type {.a: @A.loc4.%T.as_type.loc4_31.1 (%T.as_type)} [symbolic = %struct_type.a.loc4_32.1 (constants.%struct_type.a)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %struct_type.a.loc4_32.1 [symbolic = %pattern_type (constants.%pattern_type.662)]
-// CHECK:STDOUT:   %x.param_patt.loc4_24.2: @A.loc4.%pattern_type (%pattern_type.662) = value_param_pattern [symbolic = %x.param_patt.loc4_24.2 (constants.%x.param_patt)]
-// CHECK:STDOUT:   %x.patt.loc4_24.2: @A.loc4.%pattern_type (%pattern_type.662) = wrapper_binding_pattern x, %x.param_patt.loc4_24.2 [symbolic = %x.patt.loc4_24.2 (constants.%x.patt.e7f6fb.1)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %struct_type.a.loc4_32.1 [symbolic = %pattern_type (constants.%pattern_type.a52)]
+// CHECK:STDOUT:   %x.param_patt.loc4_24.2: @A.loc4.%pattern_type (%pattern_type.a52) = value_param_pattern [symbolic = %x.param_patt.loc4_24.2 (constants.%x.param_patt)]
+// CHECK:STDOUT:   %x.patt.loc4_24.2: @A.loc4.%pattern_type (%pattern_type.a52) = wrapper_binding_pattern x, %x.param_patt.loc4_24.2 [symbolic = %x.patt.loc4_24.2 (constants.%x.patt.9c94ba.1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %struct_type.a.loc4_32.1 [symbolic = %require_complete (constants.%require_complete)]
@@ -252,14 +252,14 @@ fn B() {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @A.1(imports.%Lib.import_ref.78f: %Z.type) [from "lib.carbon"] {
-// CHECK:STDOUT:   %T.patt: %pattern_type.1d1 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt)]
+// CHECK:STDOUT: generic fn @A.1(imports.%Lib.import_ref.385: %Z.type) [from "lib.carbon"] {
+// CHECK:STDOUT:   %T.patt: %pattern_type.cd9 = symbolic_binding_pattern T, 0 [symbolic = %T.patt (constants.%T.patt)]
 // CHECK:STDOUT:   %T: %Z.type = symbolic_binding T, 0 [symbolic = %T (constants.%T)]
 // CHECK:STDOUT:   %T.as_type: type = facet_access_type %T [symbolic = %T.as_type (constants.%T.as_type)]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: @A.1.%T.as_type (%T.as_type)} [symbolic = %struct_type.a (constants.%struct_type.a)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %struct_type.a [symbolic = %pattern_type (constants.%pattern_type.662)]
-// CHECK:STDOUT:   %x.param_patt: @A.1.%pattern_type (%pattern_type.662) = value_param_pattern [symbolic = %x.param_patt (constants.%x.param_patt)]
-// CHECK:STDOUT:   %x.patt: @A.1.%pattern_type (%pattern_type.662) = wrapper_binding_pattern x, %x.param_patt [symbolic = %x.patt (constants.%x.patt.e7f6fb.2)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %struct_type.a [symbolic = %pattern_type (constants.%pattern_type.a52)]
+// CHECK:STDOUT:   %x.param_patt: @A.1.%pattern_type (%pattern_type.a52) = value_param_pattern [symbolic = %x.param_patt (constants.%x.param_patt)]
+// CHECK:STDOUT:   %x.patt: @A.1.%pattern_type (%pattern_type.a52) = wrapper_binding_pattern x, %x.param_patt [symbolic = %x.patt (constants.%x.patt.9c94ba.2)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %struct_type.a [symbolic = %require_complete (constants.%require_complete)]
@@ -274,9 +274,9 @@ fn B() {
 // CHECK:STDOUT:   %T.loc4_7.1 => constants.%T
 // CHECK:STDOUT:   %T.as_type.loc4_31.1 => constants.%T.as_type
 // CHECK:STDOUT:   %struct_type.a.loc4_32.1 => constants.%struct_type.a
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.662
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.a52
 // CHECK:STDOUT:   %x.param_patt.loc4_24.2 => constants.%x.param_patt
-// CHECK:STDOUT:   %x.patt.loc4_24.2 => constants.%x.patt.e7f6fb.1
+// CHECK:STDOUT:   %x.patt.loc4_24.2 => constants.%x.patt.9c94ba.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @A.1(constants.%T) {
@@ -284,8 +284,8 @@ fn B() {
 // CHECK:STDOUT:   %T => constants.%T
 // CHECK:STDOUT:   %T.as_type => constants.%T.as_type
 // CHECK:STDOUT:   %struct_type.a => constants.%struct_type.a
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.662
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.a52
 // CHECK:STDOUT:   %x.param_patt => constants.%x.param_patt
-// CHECK:STDOUT:   %x.patt => constants.%x.patt.e7f6fb.2
+// CHECK:STDOUT:   %x.patt => constants.%x.patt.9c94ba.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

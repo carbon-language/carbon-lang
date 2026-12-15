@@ -612,9 +612,8 @@ struct ConvertAction {
   struct Target {
     // The target type for the conversion.
     TypeInstId target_type_inst_id;
-    // The target conversion kind, a member of the ConversionTarget::Kind enum.
-    // TODO: Consider moving that type into SemIR so we can use it from here.
-    ElementIndex conversion_kind;
+    // The target conversion kind.
+    ConversionTargetKind conversion_kind;
   };
 
   TypeId type_id;
@@ -633,9 +632,8 @@ struct ConvertToCategoryAction {
 
   TypeId type_id;
   MetaInstId inst_id;
-  // The target conversion kind, a member of the ConversionTarget::Kind enum.
-  // TODO: Consider moving that type into SemIR so we can use it from here.
-  ElementIndex conversion_kind;
+  // The target conversion kind.
+  ConversionTargetKind conversion_kind;
 };
 
 // An action that performs simple conversion to a value expression of a given
@@ -1668,8 +1666,8 @@ struct PartialType {
   TypeInstId inner_id;
 };
 
-// The type of a pattern that matches scrutinees of type
-// `scrutinee_type_inst_id`.
+// The type of a pattern whose expected scrutinee type is
+// `expected_type_inst_id`.
 struct PatternType {
   static constexpr auto Kind = InstKind::PatternType.Define<Parse::NoneNodeId>(
       {.ir_name = "pattern_type",
@@ -1678,7 +1676,7 @@ struct PatternType {
 
   // Always the builtin type TypeType.
   TypeId type_id;
-  TypeInstId scrutinee_type_inst_id;
+  TypeInstId expected_type_inst_id;
 };
 
 // Modifies a pointee type to be a pointer. This is tracking the `*` in
@@ -2002,8 +2000,8 @@ struct ReturnSlotPattern {
            .constant_kind = InstConstantKind::Always,
            .is_lowered = false});
 
-  // Always a PatternType whose scrutinee type is the return type of the
-  // function.
+  // Always a PatternType whose expected scrutinee type is the return type of
+  // the function.
   TypeId type_id;
 
   InstId subpattern_id;
@@ -2130,7 +2128,7 @@ struct SpliceInst {
       {.ir_name = "splice_inst",
        .expr_category = ComputedExprCategory::DependsOnOperands,
        .is_type = InstIsType::Maybe,
-       .constant_kind = InstConstantKind::Indirect});
+       .constant_kind = InstConstantKind::SymbolicOnly});
 
   TypeId type_id;
   // The instruction that computes the instruction to splice. The type of this
@@ -2197,8 +2195,8 @@ struct StructPattern {
            .constant_kind = InstConstantKind::Always,
            .is_lowered = false});
 
-  // Always a PatternType whose scrutinee type is a struct of the scrutinee
-  // types of the elements.
+  // Always a PatternType whose expected scrutinee type is a struct of the
+  // expected scrutinee types of the elements.
   TypeId type_id;
   InstBlockId elements_id;
 };
@@ -2341,8 +2339,8 @@ struct TuplePattern {
            .constant_kind = InstConstantKind::Always,
            .is_lowered = false});
 
-  // Always a PatternType whose scrutinee type is a tuple of the scrutinee
-  // types of the elements.
+  // Always a PatternType whose expected scrutinee type is a tuple of the
+  // expected scrutinee types of the elements.
   TypeId type_id;
   InstBlockId elements_id;
 };

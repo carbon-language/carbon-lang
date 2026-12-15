@@ -90,7 +90,6 @@ fn PassAdapterBool() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc28_21.1.temp), !dbg !63
 // CHECK:STDOUT:   call void @_CMakeBool.Main(ptr %.loc28_21.1.temp), !dbg !63
 // CHECK:STDOUT:   call void @_CTakeBool.Main(ptr %.loc28_21.1.temp), !dbg !64
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.9d6c9c9ca086f431(ptr %.loc28_21.1.temp), !dbg !63
 // CHECK:STDOUT:   ret void, !dbg !65
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -118,7 +117,6 @@ fn PassAdapterBool() {
 // CHECK:STDOUT:   store i32 %MakeAdapterI32.call, ptr %.loc48_33.1.temp, align 4, !dbg !80
 // CHECK:STDOUT:   %.loc48_33.3 = load i32, ptr %.loc48_33.1.temp, align 4, !dbg !80
 // CHECK:STDOUT:   call void @_CTakeAdapterI32.Main(i32 %.loc48_33.3), !dbg !81
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.b0cad517913c41b8(ptr %.loc48_33.1.temp), !dbg !80
 // CHECK:STDOUT:   ret void, !dbg !82
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -137,27 +135,11 @@ fn PassAdapterBool() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc55_35.1.temp), !dbg !89
 // CHECK:STDOUT:   call void @_CMakeAdapterBool.Main(ptr %.loc55_35.1.temp), !dbg !89
 // CHECK:STDOUT:   call void @_CTakeAdapterBool.Main(ptr %.loc55_35.1.temp), !dbg !90
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.fd9d713231488556(ptr %.loc55_35.1.temp), !dbg !89
 // CHECK:STDOUT:   ret void, !dbg !91
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.9d6c9c9ca086f431(ptr %t) #0 !dbg !92 {
-// CHECK:STDOUT:   ret void, !dbg !97
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.b0cad517913c41b8(ptr %t) #0 !dbg !99 {
-// CHECK:STDOUT:   ret void, !dbg !104
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.fd9d713231488556(ptr %t) #0 !dbg !106 {
-// CHECK:STDOUT:   ret void, !dbg !111
-// CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 2, 1, 0 }
@@ -165,69 +147,56 @@ fn PassAdapterBool() {
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
 // CHECK:STDOUT:
-// CHECK:STDOUT: !llvm.dbg.cu = !{!35}
+// CHECK:STDOUT: !llvm.dbg.cu = !{!36}
 // CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
-// CHECK:STDOUT: !26 = !DIFile(filename: "min_prelude/parts/destroy.carbon", directory: "")
-// CHECK:STDOUT: !34 = !DIFile(filename: "maybe_unformed.carbon", directory: "")
-// CHECK:STDOUT: !35 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !34, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !36 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
-// CHECK:STDOUT: !37 = !{null, !36}
+// CHECK:STDOUT: !6 = !DIBasicType(name: "int", size: 32, encoding: DW_ATE_signed)
+// CHECK:STDOUT: !35 = !DIFile(filename: "maybe_unformed.carbon", directory: "")
+// CHECK:STDOUT: !36 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !35, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !37 = !{null, !6}
 // CHECK:STDOUT: !38 = !DISubroutineType(types: !37)
 // CHECK:STDOUT: !39 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !42 = !{null, !39}
 // CHECK:STDOUT: !43 = !DISubroutineType(types: !42)
 // CHECK:STDOUT: !44 = !{null}
 // CHECK:STDOUT: !45 = !DISubroutineType(types: !44)
-// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "TakeI32", linkageName: "_CTakeI32.Main", scope: null, file: !34, line: 15, type: !38, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !52)
-// CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !36)
+// CHECK:STDOUT: !48 = distinct !DISubprogram(name: "TakeI32", linkageName: "_CTakeI32.Main", scope: null, file: !35, line: 15, type: !38, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !52)
+// CHECK:STDOUT: !49 = !DILocalVariable(arg: 1, scope: !48, type: !6)
 // CHECK:STDOUT: !51 = !DILocation(line: 15, column: 1, scope: !48)
 // CHECK:STDOUT: !52 = !{!49}
-// CHECK:STDOUT: !53 = distinct !DISubprogram(name: "TakeBool", linkageName: "_CTakeBool.Main", scope: null, file: !34, line: 18, type: !43, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !57)
+// CHECK:STDOUT: !53 = distinct !DISubprogram(name: "TakeBool", linkageName: "_CTakeBool.Main", scope: null, file: !35, line: 18, type: !43, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !57)
 // CHECK:STDOUT: !54 = !DILocalVariable(arg: 1, scope: !53, type: !39)
 // CHECK:STDOUT: !56 = !DILocation(line: 18, column: 1, scope: !53)
 // CHECK:STDOUT: !57 = !{!54}
-// CHECK:STDOUT: !58 = distinct !DISubprogram(name: "PassI32", linkageName: "_CPassI32.Main", scope: null, file: !34, line: 21, type: !45, spFlags: DISPFlagDefinition, unit: !35)
+// CHECK:STDOUT: !58 = distinct !DISubprogram(name: "PassI32", linkageName: "_CPassI32.Main", scope: null, file: !35, line: 21, type: !45, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !59 = !DILocation(line: 23, column: 11, scope: !58)
 // CHECK:STDOUT: !60 = !DILocation(line: 23, column: 3, scope: !58)
 // CHECK:STDOUT: !61 = !DILocation(line: 21, column: 1, scope: !58)
-// CHECK:STDOUT: !62 = distinct !DISubprogram(name: "PassBool", linkageName: "_CPassBool.Main", scope: null, file: !34, line: 26, type: !45, spFlags: DISPFlagDefinition, unit: !35)
+// CHECK:STDOUT: !62 = distinct !DISubprogram(name: "PassBool", linkageName: "_CPassBool.Main", scope: null, file: !35, line: 26, type: !45, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !63 = !DILocation(line: 28, column: 12, scope: !62)
 // CHECK:STDOUT: !64 = !DILocation(line: 28, column: 3, scope: !62)
 // CHECK:STDOUT: !65 = !DILocation(line: 26, column: 1, scope: !62)
-// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "ConvertBoolToUnformedBool", linkageName: "_CConvertBoolToUnformedBool.Main", scope: null, file: !34, line: 31, type: !43, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !73)
+// CHECK:STDOUT: !66 = distinct !DISubprogram(name: "ConvertBoolToUnformedBool", linkageName: "_CConvertBoolToUnformedBool.Main", scope: null, file: !35, line: 31, type: !43, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !73)
 // CHECK:STDOUT: !67 = !DILocalVariable(arg: 1, scope: !66, type: !39)
 // CHECK:STDOUT: !71 = !DILocation(line: 32, column: 3, scope: !66)
 // CHECK:STDOUT: !72 = !DILocation(line: 31, column: 1, scope: !66)
 // CHECK:STDOUT: !73 = !{!67}
-// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "TakeAdapterI32", linkageName: "_CTakeAdapterI32.Main", scope: null, file: !34, line: 42, type: !38, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !78)
-// CHECK:STDOUT: !75 = !DILocalVariable(arg: 1, scope: !74, type: !36)
+// CHECK:STDOUT: !74 = distinct !DISubprogram(name: "TakeAdapterI32", linkageName: "_CTakeAdapterI32.Main", scope: null, file: !35, line: 42, type: !38, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !78)
+// CHECK:STDOUT: !75 = !DILocalVariable(arg: 1, scope: !74, type: !6)
 // CHECK:STDOUT: !77 = !DILocation(line: 42, column: 1, scope: !74)
 // CHECK:STDOUT: !78 = !{!75}
-// CHECK:STDOUT: !79 = distinct !DISubprogram(name: "PassAdapterI32", linkageName: "_CPassAdapterI32.Main", scope: null, file: !34, line: 45, type: !45, spFlags: DISPFlagDefinition, unit: !35)
+// CHECK:STDOUT: !79 = distinct !DISubprogram(name: "PassAdapterI32", linkageName: "_CPassAdapterI32.Main", scope: null, file: !35, line: 45, type: !45, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !80 = !DILocation(line: 48, column: 18, scope: !79)
 // CHECK:STDOUT: !81 = !DILocation(line: 48, column: 3, scope: !79)
 // CHECK:STDOUT: !82 = !DILocation(line: 45, column: 1, scope: !79)
-// CHECK:STDOUT: !83 = distinct !DISubprogram(name: "TakeAdapterBool", linkageName: "_CTakeAdapterBool.Main", scope: null, file: !34, line: 51, type: !43, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !87)
+// CHECK:STDOUT: !83 = distinct !DISubprogram(name: "TakeAdapterBool", linkageName: "_CTakeAdapterBool.Main", scope: null, file: !35, line: 51, type: !43, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !87)
 // CHECK:STDOUT: !84 = !DILocalVariable(arg: 1, scope: !83, type: !39)
 // CHECK:STDOUT: !86 = !DILocation(line: 51, column: 1, scope: !83)
 // CHECK:STDOUT: !87 = !{!84}
-// CHECK:STDOUT: !88 = distinct !DISubprogram(name: "PassAdapterBool", linkageName: "_CPassAdapterBool.Main", scope: null, file: !34, line: 54, type: !45, spFlags: DISPFlagDefinition, unit: !35)
+// CHECK:STDOUT: !88 = distinct !DISubprogram(name: "PassAdapterBool", linkageName: "_CPassAdapterBool.Main", scope: null, file: !35, line: 54, type: !45, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !89 = !DILocation(line: 55, column: 19, scope: !88)
 // CHECK:STDOUT: !90 = !DILocation(line: 55, column: 3, scope: !88)
 // CHECK:STDOUT: !91 = !DILocation(line: 54, column: 1, scope: !88)
-// CHECK:STDOUT: !92 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.9d6c9c9ca086f431", scope: null, file: !26, line: 32, type: !43, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !98)
-// CHECK:STDOUT: !93 = !DILocalVariable(arg: 1, scope: !92, type: !39)
-// CHECK:STDOUT: !97 = !DILocation(line: 32, column: 1, scope: !92)
-// CHECK:STDOUT: !98 = !{!93}
-// CHECK:STDOUT: !99 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b0cad517913c41b8", scope: null, file: !26, line: 32, type: !38, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !105)
-// CHECK:STDOUT: !100 = !DILocalVariable(arg: 1, scope: !99, type: !36)
-// CHECK:STDOUT: !104 = !DILocation(line: 32, column: 1, scope: !99)
-// CHECK:STDOUT: !105 = !{!100}
-// CHECK:STDOUT: !106 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.fd9d713231488556", scope: null, file: !26, line: 32, type: !43, spFlags: DISPFlagDefinition, unit: !35, retainedNodes: !112)
-// CHECK:STDOUT: !107 = !DILocalVariable(arg: 1, scope: !106, type: !39)
-// CHECK:STDOUT: !111 = !DILocation(line: 32, column: 1, scope: !106)
-// CHECK:STDOUT: !112 = !{!107}
 // CHECK:STDOUT:

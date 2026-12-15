@@ -304,10 +304,11 @@ auto MaybeModifyCppThunkCallForConstEval(Context& context, SemIR::Call* call)
   if (auto* callee_function = std::get_if<SemIR::CalleeFunction>(&callee)) {
     auto function = context.functions().Get(callee_function->function_id);
 
-    thunk_callee_inst_id = function.cpp_thunk_callee();
-    if (!thunk_callee_inst_id.has_value()) {
+    auto cpp_thunk_id = function.cpp_thunk_id();
+    if (!cpp_thunk_id.has_value()) {
       return;
     }
+    thunk_callee_inst_id = context.thunks().Get(cpp_thunk_id).callee_id;
     auto thunk_callee_function = context.functions().Get(
         context.insts()
             .GetAs<SemIR::FunctionDecl>(thunk_callee_inst_id)

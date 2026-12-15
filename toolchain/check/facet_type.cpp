@@ -254,10 +254,13 @@ class SubstImplWitnessAccessCallbacks : public SubstInstCallbacks {
     bool is_canon = context().constant_values().GetConstantInstId(
                         orig_inst_id) == orig_inst_id;
     auto inst_id =
-        is_canon ? RebuildNewInst(loc_id_, new_inst)
-                 : AddInstInNoBlock(context(),
-                                    SemIR::LocIdAndInst::RuntimeVerified(
-                                        context().sem_ir(), loc_id_, new_inst));
+        is_canon
+            ? RebuildNewInst(orig_inst_id, loc_id_, new_inst)
+            : AddInstInNoBlock(
+                  context(),
+                  SemIR::LocIdAndInst::RuntimeVerified(
+                      context().sem_ir(),
+                      GetLocIdForRebuildInst(orig_inst_id, loc_id_), new_inst));
     auto subst_inst_id = substs_in_progress_.pop_back_val();
     if (auto access =
             context().insts().TryGetAsWithId<SemIR::ImplWitnessAccess>(

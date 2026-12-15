@@ -203,7 +203,8 @@ static auto PopImplIntroducerAndParamsAsNameComponent(
           .call_param_patterns_id = SemIR::InstBlockId::None,
           .call_params_id = SemIR::InstBlockId::None,
           .param_ranges = SemIR::Function::CallParamIndexRanges::Empty,
-          .pattern_block_id = pattern_block_id};
+          .pattern_block_id = pattern_block_id,
+          .return_specifier_node_id = Parse::NodeId::None};
 }
 
 struct BuildImplDeclResult {

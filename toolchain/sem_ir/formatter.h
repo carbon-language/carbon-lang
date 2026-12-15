@@ -81,8 +81,9 @@ class Formatter {
   auto ShouldFormatInst(InstId inst_id) -> bool;
 
   // Begins a braced block. Writes an open brace, and prepares to insert a
-  // newline after it if the braced block is non-empty.
-  auto OpenBrace() -> void;
+  // newline after it if the braced block is non-empty. If `in` is true,
+  // the brace is prefixed with "in".
+  auto OpenBrace(bool in = false) -> void;
 
   // Ends a braced block by writing a close brace.
   auto CloseBrace() -> void;
@@ -280,6 +281,7 @@ class Formatter {
   auto FormatArg(FieldId id) -> void;
   auto FormatArg(IntKind k) -> void { k.Print(out()); }
   auto FormatArg(FloatKind k) -> void { k.Print(out()); }
+  auto FormatArg(ConversionTargetKind k) -> void { k.Print(out()); }
   auto FormatArg(ImportIRId id) -> void;
   auto FormatArg(IntId id) -> void;
   auto FormatArg(ElementIndex index) -> void { out() << index; }

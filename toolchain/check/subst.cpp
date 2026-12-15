@@ -4,6 +4,9 @@
 
 #include "toolchain/check/subst.h"
 
+#include <cstdint>
+
+#include "llvm/Support/Compiler.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/generic.h"
@@ -42,17 +45,47 @@ auto SubstInstCallbacks::RebuildSpecific(SemIR::SpecificId orig_specific_id,
                                         identified);
 }
 
-auto SubstInstCallbacks::RebuildNewInst(SemIR::LocId loc_id,
+auto SubstInstCallbacks::RebuildNewInst(SemIR::InstId orig_inst_id,
+                                        SemIR::LocId subst_loc_id,
                                         SemIR::Inst new_inst) const
     -> SemIR::InstId {
-  auto const_id =
-      EvalOrAddInst(context(), SemIR::LocIdAndInst::RuntimeVerified(
-                                   context().sem_ir(), loc_id, new_inst));
+  // If the inst kind differs, GetLocIdForRebuildInst() may do the wrong thing.
+  CARBON_CHECK(context().insts().Get(orig_inst_id).kind() == new_inst.kind(),
+               "RebuildNewInst for a different inst kind. Use AddInst helpers "
+               "to construct a new inst kind.");
+  auto const_id = EvalOrAddInst(
+      context(),
+      SemIR::LocIdAndInst::RuntimeVerified(
+          context().sem_ir(),
+          GetLocIdForRebuildInst(orig_inst_id, subst_loc_id), new_inst));
   CARBON_CHECK(const_id.has_value(),
                "Substitution into constant produced non-constant");
   CARBON_CHECK(const_id.is_constant(),
                "Substitution into constant produced runtime value");
   return context().constant_values().GetInstId(const_id);
+}
+
+auto SubstInstCallbacks::GetLocIdForRebuildInst(SemIR::InstId orig_inst_id,
+                                                SemIR::LocId loc_id) const
+    -> SemIR::LocId {
+  // If the instruction had a location, preserve it for the new instruction.
+  auto canon_loc_id = context().insts().GetCanonicalLocId(orig_inst_id);
+  if (canon_loc_id.has_value()) {
+    return canon_loc_id;
+  }
+
+  // If the new location is a NodeId kind, desugar it, which allows us to attach
+  // it to any inst kind.
+  loc_id = context().insts().GetCanonicalLocId(loc_id);
+  if (loc_id.kind() == SemIR::LocId::Kind::NodeId) {
+    return loc_id.AsDesugared();
+  }
+
+  // Imported locations cannot be desugared, and we CHECK that we attach
+  // imported locations only to the insts that were imported from there. So
+  // we can't provide any location when we're substituting at an import
+  // location.
+  return SemIR::LocId::None;
 }
 
 namespace {
@@ -62,18 +95,21 @@ struct WorklistItem {
   // The instruction that we are substituting into.
   SemIR::InstId inst_id;
   // Whether the operands of this instruction have been added to the worklist.
-  // The flag bit-fields use `unsigned` (matching `int`'s 32-bit storage unit)
-  // so MSVC ABI packs all four bit-fields into one word.
-  unsigned is_expanded : 1;
+  // The flag bit-fields use `uint32_t` (matching `int32_t`'s 32-bit storage
+  // unit) so MSVC ABI packs all four bit-fields into one word.
+  LLVM_PREFERRED_TYPE(bool)
+  uint32_t is_expanded : 1;
   // Whether the instruction was subst'd and re-added to the worklist.
-  unsigned is_repeated : 1;
+  LLVM_PREFERRED_TYPE(bool)
+  uint32_t is_repeated : 1;
   // Whether the inst should skip being subst'd.
-  unsigned skip : 1;
+  LLVM_PREFERRED_TYPE(bool)
+  uint32_t skip : 1;
   // The index of the worklist item to process after we finish updating this
   // one. For the final child of an instruction, this is the parent. For any
   // other child, this is the index of the next child of the parent. For the
   // root, this is -1.
-  int next_index : 29;
+  int32_t next_index : 29;
 };
 static_assert(sizeof(WorklistItem) == 8, "Unexpected WorklistItem size");
 
@@ -95,11 +131,12 @@ class Worklist {
 
   auto Push(SemIR::InstId inst_id, bool skip = false) -> void {
     CARBON_CHECK(inst_id.has_value());
-    worklist_.push_back({.inst_id = inst_id,
-                         .is_expanded = false,
-                         .is_repeated = false,
-                         .skip = skip,
-                         .next_index = static_cast<int>(worklist_.size() + 1)});
+    worklist_.push_back(
+        {.inst_id = inst_id,
+         .is_expanded = false,
+         .is_repeated = false,
+         .skip = skip,
+         .next_index = static_cast<int32_t>(worklist_.size() + 1)});
     CARBON_CHECK(worklist_.back().next_index > 0, "Constant too large.");
   }
   auto Pop() -> SemIR::InstId { return worklist_.pop_back_val().inst_id; }
@@ -557,9 +594,9 @@ class SubstConstantCallbacks final : public SubstInstCallbacks {
   }
 
   // Rebuilds an instruction by building a new constant.
-  auto Rebuild(SemIR::InstId /*old_inst_id*/, SemIR::Inst new_inst)
+  auto Rebuild(SemIR::InstId orig_inst_id, SemIR::Inst new_inst)
       -> SemIR::InstId override {
-    return RebuildNewInst(loc_id_, new_inst);
+    return RebuildNewInst(orig_inst_id, loc_id_, new_inst);
   }
 
  private:

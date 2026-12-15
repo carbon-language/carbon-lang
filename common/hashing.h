@@ -24,10 +24,6 @@
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/StringRef.h"
 
-#ifdef __ARM_ACLE
-#include <arm_acle.h>
-#endif
-
 namespace Carbon {
 
 // A 64-bit hash code produced by `Carbon::HashValue`.
@@ -499,11 +495,28 @@ inline auto CarbonHashValue(llvm::ArrayRef<T> values) -> HashCode {
   return static_cast<HashCode>(hasher);
 }
 
+// Computes a hash code for a sized byte sequence. Leaving this `inline` rather
+// than `noinline` lets tight loops inline it while non-loop callers can share
+// an out-of-line call (preserving registers on AArch64 via `preserve_most`).
+//
+// Use `preserve_most` on AArch64 where the convention leaves enough scratch
+// registers (`x8`, `x16`-`x18`) for all `<= 32`-byte paths to run without
+// saving registers, shrink-wrapping saves onto the `> 32`-byte cold path. On
+// x86-64, `preserve_most` leaves only `rax` and `r11` as scratch registers (not
+// even `rdx` for `mulx`), forcing pushes and pops on every call.
+#if __has_cpp_attribute(clang::preserve_most) && defined(__aarch64__)
+[[clang::preserve_most]]
+#endif
+[[gnu::pure]] inline auto HashSizedBytesValue(const std::byte* data,
+                                              size_t size) -> HashCode {
+  Hasher hasher;
+  hasher.HashSizedBytes(llvm::ArrayRef<std::byte>(data, size));
+  return static_cast<HashCode>(hasher);
+}
+
 [[clang::always_inline]] inline auto CarbonHashValue(
     llvm::ArrayRef<std::byte> bytes) -> HashCode {
-  Hasher hasher;
-  hasher.HashSizedBytes(bytes);
-  return static_cast<HashCode>(hasher);
+  return HashSizedBytesValue(bytes.data(), bytes.size());
 }
 
 // Hashing implementation for `llvm::StringRef`. We forward all the other
@@ -750,14 +763,13 @@ inline auto Hasher::Mix(uint64_t lhs, uint64_t rhs) -> uint64_t {
 
 inline auto Hasher::WeakMix(uint64_t value) -> uint64_t {
   value *= MulConstant;
-#ifdef __ARM_ACLE
-  // Arm has a fast bit-reversal that gives us the optimal distribution.
-  value = __rbitll(value);
-#else
-  // Otherwise, assume an optimized BSWAP such as x86's. That's close enough.
-  value = __builtin_bswap64(value);
-#endif
-  return value;
+  // Byte-swap to move the high-entropy upper bits of the product into the low
+  // bits used for tags and table indices. Both x86-64 (`bswap`) and AArch64
+  // (`rev`) execute this in a single cycle.
+  //
+  // It might be tempting to use bit-reversal instead of byte swap, but in
+  // practice that creates a hashing hazard for sequential integers.
+  return __builtin_bswap64(value);
 }
 
 inline auto Hasher::HashDense(uint64_t data) -> void {

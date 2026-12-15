@@ -87,10 +87,10 @@ impl C as B {}
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %B.type: type = facet_type <@B> [concrete]
-// CHECK:STDOUT:   %Self.f45: %B.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.432: %B.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %I.type: type = facet_type <@I> [concrete]
-// CHECK:STDOUT:   %Self.dda: %I.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.f45 [symbolic]
+// CHECK:STDOUT:   %Self.93d: %I.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.432 [symbolic]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %B.type [concrete]
 // CHECK:STDOUT:   %T.patt: %pattern_type = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: %B.type = symbolic_binding T, 0 [symbolic]
@@ -101,12 +101,12 @@ impl C as B {}
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.I = import_ref Main//b, I, unloaded
 // CHECK:STDOUT:   %Main.B: type = import_ref Main//b, B, loaded [concrete = constants.%B.type]
-// CHECK:STDOUT:   %Main.import_ref.ae4 = import_ref Main//b, loc5_25, unloaded
-// CHECK:STDOUT:   %Main.import_ref.223 = import_ref Main//b, loc3_13, unloaded
-// CHECK:STDOUT:   %Main.import_ref.5f6: type = import_ref Main//b, loc5_18, loaded [symbolic = @B.WithSelf.Self.as_type.impls.I.type.require.%Self.as_type (constants.%Self.as_type)]
+// CHECK:STDOUT:   %Main.import_ref.4a4 = import_ref Main//b, loc5_25, unloaded
+// CHECK:STDOUT:   %Main.import_ref.9e9 = import_ref Main//b, loc3_13, unloaded
+// CHECK:STDOUT:   %Main.import_ref.f98: type = import_ref Main//b, loc5_18, loaded [symbolic = @B.WithSelf.Self.as_type.impls.I.type.require.%Self.as_type (constants.%Self.as_type)]
 // CHECK:STDOUT:   %Main.import_ref.c3f: type = import_ref Main//b, loc5_24, loaded [concrete = constants.%I.type]
-// CHECK:STDOUT:   %Main.import_ref.423e3a.2: %B.type = import_ref Main//b, loc4_14, loaded [symbolic = constants.%Self.f45]
-// CHECK:STDOUT:   %Main.import_ref.364 = import_ref Main//b, loc4_14, unloaded
+// CHECK:STDOUT:   %Main.import_ref.bbedc8.2: %B.type = import_ref Main//b, loc4_14, loaded [symbolic = constants.%Self.432]
+// CHECK:STDOUT:   %Main.import_ref.3df = import_ref Main//b, loc4_14, unloaded
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -130,7 +130,7 @@ impl C as B {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @I [from "b.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.223
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.9e9
 // CHECK:STDOUT:   witness = ()
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
@@ -138,17 +138,17 @@ impl C as B {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: constraint @B [from "b.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.364
-// CHECK:STDOUT:   extend imports.%Main.import_ref.ae4
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.3df
+// CHECK:STDOUT:   extend imports.%Main.import_ref.4a4
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
 // CHECK:STDOUT:   @B.WithSelf.Self.as_type.impls.I.type.require {
-// CHECK:STDOUT:     require imports.%Main.import_ref.5f6 impls imports.%Main.import_ref.c3f
+// CHECK:STDOUT:     require imports.%Main.import_ref.f98 impls imports.%Main.import_ref.c3f
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic require @B.WithSelf.Self.as_type.impls.I.type.require(imports.%Main.import_ref.423e3a.2: %B.type) [from "b.carbon"] {
-// CHECK:STDOUT:   %Self: %B.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.f45)]
+// CHECK:STDOUT: generic require @B.WithSelf.Self.as_type.impls.I.type.require(imports.%Main.import_ref.bbedc8.2: %B.type) [from "b.carbon"] {
+// CHECK:STDOUT:   %Self: %B.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.432)]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -164,14 +164,14 @@ impl C as B {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @B.WithSelf(constants.%Self.f45) {}
+// CHECK:STDOUT: specific @B.WithSelf(constants.%Self.432) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @I.WithSelf(constants.%Self.dda) {
+// CHECK:STDOUT: specific @I.WithSelf(constants.%Self.93d) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @B.WithSelf.Self.as_type.impls.I.type.require(constants.%Self.f45) {
-// CHECK:STDOUT:   %Self => constants.%Self.f45
+// CHECK:STDOUT: specific @B.WithSelf.Self.as_type.impls.I.type.require(constants.%Self.432) {
+// CHECK:STDOUT:   %Self => constants.%Self.432
 // CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -84,9 +84,7 @@ class B(T: type) {
   private var a: A = {};
 }
 
-fn MakeB() -> B(A) {
-  return {};
-}
+fn MakeB() -> B(A);
 
 inline Cpp '''
 void F() {
@@ -119,15 +117,6 @@ import Cpp;
 class A {}
 
 class B(T: type) {
-  // TODO: exporting of methods in generics is not yet supported.
-  // CHECK:STDERR:        ╭─┤ fail_todo_access_exported_private_method_in_generic.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   private fn F(unused self) {}
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO:
-  // CHECK:STDERR:        ·      ┃        `support exporting member functions of parameterized classes`
-  // CHECK:STDERR:        ·      ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   private fn F(unused self) {}
 }
 
@@ -138,11 +127,15 @@ fn MakeB() -> B(A) {
 inline Cpp '''
 void F() {
   auto b = Carbon::MakeB();
-  // TODO: this error should be that `F` is a private member of `B`.
-  // CHECK:STDERR:        ╭─┤ fail_todo_access_exported_private_method_in_generic.carbon:[[@LINE+7]]:5
+  // CHECK:STDERR:        ╭─┤ fail_todo_access_exported_private_method_in_generic.carbon:[[@LINE+12]]:5
+  // CHECK:STDERR:        │   private fn F(unused self) {}
+  // CHECK:STDERR:        ·                             ┬
+  // CHECK:STDERR:        ·                             ╰──┤ implicitly declared private here
+  // CHECK:STDERR:        ·                                │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   b.F();
-  // CHECK:STDERR:        ·   ━ ┳
-  // CHECK:STDERR:        ·     ┗━━┫ error: no member named 'F' in 'Carbon::Main::B<Carbon::Main::A>'
+  // CHECK:STDERR:        ·     ┳
+  // CHECK:STDERR:        ·     ┗━━┫ error: 'F' is a private member of 'Carbon::Main::B<Carbon::Main::A>'
   // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:

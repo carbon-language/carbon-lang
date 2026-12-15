@@ -3413,6 +3413,7 @@ There are some situations where the common type for two types is needed:
 
 -   A [conditional expression like `if c then t else f`](expressions/if.md)
     returns a value with the common type of `t` and `f`.
+
 -   If there are multiple parameters to a function with a type parameter, it
     will be set to the common type of the corresponding arguments, as in:
 

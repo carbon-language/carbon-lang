@@ -146,6 +146,8 @@ inline auto CarbonHashValue(const DeclaredFacetType& value) -> HashCode {
   hasher.HashArray(llvm::ArrayRef(value.extend_named_constraints));
   hasher.HashArray(llvm::ArrayRef(value.self_impls_named_constraints));
   hasher.HashArray(llvm::ArrayRef(value.rewrite_constraints));
+  hasher.HashArray(llvm::ArrayRef(value.type_impls_interfaces));
+  hasher.HashArray(llvm::ArrayRef(value.type_impls_named_constraints));
   hasher.HashRaw(value.other_requirements);
   return static_cast<HashCode>(hasher);
 }

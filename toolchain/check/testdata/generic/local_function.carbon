@@ -54,8 +54,8 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %.Self.frozen: type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %T.patt: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %Test.type: type = fn_type @Test [concrete]
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
@@ -72,7 +72,7 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %Test.decl: %Test.type = fn_decl @Test [concrete = constants.%Test] {
-// CHECK:STDOUT:     %T.patt.loc4_25.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_25.2 (constants.%T.patt)]
+// CHECK:STDOUT:     %T.patt.loc4_25.1: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_25.2 (constants.%T.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc4_27.1: type = splice_block %.loc4_27.2 [concrete = type] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
@@ -83,7 +83,7 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @Test(%T.loc4_25.2: type) {
-// CHECK:STDOUT:   %T.patt.loc4_25.2: %pattern_type.9a5 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_25.2 (constants.%T.patt)]
+// CHECK:STDOUT:   %T.patt.loc4_25.2: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc4_25.2 (constants.%T.patt)]
 // CHECK:STDOUT:   %T.loc4_25.1: type = symbolic_binding T, 0 [symbolic = %T.loc4_25.1 (constants.%T)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
@@ -150,36 +150,36 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %S.elem: type = unbound_element_type %S, %i32 [concrete]
 // CHECK:STDOUT:   %struct_type.n.4d4: type = struct_type {.n: %i32} [concrete]
 // CHECK:STDOUT:   %complete_type.31e: <witness> = complete_type_witness %struct_type.n.4d4 [concrete]
-// CHECK:STDOUT:   %pattern_type.9a5: type = pattern_type type [concrete]
+// CHECK:STDOUT:   %pattern_type.e48: type = pattern_type type [concrete]
 // CHECK:STDOUT:   %.0b3: Core.Form = init_form %i32 [concrete]
 // CHECK:STDOUT:   %return.param_patt.299: %pattern_type.d94 = out_param_pattern [concrete]
-// CHECK:STDOUT:   %T.patt.3a0592.1: %pattern_type.9a5 = symbolic_binding_pattern T, 0, template [template]
+// CHECK:STDOUT:   %T.patt.a4c109.1: %pattern_type.e48 = symbolic_binding_pattern T, 0, template [template]
 // CHECK:STDOUT:   %T.67db0b.1: type = symbolic_binding T, 0, template [template]
 // CHECK:STDOUT:   %return.patt.6fa: %pattern_type.d94 = return_slot_pattern %return.param_patt.299, %i32 [concrete]
 // CHECK:STDOUT:   %require_complete.944: <witness> = require_complete_type %T.67db0b.1 [template]
 // CHECK:STDOUT:   %pattern_type.51d1c4.2: type = pattern_type %T.67db0b.1 [template]
 // CHECK:STDOUT:   %_.param_patt.339: %pattern_type.51d1c4.2 = value_param_pattern [template]
 // CHECK:STDOUT:   %_.patt.ace: %pattern_type.51d1c4.2 = wrapper_binding_pattern _, %_.param_patt.339 [template]
-// CHECK:STDOUT:   %.237907.1: type = type_of_inst @Local.%.loc13_29.1 [template]
-// CHECK:STDOUT:   %.f9658d.1: %.237907.1 = splice_inst @Local.%.loc13_29.1 [template]
+// CHECK:STDOUT:   %.237907.1: type = type_of_inst @Local.%n.loc13_29 [template]
+// CHECK:STDOUT:   %.f9658d.1: %.237907.1 = splice_inst @Local.%n.loc13_29 [template]
 // CHECK:STDOUT:   %pattern_type.940805.1: type = pattern_type %.237907.1 [template]
 // CHECK:STDOUT:   %y.param_patt.8246e7.1: %pattern_type.940805.1 = value_param_pattern [template]
 // CHECK:STDOUT:   %y.patt.d967f4.1: %pattern_type.940805.1 = wrapper_binding_pattern y, %y.param_patt.8246e7.1 [template]
-// CHECK:STDOUT:   %.237907.2: type = type_of_inst @Local.%.loc13_45.1 [template]
-// CHECK:STDOUT:   %.f9658d.2: %.237907.2 = splice_inst @Local.%.loc13_45.1 [template]
+// CHECK:STDOUT:   %.237907.2: type = type_of_inst @Local.%n.loc13_45 [template]
+// CHECK:STDOUT:   %.f9658d.2: %.237907.2 = splice_inst @Local.%n.loc13_45 [template]
 // CHECK:STDOUT:   %.6c4209.1: Core.Form = init_form %.237907.2 [template]
 // CHECK:STDOUT:   %pattern_type.940805.2: type = pattern_type %.237907.2 [template]
 // CHECK:STDOUT:   %return.param_patt.bcf038.1: %pattern_type.940805.2 = out_param_pattern [template]
 // CHECK:STDOUT:   %return.patt.690db9.1: %pattern_type.940805.2 = return_slot_pattern %return.param_patt.bcf038.1, %.237907.2 [template]
-// CHECK:STDOUT:   %.e9daaa.1: <instruction> = access_member_action @Local.%a.ref.loc13_28, n [template]
-// CHECK:STDOUT:   %.237907.3: type = type_of_inst %.e9daaa.1 [template]
-// CHECK:STDOUT:   %.f9658d.3: %.237907.3 = splice_inst %.e9daaa.1 [template]
+// CHECK:STDOUT:   %n.e9daaa.1: <instruction> = access_member_action @Local.%a.ref.loc13_28, n [template]
+// CHECK:STDOUT:   %.237907.3: type = type_of_inst %n.e9daaa.1 [template]
+// CHECK:STDOUT:   %.f9658d.3: %.237907.3 = splice_inst %n.e9daaa.1 [template]
 // CHECK:STDOUT:   %pattern_type.940805.3: type = pattern_type %.237907.3 [template]
 // CHECK:STDOUT:   %y.param_patt.8246e7.2: %pattern_type.940805.3 = value_param_pattern [template]
 // CHECK:STDOUT:   %y.patt.d967f4.2: %pattern_type.940805.3 = wrapper_binding_pattern y, %y.param_patt.8246e7.2 [template]
-// CHECK:STDOUT:   %.e9daaa.2: <instruction> = access_member_action @Local.%a.ref.loc13_44, n [template]
-// CHECK:STDOUT:   %.237907.4: type = type_of_inst %.e9daaa.2 [template]
-// CHECK:STDOUT:   %.f9658d.4: %.237907.4 = splice_inst %.e9daaa.2 [template]
+// CHECK:STDOUT:   %n.e9daaa.2: <instruction> = access_member_action @Local.%a.ref.loc13_44, n [template]
+// CHECK:STDOUT:   %.237907.4: type = type_of_inst %n.e9daaa.2 [template]
+// CHECK:STDOUT:   %.f9658d.4: %.237907.4 = splice_inst %n.e9daaa.2 [template]
 // CHECK:STDOUT:   %.6c4209.2: Core.Form = init_form %.237907.4 [template]
 // CHECK:STDOUT:   %pattern_type.940805.4: type = pattern_type %.237907.4 [template]
 // CHECK:STDOUT:   %return.param_patt.bcf038.2: %pattern_type.940805.4 = out_param_pattern [template]
@@ -248,31 +248,31 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:     %.d0c: init %i32 = splice_block %.bd1 {}
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Copy.type: type = facet_type <@Copy> [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.a1d: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.3c1: %Int.as.Copy.impl.Op.type.a1d = struct_value () [symbolic]
-// CHECK:STDOUT:   %Copy.impl_witness.8af: <witness> = impl_witness imports.%Copy.impl_witness_table.f44, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.8af) [concrete]
-// CHECK:STDOUT:   %Copy.WithSelf.Op.type.f76: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
-// CHECK:STDOUT:   %.2b9: type = fn_type_with_self_type %Copy.WithSelf.Op.type.f76, %Copy.facet [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.648: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.cae: %Int.as.Copy.impl.Op.type.648 = struct_value () [concrete]
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.cae, @Int.as.Copy.impl.Op(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.032: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.9dc: %Int.as.Copy.impl.Op.type.032 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Copy.impl_witness.a09: <witness> = impl_witness imports.%Copy.impl_witness_table.d7c, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Copy.facet: %Copy.type = facet_value %i32, (%Copy.impl_witness.a09) [concrete]
+// CHECK:STDOUT:   %Copy.WithSelf.Op.type.c66: type = fn_type @Copy.WithSelf.Op, @Copy.WithSelf(%Copy.facet) [concrete]
+// CHECK:STDOUT:   %.0fb: type = fn_type_with_self_type %Copy.WithSelf.Op.type.c66, %Copy.facet [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.1ce: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%int_32) [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.ec0: %Int.as.Copy.impl.Op.type.1ce = struct_value () [concrete]
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.specific_fn: <specific function> = specific_function %Int.as.Copy.impl.Op.ec0, @Int.as.Copy.impl.Op(%int_32) [concrete]
 // CHECK:STDOUT:   %inst.splice_block.426619.9: <instruction> = inst_value [concrete] {
-// CHECK:STDOUT:     %.724: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
+// CHECK:STDOUT:     %.667: init %i32 = splice_block %Int.as.Copy.impl.Op.call {
 // CHECK:STDOUT:       %.7d2: %i32 = specific_inst @Local.%y.ref, @Local(%S)
-// CHECK:STDOUT:       %impl.elem0.5a8: %.2b9 = impl_witness_access %Copy.impl_witness.8af, element0 [concrete = %Int.as.Copy.impl.Op.cae]
-// CHECK:STDOUT:       %bound_method.99b: <bound method> = bound_method %.7d2, %impl.elem0.5a8
-// CHECK:STDOUT:       %specific_fn: <specific function> = specific_function %impl.elem0.5a8, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:       %bound_method.cbe: <bound method> = bound_method %.7d2, %specific_fn
-// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.cbe(%.7d2)
+// CHECK:STDOUT:       %impl.elem0.6a3: %.0fb = impl_witness_access %Copy.impl_witness.a09, element0 [concrete = %Int.as.Copy.impl.Op.ec0]
+// CHECK:STDOUT:       %bound_method.8fb: <bound method> = bound_method %.7d2, %impl.elem0.6a3
+// CHECK:STDOUT:       %specific_fn: <specific function> = specific_function %impl.elem0.6a3, @Int.as.Copy.impl.Op(%int_32) [concrete = %Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:       %bound_method.681: <bound method> = bound_method %.7d2, %specific_fn
+// CHECK:STDOUT:       %Int.as.Copy.impl.Op.call: init %i32 = call %bound_method.681(%.7d2)
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %tuple.242: %tuple.type.f7a = tuple_value (%inst.splice_block.426619.9) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.72f: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.a1d) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.3c1)]
-// CHECK:STDOUT:   %Copy.impl_witness_table.f44 = impl_witness_table (%Core.import_ref.72f), @Int.as.Copy.impl [concrete]
+// CHECK:STDOUT:   %Core.import_ref.69b: @Int.as.Copy.impl.%Int.as.Copy.impl.Op.type (%Int.as.Copy.impl.Op.type.032) = import_ref Core//prelude/parts/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.Copy.impl.%Int.as.Copy.impl.Op (constants.%Int.as.Copy.impl.Op.9dc)]
+// CHECK:STDOUT:   %Copy.impl_witness_table.d7c = impl_witness_table (%Core.import_ref.69b), @Int.as.Copy.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @EnclosingTemplate(%T.loc8_32.2: type) {
@@ -295,11 +295,11 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:       %return.param_patt.loc13_47.1: @Local.%pattern_type.loc13_47 (%pattern_type.940805.2) = out_param_pattern [template = %return.param_patt.loc13_47.2 (constants.%return.param_patt.bcf038.1)]
 // CHECK:STDOUT:       %return.patt.loc13_34.1: @Local.%pattern_type.loc13_47 (%pattern_type.940805.2) = return_slot_pattern %return.param_patt.loc13_47.1, %.loc13_47.2 [template = %return.patt.loc13_34.2 (constants.%return.patt.690db9.1)]
 // CHECK:STDOUT:     } {
-// CHECK:STDOUT:       %.loc13_47.2: type = type_of %.loc13_45.5 in [template = %.loc13_45.2 (constants.%.237907.2)] {
+// CHECK:STDOUT:       %.loc13_47.2: type = type_of %.loc13_45.4 [template = %.loc13_45.1 (constants.%.237907.2)] in {
 // CHECK:STDOUT:         %.loc13_44: @Local.%T (%T.67db0b.1) = specific_inst @EnclosingTemplate.%a, @EnclosingTemplate(constants.%T.67db0b.1)
 // CHECK:STDOUT:         %a.ref.loc13_44: @Local.%T (%T.67db0b.1) = name_ref a, %.loc13_44
-// CHECK:STDOUT:         %.loc13_45.4: type = type_of_inst %.loc13_45.1 [template = %.loc13_45.2 (constants.%.237907.2)]
-// CHECK:STDOUT:         %.loc13_45.5: @Local.%.loc13_45.2 (%.237907.2) = splice_inst %.loc13_45.1 [template = %.loc13_45.3 (constants.%.f9658d.2)]
+// CHECK:STDOUT:         %.loc13_45.3: type = type_of_inst %n.loc13_45 [template = %.loc13_45.1 (constants.%.237907.2)]
+// CHECK:STDOUT:         %.loc13_45.4: @Local.%.loc13_45.1 (%.237907.2) = splice_inst %n.loc13_45 [template = %.loc13_45.2 (constants.%.f9658d.2)]
 // CHECK:STDOUT:       }
 // CHECK:STDOUT:       %.loc13_47.3: Core.Form = init_form %.loc13_47.2 [template = %.loc13_47.1 (constants.%.6c4209.1)]
 // CHECK:STDOUT:       %_.param: @Local.%T (%T.67db0b.1) = value_param call_param0
@@ -308,16 +308,16 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:         %T.ref: type = name_ref T, %.loc13_15.2 [template = %T (constants.%T.67db0b.1)]
 // CHECK:STDOUT:       }
 // CHECK:STDOUT:       %_: @Local.%T (%T.67db0b.1) = wrapper_binding _, %_.param
-// CHECK:STDOUT:       %y.param: @Local.%.loc13_29.2 (%.237907.1) = value_param call_param1
-// CHECK:STDOUT:       %.loc13_31: type = type_of %.loc13_29.5 in [template = %.loc13_29.2 (constants.%.237907.1)] {
+// CHECK:STDOUT:       %y.param: @Local.%.loc13_29.1 (%.237907.1) = value_param call_param1
+// CHECK:STDOUT:       %.loc13_31: type = type_of %.loc13_29.4 [template = %.loc13_29.1 (constants.%.237907.1)] in {
 // CHECK:STDOUT:         %.loc13_28: @Local.%T (%T.67db0b.1) = specific_inst @EnclosingTemplate.%a, @EnclosingTemplate(constants.%T.67db0b.1)
 // CHECK:STDOUT:         %a.ref.loc13_28: @Local.%T (%T.67db0b.1) = name_ref a, %.loc13_28
-// CHECK:STDOUT:         %.loc13_29.4: type = type_of_inst %.loc13_29.1 [template = %.loc13_29.2 (constants.%.237907.1)]
-// CHECK:STDOUT:         %.loc13_29.5: @Local.%.loc13_29.2 (%.237907.1) = splice_inst %.loc13_29.1 [template = %.loc13_29.3 (constants.%.f9658d.1)]
+// CHECK:STDOUT:         %.loc13_29.3: type = type_of_inst %n.loc13_29 [template = %.loc13_29.1 (constants.%.237907.1)]
+// CHECK:STDOUT:         %.loc13_29.4: @Local.%.loc13_29.1 (%.237907.1) = splice_inst %n.loc13_29 [template = %.loc13_29.2 (constants.%.f9658d.1)]
 // CHECK:STDOUT:       }
-// CHECK:STDOUT:       %y: @Local.%.loc13_29.2 (%.237907.1) = wrapper_binding y, %y.param
-// CHECK:STDOUT:       %return.param: ref @Local.%.loc13_45.2 (%.237907.2) = out_param call_param2
-// CHECK:STDOUT:       %return: ref @Local.%.loc13_45.2 (%.237907.2) = return_slot %return.param
+// CHECK:STDOUT:       %y: @Local.%.loc13_29.1 (%.237907.1) = wrapper_binding y, %y.param
+// CHECK:STDOUT:       %return.param: ref @Local.%.loc13_45.1 (%.237907.2) = out_param call_param2
+// CHECK:STDOUT:       %return: ref @Local.%.loc13_45.1 (%.237907.2) = return_slot %return.param
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     <elided>
 // CHECK:STDOUT:   }
@@ -328,38 +328,38 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %pattern_type.loc13_13: type = pattern_type %T [template = %pattern_type.loc13_13 (constants.%pattern_type.51d1c4.2)]
 // CHECK:STDOUT:   %_.param_patt.loc13_13.2: @Local.%pattern_type.loc13_13 (%pattern_type.51d1c4.2) = value_param_pattern [template = %_.param_patt.loc13_13.2 (constants.%_.param_patt.339)]
 // CHECK:STDOUT:   %_.patt.loc13_13.2: @Local.%pattern_type.loc13_13 (%pattern_type.51d1c4.2) = wrapper_binding_pattern _, %_.param_patt.loc13_13.2 [template = %_.patt.loc13_13.2 (constants.%_.patt.ace)]
-// CHECK:STDOUT:   %.loc13_29.1: <instruction> = access_member_action %a.ref.loc13_28, n [template]
-// CHECK:STDOUT:   %.loc13_29.2: type = type_of_inst %.loc13_29.1 [template = %.loc13_29.2 (constants.%.237907.1)]
-// CHECK:STDOUT:   %.loc13_29.3: @Local.%.loc13_29.2 (%.237907.1) = splice_inst %.loc13_29.1 [template = %.loc13_29.3 (constants.%.f9658d.1)]
-// CHECK:STDOUT:   %pattern_type.loc13_19: type = pattern_type %.loc13_29.2 [template = %pattern_type.loc13_19 (constants.%pattern_type.940805.1)]
+// CHECK:STDOUT:   %n.loc13_29: <instruction> = access_member_action %a.ref.loc13_28, n [template]
+// CHECK:STDOUT:   %.loc13_29.1: type = type_of_inst %n.loc13_29 [template = %.loc13_29.1 (constants.%.237907.1)]
+// CHECK:STDOUT:   %.loc13_29.2: @Local.%.loc13_29.1 (%.237907.1) = splice_inst %n.loc13_29 [template = %.loc13_29.2 (constants.%.f9658d.1)]
+// CHECK:STDOUT:   %pattern_type.loc13_19: type = pattern_type %.loc13_29.1 [template = %pattern_type.loc13_19 (constants.%pattern_type.940805.1)]
 // CHECK:STDOUT:   %y.param_patt.loc13_19.2: @Local.%pattern_type.loc13_19 (%pattern_type.940805.1) = value_param_pattern [template = %y.param_patt.loc13_19.2 (constants.%y.param_patt.8246e7.1)]
 // CHECK:STDOUT:   %y.patt.loc13_19.2: @Local.%pattern_type.loc13_19 (%pattern_type.940805.1) = wrapper_binding_pattern y, %y.param_patt.loc13_19.2 [template = %y.patt.loc13_19.2 (constants.%y.patt.d967f4.1)]
-// CHECK:STDOUT:   %.loc13_45.1: <instruction> = access_member_action %a.ref.loc13_44, n [template]
-// CHECK:STDOUT:   %.loc13_45.2: type = type_of_inst %.loc13_45.1 [template = %.loc13_45.2 (constants.%.237907.2)]
-// CHECK:STDOUT:   %.loc13_45.3: @Local.%.loc13_45.2 (%.237907.2) = splice_inst %.loc13_45.1 [template = %.loc13_45.3 (constants.%.f9658d.2)]
-// CHECK:STDOUT:   %.loc13_47.1: Core.Form = init_form %.loc13_45.2 [template = %.loc13_47.1 (constants.%.6c4209.1)]
-// CHECK:STDOUT:   %pattern_type.loc13_47: type = pattern_type %.loc13_45.2 [template = %pattern_type.loc13_47 (constants.%pattern_type.940805.2)]
+// CHECK:STDOUT:   %n.loc13_45: <instruction> = access_member_action %a.ref.loc13_44, n [template]
+// CHECK:STDOUT:   %.loc13_45.1: type = type_of_inst %n.loc13_45 [template = %.loc13_45.1 (constants.%.237907.2)]
+// CHECK:STDOUT:   %.loc13_45.2: @Local.%.loc13_45.1 (%.237907.2) = splice_inst %n.loc13_45 [template = %.loc13_45.2 (constants.%.f9658d.2)]
+// CHECK:STDOUT:   %.loc13_47.1: Core.Form = init_form %.loc13_45.1 [template = %.loc13_47.1 (constants.%.6c4209.1)]
+// CHECK:STDOUT:   %pattern_type.loc13_47: type = pattern_type %.loc13_45.1 [template = %pattern_type.loc13_47 (constants.%pattern_type.940805.2)]
 // CHECK:STDOUT:   %return.param_patt.loc13_47.2: @Local.%pattern_type.loc13_47 (%pattern_type.940805.2) = out_param_pattern [template = %return.param_patt.loc13_47.2 (constants.%return.param_patt.bcf038.1)]
-// CHECK:STDOUT:   %return.patt.loc13_34.2: @Local.%pattern_type.loc13_47 (%pattern_type.940805.2) = return_slot_pattern %return.param_patt.loc13_47.2, %.loc13_45.2 [template = %return.patt.loc13_34.2 (constants.%return.patt.690db9.1)]
+// CHECK:STDOUT:   %return.patt.loc13_34.2: @Local.%pattern_type.loc13_47 (%pattern_type.940805.2) = return_slot_pattern %return.param_patt.loc13_47.2, %.loc13_45.1 [template = %return.patt.loc13_34.2 (constants.%return.patt.690db9.1)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete.loc13_13: <witness> = require_complete_type %T [template = %require_complete.loc13_13 (constants.%require_complete.944)]
-// CHECK:STDOUT:   %require_complete.loc13_19: <witness> = require_complete_type %.loc13_29.2 [template = %require_complete.loc13_19 (constants.%require_complete.b43ae1.1)]
-// CHECK:STDOUT:   %require_complete.loc13_34: <witness> = require_complete_type %.loc13_45.2 [template = %require_complete.loc13_34 (constants.%require_complete.b43ae1.2)]
-// CHECK:STDOUT:   %.loc14_13.2: %tuple.type.f7a = initialize_action %y.ref, %.loc13_45.2, %return.param, none, false [template]
+// CHECK:STDOUT:   %require_complete.loc13_19: <witness> = require_complete_type %.loc13_29.1 [template = %require_complete.loc13_19 (constants.%require_complete.b43ae1.1)]
+// CHECK:STDOUT:   %require_complete.loc13_34: <witness> = require_complete_type %.loc13_45.1 [template = %require_complete.loc13_34 (constants.%require_complete.b43ae1.2)]
+// CHECK:STDOUT:   %.loc14_13.2: %tuple.type.f7a = initialize_action %y.ref, %.loc13_45.1, %return.param, none, false [template]
 // CHECK:STDOUT:   %tuple.elem0: <instruction> = tuple_access %.loc14_13.2, element0 [template]
-// CHECK:STDOUT:   %.loc14_13.3: @Local.%.loc13_45.2 (%.237907.2) = splice_inst %tuple.elem0 [template = %.loc14_13.3 (constants.%.26b)]
+// CHECK:STDOUT:   %.loc14_13.3: @Local.%.loc13_45.1 (%.237907.2) = splice_inst %tuple.elem0 [template = %.loc14_13.3 (constants.%.26b)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%_.param: @Local.%T (%T.67db0b.1), %y.param: @Local.%.loc13_29.2 (%.237907.1)) -> out %return.param: @Local.%.loc13_45.2 (%.237907.2) {
+// CHECK:STDOUT:   fn(%_.param: @Local.%T (%T.67db0b.1), %y.param: @Local.%.loc13_29.1 (%.237907.1)) -> out %return.param: @Local.%.loc13_45.1 (%.237907.2) {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %y.ref: @Local.%.loc13_29.2 (%.237907.1) = name_ref y, %y
-// CHECK:STDOUT:     %.loc14_13.1: @Local.%.loc13_45.2 (%.237907.2) = splice_inst %tuple.elem0 [template = %.loc14_13.3 (constants.%.26b)]
+// CHECK:STDOUT:     %y.ref: @Local.%.loc13_29.1 (%.237907.1) = name_ref y, %y
+// CHECK:STDOUT:     %.loc14_13.1: @Local.%.loc13_45.1 (%.237907.2) = splice_inst %tuple.elem0 [template = %.loc14_13.3 (constants.%.26b)]
 // CHECK:STDOUT:     return %.loc14_13.1 to %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @EnclosingTemplate(constants.%T.67db0b.1) {
-// CHECK:STDOUT:   %T.patt.loc8_32.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.patt.loc8_32.2 => constants.%T.patt.a4c109.1
 // CHECK:STDOUT:   %T.loc8_32.1 => constants.%T.67db0b.1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -368,15 +368,15 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %pattern_type.loc13_13 => constants.%pattern_type.51d1c4.2
 // CHECK:STDOUT:   %_.param_patt.loc13_13.2 => constants.%_.param_patt.339
 // CHECK:STDOUT:   %_.patt.loc13_13.2 => constants.%_.patt.ace
-// CHECK:STDOUT:   %.loc13_29.1 => constants.%.e9daaa.1
-// CHECK:STDOUT:   %.loc13_29.2 => constants.%.237907.3
-// CHECK:STDOUT:   %.loc13_29.3 => constants.%.f9658d.3
+// CHECK:STDOUT:   %n.loc13_29 => constants.%n.e9daaa.1
+// CHECK:STDOUT:   %.loc13_29.1 => constants.%.237907.3
+// CHECK:STDOUT:   %.loc13_29.2 => constants.%.f9658d.3
 // CHECK:STDOUT:   %pattern_type.loc13_19 => constants.%pattern_type.940805.3
 // CHECK:STDOUT:   %y.param_patt.loc13_19.2 => constants.%y.param_patt.8246e7.2
 // CHECK:STDOUT:   %y.patt.loc13_19.2 => constants.%y.patt.d967f4.2
-// CHECK:STDOUT:   %.loc13_45.1 => constants.%.e9daaa.2
-// CHECK:STDOUT:   %.loc13_45.2 => constants.%.237907.4
-// CHECK:STDOUT:   %.loc13_45.3 => constants.%.f9658d.4
+// CHECK:STDOUT:   %n.loc13_45 => constants.%n.e9daaa.2
+// CHECK:STDOUT:   %.loc13_45.1 => constants.%.237907.4
+// CHECK:STDOUT:   %.loc13_45.2 => constants.%.f9658d.4
 // CHECK:STDOUT:   %.loc13_47.1 => constants.%.6c4209.2
 // CHECK:STDOUT:   %pattern_type.loc13_47 => constants.%pattern_type.940805.4
 // CHECK:STDOUT:   %return.param_patt.loc13_47.2 => constants.%return.param_patt.bcf038.2
@@ -384,16 +384,16 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @EnclosingTemplate(constants.%S) {
-// CHECK:STDOUT:   %T.patt.loc8_32.2 => constants.%T.patt.3a0592.1
+// CHECK:STDOUT:   %T.patt.loc8_32.2 => constants.%T.patt.a4c109.1
 // CHECK:STDOUT:   %T.loc8_32.1 => constants.%S
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %require_complete => constants.%complete_type.31e
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.a55
 // CHECK:STDOUT:   %a.patt.loc9_8.2 => constants.%a.patt.2a2
-// CHECK:STDOUT:   %.loc9_15.3 => constants.%inst.name_ref.426619.1
-// CHECK:STDOUT:   %.loc9_15.4 => constants.%S.Make.type
-// CHECK:STDOUT:   %.loc9_15.5 => constants.%S.Make
+// CHECK:STDOUT:   %Make.loc9 => constants.%inst.name_ref.426619.1
+// CHECK:STDOUT:   %.loc9_15.3 => constants.%S.Make.type
+// CHECK:STDOUT:   %.loc9_15.4 => constants.%S.Make
 // CHECK:STDOUT:   %.loc9_21.4 => constants.%inst.splice_block.426619.1
 // CHECK:STDOUT:   %.loc9_21.5 => constants.%S
 // CHECK:STDOUT:   %.loc9_21.6 => <not constant>
@@ -401,15 +401,15 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %.loc9_21.8 => <not constant>
 // CHECK:STDOUT:   %Local.type => constants.%Local.type.9c3
 // CHECK:STDOUT:   %Local => constants.%Local.688
-// CHECK:STDOUT:   %.loc17_17.3 => constants.%inst.name_ref.426619.2
-// CHECK:STDOUT:   %.loc17_17.4 => constants.%S.Make.type
-// CHECK:STDOUT:   %.loc17_17.5 => constants.%S.Make
+// CHECK:STDOUT:   %Make.loc17 => constants.%inst.name_ref.426619.2
+// CHECK:STDOUT:   %.loc17_17.3 => constants.%S.Make.type
+// CHECK:STDOUT:   %.loc17_17.4 => constants.%S.Make
 // CHECK:STDOUT:   %.loc17_23.3 => constants.%inst.splice_block.426619.3
 // CHECK:STDOUT:   %.loc17_23.4 => constants.%S
 // CHECK:STDOUT:   %.loc17_23.5 => <not constant>
-// CHECK:STDOUT:   %.loc17_27.3 => constants.%inst.splice_block.426619.4
-// CHECK:STDOUT:   %.loc17_27.4 => constants.%i32
-// CHECK:STDOUT:   %.loc17_27.5 => <not constant>
+// CHECK:STDOUT:   %n => constants.%inst.splice_block.426619.4
+// CHECK:STDOUT:   %.loc17_27.3 => constants.%i32
+// CHECK:STDOUT:   %.loc17_27.4 => <not constant>
 // CHECK:STDOUT:   %.loc17_29.3 => constants.%inst.splice_block.426619.7
 // CHECK:STDOUT:   %.loc17_29.4 => constants.%i32
 // CHECK:STDOUT:   %.loc17_29.5 => <not constant>
@@ -422,15 +422,15 @@ fn CallEnclosingTemplate() -> i32 {
 // CHECK:STDOUT:   %pattern_type.loc13_13 => constants.%pattern_type.a55
 // CHECK:STDOUT:   %_.param_patt.loc13_13.2 => constants.%_.param_patt.230
 // CHECK:STDOUT:   %_.patt.loc13_13.2 => constants.%_.patt.e4c
-// CHECK:STDOUT:   %.loc13_29.1 => constants.%inst.splice_block.426619.5
-// CHECK:STDOUT:   %.loc13_29.2 => constants.%i32
-// CHECK:STDOUT:   %.loc13_29.3 => <not constant>
+// CHECK:STDOUT:   %n.loc13_29 => constants.%inst.splice_block.426619.5
+// CHECK:STDOUT:   %.loc13_29.1 => constants.%i32
+// CHECK:STDOUT:   %.loc13_29.2 => <not constant>
 // CHECK:STDOUT:   %pattern_type.loc13_19 => constants.%pattern_type.d94
 // CHECK:STDOUT:   %y.param_patt.loc13_19.2 => constants.%y.param_patt.665
 // CHECK:STDOUT:   %y.patt.loc13_19.2 => constants.%y.patt.e18
-// CHECK:STDOUT:   %.loc13_45.1 => constants.%inst.splice_block.426619.6
-// CHECK:STDOUT:   %.loc13_45.2 => constants.%i32
-// CHECK:STDOUT:   %.loc13_45.3 => <not constant>
+// CHECK:STDOUT:   %n.loc13_45 => constants.%inst.splice_block.426619.6
+// CHECK:STDOUT:   %.loc13_45.1 => constants.%i32
+// CHECK:STDOUT:   %.loc13_45.2 => <not constant>
 // CHECK:STDOUT:   %.loc13_47.1 => constants.%.0b3
 // CHECK:STDOUT:   %pattern_type.loc13_47 => constants.%pattern_type.d94
 // CHECK:STDOUT:   %return.param_patt.loc13_47.2 => constants.%return.param_patt.299

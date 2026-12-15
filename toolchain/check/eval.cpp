@@ -313,9 +313,43 @@ static auto LatestPhase(Phase a, Phase b) -> Phase {
       std::max(static_cast<uint8_t>(a), static_cast<uint8_t>(b)));
 }
 
+// Returns whether a constant inst with the given constant kind can have the
+// given phase.
+static auto ConstantKindAllowsPhase(SemIR::InstConstantKind constant_kind,
+                                    Phase phase) -> bool {
+  if (phase == Phase::UnknownDueToError) {
+    return true;
+  }
+  switch (constant_kind) {
+    case SemIR::InstConstantKind::Never:
+    case SemIR::InstConstantKind::Indirect:
+      return phase == Phase::Runtime;
+    case SemIR::InstConstantKind::SymbolicOnly:
+      return phase > Phase::Concrete;
+    case SemIR::InstConstantKind::TemplateOnly:
+      return phase >= Phase::TemplateSymbolic;
+    case SemIR::InstConstantKind::MultiInstAction:
+    case SemIR::InstConstantKind::InstAction:
+      return phase >= Phase::TemplateSymbolic && phase != Phase::Runtime;
+    case SemIR::InstConstantKind::Always:
+      return phase != Phase::Runtime;
+    case SemIR::InstConstantKind::AlwaysUnique:
+      return phase == Phase::Concrete;
+    case SemIR::InstConstantKind::ConditionalUnique:
+      return phase == Phase::Concrete || phase == Phase::Runtime;
+    case SemIR::InstConstantKind::SymbolicOrReference:
+    case SemIR::InstConstantKind::Conditional:
+    case SemIR::InstConstantKind::WheneverPossible:
+      return true;
+  }
+}
+
 // Forms a `constant_id` describing a given evaluation result.
 static auto MakeConstantResult(Context& context, SemIR::Inst inst, Phase phase)
     -> SemIR::ConstantId {
+  CARBON_CHECK(ConstantKindAllowsPhase(inst.kind().constant_kind(), phase),
+               "{0} can't have phase {1}", inst.kind(), phase);
+
   switch (phase) {
     case Phase::Concrete:
       return context.constants().GetOrAdd(inst,
@@ -833,7 +867,7 @@ static auto GetConstantValue(EvalContext& eval_context,
                              SemIR::DeclaredFacetTypeId declared_facet_type_id,
                              Phase* phase) -> SemIR::DeclaredFacetTypeId {
   SemIR::DeclaredFacetType declared_facet_type = GetConstantDeclaredFacetType(
-      eval_context, SemIR::LocId::None,
+      eval_context, eval_context.fallback_loc_id(),
       eval_context.declared_facet_types().Get(declared_facet_type_id), phase);
   return eval_context.declared_facet_types().Add(declared_facet_type);
 }
@@ -1064,6 +1098,9 @@ static auto PerformCharLiteralConvertInt(Context& context, SemIR::LocId loc_id,
                                          SemIR::TypeId dest_type_id)
     -> SemIR::ConstantId {
   auto arg = context.insts().GetAs<SemIR::CharLiteralValue>(arg_id);
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto [is_signed, bit_width_id] =
       context.sem_ir().types().GetIntTypeInfo(dest_type_id);
   CARBON_CHECK(bit_width_id.has_value());
@@ -1243,14 +1280,11 @@ static auto PerformIntConvert(Context& context, SemIR::InstId arg_id,
                               SemIR::TypeId dest_type_id) -> SemIR::ConstantId {
   auto arg_val =
       context.ints().Get(context.insts().GetAs<SemIR::IntValue>(arg_id).int_id);
-  auto dest_int_info = context.sem_ir().types().TryGetIntTypeInfo(dest_type_id);
-  if (!dest_int_info) {
-    // The destination is not a valid integer type, such as when its bit width
-    // was diagnosed as invalid. The error was already diagnosed when forming
-    // the type, so just produce an error value.
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::ConstantId;
   }
-  auto [dest_is_signed, bit_width_id] = *dest_int_info;
+  auto [dest_is_signed, bit_width_id] =
+      context.sem_ir().types().GetIntTypeInfo(dest_type_id);
   if (bit_width_id.has_value()) {
     // TODO: If the value fits in the destination type, reuse the existing
     // int_id rather than recomputing it. This is probably the most common case.
@@ -1273,12 +1307,11 @@ static auto PerformCheckedIntConvert(Context& context, SemIR::LocId loc_id,
   auto arg = context.insts().GetAs<SemIR::IntValue>(arg_id);
   auto arg_val = context.ints().Get(arg.int_id);
 
-  auto dest_int_info = context.sem_ir().types().TryGetIntTypeInfo(dest_type_id);
-  if (!dest_int_info) {
-    // The destination is not a valid integer type; see PerformIntConvert.
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::ConstantId;
   }
-  auto [is_signed, bit_width_id] = *dest_int_info;
+  auto [is_signed, bit_width_id] =
+      context.sem_ir().types().GetIntTypeInfo(dest_type_id);
   auto width = bit_width_id.has_value()
                    ? context.ints().Get(bit_width_id).getZExtValue()
                    : arg_val.getBitWidth();
@@ -1348,6 +1381,9 @@ static auto PerformFloatConvert(Context& context, SemIR::LocId loc_id,
   auto dest_type_object_rep_id = context.types().GetObjectRepr(dest_type_id);
   CARBON_CHECK(dest_type_object_rep_id.has_value(),
                "Conversion to incomplete type");
+  if (dest_type_object_rep_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto dest_float_type =
       context.types().TryGetAs<SemIR::FloatType>(dest_type_object_rep_id);
   CARBON_CHECK(dest_float_type || context.types().Is<SemIR::FloatLiteralType>(
@@ -1422,8 +1458,13 @@ static auto PerformIntToFloatConvert(Context& context, SemIR::LocId loc_id,
   auto dest_type_object_rep_id = context.types().GetObjectRepr(dest_type_id);
   CARBON_CHECK(dest_type_object_rep_id.has_value(),
                "Conversion to incomplete type");
+  if (dest_type_object_rep_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto dest_float_type =
       context.types().TryGetAs<SemIR::FloatType>(dest_type_object_rep_id);
+  CARBON_CHECK(dest_float_type || context.types().Is<SemIR::FloatLiteralType>(
+                                      dest_type_object_rep_id));
 
   if (!dest_float_type) {
     // Target is Core.FloatLiteral, which is always exact.
@@ -1662,6 +1703,9 @@ static auto PerformFloatToIntConvert(Context& context, SemIR::LocId loc_id,
                                      SemIR::InstId arg_id,
                                      SemIR::TypeId dest_type_id)
     -> SemIR::ConstantId {
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto [dest_is_signed, bit_width_id] =
       context.sem_ir().types().GetIntTypeInfo(dest_type_id);
 
@@ -2975,26 +3019,17 @@ static auto ComputeInstPhase(Context& context, SemIR::Inst inst) -> Phase {
 // TryEvalTypedInst to avoid repeated instantiation of common code.
 static auto ConvertEvalResultToConstantId(Context& context,
                                           ConstantEvalResult result,
-                                          SemIR::InstKind orig_inst_kind,
                                           Phase orig_phase)
     -> SemIR::ConstantId {
   if (result.is_new()) {
-    auto is_symbolic_only =
-        orig_inst_kind.constant_kind() == SemIR::InstConstantKind::SymbolicOnly;
-    auto is_template_only =
-        orig_inst_kind.constant_kind() == SemIR::InstConstantKind::TemplateOnly;
     auto new_phase = result.same_phase_as_inst()
                          ? orig_phase
                          : ComputeInstPhase(context, result.new_inst());
-    CARBON_CHECK(!is_symbolic_only || new_phase > Phase::Concrete ||
-                     result.new_inst().kind() != orig_inst_kind,
-                 "SymbolicOnly instruction `{0}` has a concrete value",
-                 orig_inst_kind);
-    CARBON_CHECK(!is_template_only || new_phase > Phase::Concrete ||
-                     result.new_inst().kind() != orig_inst_kind,
-                 "TemplateOnly instruction `{0}` has a concrete value",
-                 orig_inst_kind);
-    if (is_template_only && new_phase < Phase::TemplateSymbolic) {
+    // Treat template-only symbolic constants as template constants.
+    if (result.new_inst().kind().constant_kind() ==
+            SemIR::InstConstantKind::TemplateOnly &&
+        new_phase >= Phase::PeriodSelfSymbolic &&
+        new_phase < Phase::TemplateSymbolic) {
       new_phase = Phase::TemplateSymbolic;
     }
     return MakeConstantResult(context, result.new_inst(), new_phase);
@@ -3118,12 +3153,11 @@ static auto TryEvalTypedInst(EvalContext& eval_context, SemIR::InstId inst_id,
       return ConvertEvalResultToConstantId(
           eval_context.context(),
           EvalConstantInst(eval_context.context(), inst_id, inst.As<InstT>()),
-          InstT::Kind, phase);
+          phase);
     } else {
       return ConvertEvalResultToConstantId(
           eval_context.context(),
-          EvalConstantInst(eval_context.context(), inst.As<InstT>()),
-          InstT::Kind, phase);
+          EvalConstantInst(eval_context.context(), inst.As<InstT>()), phase);
     }
   }
 }
@@ -3498,17 +3532,29 @@ auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
   // to make this a more clear pattern?
 
   // The `declaring_impl_decls` is a global state that modifies the evaluation
-  // of LookupImplWitness. As a global state, it should only affect new
-  // instructions introduced during a given state. When we are evaluating for a
-  // specific, we are resolving existing instructions in the eval block for a
-  // generic. The global state should not apply to anything done while resolving
-  // a specific.
+  // of LookupImplWitness. The flag can not affect resolving a specific since a
+  // specific must be equally correct after `declaring_impl_decls` changes.
   //
   // TODO: Instead of moving the whole stack here, track an index on Context
   // that is the start of the stack that we're going to consider (in practice we
   // only consider a single value right now, but we'd only consider the latest
   // value at least at that tracked index).
-  CheckedSaveAndRestore declaring(context.declaring_impl_decls(), {});
+  CheckedSaveAndRestore declaring(
+      context.declaring_impl_decls(), {},
+      [](const auto& expected, const auto& actual) -> bool {
+        CARBON_CHECK(expected.empty());
+        return actual.empty();
+      });
+
+  // The `where_stack` affects evaluation of accesses through `.Self`. These
+  // can not affect resolving a specific since a specific must be equally
+  // correct after `where_stack` changes.
+  CheckedSaveAndRestore where(
+      context.where_stack(), {},
+      [](const auto& expected, const auto& actual) -> bool {
+        CARBON_CHECK(expected.empty());
+        return actual.empty();
+      });
 
   // The `eval_impl_lookup_to_identified_witness` is also a global state that
   // modifies the evaluation of LookupImplWitness. We don't want to apply that

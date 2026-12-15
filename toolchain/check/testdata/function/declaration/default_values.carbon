@@ -144,6 +144,34 @@ impl C as Core.As(D) {
 // CHECK:STDERR:
 fn F(a: D = {} as C);
 
+// --- fail_todo_expr_pattern.carbon
+library "[[@TEST_NAME]]";
+
+// CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern.carbon:[[@LINE+6]]:6
+// CHECK:STDERR: ->     │ fn F(1 = 2);
+// CHECK:STDERR:        ·      ┳
+// CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO: `expression pattern` [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(1 = 2);
+
+// --- fail_todo_expr_pattern_name_not_found.carbon
+library "[[@TEST_NAME]]";
+
+// CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_name_not_found.carbon:[[@LINE+12]]:6
+// CHECK:STDERR: ->     │ fn F(x = 1);
+// CHECK:STDERR:        ·      ┳
+// CHECK:STDERR:        ·      ┗━━┫ error: name `x` not found [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_name_not_found.carbon:[[@LINE+6]]:6
+// CHECK:STDERR: ->     │ fn F(x = 1);
+// CHECK:STDERR:        ·      ┳
+// CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO: `expression pattern` [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(x = 1);
+
 // --- implicit.carbon
 library "[[@TEST_NAME]]";
 
@@ -182,14 +210,14 @@ fn F(x: C = {});
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
-// CHECK:STDOUT:   %ImplicitAs.type.eb1: type = facet_type <@ImplicitAs, @ImplicitAs(%D)> [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.345: type = facet_type <@ImplicitAs, @ImplicitAs(%D)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness: <witness> = impl_witness @C.as.ImplicitAs.impl.%ImplicitAs.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.d8d: type = pattern_type %D [concrete]
 // CHECK:STDOUT:   %C.as.ImplicitAs.impl.Convert.type: type = fn_type @C.as.ImplicitAs.impl.Convert [concrete]
 // CHECK:STDOUT:   %C.as.ImplicitAs.impl.Convert: %C.as.ImplicitAs.impl.Convert.type = struct_value () [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.eb1 = facet_value %C, (%ImplicitAs.impl_witness) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.f84: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%D, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.56d: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.f84, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.345 = facet_value %C, (%ImplicitAs.impl_witness) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.71a: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%D, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.66a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.71a, %ImplicitAs.facet [concrete]
 // CHECK:STDOUT:   %a.param_patt: %pattern_type.d8d = value_param_pattern [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type.d8d = wrapper_binding_pattern a, %a.param_patt [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
@@ -211,7 +239,7 @@ fn F(x: C = {});
 // CHECK:STDOUT:     %.loc10_14.2: ref %C = temporary_storage
 // CHECK:STDOUT:     %.loc10_14.3: init %C to %.loc10_14.2 = class_init () [concrete = constants.%C.val]
 // CHECK:STDOUT:     %.loc10_16.1: init %C = converted %.loc10_14.1, %.loc10_14.3 [concrete = constants.%C.val]
-// CHECK:STDOUT:     %impl.elem0: %.56d = impl_witness_access constants.%ImplicitAs.impl_witness, element0 [concrete = constants.%C.as.ImplicitAs.impl.Convert]
+// CHECK:STDOUT:     %impl.elem0: %.66a = impl_witness_access constants.%ImplicitAs.impl_witness, element0 [concrete = constants.%C.as.ImplicitAs.impl.Convert]
 // CHECK:STDOUT:     %bound_method: <bound method> = bound_method %.loc10_16.1, %impl.elem0 [concrete = constants.%C.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:     %.loc10_16.2: ref %D = temporary_storage
 // CHECK:STDOUT:     %.loc10_16.3: ref %C = temporary %.loc10_14.2, %.loc10_16.1 [concrete = constants.%.115]

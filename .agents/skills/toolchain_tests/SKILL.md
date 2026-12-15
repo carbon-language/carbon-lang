@@ -89,6 +89,10 @@ library "[[@TEST_NAME]]";
     into the same split.** Validation relies on non-failing splits producing
     absolutely no errors and failing splits producing the correct compiler
     errors independently.
+-   Put a split whose diagnostic is located in the minimized prelude (for
+    example, a bit-width error) before the file's first split that produces a
+    diagnostic. Otherwise autoupdate attaches the prelude diagnostic to the
+    previous split's STDERR and shifts its offsets.
 
 ### File Prefixing: `fail_` and `todo_`
 
@@ -165,6 +169,9 @@ output is desired. Only use these markers and **not**
 `--dump-sem-ir-ranges=if-present` or similar extra args—new tests use
 `//@dump-sem-ir...` to naturally filter output to the highlighted segments based
 on the default behavior.
+
+`fail_*` splits normally have no `//@dump-sem-ir` markers: the expected
+diagnostics are what they test, unless testing the propagation of ErrorInst.
 
 ```carbon
 //@dump-sem-ir-begin

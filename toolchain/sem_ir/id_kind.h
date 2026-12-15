@@ -45,6 +45,7 @@ using IdKind = TypeEnum<
     ClassId,
     CompileTimeBindIndex,
     ConstantId,
+    ConversionTargetKind,
     CppOverloadSetId,
     CustomLayoutId,
     DeclaredFacetTypeId,

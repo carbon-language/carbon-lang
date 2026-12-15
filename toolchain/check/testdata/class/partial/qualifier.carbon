@@ -380,8 +380,8 @@ fn F[T: type](p: partial T*);
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
-// CHECK:STDOUT:   %tuple.type.693: type = tuple_type (type, type) [concrete]
-// CHECK:STDOUT:   %tuple: %tuple.type.693 = tuple_value (%C, %C) [concrete]
+// CHECK:STDOUT:   %tuple.type.315: type = tuple_type (type, type) [concrete]
+// CHECK:STDOUT:   %tuple: %tuple.type.315 = tuple_value (%C, %C) [concrete]
 // CHECK:STDOUT:   %tuple.type.748: type = tuple_type (%C, %C) [concrete]
 // CHECK:STDOUT:   %.8dc: type = partial_type %tuple.type.748 [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %.8dc [concrete]
@@ -400,7 +400,7 @@ fn F[T: type](p: partial T*);
 // CHECK:STDOUT:     %.loc13_9.1: type = splice_block %.loc13_9.3 [concrete = constants.%.8dc] {
 // CHECK:STDOUT:       %C.ref.loc13_18: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:       %C.ref.loc13_21: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:       %.loc13_22: %tuple.type.693 = tuple_literal (%C.ref.loc13_18, %C.ref.loc13_21) [concrete = constants.%tuple]
+// CHECK:STDOUT:       %.loc13_22: %tuple.type.315 = tuple_literal (%C.ref.loc13_18, %C.ref.loc13_21) [concrete = constants.%tuple]
 // CHECK:STDOUT:       %.loc13_9.2: type = converted %.loc13_22, constants.%tuple.type.748 [concrete = constants.%tuple.type.748]
 // CHECK:STDOUT:       %.loc13_9.3: type = partial_type %.loc13_9.2 [concrete = constants.%.8dc]
 // CHECK:STDOUT:     }
