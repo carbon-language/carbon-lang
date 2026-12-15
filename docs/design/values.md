@@ -335,6 +335,11 @@ class Vector(T: Core.Destroy) {
 }
 ```
 
+The lifetime of an object ends after the call to `Core.StaticDestroy`. In cases
+where `Core.StaticDestroy` is not called, then the object's lifetime ends at the
+point where it would have been called. It is an error to use an object after the
+end of its lifetime.
+
 > [!WARNING]
 Manually calling `Core.StaticDestroy` is unsafe.
 
@@ -351,7 +356,7 @@ automatically implement `SubobjectDestroy` unless they:
 
 ```carbon
 private interface SubobjectDestroy {
-  private fn Op(ref self: Self) = "destroy.subobjects";
+  private final fn Op(ref self: Self) = "destroy.subobjects";
   friend Destroy;
 }
 ```
@@ -359,8 +364,13 @@ private interface SubobjectDestroy {
 `SubobjectDestroy.Op` behaves uniformly for all types:
 
 1.  Remove qualifiers from the `Self` type.
-2.  Calls `Core.StaticDestroy` for each subobject in `self` in reverse
-    declaration order.
+2.  Calls `Core.StaticDestroy` on each subobject of `self`. The toolchain adds
+    the `partial` qualifier to `.base` before calling `StaticDestroy`. Fields
+    and bases are destroyed in the reverse order of their construction order.
+
+> [!NOTE]
+`SubobjectDestroy.Op` destroys subobjects in the same order as C++ destruction
+so that both languages destroy Carbon objects with consistent behaviour.
 
 ### Trivial destruction
 
@@ -370,6 +380,12 @@ destruction do not need to call `StaticDestroy` at the end of their lifetime.
 The toolchain does not automatically call `StaticDestroy` for types with trivial
 destruction.
 
+> [!WARNING]
+The toolchain omits automatic calls to `Core.StaticDestroy` as an optimisation.
+The lifetime of an object with trivial destruction ends at the point where
+`Core.StaticDestroy` would have been called, regardless of whether it is called
+in practice.
+
 The interface `TrivialDestroy` represents types that have trivial destruction.
 
 ```carbon
@@ -377,8 +393,8 @@ interface TrivialDestroy {
 }
 ```
 
-Types with trivial destruction automatically implement this interface. Users
-must not manually implement `TrivialDestroy`.
+Types with trivial destruction automatically implement this interface. It is an
+error for users to implement `TrivialDestroy`.
 
 ### Dynamic destruction
 
@@ -404,17 +420,35 @@ interface DynamicDestroy {
 ```
 
 `DynamicDestroy.Op` is defined by the toolchain. Types that have dynamic
-destruction automatically implement this interface. Users must not manually
-implement `DynamicDestroy`.
+destruction automatically implement this interface. It is an error for users to
+maunally implement `DynamicDestroy`.
 
 `DynamicDestroy.Op`'s behaviour:
 
--   For final types: `DynamicDestroy.Op` calls `Destroy.Op` directly.
+-   For final types: `DynamicDestroy.Op` calls `Core.StaticDestroy` directly.
 -   For types with a virtual pointer: `DynamicDestroy.Op` makes a virtual call
-    to the `SubobjectDestroy` entry in the type's vtable.
+    to the `<static_destroy>` entry in the type's vtable.
 
 > [!NOTE]
 Calling `DynamicDestroy.Op` is safe.
+
+#### `<static_destroy>` vtable entry
+
+The toolchain automatically adds `<static_destroy>` to all non-final types with
+a virtual pointer's Carbon vtable, provided the type implements `Core.Destroy`.
+The entry can only be called by `Core.DynamicDestroy.Op`, and is equivalent to
+the following:
+
+```carbon
+protected virtual fn <static_destroy>(ref self) {
+  Core.StaticDestroy(ref self);
+}
+```
+
+> [!NOTE]
+The toolchain uses a special name as its name to avoid clashing with a
+user-defined name. The toolchain is **not** required to use `<static_destroy>`
+specifically.
 
 ### Proposals
 
