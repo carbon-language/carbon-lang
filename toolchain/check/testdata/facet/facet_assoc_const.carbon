@@ -1017,7 +1017,7 @@ fn F2(generic _: I where .I2 = () and .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and 
 fn F3(generic _: I where .I3 = () and .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
 fn F4(generic _: I where .I4 = () and .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
 
-// --- fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon
+// --- cycle_broken_by_earlier_rewrite_in_named_constraint.carbon
 library "[[@TEST_NAME]]";
 
 interface I {
@@ -1038,41 +1038,32 @@ fn F3(generic _: N3 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {
 fn F4(generic _: N4 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1) {}
 
 class C1;
-// CHECK:STDERR:        ╭─┤ fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon:[[@LINE+7]]:12
-// CHECK:STDERR: ->     │ impl C1 as N1 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
-// CHECK:STDERR:        ·            ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I1)`
-// CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 impl C1 as N1 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
 class C2;
-// CHECK:STDERR:        ╭─┤ fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon:[[@LINE+7]]:12
-// CHECK:STDERR: ->     │ impl C2 as N2 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
-// CHECK:STDERR:        ·            ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I1)`
-// CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 impl C2 as N2 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
 class C3;
-// CHECK:STDERR:        ╭─┤ fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon:[[@LINE+7]]:12
-// CHECK:STDERR: ->     │ impl C3 as N3 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
-// CHECK:STDERR:        ·            ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I1)`
-// CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 impl C3 as N3 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
 class C4;
-// CHECK:STDERR:        ╭─┤ fail_todo_cycle_broken_by_earlier_rewrite_in_named_constraint.carbon:[[@LINE+7]]:12
-// CHECK:STDERR: ->     │ impl C4 as N4 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
-// CHECK:STDERR:        ·            ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+impl C4 as N4 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
+
+// --- fail_cycle_not_broken_by_later_rewrite.carbon
+library "[[@TEST_NAME]]";
+
+interface I {
+  let I1: type;
+  let I2: type;
+  let I3: type;
+  let I4: type;
+}
+
+// CHECK:STDERR:        ╭─┤ fail_cycle_not_broken_by_later_rewrite.carbon:[[@LINE+7]]:17
+// CHECK:STDERR: ->     │ fn F(generic _: I where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I...
+// CHECK:STDERR:        ·                 ━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·                   ┗━━┫ error: found cycle in facet type constraint for `.(I.I1)`
 // CHECK:STDERR:        ·                      ┃        [FacetTypeConstraintCycle]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-impl C4 as N4 where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 {}
+fn F(generic _: I where .I1 = .I2 and .I2 = .I3 and .I3 = .I4 and .I4 = .I1 and .I1 = ()) {}
 
 // --- todo_fail_where_stack_key_collision_with_named_constraint.carbon
 library "[[@TEST_NAME]]";

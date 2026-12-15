@@ -494,19 +494,23 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       context.emitter().Emit(inst_id, ImplAccessMemberBeforeSet);
       return ConstantEvalResult::Error;
     }
+    case SemIR::LookupImplWitness::Kind:
     case SemIR::ImplSelfWitness::Kind: {
-      if (!context.where_stack().empty()) {
-        if (auto target = TryGetWhereStackRewriteTarget(context, inst)) {
-          if (auto result =
-                  context.where_stack().Peek().rewrites.Lookup(*target)) {
-            return ConstantEvalResult::Existing(
-                context.constant_values().Get(result.value()));
+      auto destructure_witness = [&](SemIR::InstId witness_id) {
+        CARBON_KIND_SWITCH(context.insts().Get(witness_id)) {
+          case CARBON_KIND(SemIR::LookupImplWitness witness): {
+            return std::make_pair(witness.query_self_inst_id,
+                                  witness.query_specific_interface_id);
           }
+          case CARBON_KIND(SemIR::ImplSelfWitness witness): {
+            return std::make_pair(witness.period_self,
+                                  witness.specific_interface_id);
+          }
+          default:
+            CARBON_FATAL("unexpected witness {0}",
+                         context.insts().Get(witness_id));
         }
-      }
-      break;
-    }
-    case CARBON_KIND(SemIR::LookupImplWitness witness): {
+      };
       // If the witness is symbolic but has a self type that is a FacetType, it
       // can pull rewrite values from the self's facet type. If the access is
       // for one of those rewrites, evaluate to the RHS of the rewrite.
@@ -515,20 +519,19 @@ auto EvalConstantInst(Context& context, SemIR::InstId inst_id,
       // look for a rewrite constraint that provides the value for .Z1. But if
       // we don't find it, we try .X1 and .Self.
       llvm::SmallVector<SemIR::ImplWitnessAccess> access_qualifiers;
-      auto search_facet = witness.query_self_inst_id;
+      auto [search_facet, search_interface] =
+          destructure_witness(inst.witness_id);
       while (true) {
         auto const_id = TryFindValueInRewriteConstraints(
-            context, SemIR::LocId(inst_id), access_qualifiers,
-            witness.query_specific_interface_id, inst.index, search_facet);
+            context, SemIR::LocId(inst_id), access_qualifiers, search_interface,
+            inst.index, search_facet);
         if (const_id.has_value()) {
           return ConstantEvalResult::Existing(const_id);
         }
         if (auto access = context.insts().TryGetAs<SemIR::ImplWitnessAccess>(
                 search_facet)) {
-          auto witness = context.insts().GetAs<SemIR::LookupImplWitness>(
-              access->witness_id);
           access_qualifiers.push_back(*access);
-          search_facet = witness.query_self_inst_id;
+          search_facet = destructure_witness(access->witness_id).first;
         } else {
           break;
         }
