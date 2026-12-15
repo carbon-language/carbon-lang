@@ -566,3 +566,59 @@ constraint NZ(PeriodY: type) {
 fn F(generic T: Z where .Y = {} and .X = NZ(.Y), generic U: T.X) -> U.(Z.X) {
   return {};
 }
+
+// --- fail_todo_chain_of_two.carbon
+library "[[@TEST_NAME]]";
+
+interface Z { let Z1: type; let Z2: type; let Z3: type; }
+
+interface Tuple {}
+impl () as Tuple {}
+class C(T: Tuple) {}
+
+// - The `() == .Z1` verifies that we can see a designator in the constraint,
+//   even though `.Z1` could be replaced by `()`.
+// - The `C(.Z1)` verifies that we can see the value of .Z1 even though it
+//   comes through a chain of rewrites.
+// CHECK:STDERR:        ╭─┤ fail_todo_chain_of_two.carbon:[[@LINE+13]]:72
+// CHECK:STDERR:        │ class C(T: Tuple) {}
+// CHECK:STDERR:        ·         ────┬───
+// CHECK:STDERR:        ·             ╰──┤ initializing generic parameter `T` declared here
+// CHECK:STDERR:        ·                │ [InitializingGenericParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn F(generic _: Z where .Z1 = .Z2 and .Z2 = () and () == .Z1 and .Z3 = C(.Z1));
+// CHECK:STDERR:        ·                                                                        ━━━┳━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `.(Z.Z1)` into type implementing `Tuple`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(generic _: Z where .Z1 = .Z2 and .Z2 = () and () == .Z1 and .Z3 = C(.Z1));
+
+// --- fail_todo_chain_of_three.carbon
+library "[[@TEST_NAME]]";
+
+interface Z { let Z1: type; let Z2: type; let Z3: type; let Z4: type; }
+
+interface Tuple {}
+impl () as Tuple {}
+class C(T: Tuple) {}
+
+// - The `() == .Z1` verifies that we can see a designator in the constraint,
+//   even though `.Z1` could be replaced by `()`.
+// - The `C(.Z1)` verifies that we can see the value of .Z1 even though it
+//   comes through a chain of rewrites.
+// CHECK:STDERR:        ╭─┤ fail_todo_chain_of_three.carbon:[[@LINE+13]]:86
+// CHECK:STDERR:        │ class C(T: Tuple) {}
+// CHECK:STDERR:        ·         ────┬───
+// CHECK:STDERR:        ·             ╰──┤ initializing generic parameter `T` declared here
+// CHECK:STDERR:        ·                │ [InitializingGenericParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ ...here .Z1 = .Z2 and .Z2 = .Z3 and .Z3 = () and () == .Z1 and .Z4 = C(.Z1));
+// CHECK:STDERR:        ·                                                                      ━━━┳━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot convert type `.(Z.Z1)` into type implementing `Tuple`
+// CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(generic _: Z where .Z1 = .Z2 and .Z2 = .Z3 and .Z3 = () and () == .Z1 and .Z4 = C(.Z1));

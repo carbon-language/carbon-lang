@@ -252,8 +252,6 @@ impl forall [T: type, U: type] G(T) as Z(U) where .Z1 = {} and .Z2 = {} {}
 // The query `G(C) as Z(G(C))` is concrete so any lookups will result in a
 // final witness. Since the query is not done through `.Self` we find the
 // impl above, which poisons this impl.
-// TODO: We treat lookups for `G(C) as Z(G(C))` as symbolic and attach them
-// to this impl being declared which is incorrect.
 impl G(C) as Z(G(C)) where .Z1 = G(C).(Z(G(C)).Z2) and .Z2 = () {}
 
 // --- impl_lookups_in_declaration_find_own_impl_with_named_constraint.carbon
@@ -340,3 +338,38 @@ impl () as Tuple {}
 // to find a value for `.Z1` in the empty witness table for `Y`.
 impl forall [T: Z where .Z1 = ()] T as Y(Z where .Z1 = ())
   where .Self impls Z and .Self.(Z.Z1) impls Tuple {}
+
+// --- fail_rewrite_error_on_lhs.carbon
+library "[[@TEST_NAME]]";
+
+interface Y {
+  let Y1: type;
+}
+interface Z(T: type) {
+  let Z1: type;
+}
+class C(T: Y) {
+  // CHECK:STDERR:        ╭─┤ fail_rewrite_error_on_lhs.carbon:[[@LINE+14]]:9
+  // CHECK:STDERR: ->     │   alias A = Z(T.Y1) where .Z1 = ();
+  // CHECK:STDERR:        ·         ┳
+  // CHECK:STDERR:        ·         ┗━━┫ error: accessing member from impl before it has a defined value
+  // CHECK:STDERR:        ·            ┃        [ImplAccessMemberBeforeSet]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   alias B = C(Self).A;
+  // CHECK:STDERR:        ·             ────┬────
+  // CHECK:STDERR:        ·                 ╰──┤ in monomorphization of `C(() as Y)` here
+  // CHECK:STDERR:        ·                 │  │ [ResolvingSpecificHere]
+  // CHECK:STDERR:        ·                 ╰────┤ in completion of type `C(() as Y)` here
+  // CHECK:STDERR:        ·                      │ [InTypeCompletion]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  alias A = Z(T.Y1) where .Z1 = ();
+}
+impl () as Y {
+  // This instantiates the template `Z(Self.Y1) where .Z1 = ()`. But Y1 is
+  // not set yet, so the access evaluates to an error. That makes the type
+  // of the implied `.Self` in `.Z1` an error, which ultimately makes the
+  // LHS of the `.Z1 = ()` rewrite into an error.
+  alias B = C(Self).A;
+  where Y1 = ();
+}
