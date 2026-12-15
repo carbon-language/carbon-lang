@@ -18,8 +18,9 @@ namespace Carbon {
 
 // The value of a real literal token.
 //
-// This is either a dyadic fraction (mantissa * 2^exponent) or a decadic
-// fraction (mantissa * 10^exponent).
+// This is either a signed dyadic fraction (+/-mantissa * 2^exponent) or a
+// signed decadic fraction (+/-mantissa * 10^exponent), stored in
+// sign-magnitude form so that negative zero can be represented.
 //
 // These values are not canonicalized, because we don't expect them to repeat.
 // We use RealIds in SemIR::FloatLiteralValues, and this results in all real
@@ -27,24 +28,31 @@ namespace Carbon {
 // TODO: Address this by using a different representation in SemIR.
 struct Real : public Printable<Real> {
   auto Print(llvm::raw_ostream& output_stream) const -> void {
-    mantissa.print(output_stream, /*isSigned=*/true);
+    if (is_negative) {
+      output_stream << "-";
+    }
+    mantissa.print(output_stream, /*isSigned=*/false);
     output_stream << "*" << (is_decimal ? "10" : "2") << "^" << exponent;
   }
 
   // Prints this real value as a Carbon floating-point literal.
   auto PrintAsLiteral(llvm::raw_ostream& out) const -> void;
 
-  // The mantissa, represented as a signed integer.
+  // The mantissa, represented as an unsigned integer.
   llvm::APInt mantissa;
 
   // The exponent, represented as a signed integer.
   llvm::APInt exponent;
 
-  // If false, the value is mantissa * 2^exponent.
-  // If true, the value is mantissa * 10^exponent.
-  // TODO: This field increases Real from 32 bytes to 40 bytes. Consider
-  // changing how it's tracked for space savings.
+  // If false, the magnitude is mantissa * 2^exponent.
+  // If true, the magnitude is mantissa * 10^exponent.
+  // TODO: These bool fields increase Real from 32 bytes to 40 bytes. Consider
+  // changing how they're tracked for space savings.
   bool is_decimal;
+
+  // Whether the value is negative. Stored separately from `mantissa` so that
+  // negative zero can be represented.
+  bool is_negative = false;
 };
 
 // Corresponds to a float value represented by an APFloat. This is used for

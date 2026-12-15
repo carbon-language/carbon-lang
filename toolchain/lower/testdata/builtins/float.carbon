@@ -79,6 +79,32 @@ fn TestF64(a: f64, b: f64) -> f64 { return F64(a, b); }
 fn F128(a: f128, b: f128) -> f128 = "float.add";
 fn TestF128(a: f128, b: f128) -> f128 { return F128(a, b); }
 
+// --- neg_zero.carbon
+
+library "[[@TEST_NAME]]";
+
+fn NegateLiteral(a: Core.FloatLiteral) -> Core.FloatLiteral = "float.negate";
+
+fn TestNegZeroF64() -> f64 {
+  var a: f64 = NegateLiteral(0.0);
+  return a;
+}
+
+fn TestDoubleNegZeroF64() -> f64 {
+  var a: f64 = NegateLiteral(NegateLiteral(0.0));
+  return a;
+}
+
+fn TestNegZeroHexF64() -> f64 {
+  var a: f64 = NegateLiteral(0x0.0p0);
+  return a;
+}
+
+fn TestNegZeroF32() -> f32 {
+  var a: f32 = NegateLiteral(0.0);
+  return a;
+}
+
 // CHECK:STDOUT: ; ---
 // CHECK:STDOUT: ; ModuleID = 'basic.carbon'
 // CHECK:STDOUT: source_filename = "basic.carbon"
@@ -385,4 +411,84 @@ fn TestF128(a: f128, b: f128) -> f128 { return F128(a, b); }
 // CHECK:STDOUT: !266 = !DILocation(line: 14, column: 48, scope: !257)
 // CHECK:STDOUT: !267 = !DILocation(line: 14, column: 41, scope: !257)
 // CHECK:STDOUT: !268 = !{!258, !259}
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; ---
+// CHECK:STDOUT: ; ModuleID = 'neg_zero.carbon'
+// CHECK:STDOUT: source_filename = "neg_zero.carbon"
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define double @_CTestNegZeroF64.Main() #0 !dbg !273 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %a.var = alloca double, align 8, !dbg !276
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !276
+// CHECK:STDOUT:   store double -0.000000e+00, ptr %a.var, align 8, !dbg !276
+// CHECK:STDOUT:   %.loc8 = load double, ptr %a.var, align 8, !dbg !278
+// CHECK:STDOUT:   ret double %.loc8, !dbg !279
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define double @_CTestDoubleNegZeroF64.Main() #0 !dbg !280 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %a.var = alloca double, align 8, !dbg !283
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !283
+// CHECK:STDOUT:   store double 0.000000e+00, ptr %a.var, align 8, !dbg !283
+// CHECK:STDOUT:   %.loc13 = load double, ptr %a.var, align 8, !dbg !285
+// CHECK:STDOUT:   ret double %.loc13, !dbg !286
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define double @_CTestNegZeroHexF64.Main() #0 !dbg !287 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %a.var = alloca double, align 8, !dbg !290
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !290
+// CHECK:STDOUT:   store double -0.000000e+00, ptr %a.var, align 8, !dbg !290
+// CHECK:STDOUT:   %.loc18 = load double, ptr %a.var, align 8, !dbg !292
+// CHECK:STDOUT:   ret double %.loc18, !dbg !293
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nounwind
+// CHECK:STDOUT: define float @_CTestNegZeroF32.Main() #0 !dbg !294 {
+// CHECK:STDOUT: entry:
+// CHECK:STDOUT:   %a.var = alloca float, align 4, !dbg !297
+// CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !297
+// CHECK:STDOUT:   store float -0.000000e+00, ptr %a.var, align 4, !dbg !297
+// CHECK:STDOUT:   %.loc23 = load float, ptr %a.var, align 4, !dbg !299
+// CHECK:STDOUT:   ret float %.loc23, !dbg !300
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
+// CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
+// CHECK:STDOUT:
+// CHECK:STDOUT: ; uselistorder directives
+// CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 3, 2, 1, 0 }
+// CHECK:STDOUT:
+// CHECK:STDOUT: attributes #0 = { nounwind }
+// CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
+// CHECK:STDOUT:
+// CHECK:STDOUT: !llvm.dbg.cu = !{!270}
+// CHECK:STDOUT: !llvm.module.flags = !{!2, !3}
+// CHECK:STDOUT:
+// CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
+// CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
+// CHECK:STDOUT: !37 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
+// CHECK:STDOUT: !269 = !DIFile(filename: "neg_zero.carbon", directory: "")
+// CHECK:STDOUT: !270 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !269, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
+// CHECK:STDOUT: !271 = !{!37}
+// CHECK:STDOUT: !272 = !DISubroutineType(types: !271)
+// CHECK:STDOUT: !273 = distinct !DISubprogram(name: "TestNegZeroF64", linkageName: "_CTestNegZeroF64.Main", scope: null, file: !269, line: 6, type: !272, spFlags: DISPFlagDefinition, unit: !270)
+// CHECK:STDOUT: !276 = !DILocation(line: 7, column: 3, scope: !273)
+// CHECK:STDOUT: !278 = !DILocation(line: 8, column: 10, scope: !273)
+// CHECK:STDOUT: !279 = !DILocation(line: 8, column: 3, scope: !273)
+// CHECK:STDOUT: !280 = distinct !DISubprogram(name: "TestDoubleNegZeroF64", linkageName: "_CTestDoubleNegZeroF64.Main", scope: null, file: !269, line: 11, type: !272, spFlags: DISPFlagDefinition, unit: !270)
+// CHECK:STDOUT: !283 = !DILocation(line: 12, column: 3, scope: !280)
+// CHECK:STDOUT: !285 = !DILocation(line: 13, column: 10, scope: !280)
+// CHECK:STDOUT: !286 = !DILocation(line: 13, column: 3, scope: !280)
+// CHECK:STDOUT: !287 = distinct !DISubprogram(name: "TestNegZeroHexF64", linkageName: "_CTestNegZeroHexF64.Main", scope: null, file: !269, line: 16, type: !272, spFlags: DISPFlagDefinition, unit: !270)
+// CHECK:STDOUT: !290 = !DILocation(line: 17, column: 3, scope: !287)
+// CHECK:STDOUT: !292 = !DILocation(line: 18, column: 10, scope: !287)
+// CHECK:STDOUT: !293 = !DILocation(line: 18, column: 3, scope: !287)
+// CHECK:STDOUT: !294 = distinct !DISubprogram(name: "TestNegZeroF32", linkageName: "_CTestNegZeroF32.Main", scope: null, file: !269, line: 21, type: !272, spFlags: DISPFlagDefinition, unit: !270)
+// CHECK:STDOUT: !297 = !DILocation(line: 22, column: 3, scope: !294)
+// CHECK:STDOUT: !299 = !DILocation(line: 23, column: 10, scope: !294)
+// CHECK:STDOUT: !300 = !DILocation(line: 23, column: 3, scope: !294)
 // CHECK:STDOUT:

@@ -1345,12 +1345,22 @@ static auto RealToAPFloat(Context& context, RealId real_id,
                           const llvm::fltSemantics& semantics,
                           llvm::APFloat::opStatus* status = nullptr)
     -> llvm::APFloat {
-  auto real_value = context.sem_ir().reals().Get(real_id);
+  const auto& real_value = context.sem_ir().reals().Get(real_id);
+
+  if (real_value.mantissa.isZero()) {
+    if (status) {
+      *status = llvm::APFloat::opOK;
+    }
+    return llvm::APFloat::getZero(semantics, real_value.is_negative);
+  }
 
   // Convert the real value to a string.
   llvm::SmallString<64> str;
+  if (real_value.is_negative) {
+    str += '-';
+  }
   real_value.mantissa.toString(str, real_value.is_decimal ? 10 : 16,
-                               /*signed=*/true, /*formatAsCLiteral=*/true);
+                               /*Signed=*/false, /*formatAsCLiteral=*/true);
   str += real_value.is_decimal ? "e" : "p";
   real_value.exponent.toStringSigned(str);
 
@@ -1461,11 +1471,13 @@ static auto PerformIntToFloatConvert(Context& context, SemIR::LocId loc_id,
 
   if (!dest_float_type) {
     // Target is Core.FloatLiteral, which is always exact.
-    llvm::APInt mantissa = op_val;
+    bool is_negative = src_is_signed && op_val.isNegative();
+    llvm::APInt mantissa = is_negative ? -op_val : op_val;
     return MakeFloatLiteralResult(
-        context, Real{.mantissa = mantissa,
+        context, Real{.mantissa = std::move(mantissa),
                       .exponent = llvm::APInt(32, 0, /*isSigned=*/true),
-                      .is_decimal = true});
+                      .is_decimal = true,
+                      .is_negative = is_negative});
   }
 
   llvm::APFloat ap_float(dest_float_type->float_kind.Semantics());
@@ -1580,7 +1592,8 @@ static auto ConvertRealLiteralToInt(Context& context, SemIR::LocId loc_id,
   // Sized bounds check: prevent constructing an APInt with a huge number of
   // digits if it's way larger than the destination type.
   if (bit_width_id.has_value()) {
-    if (context.ints().Get(bit_width_id).ult(bounds.lower_bound)) {
+    if ((!dest_is_signed && real_val.is_negative && bounds.lower_bound > 0) ||
+        context.ints().Get(bit_width_id).ult(bounds.lower_bound)) {
       return DiagnoseRealLiteralTooLarge(context, loc_id, real_id,
                                          dest_type_id);
     }
@@ -1604,19 +1617,19 @@ static auto ConvertRealLiteralToInt(Context& context, SemIR::LocId loc_id,
   // If the exponent is positive, base^exponent cannot be larger than the result
   // size. If it's negative, base^exponent can't be *much* larger than the
   // mantissa or we'd have computed a lower bound of 0 bits and bailed out.
-  CARBON_CHECK(exponent_upper_bound <=
-               std::max<unsigned>(mantissa.getSignificantBits() * 2,
-                                  bounds.upper_bound));
+  CARBON_CHECK(
+      exponent_upper_bound <=
+      std::max<unsigned>(mantissa.getActiveBits() * 2, bounds.upper_bound));
 
   // Compute a bit-width in which we can safely compute the result. We need
   // enough space to store the mantissa, base^exponent, the result and a sign
   // bit, and the number 10 (4 bits).
   unsigned calc_width =
-      std::max({mantissa.getSignificantBits(), exponent_upper_bound,
+      std::max({mantissa.getActiveBits(), exponent_upper_bound,
                 static_cast<unsigned>(bounds.upper_bound + 1), 4U});
 
-  // Compute the integer result.
-  llvm::APInt integer_val = mantissa.sextOrTrunc(calc_width);
+  // Compute the unsigned magnitude of the truncated integer result.
+  llvm::APInt integer_val = mantissa.zextOrTrunc(calc_width);
   if (!real_val.is_decimal) {
     // Binary exponent (mantissa * 2^exponent).
     if (!exponent.isNegative()) {
@@ -1635,10 +1648,20 @@ static auto ConvertRealLiteralToInt(Context& context, SemIR::LocId loc_id,
     }
   }
 
+  if (real_val.is_negative && !integer_val.isZero()) {
+    if (!dest_is_signed) {
+      return DiagnoseRealLiteralTooLarge(context, loc_id, real_id,
+                                         dest_type_id);
+    }
+    integer_val.negate();
+  }
+
   // If the target type is sized, check the final value fits in the type.
   if (bit_width_id.has_value()) {
     unsigned dest_width = context.ints().Get(bit_width_id).getZExtValue();
-    if (integer_val.getActiveBits() > dest_width - dest_is_signed) {
+    unsigned required_bits = dest_is_signed ? integer_val.getSignificantBits()
+                                            : integer_val.getActiveBits();
+    if (required_bits > dest_width) {
       return DiagnoseRealLiteralTooLarge(context, loc_id, real_id,
                                          dest_type_id);
     }
@@ -2076,11 +2099,7 @@ static auto PerformBuiltinIntComparison(Context& context,
 }
 
 static auto NegateRealLiteral(Real val) -> Real {
-  // Check if negation would overflow.
-  if (val.mantissa.isMinSignedValue()) {
-    val.mantissa = val.mantissa.sext(val.mantissa.getBitWidth() + 1);
-  }
-  val.mantissa.negate();
+  val.is_negative = !val.is_negative;
   return val;
 }
 
@@ -2107,24 +2126,17 @@ static auto PerformBuiltinUnaryFloatOp(Context& context,
   return MakeFloatResult(context, op.type_id, std::move(op_val));
 }
 
-// Adds two APInts handling overflow by growing result.
-// Assumes lhs and rhs have same bit width.
+// Adds two unsigned APInts handling overflow by growing the result.
+// Assumes lhs and rhs have the same bit width.
 static auto OverflowAdd(const llvm::APInt& lhs, const llvm::APInt& rhs)
     -> llvm::APInt {
   CARBON_CHECK(lhs.getBitWidth() == rhs.getBitWidth());
-  bool is_negative = lhs.isNegative();
-
   bool overflow = false;
-  llvm::APInt result = lhs.sadd_ov(rhs, overflow);
+  llvm::APInt result = lhs.uadd_ov(rhs, overflow);
   if (overflow) {
     unsigned old_width = lhs.getBitWidth();
-    unsigned new_width = old_width + 1;
-    result = result.zext(new_width);
-    if (is_negative) {
-      // For positive value overflow, zero-extension is sufficient, for negative
-      // overflow we need to re-apply the dropped sign bits.
-      result.setBits(old_width, new_width);
-    }
+    result = result.zext(old_width + 1);
+    result.setBit(old_width);
   }
   return result;
 }
@@ -2149,16 +2161,17 @@ static auto TryGetFactoredExponent(const Real& real)
   };
 }
 
-// Constructs a Real from mantissa and factored exponent.
+// Constructs a Real from mantissa, factored exponent, and sign.
 static auto RecombineFactoredExponent(llvm::APInt mantissa,
-                                      const FactoredExponent& exponent)
-    -> Real {
+                                      const FactoredExponent& exponent,
+                                      bool is_negative) -> Real {
   CARBON_CHECK(exponent.fives == exponent.twos || exponent.fives == 0,
                "exponent must by dyadic or decadic");
   return {
-      .mantissa = mantissa,
+      .mantissa = std::move(mantissa),
       .exponent = llvm::APInt(32, exponent.twos, /*isSigned=*/true),
       .is_decimal = exponent.fives == exponent.twos,
+      .is_negative = is_negative,
   };
 }
 
@@ -2214,13 +2227,13 @@ static auto EstimateBitsForExponent(const FactoredExponent& exponent) -> int {
          exponent.twos;
 }
 
-// Multiplies factored exponent with provided APInt sign, result is sign
-// extended to `bit_width`.
+// Multiplies factored exponent with provided unsigned APInt, zero-extending
+// the result to `bit_width`.
 static auto ApplyFactoredExponent(const FactoredExponent& exponent,
                                   const llvm::APInt& mantissa,
                                   unsigned bit_width) -> llvm::APInt {
   CARBON_CHECK(exponent.twos >= 0 && exponent.fives >= 0);
-  auto result = mantissa.sextOrTrunc(bit_width);
+  auto result = mantissa.zextOrTrunc(bit_width);
   if (exponent.twos > 0) {
     result <<= exponent.twos;
   }
@@ -2246,7 +2259,7 @@ static auto TryAddRealLiterals(const Real& lhs, const Real& rhs)
 
   // Find an exponent we can convert both lhs and rhs to.
   auto common_exponent = FindCommonExponent(*lhs_exponent, *rhs_exponent);
-  // Find change to mantisssa (in form of factored exponents) so that lhs and
+  // Find change to mantissa (in form of factored exponents) so that lhs and
   // rhs have desired exponent.
   auto lhs_exponent_delta =
       ComputeExponentDelta(*lhs_exponent, common_exponent);
@@ -2256,9 +2269,9 @@ static auto TryAddRealLiterals(const Real& lhs, const Real& rhs)
   // Assume no overflow during addition, OverflowAdd will grow final result if
   // necessary.
   auto bit_width = std::max({
-      lhs.mantissa.getSignificantBits() +
+      lhs.mantissa.getActiveBits() +
           EstimateBitsForExponent(lhs_exponent_delta),
-      rhs.mantissa.getSignificantBits() +
+      rhs.mantissa.getActiveBits() +
           EstimateBitsForExponent(rhs_exponent_delta),
       static_cast<unsigned>(IntStore::MinAPWidth),
   });
@@ -2271,8 +2284,21 @@ static auto TryAddRealLiterals(const Real& lhs, const Real& rhs)
       ApplyFactoredExponent(lhs_exponent_delta, lhs.mantissa, bit_width);
   auto rhs_mantissa =
       ApplyFactoredExponent(rhs_exponent_delta, rhs.mantissa, bit_width);
-  return RecombineFactoredExponent(OverflowAdd(lhs_mantissa, rhs_mantissa),
-                                   common_exponent);
+  if (lhs.is_negative == rhs.is_negative) {
+    return RecombineFactoredExponent(OverflowAdd(lhs_mantissa, rhs_mantissa),
+                                     common_exponent, lhs.is_negative);
+  }
+  if (lhs_mantissa.ugt(rhs_mantissa)) {
+    return RecombineFactoredExponent(lhs_mantissa - rhs_mantissa,
+                                     common_exponent, lhs.is_negative);
+  }
+  if (rhs_mantissa.ugt(lhs_mantissa)) {
+    return RecombineFactoredExponent(rhs_mantissa - lhs_mantissa,
+                                     common_exponent, rhs.is_negative);
+  }
+  // Exact cancellation produces positive zero per IEEE 754 round-to-nearest.
+  return RecombineFactoredExponent(llvm::APInt(IntStore::MinAPWidth, 0),
+                                   common_exponent, /*is_negative=*/false);
 }
 
 // Performs a builtin binary real -> real operation.

@@ -15,11 +15,12 @@
 namespace Carbon {
 namespace {
 
-auto FormatAsLiteral(int64_t mantissa, int64_t exponent, bool is_decimal)
-    -> std::string {
-  Real real{.mantissa = llvm::APInt(64, mantissa, /*isSigned=*/true),
+auto FormatAsLiteral(uint64_t mantissa, int64_t exponent, bool is_decimal,
+                     bool is_negative = false) -> std::string {
+  Real real{.mantissa = llvm::APInt(64, mantissa),
             .exponent = llvm::APInt(64, exponent, /*isSigned=*/true),
-            .is_decimal = is_decimal};
+            .is_decimal = is_decimal,
+            .is_negative = is_negative};
   RawStringOstream out;
   real.PrintAsLiteral(out);
   return out.TakeStr();
@@ -32,6 +33,12 @@ TEST(ValueIdsTest, RealPrintAsLiteralZero) {
   EXPECT_EQ(FormatAsLiteral(0, 0, false), "0x0.0");
   EXPECT_EQ(FormatAsLiteral(0, 100, false), "0x0.0");
   EXPECT_EQ(FormatAsLiteral(0, -100, false), "0x0.0");
+  EXPECT_EQ(FormatAsLiteral(0, 0, true, /*is_negative=*/true), "-0.0");
+  EXPECT_EQ(FormatAsLiteral(0, 100, true, /*is_negative=*/true), "-0.0");
+  EXPECT_EQ(FormatAsLiteral(0, -100, true, /*is_negative=*/true), "-0.0");
+  EXPECT_EQ(FormatAsLiteral(0, 0, false, /*is_negative=*/true), "-0x0.0");
+  EXPECT_EQ(FormatAsLiteral(0, 100, false, /*is_negative=*/true), "-0x0.0");
+  EXPECT_EQ(FormatAsLiteral(0, -100, false, /*is_negative=*/true), "-0x0.0");
 }
 
 TEST(ValueIdsTest, RealPrintAsLiteralDecimalFixedPoint) {
@@ -42,7 +49,7 @@ TEST(ValueIdsTest, RealPrintAsLiteralDecimalFixedPoint) {
   EXPECT_EQ(FormatAsLiteral(800, -1, true), "80.0");
   EXPECT_EQ(FormatAsLiteral(150, -2, true), "1.5");
   EXPECT_EQ(FormatAsLiteral(42, 0, true), "42.0");
-  EXPECT_EQ(FormatAsLiteral(-15, -1, true), "-1.5");
+  EXPECT_EQ(FormatAsLiteral(15, -1, true, /*is_negative=*/true), "-1.5");
 }
 
 TEST(ValueIdsTest, RealPrintAsLiteralDecimalScientific) {
@@ -51,7 +58,8 @@ TEST(ValueIdsTest, RealPrintAsLiteralDecimalScientific) {
   EXPECT_EQ(FormatAsLiteral(10, -9, true), "1.0e-8");
   EXPECT_EQ(FormatAsLiteral(12345, 10, true), "1.2345e14");
   EXPECT_EQ(FormatAsLiteral(123400, 10, true), "1.234e15");
-  EXPECT_EQ(FormatAsLiteral(-12345, -20, true), "-1.2345e-16");
+  EXPECT_EQ(FormatAsLiteral(12345, -20, true, /*is_negative=*/true),
+            "-1.2345e-16");
 }
 
 TEST(ValueIdsTest, RealPrintAsLiteralHexFixedPoint) {
@@ -59,7 +67,7 @@ TEST(ValueIdsTest, RealPrintAsLiteralHexFixedPoint) {
   EXPECT_EQ(FormatAsLiteral(0x8, -4, false), "0x0.8");
   EXPECT_EQ(FormatAsLiteral(0x10, -4, false), "0x1.0");
   EXPECT_EQ(FormatAsLiteral(0x10, 0, false), "0x10.0");
-  EXPECT_EQ(FormatAsLiteral(-0x18, -4, false), "-0x1.8");
+  EXPECT_EQ(FormatAsLiteral(0x18, -4, false, /*is_negative=*/true), "-0x1.8");
   // Non-multiple-of-4 binary exponents aligned into fixed-point hex.
   EXPECT_EQ(FormatAsLiteral(0x18, -1, false), "0xC.0");
   EXPECT_EQ(FormatAsLiteral(0x18, -5, false), "0x0.C");
@@ -82,7 +90,8 @@ TEST(ValueIdsTest, RealPrintAsLiteralHexScientific) {
   EXPECT_EQ(FormatAsLiteral(0xABC, -28, false), "0xA.BCp-20");
   EXPECT_EQ(FormatAsLiteral(0x1FFFFFFFFFFFFF, 971, false),
             "0x1.FFFFFFFFFFFFFp1023");
-  EXPECT_EQ(FormatAsLiteral(-0xABC, -28, false), "-0xA.BCp-20");
+  EXPECT_EQ(FormatAsLiteral(0xABC, -28, false, /*is_negative=*/true),
+            "-0xA.BCp-20");
 }
 
 TEST(ValueIdsTest, RealPrintAsLiteralExtremeValues) {
@@ -90,10 +99,14 @@ TEST(ValueIdsTest, RealPrintAsLiteralExtremeValues) {
             "1.23e9223372036854775809");
   EXPECT_EQ(FormatAsLiteral(123, std::numeric_limits<int64_t>::min(), true),
             "1.23e-9223372036854775806");
-  EXPECT_EQ(FormatAsLiteral(std::numeric_limits<int64_t>::min(), 0, true),
+  EXPECT_EQ(FormatAsLiteral(uint64_t{1} << 63, 0, true, /*is_negative=*/true),
             "-9223372036854775808.0");
-  EXPECT_EQ(FormatAsLiteral(std::numeric_limits<int64_t>::min(), -1, false),
+  EXPECT_EQ(FormatAsLiteral(uint64_t{1} << 63, -1, false, /*is_negative=*/true),
             "-0x4000000000000000.0");
+  EXPECT_EQ(FormatAsLiteral(std::numeric_limits<uint64_t>::max(), 0, true),
+            "18446744073709551615.0");
+  EXPECT_EQ(FormatAsLiteral(std::numeric_limits<uint64_t>::max(), -4, false),
+            "0xFFFFFFFFFFFFFFF.F");
 }
 
 }  // namespace

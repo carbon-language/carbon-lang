@@ -1734,7 +1734,10 @@ auto Formatter::FormatArg(ExprRegionId id) -> void {
 auto Formatter::FormatArg(RealId id) -> void {
   // TODO: Format with a `.` when the exponent is near zero.
   const auto& real = sem_ir_->reals().Get(id);
-  real.mantissa.print(out(), /*isSigned=*/true);
+  if (real.is_negative) {
+    out() << '-';
+  }
+  real.mantissa.print(out(), /*isSigned=*/false);
   out() << (real.is_decimal ? 'e' : 'p') << real.exponent;
 }
 

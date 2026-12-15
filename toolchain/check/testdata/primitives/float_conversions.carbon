@@ -19,10 +19,36 @@ fn Test[T: type](generic N: T) -> Expect(N) { return {}; }
 // --- literal_conversions.carbon
 library "[[@TEST_NAME]]";
 
+import library "test_helpers";
+
 let _: f32 = 1.25;
 
 let _: Core.FloatLiteral = 42;
 let _: Core.IntLiteral = 42.0 unsafe as Core.IntLiteral;
+
+fn TestF64(generic N: f64) -> Expect(N) { return {}; }
+
+fn TestNegZero() {
+  var a: f64 = -0.0;
+  let _: f64 = a;
+
+  // Verify implicit conversion preserves the sign of zero.
+  TestF64(-0.0) as Expect(-(0.0 as f64));
+  TestF64(-0x0.0p0) as Expect(-(0.0 as f64));
+  TestF64(-(-0.0)) as Expect(0.0 as f64);
+  TestF64(-0) as Expect(0.0 as f64);
+
+  Test(-0.0 as f64) as Expect(-(0.0 as f64));
+  Test(-0.0 as f32) as Expect(-(0.0 as f32));
+  Test(-0x0.0p0 as f64) as Expect(-(0.0 as f64));
+  Test(-(-0.0) as f64) as Expect(0.0 as f64);
+  Test((-0.0 + -0.0) as f64) as Expect(-(0.0 as f64));
+  Test((-0.0 - 0.0) as f64) as Expect(-(0.0 as f64));
+  Test((-0.0 + 0.0) as f64) as Expect(0.0 as f64);
+  Test((0.0 + -0.0) as f64) as Expect(0.0 as f64);
+  Test((-0.0 - -0.0) as f64) as Expect(0.0 as f64);
+  Test(-0 as f64) as Expect(0.0 as f64);
+}
 
 // --- int_to_float.carbon
 library "[[@TEST_NAME]]";
@@ -91,10 +117,12 @@ fn F() {
 
   Test(42.0 unsafe as u32) as Expect(42 as u32);
 
-  // Negative float to signed integer.
-  // TODO: Also test converting a negative float literal once they are
-  // supported.
+  // Negative float and float literal to signed integer.
   Test(-(1.99 as f64) unsafe as i8) as Expect(-1 as i8);
+  Test(-1.99 unsafe as i8) as Expect(-1 as i8);
+  Test(-0.0 unsafe as i32) as Expect(0 as i32);
+  Test(-0.0 unsafe as u32) as Expect(0 as u32);
+  Test(-123.45 unsafe as Core.IntLiteral) as Expect(-123);
 
   // Float literal to int literal.
   Test(123.45 unsafe as Core.IntLiteral) as Expect(123);

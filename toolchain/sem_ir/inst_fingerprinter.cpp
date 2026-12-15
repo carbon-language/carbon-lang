@@ -87,7 +87,7 @@ class HashFingerprintStore {
 
   auto AddInteger(uint64_t value) -> void { contents_.push_back(value); }
 
-  auto AddAPInt(const llvm::APInt& value) -> void {
+  auto AddAPInt(const llvm::APInt& value, bool /*is_signed*/) -> void {
     contents_.push_back(value.getBitWidth());
     contents_.append(value.getRawData(),
                      value.getRawData() + value.getNumWords());
@@ -189,9 +189,8 @@ class StringFingerprintStore {
     contents_.push_back(SaveString(std::to_string(value)));
   }
 
-  auto AddAPInt(const llvm::APInt& value) -> void {
-    contents_.push_back(
-        SaveString(llvm::toString(value, 10, /*isSigned=*/true)));
+  auto AddAPInt(const llvm::APInt& value, bool is_signed) -> void {
+    contents_.push_back(SaveString(llvm::toString(value, 10, is_signed)));
   }
 
  private:
@@ -614,7 +613,9 @@ struct Worklist {
     Add(specific_constraint.specific_id);
   }
 
-  auto Add(const llvm::APInt& value) -> void { store->AddAPInt(value); }
+  auto Add(const llvm::APInt& value, bool is_signed = true) -> void {
+    store->AddAPInt(value, is_signed);
+  }
 
   auto Add(IntId int_id) -> void { Add(sem_ir->ints().Get(int_id)); }
 
@@ -624,9 +625,10 @@ struct Worklist {
 
   auto Add(RealId real_id) -> void {
     const auto& real = sem_ir->reals().Get(real_id);
-    Add(real.mantissa);
-    Add(real.exponent);
+    Add(real.mantissa, /*is_signed=*/false);
+    Add(real.exponent, /*is_signed=*/true);
     AddInteger(real.is_decimal);
+    AddInteger(real.is_negative);
   }
 
   auto Add(PackageNameId package_id) -> void {
