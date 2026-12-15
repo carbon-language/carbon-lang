@@ -638,7 +638,7 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   %s.patt: %pattern_type.0f5 = value_binding_pattern s [concrete]
 // CHECK:STDOUT:   %TakesLValue.cpp_overload_set.type: type = cpp_overload_set_type @TakesLValue.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %TakesLValue.cpp_overload_set.value: %TakesLValue.cpp_overload_set.type = cpp_overload_set_value @TakesLValue.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %const: type = const_type %S [concrete]
+// CHECK:STDOUT:   %const.10e: type = const_type %S [concrete]
 // CHECK:STDOUT:   %T.ed0: type = class_type @T [concrete]
 // CHECK:STDOUT:   %pattern_type.5f6: type = pattern_type %T.ed0 [concrete]
 // CHECK:STDOUT:   %t.patt: %pattern_type.5f6 = ref_binding_pattern t [concrete]
@@ -705,9 +705,9 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   %s.ref.loc40: %S = name_ref s, %s
 // CHECK:STDOUT:   %Cpp.ref.loc40_30: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %S.ref.loc40: type = name_ref S, imports.%S.decl [concrete = constants.%S]
-// CHECK:STDOUT:   %const.loc40: type = const_type %S.ref.loc40 [concrete = constants.%const]
-// CHECK:STDOUT:   %.loc40_21.1: %const = as_compatible %s.ref.loc40
-// CHECK:STDOUT:   %.loc40_21.2: %const = converted %s.ref.loc40, %.loc40_21.1
+// CHECK:STDOUT:   %const.loc40: type = const_type %S.ref.loc40 [concrete = constants.%const.10e]
+// CHECK:STDOUT:   %.loc40_21.1: %const.10e = as_compatible %s.ref.loc40
+// CHECK:STDOUT:   %.loc40_21.2: %const.10e = converted %s.ref.loc40, %.loc40_21.1
 // CHECK:STDOUT:   %t.var: ref %T.ed0 = var_storage %t.var_patt
 // CHECK:STDOUT:   %DefaultOrUnformed.facet.loc42: %DefaultOrUnformed.type = facet_value constants.%T.ed0, (constants.%DefaultOrUnformed.impl_witness.c97) [concrete = constants.%DefaultOrUnformed.facet.561]
 // CHECK:STDOUT:   %.loc42_15.1: %DefaultOrUnformed.type = converted constants.%T.ed0, %DefaultOrUnformed.facet.loc42 [concrete = constants.%DefaultOrUnformed.facet.561]
@@ -752,9 +752,9 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   %u.ref: ref %S = name_ref u, %u
 // CHECK:STDOUT:   %Cpp.ref.loc74_30: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %S.ref.loc74: type = name_ref S, imports.%S.decl [concrete = constants.%S]
-// CHECK:STDOUT:   %const.loc74: type = const_type %S.ref.loc74 [concrete = constants.%const]
-// CHECK:STDOUT:   %.loc74_21.1: ref %const = as_compatible %u.ref
-// CHECK:STDOUT:   %.loc74_21.2: ref %const = converted %u.ref, %.loc74_21.1
+// CHECK:STDOUT:   %const.loc74: type = const_type %S.ref.loc74 [concrete = constants.%const.10e]
+// CHECK:STDOUT:   %.loc74_21.1: ref %const.10e = as_compatible %u.ref
+// CHECK:STDOUT:   %.loc74_21.2: ref %const.10e = converted %u.ref, %.loc74_21.1
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -839,8 +839,8 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   %DefaultOrUnformed.facet.561: %DefaultOrUnformed.type = facet_value %T.ed0, (%DefaultOrUnformed.impl_witness.c97) [concrete]
 // CHECK:STDOUT:   %empty_struct.a40: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %S.val: %S = struct_value () [concrete]
-// CHECK:STDOUT:   %const: type = const_type %S [concrete]
-// CHECK:STDOUT:   %empty_struct.674: %const = struct_value () [concrete]
+// CHECK:STDOUT:   %const.10e: type = const_type %S [concrete]
+// CHECK:STDOUT:   %empty_struct.674: %const.10e = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -911,9 +911,9 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   %.loc56_23: init %S = converted %.loc56_21.1, %.loc56_21.3 [concrete = constants.%S.val]
 // CHECK:STDOUT:   %Cpp.ref.loc56_42: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %S.ref.loc56_45: type = name_ref S, imports.%S.decl [concrete = constants.%S]
-// CHECK:STDOUT:   %const: type = const_type %S.ref.loc56_45 [concrete = constants.%const]
-// CHECK:STDOUT:   %.loc56_33.1: init %const = as_compatible %.loc56_23 [concrete = constants.%empty_struct.674]
-// CHECK:STDOUT:   %.loc56_33.2: init %const = converted %.loc56_23, %.loc56_33.1 [concrete = constants.%empty_struct.674]
+// CHECK:STDOUT:   %const: type = const_type %S.ref.loc56_45 [concrete = constants.%const.10e]
+// CHECK:STDOUT:   %.loc56_33.1: init %const.10e = as_compatible %.loc56_23 [concrete = constants.%empty_struct.674]
+// CHECK:STDOUT:   %.loc56_33.2: init %const.10e = converted %.loc56_23, %.loc56_33.1 [concrete = constants.%empty_struct.674]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -931,8 +931,8 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   %S.val: %S = struct_value () [concrete]
 // CHECK:STDOUT:   %TakesConstLValue.cpp_overload_set.type: type = cpp_overload_set_type @TakesConstLValue.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %TakesConstLValue.cpp_overload_set.value: %TakesConstLValue.cpp_overload_set.type = cpp_overload_set_value @TakesConstLValue.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %const: type = const_type %S [concrete]
-// CHECK:STDOUT:   %ptr.711: type = ptr_type %const [concrete]
+// CHECK:STDOUT:   %const.10e: type = const_type %S [concrete]
+// CHECK:STDOUT:   %ptr.711: type = ptr_type %const.10e [concrete]
 // CHECK:STDOUT:   %TakesConstLValue__carbon_thunk.type: type = fn_type @TakesConstLValue__carbon_thunk [concrete]
 // CHECK:STDOUT:   %TakesConstLValue__carbon_thunk: %TakesConstLValue__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.037: type = ptr_type %S [concrete]
@@ -974,9 +974,9 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   %s.ref.loc9: ref %S = name_ref s, %s
 // CHECK:STDOUT:   %Cpp.ref.loc9_35: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %S.ref.loc9: type = name_ref S, imports.%S.decl [concrete = constants.%S]
-// CHECK:STDOUT:   %const: type = const_type %S.ref.loc9 [concrete = constants.%const]
-// CHECK:STDOUT:   %.loc9_26.1: ref %const = as_compatible %s.ref.loc9
-// CHECK:STDOUT:   %.loc9_26.2: ref %const = converted %s.ref.loc9, %.loc9_26.1
+// CHECK:STDOUT:   %const: type = const_type %S.ref.loc9 [concrete = constants.%const.10e]
+// CHECK:STDOUT:   %.loc9_26.1: ref %const.10e = as_compatible %s.ref.loc9
+// CHECK:STDOUT:   %.loc9_26.2: ref %const.10e = converted %s.ref.loc9, %.loc9_26.1
 // CHECK:STDOUT:   %.loc9_26.3: ref %S = as_compatible %.loc9_26.2
 // CHECK:STDOUT:   %.loc9_26.4: ref %S = converted %.loc9_26.2, %.loc9_26.3
 // CHECK:STDOUT:   %.loc9_26.5: %S = acquire_value %.loc9_26.4
@@ -1011,8 +1011,8 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   %.a94: ref %S = temporary invalid, %S.val [concrete]
 // CHECK:STDOUT:   %TakesConstLValue.cpp_overload_set.type: type = cpp_overload_set_type @TakesConstLValue.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %TakesConstLValue.cpp_overload_set.value: %TakesConstLValue.cpp_overload_set.type = cpp_overload_set_value @TakesConstLValue.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %const: type = const_type %S [concrete]
-// CHECK:STDOUT:   %ptr.711: type = ptr_type %const [concrete]
+// CHECK:STDOUT:   %const.10e: type = const_type %S [concrete]
+// CHECK:STDOUT:   %ptr.711: type = ptr_type %const.10e [concrete]
 // CHECK:STDOUT:   %TakesConstLValue__carbon_thunk.type: type = fn_type @TakesConstLValue__carbon_thunk [concrete]
 // CHECK:STDOUT:   %TakesConstLValue__carbon_thunk: %TakesConstLValue__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.037: type = ptr_type %S [concrete]
@@ -1062,9 +1062,9 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   %s.ref.loc11: %S = name_ref s, %s
 // CHECK:STDOUT:   %Cpp.ref.loc11_35: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %S.ref.loc11: type = name_ref S, imports.%S.decl [concrete = constants.%S]
-// CHECK:STDOUT:   %const: type = const_type %S.ref.loc11 [concrete = constants.%const]
-// CHECK:STDOUT:   %.loc11_26.1: %const = as_compatible %s.ref.loc11
-// CHECK:STDOUT:   %.loc11_26.2: %const = converted %s.ref.loc11, %.loc11_26.1
+// CHECK:STDOUT:   %const: type = const_type %S.ref.loc11 [concrete = constants.%const.10e]
+// CHECK:STDOUT:   %.loc11_26.1: %const.10e = as_compatible %s.ref.loc11
+// CHECK:STDOUT:   %.loc11_26.2: %const.10e = converted %s.ref.loc11, %.loc11_26.1
 // CHECK:STDOUT:   %.loc11_26.3: %S = as_compatible %.loc11_26.2
 // CHECK:STDOUT:   %.loc11_26.4: %S = converted %.loc11_26.2, %.loc11_26.3
 // CHECK:STDOUT:   %.loc11_26.5: ref %S = value_as_ref %.loc11_26.4
@@ -1354,8 +1354,8 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   %Make: %Make.type = struct_value () [concrete]
 // CHECK:STDOUT:   %TakeAnything_ExpectConstRRef.cpp_overload_set.type: type = cpp_overload_set_type @TakeAnything_ExpectConstRRef.cpp_overload_set [concrete]
 // CHECK:STDOUT:   %TakeAnything_ExpectConstRRef.cpp_overload_set.value: %TakeAnything_ExpectConstRRef.cpp_overload_set.type = cpp_overload_set_value @TakeAnything_ExpectConstRRef.cpp_overload_set [concrete]
-// CHECK:STDOUT:   %const: type = const_type %X [concrete]
-// CHECK:STDOUT:   %ptr.faf: type = ptr_type %const [concrete]
+// CHECK:STDOUT:   %const.435: type = const_type %X [concrete]
+// CHECK:STDOUT:   %ptr.faf: type = ptr_type %const.435 [concrete]
 // CHECK:STDOUT:   %TakeAnything_ExpectConstRRef__carbon_thunk.type: type = fn_type @TakeAnything_ExpectConstRRef__carbon_thunk [concrete]
 // CHECK:STDOUT:   %TakeAnything_ExpectConstRRef__carbon_thunk: %TakeAnything_ExpectConstRRef__carbon_thunk.type = struct_value () [concrete]
 // CHECK:STDOUT:   %ptr.db8: type = ptr_type %X [concrete]
@@ -1430,11 +1430,11 @@ fn PassConstRef(ref x: const XByRef) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @PassConstRef(%x.param: ref %const) {
+// CHECK:STDOUT: fn @PassConstRef(%x.param: ref %const.435) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %TakeAnything_ExpectConstLRef.ref: %TakeAnything_ExpectConstLRef.cpp_overload_set.type = name_ref TakeAnything_ExpectConstLRef, imports.%TakeAnything_ExpectConstLRef.cpp_overload_set.value [concrete = constants.%TakeAnything_ExpectConstLRef.cpp_overload_set.value]
-// CHECK:STDOUT:   %x.ref: ref %const = name_ref x, %x
+// CHECK:STDOUT:   %x.ref: ref %const.435 = name_ref x, %x
 // CHECK:STDOUT:   %.loc40_36.1: ref %X = as_compatible %x.ref
 // CHECK:STDOUT:   %.loc40_36.2: ref %X = converted %x.ref, %.loc40_36.1
 // CHECK:STDOUT:   %.loc40_36.3: %X = acquire_value %.loc40_36.2
