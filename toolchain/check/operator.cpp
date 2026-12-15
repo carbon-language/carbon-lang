@@ -105,7 +105,7 @@ auto BuildUnaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
                      /*is_desugared=*/true);
 }
 
-auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)
+auto BuildStaticDestroyCall(Context& context, SemIR::InstId object_id)
     -> SemIR::InstId {
   auto loc_id = context.insts().GetLocIdForDesugaring(object_id);
 
@@ -132,7 +132,7 @@ auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)
 
   return PerformCall(
       context, loc_id,
-      LookupNameInCore(context, loc_id, CoreIdentifier::SelfDestruct),
+      LookupNameInCore(context, loc_id, CoreIdentifier::StaticDestroy),
       {object_id}, /*is_desugared=*/true);
 }
 

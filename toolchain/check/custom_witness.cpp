@@ -585,7 +585,7 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
   }
 }
 
-// Calls `self.<field>.(Destroy.SelfDestruct)` for a field in a `StructType`.
+// Calls `Core.StaticDestroy(self.<field>)` for each struct field.
 static auto DestroyStructFields(
     Context& context, SemIR::LocId loc_id, SemIR::InstId callee_self_param_id,
     llvm::ArrayRef<SemIR::StructTypeField> struct_fields) -> void {
@@ -593,7 +593,7 @@ static auto DestroyStructFields(
        --i) {
     auto member_id = PerformMemberAccess(context, loc_id, callee_self_param_id,
                                          struct_fields[i].name_id);
-    auto self_destruct_call = BuildSelfDestructCall(context, member_id);
+    auto self_destruct_call = BuildStaticDestroyCall(context, member_id);
     if (self_destruct_call.has_value()) {
       DiscardExpr(context, self_destruct_call);
     }
@@ -661,7 +661,7 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
         for (auto i = static_cast<std::int64_t>(tuple_elements.size()) - 1;
              i >= 0; --i) {
           auto int_id = context.ints().Add(i);
-          BuildSelfDestructCall(
+          BuildStaticDestroyCall(
               context,
               PerformTupleAccess(
                   context, loc_id, callee_self_param_id,

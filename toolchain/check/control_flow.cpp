@@ -155,7 +155,7 @@ static auto AddCleanups(Context& context, ScopeStack::CleanupScopeDepth depth)
     // TODO: This does the `Destroy` lookup and call at every cleanup block.
     // Control flow can lead to the same variable being destroyed by multiple
     // cleanup blocks, so we'll want to avoid this in the future.
-    BuildSelfDestructCall(context, destroy_id);
+    BuildStaticDestroyCall(context, destroy_id);
   }
 }
 

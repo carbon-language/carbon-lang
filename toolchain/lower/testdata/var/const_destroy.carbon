@@ -58,10 +58,10 @@ library "[[@TEST_NAME]]";
 import library "types";
 
 fn DestroyGeneric[T: Core.Destroy](ref x: T) {
-  // Explicitly call `Core.SelfDestruct` so destruction happens inside the
+  // Explicitly call `Core.StaticDestroy` so destruction happens inside the
   // generic body through the `T: Core.Destroy` witness rather than at the
   // concrete call site (as happens for a `var` parameter).
-  Core.SelfDestruct(ref x);
+  Core.StaticDestroy(ref x);
 }
 
 fn Test(ref x: const HasNonTrivialDestruction) {
@@ -74,10 +74,10 @@ library "[[@TEST_NAME]]";
 import library "types";
 
 fn DestroyGeneric[T: Core.Destroy](ref x: T) {
-  // Explicitly call `Core.SelfDestruct` so destruction happens inside the
+  // Explicitly call `Core.StaticDestroy` so destruction happens inside the
   // generic body through the `T: Core.Destroy` witness rather than at the
   // concrete call site (as happens for a `var` parameter).
-  Core.SelfDestruct(ref x);
+  Core.StaticDestroy(ref x);
 }
 
 fn Test(ref x: const HasTrivialDestruction) {
