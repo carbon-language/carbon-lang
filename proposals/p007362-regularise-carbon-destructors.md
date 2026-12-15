@@ -98,7 +98,7 @@ exceptionally rare operation.
 
 We do not know what idiomatic Carbon will look like, so we should pick a style
 to experiment with, and revise as necessary. The toolchain can't facilitate a
-friend functions right now, so we need to implement `StaticDestroy` as method
+friend functions right now, so we need to implement `StaticDestroy` as a method
 for the time being.
 
 ### Trivial destruction

@@ -297,7 +297,9 @@ fn F() {
   if (v.Len() == 56) {
     var exaggerated_length: i64 = v.Len() * 2;
     v.Push(exaggerated_length);
-    exaggerated_length.StaticDestroy(); // The toolchain inserts this on behalf of the user.
+
+    // The toolchain inserts this on behalf of the user.
+    Core.StaticDestroy(exaggerated_length);
   }
 
   Core.StaticDestroy(v); // The toolchain inserts this on behalf of the user.
@@ -318,9 +320,9 @@ class Vector(T: Core.Destroy) {
   private var capacity: i64;
 
   fn StartWithSize(n: i64) -> Vector(T) {
-    let data: T* = Cpp.std.malloc(n as u64);
+    let data: T* = Cpp.std.malloc(n as u64) unsafe as T*;
     Core.Create(T*).DefaultInitializeRange(data, n);
-    return Vector(i32){data, n, n};
+    return {.data = data, .size = n, .capacity = n};
   }
 
   impl as Core.Destroy {
