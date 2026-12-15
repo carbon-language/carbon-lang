@@ -90,7 +90,7 @@ fn ConvertToValue(b: Cpp.IntB) {
 // CHECK:STDOUT:   %a.var = alloca [4 x i8], align 4, !dbg !31
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %a.var), !dbg !31
 // CHECK:STDOUT:   call void @_ZNK1Bcv1AEv.carbon_thunk._(ptr %b, ptr %a.var), !dbg !31
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8258ec0c28705217(ptr %a.var), !dbg !31
+// CHECK:STDOUT:   call void @_CStaticDestroy.Core.8258ec0c28705217(ptr %a.var), !dbg !31
 // CHECK:STDOUT:   ret void, !dbg !34
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -116,7 +116,7 @@ fn ConvertToValue(b: Cpp.IntB) {
 // CHECK:STDOUT:   %.loc20_25.1.temp = alloca [4 x i8], align 4, !dbg !39
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_25.1.temp), !dbg !39
 // CHECK:STDOUT:   call void @_ZNK1Bcv1AEv.carbon_thunk._(ptr %b, ptr %.loc20_25.1.temp), !dbg !39
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.8258ec0c28705217(ptr %.loc20_25.1.temp), !dbg !39
+// CHECK:STDOUT:   call void @_CStaticDestroy.Core.8258ec0c28705217(ptr %.loc20_25.1.temp), !dbg !39
 // CHECK:STDOUT:   ret void, !dbg !42
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -124,7 +124,7 @@ fn ConvertToValue(b: Cpp.IntB) {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.8258ec0c28705217(ptr %t) #0 !dbg !44 {
+// CHECK:STDOUT: define linkonce_odr void @_CStaticDestroy.Core.8258ec0c28705217(ptr %t) #0 !dbg !44 {
 // CHECK:STDOUT:   call void @_ZN1AD1Ev(ptr %t), !dbg !48
 // CHECK:STDOUT:   ret void, !dbg !49
 // CHECK:STDOUT: }
@@ -133,7 +133,7 @@ fn ConvertToValue(b: Cpp.IntB) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.8258ec0c28705217, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CStaticDestroy.Core.8258ec0c28705217, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { alwaysinline mustprogress uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
@@ -163,7 +163,7 @@ fn ConvertToValue(b: Cpp.IntB) {
 // CHECK:STDOUT: !39 = !DILocation(line: 20, column: 25, scope: !36)
 // CHECK:STDOUT: !42 = !DILocation(line: 19, column: 1, scope: !36)
 // CHECK:STDOUT: !43 = !{!37}
-// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.8258ec0c28705217", scope: null, file: !12, line: 28, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !50)
+// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "StaticDestroy", linkageName: "_CStaticDestroy.Core.8258ec0c28705217", scope: null, file: !12, line: 28, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !50)
 // CHECK:STDOUT: !45 = !DILocalVariable(arg: 1, scope: !44, type: !23)
 // CHECK:STDOUT: !48 = !DILocation(line: 30, column: 5, scope: !44)
 // CHECK:STDOUT: !49 = !DILocation(line: 28, column: 1, scope: !44)

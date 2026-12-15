@@ -179,8 +179,8 @@ fn DeletedDestroy() {
   // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-  // CHECK:STDERR:        ·    ──────┬─────
+  // CHECK:STDERR:        │ fn StaticDestroy[T: Destroy](ref t: T) {
+  // CHECK:STDERR:        ·    ──────┬──────
   // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
   // CHECK:STDERR:        ·             │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
@@ -277,8 +277,8 @@ fn F() {
   // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-  // CHECK:STDERR:        ·    ──────┬─────
+  // CHECK:STDERR:        │ fn StaticDestroy[T: Destroy](ref t: T) {
+  // CHECK:STDERR:        ·    ──────┬──────
   // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
   // CHECK:STDERR:        ·             │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
@@ -343,15 +343,15 @@ let Y: Core.TrivialDestroy = Cpp.EC;
 // CHECK:STDOUT:   %custom_witness.867: <witness> = custom_witness (), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %custom_witness.fe1: <witness> = custom_witness (%PublicDestructor.cpp_destructor), @SubobjectDestroy [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.facet.235: %SubobjectDestroy.type = facet_value %PublicDestructor, (%custom_witness.fe1) [concrete]
-// CHECK:STDOUT:   %SelfDestruct.type: type = fn_type @SelfDestruct [concrete]
-// CHECK:STDOUT:   %SelfDestruct: %SelfDestruct.type = struct_value () [concrete]
+// CHECK:STDOUT:   %StaticDestroy.type: type = fn_type @StaticDestroy [concrete]
+// CHECK:STDOUT:   %StaticDestroy: %StaticDestroy.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Destroy.type: type = facet_type <@Destroy> [concrete]
 // CHECK:STDOUT:   %T.c7a: %SubobjectDestroy.type = symbolic_binding T, 0 [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.6e2: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.235) [concrete]
 // CHECK:STDOUT:   %Destroy.facet.61a: %Destroy.type = facet_value %PublicDestructor, (%custom_witness.fe1, %DestroyImpl.impl_witness.6e2) [concrete]
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.337: <specific function> = specific_function %SelfDestruct, @SelfDestruct(%Destroy.facet.61a) [concrete]
+// CHECK:STDOUT:   %StaticDestroy.specific_fn.9fb: <specific function> = specific_function %StaticDestroy, @StaticDestroy(%Destroy.facet.61a) [concrete]
 // CHECK:STDOUT:   %TrivialDestroy.type.78d: type = fn_type @TrivialDestroy.loc14 [concrete]
 // CHECK:STDOUT:   %TrivialDestroy: %TrivialDestroy.type.78d = struct_value () [concrete]
 // CHECK:STDOUT:   %TrivialDestructor: type = class_type @TrivialDestructor [concrete]
@@ -370,7 +370,7 @@ let Y: Core.TrivialDestroy = Cpp.EC;
 // CHECK:STDOUT:   %SubobjectDestroy.facet.4b6: %SubobjectDestroy.type = facet_value %TrivialDestructor, (%custom_witness.576) [concrete]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.6c7: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.4b6) [concrete]
 // CHECK:STDOUT:   %Destroy.facet.9df: %Destroy.type = facet_value %TrivialDestructor, (%custom_witness.576, %DestroyImpl.impl_witness.6c7) [concrete]
-// CHECK:STDOUT:   %SelfDestruct.specific_fn.292: <specific function> = specific_function %SelfDestruct, @SelfDestruct(%Destroy.facet.9df) [concrete]
+// CHECK:STDOUT:   %StaticDestroy.specific_fn.1c4: <specific function> = specific_function %StaticDestroy, @StaticDestroy(%Destroy.facet.9df) [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -378,7 +378,7 @@ let Y: Core.TrivialDestroy = Cpp.EC;
 // CHECK:STDOUT:     .TrivialDestroyImpl = %Core.TrivialDestroyImpl
 // CHECK:STDOUT:     .SubobjectDestroy = %Core.SubobjectDestroy
 // CHECK:STDOUT:     .DestroyImpl = %Core.DestroyImpl
-// CHECK:STDOUT:     .SelfDestruct = %Core.SelfDestruct
+// CHECK:STDOUT:     .StaticDestroy = %Core.StaticDestroy
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
@@ -392,7 +392,7 @@ let Y: Core.TrivialDestroy = Cpp.EC;
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %SubobjectDestroy.WithSelf.Op.decl: @SubobjectDestroy.WithSelf.%SubobjectDestroy.WithSelf.Op.type (%SubobjectDestroy.WithSelf.Op.type.141) = fn_decl @SubobjectDestroy.WithSelf.Op [symbolic = @SubobjectDestroy.WithSelf.%SubobjectDestroy.WithSelf.Op (constants.%SubobjectDestroy.WithSelf.Op.572)] {} {}
 // CHECK:STDOUT:   %Core.DestroyImpl: type = import_ref Core//prelude/parts/destroy, DestroyImpl, loaded [concrete = constants.%DestroyImpl.type]
-// CHECK:STDOUT:   %Core.SelfDestruct: %SelfDestruct.type = import_ref Core//prelude/parts/destroy, SelfDestruct, loaded [concrete = constants.%SelfDestruct]
+// CHECK:STDOUT:   %Core.StaticDestroy: %StaticDestroy.type = import_ref Core//prelude/parts/destroy, StaticDestroy, loaded [concrete = constants.%StaticDestroy]
 // CHECK:STDOUT:   %Core.import_ref.d14: @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op.type (%T.as_type.as.DestroyImpl.impl.Op.type.37b) = import_ref Core//prelude/parts/destroy, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DestroyImpl.impl.%T.as_type.as.DestroyImpl.impl.Op (constants.%T.as_type.as.DestroyImpl.impl.Op.ccd)]
 // CHECK:STDOUT:   %DestroyImpl.impl_witness_table.a29 = impl_witness_table (%Core.import_ref.d14), @T.as_type.as.DestroyImpl.impl [concrete]
 // CHECK:STDOUT:   %TrivialDestructor.decl: type = class_decl @TrivialDestructor [concrete = constants.%TrivialDestructor] {} {}
@@ -458,8 +458,8 @@ let Y: Core.TrivialDestroy = Cpp.EC;
 // CHECK:STDOUT:   %.loc11_3.2: %Destroy.type = converted constants.%PublicDestructor, %Destroy.facet.loc11_3.1 [concrete = constants.%Destroy.facet.61a]
 // CHECK:STDOUT:   %Destroy.facet.loc11_3.2: %Destroy.type = facet_value constants.%PublicDestructor, (constants.%custom_witness.fe1, constants.%DestroyImpl.impl_witness.6e2) [concrete = constants.%Destroy.facet.61a]
 // CHECK:STDOUT:   %.loc11_3.3: %Destroy.type = converted constants.%PublicDestructor, %Destroy.facet.loc11_3.2 [concrete = constants.%Destroy.facet.61a]
-// CHECK:STDOUT:   %SelfDestruct.specific_fn: <specific function> = specific_function constants.%SelfDestruct, @SelfDestruct(constants.%Destroy.facet.61a) [concrete = constants.%SelfDestruct.specific_fn.337]
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%a.var)
+// CHECK:STDOUT:   %StaticDestroy.specific_fn: <specific function> = specific_function constants.%StaticDestroy, @StaticDestroy(constants.%Destroy.facet.61a) [concrete = constants.%StaticDestroy.specific_fn.9fb]
+// CHECK:STDOUT:   %StaticDestroy.call: init %empty_tuple.type = call %StaticDestroy.specific_fn(%a.var)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -485,8 +485,8 @@ let Y: Core.TrivialDestroy = Cpp.EC;
 // CHECK:STDOUT:   %.loc15_3.2: %Destroy.type = converted constants.%TrivialDestructor, %Destroy.facet.loc15_3.1 [concrete = constants.%Destroy.facet.9df]
 // CHECK:STDOUT:   %Destroy.facet.loc15_3.2: %Destroy.type = facet_value constants.%TrivialDestructor, (constants.%custom_witness.576, constants.%DestroyImpl.impl_witness.6c7) [concrete = constants.%Destroy.facet.9df]
 // CHECK:STDOUT:   %.loc15_3.3: %Destroy.type = converted constants.%TrivialDestructor, %Destroy.facet.loc15_3.2 [concrete = constants.%Destroy.facet.9df]
-// CHECK:STDOUT:   %SelfDestruct.specific_fn: <specific function> = specific_function constants.%SelfDestruct, @SelfDestruct(constants.%Destroy.facet.9df) [concrete = constants.%SelfDestruct.specific_fn.292]
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%a.var)
+// CHECK:STDOUT:   %StaticDestroy.specific_fn: <specific function> = specific_function constants.%StaticDestroy, @StaticDestroy(constants.%Destroy.facet.9df) [concrete = constants.%StaticDestroy.specific_fn.1c4]
+// CHECK:STDOUT:   %StaticDestroy.call: init %empty_tuple.type = call %StaticDestroy.specific_fn(%a.var)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -567,7 +567,7 @@ let Y: Core.TrivialDestroy = Cpp.EC;
 // CHECK:STDOUT:   %Destroy.facet.loc25_3.2: %Destroy.type = facet_value constants.%Derived, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.a97) [concrete = constants.%Destroy.facet.680]
 // CHECK:STDOUT:   %.loc25_3.3: %Destroy.type = converted constants.%Derived, %Destroy.facet.loc25_3.2 [concrete = constants.%Destroy.facet.680]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%a.var)
+// CHECK:STDOUT:   %StaticDestroy.call: init %empty_tuple.type = call %StaticDestroy.specific_fn(%a.var)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -579,7 +579,7 @@ let Y: Core.TrivialDestroy = Cpp.EC;
 // CHECK:STDOUT:   %Destroy.facet.loc25_3.2: %Destroy.type = facet_value constants.%ProtectedDestructor, (constants.%custom_witness.fe1, constants.%DestroyImpl.impl_witness.a25) [concrete = constants.%Destroy.facet.388]
 // CHECK:STDOUT:   %.loc25_3.3: %Destroy.type = converted constants.%ProtectedDestructor, %Destroy.facet.loc25_3.2 [concrete = constants.%Destroy.facet.388]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc25_3.1)
+// CHECK:STDOUT:   %StaticDestroy.call: init %empty_tuple.type = call %StaticDestroy.specific_fn(%.loc25_3.1)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -592,7 +592,7 @@ let Y: Core.TrivialDestroy = Cpp.EC;
 // CHECK:STDOUT:   %Destroy.facet.loc25_3.2: %Destroy.type = facet_value constants.%ProtectedDestructor, (constants.%custom_witness.fe1, constants.%DestroyImpl.impl_witness.a25) [concrete = constants.%Destroy.facet.388]
 // CHECK:STDOUT:   %.loc25_3.3: %Destroy.type = converted constants.%ProtectedDestructor, %Destroy.facet.loc25_3.2 [concrete = constants.%Destroy.facet.388]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc25_3.1)
+// CHECK:STDOUT:   %StaticDestroy.call: init %empty_tuple.type = call %StaticDestroy.specific_fn(%.loc25_3.1)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -663,7 +663,7 @@ let Y: Core.TrivialDestroy = Cpp.EC;
 // CHECK:STDOUT:   %Destroy.facet.loc50_3.2: %Destroy.type = facet_value constants.%Derived, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.a97) [concrete = constants.%Destroy.facet.680]
 // CHECK:STDOUT:   %.loc50_3.3: %Destroy.type = converted constants.%Derived, %Destroy.facet.loc50_3.2 [concrete = constants.%Destroy.facet.680]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%a.var)
+// CHECK:STDOUT:   %StaticDestroy.call: init %empty_tuple.type = call %StaticDestroy.specific_fn(%a.var)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -675,7 +675,7 @@ let Y: Core.TrivialDestroy = Cpp.EC;
 // CHECK:STDOUT:   %Destroy.facet.loc50_3.2: %Destroy.type = facet_value constants.%PrivateDestructor, (constants.%custom_witness.fe1, constants.%DestroyImpl.impl_witness.932) [concrete = constants.%Destroy.facet.f81]
 // CHECK:STDOUT:   %.loc50_3.3: %Destroy.type = converted constants.%PrivateDestructor, %Destroy.facet.loc50_3.2 [concrete = constants.%Destroy.facet.f81]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc50_3.1)
+// CHECK:STDOUT:   %StaticDestroy.call: init %empty_tuple.type = call %StaticDestroy.specific_fn(%.loc50_3.1)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -688,7 +688,7 @@ let Y: Core.TrivialDestroy = Cpp.EC;
 // CHECK:STDOUT:   %Destroy.facet.loc50_3.2: %Destroy.type = facet_value constants.%PrivateDestructor, (constants.%custom_witness.fe1, constants.%DestroyImpl.impl_witness.932) [concrete = constants.%Destroy.facet.f81]
 // CHECK:STDOUT:   %.loc50_3.3: %Destroy.type = converted constants.%PrivateDestructor, %Destroy.facet.loc50_3.2 [concrete = constants.%Destroy.facet.f81]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc50_3.1)
+// CHECK:STDOUT:   %StaticDestroy.call: init %empty_tuple.type = call %StaticDestroy.specific_fn(%.loc50_3.1)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

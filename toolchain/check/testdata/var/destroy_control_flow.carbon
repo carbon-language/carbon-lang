@@ -196,7 +196,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   %Destroy.facet.loc10_5.2: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc10_5.3: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc10_5.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc10: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%b.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc10: init %empty_tuple.type = call %StaticDestroy.specific_fn.1(%b.var)
 // CHECK:STDOUT:   br !if.else
 // CHECK:STDOUT:
 // CHECK:STDOUT: !if.else:
@@ -209,7 +209,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   %Destroy.facet.loc7_3.2: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc7_3.3: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc7_3.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc7: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%a.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc7: init %empty_tuple.type = call %StaticDestroy.specific_fn.2(%a.var)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -293,7 +293,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   %Destroy.facet.loc10_5.2: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc10_5.3: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc10_5.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc10: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%b.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc10: init %empty_tuple.type = call %StaticDestroy.specific_fn.1(%b.var)
 // CHECK:STDOUT:   br !if.done
 // CHECK:STDOUT:
 // CHECK:STDOUT: !if.else:
@@ -317,7 +317,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   %Destroy.facet.loc13_5.2: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc13_5.3: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc13_5.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc13: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%c.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc13: init %empty_tuple.type = call %StaticDestroy.specific_fn.2(%c.var)
 // CHECK:STDOUT:   br !if.done
 // CHECK:STDOUT:
 // CHECK:STDOUT: !if.done:
@@ -330,7 +330,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   %Destroy.facet.loc7_3.2: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc7_3.3: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc7_3.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc7: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%a.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc7: init %empty_tuple.type = call %StaticDestroy.specific_fn.3(%a.var)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -412,13 +412,13 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   %Destroy.facet.loc10_5.2: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc10_5.3: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc10_5.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc10: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%b.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc10: init %empty_tuple.type = call %StaticDestroy.specific_fn.1(%b.var)
 // CHECK:STDOUT:   %Destroy.facet.loc7_3.1: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc7_3.2: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc7_3.1 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %Destroy.facet.loc7_3.2: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc7_3.3: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc7_3.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc7_3.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%a.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc7_3.1: init %empty_tuple.type = call %StaticDestroy.specific_fn.2(%a.var)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT:
 // CHECK:STDOUT: !if.else:
@@ -427,7 +427,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   %Destroy.facet.loc7_3.4: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc7_3.5: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc7_3.4 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc7_3.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%a.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc7_3.2: init %empty_tuple.type = call %StaticDestroy.specific_fn.3(%a.var)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -537,13 +537,13 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   %Destroy.facet.loc14_7.2: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc14_7.3: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc14_7.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc14: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%c.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc14: init %empty_tuple.type = call %StaticDestroy.specific_fn.1(%c.var)
 // CHECK:STDOUT:   %Destroy.facet.loc11_5.1: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc11_5.2: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc11_5.1 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %Destroy.facet.loc11_5.2: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc11_5.3: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc11_5.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc11_5.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%b.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc11_5.1: init %empty_tuple.type = call %StaticDestroy.specific_fn.2(%b.var)
 // CHECK:STDOUT:   br !while.done
 // CHECK:STDOUT:
 // CHECK:STDOUT: !if.else:
@@ -552,7 +552,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   %Destroy.facet.loc11_5.4: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc11_5.5: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc11_5.4 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc11_5.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%b.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc11_5.2: init %empty_tuple.type = call %StaticDestroy.specific_fn.3(%b.var)
 // CHECK:STDOUT:   br !while.cond
 // CHECK:STDOUT:
 // CHECK:STDOUT: !while.done:
@@ -565,7 +565,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   %Destroy.facet.loc7_3.2: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc7_3.3: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc7_3.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc7: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%a.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc7: init %empty_tuple.type = call %StaticDestroy.specific_fn.4(%a.var)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -675,13 +675,13 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   %Destroy.facet.loc14_7.2: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc14_7.3: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc14_7.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc14: init %empty_tuple.type = call %SelfDestruct.specific_fn.1(%c.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc14: init %empty_tuple.type = call %StaticDestroy.specific_fn.1(%c.var)
 // CHECK:STDOUT:   %Destroy.facet.loc11_5.1: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc11_5.2: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc11_5.1 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %Destroy.facet.loc11_5.2: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc11_5.3: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc11_5.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc11_5.1: init %empty_tuple.type = call %SelfDestruct.specific_fn.2(%b.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc11_5.1: init %empty_tuple.type = call %StaticDestroy.specific_fn.2(%b.var)
 // CHECK:STDOUT:   br !while.cond
 // CHECK:STDOUT:
 // CHECK:STDOUT: !if.else:
@@ -690,7 +690,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   %Destroy.facet.loc11_5.4: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc11_5.5: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc11_5.4 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc11_5.2: init %empty_tuple.type = call %SelfDestruct.specific_fn.3(%b.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc11_5.2: init %empty_tuple.type = call %StaticDestroy.specific_fn.3(%b.var)
 // CHECK:STDOUT:   br !while.cond
 // CHECK:STDOUT:
 // CHECK:STDOUT: !while.done:
@@ -703,7 +703,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   %Destroy.facet.loc7_3.2: %Destroy.type = facet_value constants.%Destructible, (constants.%custom_witness.b80ef6.2, constants.%DestroyImpl.impl_witness.e72) [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   %.loc7_3.3: %Destroy.type = converted constants.%Destructible, %Destroy.facet.loc7_3.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call.loc7: init %empty_tuple.type = call %SelfDestruct.specific_fn.4(%a.var)
+// CHECK:STDOUT:   %StaticDestroy.call.loc7: init %empty_tuple.type = call %StaticDestroy.specific_fn.4(%a.var)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
