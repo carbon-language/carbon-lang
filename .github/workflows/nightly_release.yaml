@@ -29,6 +29,10 @@ on:
   # Enable manual runs for testing or manually (re-)creating a nightly release.
   workflow_dispatch:
 
+concurrency:
+  group: nightly-release
+  cancel-in-progress: false
+
 permissions:
   contents: read
 
@@ -124,71 +128,31 @@ jobs:
           echo "release_version=$VERSION" >> "$GITHUB_ENV"
 
       - name: Authenticate to Google Cloud
+        if: github.repository == 'carbon-language/carbon-lang'
         uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           workload_identity_provider: 'projects/305452601764/locations/global/workloadIdentityPools/builders/providers/github'
 
       - name: Set up Cloud SDK
-        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3
+        if: github.repository == 'carbon-language/carbon-lang'
+        uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
 
-      - name: Clean up prior staged artifacts in OSS Exit Gate repository
-        run: |
-          set -euo pipefail
-          EXISTING_PKGS="$(gcloud artifacts packages list \
-            --project=oss-exit-gate-prod \
-            --location=us \
-            --repository=carbon-lang--githubreleases \
-            --format='value(name)' 2>/dev/null || true)"
-          for pkg in ${EXISTING_PKGS}; do
-            gcloud artifacts packages delete "${pkg}" \
-              --project=oss-exit-gate-prod \
-              --location=us \
-              --repository=carbon-lang--githubreleases \
-              --quiet || true
-          done
-
-      - name: Stage release artifacts and trigger OSS Exit Gate
+      - name: Stage release and trigger OSS Exit Gate
+        if: github.repository == 'carbon-language/carbon-lang'
         env:
-          RELEASE_TAG: v${{ env.release_version }}
+          RELEASE_COMMIT: ${{ github.sha }}
           RELEASE_NAME: Nightly build ${{ env.nightly_date }}
-          IS_LATEST: false
-          IS_DRAFT: false
-          IS_PRERELEASE: true
-          RUN_ID: ${{ github.run_id }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
+          RELEASE_TAG: v${{ env.release_version }}
           RELEASE_VERSION: ${{ env.release_version }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          RUN_ID: ${{ github.run_id }}
         run: |
-          set -euo pipefail
-          STAGE_DIR="$(mktemp -d "${RUNNER_TEMP}/exit-gate-stage.XXXXXX")"
-          trap 'rm -rf "${STAGE_DIR}"' EXIT
-          cp "bazel-bin/toolchain/install/carbon_toolchain-${RELEASE_VERSION}.tar.gz" "${STAGE_DIR}/"
-          PKG_VERSION="$(printf '%s' "${RELEASE_TAG#v}" | tr '[:upper:]/+' '[:lower:]--' | sed 's/^[^a-z0-9]*//; s/[^a-z0-9._-]/-/g; s/[^a-z0-9]*$//')"
-          PKG_VERSION="${PKG_VERSION:-0.0.0}"
-          gcloud artifacts generic upload \
-            --project=oss-exit-gate-prod \
-            --repository=carbon-lang--githubreleases \
-            --location=us \
-            --package=carbon-lang \
-            --version="${PKG_VERSION}" \
-            --source-directory="${STAGE_DIR}"
-          python3 - <<'PY' > manifest.json
-          import json, os
-          is_draft = os.environ['IS_DRAFT'].lower() == 'true'
-          is_pre = os.environ['IS_PRERELEASE'].lower() == 'true'
-          is_latest = False if (is_draft or is_pre) else (os.environ['IS_LATEST'].lower() == 'true')
-          manifest = {
-              'publish_all': True,
-              'registry_config': {
-                  'github_releases': {
-                      'name': os.environ['RELEASE_NAME'],
-                      'tag': os.environ['RELEASE_TAG'],
-                      'is_latest': is_latest,
-                      'is_draft': is_draft,
-                      'is_prerelease': is_pre,
-                  }
-              }
-          }
-          print(json.dumps(manifest, indent=2))
-          PY
-          gcloud storage cp manifest.json \
-            "gs://oss-exit-gate-prod-projects-bucket/carbon-lang/githubreleases/manifests/manifest-${RUN_ID}-${RUN_ATTEMPT}.json"
+          ./scripts/publish_exit_gate_release.py \
+            --artifact="bazel-bin/toolchain/install/carbon_toolchain-${RELEASE_VERSION}.tar.gz" \
+            --commit="$RELEASE_COMMIT" \
+            --name="$RELEASE_NAME" \
+            --prerelease \
+            --run-attempt="$RUN_ATTEMPT" \
+            --run-id="$RUN_ID" \
+            --tag="$RELEASE_TAG" \
+            --version="$RELEASE_VERSION"
