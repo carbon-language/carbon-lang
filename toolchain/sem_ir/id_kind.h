@@ -164,7 +164,7 @@ class IdAndKind {
             [](F&& f, int32_t /*id*/) -> R {
               return std::forward<F>(f)(NoneType{});
             },
-    };
+        };
     return Table[id_kind.ToIndex()];
   }
 

@@ -980,8 +980,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %DestroyImpl.impl_witness.6dc: <witness> = impl_witness imports.%DestroyImpl.impl_witness_table.a29, @T.as_type.as.DestroyImpl.impl(%SubobjectDestroy.facet.825) [concrete]
 // CHECK:STDOUT:   %Destroy.facet.865: %Destroy.type = facet_value %i32, (%custom_witness.b80ef6.1, %DestroyImpl.impl_witness.6dc) [concrete]
 // CHECK:STDOUT:   %.Self.d18: %Iterate.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %rewrite.payload.9dc: <rewrite_target_payload> = rewrite_target_payload %.Self.d18, @Iterate [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem0.705: %facet_type.130 = rewrite_target %rewrite.payload.9dc, element0 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.c26: %facet_type.130 = rewrite_target %.Self.d18, @Iterate, element0 [symbolic_self]
 // CHECK:STDOUT:   %To: Core.IntLiteral = symbolic_binding To, 0 [symbolic]
 // CHECK:STDOUT:   %Int.d4bbe0.2: type = class_type @Int, @Int(%To) [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.type.c90: type = facet_type <@ImplicitAs, @ImplicitAs(%i32)> [concrete]
@@ -1014,14 +1013,14 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.9dc: %Int.as.Copy.impl.Op.type.032 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.a09: <witness> = impl_witness imports.%Copy.impl_witness_table.d7c, @Int.as.Copy.impl(%int_32) [concrete]
 // CHECK:STDOUT:   %facet_value.57f: %facet_type.130 = facet_value %i32, (%custom_witness.b80ef6.1, %DestroyImpl.impl_witness.6dc, %Copy.impl_witness.a09) [concrete]
-// CHECK:STDOUT:   %Iterate_where.type.ef2: type = facet_type <@Iterate where %rewrite.elem0.705 = %facet_value.57f> [concrete]
-// CHECK:STDOUT:   %pattern_type.255: type = pattern_type %Iterate_where.type.ef2 [concrete]
-// CHECK:STDOUT:   %R.patt: %pattern_type.255 = symbolic_binding_pattern R, 0 [symbolic]
-// CHECK:STDOUT:   %R: %Iterate_where.type.ef2 = symbolic_binding R, 0 [symbolic]
+// CHECK:STDOUT:   %Iterate_where.type.bad: type = facet_type <@Iterate where %rewrite.elem0.c26 = %facet_value.57f> [concrete]
+// CHECK:STDOUT:   %pattern_type.a45: type = pattern_type %Iterate_where.type.bad [concrete]
+// CHECK:STDOUT:   %R.patt: %pattern_type.a45 = symbolic_binding_pattern R, 0 [symbolic]
+// CHECK:STDOUT:   %R: %Iterate_where.type.bad = symbolic_binding R, 0 [symbolic]
 // CHECK:STDOUT:   %R.as_type: type = facet_access_type %R [symbolic]
-// CHECK:STDOUT:   %pattern_type.b7a: type = pattern_type %R.as_type [symbolic]
-// CHECK:STDOUT:   %r.param_patt.827: %pattern_type.b7a = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %r.patt.6a9: %pattern_type.b7a = wrapper_binding_pattern r, %r.param_patt.827 [symbolic]
+// CHECK:STDOUT:   %pattern_type.63b: type = pattern_type %R.as_type [symbolic]
+// CHECK:STDOUT:   %r.param_patt.3fe: %pattern_type.63b = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %r.patt.10a: %pattern_type.63b = wrapper_binding_pattern r, %r.param_patt.3fe [symbolic]
 // CHECK:STDOUT:   %facet_type.82c: type = facet_type <@IntFitsIn, @IntFitsIn(%Int.d4bbe0.2) & @AnyInt> [symbolic]
 // CHECK:STDOUT:   %From.c99: %facet_type.82c = symbolic_binding From, 1 [symbolic]
 // CHECK:STDOUT:   %From.as_type.as.ImplicitAs.impl.Convert.type.8cd: type = fn_type @From.as_type.as.ImplicitAs.impl.Convert, @From.as_type.as.ImplicitAs.impl(%To, %From.c99) [symbolic]
@@ -1029,22 +1028,22 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %Int.as.AnyInt.impl.AsInt.type.a87: type = fn_type @Int.as.AnyInt.impl.AsInt, @Int.as.AnyInt.impl(%N.fe9) [symbolic]
 // CHECK:STDOUT:   %Int.as.AnyInt.impl.AsInt.d70: %Int.as.AnyInt.impl.AsInt.type.a87 = struct_value () [symbolic]
 // CHECK:STDOUT:   %i.patt: %pattern_type.d94 = value_binding_pattern i [concrete]
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness.430: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
-// CHECK:STDOUT:   %Iterate.facet.3ce: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.430) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.6ba: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.3ce) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.57a: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.3ce) [symbolic]
-// CHECK:STDOUT:   %.e6c: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.6ba, %Iterate.facet.3ce [symbolic]
-// CHECK:STDOUT:   %impl.elem2.81b: %.e6c = impl_witness_access %Iterate.lookup_impl_witness.430, element2 [symbolic]
-// CHECK:STDOUT:   %impl.elem1.2fd: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.430, element1 [symbolic]
-// CHECK:STDOUT:   %as_type.f53: type = facet_access_type %impl.elem1.2fd [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.8e9: <specific function> = specific_impl_function %impl.elem2.81b, @Iterate.WithSelf.NewCursor(%Iterate.facet.3ce) [symbolic]
-// CHECK:STDOUT:   %.4e9: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.57a, %Iterate.facet.3ce [symbolic]
-// CHECK:STDOUT:   %impl.elem3.7c9: %.4e9 = impl_witness_access %Iterate.lookup_impl_witness.430, element3 [symbolic]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness.c68: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
+// CHECK:STDOUT:   %Iterate.facet.ae7: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.c68) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.d0c: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.ae7) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.458: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.ae7) [symbolic]
+// CHECK:STDOUT:   %.26b: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.d0c, %Iterate.facet.ae7 [symbolic]
+// CHECK:STDOUT:   %impl.elem2.9d6: %.26b = impl_witness_access %Iterate.lookup_impl_witness.c68, element2 [symbolic]
+// CHECK:STDOUT:   %impl.elem1.f8d: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.c68, element1 [symbolic]
+// CHECK:STDOUT:   %as_type.536: type = facet_access_type %impl.elem1.f8d [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.7ea: <specific function> = specific_impl_function %impl.elem2.9d6, @Iterate.WithSelf.NewCursor(%Iterate.facet.ae7) [symbolic]
+// CHECK:STDOUT:   %.db6: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.458, %Iterate.facet.ae7 [symbolic]
+// CHECK:STDOUT:   %impl.elem3.5c4: %.db6 = impl_witness_access %Iterate.lookup_impl_witness.c68, element3 [symbolic]
 // CHECK:STDOUT:   %DefaultOptionalStorage.af2: type = class_type @DefaultOptionalStorage, @DefaultOptionalStorage(%facet_value.57f) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.impl_witness.617: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.36f, @T.as_type.as.OptionalStorage.impl(%facet_value.57f) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.facet.fef: %OptionalStorage.type = facet_value %i32, (%OptionalStorage.impl_witness.617) [concrete]
 // CHECK:STDOUT:   %Optional.23a: type = class_type @Optional, @Optional(%OptionalStorage.facet.fef) [concrete]
-// CHECK:STDOUT:   %specific_impl_fn.f4b: <specific function> = specific_impl_function %impl.elem3.7c9, @Iterate.WithSelf.Next(%Iterate.facet.3ce) [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.9d3: <specific function> = specific_impl_function %impl.elem3.5c4, @Iterate.WithSelf.Next(%Iterate.facet.ae7) [symbolic]
 // CHECK:STDOUT:   %Optional.HasValue.type.81a: type = fn_type @Optional.HasValue, @Optional(%OptionalStorage.facet.fef) [concrete]
 // CHECK:STDOUT:   %Optional.HasValue.a7e: %Optional.HasValue.type.81a = struct_value () [concrete]
 // CHECK:STDOUT:   %Optional.Get.type.505: type = fn_type @Optional.Get, @Optional(%OptionalStorage.facet.fef) [concrete]
@@ -1118,7 +1117,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.NewCursor.832: %T.as_type.as.Iterate.impl.NewCursor.type.13e = struct_value () [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.type.591: type = fn_type @T.as_type.as.Iterate.impl.Next, @T.as_type.as.Iterate.impl(%facet_value.6df) [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.00a: %T.as_type.as.Iterate.impl.Next.type.591 = struct_value () [concrete]
-// CHECK:STDOUT:   %facet_value.982: %Iterate_where.type.ef2 = facet_value %MutableRange, (%Iterate.impl_witness.235) [concrete]
+// CHECK:STDOUT:   %facet_value.73e: %Iterate_where.type.bad = facet_value %MutableRange, (%Iterate.impl_witness.235) [concrete]
 // CHECK:STDOUT:   %r.param_patt.c79: %pattern_type.e63 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %r.patt.94f: %pattern_type.e63 = wrapper_binding_pattern r, %r.param_patt.c79 [concrete]
 // CHECK:STDOUT:   %Iterator.260: type = class_type @Iterator.2 [concrete]
@@ -1156,7 +1155,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.NewCursor.a7c: %T.as_type.as.Iterate.impl.NewCursor.type.602 = struct_value () [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.type.2e2: type = fn_type @T.as_type.as.Iterate.impl.Next, @T.as_type.as.Iterate.impl(%facet_value.638) [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.912: %T.as_type.as.Iterate.impl.Next.type.2e2 = struct_value () [concrete]
-// CHECK:STDOUT:   %facet_value.646: %Iterate_where.type.ef2 = facet_value %ConstRange, (%Iterate.impl_witness.ca4) [concrete]
+// CHECK:STDOUT:   %facet_value.08f: %Iterate_where.type.bad = facet_value %ConstRange, (%Iterate.impl_witness.ca4) [concrete]
 // CHECK:STDOUT:   %r.param_patt.83e: %pattern_type.0ba = value_param_pattern [concrete]
 // CHECK:STDOUT:   %r.patt.c21: %pattern_type.0ba = wrapper_binding_pattern r, %r.param_patt.83e [concrete]
 // CHECK:STDOUT:   %Iterate.facet.af0: %Iterate.type = facet_value %MutableRange, (%Iterate.impl_witness.235) [concrete]
@@ -1206,22 +1205,22 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %Core.Op.73a: @Int.as.AddAssignWith.impl.%Int.as.AddAssignWith.impl.Op.type.1 (%Int.as.AddAssignWith.impl.Op.type.b43e62.2) = import_ref Core//prelude/types/int, Op, loaded [symbolic = @Int.as.AddAssignWith.impl.%Int.as.AddAssignWith.impl.Op.1 (constants.%Int.as.AddAssignWith.impl.Op.6d7097.2)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestIterate(%R.loc30_17.2: %Iterate_where.type.ef2) {
+// CHECK:STDOUT: generic fn @TestIterate(%R.loc30_17.2: %Iterate_where.type.bad) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc30_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.430)]
-// CHECK:STDOUT:   %Iterate.facet.loc34_19.5: %Iterate.type = facet_value %R.as_type.loc30_61.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.3ce)]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc34_19.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.6ba)]
-// CHECK:STDOUT:   %.loc34_19.17: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc34_19.5 [symbolic = %.loc34_19.17 (constants.%.e6c)]
-// CHECK:STDOUT:   %impl.elem2.loc34_19.2: @TestIterate.%.loc34_19.17 (%.e6c) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc34_19.2 (constants.%impl.elem2.81b)]
-// CHECK:STDOUT:   %specific_impl_fn.loc34_19.3: <specific function> = specific_impl_function %impl.elem2.loc34_19.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc34_19.5) [symbolic = %specific_impl_fn.loc34_19.3 (constants.%specific_impl_fn.8e9)]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc30_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.c68)]
+// CHECK:STDOUT:   %Iterate.facet.loc34_19.5: %Iterate.type = facet_value %R.as_type.loc30_61.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.ae7)]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc34_19.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.d0c)]
+// CHECK:STDOUT:   %.loc34_19.17: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc34_19.5 [symbolic = %.loc34_19.17 (constants.%.26b)]
+// CHECK:STDOUT:   %impl.elem2.loc34_19.2: @TestIterate.%.loc34_19.17 (%.26b) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc34_19.2 (constants.%impl.elem2.9d6)]
+// CHECK:STDOUT:   %specific_impl_fn.loc34_19.3: <specific function> = specific_impl_function %impl.elem2.loc34_19.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc34_19.5) [symbolic = %specific_impl_fn.loc34_19.3 (constants.%specific_impl_fn.7ea)]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc34_19.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.57a)]
-// CHECK:STDOUT:   %.loc34_19.18: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc34_19.5 [symbolic = %.loc34_19.18 (constants.%.4e9)]
-// CHECK:STDOUT:   %impl.elem3.loc34_19.2: @TestIterate.%.loc34_19.18 (%.4e9) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc34_19.2 (constants.%impl.elem3.7c9)]
-// CHECK:STDOUT:   %specific_impl_fn.loc34_19.4: <specific function> = specific_impl_function %impl.elem3.loc34_19.2, @Iterate.WithSelf.Next(%Iterate.facet.loc34_19.5) [symbolic = %specific_impl_fn.loc34_19.4 (constants.%specific_impl_fn.f4b)]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc34_19.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.458)]
+// CHECK:STDOUT:   %.loc34_19.18: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc34_19.5 [symbolic = %.loc34_19.18 (constants.%.db6)]
+// CHECK:STDOUT:   %impl.elem3.loc34_19.2: @TestIterate.%.loc34_19.18 (%.db6) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc34_19.2 (constants.%impl.elem3.5c4)]
+// CHECK:STDOUT:   %specific_impl_fn.loc34_19.4: <specific function> = specific_impl_function %impl.elem3.loc34_19.2, @Iterate.WithSelf.Next(%Iterate.facet.loc34_19.5) [symbolic = %specific_impl_fn.loc34_19.4 (constants.%specific_impl_fn.9d3)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%r.param: @TestIterate.%R.as_type.loc30_61.1 (%R.as_type)) {
 // CHECK:STDOUT:   !entry:
@@ -1230,29 +1229,29 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:       %i.patt: %pattern_type.d94 = value_binding_pattern i [concrete = constants.%i.patt]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %r.ref: @TestIterate.%R.as_type.loc30_61.1 (%R.as_type) = name_ref r, %r
-// CHECK:STDOUT:     %impl.elem2.loc34_19.1: @TestIterate.%.loc34_19.17 (%.e6c) = impl_witness_access constants.%Iterate.lookup_impl_witness.430, element2 [symbolic = %impl.elem2.loc34_19.2 (constants.%impl.elem2.81b)]
+// CHECK:STDOUT:     %impl.elem2.loc34_19.1: @TestIterate.%.loc34_19.17 (%.26b) = impl_witness_access constants.%Iterate.lookup_impl_witness.c68, element2 [symbolic = %impl.elem2.loc34_19.2 (constants.%impl.elem2.9d6)]
 // CHECK:STDOUT:     %bound_method.loc34_19.1: <bound method> = bound_method %r.ref, %impl.elem2.loc34_19.1
-// CHECK:STDOUT:     %Iterate.facet.loc34_19.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.430) [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.3ce)]
-// CHECK:STDOUT:     %.loc34_19.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc34_19.1 [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.3ce)]
-// CHECK:STDOUT:     %Iterate.facet.loc34_19.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.430) [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.3ce)]
-// CHECK:STDOUT:     %.loc34_19.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc34_19.2 [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.3ce)]
-// CHECK:STDOUT:     %specific_impl_fn.loc34_19.1: <specific function> = specific_impl_function %impl.elem2.loc34_19.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.3ce) [symbolic = %specific_impl_fn.loc34_19.3 (constants.%specific_impl_fn.8e9)]
+// CHECK:STDOUT:     %Iterate.facet.loc34_19.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.c68) [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.ae7)]
+// CHECK:STDOUT:     %.loc34_19.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc34_19.1 [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.ae7)]
+// CHECK:STDOUT:     %Iterate.facet.loc34_19.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.c68) [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.ae7)]
+// CHECK:STDOUT:     %.loc34_19.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc34_19.2 [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.ae7)]
+// CHECK:STDOUT:     %specific_impl_fn.loc34_19.1: <specific function> = specific_impl_function %impl.elem2.loc34_19.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.ae7) [symbolic = %specific_impl_fn.loc34_19.3 (constants.%specific_impl_fn.7ea)]
 // CHECK:STDOUT:     %bound_method.loc34_19.2: <bound method> = bound_method %r.ref, %specific_impl_fn.loc34_19.1
-// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.f53) = var_storage invalid
-// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.f53) to %var = call %bound_method.loc34_19.2(%r.ref)
+// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.536) = var_storage invalid
+// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.536) to %var = call %bound_method.loc34_19.2(%r.ref)
 // CHECK:STDOUT:     assign %var, %Iterate.WithSelf.NewCursor.call
 // CHECK:STDOUT:     br !for.next
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !for.next:
-// CHECK:STDOUT:     %impl.elem3.loc34_19.1: @TestIterate.%.loc34_19.18 (%.4e9) = impl_witness_access constants.%Iterate.lookup_impl_witness.430, element3 [symbolic = %impl.elem3.loc34_19.2 (constants.%impl.elem3.7c9)]
+// CHECK:STDOUT:     %impl.elem3.loc34_19.1: @TestIterate.%.loc34_19.18 (%.db6) = impl_witness_access constants.%Iterate.lookup_impl_witness.c68, element3 [symbolic = %impl.elem3.loc34_19.2 (constants.%impl.elem3.5c4)]
 // CHECK:STDOUT:     %bound_method.loc34_19.3: <bound method> = bound_method %r.ref, %impl.elem3.loc34_19.1
-// CHECK:STDOUT:     %Iterate.facet.loc34_19.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.430) [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.3ce)]
-// CHECK:STDOUT:     %.loc34_19.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc34_19.3 [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.3ce)]
-// CHECK:STDOUT:     %Iterate.facet.loc34_19.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.430) [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.3ce)]
-// CHECK:STDOUT:     %.loc34_19.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc34_19.4 [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.3ce)]
-// CHECK:STDOUT:     %.loc34_19.5: %Destroy.type = converted constants.%as_type.f53, constants.%impl.elem1.2fd [symbolic = %impl.elem1 (constants.%impl.elem1.2fd)]
-// CHECK:STDOUT:     %.loc34_19.6: %Destroy.type = converted constants.%as_type.f53, constants.%impl.elem1.2fd [symbolic = %impl.elem1 (constants.%impl.elem1.2fd)]
-// CHECK:STDOUT:     %specific_impl_fn.loc34_19.2: <specific function> = specific_impl_function %impl.elem3.loc34_19.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.3ce) [symbolic = %specific_impl_fn.loc34_19.4 (constants.%specific_impl_fn.f4b)]
+// CHECK:STDOUT:     %Iterate.facet.loc34_19.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.c68) [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.ae7)]
+// CHECK:STDOUT:     %.loc34_19.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc34_19.3 [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.ae7)]
+// CHECK:STDOUT:     %Iterate.facet.loc34_19.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.c68) [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.ae7)]
+// CHECK:STDOUT:     %.loc34_19.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc34_19.4 [symbolic = %Iterate.facet.loc34_19.5 (constants.%Iterate.facet.ae7)]
+// CHECK:STDOUT:     %.loc34_19.5: %Destroy.type = converted constants.%as_type.536, constants.%impl.elem1.f8d [symbolic = %impl.elem1 (constants.%impl.elem1.f8d)]
+// CHECK:STDOUT:     %.loc34_19.6: %Destroy.type = converted constants.%as_type.536, constants.%impl.elem1.f8d [symbolic = %impl.elem1 (constants.%impl.elem1.f8d)]
+// CHECK:STDOUT:     %specific_impl_fn.loc34_19.2: <specific function> = specific_impl_function %impl.elem3.loc34_19.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.ae7) [symbolic = %specific_impl_fn.loc34_19.4 (constants.%specific_impl_fn.9d3)]
 // CHECK:STDOUT:     %bound_method.loc34_19.4: <bound method> = bound_method %r.ref, %specific_impl_fn.loc34_19.2
 // CHECK:STDOUT:     %.loc34_19.7: ref %Optional.23a = temporary_storage
 // CHECK:STDOUT:     %Iterate.WithSelf.Next.call: init %Optional.23a to %.loc34_19.7 = call %bound_method.loc34_19.4(%r.ref, %var)
@@ -1469,14 +1468,14 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %R.patt.loc30_17.2 => constants.%R.patt
 // CHECK:STDOUT:   %R.loc30_17.1 => constants.%R
 // CHECK:STDOUT:   %R.as_type.loc30_61.1 => constants.%R.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.b7a
-// CHECK:STDOUT:   %r.param_patt.loc30_59.2 => constants.%r.param_patt.827
-// CHECK:STDOUT:   %r.patt.loc30_59.2 => constants.%r.patt.6a9
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.63b
+// CHECK:STDOUT:   %r.param_patt.loc30_59.2 => constants.%r.param_patt.3fe
+// CHECK:STDOUT:   %r.patt.loc30_59.2 => constants.%r.patt.10a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.982) {
+// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.73e) {
 // CHECK:STDOUT:   %R.patt.loc30_17.2 => constants.%R.patt
-// CHECK:STDOUT:   %R.loc30_17.1 => constants.%facet_value.982
+// CHECK:STDOUT:   %R.loc30_17.1 => constants.%facet_value.73e
 // CHECK:STDOUT:   %R.as_type.loc30_61.1 => constants.%MutableRange
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.e63
 // CHECK:STDOUT:   %r.param_patt.loc30_59.2 => constants.%r.param_patt.c79
@@ -1499,9 +1498,9 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %specific_impl_fn.loc34_19.4 => constants.%T.as_type.as.Iterate.impl.Next.specific_fn.8b6
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.646) {
+// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.08f) {
 // CHECK:STDOUT:   %R.patt.loc30_17.2 => constants.%R.patt
-// CHECK:STDOUT:   %R.loc30_17.1 => constants.%facet_value.646
+// CHECK:STDOUT:   %R.loc30_17.1 => constants.%facet_value.08f
 // CHECK:STDOUT:   %R.as_type.loc30_61.1 => constants.%ConstRange
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.0ba
 // CHECK:STDOUT:   %r.param_patt.loc30_59.2 => constants.%r.param_patt.83e
@@ -1560,8 +1559,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
 // CHECK:STDOUT:   %.Self.d18: %Iterate.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %rewrite.payload.9dc: <rewrite_target_payload> = rewrite_target_payload %.Self.d18, @Iterate [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem0.705: %facet_type.130 = rewrite_target %rewrite.payload.9dc, element0 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.c26: %facet_type.130 = rewrite_target %.Self.d18, @Iterate, element0 [symbolic_self]
 // CHECK:STDOUT:   %CppRange.type: type = facet_type <@CppRange> [concrete]
 // CHECK:STDOUT:   %.Self.def: %CppRange.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %CppRangeForIterate.lookup_impl_witness.d3a: <witness> = lookup_impl_witness %.Self.def, @CppRangeForIterate [symbolic_self]
@@ -1603,31 +1601,31 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %DiffValueType.Op.4dca31.2: %DiffValueType.Op.type.83af6e.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.d0da43.1: <witness> = custom_witness (%DiffValueType.Op.4dca31.2), @Copy [concrete]
 // CHECK:STDOUT:   %facet_value.368: %facet_type.130 = facet_value %DiffValueType, (%custom_witness.5760f4.1, %DestroyImpl.impl_witness.591, %custom_witness.d0da43.1) [concrete]
-// CHECK:STDOUT:   %Iterate_where.type.ec7: type = facet_type <@Iterate where %rewrite.elem0.705 = %facet_value.368> [concrete]
-// CHECK:STDOUT:   %pattern_type.95e: type = pattern_type %Iterate_where.type.ec7 [concrete]
-// CHECK:STDOUT:   %R.patt: %pattern_type.95e = symbolic_binding_pattern R, 0 [symbolic]
-// CHECK:STDOUT:   %R: %Iterate_where.type.ec7 = symbolic_binding R, 0 [symbolic]
+// CHECK:STDOUT:   %Iterate_where.type.f43: type = facet_type <@Iterate where %rewrite.elem0.c26 = %facet_value.368> [concrete]
+// CHECK:STDOUT:   %pattern_type.094: type = pattern_type %Iterate_where.type.f43 [concrete]
+// CHECK:STDOUT:   %R.patt: %pattern_type.094 = symbolic_binding_pattern R, 0 [symbolic]
+// CHECK:STDOUT:   %R: %Iterate_where.type.f43 = symbolic_binding R, 0 [symbolic]
 // CHECK:STDOUT:   %R.as_type: type = facet_access_type %R [symbolic]
-// CHECK:STDOUT:   %pattern_type.22a: type = pattern_type %R.as_type [symbolic]
-// CHECK:STDOUT:   %r.patt.973: %pattern_type.22a = ref_binding_pattern r [symbolic]
-// CHECK:STDOUT:   %r.param_patt.a5c: %pattern_type.22a = var_param_pattern %r.patt.973 [symbolic]
+// CHECK:STDOUT:   %pattern_type.9ac: type = pattern_type %R.as_type [symbolic]
+// CHECK:STDOUT:   %r.patt.2a0: %pattern_type.9ac = ref_binding_pattern r [symbolic]
+// CHECK:STDOUT:   %r.param_patt.25b: %pattern_type.9ac = var_param_pattern %r.patt.2a0 [symbolic]
 // CHECK:STDOUT:   %i.patt: %pattern_type.149 = value_binding_pattern i [concrete]
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness.3a3: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
-// CHECK:STDOUT:   %Iterate.facet.7d8: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.3a3) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.82a: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.7d8) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.5bf: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.7d8) [symbolic]
-// CHECK:STDOUT:   %.a4f: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.82a, %Iterate.facet.7d8 [symbolic]
-// CHECK:STDOUT:   %impl.elem2.c99: %.a4f = impl_witness_access %Iterate.lookup_impl_witness.3a3, element2 [symbolic]
-// CHECK:STDOUT:   %impl.elem1.0d0: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.3a3, element1 [symbolic]
-// CHECK:STDOUT:   %as_type.7ac: type = facet_access_type %impl.elem1.0d0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.180: <specific function> = specific_impl_function %impl.elem2.c99, @Iterate.WithSelf.NewCursor(%Iterate.facet.7d8) [symbolic]
-// CHECK:STDOUT:   %.767: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.5bf, %Iterate.facet.7d8 [symbolic]
-// CHECK:STDOUT:   %impl.elem3.2c7: %.767 = impl_witness_access %Iterate.lookup_impl_witness.3a3, element3 [symbolic]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness.7a8: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
+// CHECK:STDOUT:   %Iterate.facet.dc2: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.7a8) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.961: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.dc2) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.46e: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.dc2) [symbolic]
+// CHECK:STDOUT:   %.df9: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.961, %Iterate.facet.dc2 [symbolic]
+// CHECK:STDOUT:   %impl.elem2.fc1: %.df9 = impl_witness_access %Iterate.lookup_impl_witness.7a8, element2 [symbolic]
+// CHECK:STDOUT:   %impl.elem1.6ae: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.7a8, element1 [symbolic]
+// CHECK:STDOUT:   %as_type.3b0: type = facet_access_type %impl.elem1.6ae [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.882: <specific function> = specific_impl_function %impl.elem2.fc1, @Iterate.WithSelf.NewCursor(%Iterate.facet.dc2) [symbolic]
+// CHECK:STDOUT:   %.53f: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.46e, %Iterate.facet.dc2 [symbolic]
+// CHECK:STDOUT:   %impl.elem3.9a3: %.53f = impl_witness_access %Iterate.lookup_impl_witness.7a8, element3 [symbolic]
 // CHECK:STDOUT:   %DefaultOptionalStorage.329: type = class_type @DefaultOptionalStorage, @DefaultOptionalStorage(%facet_value.368) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.impl_witness.593: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.36f, @T.as_type.as.OptionalStorage.impl(%facet_value.368) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.facet.4c6: %OptionalStorage.type = facet_value %DiffValueType, (%OptionalStorage.impl_witness.593) [concrete]
 // CHECK:STDOUT:   %Optional.33f: type = class_type @Optional, @Optional(%OptionalStorage.facet.4c6) [concrete]
-// CHECK:STDOUT:   %specific_impl_fn.1e2: <specific function> = specific_impl_function %impl.elem3.2c7, @Iterate.WithSelf.Next(%Iterate.facet.7d8) [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.a9a: <specific function> = specific_impl_function %impl.elem3.9a3, @Iterate.WithSelf.Next(%Iterate.facet.dc2) [symbolic]
 // CHECK:STDOUT:   %Optional.HasValue.type.d98: type = fn_type @Optional.HasValue, @Optional(%OptionalStorage.facet.4c6) [concrete]
 // CHECK:STDOUT:   %Optional.HasValue.c9e: %Optional.HasValue.type.d98 = struct_value () [concrete]
 // CHECK:STDOUT:   %Optional.Get.type.f62: type = fn_type @Optional.Get, @Optional(%OptionalStorage.facet.4c6) [concrete]
@@ -1699,7 +1697,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.NewCursor.4f9: %T.as_type.as.Iterate.impl.NewCursor.type.f43 = struct_value () [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.type.11f: type = fn_type @T.as_type.as.Iterate.impl.Next, @T.as_type.as.Iterate.impl(%facet_value.2cb) [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.8b7: %T.as_type.as.Iterate.impl.Next.type.11f = struct_value () [concrete]
-// CHECK:STDOUT:   %facet_value.5c2: %Iterate_where.type.ec7 = facet_value %DiffMutableRange, (%Iterate.impl_witness.a89) [concrete]
+// CHECK:STDOUT:   %facet_value.e5d: %Iterate_where.type.f43 = facet_value %DiffMutableRange, (%Iterate.impl_witness.a89) [concrete]
 // CHECK:STDOUT:   %r.patt.5fe: %pattern_type.611 = ref_binding_pattern r [concrete]
 // CHECK:STDOUT:   %r.param_patt.a4b: %pattern_type.611 = var_param_pattern %r.patt.5fe [concrete]
 // CHECK:STDOUT:   %Iterator.a59: type = class_type @Iterator.2 [concrete]
@@ -1743,7 +1741,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.NewCursor.4a4: %T.as_type.as.Iterate.impl.NewCursor.type.641 = struct_value () [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.type.5d7: type = fn_type @T.as_type.as.Iterate.impl.Next, @T.as_type.as.Iterate.impl(%facet_value.feb) [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.4e6: %T.as_type.as.Iterate.impl.Next.type.5d7 = struct_value () [concrete]
-// CHECK:STDOUT:   %facet_value.52b: %Iterate_where.type.ec7 = facet_value %DiffConstRange, (%Iterate.impl_witness.6b9) [concrete]
+// CHECK:STDOUT:   %facet_value.3d2: %Iterate_where.type.f43 = facet_value %DiffConstRange, (%Iterate.impl_witness.6b9) [concrete]
 // CHECK:STDOUT:   %r.patt.9c0: %pattern_type.7dd = ref_binding_pattern r [concrete]
 // CHECK:STDOUT:   %r.param_patt.992: %pattern_type.7dd = var_param_pattern %r.patt.9c0 [concrete]
 // CHECK:STDOUT:   %Iterate.facet.7b6: %Iterate.type = facet_value %DiffMutableRange, (%Iterate.impl_witness.a89) [concrete]
@@ -1803,22 +1801,22 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %DiffConstRange.decl: type = class_decl @DiffConstRange [concrete = constants.%DiffConstRange] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestIterate(%R.loc40_17.2: %Iterate_where.type.ec7) {
+// CHECK:STDOUT: generic fn @TestIterate(%R.loc40_17.2: %Iterate_where.type.f43) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc40_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.3a3)]
-// CHECK:STDOUT:   %Iterate.facet.loc44_33.5: %Iterate.type = facet_value %R.as_type.loc40_79.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.7d8)]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc44_33.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.82a)]
-// CHECK:STDOUT:   %.loc44_33.24: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc44_33.5 [symbolic = %.loc44_33.24 (constants.%.a4f)]
-// CHECK:STDOUT:   %impl.elem2.loc44_33.2: @TestIterate.%.loc44_33.24 (%.a4f) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc44_33.2 (constants.%impl.elem2.c99)]
-// CHECK:STDOUT:   %specific_impl_fn.loc44_33.3: <specific function> = specific_impl_function %impl.elem2.loc44_33.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc44_33.5) [symbolic = %specific_impl_fn.loc44_33.3 (constants.%specific_impl_fn.180)]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc40_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.7a8)]
+// CHECK:STDOUT:   %Iterate.facet.loc44_33.5: %Iterate.type = facet_value %R.as_type.loc40_79.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.dc2)]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc44_33.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.961)]
+// CHECK:STDOUT:   %.loc44_33.24: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc44_33.5 [symbolic = %.loc44_33.24 (constants.%.df9)]
+// CHECK:STDOUT:   %impl.elem2.loc44_33.2: @TestIterate.%.loc44_33.24 (%.df9) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc44_33.2 (constants.%impl.elem2.fc1)]
+// CHECK:STDOUT:   %specific_impl_fn.loc44_33.3: <specific function> = specific_impl_function %impl.elem2.loc44_33.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc44_33.5) [symbolic = %specific_impl_fn.loc44_33.3 (constants.%specific_impl_fn.882)]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc44_33.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.5bf)]
-// CHECK:STDOUT:   %.loc44_33.25: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc44_33.5 [symbolic = %.loc44_33.25 (constants.%.767)]
-// CHECK:STDOUT:   %impl.elem3.loc44_33.2: @TestIterate.%.loc44_33.25 (%.767) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc44_33.2 (constants.%impl.elem3.2c7)]
-// CHECK:STDOUT:   %specific_impl_fn.loc44_33.4: <specific function> = specific_impl_function %impl.elem3.loc44_33.2, @Iterate.WithSelf.Next(%Iterate.facet.loc44_33.5) [symbolic = %specific_impl_fn.loc44_33.4 (constants.%specific_impl_fn.1e2)]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc44_33.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.46e)]
+// CHECK:STDOUT:   %.loc44_33.25: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc44_33.5 [symbolic = %.loc44_33.25 (constants.%.53f)]
+// CHECK:STDOUT:   %impl.elem3.loc44_33.2: @TestIterate.%.loc44_33.25 (%.53f) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc44_33.2 (constants.%impl.elem3.9a3)]
+// CHECK:STDOUT:   %specific_impl_fn.loc44_33.4: <specific function> = specific_impl_function %impl.elem3.loc44_33.2, @Iterate.WithSelf.Next(%Iterate.facet.loc44_33.5) [symbolic = %specific_impl_fn.loc44_33.4 (constants.%specific_impl_fn.a9a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%r.param: ref @TestIterate.%R.as_type.loc40_79.1 (%R.as_type)) {
 // CHECK:STDOUT:   !entry:
@@ -1827,30 +1825,30 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:       %i.patt: %pattern_type.149 = value_binding_pattern i [concrete = constants.%i.patt]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %r.ref: ref @TestIterate.%R.as_type.loc40_79.1 (%R.as_type) = name_ref r, %r
-// CHECK:STDOUT:     %impl.elem2.loc44_33.1: @TestIterate.%.loc44_33.24 (%.a4f) = impl_witness_access constants.%Iterate.lookup_impl_witness.3a3, element2 [symbolic = %impl.elem2.loc44_33.2 (constants.%impl.elem2.c99)]
+// CHECK:STDOUT:     %impl.elem2.loc44_33.1: @TestIterate.%.loc44_33.24 (%.df9) = impl_witness_access constants.%Iterate.lookup_impl_witness.7a8, element2 [symbolic = %impl.elem2.loc44_33.2 (constants.%impl.elem2.fc1)]
 // CHECK:STDOUT:     %bound_method.loc44_33.1: <bound method> = bound_method %r.ref, %impl.elem2.loc44_33.1
-// CHECK:STDOUT:     %Iterate.facet.loc44_33.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.3a3) [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.7d8)]
-// CHECK:STDOUT:     %.loc44_33.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc44_33.1 [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.7d8)]
-// CHECK:STDOUT:     %Iterate.facet.loc44_33.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.3a3) [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.7d8)]
-// CHECK:STDOUT:     %.loc44_33.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc44_33.2 [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.7d8)]
-// CHECK:STDOUT:     %specific_impl_fn.loc44_33.1: <specific function> = specific_impl_function %impl.elem2.loc44_33.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.7d8) [symbolic = %specific_impl_fn.loc44_33.3 (constants.%specific_impl_fn.180)]
+// CHECK:STDOUT:     %Iterate.facet.loc44_33.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.7a8) [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.dc2)]
+// CHECK:STDOUT:     %.loc44_33.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc44_33.1 [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.dc2)]
+// CHECK:STDOUT:     %Iterate.facet.loc44_33.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.7a8) [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.dc2)]
+// CHECK:STDOUT:     %.loc44_33.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc44_33.2 [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.dc2)]
+// CHECK:STDOUT:     %specific_impl_fn.loc44_33.1: <specific function> = specific_impl_function %impl.elem2.loc44_33.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.dc2) [symbolic = %specific_impl_fn.loc44_33.3 (constants.%specific_impl_fn.882)]
 // CHECK:STDOUT:     %bound_method.loc44_33.2: <bound method> = bound_method %r.ref, %specific_impl_fn.loc44_33.1
-// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.7ac) = var_storage invalid
+// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.3b0) = var_storage invalid
 // CHECK:STDOUT:     %.loc44_32.1: @TestIterate.%R.as_type.loc40_79.1 (%R.as_type) = acquire_value %r.ref
-// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.7ac) to %var = call %bound_method.loc44_33.2(%.loc44_32.1)
+// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.3b0) to %var = call %bound_method.loc44_33.2(%.loc44_32.1)
 // CHECK:STDOUT:     assign %var, %Iterate.WithSelf.NewCursor.call
 // CHECK:STDOUT:     br !for.next
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !for.next:
-// CHECK:STDOUT:     %impl.elem3.loc44_33.1: @TestIterate.%.loc44_33.25 (%.767) = impl_witness_access constants.%Iterate.lookup_impl_witness.3a3, element3 [symbolic = %impl.elem3.loc44_33.2 (constants.%impl.elem3.2c7)]
+// CHECK:STDOUT:     %impl.elem3.loc44_33.1: @TestIterate.%.loc44_33.25 (%.53f) = impl_witness_access constants.%Iterate.lookup_impl_witness.7a8, element3 [symbolic = %impl.elem3.loc44_33.2 (constants.%impl.elem3.9a3)]
 // CHECK:STDOUT:     %bound_method.loc44_33.3: <bound method> = bound_method %r.ref, %impl.elem3.loc44_33.1
-// CHECK:STDOUT:     %Iterate.facet.loc44_33.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.3a3) [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.7d8)]
-// CHECK:STDOUT:     %.loc44_33.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc44_33.3 [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.7d8)]
-// CHECK:STDOUT:     %Iterate.facet.loc44_33.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.3a3) [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.7d8)]
-// CHECK:STDOUT:     %.loc44_33.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc44_33.4 [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.7d8)]
-// CHECK:STDOUT:     %.loc44_33.5: %Destroy.type = converted constants.%as_type.7ac, constants.%impl.elem1.0d0 [symbolic = %impl.elem1 (constants.%impl.elem1.0d0)]
-// CHECK:STDOUT:     %.loc44_33.6: %Destroy.type = converted constants.%as_type.7ac, constants.%impl.elem1.0d0 [symbolic = %impl.elem1 (constants.%impl.elem1.0d0)]
-// CHECK:STDOUT:     %specific_impl_fn.loc44_33.2: <specific function> = specific_impl_function %impl.elem3.loc44_33.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.7d8) [symbolic = %specific_impl_fn.loc44_33.4 (constants.%specific_impl_fn.1e2)]
+// CHECK:STDOUT:     %Iterate.facet.loc44_33.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.7a8) [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.dc2)]
+// CHECK:STDOUT:     %.loc44_33.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc44_33.3 [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.dc2)]
+// CHECK:STDOUT:     %Iterate.facet.loc44_33.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.7a8) [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.dc2)]
+// CHECK:STDOUT:     %.loc44_33.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc44_33.4 [symbolic = %Iterate.facet.loc44_33.5 (constants.%Iterate.facet.dc2)]
+// CHECK:STDOUT:     %.loc44_33.5: %Destroy.type = converted constants.%as_type.3b0, constants.%impl.elem1.6ae [symbolic = %impl.elem1 (constants.%impl.elem1.6ae)]
+// CHECK:STDOUT:     %.loc44_33.6: %Destroy.type = converted constants.%as_type.3b0, constants.%impl.elem1.6ae [symbolic = %impl.elem1 (constants.%impl.elem1.6ae)]
+// CHECK:STDOUT:     %specific_impl_fn.loc44_33.2: <specific function> = specific_impl_function %impl.elem3.loc44_33.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.dc2) [symbolic = %specific_impl_fn.loc44_33.4 (constants.%specific_impl_fn.a9a)]
 // CHECK:STDOUT:     %bound_method.loc44_33.4: <bound method> = bound_method %r.ref, %specific_impl_fn.loc44_33.2
 // CHECK:STDOUT:     %.loc44_33.7: ref %Optional.33f = temporary_storage
 // CHECK:STDOUT:     %.loc44_32.2: @TestIterate.%R.as_type.loc40_79.1 (%R.as_type) = acquire_value %r.ref
@@ -2152,14 +2150,14 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %R.patt.loc40_17.2 => constants.%R.patt
 // CHECK:STDOUT:   %R.loc40_17.1 => constants.%R
 // CHECK:STDOUT:   %R.as_type.loc40_79.1 => constants.%R.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.22a
-// CHECK:STDOUT:   %r.patt.loc40_77.2 => constants.%r.patt.973
-// CHECK:STDOUT:   %r.param_patt.loc40_72.2 => constants.%r.param_patt.a5c
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.9ac
+// CHECK:STDOUT:   %r.patt.loc40_77.2 => constants.%r.patt.2a0
+// CHECK:STDOUT:   %r.param_patt.loc40_72.2 => constants.%r.param_patt.25b
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.5c2) {
+// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.e5d) {
 // CHECK:STDOUT:   %R.patt.loc40_17.2 => constants.%R.patt
-// CHECK:STDOUT:   %R.loc40_17.1 => constants.%facet_value.5c2
+// CHECK:STDOUT:   %R.loc40_17.1 => constants.%facet_value.e5d
 // CHECK:STDOUT:   %R.as_type.loc40_79.1 => constants.%DiffMutableRange
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.611
 // CHECK:STDOUT:   %r.patt.loc40_77.2 => constants.%r.patt.5fe
@@ -2182,9 +2180,9 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %specific_impl_fn.loc44_33.4 => constants.%T.as_type.as.Iterate.impl.Next.specific_fn.633
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.52b) {
+// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.3d2) {
 // CHECK:STDOUT:   %R.patt.loc40_17.2 => constants.%R.patt
-// CHECK:STDOUT:   %R.loc40_17.1 => constants.%facet_value.52b
+// CHECK:STDOUT:   %R.loc40_17.1 => constants.%facet_value.3d2
 // CHECK:STDOUT:   %R.as_type.loc40_79.1 => constants.%DiffConstRange
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.7dd
 // CHECK:STDOUT:   %r.patt.loc40_77.2 => constants.%r.patt.9c0
@@ -2243,8 +2241,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
 // CHECK:STDOUT:   %.Self.d18: %Iterate.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %rewrite.payload.9dc: <rewrite_target_payload> = rewrite_target_payload %.Self.d18, @Iterate [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem0.705: %facet_type.130 = rewrite_target %rewrite.payload.9dc, element0 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.c26: %facet_type.130 = rewrite_target %.Self.d18, @Iterate, element0 [symbolic_self]
 // CHECK:STDOUT:   %CppRange.type: type = facet_type <@CppRange> [concrete]
 // CHECK:STDOUT:   %.Self.def: %CppRange.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %CppRangeForIterate.lookup_impl_witness.d3a: <witness> = lookup_impl_witness %.Self.def, @CppRangeForIterate [symbolic_self]
@@ -2283,31 +2280,31 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %OverloadValueType.Op.4dca31.2: %OverloadValueType.Op.type.83af6e.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.d0da43.1: <witness> = custom_witness (%OverloadValueType.Op.4dca31.2), @Copy [concrete]
 // CHECK:STDOUT:   %facet_value.73f: %facet_type.130 = facet_value %OverloadValueType, (%custom_witness.5760f4.1, %DestroyImpl.impl_witness.839, %custom_witness.d0da43.1) [concrete]
-// CHECK:STDOUT:   %Iterate_where.type.46b: type = facet_type <@Iterate where %rewrite.elem0.705 = %facet_value.73f> [concrete]
-// CHECK:STDOUT:   %pattern_type.835: type = pattern_type %Iterate_where.type.46b [concrete]
-// CHECK:STDOUT:   %R.patt: %pattern_type.835 = symbolic_binding_pattern R, 0 [symbolic]
-// CHECK:STDOUT:   %R: %Iterate_where.type.46b = symbolic_binding R, 0 [symbolic]
+// CHECK:STDOUT:   %Iterate_where.type.ffb: type = facet_type <@Iterate where %rewrite.elem0.c26 = %facet_value.73f> [concrete]
+// CHECK:STDOUT:   %pattern_type.705: type = pattern_type %Iterate_where.type.ffb [concrete]
+// CHECK:STDOUT:   %R.patt: %pattern_type.705 = symbolic_binding_pattern R, 0 [symbolic]
+// CHECK:STDOUT:   %R: %Iterate_where.type.ffb = symbolic_binding R, 0 [symbolic]
 // CHECK:STDOUT:   %R.as_type: type = facet_access_type %R [symbolic]
-// CHECK:STDOUT:   %pattern_type.407: type = pattern_type %R.as_type [symbolic]
-// CHECK:STDOUT:   %r.patt.d37: %pattern_type.407 = ref_binding_pattern r [symbolic]
-// CHECK:STDOUT:   %r.param_patt.8fe: %pattern_type.407 = var_param_pattern %r.patt.d37 [symbolic]
+// CHECK:STDOUT:   %pattern_type.792: type = pattern_type %R.as_type [symbolic]
+// CHECK:STDOUT:   %r.patt.0ec: %pattern_type.792 = ref_binding_pattern r [symbolic]
+// CHECK:STDOUT:   %r.param_patt.e95: %pattern_type.792 = var_param_pattern %r.patt.0ec [symbolic]
 // CHECK:STDOUT:   %_.patt.a10: %pattern_type.804 = value_binding_pattern _ [concrete]
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness.b78: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
-// CHECK:STDOUT:   %Iterate.facet.a22: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.b78) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.572: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.a22) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.b52: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.a22) [symbolic]
-// CHECK:STDOUT:   %.b08: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.572, %Iterate.facet.a22 [symbolic]
-// CHECK:STDOUT:   %impl.elem2.c25: %.b08 = impl_witness_access %Iterate.lookup_impl_witness.b78, element2 [symbolic]
-// CHECK:STDOUT:   %impl.elem1.5d0: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.b78, element1 [symbolic]
-// CHECK:STDOUT:   %as_type.465: type = facet_access_type %impl.elem1.5d0 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.5a5: <specific function> = specific_impl_function %impl.elem2.c25, @Iterate.WithSelf.NewCursor(%Iterate.facet.a22) [symbolic]
-// CHECK:STDOUT:   %.ffa: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.b52, %Iterate.facet.a22 [symbolic]
-// CHECK:STDOUT:   %impl.elem3.50c: %.ffa = impl_witness_access %Iterate.lookup_impl_witness.b78, element3 [symbolic]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness.6ae: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
+// CHECK:STDOUT:   %Iterate.facet.828: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.6ae) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.a0c: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.828) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.665: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.828) [symbolic]
+// CHECK:STDOUT:   %.a59: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.a0c, %Iterate.facet.828 [symbolic]
+// CHECK:STDOUT:   %impl.elem2.c41: %.a59 = impl_witness_access %Iterate.lookup_impl_witness.6ae, element2 [symbolic]
+// CHECK:STDOUT:   %impl.elem1.3c0: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.6ae, element1 [symbolic]
+// CHECK:STDOUT:   %as_type.4df: type = facet_access_type %impl.elem1.3c0 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.6bc: <specific function> = specific_impl_function %impl.elem2.c41, @Iterate.WithSelf.NewCursor(%Iterate.facet.828) [symbolic]
+// CHECK:STDOUT:   %.f8b: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.665, %Iterate.facet.828 [symbolic]
+// CHECK:STDOUT:   %impl.elem3.90e: %.f8b = impl_witness_access %Iterate.lookup_impl_witness.6ae, element3 [symbolic]
 // CHECK:STDOUT:   %DefaultOptionalStorage.e15: type = class_type @DefaultOptionalStorage, @DefaultOptionalStorage(%facet_value.73f) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.impl_witness.277: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.36f, @T.as_type.as.OptionalStorage.impl(%facet_value.73f) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.facet.d9e: %OptionalStorage.type = facet_value %OverloadValueType, (%OptionalStorage.impl_witness.277) [concrete]
 // CHECK:STDOUT:   %Optional.f18: type = class_type @Optional, @Optional(%OptionalStorage.facet.d9e) [concrete]
-// CHECK:STDOUT:   %specific_impl_fn.ab2: <specific function> = specific_impl_function %impl.elem3.50c, @Iterate.WithSelf.Next(%Iterate.facet.a22) [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.60a: <specific function> = specific_impl_function %impl.elem3.90e, @Iterate.WithSelf.Next(%Iterate.facet.828) [symbolic]
 // CHECK:STDOUT:   %Optional.HasValue.type.4fb: type = fn_type @Optional.HasValue, @Optional(%OptionalStorage.facet.d9e) [concrete]
 // CHECK:STDOUT:   %Optional.HasValue.fab: %Optional.HasValue.type.4fb = struct_value () [concrete]
 // CHECK:STDOUT:   %Optional.Get.type.633: type = fn_type @Optional.Get, @Optional(%OptionalStorage.facet.d9e) [concrete]
@@ -2369,7 +2366,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.NewCursor.dad: %T.as_type.as.Iterate.impl.NewCursor.type.65a = struct_value () [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.type.46c: type = fn_type @T.as_type.as.Iterate.impl.Next, @T.as_type.as.Iterate.impl(%facet_value.dda) [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.5c1: %T.as_type.as.Iterate.impl.Next.type.46c = struct_value () [concrete]
-// CHECK:STDOUT:   %facet_value.ae2: %Iterate_where.type.46b = facet_value %Range, (%Iterate.impl_witness.212) [concrete]
+// CHECK:STDOUT:   %facet_value.559: %Iterate_where.type.ffb = facet_value %Range, (%Iterate.impl_witness.212) [concrete]
 // CHECK:STDOUT:   %r.patt.b9f: %pattern_type.23f = ref_binding_pattern r [concrete]
 // CHECK:STDOUT:   %r.param_patt.466: %pattern_type.23f = var_param_pattern %r.patt.b9f [concrete]
 // CHECK:STDOUT:   %Iterate.facet.5b4: %Iterate.type = facet_value %Range, (%Iterate.impl_witness.212) [concrete]
@@ -2414,22 +2411,22 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %Range.decl: type = class_decl @Range [concrete = constants.%Range] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestIterate(%R.loc25_17.2: %Iterate_where.type.46b) {
+// CHECK:STDOUT: generic fn @TestIterate(%R.loc25_17.2: %Iterate_where.type.ffb) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc25_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.b78)]
-// CHECK:STDOUT:   %Iterate.facet.loc27_37.5: %Iterate.type = facet_value %R.as_type.loc25_83.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.a22)]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc27_37.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.572)]
-// CHECK:STDOUT:   %.loc27_37.24: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc27_37.5 [symbolic = %.loc27_37.24 (constants.%.b08)]
-// CHECK:STDOUT:   %impl.elem2.loc27_37.2: @TestIterate.%.loc27_37.24 (%.b08) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc27_37.2 (constants.%impl.elem2.c25)]
-// CHECK:STDOUT:   %specific_impl_fn.loc27_37.3: <specific function> = specific_impl_function %impl.elem2.loc27_37.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc27_37.5) [symbolic = %specific_impl_fn.loc27_37.3 (constants.%specific_impl_fn.5a5)]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc25_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.6ae)]
+// CHECK:STDOUT:   %Iterate.facet.loc27_37.5: %Iterate.type = facet_value %R.as_type.loc25_83.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.828)]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc27_37.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.a0c)]
+// CHECK:STDOUT:   %.loc27_37.24: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc27_37.5 [symbolic = %.loc27_37.24 (constants.%.a59)]
+// CHECK:STDOUT:   %impl.elem2.loc27_37.2: @TestIterate.%.loc27_37.24 (%.a59) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc27_37.2 (constants.%impl.elem2.c41)]
+// CHECK:STDOUT:   %specific_impl_fn.loc27_37.3: <specific function> = specific_impl_function %impl.elem2.loc27_37.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc27_37.5) [symbolic = %specific_impl_fn.loc27_37.3 (constants.%specific_impl_fn.6bc)]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc27_37.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.b52)]
-// CHECK:STDOUT:   %.loc27_37.25: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc27_37.5 [symbolic = %.loc27_37.25 (constants.%.ffa)]
-// CHECK:STDOUT:   %impl.elem3.loc27_37.2: @TestIterate.%.loc27_37.25 (%.ffa) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc27_37.2 (constants.%impl.elem3.50c)]
-// CHECK:STDOUT:   %specific_impl_fn.loc27_37.4: <specific function> = specific_impl_function %impl.elem3.loc27_37.2, @Iterate.WithSelf.Next(%Iterate.facet.loc27_37.5) [symbolic = %specific_impl_fn.loc27_37.4 (constants.%specific_impl_fn.ab2)]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc27_37.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.665)]
+// CHECK:STDOUT:   %.loc27_37.25: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc27_37.5 [symbolic = %.loc27_37.25 (constants.%.f8b)]
+// CHECK:STDOUT:   %impl.elem3.loc27_37.2: @TestIterate.%.loc27_37.25 (%.f8b) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc27_37.2 (constants.%impl.elem3.90e)]
+// CHECK:STDOUT:   %specific_impl_fn.loc27_37.4: <specific function> = specific_impl_function %impl.elem3.loc27_37.2, @Iterate.WithSelf.Next(%Iterate.facet.loc27_37.5) [symbolic = %specific_impl_fn.loc27_37.4 (constants.%specific_impl_fn.60a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%r.param: ref @TestIterate.%R.as_type.loc25_83.1 (%R.as_type)) {
 // CHECK:STDOUT:   !entry:
@@ -2437,30 +2434,30 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:       %_.patt: %pattern_type.804 = value_binding_pattern _ [concrete = constants.%_.patt.a10]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %r.ref: ref @TestIterate.%R.as_type.loc25_83.1 (%R.as_type) = name_ref r, %r
-// CHECK:STDOUT:     %impl.elem2.loc27_37.1: @TestIterate.%.loc27_37.24 (%.b08) = impl_witness_access constants.%Iterate.lookup_impl_witness.b78, element2 [symbolic = %impl.elem2.loc27_37.2 (constants.%impl.elem2.c25)]
+// CHECK:STDOUT:     %impl.elem2.loc27_37.1: @TestIterate.%.loc27_37.24 (%.a59) = impl_witness_access constants.%Iterate.lookup_impl_witness.6ae, element2 [symbolic = %impl.elem2.loc27_37.2 (constants.%impl.elem2.c41)]
 // CHECK:STDOUT:     %bound_method.loc27_37.1: <bound method> = bound_method %r.ref, %impl.elem2.loc27_37.1
-// CHECK:STDOUT:     %Iterate.facet.loc27_37.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.b78) [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.a22)]
-// CHECK:STDOUT:     %.loc27_37.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc27_37.1 [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.a22)]
-// CHECK:STDOUT:     %Iterate.facet.loc27_37.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.b78) [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.a22)]
-// CHECK:STDOUT:     %.loc27_37.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc27_37.2 [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.a22)]
-// CHECK:STDOUT:     %specific_impl_fn.loc27_37.1: <specific function> = specific_impl_function %impl.elem2.loc27_37.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.a22) [symbolic = %specific_impl_fn.loc27_37.3 (constants.%specific_impl_fn.5a5)]
+// CHECK:STDOUT:     %Iterate.facet.loc27_37.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.6ae) [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.828)]
+// CHECK:STDOUT:     %.loc27_37.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc27_37.1 [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.828)]
+// CHECK:STDOUT:     %Iterate.facet.loc27_37.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.6ae) [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.828)]
+// CHECK:STDOUT:     %.loc27_37.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc27_37.2 [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.828)]
+// CHECK:STDOUT:     %specific_impl_fn.loc27_37.1: <specific function> = specific_impl_function %impl.elem2.loc27_37.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.828) [symbolic = %specific_impl_fn.loc27_37.3 (constants.%specific_impl_fn.6bc)]
 // CHECK:STDOUT:     %bound_method.loc27_37.2: <bound method> = bound_method %r.ref, %specific_impl_fn.loc27_37.1
-// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.465) = var_storage invalid
+// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.4df) = var_storage invalid
 // CHECK:STDOUT:     %.loc27_36.1: @TestIterate.%R.as_type.loc25_83.1 (%R.as_type) = acquire_value %r.ref
-// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.465) to %var = call %bound_method.loc27_37.2(%.loc27_36.1)
+// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.4df) to %var = call %bound_method.loc27_37.2(%.loc27_36.1)
 // CHECK:STDOUT:     assign %var, %Iterate.WithSelf.NewCursor.call
 // CHECK:STDOUT:     br !for.next
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !for.next:
-// CHECK:STDOUT:     %impl.elem3.loc27_37.1: @TestIterate.%.loc27_37.25 (%.ffa) = impl_witness_access constants.%Iterate.lookup_impl_witness.b78, element3 [symbolic = %impl.elem3.loc27_37.2 (constants.%impl.elem3.50c)]
+// CHECK:STDOUT:     %impl.elem3.loc27_37.1: @TestIterate.%.loc27_37.25 (%.f8b) = impl_witness_access constants.%Iterate.lookup_impl_witness.6ae, element3 [symbolic = %impl.elem3.loc27_37.2 (constants.%impl.elem3.90e)]
 // CHECK:STDOUT:     %bound_method.loc27_37.3: <bound method> = bound_method %r.ref, %impl.elem3.loc27_37.1
-// CHECK:STDOUT:     %Iterate.facet.loc27_37.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.b78) [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.a22)]
-// CHECK:STDOUT:     %.loc27_37.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc27_37.3 [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.a22)]
-// CHECK:STDOUT:     %Iterate.facet.loc27_37.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.b78) [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.a22)]
-// CHECK:STDOUT:     %.loc27_37.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc27_37.4 [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.a22)]
-// CHECK:STDOUT:     %.loc27_37.5: %Destroy.type = converted constants.%as_type.465, constants.%impl.elem1.5d0 [symbolic = %impl.elem1 (constants.%impl.elem1.5d0)]
-// CHECK:STDOUT:     %.loc27_37.6: %Destroy.type = converted constants.%as_type.465, constants.%impl.elem1.5d0 [symbolic = %impl.elem1 (constants.%impl.elem1.5d0)]
-// CHECK:STDOUT:     %specific_impl_fn.loc27_37.2: <specific function> = specific_impl_function %impl.elem3.loc27_37.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.a22) [symbolic = %specific_impl_fn.loc27_37.4 (constants.%specific_impl_fn.ab2)]
+// CHECK:STDOUT:     %Iterate.facet.loc27_37.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.6ae) [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.828)]
+// CHECK:STDOUT:     %.loc27_37.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc27_37.3 [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.828)]
+// CHECK:STDOUT:     %Iterate.facet.loc27_37.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.6ae) [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.828)]
+// CHECK:STDOUT:     %.loc27_37.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc27_37.4 [symbolic = %Iterate.facet.loc27_37.5 (constants.%Iterate.facet.828)]
+// CHECK:STDOUT:     %.loc27_37.5: %Destroy.type = converted constants.%as_type.4df, constants.%impl.elem1.3c0 [symbolic = %impl.elem1 (constants.%impl.elem1.3c0)]
+// CHECK:STDOUT:     %.loc27_37.6: %Destroy.type = converted constants.%as_type.4df, constants.%impl.elem1.3c0 [symbolic = %impl.elem1 (constants.%impl.elem1.3c0)]
+// CHECK:STDOUT:     %specific_impl_fn.loc27_37.2: <specific function> = specific_impl_function %impl.elem3.loc27_37.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.828) [symbolic = %specific_impl_fn.loc27_37.4 (constants.%specific_impl_fn.60a)]
 // CHECK:STDOUT:     %bound_method.loc27_37.4: <bound method> = bound_method %r.ref, %specific_impl_fn.loc27_37.2
 // CHECK:STDOUT:     %.loc27_37.7: ref %Optional.f18 = temporary_storage
 // CHECK:STDOUT:     %.loc27_36.2: @TestIterate.%R.as_type.loc25_83.1 (%R.as_type) = acquire_value %r.ref
@@ -2657,14 +2654,14 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %R.patt.loc25_17.2 => constants.%R.patt
 // CHECK:STDOUT:   %R.loc25_17.1 => constants.%R
 // CHECK:STDOUT:   %R.as_type.loc25_83.1 => constants.%R.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.407
-// CHECK:STDOUT:   %r.patt.loc25_81.2 => constants.%r.patt.d37
-// CHECK:STDOUT:   %r.param_patt.loc25_76.2 => constants.%r.param_patt.8fe
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.792
+// CHECK:STDOUT:   %r.patt.loc25_81.2 => constants.%r.patt.0ec
+// CHECK:STDOUT:   %r.param_patt.loc25_76.2 => constants.%r.param_patt.e95
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.ae2) {
+// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.559) {
 // CHECK:STDOUT:   %R.patt.loc25_17.2 => constants.%R.patt
-// CHECK:STDOUT:   %R.loc25_17.1 => constants.%facet_value.ae2
+// CHECK:STDOUT:   %R.loc25_17.1 => constants.%facet_value.559
 // CHECK:STDOUT:   %R.as_type.loc25_83.1 => constants.%Range
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.23f
 // CHECK:STDOUT:   %r.patt.loc25_81.2 => constants.%r.patt.b9f
@@ -2717,8 +2714,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
 // CHECK:STDOUT:   %.Self.d18: %Iterate.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %rewrite.payload.9dc: <rewrite_target_payload> = rewrite_target_payload %.Self.d18, @Iterate [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem0.705: %facet_type.130 = rewrite_target %rewrite.payload.9dc, element0 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.c26: %facet_type.130 = rewrite_target %.Self.d18, @Iterate, element0 [symbolic_self]
 // CHECK:STDOUT:   %CppRange.type: type = facet_type <@CppRange> [concrete]
 // CHECK:STDOUT:   %.Self.def: %CppRange.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %CppRangeForIterate.lookup_impl_witness.d3a: <witness> = lookup_impl_witness %.Self.def, @CppRangeForIterate [symbolic_self]
@@ -2756,31 +2752,31 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %Float.as.Copy.impl.Op.270: %Float.as.Copy.impl.Op.type.513 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.00c: <witness> = impl_witness imports.%Copy.impl_witness_table.721, @Float.as.Copy.impl(%int_64) [concrete]
 // CHECK:STDOUT:   %facet_value.ec5: %facet_type.130 = facet_value %f64.761, (%custom_witness.b80ef6.3, %DestroyImpl.impl_witness.18c, %Copy.impl_witness.00c) [concrete]
-// CHECK:STDOUT:   %Iterate_where.type.872: type = facet_type <@Iterate where %rewrite.elem0.705 = %facet_value.ec5> [concrete]
-// CHECK:STDOUT:   %pattern_type.da2: type = pattern_type %Iterate_where.type.872 [concrete]
-// CHECK:STDOUT:   %R.patt: %pattern_type.da2 = symbolic_binding_pattern R, 0 [symbolic]
-// CHECK:STDOUT:   %R: %Iterate_where.type.872 = symbolic_binding R, 0 [symbolic]
+// CHECK:STDOUT:   %Iterate_where.type.a1a: type = facet_type <@Iterate where %rewrite.elem0.c26 = %facet_value.ec5> [concrete]
+// CHECK:STDOUT:   %pattern_type.35b: type = pattern_type %Iterate_where.type.a1a [concrete]
+// CHECK:STDOUT:   %R.patt: %pattern_type.35b = symbolic_binding_pattern R, 0 [symbolic]
+// CHECK:STDOUT:   %R: %Iterate_where.type.a1a = symbolic_binding R, 0 [symbolic]
 // CHECK:STDOUT:   %R.as_type: type = facet_access_type %R [symbolic]
-// CHECK:STDOUT:   %pattern_type.c4e: type = pattern_type %R.as_type [symbolic]
-// CHECK:STDOUT:   %r.param_patt.31f: %pattern_type.c4e = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %r.patt.5c1: %pattern_type.c4e = wrapper_binding_pattern r, %r.param_patt.31f [symbolic]
+// CHECK:STDOUT:   %pattern_type.aca: type = pattern_type %R.as_type [symbolic]
+// CHECK:STDOUT:   %r.param_patt.4a5: %pattern_type.aca = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %r.patt.318: %pattern_type.aca = wrapper_binding_pattern r, %r.param_patt.4a5 [symbolic]
 // CHECK:STDOUT:   %i.patt: %pattern_type.667 = value_binding_pattern i [concrete]
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness.a2b: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
-// CHECK:STDOUT:   %Iterate.facet.7b8: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.a2b) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.f71: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.7b8) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.fb0: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.7b8) [symbolic]
-// CHECK:STDOUT:   %.04a: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.f71, %Iterate.facet.7b8 [symbolic]
-// CHECK:STDOUT:   %impl.elem2.b9d: %.04a = impl_witness_access %Iterate.lookup_impl_witness.a2b, element2 [symbolic]
-// CHECK:STDOUT:   %impl.elem1.194: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.a2b, element1 [symbolic]
-// CHECK:STDOUT:   %as_type.6aa: type = facet_access_type %impl.elem1.194 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.bab: <specific function> = specific_impl_function %impl.elem2.b9d, @Iterate.WithSelf.NewCursor(%Iterate.facet.7b8) [symbolic]
-// CHECK:STDOUT:   %.d26: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.fb0, %Iterate.facet.7b8 [symbolic]
-// CHECK:STDOUT:   %impl.elem3.526: %.d26 = impl_witness_access %Iterate.lookup_impl_witness.a2b, element3 [symbolic]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness.8aa: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
+// CHECK:STDOUT:   %Iterate.facet.6da: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.8aa) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.e07: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.6da) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.211: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.6da) [symbolic]
+// CHECK:STDOUT:   %.176: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.e07, %Iterate.facet.6da [symbolic]
+// CHECK:STDOUT:   %impl.elem2.39c: %.176 = impl_witness_access %Iterate.lookup_impl_witness.8aa, element2 [symbolic]
+// CHECK:STDOUT:   %impl.elem1.068: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.8aa, element1 [symbolic]
+// CHECK:STDOUT:   %as_type.1d3: type = facet_access_type %impl.elem1.068 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.5f4: <specific function> = specific_impl_function %impl.elem2.39c, @Iterate.WithSelf.NewCursor(%Iterate.facet.6da) [symbolic]
+// CHECK:STDOUT:   %.685: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.211, %Iterate.facet.6da [symbolic]
+// CHECK:STDOUT:   %impl.elem3.242: %.685 = impl_witness_access %Iterate.lookup_impl_witness.8aa, element3 [symbolic]
 // CHECK:STDOUT:   %DefaultOptionalStorage.7e0: type = class_type @DefaultOptionalStorage, @DefaultOptionalStorage(%facet_value.ec5) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.impl_witness.10a: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.36f, @T.as_type.as.OptionalStorage.impl(%facet_value.ec5) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.facet.9d9: %OptionalStorage.type = facet_value %f64.761, (%OptionalStorage.impl_witness.10a) [concrete]
 // CHECK:STDOUT:   %Optional.8e5: type = class_type @Optional, @Optional(%OptionalStorage.facet.9d9) [concrete]
-// CHECK:STDOUT:   %specific_impl_fn.6d2: <specific function> = specific_impl_function %impl.elem3.526, @Iterate.WithSelf.Next(%Iterate.facet.7b8) [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.982: <specific function> = specific_impl_function %impl.elem3.242, @Iterate.WithSelf.Next(%Iterate.facet.6da) [symbolic]
 // CHECK:STDOUT:   %Optional.HasValue.type.2cc: type = fn_type @Optional.HasValue, @Optional(%OptionalStorage.facet.9d9) [concrete]
 // CHECK:STDOUT:   %Optional.HasValue.6fc: %Optional.HasValue.type.2cc = struct_value () [concrete]
 // CHECK:STDOUT:   %Optional.Get.type.9cc: type = fn_type @Optional.Get, @Optional(%OptionalStorage.facet.9d9) [concrete]
@@ -2840,7 +2836,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.NewCursor.9df: %T.as_type.as.Iterate.impl.NewCursor.type.5b1 = struct_value () [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.type.318: type = fn_type @T.as_type.as.Iterate.impl.Next, @T.as_type.as.Iterate.impl(%facet_value.ea0) [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.dce: %T.as_type.as.Iterate.impl.Next.type.318 = struct_value () [concrete]
-// CHECK:STDOUT:   %facet_value.379: %Iterate_where.type.872 = facet_value %ConstRange, (%Iterate.impl_witness.06a) [concrete]
+// CHECK:STDOUT:   %facet_value.65a: %Iterate_where.type.a1a = facet_value %ConstRange, (%Iterate.impl_witness.06a) [concrete]
 // CHECK:STDOUT:   %r.param_patt.a73: %pattern_type.025 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %r.patt.0b5: %pattern_type.025 = wrapper_binding_pattern r, %r.param_patt.a73 [concrete]
 // CHECK:STDOUT:   %Iterate.facet.111: %Iterate.type = facet_value %ConstRange, (%Iterate.impl_witness.06a) [concrete]
@@ -2876,22 +2872,22 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %AddAssignWith.impl_witness_table = impl_witness_table (%Core.import_ref.3ac), @Float.as.AddAssignWith.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestIterate(%R.loc20_17.2: %Iterate_where.type.872) {
+// CHECK:STDOUT: generic fn @TestIterate(%R.loc20_17.2: %Iterate_where.type.a1a) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc20_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.a2b)]
-// CHECK:STDOUT:   %Iterate.facet.loc24_19.5: %Iterate.type = facet_value %R.as_type.loc20_61.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc24_19.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.f71)]
-// CHECK:STDOUT:   %.loc24_19.17: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc24_19.5 [symbolic = %.loc24_19.17 (constants.%.04a)]
-// CHECK:STDOUT:   %impl.elem2.loc24_19.2: @TestIterate.%.loc24_19.17 (%.04a) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc24_19.2 (constants.%impl.elem2.b9d)]
-// CHECK:STDOUT:   %specific_impl_fn.loc24_19.3: <specific function> = specific_impl_function %impl.elem2.loc24_19.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc24_19.5) [symbolic = %specific_impl_fn.loc24_19.3 (constants.%specific_impl_fn.bab)]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc20_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.8aa)]
+// CHECK:STDOUT:   %Iterate.facet.loc24_19.5: %Iterate.type = facet_value %R.as_type.loc20_61.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc24_19.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.e07)]
+// CHECK:STDOUT:   %.loc24_19.17: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc24_19.5 [symbolic = %.loc24_19.17 (constants.%.176)]
+// CHECK:STDOUT:   %impl.elem2.loc24_19.2: @TestIterate.%.loc24_19.17 (%.176) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc24_19.2 (constants.%impl.elem2.39c)]
+// CHECK:STDOUT:   %specific_impl_fn.loc24_19.3: <specific function> = specific_impl_function %impl.elem2.loc24_19.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc24_19.5) [symbolic = %specific_impl_fn.loc24_19.3 (constants.%specific_impl_fn.5f4)]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc24_19.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.fb0)]
-// CHECK:STDOUT:   %.loc24_19.18: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc24_19.5 [symbolic = %.loc24_19.18 (constants.%.d26)]
-// CHECK:STDOUT:   %impl.elem3.loc24_19.2: @TestIterate.%.loc24_19.18 (%.d26) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc24_19.2 (constants.%impl.elem3.526)]
-// CHECK:STDOUT:   %specific_impl_fn.loc24_19.4: <specific function> = specific_impl_function %impl.elem3.loc24_19.2, @Iterate.WithSelf.Next(%Iterate.facet.loc24_19.5) [symbolic = %specific_impl_fn.loc24_19.4 (constants.%specific_impl_fn.6d2)]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc24_19.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.211)]
+// CHECK:STDOUT:   %.loc24_19.18: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc24_19.5 [symbolic = %.loc24_19.18 (constants.%.685)]
+// CHECK:STDOUT:   %impl.elem3.loc24_19.2: @TestIterate.%.loc24_19.18 (%.685) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc24_19.2 (constants.%impl.elem3.242)]
+// CHECK:STDOUT:   %specific_impl_fn.loc24_19.4: <specific function> = specific_impl_function %impl.elem3.loc24_19.2, @Iterate.WithSelf.Next(%Iterate.facet.loc24_19.5) [symbolic = %specific_impl_fn.loc24_19.4 (constants.%specific_impl_fn.982)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%r.param: @TestIterate.%R.as_type.loc20_61.1 (%R.as_type)) {
 // CHECK:STDOUT:   !entry:
@@ -2900,29 +2896,29 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:       %i.patt: %pattern_type.667 = value_binding_pattern i [concrete = constants.%i.patt]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %r.ref: @TestIterate.%R.as_type.loc20_61.1 (%R.as_type) = name_ref r, %r
-// CHECK:STDOUT:     %impl.elem2.loc24_19.1: @TestIterate.%.loc24_19.17 (%.04a) = impl_witness_access constants.%Iterate.lookup_impl_witness.a2b, element2 [symbolic = %impl.elem2.loc24_19.2 (constants.%impl.elem2.b9d)]
+// CHECK:STDOUT:     %impl.elem2.loc24_19.1: @TestIterate.%.loc24_19.17 (%.176) = impl_witness_access constants.%Iterate.lookup_impl_witness.8aa, element2 [symbolic = %impl.elem2.loc24_19.2 (constants.%impl.elem2.39c)]
 // CHECK:STDOUT:     %bound_method.loc24_19.1: <bound method> = bound_method %r.ref, %impl.elem2.loc24_19.1
-// CHECK:STDOUT:     %Iterate.facet.loc24_19.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.a2b) [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %.loc24_19.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc24_19.1 [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %Iterate.facet.loc24_19.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.a2b) [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %.loc24_19.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc24_19.2 [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %specific_impl_fn.loc24_19.1: <specific function> = specific_impl_function %impl.elem2.loc24_19.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.7b8) [symbolic = %specific_impl_fn.loc24_19.3 (constants.%specific_impl_fn.bab)]
+// CHECK:STDOUT:     %Iterate.facet.loc24_19.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.8aa) [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %.loc24_19.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc24_19.1 [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %Iterate.facet.loc24_19.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.8aa) [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %.loc24_19.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc24_19.2 [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %specific_impl_fn.loc24_19.1: <specific function> = specific_impl_function %impl.elem2.loc24_19.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.6da) [symbolic = %specific_impl_fn.loc24_19.3 (constants.%specific_impl_fn.5f4)]
 // CHECK:STDOUT:     %bound_method.loc24_19.2: <bound method> = bound_method %r.ref, %specific_impl_fn.loc24_19.1
-// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.6aa) = var_storage invalid
-// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.6aa) to %var = call %bound_method.loc24_19.2(%r.ref)
+// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.1d3) = var_storage invalid
+// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.1d3) to %var = call %bound_method.loc24_19.2(%r.ref)
 // CHECK:STDOUT:     assign %var, %Iterate.WithSelf.NewCursor.call
 // CHECK:STDOUT:     br !for.next
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !for.next:
-// CHECK:STDOUT:     %impl.elem3.loc24_19.1: @TestIterate.%.loc24_19.18 (%.d26) = impl_witness_access constants.%Iterate.lookup_impl_witness.a2b, element3 [symbolic = %impl.elem3.loc24_19.2 (constants.%impl.elem3.526)]
+// CHECK:STDOUT:     %impl.elem3.loc24_19.1: @TestIterate.%.loc24_19.18 (%.685) = impl_witness_access constants.%Iterate.lookup_impl_witness.8aa, element3 [symbolic = %impl.elem3.loc24_19.2 (constants.%impl.elem3.242)]
 // CHECK:STDOUT:     %bound_method.loc24_19.3: <bound method> = bound_method %r.ref, %impl.elem3.loc24_19.1
-// CHECK:STDOUT:     %Iterate.facet.loc24_19.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.a2b) [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %.loc24_19.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc24_19.3 [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %Iterate.facet.loc24_19.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.a2b) [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %.loc24_19.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc24_19.4 [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %.loc24_19.5: %Destroy.type = converted constants.%as_type.6aa, constants.%impl.elem1.194 [symbolic = %impl.elem1 (constants.%impl.elem1.194)]
-// CHECK:STDOUT:     %.loc24_19.6: %Destroy.type = converted constants.%as_type.6aa, constants.%impl.elem1.194 [symbolic = %impl.elem1 (constants.%impl.elem1.194)]
-// CHECK:STDOUT:     %specific_impl_fn.loc24_19.2: <specific function> = specific_impl_function %impl.elem3.loc24_19.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.7b8) [symbolic = %specific_impl_fn.loc24_19.4 (constants.%specific_impl_fn.6d2)]
+// CHECK:STDOUT:     %Iterate.facet.loc24_19.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.8aa) [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %.loc24_19.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc24_19.3 [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %Iterate.facet.loc24_19.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.8aa) [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %.loc24_19.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc24_19.4 [symbolic = %Iterate.facet.loc24_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %.loc24_19.5: %Destroy.type = converted constants.%as_type.1d3, constants.%impl.elem1.068 [symbolic = %impl.elem1 (constants.%impl.elem1.068)]
+// CHECK:STDOUT:     %.loc24_19.6: %Destroy.type = converted constants.%as_type.1d3, constants.%impl.elem1.068 [symbolic = %impl.elem1 (constants.%impl.elem1.068)]
+// CHECK:STDOUT:     %specific_impl_fn.loc24_19.2: <specific function> = specific_impl_function %impl.elem3.loc24_19.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.6da) [symbolic = %specific_impl_fn.loc24_19.4 (constants.%specific_impl_fn.982)]
 // CHECK:STDOUT:     %bound_method.loc24_19.4: <bound method> = bound_method %r.ref, %specific_impl_fn.loc24_19.2
 // CHECK:STDOUT:     %.loc24_19.7: ref %Optional.8e5 = temporary_storage
 // CHECK:STDOUT:     %Iterate.WithSelf.Next.call: init %Optional.8e5 to %.loc24_19.7 = call %bound_method.loc24_19.4(%r.ref, %var)
@@ -3054,14 +3050,14 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %R.patt.loc20_17.2 => constants.%R.patt
 // CHECK:STDOUT:   %R.loc20_17.1 => constants.%R
 // CHECK:STDOUT:   %R.as_type.loc20_61.1 => constants.%R.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.c4e
-// CHECK:STDOUT:   %r.param_patt.loc20_59.2 => constants.%r.param_patt.31f
-// CHECK:STDOUT:   %r.patt.loc20_59.2 => constants.%r.patt.5c1
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.aca
+// CHECK:STDOUT:   %r.param_patt.loc20_59.2 => constants.%r.param_patt.4a5
+// CHECK:STDOUT:   %r.patt.loc20_59.2 => constants.%r.patt.318
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.379) {
+// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.65a) {
 // CHECK:STDOUT:   %R.patt.loc20_17.2 => constants.%R.patt
-// CHECK:STDOUT:   %R.loc20_17.1 => constants.%facet_value.379
+// CHECK:STDOUT:   %R.loc20_17.1 => constants.%facet_value.65a
 // CHECK:STDOUT:   %R.as_type.loc20_61.1 => constants.%ConstRange
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.025
 // CHECK:STDOUT:   %r.param_patt.loc20_59.2 => constants.%r.param_patt.a73
@@ -3114,8 +3110,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
 // CHECK:STDOUT:   %.Self.d18: %Iterate.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %rewrite.payload.9dc: <rewrite_target_payload> = rewrite_target_payload %.Self.d18, @Iterate [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem0.705: %facet_type.130 = rewrite_target %rewrite.payload.9dc, element0 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.c26: %facet_type.130 = rewrite_target %.Self.d18, @Iterate, element0 [symbolic_self]
 // CHECK:STDOUT:   %CppRange.type: type = facet_type <@CppRange> [concrete]
 // CHECK:STDOUT:   %.Self.def: %CppRange.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %CppRangeForIterate.lookup_impl_witness.d3a: <witness> = lookup_impl_witness %.Self.def, @CppRangeForIterate [symbolic_self]
@@ -3153,31 +3148,31 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %Float.as.Copy.impl.Op.270: %Float.as.Copy.impl.Op.type.513 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Copy.impl_witness.00c: <witness> = impl_witness imports.%Copy.impl_witness_table.721, @Float.as.Copy.impl(%int_64) [concrete]
 // CHECK:STDOUT:   %facet_value.ec5: %facet_type.130 = facet_value %f64.761, (%custom_witness.b80ef6.3, %DestroyImpl.impl_witness.18c, %Copy.impl_witness.00c) [concrete]
-// CHECK:STDOUT:   %Iterate_where.type.872: type = facet_type <@Iterate where %rewrite.elem0.705 = %facet_value.ec5> [concrete]
-// CHECK:STDOUT:   %pattern_type.da2: type = pattern_type %Iterate_where.type.872 [concrete]
-// CHECK:STDOUT:   %R.patt: %pattern_type.da2 = symbolic_binding_pattern R, 0 [symbolic]
-// CHECK:STDOUT:   %R: %Iterate_where.type.872 = symbolic_binding R, 0 [symbolic]
+// CHECK:STDOUT:   %Iterate_where.type.a1a: type = facet_type <@Iterate where %rewrite.elem0.c26 = %facet_value.ec5> [concrete]
+// CHECK:STDOUT:   %pattern_type.35b: type = pattern_type %Iterate_where.type.a1a [concrete]
+// CHECK:STDOUT:   %R.patt: %pattern_type.35b = symbolic_binding_pattern R, 0 [symbolic]
+// CHECK:STDOUT:   %R: %Iterate_where.type.a1a = symbolic_binding R, 0 [symbolic]
 // CHECK:STDOUT:   %R.as_type: type = facet_access_type %R [symbolic]
-// CHECK:STDOUT:   %pattern_type.c4e: type = pattern_type %R.as_type [symbolic]
-// CHECK:STDOUT:   %r.param_patt.31f: %pattern_type.c4e = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %r.patt.5c1: %pattern_type.c4e = wrapper_binding_pattern r, %r.param_patt.31f [symbolic]
+// CHECK:STDOUT:   %pattern_type.aca: type = pattern_type %R.as_type [symbolic]
+// CHECK:STDOUT:   %r.param_patt.4a5: %pattern_type.aca = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %r.patt.318: %pattern_type.aca = wrapper_binding_pattern r, %r.param_patt.4a5 [symbolic]
 // CHECK:STDOUT:   %i.patt: %pattern_type.667 = value_binding_pattern i [concrete]
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness.a2b: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
-// CHECK:STDOUT:   %Iterate.facet.7b8: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.a2b) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.f71: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.7b8) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.fb0: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.7b8) [symbolic]
-// CHECK:STDOUT:   %.04a: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.f71, %Iterate.facet.7b8 [symbolic]
-// CHECK:STDOUT:   %impl.elem2.b9d: %.04a = impl_witness_access %Iterate.lookup_impl_witness.a2b, element2 [symbolic]
-// CHECK:STDOUT:   %impl.elem1.194: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.a2b, element1 [symbolic]
-// CHECK:STDOUT:   %as_type.6aa: type = facet_access_type %impl.elem1.194 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.bab: <specific function> = specific_impl_function %impl.elem2.b9d, @Iterate.WithSelf.NewCursor(%Iterate.facet.7b8) [symbolic]
-// CHECK:STDOUT:   %.d26: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.fb0, %Iterate.facet.7b8 [symbolic]
-// CHECK:STDOUT:   %impl.elem3.526: %.d26 = impl_witness_access %Iterate.lookup_impl_witness.a2b, element3 [symbolic]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness.8aa: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
+// CHECK:STDOUT:   %Iterate.facet.6da: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.8aa) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.e07: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.6da) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.211: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.6da) [symbolic]
+// CHECK:STDOUT:   %.176: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.e07, %Iterate.facet.6da [symbolic]
+// CHECK:STDOUT:   %impl.elem2.39c: %.176 = impl_witness_access %Iterate.lookup_impl_witness.8aa, element2 [symbolic]
+// CHECK:STDOUT:   %impl.elem1.068: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.8aa, element1 [symbolic]
+// CHECK:STDOUT:   %as_type.1d3: type = facet_access_type %impl.elem1.068 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.5f4: <specific function> = specific_impl_function %impl.elem2.39c, @Iterate.WithSelf.NewCursor(%Iterate.facet.6da) [symbolic]
+// CHECK:STDOUT:   %.685: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.211, %Iterate.facet.6da [symbolic]
+// CHECK:STDOUT:   %impl.elem3.242: %.685 = impl_witness_access %Iterate.lookup_impl_witness.8aa, element3 [symbolic]
 // CHECK:STDOUT:   %DefaultOptionalStorage.7e0: type = class_type @DefaultOptionalStorage, @DefaultOptionalStorage(%facet_value.ec5) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.impl_witness.10a: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.36f, @T.as_type.as.OptionalStorage.impl(%facet_value.ec5) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.facet.9d9: %OptionalStorage.type = facet_value %f64.761, (%OptionalStorage.impl_witness.10a) [concrete]
 // CHECK:STDOUT:   %Optional.8e5: type = class_type @Optional, @Optional(%OptionalStorage.facet.9d9) [concrete]
-// CHECK:STDOUT:   %specific_impl_fn.6d2: <specific function> = specific_impl_function %impl.elem3.526, @Iterate.WithSelf.Next(%Iterate.facet.7b8) [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.982: <specific function> = specific_impl_function %impl.elem3.242, @Iterate.WithSelf.Next(%Iterate.facet.6da) [symbolic]
 // CHECK:STDOUT:   %Optional.HasValue.type.2cc: type = fn_type @Optional.HasValue, @Optional(%OptionalStorage.facet.9d9) [concrete]
 // CHECK:STDOUT:   %Optional.HasValue.6fc: %Optional.HasValue.type.2cc = struct_value () [concrete]
 // CHECK:STDOUT:   %Optional.Get.type.9cc: type = fn_type @Optional.Get, @Optional(%OptionalStorage.facet.9d9) [concrete]
@@ -3237,7 +3232,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.NewCursor.36e: %T.as_type.as.Iterate.impl.NewCursor.type.174 = struct_value () [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.type.a66: type = fn_type @T.as_type.as.Iterate.impl.Next, @T.as_type.as.Iterate.impl(%facet_value.d6f) [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.150: %T.as_type.as.Iterate.impl.Next.type.a66 = struct_value () [concrete]
-// CHECK:STDOUT:   %facet_value.f3c: %Iterate_where.type.872 = facet_value %MutableRange, (%Iterate.impl_witness.a6a) [concrete]
+// CHECK:STDOUT:   %facet_value.e5f: %Iterate_where.type.a1a = facet_value %MutableRange, (%Iterate.impl_witness.a6a) [concrete]
 // CHECK:STDOUT:   %r.param_patt.aeb: %pattern_type.992 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %r.patt.892: %pattern_type.992 = wrapper_binding_pattern r, %r.param_patt.aeb [concrete]
 // CHECK:STDOUT:   %Iterate.facet.53b: %Iterate.type = facet_value %MutableRange, (%Iterate.impl_witness.a6a) [concrete]
@@ -3273,22 +3268,22 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %AddAssignWith.impl_witness_table = impl_witness_table (%Core.import_ref.3ac), @Float.as.AddAssignWith.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestIterate(%R.loc64_17.2: %Iterate_where.type.872) {
+// CHECK:STDOUT: generic fn @TestIterate(%R.loc64_17.2: %Iterate_where.type.a1a) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc64_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.a2b)]
-// CHECK:STDOUT:   %Iterate.facet.loc68_19.5: %Iterate.type = facet_value %R.as_type.loc64_61.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc68_19.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.f71)]
-// CHECK:STDOUT:   %.loc68_19.17: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc68_19.5 [symbolic = %.loc68_19.17 (constants.%.04a)]
-// CHECK:STDOUT:   %impl.elem2.loc68_19.2: @TestIterate.%.loc68_19.17 (%.04a) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc68_19.2 (constants.%impl.elem2.b9d)]
-// CHECK:STDOUT:   %specific_impl_fn.loc68_19.3: <specific function> = specific_impl_function %impl.elem2.loc68_19.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc68_19.5) [symbolic = %specific_impl_fn.loc68_19.3 (constants.%specific_impl_fn.bab)]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc64_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.8aa)]
+// CHECK:STDOUT:   %Iterate.facet.loc68_19.5: %Iterate.type = facet_value %R.as_type.loc64_61.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc68_19.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.e07)]
+// CHECK:STDOUT:   %.loc68_19.17: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc68_19.5 [symbolic = %.loc68_19.17 (constants.%.176)]
+// CHECK:STDOUT:   %impl.elem2.loc68_19.2: @TestIterate.%.loc68_19.17 (%.176) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc68_19.2 (constants.%impl.elem2.39c)]
+// CHECK:STDOUT:   %specific_impl_fn.loc68_19.3: <specific function> = specific_impl_function %impl.elem2.loc68_19.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc68_19.5) [symbolic = %specific_impl_fn.loc68_19.3 (constants.%specific_impl_fn.5f4)]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc68_19.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.fb0)]
-// CHECK:STDOUT:   %.loc68_19.18: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc68_19.5 [symbolic = %.loc68_19.18 (constants.%.d26)]
-// CHECK:STDOUT:   %impl.elem3.loc68_19.2: @TestIterate.%.loc68_19.18 (%.d26) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc68_19.2 (constants.%impl.elem3.526)]
-// CHECK:STDOUT:   %specific_impl_fn.loc68_19.4: <specific function> = specific_impl_function %impl.elem3.loc68_19.2, @Iterate.WithSelf.Next(%Iterate.facet.loc68_19.5) [symbolic = %specific_impl_fn.loc68_19.4 (constants.%specific_impl_fn.6d2)]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc68_19.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.211)]
+// CHECK:STDOUT:   %.loc68_19.18: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc68_19.5 [symbolic = %.loc68_19.18 (constants.%.685)]
+// CHECK:STDOUT:   %impl.elem3.loc68_19.2: @TestIterate.%.loc68_19.18 (%.685) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc68_19.2 (constants.%impl.elem3.242)]
+// CHECK:STDOUT:   %specific_impl_fn.loc68_19.4: <specific function> = specific_impl_function %impl.elem3.loc68_19.2, @Iterate.WithSelf.Next(%Iterate.facet.loc68_19.5) [symbolic = %specific_impl_fn.loc68_19.4 (constants.%specific_impl_fn.982)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%r.param: @TestIterate.%R.as_type.loc64_61.1 (%R.as_type)) {
 // CHECK:STDOUT:   !entry:
@@ -3297,29 +3292,29 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:       %i.patt: %pattern_type.667 = value_binding_pattern i [concrete = constants.%i.patt]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %r.ref: @TestIterate.%R.as_type.loc64_61.1 (%R.as_type) = name_ref r, %r
-// CHECK:STDOUT:     %impl.elem2.loc68_19.1: @TestIterate.%.loc68_19.17 (%.04a) = impl_witness_access constants.%Iterate.lookup_impl_witness.a2b, element2 [symbolic = %impl.elem2.loc68_19.2 (constants.%impl.elem2.b9d)]
+// CHECK:STDOUT:     %impl.elem2.loc68_19.1: @TestIterate.%.loc68_19.17 (%.176) = impl_witness_access constants.%Iterate.lookup_impl_witness.8aa, element2 [symbolic = %impl.elem2.loc68_19.2 (constants.%impl.elem2.39c)]
 // CHECK:STDOUT:     %bound_method.loc68_19.1: <bound method> = bound_method %r.ref, %impl.elem2.loc68_19.1
-// CHECK:STDOUT:     %Iterate.facet.loc68_19.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.a2b) [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %.loc68_19.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc68_19.1 [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %Iterate.facet.loc68_19.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.a2b) [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %.loc68_19.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc68_19.2 [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %specific_impl_fn.loc68_19.1: <specific function> = specific_impl_function %impl.elem2.loc68_19.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.7b8) [symbolic = %specific_impl_fn.loc68_19.3 (constants.%specific_impl_fn.bab)]
+// CHECK:STDOUT:     %Iterate.facet.loc68_19.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.8aa) [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %.loc68_19.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc68_19.1 [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %Iterate.facet.loc68_19.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.8aa) [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %.loc68_19.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc68_19.2 [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %specific_impl_fn.loc68_19.1: <specific function> = specific_impl_function %impl.elem2.loc68_19.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.6da) [symbolic = %specific_impl_fn.loc68_19.3 (constants.%specific_impl_fn.5f4)]
 // CHECK:STDOUT:     %bound_method.loc68_19.2: <bound method> = bound_method %r.ref, %specific_impl_fn.loc68_19.1
-// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.6aa) = var_storage invalid
-// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.6aa) to %var = call %bound_method.loc68_19.2(%r.ref)
+// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.1d3) = var_storage invalid
+// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.1d3) to %var = call %bound_method.loc68_19.2(%r.ref)
 // CHECK:STDOUT:     assign %var, %Iterate.WithSelf.NewCursor.call
 // CHECK:STDOUT:     br !for.next
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !for.next:
-// CHECK:STDOUT:     %impl.elem3.loc68_19.1: @TestIterate.%.loc68_19.18 (%.d26) = impl_witness_access constants.%Iterate.lookup_impl_witness.a2b, element3 [symbolic = %impl.elem3.loc68_19.2 (constants.%impl.elem3.526)]
+// CHECK:STDOUT:     %impl.elem3.loc68_19.1: @TestIterate.%.loc68_19.18 (%.685) = impl_witness_access constants.%Iterate.lookup_impl_witness.8aa, element3 [symbolic = %impl.elem3.loc68_19.2 (constants.%impl.elem3.242)]
 // CHECK:STDOUT:     %bound_method.loc68_19.3: <bound method> = bound_method %r.ref, %impl.elem3.loc68_19.1
-// CHECK:STDOUT:     %Iterate.facet.loc68_19.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.a2b) [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %.loc68_19.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc68_19.3 [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %Iterate.facet.loc68_19.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.a2b) [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %.loc68_19.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc68_19.4 [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.7b8)]
-// CHECK:STDOUT:     %.loc68_19.5: %Destroy.type = converted constants.%as_type.6aa, constants.%impl.elem1.194 [symbolic = %impl.elem1 (constants.%impl.elem1.194)]
-// CHECK:STDOUT:     %.loc68_19.6: %Destroy.type = converted constants.%as_type.6aa, constants.%impl.elem1.194 [symbolic = %impl.elem1 (constants.%impl.elem1.194)]
-// CHECK:STDOUT:     %specific_impl_fn.loc68_19.2: <specific function> = specific_impl_function %impl.elem3.loc68_19.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.7b8) [symbolic = %specific_impl_fn.loc68_19.4 (constants.%specific_impl_fn.6d2)]
+// CHECK:STDOUT:     %Iterate.facet.loc68_19.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.8aa) [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %.loc68_19.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc68_19.3 [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %Iterate.facet.loc68_19.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.8aa) [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %.loc68_19.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc68_19.4 [symbolic = %Iterate.facet.loc68_19.5 (constants.%Iterate.facet.6da)]
+// CHECK:STDOUT:     %.loc68_19.5: %Destroy.type = converted constants.%as_type.1d3, constants.%impl.elem1.068 [symbolic = %impl.elem1 (constants.%impl.elem1.068)]
+// CHECK:STDOUT:     %.loc68_19.6: %Destroy.type = converted constants.%as_type.1d3, constants.%impl.elem1.068 [symbolic = %impl.elem1 (constants.%impl.elem1.068)]
+// CHECK:STDOUT:     %specific_impl_fn.loc68_19.2: <specific function> = specific_impl_function %impl.elem3.loc68_19.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.6da) [symbolic = %specific_impl_fn.loc68_19.4 (constants.%specific_impl_fn.982)]
 // CHECK:STDOUT:     %bound_method.loc68_19.4: <bound method> = bound_method %r.ref, %specific_impl_fn.loc68_19.2
 // CHECK:STDOUT:     %.loc68_19.7: ref %Optional.8e5 = temporary_storage
 // CHECK:STDOUT:     %Iterate.WithSelf.Next.call: init %Optional.8e5 to %.loc68_19.7 = call %bound_method.loc68_19.4(%r.ref, %var)
@@ -3453,14 +3448,14 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %R.patt.loc64_17.2 => constants.%R.patt
 // CHECK:STDOUT:   %R.loc64_17.1 => constants.%R
 // CHECK:STDOUT:   %R.as_type.loc64_61.1 => constants.%R.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.c4e
-// CHECK:STDOUT:   %r.param_patt.loc64_59.2 => constants.%r.param_patt.31f
-// CHECK:STDOUT:   %r.patt.loc64_59.2 => constants.%r.patt.5c1
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.aca
+// CHECK:STDOUT:   %r.param_patt.loc64_59.2 => constants.%r.param_patt.4a5
+// CHECK:STDOUT:   %r.patt.loc64_59.2 => constants.%r.patt.318
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.f3c) {
+// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.e5f) {
 // CHECK:STDOUT:   %R.patt.loc64_17.2 => constants.%R.patt
-// CHECK:STDOUT:   %R.loc64_17.1 => constants.%facet_value.f3c
+// CHECK:STDOUT:   %R.loc64_17.1 => constants.%facet_value.e5f
 // CHECK:STDOUT:   %R.as_type.loc64_61.1 => constants.%MutableRange
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.992
 // CHECK:STDOUT:   %r.param_patt.loc64_59.2 => constants.%r.param_patt.aeb
@@ -3519,8 +3514,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
 // CHECK:STDOUT:   %.Self.d18: %Iterate.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %rewrite.payload.9dc: <rewrite_target_payload> = rewrite_target_payload %.Self.d18, @Iterate [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem0.705: %facet_type.130 = rewrite_target %rewrite.payload.9dc, element0 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.c26: %facet_type.130 = rewrite_target %.Self.d18, @Iterate, element0 [symbolic_self]
 // CHECK:STDOUT:   %CppRange.type: type = facet_type <@CppRange> [concrete]
 // CHECK:STDOUT:   %.Self.def: %CppRange.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %CppRangeForIterate.lookup_impl_witness.d3a: <witness> = lookup_impl_witness %.Self.def, @CppRangeForIterate [symbolic_self]
@@ -3562,31 +3556,31 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %ValueType.Op.4ec7f2.2: %ValueType.Op.type.4c0699.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.202: <witness> = custom_witness (%ValueType.Op.4ec7f2.2), @Copy [concrete]
 // CHECK:STDOUT:   %facet_value.5cd: %facet_type.130 = facet_value %ValueType, (%custom_witness.0a1, %DestroyImpl.impl_witness.39c, %custom_witness.202) [concrete]
-// CHECK:STDOUT:   %Iterate_where.type.f23: type = facet_type <@Iterate where %rewrite.elem0.705 = %facet_value.5cd> [concrete]
-// CHECK:STDOUT:   %pattern_type.6ed: type = pattern_type %Iterate_where.type.f23 [concrete]
-// CHECK:STDOUT:   %R.patt: %pattern_type.6ed = symbolic_binding_pattern R, 0 [symbolic]
-// CHECK:STDOUT:   %R: %Iterate_where.type.f23 = symbolic_binding R, 0 [symbolic]
+// CHECK:STDOUT:   %Iterate_where.type.653: type = facet_type <@Iterate where %rewrite.elem0.c26 = %facet_value.5cd> [concrete]
+// CHECK:STDOUT:   %pattern_type.633: type = pattern_type %Iterate_where.type.653 [concrete]
+// CHECK:STDOUT:   %R.patt: %pattern_type.633 = symbolic_binding_pattern R, 0 [symbolic]
+// CHECK:STDOUT:   %R: %Iterate_where.type.653 = symbolic_binding R, 0 [symbolic]
 // CHECK:STDOUT:   %R.as_type: type = facet_access_type %R [symbolic]
-// CHECK:STDOUT:   %pattern_type.525: type = pattern_type %R.as_type [symbolic]
-// CHECK:STDOUT:   %r.param_patt.ecd: %pattern_type.525 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %r.patt.538: %pattern_type.525 = wrapper_binding_pattern r, %r.param_patt.ecd [symbolic]
+// CHECK:STDOUT:   %pattern_type.5b9: type = pattern_type %R.as_type [symbolic]
+// CHECK:STDOUT:   %r.param_patt.273: %pattern_type.5b9 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %r.patt.77f: %pattern_type.5b9 = wrapper_binding_pattern r, %r.param_patt.273 [symbolic]
 // CHECK:STDOUT:   %i.patt: %pattern_type.c43 = value_binding_pattern i [concrete]
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness.e24: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
-// CHECK:STDOUT:   %Iterate.facet.684: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.e24) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.e1a: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.684) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.9d1: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.684) [symbolic]
-// CHECK:STDOUT:   %.c7b: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.e1a, %Iterate.facet.684 [symbolic]
-// CHECK:STDOUT:   %impl.elem2.26b: %.c7b = impl_witness_access %Iterate.lookup_impl_witness.e24, element2 [symbolic]
-// CHECK:STDOUT:   %impl.elem1.857: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.e24, element1 [symbolic]
-// CHECK:STDOUT:   %as_type.34d: type = facet_access_type %impl.elem1.857 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.15c: <specific function> = specific_impl_function %impl.elem2.26b, @Iterate.WithSelf.NewCursor(%Iterate.facet.684) [symbolic]
-// CHECK:STDOUT:   %.159: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.9d1, %Iterate.facet.684 [symbolic]
-// CHECK:STDOUT:   %impl.elem3.4a4: %.159 = impl_witness_access %Iterate.lookup_impl_witness.e24, element3 [symbolic]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness.cad: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
+// CHECK:STDOUT:   %Iterate.facet.a1f: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.cad) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.f57: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.a1f) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.cf2: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.a1f) [symbolic]
+// CHECK:STDOUT:   %.2fe: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.f57, %Iterate.facet.a1f [symbolic]
+// CHECK:STDOUT:   %impl.elem2.ade: %.2fe = impl_witness_access %Iterate.lookup_impl_witness.cad, element2 [symbolic]
+// CHECK:STDOUT:   %impl.elem1.f8a: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.cad, element1 [symbolic]
+// CHECK:STDOUT:   %as_type.ed8: type = facet_access_type %impl.elem1.f8a [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.8b4: <specific function> = specific_impl_function %impl.elem2.ade, @Iterate.WithSelf.NewCursor(%Iterate.facet.a1f) [symbolic]
+// CHECK:STDOUT:   %.882: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.cf2, %Iterate.facet.a1f [symbolic]
+// CHECK:STDOUT:   %impl.elem3.2f2: %.882 = impl_witness_access %Iterate.lookup_impl_witness.cad, element3 [symbolic]
 // CHECK:STDOUT:   %DefaultOptionalStorage.411: type = class_type @DefaultOptionalStorage, @DefaultOptionalStorage(%facet_value.5cd) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.impl_witness.7fd: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.36f, @T.as_type.as.OptionalStorage.impl(%facet_value.5cd) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.facet.769: %OptionalStorage.type = facet_value %ValueType, (%OptionalStorage.impl_witness.7fd) [concrete]
 // CHECK:STDOUT:   %Optional.d96: type = class_type @Optional, @Optional(%OptionalStorage.facet.769) [concrete]
-// CHECK:STDOUT:   %specific_impl_fn.322: <specific function> = specific_impl_function %impl.elem3.4a4, @Iterate.WithSelf.Next(%Iterate.facet.684) [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.765: <specific function> = specific_impl_function %impl.elem3.2f2, @Iterate.WithSelf.Next(%Iterate.facet.a1f) [symbolic]
 // CHECK:STDOUT:   %Optional.HasValue.type.3b8: type = fn_type @Optional.HasValue, @Optional(%OptionalStorage.facet.769) [concrete]
 // CHECK:STDOUT:   %Optional.HasValue.a8f: %Optional.HasValue.type.3b8 = struct_value () [concrete]
 // CHECK:STDOUT:   %Optional.Get.type.37c: type = fn_type @Optional.Get, @Optional(%OptionalStorage.facet.769) [concrete]
@@ -3656,7 +3650,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.NewCursor.661: %T.as_type.as.Iterate.impl.NewCursor.type.65f = struct_value () [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.type.837: type = fn_type @T.as_type.as.Iterate.impl.Next, @T.as_type.as.Iterate.impl(%facet_value.493) [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.d1b: %T.as_type.as.Iterate.impl.Next.type.837 = struct_value () [concrete]
-// CHECK:STDOUT:   %facet_value.155: %Iterate_where.type.f23 = facet_value %ConstRange, (%Iterate.impl_witness.1d8) [concrete]
+// CHECK:STDOUT:   %facet_value.27d: %Iterate_where.type.653 = facet_value %ConstRange, (%Iterate.impl_witness.1d8) [concrete]
 // CHECK:STDOUT:   %r.param_patt.ac5: %pattern_type.c1d = value_param_pattern [concrete]
 // CHECK:STDOUT:   %r.patt.97f: %pattern_type.c1d = wrapper_binding_pattern r, %r.param_patt.ac5 [concrete]
 // CHECK:STDOUT:   %Iterate.facet.4b3: %Iterate.type = facet_value %ConstRange, (%Iterate.impl_witness.1d8) [concrete]
@@ -3710,22 +3704,22 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %ConstRange.decl: type = class_decl @ConstRange [concrete = constants.%ConstRange] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestIterate(%R.loc27_17.2: %Iterate_where.type.f23) {
+// CHECK:STDOUT: generic fn @TestIterate(%R.loc27_17.2: %Iterate_where.type.653) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc27_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.e24)]
-// CHECK:STDOUT:   %Iterate.facet.loc31_37.5: %Iterate.type = facet_value %R.as_type.loc27_79.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.684)]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc31_37.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.e1a)]
-// CHECK:STDOUT:   %.loc31_37.24: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc31_37.5 [symbolic = %.loc31_37.24 (constants.%.c7b)]
-// CHECK:STDOUT:   %impl.elem2.loc31_37.2: @TestIterate.%.loc31_37.24 (%.c7b) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc31_37.2 (constants.%impl.elem2.26b)]
-// CHECK:STDOUT:   %specific_impl_fn.loc31_37.3: <specific function> = specific_impl_function %impl.elem2.loc31_37.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc31_37.5) [symbolic = %specific_impl_fn.loc31_37.3 (constants.%specific_impl_fn.15c)]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc27_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.cad)]
+// CHECK:STDOUT:   %Iterate.facet.loc31_37.5: %Iterate.type = facet_value %R.as_type.loc27_79.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.a1f)]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc31_37.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.f57)]
+// CHECK:STDOUT:   %.loc31_37.24: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc31_37.5 [symbolic = %.loc31_37.24 (constants.%.2fe)]
+// CHECK:STDOUT:   %impl.elem2.loc31_37.2: @TestIterate.%.loc31_37.24 (%.2fe) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc31_37.2 (constants.%impl.elem2.ade)]
+// CHECK:STDOUT:   %specific_impl_fn.loc31_37.3: <specific function> = specific_impl_function %impl.elem2.loc31_37.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc31_37.5) [symbolic = %specific_impl_fn.loc31_37.3 (constants.%specific_impl_fn.8b4)]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc31_37.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.9d1)]
-// CHECK:STDOUT:   %.loc31_37.25: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc31_37.5 [symbolic = %.loc31_37.25 (constants.%.159)]
-// CHECK:STDOUT:   %impl.elem3.loc31_37.2: @TestIterate.%.loc31_37.25 (%.159) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc31_37.2 (constants.%impl.elem3.4a4)]
-// CHECK:STDOUT:   %specific_impl_fn.loc31_37.4: <specific function> = specific_impl_function %impl.elem3.loc31_37.2, @Iterate.WithSelf.Next(%Iterate.facet.loc31_37.5) [symbolic = %specific_impl_fn.loc31_37.4 (constants.%specific_impl_fn.322)]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc31_37.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.cf2)]
+// CHECK:STDOUT:   %.loc31_37.25: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc31_37.5 [symbolic = %.loc31_37.25 (constants.%.882)]
+// CHECK:STDOUT:   %impl.elem3.loc31_37.2: @TestIterate.%.loc31_37.25 (%.882) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc31_37.2 (constants.%impl.elem3.2f2)]
+// CHECK:STDOUT:   %specific_impl_fn.loc31_37.4: <specific function> = specific_impl_function %impl.elem3.loc31_37.2, @Iterate.WithSelf.Next(%Iterate.facet.loc31_37.5) [symbolic = %specific_impl_fn.loc31_37.4 (constants.%specific_impl_fn.765)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%r.param: @TestIterate.%R.as_type.loc27_79.1 (%R.as_type)) {
 // CHECK:STDOUT:   !entry:
@@ -3734,29 +3728,29 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:       %i.patt: %pattern_type.c43 = value_binding_pattern i [concrete = constants.%i.patt]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %r.ref: @TestIterate.%R.as_type.loc27_79.1 (%R.as_type) = name_ref r, %r
-// CHECK:STDOUT:     %impl.elem2.loc31_37.1: @TestIterate.%.loc31_37.24 (%.c7b) = impl_witness_access constants.%Iterate.lookup_impl_witness.e24, element2 [symbolic = %impl.elem2.loc31_37.2 (constants.%impl.elem2.26b)]
+// CHECK:STDOUT:     %impl.elem2.loc31_37.1: @TestIterate.%.loc31_37.24 (%.2fe) = impl_witness_access constants.%Iterate.lookup_impl_witness.cad, element2 [symbolic = %impl.elem2.loc31_37.2 (constants.%impl.elem2.ade)]
 // CHECK:STDOUT:     %bound_method.loc31_37.1: <bound method> = bound_method %r.ref, %impl.elem2.loc31_37.1
-// CHECK:STDOUT:     %Iterate.facet.loc31_37.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.e24) [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.684)]
-// CHECK:STDOUT:     %.loc31_37.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc31_37.1 [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.684)]
-// CHECK:STDOUT:     %Iterate.facet.loc31_37.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.e24) [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.684)]
-// CHECK:STDOUT:     %.loc31_37.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc31_37.2 [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.684)]
-// CHECK:STDOUT:     %specific_impl_fn.loc31_37.1: <specific function> = specific_impl_function %impl.elem2.loc31_37.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.684) [symbolic = %specific_impl_fn.loc31_37.3 (constants.%specific_impl_fn.15c)]
+// CHECK:STDOUT:     %Iterate.facet.loc31_37.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.cad) [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.a1f)]
+// CHECK:STDOUT:     %.loc31_37.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc31_37.1 [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.a1f)]
+// CHECK:STDOUT:     %Iterate.facet.loc31_37.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.cad) [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.a1f)]
+// CHECK:STDOUT:     %.loc31_37.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc31_37.2 [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.a1f)]
+// CHECK:STDOUT:     %specific_impl_fn.loc31_37.1: <specific function> = specific_impl_function %impl.elem2.loc31_37.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.a1f) [symbolic = %specific_impl_fn.loc31_37.3 (constants.%specific_impl_fn.8b4)]
 // CHECK:STDOUT:     %bound_method.loc31_37.2: <bound method> = bound_method %r.ref, %specific_impl_fn.loc31_37.1
-// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.34d) = var_storage invalid
-// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.34d) to %var = call %bound_method.loc31_37.2(%r.ref)
+// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.ed8) = var_storage invalid
+// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.ed8) to %var = call %bound_method.loc31_37.2(%r.ref)
 // CHECK:STDOUT:     assign %var, %Iterate.WithSelf.NewCursor.call
 // CHECK:STDOUT:     br !for.next
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !for.next:
-// CHECK:STDOUT:     %impl.elem3.loc31_37.1: @TestIterate.%.loc31_37.25 (%.159) = impl_witness_access constants.%Iterate.lookup_impl_witness.e24, element3 [symbolic = %impl.elem3.loc31_37.2 (constants.%impl.elem3.4a4)]
+// CHECK:STDOUT:     %impl.elem3.loc31_37.1: @TestIterate.%.loc31_37.25 (%.882) = impl_witness_access constants.%Iterate.lookup_impl_witness.cad, element3 [symbolic = %impl.elem3.loc31_37.2 (constants.%impl.elem3.2f2)]
 // CHECK:STDOUT:     %bound_method.loc31_37.3: <bound method> = bound_method %r.ref, %impl.elem3.loc31_37.1
-// CHECK:STDOUT:     %Iterate.facet.loc31_37.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.e24) [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.684)]
-// CHECK:STDOUT:     %.loc31_37.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc31_37.3 [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.684)]
-// CHECK:STDOUT:     %Iterate.facet.loc31_37.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.e24) [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.684)]
-// CHECK:STDOUT:     %.loc31_37.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc31_37.4 [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.684)]
-// CHECK:STDOUT:     %.loc31_37.5: %Destroy.type = converted constants.%as_type.34d, constants.%impl.elem1.857 [symbolic = %impl.elem1 (constants.%impl.elem1.857)]
-// CHECK:STDOUT:     %.loc31_37.6: %Destroy.type = converted constants.%as_type.34d, constants.%impl.elem1.857 [symbolic = %impl.elem1 (constants.%impl.elem1.857)]
-// CHECK:STDOUT:     %specific_impl_fn.loc31_37.2: <specific function> = specific_impl_function %impl.elem3.loc31_37.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.684) [symbolic = %specific_impl_fn.loc31_37.4 (constants.%specific_impl_fn.322)]
+// CHECK:STDOUT:     %Iterate.facet.loc31_37.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.cad) [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.a1f)]
+// CHECK:STDOUT:     %.loc31_37.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc31_37.3 [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.a1f)]
+// CHECK:STDOUT:     %Iterate.facet.loc31_37.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.cad) [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.a1f)]
+// CHECK:STDOUT:     %.loc31_37.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc31_37.4 [symbolic = %Iterate.facet.loc31_37.5 (constants.%Iterate.facet.a1f)]
+// CHECK:STDOUT:     %.loc31_37.5: %Destroy.type = converted constants.%as_type.ed8, constants.%impl.elem1.f8a [symbolic = %impl.elem1 (constants.%impl.elem1.f8a)]
+// CHECK:STDOUT:     %.loc31_37.6: %Destroy.type = converted constants.%as_type.ed8, constants.%impl.elem1.f8a [symbolic = %impl.elem1 (constants.%impl.elem1.f8a)]
+// CHECK:STDOUT:     %specific_impl_fn.loc31_37.2: <specific function> = specific_impl_function %impl.elem3.loc31_37.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.a1f) [symbolic = %specific_impl_fn.loc31_37.4 (constants.%specific_impl_fn.765)]
 // CHECK:STDOUT:     %bound_method.loc31_37.4: <bound method> = bound_method %r.ref, %specific_impl_fn.loc31_37.2
 // CHECK:STDOUT:     %.loc31_37.7: ref %Optional.d96 = temporary_storage
 // CHECK:STDOUT:     %Iterate.WithSelf.Next.call: init %Optional.d96 to %.loc31_37.7 = call %bound_method.loc31_37.4(%r.ref, %var)
@@ -3967,14 +3961,14 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %R.patt.loc27_17.2 => constants.%R.patt
 // CHECK:STDOUT:   %R.loc27_17.1 => constants.%R
 // CHECK:STDOUT:   %R.as_type.loc27_79.1 => constants.%R.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.525
-// CHECK:STDOUT:   %r.param_patt.loc27_77.2 => constants.%r.param_patt.ecd
-// CHECK:STDOUT:   %r.patt.loc27_77.2 => constants.%r.patt.538
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.5b9
+// CHECK:STDOUT:   %r.param_patt.loc27_77.2 => constants.%r.param_patt.273
+// CHECK:STDOUT:   %r.patt.loc27_77.2 => constants.%r.patt.77f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.155) {
+// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.27d) {
 // CHECK:STDOUT:   %R.patt.loc27_17.2 => constants.%R.patt
-// CHECK:STDOUT:   %R.loc27_17.1 => constants.%facet_value.155
+// CHECK:STDOUT:   %R.loc27_17.1 => constants.%facet_value.27d
 // CHECK:STDOUT:   %R.as_type.loc27_79.1 => constants.%ConstRange
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.c1d
 // CHECK:STDOUT:   %r.param_patt.loc27_77.2 => constants.%r.param_patt.ac5
@@ -4029,8 +4023,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
 // CHECK:STDOUT:   %.Self.d18: %Iterate.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %rewrite.payload.9dc: <rewrite_target_payload> = rewrite_target_payload %.Self.d18, @Iterate [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem0.705: %facet_type.130 = rewrite_target %rewrite.payload.9dc, element0 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.c26: %facet_type.130 = rewrite_target %.Self.d18, @Iterate, element0 [symbolic_self]
 // CHECK:STDOUT:   %ValueType: type = class_type @ValueType [concrete]
 // CHECK:STDOUT:   %pattern_type.d2d: type = pattern_type %ValueType [concrete]
 // CHECK:STDOUT:   %ValueType.Op.type.db6aa9.1: type = fn_type @ValueType.Op.1 [concrete]
@@ -4045,31 +4038,31 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %ValueType.Op.4590ed.2: %ValueType.Op.type.db6aa9.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.587: <witness> = custom_witness (%ValueType.Op.4590ed.2), @Copy [concrete]
 // CHECK:STDOUT:   %facet_value.da1: %facet_type.130 = facet_value %ValueType, (%custom_witness.55b, %DestroyImpl.impl_witness.090, %custom_witness.587) [concrete]
-// CHECK:STDOUT:   %Iterate_where.type.1a6: type = facet_type <@Iterate where %rewrite.elem0.705 = %facet_value.da1> [concrete]
-// CHECK:STDOUT:   %pattern_type.b20: type = pattern_type %Iterate_where.type.1a6 [concrete]
-// CHECK:STDOUT:   %R.patt: %pattern_type.b20 = symbolic_binding_pattern R, 0 [symbolic]
-// CHECK:STDOUT:   %R: %Iterate_where.type.1a6 = symbolic_binding R, 0 [symbolic]
+// CHECK:STDOUT:   %Iterate_where.type.4a4: type = facet_type <@Iterate where %rewrite.elem0.c26 = %facet_value.da1> [concrete]
+// CHECK:STDOUT:   %pattern_type.d26: type = pattern_type %Iterate_where.type.4a4 [concrete]
+// CHECK:STDOUT:   %R.patt: %pattern_type.d26 = symbolic_binding_pattern R, 0 [symbolic]
+// CHECK:STDOUT:   %R: %Iterate_where.type.4a4 = symbolic_binding R, 0 [symbolic]
 // CHECK:STDOUT:   %R.as_type: type = facet_access_type %R [symbolic]
-// CHECK:STDOUT:   %pattern_type.452: type = pattern_type %R.as_type [symbolic]
-// CHECK:STDOUT:   %r.param_patt: %pattern_type.452 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %r.patt: %pattern_type.452 = wrapper_binding_pattern r, %r.param_patt [symbolic]
+// CHECK:STDOUT:   %pattern_type.bda: type = pattern_type %R.as_type [symbolic]
+// CHECK:STDOUT:   %r.param_patt: %pattern_type.bda = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %r.patt: %pattern_type.bda = wrapper_binding_pattern r, %r.param_patt [symbolic]
 // CHECK:STDOUT:   %i.patt: %pattern_type.d2d = value_binding_pattern i [concrete]
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness.965: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
-// CHECK:STDOUT:   %Iterate.facet.6c7: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.965) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.0a4: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.6c7) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.264: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.6c7) [symbolic]
-// CHECK:STDOUT:   %.cf2: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.0a4, %Iterate.facet.6c7 [symbolic]
-// CHECK:STDOUT:   %impl.elem2.e3b: %.cf2 = impl_witness_access %Iterate.lookup_impl_witness.965, element2 [symbolic]
-// CHECK:STDOUT:   %impl.elem1.791: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.965, element1 [symbolic]
-// CHECK:STDOUT:   %as_type.36e: type = facet_access_type %impl.elem1.791 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.c7f: <specific function> = specific_impl_function %impl.elem2.e3b, @Iterate.WithSelf.NewCursor(%Iterate.facet.6c7) [symbolic]
-// CHECK:STDOUT:   %.f53: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.264, %Iterate.facet.6c7 [symbolic]
-// CHECK:STDOUT:   %impl.elem3.2e3: %.f53 = impl_witness_access %Iterate.lookup_impl_witness.965, element3 [symbolic]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness.a07: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
+// CHECK:STDOUT:   %Iterate.facet.a21: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.a07) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.477: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.a21) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.c58: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.a21) [symbolic]
+// CHECK:STDOUT:   %.072: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.477, %Iterate.facet.a21 [symbolic]
+// CHECK:STDOUT:   %impl.elem2.72b: %.072 = impl_witness_access %Iterate.lookup_impl_witness.a07, element2 [symbolic]
+// CHECK:STDOUT:   %impl.elem1.96d: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.a07, element1 [symbolic]
+// CHECK:STDOUT:   %as_type.c02: type = facet_access_type %impl.elem1.96d [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.9a9: <specific function> = specific_impl_function %impl.elem2.72b, @Iterate.WithSelf.NewCursor(%Iterate.facet.a21) [symbolic]
+// CHECK:STDOUT:   %.8f0: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.c58, %Iterate.facet.a21 [symbolic]
+// CHECK:STDOUT:   %impl.elem3.cd2: %.8f0 = impl_witness_access %Iterate.lookup_impl_witness.a07, element3 [symbolic]
 // CHECK:STDOUT:   %DefaultOptionalStorage.68d: type = class_type @DefaultOptionalStorage, @DefaultOptionalStorage(%facet_value.da1) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.impl_witness.962: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.36f, @T.as_type.as.OptionalStorage.impl(%facet_value.da1) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.facet.827: %OptionalStorage.type = facet_value %ValueType, (%OptionalStorage.impl_witness.962) [concrete]
 // CHECK:STDOUT:   %Optional.4f4: type = class_type @Optional, @Optional(%OptionalStorage.facet.827) [concrete]
-// CHECK:STDOUT:   %specific_impl_fn.587: <specific function> = specific_impl_function %impl.elem3.2e3, @Iterate.WithSelf.Next(%Iterate.facet.6c7) [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.86d: <specific function> = specific_impl_function %impl.elem3.cd2, @Iterate.WithSelf.Next(%Iterate.facet.a21) [symbolic]
 // CHECK:STDOUT:   %Optional.HasValue.type.f13: type = fn_type @Optional.HasValue, @Optional(%OptionalStorage.facet.827) [concrete]
 // CHECK:STDOUT:   %Optional.HasValue.703: %Optional.HasValue.type.f13 = struct_value () [concrete]
 // CHECK:STDOUT:   %Optional.Get.type.37a: type = fn_type @Optional.Get, @Optional(%OptionalStorage.facet.827) [concrete]
@@ -4135,22 +4128,22 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %MutableRange.decl: type = class_decl @MutableRange [concrete = constants.%MutableRange] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestIterate(%R.loc69_17.2: %Iterate_where.type.1a6) {
+// CHECK:STDOUT: generic fn @TestIterate(%R.loc69_17.2: %Iterate_where.type.4a4) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc69_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.965)]
-// CHECK:STDOUT:   %Iterate.facet.loc73_44.5: %Iterate.type = facet_value %R.as_type.loc69_86.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.6c7)]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc73_44.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.0a4)]
-// CHECK:STDOUT:   %.loc73_44.24: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc73_44.5 [symbolic = %.loc73_44.24 (constants.%.cf2)]
-// CHECK:STDOUT:   %impl.elem2.loc73_44.2: @TestIterate.%.loc73_44.24 (%.cf2) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc73_44.2 (constants.%impl.elem2.e3b)]
-// CHECK:STDOUT:   %specific_impl_fn.loc73_44.3: <specific function> = specific_impl_function %impl.elem2.loc73_44.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc73_44.5) [symbolic = %specific_impl_fn.loc73_44.3 (constants.%specific_impl_fn.c7f)]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc69_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.a07)]
+// CHECK:STDOUT:   %Iterate.facet.loc73_44.5: %Iterate.type = facet_value %R.as_type.loc69_86.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.a21)]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc73_44.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.477)]
+// CHECK:STDOUT:   %.loc73_44.24: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc73_44.5 [symbolic = %.loc73_44.24 (constants.%.072)]
+// CHECK:STDOUT:   %impl.elem2.loc73_44.2: @TestIterate.%.loc73_44.24 (%.072) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc73_44.2 (constants.%impl.elem2.72b)]
+// CHECK:STDOUT:   %specific_impl_fn.loc73_44.3: <specific function> = specific_impl_function %impl.elem2.loc73_44.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc73_44.5) [symbolic = %specific_impl_fn.loc73_44.3 (constants.%specific_impl_fn.9a9)]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc73_44.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.264)]
-// CHECK:STDOUT:   %.loc73_44.25: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc73_44.5 [symbolic = %.loc73_44.25 (constants.%.f53)]
-// CHECK:STDOUT:   %impl.elem3.loc73_44.2: @TestIterate.%.loc73_44.25 (%.f53) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc73_44.2 (constants.%impl.elem3.2e3)]
-// CHECK:STDOUT:   %specific_impl_fn.loc73_44.4: <specific function> = specific_impl_function %impl.elem3.loc73_44.2, @Iterate.WithSelf.Next(%Iterate.facet.loc73_44.5) [symbolic = %specific_impl_fn.loc73_44.4 (constants.%specific_impl_fn.587)]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc73_44.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.c58)]
+// CHECK:STDOUT:   %.loc73_44.25: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc73_44.5 [symbolic = %.loc73_44.25 (constants.%.8f0)]
+// CHECK:STDOUT:   %impl.elem3.loc73_44.2: @TestIterate.%.loc73_44.25 (%.8f0) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc73_44.2 (constants.%impl.elem3.cd2)]
+// CHECK:STDOUT:   %specific_impl_fn.loc73_44.4: <specific function> = specific_impl_function %impl.elem3.loc73_44.2, @Iterate.WithSelf.Next(%Iterate.facet.loc73_44.5) [symbolic = %specific_impl_fn.loc73_44.4 (constants.%specific_impl_fn.86d)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%r.param: @TestIterate.%R.as_type.loc69_86.1 (%R.as_type)) {
 // CHECK:STDOUT:   !entry:
@@ -4159,29 +4152,29 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:       %i.patt: %pattern_type.d2d = value_binding_pattern i [concrete = constants.%i.patt]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %r.ref: @TestIterate.%R.as_type.loc69_86.1 (%R.as_type) = name_ref r, %r
-// CHECK:STDOUT:     %impl.elem2.loc73_44.1: @TestIterate.%.loc73_44.24 (%.cf2) = impl_witness_access constants.%Iterate.lookup_impl_witness.965, element2 [symbolic = %impl.elem2.loc73_44.2 (constants.%impl.elem2.e3b)]
+// CHECK:STDOUT:     %impl.elem2.loc73_44.1: @TestIterate.%.loc73_44.24 (%.072) = impl_witness_access constants.%Iterate.lookup_impl_witness.a07, element2 [symbolic = %impl.elem2.loc73_44.2 (constants.%impl.elem2.72b)]
 // CHECK:STDOUT:     %bound_method.loc73_44.1: <bound method> = bound_method %r.ref, %impl.elem2.loc73_44.1
-// CHECK:STDOUT:     %Iterate.facet.loc73_44.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.965) [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.6c7)]
-// CHECK:STDOUT:     %.loc73_44.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc73_44.1 [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.6c7)]
-// CHECK:STDOUT:     %Iterate.facet.loc73_44.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.965) [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.6c7)]
-// CHECK:STDOUT:     %.loc73_44.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc73_44.2 [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.6c7)]
-// CHECK:STDOUT:     %specific_impl_fn.loc73_44.1: <specific function> = specific_impl_function %impl.elem2.loc73_44.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.6c7) [symbolic = %specific_impl_fn.loc73_44.3 (constants.%specific_impl_fn.c7f)]
+// CHECK:STDOUT:     %Iterate.facet.loc73_44.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.a07) [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.a21)]
+// CHECK:STDOUT:     %.loc73_44.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc73_44.1 [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.a21)]
+// CHECK:STDOUT:     %Iterate.facet.loc73_44.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.a07) [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.a21)]
+// CHECK:STDOUT:     %.loc73_44.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc73_44.2 [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.a21)]
+// CHECK:STDOUT:     %specific_impl_fn.loc73_44.1: <specific function> = specific_impl_function %impl.elem2.loc73_44.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.a21) [symbolic = %specific_impl_fn.loc73_44.3 (constants.%specific_impl_fn.9a9)]
 // CHECK:STDOUT:     %bound_method.loc73_44.2: <bound method> = bound_method %r.ref, %specific_impl_fn.loc73_44.1
-// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.36e) = var_storage invalid
-// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.36e) to %var = call %bound_method.loc73_44.2(%r.ref)
+// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.c02) = var_storage invalid
+// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.c02) to %var = call %bound_method.loc73_44.2(%r.ref)
 // CHECK:STDOUT:     assign %var, %Iterate.WithSelf.NewCursor.call
 // CHECK:STDOUT:     br !for.next
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !for.next:
-// CHECK:STDOUT:     %impl.elem3.loc73_44.1: @TestIterate.%.loc73_44.25 (%.f53) = impl_witness_access constants.%Iterate.lookup_impl_witness.965, element3 [symbolic = %impl.elem3.loc73_44.2 (constants.%impl.elem3.2e3)]
+// CHECK:STDOUT:     %impl.elem3.loc73_44.1: @TestIterate.%.loc73_44.25 (%.8f0) = impl_witness_access constants.%Iterate.lookup_impl_witness.a07, element3 [symbolic = %impl.elem3.loc73_44.2 (constants.%impl.elem3.cd2)]
 // CHECK:STDOUT:     %bound_method.loc73_44.3: <bound method> = bound_method %r.ref, %impl.elem3.loc73_44.1
-// CHECK:STDOUT:     %Iterate.facet.loc73_44.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.965) [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.6c7)]
-// CHECK:STDOUT:     %.loc73_44.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc73_44.3 [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.6c7)]
-// CHECK:STDOUT:     %Iterate.facet.loc73_44.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.965) [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.6c7)]
-// CHECK:STDOUT:     %.loc73_44.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc73_44.4 [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.6c7)]
-// CHECK:STDOUT:     %.loc73_44.5: %Destroy.type = converted constants.%as_type.36e, constants.%impl.elem1.791 [symbolic = %impl.elem1 (constants.%impl.elem1.791)]
-// CHECK:STDOUT:     %.loc73_44.6: %Destroy.type = converted constants.%as_type.36e, constants.%impl.elem1.791 [symbolic = %impl.elem1 (constants.%impl.elem1.791)]
-// CHECK:STDOUT:     %specific_impl_fn.loc73_44.2: <specific function> = specific_impl_function %impl.elem3.loc73_44.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.6c7) [symbolic = %specific_impl_fn.loc73_44.4 (constants.%specific_impl_fn.587)]
+// CHECK:STDOUT:     %Iterate.facet.loc73_44.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.a07) [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.a21)]
+// CHECK:STDOUT:     %.loc73_44.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc73_44.3 [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.a21)]
+// CHECK:STDOUT:     %Iterate.facet.loc73_44.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.a07) [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.a21)]
+// CHECK:STDOUT:     %.loc73_44.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc73_44.4 [symbolic = %Iterate.facet.loc73_44.5 (constants.%Iterate.facet.a21)]
+// CHECK:STDOUT:     %.loc73_44.5: %Destroy.type = converted constants.%as_type.c02, constants.%impl.elem1.96d [symbolic = %impl.elem1 (constants.%impl.elem1.96d)]
+// CHECK:STDOUT:     %.loc73_44.6: %Destroy.type = converted constants.%as_type.c02, constants.%impl.elem1.96d [symbolic = %impl.elem1 (constants.%impl.elem1.96d)]
+// CHECK:STDOUT:     %specific_impl_fn.loc73_44.2: <specific function> = specific_impl_function %impl.elem3.loc73_44.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.a21) [symbolic = %specific_impl_fn.loc73_44.4 (constants.%specific_impl_fn.86d)]
 // CHECK:STDOUT:     %bound_method.loc73_44.4: <bound method> = bound_method %r.ref, %specific_impl_fn.loc73_44.2
 // CHECK:STDOUT:     %.loc73_44.7: ref %Optional.4f4 = temporary_storage
 // CHECK:STDOUT:     %Iterate.WithSelf.Next.call: init %Optional.4f4 to %.loc73_44.7 = call %bound_method.loc73_44.4(%r.ref, %var)
@@ -4326,7 +4319,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %R.patt.loc69_17.2 => constants.%R.patt
 // CHECK:STDOUT:   %R.loc69_17.1 => constants.%R
 // CHECK:STDOUT:   %R.as_type.loc69_86.1 => constants.%R.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.452
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.bda
 // CHECK:STDOUT:   %r.param_patt.loc69_84.2 => constants.%r.param_patt
 // CHECK:STDOUT:   %r.patt.loc69_84.2 => constants.%r.patt
 // CHECK:STDOUT: }
@@ -4367,8 +4360,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.type.37b: type = fn_type @T.as_type.as.DestroyImpl.impl.Op, @T.as_type.as.DestroyImpl.impl(%T.c7a) [symbolic]
 // CHECK:STDOUT:   %T.as_type.as.DestroyImpl.impl.Op.ccd: %T.as_type.as.DestroyImpl.impl.Op.type.37b = struct_value () [symbolic]
 // CHECK:STDOUT:   %.Self.d18: %Iterate.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %rewrite.payload.9dc: <rewrite_target_payload> = rewrite_target_payload %.Self.d18, @Iterate [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem0.705: %facet_type.130 = rewrite_target %rewrite.payload.9dc, element0 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.c26: %facet_type.130 = rewrite_target %.Self.d18, @Iterate, element0 [symbolic_self]
 // CHECK:STDOUT:   %CppRange.type: type = facet_type <@CppRange> [concrete]
 // CHECK:STDOUT:   %.Self.def: %CppRange.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %CppRangeForIterate.lookup_impl_witness.d3a: <witness> = lookup_impl_witness %.Self.def, @CppRangeForIterate [symbolic_self]
@@ -4410,31 +4402,31 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %ValueType.Op.038ea9.2: %ValueType.Op.type.9ce105.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %custom_witness.1c5: <witness> = custom_witness (%ValueType.Op.038ea9.2), @Copy [concrete]
 // CHECK:STDOUT:   %facet_value.41f: %facet_type.130 = facet_value %ValueType, (%custom_witness.656, %DestroyImpl.impl_witness.874, %custom_witness.1c5) [concrete]
-// CHECK:STDOUT:   %Iterate_where.type.609: type = facet_type <@Iterate where %rewrite.elem0.705 = %facet_value.41f> [concrete]
-// CHECK:STDOUT:   %pattern_type.fee: type = pattern_type %Iterate_where.type.609 [concrete]
-// CHECK:STDOUT:   %R.patt: %pattern_type.fee = symbolic_binding_pattern R, 0 [symbolic]
-// CHECK:STDOUT:   %R: %Iterate_where.type.609 = symbolic_binding R, 0 [symbolic]
+// CHECK:STDOUT:   %Iterate_where.type.8fd: type = facet_type <@Iterate where %rewrite.elem0.c26 = %facet_value.41f> [concrete]
+// CHECK:STDOUT:   %pattern_type.6e2: type = pattern_type %Iterate_where.type.8fd [concrete]
+// CHECK:STDOUT:   %R.patt: %pattern_type.6e2 = symbolic_binding_pattern R, 0 [symbolic]
+// CHECK:STDOUT:   %R: %Iterate_where.type.8fd = symbolic_binding R, 0 [symbolic]
 // CHECK:STDOUT:   %R.as_type: type = facet_access_type %R [symbolic]
-// CHECK:STDOUT:   %pattern_type.447: type = pattern_type %R.as_type [symbolic]
-// CHECK:STDOUT:   %r.param_patt.623: %pattern_type.447 = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %r.patt.7b1: %pattern_type.447 = wrapper_binding_pattern r, %r.param_patt.623 [symbolic]
+// CHECK:STDOUT:   %pattern_type.5d1: type = pattern_type %R.as_type [symbolic]
+// CHECK:STDOUT:   %r.param_patt.4b4: %pattern_type.5d1 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %r.patt.880: %pattern_type.5d1 = wrapper_binding_pattern r, %r.param_patt.4b4 [symbolic]
 // CHECK:STDOUT:   %i.patt: %pattern_type.e098 = value_binding_pattern i [concrete]
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness.319: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
-// CHECK:STDOUT:   %Iterate.facet.313: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.319) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.663: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.313) [symbolic]
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.8ef: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.313) [symbolic]
-// CHECK:STDOUT:   %.03f: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.663, %Iterate.facet.313 [symbolic]
-// CHECK:STDOUT:   %impl.elem2.61c: %.03f = impl_witness_access %Iterate.lookup_impl_witness.319, element2 [symbolic]
-// CHECK:STDOUT:   %impl.elem1.202: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.319, element1 [symbolic]
-// CHECK:STDOUT:   %as_type.82d: type = facet_access_type %impl.elem1.202 [symbolic]
-// CHECK:STDOUT:   %specific_impl_fn.3c1: <specific function> = specific_impl_function %impl.elem2.61c, @Iterate.WithSelf.NewCursor(%Iterate.facet.313) [symbolic]
-// CHECK:STDOUT:   %.5ee: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.8ef, %Iterate.facet.313 [symbolic]
-// CHECK:STDOUT:   %impl.elem3.b3e: %.5ee = impl_witness_access %Iterate.lookup_impl_witness.319, element3 [symbolic]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness.328: <witness> = lookup_impl_witness %R, @Iterate [symbolic]
+// CHECK:STDOUT:   %Iterate.facet.03c: %Iterate.type = facet_value %R.as_type, (%Iterate.lookup_impl_witness.328) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type.2d8: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.03c) [symbolic]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type.36d: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.03c) [symbolic]
+// CHECK:STDOUT:   %.7b3: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type.2d8, %Iterate.facet.03c [symbolic]
+// CHECK:STDOUT:   %impl.elem2.afd: %.7b3 = impl_witness_access %Iterate.lookup_impl_witness.328, element2 [symbolic]
+// CHECK:STDOUT:   %impl.elem1.164: %Destroy.type = impl_witness_access %Iterate.lookup_impl_witness.328, element1 [symbolic]
+// CHECK:STDOUT:   %as_type.590: type = facet_access_type %impl.elem1.164 [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.5e9: <specific function> = specific_impl_function %impl.elem2.afd, @Iterate.WithSelf.NewCursor(%Iterate.facet.03c) [symbolic]
+// CHECK:STDOUT:   %.f76: type = fn_type_with_self_type %Iterate.WithSelf.Next.type.36d, %Iterate.facet.03c [symbolic]
+// CHECK:STDOUT:   %impl.elem3.694: %.f76 = impl_witness_access %Iterate.lookup_impl_witness.328, element3 [symbolic]
 // CHECK:STDOUT:   %DefaultOptionalStorage.4ce: type = class_type @DefaultOptionalStorage, @DefaultOptionalStorage(%facet_value.41f) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.impl_witness.9f2: <witness> = impl_witness imports.%OptionalStorage.impl_witness_table.36f, @T.as_type.as.OptionalStorage.impl(%facet_value.41f) [concrete]
 // CHECK:STDOUT:   %OptionalStorage.facet.08a: %OptionalStorage.type = facet_value %ValueType, (%OptionalStorage.impl_witness.9f2) [concrete]
 // CHECK:STDOUT:   %Optional.4e2: type = class_type @Optional, @Optional(%OptionalStorage.facet.08a) [concrete]
-// CHECK:STDOUT:   %specific_impl_fn.a30: <specific function> = specific_impl_function %impl.elem3.b3e, @Iterate.WithSelf.Next(%Iterate.facet.313) [symbolic]
+// CHECK:STDOUT:   %specific_impl_fn.986: <specific function> = specific_impl_function %impl.elem3.694, @Iterate.WithSelf.Next(%Iterate.facet.03c) [symbolic]
 // CHECK:STDOUT:   %Optional.HasValue.type.27d: type = fn_type @Optional.HasValue, @Optional(%OptionalStorage.facet.08a) [concrete]
 // CHECK:STDOUT:   %Optional.HasValue.485: %Optional.HasValue.type.27d = struct_value () [concrete]
 // CHECK:STDOUT:   %Optional.Get.type.baf: type = fn_type @Optional.Get, @Optional(%OptionalStorage.facet.08a) [concrete]
@@ -4498,7 +4490,7 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.NewCursor.f81: %T.as_type.as.Iterate.impl.NewCursor.type.624 = struct_value () [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.type.58d: type = fn_type @T.as_type.as.Iterate.impl.Next, @T.as_type.as.Iterate.impl(%facet_value.e8d) [concrete]
 // CHECK:STDOUT:   %T.as_type.as.Iterate.impl.Next.02c: %T.as_type.as.Iterate.impl.Next.type.58d = struct_value () [concrete]
-// CHECK:STDOUT:   %facet_value.566: %Iterate_where.type.609 = facet_value %MutableAndConstRange, (%Iterate.impl_witness.4a1) [concrete]
+// CHECK:STDOUT:   %facet_value.2aa: %Iterate_where.type.8fd = facet_value %MutableAndConstRange, (%Iterate.impl_witness.4a1) [concrete]
 // CHECK:STDOUT:   %r.param_patt.3a6: %pattern_type.fdb = value_param_pattern [concrete]
 // CHECK:STDOUT:   %r.patt.403: %pattern_type.fdb = wrapper_binding_pattern r, %r.param_patt.3a6 [concrete]
 // CHECK:STDOUT:   %Iterate.facet.763: %Iterate.type = facet_value %MutableAndConstRange, (%Iterate.impl_witness.4a1) [concrete]
@@ -4552,22 +4544,22 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %MutableAndConstRange.decl: type = class_decl @MutableAndConstRange [concrete = constants.%MutableAndConstRange] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @TestIterate(%R.loc77_17.2: %Iterate_where.type.609) {
+// CHECK:STDOUT: generic fn @TestIterate(%R.loc77_17.2: %Iterate_where.type.8fd) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc77_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.319)]
-// CHECK:STDOUT:   %Iterate.facet.loc81_41.5: %Iterate.type = facet_value %R.as_type.loc77_83.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.313)]
-// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc81_41.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.663)]
-// CHECK:STDOUT:   %.loc81_41.24: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc81_41.5 [symbolic = %.loc81_41.24 (constants.%.03f)]
-// CHECK:STDOUT:   %impl.elem2.loc81_41.2: @TestIterate.%.loc81_41.24 (%.03f) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc81_41.2 (constants.%impl.elem2.61c)]
-// CHECK:STDOUT:   %specific_impl_fn.loc81_41.3: <specific function> = specific_impl_function %impl.elem2.loc81_41.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc81_41.5) [symbolic = %specific_impl_fn.loc81_41.3 (constants.%specific_impl_fn.3c1)]
+// CHECK:STDOUT:   %Iterate.lookup_impl_witness: <witness> = lookup_impl_witness %R.loc77_17.1, @Iterate [symbolic = %Iterate.lookup_impl_witness (constants.%Iterate.lookup_impl_witness.328)]
+// CHECK:STDOUT:   %Iterate.facet.loc81_41.5: %Iterate.type = facet_value %R.as_type.loc77_83.1, (%Iterate.lookup_impl_witness) [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.03c)]
+// CHECK:STDOUT:   %Iterate.WithSelf.NewCursor.type: type = fn_type @Iterate.WithSelf.NewCursor, @Iterate.WithSelf(%Iterate.facet.loc81_41.5) [symbolic = %Iterate.WithSelf.NewCursor.type (constants.%Iterate.WithSelf.NewCursor.type.2d8)]
+// CHECK:STDOUT:   %.loc81_41.24: type = fn_type_with_self_type %Iterate.WithSelf.NewCursor.type, %Iterate.facet.loc81_41.5 [symbolic = %.loc81_41.24 (constants.%.7b3)]
+// CHECK:STDOUT:   %impl.elem2.loc81_41.2: @TestIterate.%.loc81_41.24 (%.7b3) = impl_witness_access %Iterate.lookup_impl_witness, element2 [symbolic = %impl.elem2.loc81_41.2 (constants.%impl.elem2.afd)]
+// CHECK:STDOUT:   %specific_impl_fn.loc81_41.3: <specific function> = specific_impl_function %impl.elem2.loc81_41.2, @Iterate.WithSelf.NewCursor(%Iterate.facet.loc81_41.5) [symbolic = %specific_impl_fn.loc81_41.3 (constants.%specific_impl_fn.5e9)]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc81_41.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.8ef)]
-// CHECK:STDOUT:   %.loc81_41.25: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc81_41.5 [symbolic = %.loc81_41.25 (constants.%.5ee)]
-// CHECK:STDOUT:   %impl.elem3.loc81_41.2: @TestIterate.%.loc81_41.25 (%.5ee) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc81_41.2 (constants.%impl.elem3.b3e)]
-// CHECK:STDOUT:   %specific_impl_fn.loc81_41.4: <specific function> = specific_impl_function %impl.elem3.loc81_41.2, @Iterate.WithSelf.Next(%Iterate.facet.loc81_41.5) [symbolic = %specific_impl_fn.loc81_41.4 (constants.%specific_impl_fn.a30)]
+// CHECK:STDOUT:   %Iterate.WithSelf.Next.type: type = fn_type @Iterate.WithSelf.Next, @Iterate.WithSelf(%Iterate.facet.loc81_41.5) [symbolic = %Iterate.WithSelf.Next.type (constants.%Iterate.WithSelf.Next.type.36d)]
+// CHECK:STDOUT:   %.loc81_41.25: type = fn_type_with_self_type %Iterate.WithSelf.Next.type, %Iterate.facet.loc81_41.5 [symbolic = %.loc81_41.25 (constants.%.f76)]
+// CHECK:STDOUT:   %impl.elem3.loc81_41.2: @TestIterate.%.loc81_41.25 (%.f76) = impl_witness_access %Iterate.lookup_impl_witness, element3 [symbolic = %impl.elem3.loc81_41.2 (constants.%impl.elem3.694)]
+// CHECK:STDOUT:   %specific_impl_fn.loc81_41.4: <specific function> = specific_impl_function %impl.elem3.loc81_41.2, @Iterate.WithSelf.Next(%Iterate.facet.loc81_41.5) [symbolic = %specific_impl_fn.loc81_41.4 (constants.%specific_impl_fn.986)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%r.param: @TestIterate.%R.as_type.loc77_83.1 (%R.as_type)) {
 // CHECK:STDOUT:   !entry:
@@ -4576,29 +4568,29 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:       %i.patt: %pattern_type.e098 = value_binding_pattern i [concrete = constants.%i.patt]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %r.ref: @TestIterate.%R.as_type.loc77_83.1 (%R.as_type) = name_ref r, %r
-// CHECK:STDOUT:     %impl.elem2.loc81_41.1: @TestIterate.%.loc81_41.24 (%.03f) = impl_witness_access constants.%Iterate.lookup_impl_witness.319, element2 [symbolic = %impl.elem2.loc81_41.2 (constants.%impl.elem2.61c)]
+// CHECK:STDOUT:     %impl.elem2.loc81_41.1: @TestIterate.%.loc81_41.24 (%.7b3) = impl_witness_access constants.%Iterate.lookup_impl_witness.328, element2 [symbolic = %impl.elem2.loc81_41.2 (constants.%impl.elem2.afd)]
 // CHECK:STDOUT:     %bound_method.loc81_41.1: <bound method> = bound_method %r.ref, %impl.elem2.loc81_41.1
-// CHECK:STDOUT:     %Iterate.facet.loc81_41.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.319) [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.313)]
-// CHECK:STDOUT:     %.loc81_41.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc81_41.1 [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.313)]
-// CHECK:STDOUT:     %Iterate.facet.loc81_41.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.319) [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.313)]
-// CHECK:STDOUT:     %.loc81_41.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc81_41.2 [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.313)]
-// CHECK:STDOUT:     %specific_impl_fn.loc81_41.1: <specific function> = specific_impl_function %impl.elem2.loc81_41.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.313) [symbolic = %specific_impl_fn.loc81_41.3 (constants.%specific_impl_fn.3c1)]
+// CHECK:STDOUT:     %Iterate.facet.loc81_41.1: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.328) [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.03c)]
+// CHECK:STDOUT:     %.loc81_41.1: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc81_41.1 [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.03c)]
+// CHECK:STDOUT:     %Iterate.facet.loc81_41.2: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.328) [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.03c)]
+// CHECK:STDOUT:     %.loc81_41.2: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc81_41.2 [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.03c)]
+// CHECK:STDOUT:     %specific_impl_fn.loc81_41.1: <specific function> = specific_impl_function %impl.elem2.loc81_41.1, @Iterate.WithSelf.NewCursor(constants.%Iterate.facet.03c) [symbolic = %specific_impl_fn.loc81_41.3 (constants.%specific_impl_fn.5e9)]
 // CHECK:STDOUT:     %bound_method.loc81_41.2: <bound method> = bound_method %r.ref, %specific_impl_fn.loc81_41.1
-// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.82d) = var_storage invalid
-// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.82d) to %var = call %bound_method.loc81_41.2(%r.ref)
+// CHECK:STDOUT:     %var: ref @TestIterate.%as_type (%as_type.590) = var_storage invalid
+// CHECK:STDOUT:     %Iterate.WithSelf.NewCursor.call: init @TestIterate.%as_type (%as_type.590) to %var = call %bound_method.loc81_41.2(%r.ref)
 // CHECK:STDOUT:     assign %var, %Iterate.WithSelf.NewCursor.call
 // CHECK:STDOUT:     br !for.next
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !for.next:
-// CHECK:STDOUT:     %impl.elem3.loc81_41.1: @TestIterate.%.loc81_41.25 (%.5ee) = impl_witness_access constants.%Iterate.lookup_impl_witness.319, element3 [symbolic = %impl.elem3.loc81_41.2 (constants.%impl.elem3.b3e)]
+// CHECK:STDOUT:     %impl.elem3.loc81_41.1: @TestIterate.%.loc81_41.25 (%.f76) = impl_witness_access constants.%Iterate.lookup_impl_witness.328, element3 [symbolic = %impl.elem3.loc81_41.2 (constants.%impl.elem3.694)]
 // CHECK:STDOUT:     %bound_method.loc81_41.3: <bound method> = bound_method %r.ref, %impl.elem3.loc81_41.1
-// CHECK:STDOUT:     %Iterate.facet.loc81_41.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.319) [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.313)]
-// CHECK:STDOUT:     %.loc81_41.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc81_41.3 [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.313)]
-// CHECK:STDOUT:     %Iterate.facet.loc81_41.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.319) [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.313)]
-// CHECK:STDOUT:     %.loc81_41.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc81_41.4 [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.313)]
-// CHECK:STDOUT:     %.loc81_41.5: %Destroy.type = converted constants.%as_type.82d, constants.%impl.elem1.202 [symbolic = %impl.elem1 (constants.%impl.elem1.202)]
-// CHECK:STDOUT:     %.loc81_41.6: %Destroy.type = converted constants.%as_type.82d, constants.%impl.elem1.202 [symbolic = %impl.elem1 (constants.%impl.elem1.202)]
-// CHECK:STDOUT:     %specific_impl_fn.loc81_41.2: <specific function> = specific_impl_function %impl.elem3.loc81_41.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.313) [symbolic = %specific_impl_fn.loc81_41.4 (constants.%specific_impl_fn.a30)]
+// CHECK:STDOUT:     %Iterate.facet.loc81_41.3: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.328) [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.03c)]
+// CHECK:STDOUT:     %.loc81_41.3: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc81_41.3 [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.03c)]
+// CHECK:STDOUT:     %Iterate.facet.loc81_41.4: %Iterate.type = facet_value constants.%R.as_type, (constants.%Iterate.lookup_impl_witness.328) [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.03c)]
+// CHECK:STDOUT:     %.loc81_41.4: %Iterate.type = converted constants.%R.as_type, %Iterate.facet.loc81_41.4 [symbolic = %Iterate.facet.loc81_41.5 (constants.%Iterate.facet.03c)]
+// CHECK:STDOUT:     %.loc81_41.5: %Destroy.type = converted constants.%as_type.590, constants.%impl.elem1.164 [symbolic = %impl.elem1 (constants.%impl.elem1.164)]
+// CHECK:STDOUT:     %.loc81_41.6: %Destroy.type = converted constants.%as_type.590, constants.%impl.elem1.164 [symbolic = %impl.elem1 (constants.%impl.elem1.164)]
+// CHECK:STDOUT:     %specific_impl_fn.loc81_41.2: <specific function> = specific_impl_function %impl.elem3.loc81_41.1, @Iterate.WithSelf.Next(constants.%Iterate.facet.03c) [symbolic = %specific_impl_fn.loc81_41.4 (constants.%specific_impl_fn.986)]
 // CHECK:STDOUT:     %bound_method.loc81_41.4: <bound method> = bound_method %r.ref, %specific_impl_fn.loc81_41.2
 // CHECK:STDOUT:     %.loc81_41.7: ref %Optional.4e2 = temporary_storage
 // CHECK:STDOUT:     %Iterate.WithSelf.Next.call: init %Optional.4e2 to %.loc81_41.7 = call %bound_method.loc81_41.4(%r.ref, %var)
@@ -4811,14 +4803,14 @@ fn TestDriver(var no_begin_end: Cpp.NoBeginEnd,
 // CHECK:STDOUT:   %R.patt.loc77_17.2 => constants.%R.patt
 // CHECK:STDOUT:   %R.loc77_17.1 => constants.%R
 // CHECK:STDOUT:   %R.as_type.loc77_83.1 => constants.%R.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.447
-// CHECK:STDOUT:   %r.param_patt.loc77_81.2 => constants.%r.param_patt.623
-// CHECK:STDOUT:   %r.patt.loc77_81.2 => constants.%r.patt.7b1
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.5d1
+// CHECK:STDOUT:   %r.param_patt.loc77_81.2 => constants.%r.param_patt.4b4
+// CHECK:STDOUT:   %r.patt.loc77_81.2 => constants.%r.patt.880
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.566) {
+// CHECK:STDOUT: specific @TestIterate(constants.%facet_value.2aa) {
 // CHECK:STDOUT:   %R.patt.loc77_17.2 => constants.%R.patt
-// CHECK:STDOUT:   %R.loc77_17.1 => constants.%facet_value.566
+// CHECK:STDOUT:   %R.loc77_17.1 => constants.%facet_value.2aa
 // CHECK:STDOUT:   %R.as_type.loc77_83.1 => constants.%MutableAndConstRange
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.fdb
 // CHECK:STDOUT:   %r.param_patt.loc77_81.2 => constants.%r.param_patt.3a6
