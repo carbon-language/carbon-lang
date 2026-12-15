@@ -22,6 +22,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [`Core.SubobjectDestroy`](#coresubobjectdestroy)
     -   [Trivial destruction](#trivial-destruction)
     -   [Dynamic destruction](#dynamic-destruction)
+        -   [`<static_destroy>` vtable entry](#static_destroy-vtable-entry)
     -   [Proposals](#proposals)
 -   [Binding patterns and local variables with `let` and `var`](#binding-patterns-and-local-variables-with-let-and-var)
     -   [Local variables](#local-variables)
