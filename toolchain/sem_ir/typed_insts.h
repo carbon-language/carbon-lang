@@ -1164,40 +1164,6 @@ struct ImplWitnessAccess {
   ElementIndex index;
 };
 
-// Indicates which interface is being targeted for a rewrite constraint.
-struct RewriteTargetPayload {
-  static constexpr auto Kind =
-      InstKind::RewriteTargetPayload.Define<Parse::NodeId>(
-          {.ir_name = "rewrite_target_payload",
-           .constant_kind = InstConstantKind::SymbolicOnly,
-           .implied_period_self = true,
-           .is_lowered = false});
-
-  TypeId type_id;
-  InstId query_self_inst_id;
-  SpecificInterfaceId query_specific_interface_id;
-};
-
-using RewriteTargetPayloadType =
-    SingletonTypeInst<InstKind::RewriteTargetPayloadType,
-                      "<rewrite_target_payload>">;
-
-// The target of a rewrite constraint, pointing to an associated constant.
-// Appears on the LHS of a rewrite.
-struct RewriteTarget {
-  static constexpr auto Kind = InstKind::RewriteTarget.Define<Parse::NodeId>(
-      {.ir_name = "rewrite_target",
-       .is_type = InstIsType::Maybe,
-       .constant_kind = InstConstantKind::Always,
-       .is_lowered = false});
-
-  TypeId type_id;
-  // A RewriteTargetPayload instruction, which is eventually converted to a
-  // witness when RewriteTarget is converted to an ImplWitnessAccess.
-  InstId payload_id;
-  ElementIndex index;
-};
-
 // An instruction that just points to an associated constant, which exists to
 // live inside the generic for an `impl` and be rewritten in the generic eval
 // block, unlike the instruction which it points to. This allows a symbolic
@@ -1906,6 +1872,39 @@ struct RequirementRewrite {
   InstId lhs_id;
   InstId rhs_id;
 };
+
+// The target of a rewrite constraint, pointing to an associated constant.
+// Appears on the LHS of a rewrite.
+struct RewriteTarget {
+  static constexpr auto Kind = InstKind::RewriteTarget.Define<Parse::NodeId>(
+      {.ir_name = "rewrite_target",
+       .is_type = InstIsType::Maybe,
+       .constant_kind = InstConstantKind::Always,
+       .is_lowered = false});
+
+  TypeId type_id;
+  // A RewriteTargetPayload instruction, which is eventually converted to a
+  // witness when RewriteTarget is converted to an ImplWitnessAccess.
+  InstId payload_id;
+  ElementIndex index;
+};
+// Indicates which interface is being targeted for a rewrite constraint.
+struct RewriteTargetPayload {
+  static constexpr auto Kind =
+      InstKind::RewriteTargetPayload.Define<Parse::NodeId>(
+          {.ir_name = "rewrite_target_payload",
+           .constant_kind = InstConstantKind::SymbolicOnly,
+           .implied_period_self = true,
+           .is_lowered = false});
+
+  TypeId type_id;
+  InstId query_self_inst_id;
+  SpecificInterfaceId query_specific_interface_id;
+};
+
+using RewriteTargetPayloadType =
+    SingletonTypeInst<InstKind::RewriteTargetPayloadType,
+                      "<rewrite_target_payload>">;
 
 // An observation that two expressions evaluate to the same constant, as
 // specified by an `expr == expr` clause in an `observe` declaration.
