@@ -293,10 +293,10 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
                                           function_decl->getCallResultType());
 }
 
-auto GetCallForConstEval(const SemIR::File& sem_ir, SemIR::Call call,
-                         llvm::SmallVector<SemIR::InstId>* arg_storage)
-    -> GetCalleeForConstEvalResult {
-  GetCalleeForConstEvalResult result = {
+auto UnwrapIfCppThunk(const SemIR::File& sem_ir, SemIR::Call call,
+                      llvm::SmallVector<SemIR::InstId>* arg_storage)
+    -> UnwrapIfCppThunkResult {
+  UnwrapIfCppThunkResult result = {
       .callee_id = call.callee_id,
       .args = sem_ir.inst_blocks().Get(call.args_id)};
   clang::FunctionDecl* function_decl = nullptr;

@@ -117,6 +117,9 @@ class EvalContext {
           if (import_ir_id() == SemIR::ImportIRId::Local) {
             return source_loc_id;
           } else {
+            // TODO: We shouldn't need to add state to the SemIR just to emit a
+            // diagnostic, but fixing that will require changing a lot of
+            // functions to to take some other type in place of `LocId`.
             return context().import_ir_insts().Add(
                 SemIR::ImportIRInst(import_ir_id(), source_inst_id));
           }
@@ -3024,7 +3027,7 @@ static auto MakeConstantForCall(EvalContext& eval_context,
   // call the thunk's callee (still in the source IR).
   llvm::SmallVector<SemIR::InstId> arg_storage;
   auto [source_new_callee_id, source_new_args] =
-      GetCallForConstEval(eval_context.source_ir(), source_call, &arg_storage);
+      UnwrapIfCppThunk(eval_context.source_ir(), source_call, &arg_storage);
 
   const SemIR::Function* local_function = nullptr;
   auto builtin_kind = SemIR::BuiltinFunctionKind::None;
@@ -3093,10 +3096,9 @@ static auto MakeConstantForCall(EvalContext& eval_context,
   // If any operand of the call is non-constant, the call is non-constant.
   // TODO: Some builtin calls might allow some operands to be non-constant.
   if (!has_constant_operands) {
-    if (builtin_kind.IsCompTimeOnly(
-            eval_context.source_ir(),
-            eval_context.source_inst_blocks().Get(source_call.args_id),
-            source_call.type_id) ||
+    if (builtin_kind.IsCompTimeOnlyCall(
+            eval_context.local_ir(), eval_context.local_specific_id(),
+            eval_context.source_ir(), source_inst_id) ||
         evaluation_mode == SemIR::Function::EvaluationMode::MustEval) {
       CARBON_DIAGNOSTIC(NonConstantCallToCompTimeOnlyFunction, Error,
                         "non-constant call to compile-time-only function");
@@ -3391,35 +3393,6 @@ auto GetCompileTimeBindValue(EvalContext& eval_context,
   // bindings of entities declared within this generic.
   if (static_cast<size_t>(binding_index) >= local_args.size()) {
     return SemIR::ConstantId::None;
-  }
-
-  // Check that the binding belongs to the current generic.
-  {
-    auto generic = eval_context.local_generics().Get(local_specific.generic_id);
-    auto generic_bindings =
-        eval_context.local_inst_blocks().Get(generic.bindings_id);
-    CARBON_CHECK(static_cast<size_t>(binding_index) < generic_bindings.size());
-    auto generic_binding_const_id = eval_context.local_constant_values().Get(
-        generic_bindings[binding_index]);
-    auto generic_binding =
-        eval_context.local_constant_values().GetInstAs<SemIR::SymbolicBinding>(
-            generic_binding_const_id);
-    auto generic_binding_name =
-        eval_context.local_entity_names().Get(generic_binding.entity_name_id);
-    // TODO: consider checking more fields of EntityName. But note that even
-    // if we check all of them, there will still be false negatives when
-    // different bindings happen to have the same EntityName representation.
-    Phase dummy_phase = Phase::Concrete;
-    CARBON_CHECK(
-        generic_binding.type_id.AsConstantId() ==
-                GetConstantValue(eval_context,
-                                 source_binding.type_id.AsConstantId(),
-                                 &dummy_phase) &&
-            generic_binding_name.name_id ==
-                GetConstantValue(eval_context, source_binding_name.name_id,
-                                 &dummy_phase),
-        "Binding {0} does not belong to generic {1}", source_binding_name,
-        generic);
   }
 
   return eval_context.local_constant_values().Get(local_args[binding_index]);
@@ -3923,10 +3896,10 @@ class FunctionExecContext : public EvalContext {
   BlockArgValue current_block_arg_value_;
 };
 
-// Handles the result of executing an instruction in a function. Returns an
-// error the result is not a constant, and otherwise updates the locals map to
-// track the result as an input to later evaluations in this function and
-// returns None.
+// Handles the result of executing a non-`return` instruction in a function.
+// Returns an error the result is not a constant, and otherwise updates the
+// locals map to track the result as an input to later evaluations in this
+// function and returns None.
 static auto HandleExecResult(FunctionExecContext& eval_context,
                              SemIR::InstId source_inst_id,
                              SemIR::ConstantId local_const_id)
@@ -3962,24 +3935,20 @@ static auto TryExecTypedInst(FunctionExecContext& eval_context,
     return SemIR::ConstantId::None;
   }
 
-  auto local_const_id = SemIR::ConstantId::None;
   if constexpr (InstT::Kind.constant_kind() != SemIR::InstConstantKind::Never) {
     if (eval_context.source_constant_values()
             .Get(source_inst_id)
             .is_concrete()) {
-      local_const_id =
-          LoadImportIRInst(
-              eval_context.context(),
-              SemIR::ImportIRInst(eval_context.import_ir_id(), source_inst_id))
-              .constant_id;
+      // Instruction has a concrete constant value that doesn't depend on the
+      // context, and will be imported on demand when it's needed (if it's not
+      // already local). We don't need to evaluate it again.
+      return SemIR::ConstantId::None;
     }
   }
 
-  if (!local_const_id.has_value()) {
-    // Evaluate the instruction in the current context.
-    local_const_id =
-        TryEvalTypedInst<InstT>(eval_context, source_inst_id, source_inst);
-  }
+  // Evaluate the instruction in the current context.
+  auto local_const_id =
+      TryEvalTypedInst<InstT>(eval_context, source_inst_id, source_inst);
   return HandleExecResult(eval_context, source_inst_id, local_const_id);
 }
 

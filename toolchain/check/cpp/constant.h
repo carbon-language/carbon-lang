@@ -38,8 +38,8 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
                  const SemIR::ClangDecl& clang_decl, SemIR::InstBlockId args_id)
     -> SemIR::ConstantId;
 
-// The result of GetCalleForConstEval.
-struct GetCalleeForConstEvalResult {
+// The result of UnwrapIfCppThunk.
+struct UnwrapIfCppThunkResult {
   // The updated callee.
   SemIR::InstId callee_id;
 
@@ -53,9 +53,9 @@ struct GetCalleeForConstEvalResult {
 // storage for the returned `args`, so it must be initially empty and must
 // outlive `args`. However, it won't necessarily be used, so the caller should
 // ignore it and use the return value instead.
-auto GetCallForConstEval(const SemIR::File& sem_ir, SemIR::Call call,
-                         llvm::SmallVector<SemIR::InstId>* arg_storage)
-    -> GetCalleeForConstEvalResult;
+auto UnwrapIfCppThunk(const SemIR::File& sem_ir, SemIR::Call call,
+                      llvm::SmallVector<SemIR::InstId>* arg_storage)
+    -> UnwrapIfCppThunkResult;
 
 }  // namespace Carbon::Check
 
