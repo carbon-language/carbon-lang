@@ -205,11 +205,6 @@ are also destructible.
 interface Destroy {
   require impls SubobjectDestroy;
   private fn Op(ref self: partial Self) = "no_op";
-
-  final fn StaticDestroy(ref self) {
-    self.Op();
-    self.(SubobjectDestroy.Op)();
-  }
 }
 
 final match_first {
@@ -270,6 +265,13 @@ class Vector(T) {
 ends their lifetimes. `Core.StaticDestroy(x)` calls `x.(Destroy.Op)`, then calls
 `x.(SubobjectDestroy.Op)`. `StaticDestroy` may omit calling `Destroy.Op` if
 `x`'s type does not manually implement `Destroy`.
+
+```carbon
+fn StaticDestroy[T: Destroy](ref x: T) {
+  x.(Destroy.Op)();
+  x.(SubobjectDestroy.Op)();
+}
+```
 
 The behavior for `StaticDestroy` cannot be customized. Types requiring control
 over how their subobjects are destroyed must use a raw storage type for their
