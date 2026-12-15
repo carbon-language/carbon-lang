@@ -167,13 +167,15 @@ import Cpp;
 
 // This should not cause a crash.
 class InvalidBaseClass {
+  // TODO: Consider changing error to ConversionFailureTypeToFacet, and
+  // attach the current MissingImplInMemberAccess as a note.
   // CHECK:STDERR:        ╭─┤ fail_invalid.carbon:[[@LINE+14]]:16
   // CHECK:STDERR: ->     │   extend base: Whoops;
   // CHECK:STDERR:        ·                ━━━┳━━
   // CHECK:STDERR:        ·                   ┗━━┫ error: name `Whoops` not found [NameNotFound]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_invalid.carbon:[[@LINE-7]]:1
+  // CHECK:STDERR:        ╭─┤ fail_invalid.carbon:[[@LINE-9]]:1
   // CHECK:STDERR: ->     │ class InvalidBaseClass {
   // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        · ┗━━┫ error: cannot access member of interface `Core.DestroyImpl` in type
