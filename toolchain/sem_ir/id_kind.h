@@ -38,6 +38,7 @@ using IdKind = TypeEnum<
     BundleId<CallerPatternMatchAction::Args>,
     BundleId<ConvertAction::Target>,
     BundleId<InitializeAction::Target>,
+    BundleId<RewriteTarget::Args>,
     CallParamIndex,
     CharId,
     ClangDeclId,
@@ -163,7 +164,7 @@ class IdAndKind {
             [](F&& f, int32_t /*id*/) -> R {
               return std::forward<F>(f)(NoneType{});
             },
-        };
+    };
     return Table[id_kind.ToIndex()];
   }
 
