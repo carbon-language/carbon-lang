@@ -124,10 +124,11 @@ static auto CloneBindingPattern(Context& context, SemIR::InstId pattern_id,
         CloneInstId(context, specific_id, pattern.subpattern_id);
   }
   // Rebuild the binding pattern.
-  return AddBindingPattern(
-             context, SemIR::LocId(pattern_id), SemIR::ExprRegionId::None,
-             SemIR::ExtractScrutineeType(context.sem_ir(), new_pattern_type_id),
-             pattern)
+  return AddBindingPattern(context, SemIR::LocId(pattern_id),
+                           SemIR::ExprRegionId::None,
+                           SemIR::ExtractExpectedScrutineeType(
+                               context.sem_ir(), new_pattern_type_id),
+                           pattern)
       .pattern_id;
 }
 
@@ -246,6 +247,7 @@ static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
               .non_owning_decl_id = SemIR::InstId::None,
               // Set by `MakeFunctionDecl`.
               .first_owning_decl_id = SemIR::InstId::None,
+              .return_specifier_node_id = signature.return_specifier_node_id,
           },
           {
               .call_param_patterns_id = match_results.call_param_patterns_id,
@@ -560,12 +562,13 @@ auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
   auto params = context.inst_blocks().Get(thunk_function.call_params_id);
   auto self_inst_id = params[0];
 
-  // Build the function body. This calls the `Destroy` operator on `self`
-  // unless it is trivial.
-  auto destroy_inst_id = BuildSelfDestructCall(context, self_inst_id);
-  if (destroy_inst_id.has_value()) {
-    DiscardExpr(context, destroy_inst_id);
-  }
+  // Build the function body. This runs only the class's own `DestroyImpl.Op`
+  // on `self`. The C++ destructor that calls this thunk goes on to destroy the
+  // fields and base class of the object, so they must not be destroyed here.
+  auto destroy_inst_id = BuildUnaryOperator(
+      context, loc_id, {.interface_name = CoreIdentifier::DestroyImpl},
+      self_inst_id);
+  DiscardExpr(context, destroy_inst_id);
   BuildReturnWithNoExpr(context, loc_id);
 
   FinishFunctionDefinition(context, thunk_function_id);

@@ -36,7 +36,7 @@ auto HandleParseNode(Context& context, Parse::TypeOfExprId node_id) -> bool {
   // branch out of it.
   auto block_id = context.inst_block_stack().Pop();
   CARBON_CHECK(block_id == context.region_stack().PeekRegion().back());
-  auto operand_region_id = context.sem_ir().expr_regions().Add(
+  auto operand_region_id = context.expr_regions().Add(
       {.block_ids = context.region_stack().PopRegion(),
        .result_id = operand_id});
 

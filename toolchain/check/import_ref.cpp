@@ -1563,6 +1563,7 @@ static auto GetIncompleteLocalEntityBase(
       .first_owning_decl_id = import_base.first_owning_decl_id.has_value()
                                   ? decl_id
                                   : SemIR::InstId::None,
+      .return_specifier_node_id = Parse::NodeId::None,
   };
 }
 
@@ -4318,15 +4319,15 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::PatternType inst) -> ResolveResult {
   CARBON_CHECK(inst.type_id == SemIR::TypeType::TypeId);
-  auto scrutinee_type_inst_id =
-      GetLocalTypeInstId(resolver, inst.scrutinee_type_inst_id);
+  auto expected_type_inst_id =
+      GetLocalTypeInstId(resolver, inst.expected_type_inst_id);
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
 
   return ResolveResult::Deduplicated<SemIR::PatternType>(
       resolver, {.type_id = SemIR::TypeType::TypeId,
-                 .scrutinee_type_inst_id = scrutinee_type_inst_id});
+                 .expected_type_inst_id = expected_type_inst_id});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -4390,6 +4391,52 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                      type_const_id),
                  .subpattern_id = AddLoadedImportRef(resolver, subpattern),
                  .type_inst_id = SemIR::TypeInstId::None});
+}
+
+static auto TryResolveTypedInst(ImportRefResolver& resolver,
+                                SemIR::RewriteTarget inst) -> ResolveResult {
+  auto type_id = GetLocalConstantId(resolver, inst.type_id);
+  auto payload_id = GetLocalConstantInstId(resolver, inst.payload_id);
+  if (resolver.HasNewWork()) {
+    return ResolveResult::Retry();
+  }
+
+  return ResolveResult::Deduplicated<SemIR::RewriteTarget>(
+      resolver,
+      {.type_id = resolver.local_types().GetTypeIdForTypeConstantId(type_id),
+       .payload_id = payload_id,
+       .index = inst.index});
+}
+
+static auto TryResolveTypedInst(ImportRefResolver& resolver,
+                                SemIR::RewriteTargetPayload inst)
+    -> ResolveResult {
+  CARBON_CHECK(resolver.import_types().GetTypeInstId(inst.type_id) ==
+               SemIR::RewriteTargetPayloadType::TypeInstId);
+
+  auto query_self_inst_id =
+      GetLocalConstantInstId(resolver, inst.query_self_inst_id);
+
+  const auto& import_specific_interface =
+      resolver.import_specific_interfaces().Get(
+          inst.query_specific_interface_id);
+  auto data =
+      GetLocalSpecificInterfaceData(resolver, import_specific_interface);
+
+  if (resolver.HasNewWork()) {
+    return ResolveResult::Retry();
+  }
+
+  auto specific_interface =
+      GetLocalSpecificInterface(resolver, import_specific_interface, data);
+  auto query_specific_interface_id =
+      resolver.local_specific_interfaces().Add(specific_interface);
+  return ResolveResult::Deduplicated<SemIR::RewriteTargetPayload>(
+      resolver,
+      {.type_id = GetSingletonType(resolver.local_context(),
+                                   SemIR::RewriteTargetPayloadType::TypeInstId),
+       .query_self_inst_id = query_self_inst_id,
+       .query_specific_interface_id = query_specific_interface_id});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -4865,6 +4912,12 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::ReturnSlotPattern inst): {
+      return TryResolveTypedInst(resolver, inst);
+    }
+    case CARBON_KIND(SemIR::RewriteTarget inst): {
+      return TryResolveTypedInst(resolver, inst);
+    }
+    case CARBON_KIND(SemIR::RewriteTargetPayload inst): {
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::SpecificFunction inst): {

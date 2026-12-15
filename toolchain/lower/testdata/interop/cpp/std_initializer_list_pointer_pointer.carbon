@@ -136,9 +136,9 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT:   %0 = load ptr, ptr %return.addr, align 8, !tbaa !80
 // CHECK:STDOUT:   %1 = load ptr, ptr %list.addr, align 8, !tbaa !78
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 8 %agg.tmp, ptr align 8 %1, i64 16, i1 false), !tbaa.struct !85
-// CHECK:STDOUT:   %2 = getelementptr inbounds nuw { ptr, ptr }, ptr %agg.tmp, i32 0, i32 0
+// CHECK:STDOUT:   %2 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 0
 // CHECK:STDOUT:   %3 = load ptr, ptr %2, align 8
-// CHECK:STDOUT:   %4 = getelementptr inbounds nuw { ptr, ptr }, ptr %agg.tmp, i32 0, i32 1
+// CHECK:STDOUT:   %4 = getelementptr inbounds nuw i8, ptr %agg.tmp, i64 8
 // CHECK:STDOUT:   %5 = load ptr, ptr %4, align 8
 // CHECK:STDOUT:   call void @_ZN11vector_likeC2ESt16initializer_listIiE(ptr noundef nonnull align 1 dereferenceable(1) %0, ptr %3, ptr %5)
 // CHECK:STDOUT:   ret void
@@ -257,9 +257,9 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %list = alloca %"class.std::initializer_list", align 8
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   %0 = getelementptr inbounds nuw { ptr, ptr }, ptr %list, i32 0, i32 0
+// CHECK:STDOUT:   %0 = getelementptr inbounds nuw i8, ptr %list, i64 0
 // CHECK:STDOUT:   store ptr %list.coerce0, ptr %0, align 8
-// CHECK:STDOUT:   %1 = getelementptr inbounds nuw { ptr, ptr }, ptr %list, i32 0, i32 1
+// CHECK:STDOUT:   %1 = getelementptr inbounds nuw i8, ptr %list, i64 8
 // CHECK:STDOUT:   store ptr %list.coerce1, ptr %1, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !80
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
@@ -317,16 +317,16 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: !34 = !DILocation(line: 23, column: 58, scope: !32)
 // CHECK:STDOUT: !35 = !{!33}
 // CHECK:STDOUT: !36 = !DIFile(filename: "{{.*}}/prelude/destroy.carbon", directory: "")
-// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.7e123713b7e50e8f", scope: null, file: !36, line: 35, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !43)
+// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.7e123713b7e50e8f", scope: null, file: !36, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !43)
 // CHECK:STDOUT: !38 = !DILocalVariable(arg: 1, scope: !37, type: !9)
-// CHECK:STDOUT: !41 = !DILocation(line: 37, column: 5, scope: !37)
-// CHECK:STDOUT: !42 = !DILocation(line: 35, column: 1, scope: !37)
+// CHECK:STDOUT: !41 = !DILocation(line: 34, column: 5, scope: !37)
+// CHECK:STDOUT: !42 = !DILocation(line: 32, column: 1, scope: !37)
 // CHECK:STDOUT: !43 = !{!38}
-// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a944d427ed10f033", scope: null, file: !36, line: 35, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !50)
+// CHECK:STDOUT: !44 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a944d427ed10f033", scope: null, file: !36, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !50)
 // CHECK:STDOUT: !45 = !DILocalVariable(arg: 1, scope: !44, type: !9)
-// CHECK:STDOUT: !47 = !DILocation(line: 36, column: 5, scope: !44)
-// CHECK:STDOUT: !48 = !DILocation(line: 37, column: 5, scope: !44)
-// CHECK:STDOUT: !49 = !DILocation(line: 35, column: 1, scope: !44)
+// CHECK:STDOUT: !47 = !DILocation(line: 33, column: 5, scope: !44)
+// CHECK:STDOUT: !48 = !DILocation(line: 34, column: 5, scope: !44)
+// CHECK:STDOUT: !49 = !DILocation(line: 32, column: 1, scope: !44)
 // CHECK:STDOUT: !50 = !{!45}
 // CHECK:STDOUT: !51 = !DIFile(filename: "{{.*}}/prelude/types/array.carbon", directory: "")
 // CHECK:STDOUT: !52 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Array.389e4c8497f7c408.Core:DestroyImpl.Core.df93cf6df8f0e40f", scope: null, file: !51, line: 34, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !66)
@@ -341,10 +341,10 @@ fn InitNontrivialDtor() {
 // CHECK:STDOUT: !64 = !DILocation(line: 36, column: 7, scope: !52)
 // CHECK:STDOUT: !65 = !DILocation(line: 34, column: 5, scope: !52)
 // CHECK:STDOUT: !66 = !{!53}
-// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b268a8553f104879", scope: null, file: !36, line: 35, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !73)
+// CHECK:STDOUT: !67 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.b268a8553f104879", scope: null, file: !36, line: 32, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !73)
 // CHECK:STDOUT: !68 = !DILocalVariable(arg: 1, scope: !67, type: !9)
-// CHECK:STDOUT: !71 = !DILocation(line: 37, column: 5, scope: !67)
-// CHECK:STDOUT: !72 = !DILocation(line: 35, column: 1, scope: !67)
+// CHECK:STDOUT: !71 = !DILocation(line: 34, column: 5, scope: !67)
+// CHECK:STDOUT: !72 = !DILocation(line: 32, column: 1, scope: !67)
 // CHECK:STDOUT: !73 = !{!68}
 // CHECK:STDOUT: !74 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !75 = !{!"omnipotent char", !74, i64 0}

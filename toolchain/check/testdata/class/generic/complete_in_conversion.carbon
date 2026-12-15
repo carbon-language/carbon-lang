@@ -224,7 +224,7 @@ fn F(a: A(0)*) {
 // CHECK:STDOUT:   class {
 // CHECK:STDOUT:     %B.ref: type = name_ref B, file.%B.decl [concrete = constants.%B]
 // CHECK:STDOUT:     %.loc7: @A.%A.elem.loc7 (%A.elem.1fa) = base_decl %B.ref, element0 [concrete]
-// CHECK:STDOUT:     %field_decl: @A.%A.elem.loc22 (%A.elem.f98) = field_decl n, element1, %.loc22_15.2 in [concrete] {
+// CHECK:STDOUT:     %field_decl: @A.%A.elem.loc22 (%A.elem.f98) = field_decl n, element1, %.loc22_15.2 [concrete] in {
 // CHECK:STDOUT:       %Int.ref: %Int.type.9c0 = name_ref Int, file.%Int.decl [concrete = constants.%Int.c4a]
 // CHECK:STDOUT:       %N.ref: %i32 = name_ref N, %N.loc6_10.2 [symbolic = %N.loc6_10.1 (constants.%N.c34)]
 // CHECK:STDOUT:       %impl.elem0: %.316 = impl_witness_access constants.%ImplicitAs.impl_witness.4b6, element0 [concrete = constants.%Int.as.ImplicitAs.impl.Convert.bc0]

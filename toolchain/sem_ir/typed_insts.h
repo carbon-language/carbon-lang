@@ -1164,26 +1164,6 @@ struct ImplWitnessAccess {
   ElementIndex index;
 };
 
-// A substituted value to use in place of an ImplWitnessAccess (which comes from
-// the RHS of a rewrite constraint in the same facet type), while preserving the
-// original reference to an associated constant as an ImplWitnessAccess. This
-// allows the substitution to occur on the LHS of rewrite constraints without
-// losing what is being rewritten by them.
-struct ImplWitnessAccessSubstituted {
-  static constexpr auto Kind =
-      InstKind::ImplWitnessAccessSubstituted.Define<Parse::NodeId>(
-          {.ir_name = "impl_witness_access_substituted",
-           .is_type = InstIsType::Maybe,
-           .constant_kind = InstConstantKind::SymbolicOnly,
-           .is_lowered = false});
-
-  TypeId type_id;
-  // The ImplWitnessAccess instruction that this was created from.
-  InstId impl_witness_access_id;
-  // The value instruction to use in place of the ImplWitnessAccess.
-  InstId value_id;
-};
-
 // An instruction that just points to an associated constant, which exists to
 // live inside the generic for an `impl` and be rewritten in the generic eval
 // block, unlike the instruction which it points to. This allows a symbolic
@@ -1666,8 +1646,8 @@ struct PartialType {
   TypeInstId inner_id;
 };
 
-// The type of a pattern that matches scrutinees of type
-// `scrutinee_type_inst_id`.
+// The type of a pattern whose expected scrutinee type is
+// `expected_type_inst_id`.
 struct PatternType {
   static constexpr auto Kind = InstKind::PatternType.Define<Parse::NoneNodeId>(
       {.ir_name = "pattern_type",
@@ -1676,7 +1656,7 @@ struct PatternType {
 
   // Always the builtin type TypeType.
   TypeId type_id;
-  TypeInstId scrutinee_type_inst_id;
+  TypeInstId expected_type_inst_id;
 };
 
 // Modifies a pointee type to be a pointer. This is tracking the `*` in
@@ -1893,6 +1873,39 @@ struct RequirementRewrite {
   InstId rhs_id;
 };
 
+// The target of a rewrite constraint, pointing to an associated constant.
+// Appears on the LHS of a rewrite.
+struct RewriteTarget {
+  static constexpr auto Kind = InstKind::RewriteTarget.Define<Parse::NodeId>(
+      {.ir_name = "rewrite_target",
+       .is_type = InstIsType::Maybe,
+       .constant_kind = InstConstantKind::Always,
+       .is_lowered = false});
+
+  TypeId type_id;
+  // A RewriteTargetPayload instruction, which is eventually converted to a
+  // witness when RewriteTarget is converted to an ImplWitnessAccess.
+  InstId payload_id;
+  ElementIndex index;
+};
+// Indicates which interface is being targeted for a rewrite constraint.
+struct RewriteTargetPayload {
+  static constexpr auto Kind =
+      InstKind::RewriteTargetPayload.Define<Parse::NodeId>(
+          {.ir_name = "rewrite_target_payload",
+           .constant_kind = InstConstantKind::SymbolicOnly,
+           .implied_period_self = true,
+           .is_lowered = false});
+
+  TypeId type_id;
+  InstId query_self_inst_id;
+  SpecificInterfaceId query_specific_interface_id;
+};
+
+using RewriteTargetPayloadType =
+    SingletonTypeInst<InstKind::RewriteTargetPayloadType,
+                      "<rewrite_target_payload>">;
+
 // An observation that two expressions evaluate to the same constant, as
 // specified by an `expr == expr` clause in an `observe` declaration.
 struct ObserveEquivalent {
@@ -2000,8 +2013,8 @@ struct ReturnSlotPattern {
            .constant_kind = InstConstantKind::Always,
            .is_lowered = false});
 
-  // Always a PatternType whose scrutinee type is the return type of the
-  // function.
+  // Always a PatternType whose expected scrutinee type is the return type of
+  // the function.
   TypeId type_id;
 
   InstId subpattern_id;
@@ -2195,8 +2208,8 @@ struct StructPattern {
            .constant_kind = InstConstantKind::Always,
            .is_lowered = false});
 
-  // Always a PatternType whose scrutinee type is a struct of the scrutinee
-  // types of the elements.
+  // Always a PatternType whose expected scrutinee type is a struct of the
+  // expected scrutinee types of the elements.
   TypeId type_id;
   InstBlockId elements_id;
 };
@@ -2339,8 +2352,8 @@ struct TuplePattern {
            .constant_kind = InstConstantKind::Always,
            .is_lowered = false});
 
-  // Always a PatternType whose scrutinee type is a tuple of the scrutinee
-  // types of the elements.
+  // Always a PatternType whose expected scrutinee type is a tuple of the
+  // expected scrutinee types of the elements.
   TypeId type_id;
   InstBlockId elements_id;
 };

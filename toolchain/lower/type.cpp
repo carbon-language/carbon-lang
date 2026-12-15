@@ -433,7 +433,7 @@ auto FunctionTypeInfoBuilder::TryHandleParameter(
                                    .call_param_patterns_id)[index.index];
   auto param_pattern = sem_ir.insts().Get(
       sem_ir.constant_values().GetConstantInstId(param_pattern_id));
-  auto param_type_id = ExtractScrutineeType(
+  auto param_type_id = ExtractExpectedScrutineeType(
       sem_ir, SemIR::GetTypeOfInstInSpecific(sem_ir, func_ctx.specific_id,
                                              param_pattern_id));
 
@@ -681,6 +681,11 @@ static auto BuildTypeForInst(FileContext& /*context*/,
   CARBON_FATAL("Unexpected ImplWitnessAccess in lowering");
 }
 
+static auto BuildTypeForInst(FileContext& /*context*/,
+                             SemIR::RewriteTarget /*inst*/) -> LoweredTypes {
+  CARBON_FATAL("Unexpected RewriteTarget in lowering");
+}
+
 static auto BuildTypeForInst(FileContext& context, SemIR::IntType inst)
     -> LoweredTypes {
   auto width_inst =
@@ -842,8 +847,9 @@ template <typename InstT>
            SemIR::FunctionType, SemIR::FunctionTypeWithSelfType,
            SemIR::GenericInterfaceType, SemIR::GenericNamedConstraintType,
            SemIR::InstType, SemIR::IntLiteralType, SemIR::NamespaceType,
-           SemIR::ParameterizedClassType, SemIR::SpecificFunctionType,
-           SemIR::UnboundElementType, SemIR::WhereExpr, SemIR::WitnessType>())
+           SemIR::ParameterizedClassType, SemIR::RewriteTargetPayloadType,
+           SemIR::SpecificFunctionType, SemIR::UnboundElementType,
+           SemIR::WhereExpr, SemIR::WitnessType>())
 static auto BuildTypeForInst(FileContext& context, InstT /*inst*/)
     -> LoweredTypes {
   // Return an empty struct as a placeholder.

@@ -60,6 +60,7 @@ auto Dump(const File& file, CppOverloadSetId overload_set_id) -> std::string;
 auto Dump(const File& file, DeclaredFacetTypeId declared_facet_type_id)
     -> std::string;
 auto Dump(const File& file, EntityNameId entity_name_id) -> std::string;
+auto Dump(const File& file, ExprRegionId expr_region_id) -> std::string;
 auto Dump(const File& file, FieldId field_id) -> std::string;
 auto Dump(const File& file, FunctionId function_id) -> std::string;
 auto Dump(const File& file, GenericId generic_id) -> std::string;

@@ -185,7 +185,7 @@ fn G(p: B*) { F(B, p); }
 // CHECK:STDOUT:   %complete_type.loc24_1.2: <witness> = complete_type_witness %struct_type.v [symbolic = %complete_type.loc24_1.2 (constants.%complete_type.136)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   class {
-// CHECK:STDOUT:     %field_decl: @A.%A.elem (%A.elem.ca6) = field_decl v, element0, %T.ref in [concrete] {
+// CHECK:STDOUT:     %field_decl: @A.%A.elem (%A.elem.ca6) = field_decl v, element0, %T.ref [concrete] in {
 // CHECK:STDOUT:       %T.ref: type = name_ref T, %T.loc6_10.2 [symbolic = %T.loc6_10.1 (constants.%T)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %complete_type.loc24_1.1: <witness> = complete_type_witness constants.%struct_type.v.a4d [symbolic = %complete_type.loc24_1.2 (constants.%complete_type.136)]

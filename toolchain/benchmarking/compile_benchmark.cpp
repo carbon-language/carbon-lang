@@ -214,11 +214,11 @@ class SubprocessCompiler {
 
     if constexpr (L == Lang::Carbon) {
       program = carbon_path_;
-      args = {"carbon", "compile", PhaseFlag(phase), "--no-include-carbon-core",
-              file_name};
+      args = {carbon_path_, "compile", PhaseFlag(phase),
+              "--no-include-carbon-core", file_name};
     } else {
       program = clang_path_;
-      args = {"clang++", "--driver-mode=g++"};
+      args = {clang_path_, "--driver-mode=g++"};
 
       // We only support check and lex phases for C++ as it doesn't have a
       // meaningful parse phase in Clang.

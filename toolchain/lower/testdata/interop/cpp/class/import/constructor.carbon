@@ -173,8 +173,6 @@ fn Four() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %class.C = type { i32, i32 }
-// CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN1CC2Ev = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -224,9 +222,9 @@ fn Four() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !42
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   %x_ = getelementptr inbounds nuw %class.C, ptr %this1, i32 0, i32 0
+// CHECK:STDOUT:   %x_ = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   store i32 8, ptr %x_, align 4, !tbaa !45
-// CHECK:STDOUT:   %y_ = getelementptr inbounds nuw %class.C, ptr %this1, i32 0, i32 1
+// CHECK:STDOUT:   %y_ = getelementptr inbounds nuw i8, ptr %this1, i64 4
 // CHECK:STDOUT:   store i32 9, ptr %y_, align 4, !tbaa !46
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -277,8 +275,6 @@ fn Four() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %class.C.20 = type { i32, i32 }
-// CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN1CC2Ev = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
@@ -322,9 +318,9 @@ fn Four() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !42
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   %x_ = getelementptr inbounds nuw %class.C.20, ptr %this1, i32 0, i32 0
+// CHECK:STDOUT:   %x_ = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   store i32 8, ptr %x_, align 4, !tbaa !45
-// CHECK:STDOUT:   %y_ = getelementptr inbounds nuw %class.C.20, ptr %this1, i32 0, i32 1
+// CHECK:STDOUT:   %y_ = getelementptr inbounds nuw i8, ptr %this1, i64 4
 // CHECK:STDOUT:   store i32 9, ptr %y_, align 4, !tbaa !46
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -379,9 +375,6 @@ fn Four() {
 // CHECK:STDOUT: source_filename = "defaulted_default.carbon"
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
-// CHECK:STDOUT:
-// CHECK:STDOUT: %struct.ImplicitlyDefaultedDefault = type { i32 }
-// CHECK:STDOUT: %struct.ExplicitlyDefaultedDefault = type { i32 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN26ImplicitlyDefaultedDefaultC2Ev = comdat any
 // CHECK:STDOUT:
@@ -460,7 +453,7 @@ fn Four() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !99
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   %x_ = getelementptr inbounds nuw %struct.ImplicitlyDefaultedDefault, ptr %this1, i32 0, i32 0
+// CHECK:STDOUT:   %x_ = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   store i32 1, ptr %x_, align 4, !tbaa !101
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
@@ -471,7 +464,7 @@ fn Four() {
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !103
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
-// CHECK:STDOUT:   %x_ = getelementptr inbounds nuw %struct.ExplicitlyDefaultedDefault, ptr %this1, i32 0, i32 0
+// CHECK:STDOUT:   %x_ = getelementptr inbounds nuw i8, ptr %this1, i64 0
 // CHECK:STDOUT:   store i32 1, ptr %x_, align 4, !tbaa !105
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }

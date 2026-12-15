@@ -167,7 +167,7 @@ import Cpp;
 
 // This should not cause a crash.
 class InvalidBaseClass {
-  // CHECK:STDERR:        ╭─┤ fail_invalid.carbon:[[@LINE+20]]:16
+  // CHECK:STDERR:        ╭─┤ fail_invalid.carbon:[[@LINE+14]]:16
   // CHECK:STDERR: ->     │   extend base: Whoops;
   // CHECK:STDERR:        ·                ━━━┳━━
   // CHECK:STDERR:        ·                   ┗━━┫ error: name `Whoops` not found [NameNotFound]
@@ -176,15 +176,9 @@ class InvalidBaseClass {
   // CHECK:STDERR:        ╭─┤ fail_invalid.carbon:[[@LINE-7]]:1
   // CHECK:STDERR: ->     │ class InvalidBaseClass {
   // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        · ┗━━┫ error: cannot convert type `InvalidBaseClass` into type implementing
-  // CHECK:STDERR:        ·    ┃        `Core.Destroy`
-  // CHECK:STDERR:        ·    ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-  // CHECK:STDERR:        ·    ──────┬─────
-  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
+  // CHECK:STDERR:        · ┗━━┫ error: cannot access member of interface `Core.DestroyImpl` in type
+  // CHECK:STDERR:        ·    ┃        `InvalidBaseClass` that does not implement that interface
+  // CHECK:STDERR:        ·    ┃        [MissingImplInMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   extend base: Whoops;
@@ -222,5 +216,21 @@ int AccessPrivateField() {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return c.x;
+}
+''';
+
+// --- nested_class_field.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {
+  class B {}
+  var b: B;
+}
+
+inline Cpp '''
+void F() {
+  Carbon::A a;
+  (void)a.b;
 }
 ''';

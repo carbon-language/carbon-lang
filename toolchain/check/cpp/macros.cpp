@@ -67,8 +67,8 @@ auto TryEvaluateMacro(Context& context, SemIR::LocId loc_id,
   macro_name[0].setKind(clang::tok::identifier);
   macro_name[0].setIdentifierInfo(identifier_info);
   macro_name[0].setLocation(GetCppLocation(context, loc_id));
-  preprocessor.EnterTokenStream(macro_name, /*DisableMacroExpansion=*/false,
-                                /*IsReinject=*/false);
+  preprocessor.EnterTokenStream(macro_name,
+                                clang::TokenStreamMode::AllowMacroExpansion);
 
   CARBON_CHECK(parser.getCurToken().is(clang::tok::eof));
   parser.ConsumeToken();
