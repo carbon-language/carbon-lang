@@ -3039,7 +3039,7 @@ static auto MakeConstantForCall(EvalContext& eval_context,
       // use the method itself as the callee. This enables us to
       // constant-evaluate the callee even if `self` is non-constant.
       //
-      // Note that we don't apply this rewrite to  the `Call` itself, because
+      // Note that we don't apply this rewrite to the `Call` itself, because
       // that would lose track of the fact that the user wrote `x.f()` rather
       // than `X.f(x)`, which changes the format of some diagnostic messages.
       source_underlying_callee_id = bound_method->function_decl_id;
