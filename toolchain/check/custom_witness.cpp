@@ -593,9 +593,9 @@ static auto DestroyStructFields(
        --i) {
     auto member_id = PerformMemberAccess(context, loc_id, callee_self_param_id,
                                          struct_fields[i].name_id);
-    auto self_destruct_call = BuildStaticDestroyCall(context, member_id);
-    if (self_destruct_call.has_value()) {
-      DiscardExpr(context, self_destruct_call);
+    auto static_destroy_call_id = BuildStaticDestroyCall(context, member_id);
+    if (static_destroy_call_id.has_value()) {
+      DiscardExpr(context, static_destroy_call_id);
     }
   }
 }

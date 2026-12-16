@@ -343,14 +343,7 @@ alias Class = const HasNonTrivialDestruction;
 fn MakeClass() -> Class*;
 
 fn DestroyGeneric[T: Core.TrivialDestroy](ref x: T) {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_generic.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   Core.SelfDestruct(ref x);
-  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━━
-  // CHECK:STDERR:        ·           ┗━━┫ error: member name `SelfDestruct` not found in `Core`
-  // CHECK:STDERR:        ·              ┃        [MemberNameNotFoundInInstScope]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  Core.SelfDestruct(ref x);
+  Core.StaticDestroy(ref x);
 }
 
 fn Test(p: Class*) {
