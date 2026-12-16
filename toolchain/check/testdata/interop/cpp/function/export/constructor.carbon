@@ -328,7 +328,6 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
-class A {}
 class B {}
 
 class C(T: type) {
