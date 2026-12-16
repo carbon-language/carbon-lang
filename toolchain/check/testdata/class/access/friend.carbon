@@ -204,7 +204,7 @@ class C {
   friend v;
 }
 
-// --- fail_todo_friend_in_generic_class.carbon
+// --- friend_in_generic_class.carbon
 library "[[@TEST_NAME]]";
 
 class A {}
@@ -212,13 +212,6 @@ class B;
 
 class C(T: type) {
   private fn F() {}
-  // CHECK:STDERR:        ╭─┤ fail_todo_friend_in_generic_class.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   friend B;
-  // CHECK:STDERR:        ·   ━━━━┳━━━━
-  // CHECK:STDERR:        ·       ┗━━┫ error: `friend` declaration in non-class scope
-  // CHECK:STDERR:        ·          ┃        [FriendNotAllowedInScope]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   friend B;
 }
 
@@ -256,7 +249,7 @@ class B {
   }
 }
 
-// --- fail_todo_friend_in_template_class.carbon
+// --- friend_in_template_class.carbon
 library "[[@TEST_NAME]]";
 
 class A {}
@@ -264,13 +257,6 @@ class B(template T: type);
 
 class C(template T: type) {
   private fn F() {}
-  // CHECK:STDERR:        ╭─┤ fail_todo_friend_in_template_class.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   friend B;
-  // CHECK:STDERR:        ·   ━━━━┳━━━━
-  // CHECK:STDERR:        ·       ┗━━┫ error: `friend` declaration in non-class scope
-  // CHECK:STDERR:        ·          ┃        [FriendNotAllowedInScope]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   friend B;
 }
 
