@@ -133,16 +133,24 @@ This is resolved in the [Trivial destruction section of the new design].
 
 ### Calling `StaticDestroy`
 
-`StaticDestroy` is a recursive through `SubobjectDestroy.Op`. This recursion
-could cause trivially destroyable objects to end up doing "busy work". To avoid
-this problem, the toolchain does not call `StaticDestroy` for trivially
-destroyable objects at all.
+`StaticDestroy` is recursive through `SubobjectDestroy.Op`. This recursion could
+cause trivially destroyable objects to end up doing "busy work". To avoid this
+problem, the toolchain does not call `StaticDestroy` for trivially destroyable
+objects at all.
 
 The check pass will not generate SemIR instructions for calling `StaticDestroy`
 when it knows that calling `Destroy.Op` and `SubobjectDestroy.Op` are trivial.
 SemIR will be emitted when this isn't known, such as when checking generics. The
 missing information becomes known by the time we reach lowering, we are always
 able to prune the calls during lowering.
+
+## Technical limitations
+
+-   The `partial` keyword can't currently be applied to final types. As such, it
+    can't be applied to checked generic type parameters. We intend to relax this
+    restriction in order to support `impl`s such as the above.
+    -   This also prevents us from being able to destroy classes derived from
+        abstract bases.
 
 ## Rationale
 

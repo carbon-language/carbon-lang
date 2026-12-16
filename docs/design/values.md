@@ -231,11 +231,6 @@ deallocation. The operation tears down a single object that implements the
 interface. Subobjects and lifetime management are unaffected. Only
 `Core.StaticDestroy` is allowed to call `Destroy.Op`.
 
-> [!NOTE]
-> The `partial` keyword can't be applied to generics just yet. We intend to
-> relax `partial` types so that the keyword can be applied to final types, but
-> this is beyond this proposal's scope.
-
 The toolchain implements `Destroy.Op` as a built-in operation for all types that
 use the default implementiation for `Destroy`. This built-in does no work. Types
 only need to manually implement `Core.Destroy` if they have a need for custom
@@ -414,7 +409,7 @@ Dynamic destruction dispatches destruction to the object that is being pointed
 to. Dynamic destruction is the Carbon analogue for C++ [virtual destructors].
 
 > [!NOTE]
-Final types can have both trivial destruction and dynamic destruction.
+A type can implement both `TrivialDestroy` and `DynamicDestroy`.
 
 The interface `Core.DynamicDestroy` represents types that have dynamic
 destruction.
@@ -1660,10 +1655,9 @@ correct with either a copy or a reference-based implementation, we want which
 implementation strategy is used to be a predictable and customizable property of
 the type of a value.
 
-A type can optionally control its value representation using a custom syntax
-similar to customizing its [destructor](#object-destruction). This syntax sets
-the representation to some type uses a keyword `value_rep` and can appear where
-a member declaration would be valid within the type:
+A type can optionally control its value representation with a custom syntax
+using the keyword `value_rep` that can appear where a member declaration would
+be valid within the type:
 
 ```carbon
 class SomeType {

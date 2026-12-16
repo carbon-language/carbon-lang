@@ -2019,48 +2019,20 @@ names resolvable by the compiler, and don't act like forward declarations.
 > -   Question-for-leads issue
 >     [#971: Private interfaces in public API files](https://github.com/carbon-language/carbon-lang/issues/971)
 
-#### Destructors
+#### Destroy
 
-A destructor for a class is custom code executed when the lifetime of a value of
-that type ends. They are defined by implementing `Core.Destroy`:
-
-```carbon
-class MyClass {
-  impl Core.Destroy {
-    fn Op(self) { ... }
-  }
-}
-```
-
-or:
-
-```carbon
-class MyClass {
-  // Can modify `self` in the body.
-  impl Core.Destroy {
-    fn Op(ref self) { ... }
-  }
-}
-```
-
-The destructor for a class is run before the destructors of its data members.
-The data members are destroyed in reverse order of declaration. Derived classes
-are destroyed before their base classes.
-
-**TODO(cjdb): revise this paragraph.**
-~~A destructor in an abstract or base class may be declared `virtual` like with
-[methods](#inheritance). Destructors in classes derived from one with a virtual
-destructor must be declared with the `impl` keyword prefix. It is illegal to
-delete an instance of a derived class through a pointer to a base class unless
-the base class is declared `virtual` or `impl`. To delete a pointer to a
-non-abstract base class when it is known not to point to a value with a derived
-type, use `UnsafeDelete`.~~
+Carbon _objects_ have _storage_ where values can be read and written, and a
+_lifetime_ that determines how long they can be used. Storage also allows taking
+the address of an object in memory in Carbon. Objects are [destroyed] at the end
+of their lifetime.
 
 > References:
 >
 > -   [Classes: Destructors](values.md#object-destruction)
 > -   Proposal
 >     [#7362: Regularise Carbon destructors](https://github.com/carbon-language/carbon-lang/pull/7362)
+
+[destroyed]: values.md#object-destruction
 
 #### `const`
 
