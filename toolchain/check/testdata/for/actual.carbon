@@ -94,14 +94,13 @@ fn Read(generic y: Core.IntLiteral) {
 // CHECK:STDOUT:   %.Self.frozen.as_type: type = facet_access_type %.Self.frozen.8b5 [symbolic_self]
 // CHECK:STDOUT:   %Iterate.assoc_type: type = assoc_entity_type @Iterate [concrete]
 // CHECK:STDOUT:   %assoc1.599: %Iterate.assoc_type = assoc_entity element1, imports.%Core.import_ref.16a [concrete]
-// CHECK:STDOUT:   %rewrite.payload.c5a: <rewrite_target_payload> = rewrite_target_payload %.Self.frozen.8b5, @Iterate [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem1.434: %Destroy.type = rewrite_target %rewrite.payload.c5a, element1 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem1.17b: %Destroy.type = rewrite_target %.Self.frozen.8b5, @Iterate, element1 [symbolic_self]
 // CHECK:STDOUT:   %SubobjectDestroy.lookup_impl_witness.f5e: <witness> = lookup_impl_witness %Int.d4bbe0.1, @SubobjectDestroy [symbolic]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.lookup_impl_witness.79f: <witness> = lookup_impl_witness %Int.d4bbe0.1, @DestroyImpl [symbolic]
 // CHECK:STDOUT:   %Destroy.facet.b82: %Destroy.type = facet_value %Int.d4bbe0.1, (%SubobjectDestroy.lookup_impl_witness.f5e, %DestroyImpl.lookup_impl_witness.79f) [symbolic]
 // CHECK:STDOUT:   %assoc0.640: %Iterate.assoc_type = assoc_entity element0, imports.%Core.import_ref.e12 [concrete]
-// CHECK:STDOUT:   %rewrite.elem0.242: %facet_type.130 = rewrite_target %rewrite.payload.c5a, element0 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.0c5: %facet_type.130 = rewrite_target %.Self.frozen.8b5, @Iterate, element0 [symbolic_self]
 // CHECK:STDOUT:   %require_complete.d0a0eb.1: <witness> = require_complete_type %Int.d4bbe0.1 [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.type.032: type = fn_type @Int.as.Copy.impl.Op, @Int.as.Copy.impl(%N) [symbolic]
 // CHECK:STDOUT:   %Int.as.Copy.impl.Op.9dc: %Int.as.Copy.impl.Op.type.032 = struct_value () [symbolic]
@@ -110,10 +109,9 @@ fn Read(generic y: Core.IntLiteral) {
 // CHECK:STDOUT:   %Copy.lookup_impl_witness.923: <witness> = lookup_impl_witness %Int.d4bbe0.1, @Copy [symbolic]
 // CHECK:STDOUT:   %facet_value: %facet_type.130 = facet_value %Int.d4bbe0.1, (%SubobjectDestroy.lookup_impl_witness.f5e, %DestroyImpl.lookup_impl_witness.79f, %Copy.lookup_impl_witness.923) [symbolic]
 // CHECK:STDOUT:   %.Self.d18: %Iterate.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %rewrite.payload.9dc: <rewrite_target_payload> = rewrite_target_payload %.Self.d18, @Iterate [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem1.340: %Destroy.type = rewrite_target %rewrite.payload.9dc, element1 [symbolic_self]
-// CHECK:STDOUT:   %rewrite.elem0.705: %facet_type.130 = rewrite_target %rewrite.payload.9dc, element0 [symbolic_self]
-// CHECK:STDOUT:   %Iterate_where.type.075: type = facet_type <@Iterate where %rewrite.elem1.340 = %Destroy.facet.b82 and %rewrite.elem0.705 = %facet_value> [symbolic]
+// CHECK:STDOUT:   %rewrite.elem1.cc0: %Destroy.type = rewrite_target %.Self.d18, @Iterate, element1 [symbolic_self]
+// CHECK:STDOUT:   %rewrite.elem0.c26: %facet_type.130 = rewrite_target %.Self.d18, @Iterate, element0 [symbolic_self]
+// CHECK:STDOUT:   %Iterate_where.type.5c9: type = facet_type <@Iterate where %rewrite.elem1.cc0 = %Destroy.facet.b82 and %rewrite.elem0.c26 = %facet_value> [symbolic]
 // CHECK:STDOUT:   %.712: <witness> = impl_self_witness %IntRange.0bb, @Iterate [symbolic]
 // CHECK:STDOUT:   %Iterate.impl_witness: <witness> = impl_witness @IntRange.as.Iterate.impl.%Iterate.impl_witness_table, @IntRange.as.Iterate.impl(%N) [symbolic]
 // CHECK:STDOUT:   %self.param_patt.b7f: %pattern_type.711 = value_param_pattern [symbolic]
@@ -321,7 +319,7 @@ fn Read(generic y: Core.IntLiteral) {
 // CHECK:STDOUT:   %Destroy.facet.loc9_24: %Destroy.type = facet_value %Int.loc9_24, (%SubobjectDestroy.lookup_impl_witness, %DestroyImpl.lookup_impl_witness) [symbolic = %Destroy.facet.loc9_24 (constants.%Destroy.facet.b82)]
 // CHECK:STDOUT:   %Copy.lookup_impl_witness: <witness> = lookup_impl_witness %Int.loc9_24, @Copy [symbolic = %Copy.lookup_impl_witness (constants.%Copy.lookup_impl_witness.923)]
 // CHECK:STDOUT:   %facet_value.loc9_24: %facet_type.130 = facet_value %Int.loc9_24, (%SubobjectDestroy.lookup_impl_witness, %DestroyImpl.lookup_impl_witness, %Copy.lookup_impl_witness) [symbolic = %facet_value.loc9_24 (constants.%facet_value)]
-// CHECK:STDOUT:   %Iterate_where.type: type = facet_type <@Iterate where constants.%rewrite.elem1.340 = %Destroy.facet.loc9_24 and constants.%rewrite.elem0.705 = %facet_value.loc9_24> [symbolic = %Iterate_where.type (constants.%Iterate_where.type.075)]
+// CHECK:STDOUT:   %Iterate_where.type: type = facet_type <@Iterate where constants.%rewrite.elem1.cc0 = %Destroy.facet.loc9_24 and constants.%rewrite.elem0.c26 = %facet_value.loc9_24> [symbolic = %Iterate_where.type (constants.%Iterate_where.type.5c9)]
 // CHECK:STDOUT:   %.loc9_87: <witness> = impl_self_witness %IntRange, @Iterate [symbolic = %.loc9_87 (constants.%.712)]
 // CHECK:STDOUT:   %Iterate.impl_witness.loc9_87.2: <witness> = impl_witness %Iterate.impl_witness_table, @IntRange.as.Iterate.impl(%N) [symbolic = %Iterate.impl_witness.loc9_87.2 (constants.%Iterate.impl_witness)]
 // CHECK:STDOUT:
@@ -461,8 +459,7 @@ fn Read(generic y: Core.IntLiteral) {
 // CHECK:STDOUT:       %.Self.as_type.loc9_30: type = facet_access_type %.Self.ref.loc9_30 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %.loc9_30: type = converted %.Self.ref.loc9_30, %.Self.as_type.loc9_30 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %CursorType.ref: %Iterate.assoc_type = name_ref CursorType, imports.%Core.import_ref.2a8 [concrete = constants.%assoc1.599]
-// CHECK:STDOUT:       %rewrite.payload.loc9_30.1: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.frozen.8b5, @Iterate [symbolic_self = constants.%rewrite.payload.c5a]
-// CHECK:STDOUT:       %rewrite.elem1.loc9_30.1: %Destroy.type = rewrite_target %rewrite.payload.loc9_30.1, element1 [symbolic_self = constants.%rewrite.elem1.434]
+// CHECK:STDOUT:       %rewrite.elem1.loc9_30.1: %Destroy.type = rewrite_target constants.%.Self.frozen.8b5, @Iterate, element1 [symbolic_self = constants.%rewrite.elem1.17b]
 // CHECK:STDOUT:       %Core.ref.loc9_44: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Int.ref.loc9_48: %Int.type = name_ref Int, imports.%Core.Int [concrete = constants.%Int.generic]
 // CHECK:STDOUT:       %.loc9_53: Core.IntLiteral = specific_constant @IntRange.%N.loc4_17.2, @IntRange(constants.%N) [symbolic = constants.%N]
@@ -475,8 +472,7 @@ fn Read(generic y: Core.IntLiteral) {
 // CHECK:STDOUT:       %.Self.as_type.loc9_60: type = facet_access_type %.Self.ref.loc9_60 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %.loc9_60: type = converted %.Self.ref.loc9_60, %.Self.as_type.loc9_60 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %ElementType.ref: %Iterate.assoc_type = name_ref ElementType, imports.%Core.import_ref.480b [concrete = constants.%assoc0.640]
-// CHECK:STDOUT:       %rewrite.payload.loc9_60.1: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.frozen.8b5, @Iterate [symbolic_self = constants.%rewrite.payload.c5a]
-// CHECK:STDOUT:       %rewrite.elem0.loc9_60.1: %facet_type.130 = rewrite_target %rewrite.payload.loc9_60.1, element0 [symbolic_self = constants.%rewrite.elem0.242]
+// CHECK:STDOUT:       %rewrite.elem0.loc9_60.1: %facet_type.130 = rewrite_target constants.%.Self.frozen.8b5, @Iterate, element0 [symbolic_self = constants.%rewrite.elem0.0c5]
 // CHECK:STDOUT:       %Core.ref.loc9_75: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Int.ref.loc9_79: %Int.type = name_ref Int, imports.%Core.Int [concrete = constants.%Int.generic]
 // CHECK:STDOUT:       %.loc9_84: Core.IntLiteral = specific_constant @IntRange.%N.loc4_17.2, @IntRange(constants.%N) [symbolic = constants.%N]
@@ -485,13 +481,11 @@ fn Read(generic y: Core.IntLiteral) {
 // CHECK:STDOUT:       %facet_value.loc9_85: %facet_type.130 = facet_value %Int.loc9_85, (constants.%SubobjectDestroy.lookup_impl_witness.f5e, constants.%DestroyImpl.lookup_impl_witness.79f, constants.%Copy.lookup_impl_witness.923) [symbolic = constants.%facet_value]
 // CHECK:STDOUT:       %.loc9_85: %facet_type.130 = converted %Int.loc9_85, %facet_value.loc9_85 [symbolic = constants.%facet_value]
 // CHECK:STDOUT:       %rewrite.loc9_73.1 = requirement_rewrite %rewrite.elem0.loc9_60.1, %.loc9_85 [concrete]
-// CHECK:STDOUT:       %rewrite.payload.loc9_30.2: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.d18, @Iterate [symbolic_self = constants.%rewrite.payload.9dc]
-// CHECK:STDOUT:       %rewrite.elem1.loc9_30.2: %Destroy.type = rewrite_target %rewrite.payload.loc9_30.2, element1 [symbolic_self = constants.%rewrite.elem1.340]
+// CHECK:STDOUT:       %rewrite.elem1.loc9_30.2: %Destroy.type = rewrite_target constants.%.Self.d18, @Iterate, element1 [symbolic_self = constants.%rewrite.elem1.cc0]
 // CHECK:STDOUT:       %rewrite.loc9_42.2 = requirement_rewrite %rewrite.elem1.loc9_30.2, %.loc9_54 [concrete]
-// CHECK:STDOUT:       %rewrite.payload.loc9_60.2: <rewrite_target_payload> = rewrite_target_payload constants.%.Self.d18, @Iterate [symbolic_self = constants.%rewrite.payload.9dc]
-// CHECK:STDOUT:       %rewrite.elem0.loc9_60.2: %facet_type.130 = rewrite_target %rewrite.payload.loc9_60.2, element0 [symbolic_self = constants.%rewrite.elem0.705]
+// CHECK:STDOUT:       %rewrite.elem0.loc9_60.2: %facet_type.130 = rewrite_target constants.%.Self.d18, @Iterate, element0 [symbolic_self = constants.%rewrite.elem0.c26]
 // CHECK:STDOUT:       %rewrite.loc9_73.2 = requirement_rewrite %rewrite.elem0.loc9_60.2, %.loc9_85 [concrete]
-// CHECK:STDOUT:       %.loc9_24: type = where_expr [symbolic = %Iterate_where.type (constants.%Iterate_where.type.075)] {
+// CHECK:STDOUT:       %.loc9_24: type = where_expr [symbolic = %Iterate_where.type (constants.%Iterate_where.type.5c9)] {
 // CHECK:STDOUT:         %base_facet_type = requirement_base_facet_type %Iterate.ref [concrete]
 // CHECK:STDOUT:         %rewrite.loc9_42.2 = requirement_rewrite %rewrite.elem1.loc9_30.2, %.loc9_54 [concrete]
 // CHECK:STDOUT:         %rewrite.loc9_73.2 = requirement_rewrite %rewrite.elem0.loc9_60.2, %.loc9_85 [concrete]
@@ -837,7 +831,7 @@ fn Read(generic y: Core.IntLiteral) {
 // CHECK:STDOUT:   %Destroy.facet.loc9_24 => constants.%Destroy.facet.b82
 // CHECK:STDOUT:   %Copy.lookup_impl_witness => constants.%Copy.lookup_impl_witness.923
 // CHECK:STDOUT:   %facet_value.loc9_24 => constants.%facet_value
-// CHECK:STDOUT:   %Iterate_where.type => constants.%Iterate_where.type.075
+// CHECK:STDOUT:   %Iterate_where.type => constants.%Iterate_where.type.5c9
 // CHECK:STDOUT:   %.loc9_87 => constants.%.712
 // CHECK:STDOUT:   %Iterate.impl_witness.loc9_87.2 => constants.%Iterate.impl_witness
 // CHECK:STDOUT:

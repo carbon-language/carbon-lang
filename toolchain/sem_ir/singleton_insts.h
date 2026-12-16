@@ -25,7 +25,6 @@ static constexpr std::array SingletonInstKinds = {
     InstKind::InstType,
     InstKind::IntLiteralType,
     InstKind::NamespaceType,
-    InstKind::RewriteTargetPayloadType,
     InstKind::SpecificFunctionType,
     InstKind::VtableType,
     InstKind::WitnessType,

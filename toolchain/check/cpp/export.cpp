@@ -1027,14 +1027,14 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
       if (callee.self_param_id != SemIR::InstId::None) {
         return std::nullopt;
       }
-      if (!context.insts().Is<SemIR::InitForm>(
-              callee.GetDeclaredReturnForm(context.sem_ir()))) {
+      if (!context.insts().Is<SemIR::InitForm>(callee.GetDeclaredReturnForm(
+              context.sem_ir(), callee_specific_id))) {
         return std::nullopt;
       }
       auto class_type_id =
-          GetClassType(context, class_decl->class_id, SemIR::SpecificId::None);
+          GetClassType(context, class_decl->class_id, scope_specific_id);
       auto return_type_id =
-          context.types().GetTypeIdForTypeInstId(callee.return_type_inst_id);
+          callee.GetDeclaredReturnType(context.sem_ir(), callee_specific_id);
       if (class_type_id != return_type_id) {
         return std::nullopt;
       }
