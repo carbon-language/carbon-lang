@@ -167,3 +167,18 @@ fn F() {
   // CHECK:STDERR:
   inline Cpp "";
 }
+
+// --- fail_modifier.carbon
+
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+// CHECK:STDERR:        ╭─┤ fail_modifier.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ private inline Cpp "";
+// CHECK:STDERR:        · ━━━┳━━━
+// CHECK:STDERR:        ·    ┗━━┫ error: `private` not allowed on `inline` declaration
+// CHECK:STDERR:        ·       ┃        [ModifierNotAllowedOnDeclaration]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+private inline Cpp "";

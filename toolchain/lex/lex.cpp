@@ -2527,6 +2527,14 @@ static auto IsLeafTokenKind(TokenKind kind) -> bool {
   }
 }
 
+// Returns true if a declaration can start after a token of this kind.
+static auto IsDeclStartBracketTokenKind(BracketTokenKind kind) -> bool {
+  return kind == BracketTokenKind::Semi ||
+         kind == BracketTokenKind::OpenCurlyBrace ||
+         kind == BracketTokenKind::CloseCurlyBrace ||
+         kind == BracketTokenKind::StatementIntroducer;
+}
+
 static auto CollectMismatchedBracketTokens(const TokenizedBuffer& buffer)
     -> llvm::SmallVector<MismatchedBracketToken> {
   llvm::SmallVector<MismatchedBracketToken> input_tokens;
@@ -2601,6 +2609,21 @@ static auto CollectMismatchedBracketTokens(const TokenizedBuffer& buffer)
       }
 #define CARBON_DECL_INTRODUCER_TOKEN(kind, name) case TokenKind::kind:
 #include "toolchain/lex/token_kind.def"
+        // `base` and `where` are only sometimes declaration introducers.
+        if (kind == TokenKind::Base && !input_tokens.empty() &&
+            input_tokens.back().kind == BracketTokenKind::Period) {
+          // A member name, as in `x.base` or `{.base = ...}`.
+          bracket_kind = BracketTokenKind::Leaf;
+          break;
+        }
+        if (kind == TokenKind::Where && !input_tokens.empty() &&
+            !IsDeclStartBracketTokenKind(input_tokens.back().kind)) {
+          // An operator, as in `I where .T = U`.
+          bracket_kind = BracketTokenKind::StructuralOp;
+          break;
+        }
+        bracket_kind = BracketTokenKind::StatementIntroducer;
+        break;
       case TokenKind::Abstract:
       case TokenKind::Case:
       case TokenKind::Continue:
@@ -2608,10 +2631,7 @@ static auto CollectMismatchedBracketTokens(const TokenizedBuffer& buffer)
       case TokenKind::Eval:
       case TokenKind::Extend:
       case TokenKind::Final:
-      case TokenKind::Friend:
-      case TokenKind::Inline:
       case TokenKind::MustEval:
-      case TokenKind::Observe:
       case TokenKind::Override:
       case TokenKind::Private:
       case TokenKind::Protected:
@@ -2632,7 +2652,6 @@ static auto CollectMismatchedBracketTokens(const TokenizedBuffer& buffer)
         bracket_kind = BracketTokenKind::As;
         break;
       case TokenKind::MinusGreater:
-      case TokenKind::Where:
         bracket_kind = BracketTokenKind::StructuralOp;
         break;
       case TokenKind::Ref:

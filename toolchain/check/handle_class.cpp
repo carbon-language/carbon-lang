@@ -447,14 +447,20 @@ auto HandleParseNode(Context& context, Parse::BaseDeclId node_id) -> bool {
   return true;
 }
 
-auto HandleParseNode(Context& /*context*/,
-                     Parse::FriendIntroducerId /*node_id*/) -> bool {
+auto HandleParseNode(Context& context, Parse::FriendIntroducerId /*node_id*/)
+    -> bool {
+  // Optional modifiers follow.
+  context.decl_introducer_state_stack().Push<Lex::TokenKind::Friend>();
   return true;
 }
 
 auto HandleParseNode(Context& context, Parse::FriendDeclId node_id) -> bool {
   auto [scope_node_id, scope_inst_id] =
       context.node_stack().PopWithNodeId<Parse::NodeKind::IdentifierNameExpr>();
+
+  auto introducer =
+      context.decl_introducer_state_stack().Pop<Lex::TokenKind::Friend>();
+  LimitModifiersOnDecl(context, introducer, KeywordModifierSet::None);
 
   auto access_scope_inst_id = context.scope_stack().PeekInstId();
   auto access_scope_inst = context.constant_values().GetInst(
