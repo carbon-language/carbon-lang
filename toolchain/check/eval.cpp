@@ -2222,8 +2222,8 @@ static auto EstimateBitsForExponent(const FactoredExponent& exponent)
   // Use a rational upper bound so we never underestimate the required width.
   constexpr uint64_t Log2Of5Numer = 23'219'281;
   constexpr uint64_t Log2Of5Denom = 10'000'000;
-  uint64_t fives = static_cast<uint64_t>(exponent.fives);
-  uint64_t twos = static_cast<uint64_t>(exponent.twos);
+  auto fives = static_cast<uint64_t>(exponent.fives);
+  auto twos = static_cast<uint64_t>(exponent.twos);
   CARBON_CHECK(fives <=
                (std::numeric_limits<uint64_t>::max() - (Log2Of5Denom - 1)) /
                    Log2Of5Numer);
@@ -2286,7 +2286,7 @@ static auto TryAddRealLiterals(const Real& lhs, const Real& rhs)
     // Mantissa is too big.
     return std::nullopt;
   }
-  unsigned bit_width = static_cast<unsigned>(required_bit_width);
+  auto bit_width = static_cast<unsigned>(required_bit_width);
 
   auto lhs_mantissa =
       ApplyFactoredExponent(lhs_exponent_delta, lhs.mantissa, bit_width);
