@@ -10,6 +10,7 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/diagnostics/format_providers.h"
 #include "toolchain/sem_ir/ids.h"
+#include "toolchain/sem_ir/specific_named_constraint.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::Check {
@@ -732,9 +733,10 @@ static auto FillPrevEntityInfo(Context& context,
   }
 
   if (auto facet_type = decl_val.TryAs<SemIR::FacetType>()) {
-    auto declared_facet_type =
+    const auto& declared_facet_type =
         context.declared_facet_types().Get(facet_type->declared_facet_type_id);
-    prev_entity_id = declared_facet_type.extend_constraints[0].interface_id;
+    auto single = declared_facet_type.TryAsSingleExtend();
+    prev_entity_id = std::get<SemIR::SpecificInterface>(*single).interface_id;
     prev_type_id = SemIR::TypeId::None;
     prev_import_ir_id = import_ir_inst.ir_id();
   }
@@ -756,10 +758,11 @@ static auto FillPrevEntityInfo(Context& context,
   }
 
   if (auto facet_type = decl_val.TryAs<SemIR::FacetType>()) {
-    auto declared_facet_type =
+    const auto& declared_facet_type =
         context.declared_facet_types().Get(facet_type->declared_facet_type_id);
+    auto single = declared_facet_type.TryAsSingleExtend();
     prev_entity_id =
-        declared_facet_type.extend_named_constraints[0].named_constraint_id;
+        std::get<SemIR::SpecificNamedConstraint>(*single).named_constraint_id;
     prev_type_id = SemIR::TypeId::None;
     prev_import_ir_id = import_ir_inst.ir_id();
   }

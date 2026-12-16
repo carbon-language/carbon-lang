@@ -185,16 +185,10 @@ static auto GetPrecedence(const File& sem_ir, InstId inst_id) -> Precedence {
       case CARBON_KIND(FacetType facet_type): {
         const auto& info = sem_ir.declared_facet_types().Get(
             facet_type.declared_facet_type_id);
-        if (info.other_requirements || !info.rewrite_constraints.empty() ||
-            !info.self_impls_constraints.empty() ||
-            !info.self_impls_named_constraints.empty() ||
-            !info.type_impls_interfaces.empty() ||
-            !info.type_impls_named_constraints.empty()) {
+        if (!info.IsExtendedOnly()) {
           return Precedence::Where;
         }
-        if (info.extend_constraints.size() +
-                info.extend_named_constraints.size() >
-            1) {
+        if (info.constraints.size() > 1) {
           return Precedence::BitwiseAnd;
         }
         return Precedence::Primary;
@@ -290,24 +284,17 @@ static auto TargetMatchesNameRef(const File& sem_ir, InstId value_id,
       case CARBON_KIND(FacetType facet_type): {
         const auto& info = sem_ir.declared_facet_types().Get(
             facet_type.declared_facet_type_id);
-        if (info.other_requirements || !info.rewrite_constraints.empty() ||
-            !info.self_impls_constraints.empty() ||
-            !info.self_impls_named_constraints.empty() ||
-            !info.type_impls_interfaces.empty() ||
-            !info.type_impls_named_constraints.empty()) {
-          return false;
-        }
-        if (info.extend_constraints.size() == 1 &&
-            info.extend_named_constraints.empty()) {
-          return sem_ir.interfaces()
-                     .Get(info.extend_constraints[0].interface_id)
-                     .name_id == name_id;
-        }
-        if (info.extend_constraints.empty() &&
-            info.extend_named_constraints.size() == 1) {
-          return sem_ir.named_constraints()
-                     .Get(info.extend_named_constraints[0].named_constraint_id)
-                     .name_id == name_id;
+        if (auto single = info.TryAsSingleExtend()) {
+          CARBON_KIND_SWITCH(*single) {
+            case CARBON_KIND(SpecificInterface i): {
+              return sem_ir.interfaces().Get(i.interface_id).name_id == name_id;
+            }
+            case CARBON_KIND(SpecificNamedConstraint c): {
+              return sem_ir.named_constraints()
+                         .Get(c.named_constraint_id)
+                         .name_id == name_id;
+            }
+          }
         }
         return false;
       }
@@ -1304,7 +1291,7 @@ class Stringifier {
     auto witness_inst_id =
         sem_ir_->constant_values().GetConstantInstId(inst.witness_id);
 
-    auto specific_interface = SemIR::SpecificInterface::None;
+    auto specific_interface = SpecificInterface::None;
     if (auto self_witness =
             sem_ir_->insts().TryGetAs<ImplSelfWitness>(witness_inst_id)) {
       specific_interface = sem_ir_->specific_interfaces().Get(
@@ -1782,72 +1769,73 @@ class Stringifier {
   auto StringifyFacetType(DeclaredFacetTypeId declared_facet_type_id) -> void {
     const DeclaredFacetType& declared_facet_type =
         sem_ir_->declared_facet_types().Get(declared_facet_type_id);
-    // Output `where` restrictions.
     bool some_where = false;
+    llvm::ListSeparator where_sep(" and ");
     if (declared_facet_type.other_requirements) {
-      step_stack_->PushString("...");
+      step_stack_->Push("...", &where_sep);
       some_where = true;
     }
-    for (auto rewrite :
-         llvm::reverse(declared_facet_type.rewrite_constraints)) {
-      if (some_where) {
-        step_stack_->PushString(" and");
+    for (auto c : llvm::reverse(declared_facet_type.constraints)) {
+      CARBON_KIND_SWITCH(c) {
+        case CARBON_KIND(DeclaredFacetType::ExtendsInterface _): {
+          break;  // Handled in the next loop below.
+        }
+        case CARBON_KIND(DeclaredFacetType::ExtendsNamedConstraint _): {
+          break;  // Handled in the next loop below.
+        }
+        case CARBON_KIND(DeclaredFacetType::ImplsInterface i): {
+          step_stack_->Push(".Self impls ", i.specific_interface, &where_sep);
+          some_where = true;
+          break;
+        }
+        case CARBON_KIND(DeclaredFacetType::ImplsNamedConstraint c): {
+          step_stack_->Push(".Self impls ", c.specific_named_constraint,
+                            &where_sep);
+          some_where = true;
+          break;
+        }
+        case CARBON_KIND(DeclaredFacetType::TypeImplsInterface t): {
+          step_stack_->Push(t.self_type, " impls ", t.specific_interface,
+                            &where_sep);
+          some_where = true;
+          break;
+        }
+        case CARBON_KIND(DeclaredFacetType::TypeImplsNamedConstraint t): {
+          step_stack_->Push(t.self_type, " impls ", t.specific_named_constraint,
+                            &where_sep);
+          some_where = true;
+          break;
+        }
+        case CARBON_KIND(DeclaredFacetType::Rewrite r): {
+          step_stack_->Push(r.lhs_id, " = ", r.rhs_id, &where_sep);
+          some_where = true;
+          break;
+        }
       }
-      step_stack_->Push(" ", rewrite.lhs_id, " = ", rewrite.rhs_id);
-      some_where = true;
-    }
-    if (!declared_facet_type.self_impls_constraints.empty() ||
-        !declared_facet_type.self_impls_named_constraints.empty()) {
-      if (some_where) {
-        step_stack_->PushString(" and");
-      }
-      llvm::ListSeparator sep(" & ");
-      for (auto impls :
-           llvm::reverse(declared_facet_type.self_impls_named_constraints)) {
-        step_stack_->Push(impls, &sep);
-      }
-      for (auto impls :
-           llvm::reverse(declared_facet_type.self_impls_constraints)) {
-        step_stack_->Push(impls, &sep);
-      }
-      step_stack_->PushString(" .Self impls ");
-      some_where = true;
-    }
-    for (const auto& type_impls :
-         llvm::reverse(declared_facet_type.type_impls_interfaces)) {
-      if (some_where) {
-        step_stack_->PushString(" and");
-      }
-      step_stack_->Push(" ", type_impls.self_type, " impls ",
-                        type_impls.specific_interface);
-      some_where = true;
-    }
-    for (const auto& type_impls :
-         llvm::reverse(declared_facet_type.type_impls_named_constraints)) {
-      if (some_where) {
-        step_stack_->PushString(" and");
-      }
-      step_stack_->Push(" ", type_impls.self_type, " impls ",
-                        type_impls.specific_named_constraint);
-      some_where = true;
     }
     if (some_where) {
-      step_stack_->PushString(" where");
+      step_stack_->Push(" where ");
     }
-
-    // Output extend interface and named constraint requirements.
-    if (declared_facet_type.extend_constraints.empty() &&
-        declared_facet_type.extend_named_constraints.empty()) {
-      step_stack_->PushString("type");
-      return;
+    bool some_extend = false;
+    llvm::ListSeparator extend_sep(" & ");
+    for (auto c : llvm::reverse(declared_facet_type.constraints)) {
+      CARBON_KIND_SWITCH(c) {
+        case CARBON_KIND(DeclaredFacetType::ExtendsInterface i): {
+          step_stack_->Push(i.specific_interface, &extend_sep);
+          some_extend = true;
+          break;
+        }
+        case CARBON_KIND(DeclaredFacetType::ExtendsNamedConstraint c): {
+          step_stack_->Push(c.specific_named_constraint, &extend_sep);
+          some_extend = true;
+          break;
+        }
+        default:
+          break;
+      }
     }
-    llvm::ListSeparator sep(" & ");
-    for (auto extend :
-         llvm::reverse(declared_facet_type.extend_named_constraints)) {
-      step_stack_->Push(extend, &sep);
-    }
-    for (auto extend : llvm::reverse(declared_facet_type.extend_constraints)) {
-      step_stack_->Push(extend, &sep);
+    if (!some_extend) {
+      step_stack_->Push("type");
     }
   }
 

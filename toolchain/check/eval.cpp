@@ -852,6 +852,31 @@ static auto GetConstantValue(EvalContext& eval_context,
   return local_specific_id;
 }
 
+static auto GetConstantValue(EvalContext& eval_context,
+                             SemIR::SpecificInterface source_specific_interface,
+                             Phase* phase) -> SemIR::SpecificInterface {
+  if (!source_specific_interface.specific_id.has_value()) {
+    return source_specific_interface;
+  }
+  return {.interface_id = source_specific_interface.interface_id,
+          .specific_id = GetConstantValue(
+              eval_context, source_specific_interface.specific_id, phase)};
+}
+
+static auto GetConstantValue(
+    EvalContext& eval_context,
+    SemIR::SpecificNamedConstraint source_specific_named_constraint,
+    Phase* phase) -> SemIR::SpecificNamedConstraint {
+  if (!source_specific_named_constraint.specific_id.has_value()) {
+    return source_specific_named_constraint;
+  }
+  return {
+      .named_constraint_id =
+          source_specific_named_constraint.named_constraint_id,
+      .specific_id = GetConstantValue(
+          eval_context, source_specific_named_constraint.specific_id, phase)};
+}
+
 static auto GetConstantValue(
     EvalContext& eval_context,
     SemIR::SpecificInterfaceId source_specific_interface_id, Phase* phase)
@@ -880,88 +905,55 @@ static auto GetConstantDeclaredFacetType(
   // facet type.
   Phase self_phase = Phase::Concrete;
 
-  local_declared_facet_type.extend_constraints.reserve(
-      source_orig.extend_constraints.size());
-  for (const auto& extend : source_orig.extend_constraints) {
-    // TODO: Add GetConstantValue for SpecificInterface.
-    local_declared_facet_type.extend_constraints.push_back(
-        {.interface_id = ImportOrPassThrough(eval_context, extend.interface_id),
-         .specific_id =
-             GetConstantValue(eval_context, extend.specific_id, phase)});
-  }
+  local_declared_facet_type.constraints.reserve(source_orig.constraints.size());
 
-  local_declared_facet_type.self_impls_constraints.reserve(
-      source_orig.self_impls_constraints.size());
-  for (const auto& self_impls : source_orig.self_impls_constraints) {
-    // TODO: Add GetConstantValue for SpecificInterface.
-    local_declared_facet_type.self_impls_constraints.push_back(
-        {.interface_id =
-             ImportOrPassThrough(eval_context, self_impls.interface_id),
-         .specific_id = GetConstantValue(eval_context, self_impls.specific_id,
-                                         &self_phase)});
-  }
-
-  local_declared_facet_type.extend_named_constraints.reserve(
-      source_orig.extend_named_constraints.size());
-  for (const auto& extend : source_orig.extend_named_constraints) {
-    // TODO: Add GetConstantValue for SpecificNamedConstraint.
-    local_declared_facet_type.extend_named_constraints.push_back(
-        {.named_constraint_id =
-             ImportOrPassThrough(eval_context, extend.named_constraint_id),
-         .specific_id =
-             GetConstantValue(eval_context, extend.specific_id, phase)});
-  }
-
-  local_declared_facet_type.self_impls_named_constraints.reserve(
-      source_orig.self_impls_named_constraints.size());
-  for (const auto& self_impls : source_orig.self_impls_named_constraints) {
-    // TODO: Add GetConstantValue for SpecificNamedConstraint.
-    local_declared_facet_type.self_impls_named_constraints.push_back(
-        {.named_constraint_id =
-             ImportOrPassThrough(eval_context, self_impls.named_constraint_id),
-         .specific_id = GetConstantValue(eval_context, self_impls.specific_id,
-                                         &self_phase)});
-  }
-
-  local_declared_facet_type.type_impls_interfaces.reserve(
-      source_orig.type_impls_interfaces.size());
-  for (const auto& type_impls : source_orig.type_impls_interfaces) {
-    local_declared_facet_type.type_impls_interfaces.push_back(
-        {.self_type =
-             GetConstantValue(eval_context, type_impls.self_type, &self_phase),
-         // TODO: Add GetConstantValue for SpecificInterface.
-         .specific_interface = {
-             .interface_id = ImportOrPassThrough(
-                 eval_context, type_impls.specific_interface.interface_id),
-             .specific_id = GetConstantValue(
-                 eval_context, type_impls.specific_interface.specific_id,
-                 &self_phase)}});
-  }
-
-  local_declared_facet_type.type_impls_named_constraints.reserve(
-      source_orig.type_impls_named_constraints.size());
-  for (const auto& type_impls : source_orig.type_impls_named_constraints) {
-    local_declared_facet_type.type_impls_named_constraints.push_back(
-        {.self_type =
-             GetConstantValue(eval_context, type_impls.self_type, &self_phase),
-         // TODO: Add GetConstantValue for SpecificNamedConstraint.
-         .specific_named_constraint = {
-             .named_constraint_id = ImportOrPassThrough(
-                 eval_context,
-                 type_impls.specific_named_constraint.named_constraint_id),
-             .specific_id = GetConstantValue(
-                 eval_context, type_impls.specific_named_constraint.specific_id,
-                 &self_phase)}});
-  }
-
-  local_declared_facet_type.rewrite_constraints.reserve(
-      source_orig.rewrite_constraints.size());
-  for (const auto& source_rewrite : source_orig.rewrite_constraints) {
-    local_declared_facet_type.rewrite_constraints.push_back(
-        {.lhs_id = RequireConstantValue(eval_context, source_rewrite.lhs_id,
-                                        &self_phase),
-         .rhs_id = RequireConstantValue(eval_context, source_rewrite.rhs_id,
-                                        &self_phase)});
+  for (auto c : source_orig.constraints) {
+    CARBON_KIND_SWITCH(c) {
+      case CARBON_KIND(SemIR::DeclaredFacetType::ExtendsInterface i): {
+        local_declared_facet_type.constraints.push_back(decltype(i){
+            GetConstantValue(eval_context, i.specific_interface, phase)});
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::ImplsInterface i): {
+        local_declared_facet_type.constraints.push_back(decltype(i){
+            GetConstantValue(eval_context, i.specific_interface, &self_phase)});
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::ExtendsNamedConstraint c): {
+        local_declared_facet_type.constraints.push_back(
+            decltype(c){GetConstantValue(eval_context,
+                                         c.specific_named_constraint, phase)});
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::ImplsNamedConstraint c): {
+        local_declared_facet_type.constraints.push_back(
+            decltype(c){GetConstantValue(
+                eval_context, c.specific_named_constraint, &self_phase)});
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::TypeImplsInterface t): {
+        local_declared_facet_type.constraints.push_back(decltype(t){
+            .self_type =
+                GetConstantValue(eval_context, t.self_type, &self_phase),
+            .specific_interface = GetConstantValue(
+                eval_context, t.specific_interface, &self_phase)});
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::TypeImplsNamedConstraint t): {
+        local_declared_facet_type.constraints.push_back(decltype(t){
+            .self_type =
+                GetConstantValue(eval_context, t.self_type, &self_phase),
+            .specific_named_constraint = GetConstantValue(
+                eval_context, t.specific_named_constraint, &self_phase)});
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::Rewrite r): {
+        local_declared_facet_type.constraints.push_back(decltype(r){
+            RequireConstantValue(eval_context, r.lhs_id, &self_phase),
+            RequireConstantValue(eval_context, r.rhs_id, &self_phase)});
+        break;
+      }
+    }
   }
 
   // Update phase, ignoring `.Self` dependence from constraints whose `.Self` is
@@ -973,7 +965,7 @@ static auto GetConstantDeclaredFacetType(
   if (*phase != Phase::UnknownDueToError) {
     if (!ResolveFacetTypeRewriteConstraints(
             eval_context.context(), loc_id,
-            local_declared_facet_type.rewrite_constraints)) {
+            local_declared_facet_type.constraints)) {
       *phase = Phase::UnknownDueToError;
     }
   }
@@ -2720,7 +2712,7 @@ static auto MakeConstantForBuiltinCall(
           context.declared_facet_types().Get(rhs_declared_facet_type_id));
       if (!ResolveFacetTypeRewriteConstraints(
               eval_context.context(), loc_id,
-              combined_declared_facet_type.rewrite_constraints)) {
+              combined_declared_facet_type.constraints)) {
         phase = Phase::UnknownDueToError;
       }
       combined_declared_facet_type.Canonicalize();
@@ -3529,20 +3521,8 @@ static auto AddRequirementBase(
     const auto& base_declared_facet_type =
         eval_context.source_declared_facet_types().Get(
             base_facet_type->declared_facet_type_id);
-    source_declared_facet_type->extend_constraints.append(
-        base_declared_facet_type.extend_constraints);
-    source_declared_facet_type->extend_named_constraints.append(
-        base_declared_facet_type.extend_named_constraints);
-    source_declared_facet_type->self_impls_constraints.append(
-        base_declared_facet_type.self_impls_constraints);
-    source_declared_facet_type->self_impls_named_constraints.append(
-        base_declared_facet_type.self_impls_named_constraints);
-    source_declared_facet_type->type_impls_interfaces.append(
-        base_declared_facet_type.type_impls_interfaces);
-    source_declared_facet_type->type_impls_named_constraints.append(
-        base_declared_facet_type.type_impls_named_constraints);
-    source_declared_facet_type->rewrite_constraints.append(
-        base_declared_facet_type.rewrite_constraints);
+    source_declared_facet_type->constraints.append(
+        base_declared_facet_type.constraints);
     source_declared_facet_type->other_requirements |=
         base_declared_facet_type.other_requirements;
   }
@@ -3582,8 +3562,9 @@ static auto AddRequirementRewrite(
   //   values here. We only need to use canonical values if we need to observe
   //   the constant value, such as to determine in the RHS has a runtime value
   //   above.
-  source_declared_facet_type->rewrite_constraints.push_back(
-      {.lhs_id = source_rewrite.lhs_id, .rhs_id = source_rewrite.rhs_id});
+  source_declared_facet_type->constraints.push_back(
+      SemIR::DeclaredFacetType::Rewrite{source_rewrite.lhs_id,
+                                        source_rewrite.rhs_id});
 }
 
 static auto AddRequirementImpls(
@@ -3605,51 +3586,49 @@ static auto AddRequirementImpls(
     return;
   }
 
-  auto facet_type =
+  bool lhs_is_period_self =
+      IsPeriodSelf(eval_context.source_ir(), source_lhs_id);
+
+  auto source_facet_type =
       eval_context.source_insts().GetAs<SemIR::FacetType>(source_rhs_id);
   const auto& source_rhs = eval_context.source_declared_facet_types().Get(
-      facet_type.declared_facet_type_id);
-
-  // We forbid `where` on the RHS of another `where`, so non-extend constraints
-  // can't be part of a facet type on the RHS of `where ... impls`.
-  CARBON_CHECK(source_rhs.self_impls_constraints.empty());
-  CARBON_CHECK(source_rhs.self_impls_named_constraints.empty());
-  CARBON_CHECK(source_rhs.type_impls_interfaces.empty());
-  CARBON_CHECK(source_rhs.type_impls_named_constraints.empty());
-  CARBON_CHECK(source_rhs.rewrite_constraints.empty());
-  CARBON_CHECK(!source_rhs.other_requirements);
-
-  if (IsPeriodSelf(eval_context.source_ir(), source_lhs_id)) {
-    // A facet type with `.Self impls <RHS facet type>`. Whatever the RHS facet
-    // type constrains for `.Self` gets forwarded to the output facet type to
-    // also constrain `.Self`. Nothing on the RHS of `impls` can extend the
-    // resulting facet type.
-    llvm::append_range(source_declared_facet_type->self_impls_constraints,
-                       source_rhs.extend_constraints);
-    llvm::append_range(source_declared_facet_type->self_impls_named_constraints,
-                       source_rhs.extend_named_constraints);
-  } else {
-    auto source_lhs_facet =
-        GetCanonicalFacet(eval_context.source_ir(), source_lhs_id);
-
-    auto extends_interface = [=](SemIR::SpecificInterface si)
-        -> SemIR::DeclaredFacetType::TypeImplsInterface {
-      return {source_lhs_facet, si};
-    };
-    auto extends_constraint = [=](SemIR::SpecificNamedConstraint sc)
-        -> SemIR::DeclaredFacetType::TypeImplsNamedConstraint {
-      return {source_lhs_facet, sc};
-    };
-
-    // Extend constraints are copied over without replacing anything, but are
-    // converted to type impls constraints so they apply to the LHS type.
-    llvm::append_range(
-        source_declared_facet_type->type_impls_interfaces,
-        llvm::map_range(source_rhs.extend_constraints, extends_interface));
-    llvm::append_range(source_declared_facet_type->type_impls_named_constraints,
-                       llvm::map_range(source_rhs.extend_named_constraints,
-                                       extends_constraint));
+      source_facet_type.declared_facet_type_id);
+  for (auto c : source_rhs.constraints) {
+    CARBON_KIND_SWITCH(c) {
+      case CARBON_KIND(SemIR::DeclaredFacetType::ExtendsInterface i): {
+        if (lhs_is_period_self) {
+          source_declared_facet_type->constraints.push_back(
+              SemIR::DeclaredFacetType::ImplsInterface{i.specific_interface});
+        } else {
+          source_declared_facet_type->constraints.push_back(
+              SemIR::DeclaredFacetType::TypeImplsInterface{
+                  GetCanonicalFacet(eval_context.source_ir(), source_lhs_id),
+                  i.specific_interface});
+        }
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::ExtendsNamedConstraint c): {
+        if (lhs_is_period_self) {
+          source_declared_facet_type->constraints.push_back(
+              SemIR::DeclaredFacetType::ImplsNamedConstraint{
+                  c.specific_named_constraint});
+        } else {
+          source_declared_facet_type->constraints.push_back(
+              SemIR::DeclaredFacetType::TypeImplsNamedConstraint{
+                  GetCanonicalFacet(eval_context.source_ir(), source_lhs_id),
+                  c.specific_named_constraint});
+        }
+        break;
+      }
+      default:
+        // We forbid `where` on the RHS of another `where`, so non-extend
+        // constraints can't be part of a facet type on the RHS of
+        // `where ... impls`.
+        CARBON_FATAL("found non-extend constraint in `impls` constraint");
+    }
   }
+  CARBON_CHECK(!source_rhs.other_requirements,
+               "found non-extend constraint in `impls` constraint");
 }
 
 static auto AddRequirementEquivalent(

@@ -119,7 +119,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: declare void @"_COp.Destructible.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:DestroyImpl.03c580299d368f9b.Core:Destructible.Main:DestroyImpl.Core"(ptr %self) #0 !dbg !40 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:DestroyImpl.82115257635e38f9.Core:Destructible.Main:DestroyImpl.Core"(ptr %self) #0 !dbg !40 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_COp.Destructible.Main:DestroyImpl.Core"(ptr %self), !dbg !43
 // CHECK:STDOUT:   ret void, !dbg !43
@@ -139,7 +139,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: !37 = !DIDerivedType(tag: DW_TAG_pointer_type, baseType: null, size: 64)
 // CHECK:STDOUT: !38 = !{null, !37}
 // CHECK:STDOUT: !39 = !DISubroutineType(types: !38)
-// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:DestroyImpl.03c580299d368f9b.Core:Destructible.Main:DestroyImpl.Core", scope: null, file: !35, line: 6, type: !39, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !44)
+// CHECK:STDOUT: !40 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:DestroyImpl.82115257635e38f9.Core:Destructible.Main:DestroyImpl.Core", scope: null, file: !35, line: 6, type: !39, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !44)
 // CHECK:STDOUT: !41 = !DILocalVariable(arg: 1, scope: !40, type: !37)
 // CHECK:STDOUT: !43 = !DILocation(line: 6, column: 5, scope: !40)
 // CHECK:STDOUT: !44 = !{!41}
@@ -164,18 +164,18 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !57
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %b.var, ptr align 1 @Destructible.val.loc6_3.1, i64 0, i1 false), !dbg !57
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %b.var), !dbg !61
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %b.var), !dbg !57
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %b.var), !dbg !57
 // CHECK:STDOUT:   br label %if.else, !dbg !62
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %if.then, %entry
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %a.var), !dbg !65
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %a.var), !dbg !50
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %a.var), !dbg !50
 // CHECK:STDOUT:   ret void, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CUse.Main(ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr)
+// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.8e3f8710d5b6ed77.Core:Destructible.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
@@ -184,8 +184,8 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a57bde901ea09783(ptr %t) #0 !dbg !68 {
-// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !71
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %t) #0 !dbg !68 {
+// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.8e3f8710d5b6ed77.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !71
 // CHECK:STDOUT:   ret void, !dbg !73
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -193,7 +193,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: uselistorder ptr @_CUse.Main, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.a57bde901ea09783, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.d2af40fdbb7bde20, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -220,7 +220,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: !65 = !DILocation(line: 12, column: 3, scope: !47)
 // CHECK:STDOUT: !66 = !DILocation(line: 5, column: 1, scope: !47)
 // CHECK:STDOUT: !67 = !{!48}
-// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !74)
+// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.d2af40fdbb7bde20", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !74)
 // CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !37)
 // CHECK:STDOUT: !71 = !DILocation(line: 29, column: 5, scope: !68)
 // CHECK:STDOUT: !73 = !DILocation(line: 28, column: 1, scope: !68)
@@ -247,25 +247,25 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !87
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %b.var, ptr align 1 @Destructible.val.loc6_3.1, i64 0, i1 false), !dbg !87
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %b.var), !dbg !91
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %b.var), !dbg !87
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %b.var), !dbg !87
 // CHECK:STDOUT:   br label %if.done, !dbg !92
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !93
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %c.var, ptr align 1 @Destructible.val.loc6_3.1, i64 0, i1 false), !dbg !93
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %c.var), !dbg !97
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %c.var), !dbg !93
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %c.var), !dbg !93
 // CHECK:STDOUT:   br label %if.done, !dbg !92
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.done:                                          ; preds = %if.else, %if.then
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %a.var), !dbg !100
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %a.var), !dbg !80
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %a.var), !dbg !80
 // CHECK:STDOUT:   ret void, !dbg !101
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CUse.Main(ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr)
+// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.8e3f8710d5b6ed77.Core:Destructible.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
@@ -274,8 +274,8 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a57bde901ea09783(ptr %t) #0 !dbg !103 {
-// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !106
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %t) #0 !dbg !103 {
+// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.8e3f8710d5b6ed77.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !106
 // CHECK:STDOUT:   ret void, !dbg !108
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -283,7 +283,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: uselistorder ptr @_CUse.Main, { 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.a57bde901ea09783, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.d2af40fdbb7bde20, { 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -312,7 +312,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: !100 = !DILocation(line: 15, column: 3, scope: !77)
 // CHECK:STDOUT: !101 = !DILocation(line: 5, column: 1, scope: !77)
 // CHECK:STDOUT: !102 = !{!78}
-// CHECK:STDOUT: !103 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !76, retainedNodes: !109)
+// CHECK:STDOUT: !103 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.d2af40fdbb7bde20", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !76, retainedNodes: !109)
 // CHECK:STDOUT: !104 = !DILocalVariable(arg: 1, scope: !103, type: !37)
 // CHECK:STDOUT: !106 = !DILocation(line: 29, column: 5, scope: !103)
 // CHECK:STDOUT: !108 = !DILocation(line: 28, column: 1, scope: !103)
@@ -338,18 +338,18 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b.var), !dbg !122
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %b.var, ptr align 1 @Destructible.val.loc6_3.1, i64 0, i1 false), !dbg !122
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %b.var), !dbg !126
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %b.var), !dbg !122
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %a.var), !dbg !115
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %b.var), !dbg !122
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %a.var), !dbg !115
 // CHECK:STDOUT:   ret void, !dbg !127
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %a.var), !dbg !115
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %a.var), !dbg !115
 // CHECK:STDOUT:   ret void, !dbg !128
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CUse.Main(ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr)
+// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.8e3f8710d5b6ed77.Core:Destructible.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
@@ -358,8 +358,8 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a57bde901ea09783(ptr %t) #0 !dbg !130 {
-// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !133
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %t) #0 !dbg !130 {
+// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.8e3f8710d5b6ed77.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !133
 // CHECK:STDOUT:   ret void, !dbg !135
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -367,7 +367,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: uselistorder ptr @_CUse.Main, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.a57bde901ea09783, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.d2af40fdbb7bde20, { 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -393,7 +393,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: !127 = !DILocation(line: 11, column: 5, scope: !112)
 // CHECK:STDOUT: !128 = !DILocation(line: 5, column: 1, scope: !112)
 // CHECK:STDOUT: !129 = !{!113}
-// CHECK:STDOUT: !130 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !111, retainedNodes: !136)
+// CHECK:STDOUT: !130 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.d2af40fdbb7bde20", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !111, retainedNodes: !136)
 // CHECK:STDOUT: !131 = !DILocalVariable(arg: 1, scope: !130, type: !37)
 // CHECK:STDOUT: !133 = !DILocation(line: 29, column: 5, scope: !130)
 // CHECK:STDOUT: !135 = !DILocation(line: 28, column: 1, scope: !130)
@@ -430,23 +430,23 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !159
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %c.var, ptr align 1 @Destructible.val.loc6_3.1, i64 0, i1 false), !dbg !159
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %c.var), !dbg !163
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %c.var), !dbg !159
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %b.var), !dbg !152
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %c.var), !dbg !159
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %b.var), !dbg !152
 // CHECK:STDOUT:   br label %while.done, !dbg !164
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %while.body
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %b.var), !dbg !152
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %b.var), !dbg !152
 // CHECK:STDOUT:   br label %while.cond, !dbg !165
 // CHECK:STDOUT:
 // CHECK:STDOUT: while.done:                                       ; preds = %if.then, %while.cond
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %a.var), !dbg !168
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %a.var), !dbg !142
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %a.var), !dbg !142
 // CHECK:STDOUT:   ret void, !dbg !169
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CUse.Main(ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr)
+// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.8e3f8710d5b6ed77.Core:Destructible.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
@@ -455,8 +455,8 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a57bde901ea09783(ptr %t) #0 !dbg !171 {
-// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !174
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %t) #0 !dbg !171 {
+// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.8e3f8710d5b6ed77.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !174
 // CHECK:STDOUT:   ret void, !dbg !176
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -464,7 +464,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: uselistorder ptr @_CUse.Main, { 4, 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.a57bde901ea09783, { 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.d2af40fdbb7bde20, { 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -496,7 +496,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: !168 = !DILocation(line: 18, column: 3, scope: !139)
 // CHECK:STDOUT: !169 = !DILocation(line: 5, column: 1, scope: !139)
 // CHECK:STDOUT: !170 = !{!140}
-// CHECK:STDOUT: !171 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !138, retainedNodes: !177)
+// CHECK:STDOUT: !171 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.d2af40fdbb7bde20", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !138, retainedNodes: !177)
 // CHECK:STDOUT: !172 = !DILocalVariable(arg: 1, scope: !171, type: !37)
 // CHECK:STDOUT: !174 = !DILocation(line: 29, column: 5, scope: !171)
 // CHECK:STDOUT: !176 = !DILocation(line: 28, column: 1, scope: !171)
@@ -533,23 +533,23 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !200
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %c.var, ptr align 1 @Destructible.val.loc6_3.1, i64 0, i1 false), !dbg !200
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %c.var), !dbg !204
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %c.var), !dbg !200
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %b.var), !dbg !193
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %c.var), !dbg !200
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %b.var), !dbg !193
 // CHECK:STDOUT:   br label %while.cond, !dbg !205
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %while.body
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %b.var), !dbg !193
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %b.var), !dbg !193
 // CHECK:STDOUT:   br label %while.cond, !dbg !206
 // CHECK:STDOUT:
 // CHECK:STDOUT: while.done:                                       ; preds = %while.cond
 // CHECK:STDOUT:   call void @_CUse.Main(ptr %a.var), !dbg !209
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.a57bde901ea09783(ptr %a.var), !dbg !183
+// CHECK:STDOUT:   call void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %a.var), !dbg !183
 // CHECK:STDOUT:   ret void, !dbg !210
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare void @_CUse.Main(ptr)
 // CHECK:STDOUT:
-// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr)
+// CHECK:STDOUT: declare void @"_COp:thunk:DestroyImpl.8e3f8710d5b6ed77.Core:Destructible.Main:DestroyImpl.Core"(ptr)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nocallback nofree nosync nounwind willreturn memory(argmem: readwrite)
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
@@ -558,8 +558,8 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.a57bde901ea09783(ptr %t) #0 !dbg !212 {
-// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.0476b199dc1bea87.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !215
+// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.d2af40fdbb7bde20(ptr %t) #0 !dbg !212 {
+// CHECK:STDOUT:   call void @"_COp:thunk:DestroyImpl.8e3f8710d5b6ed77.Core:Destructible.Main:DestroyImpl.Core"(ptr %t), !dbg !215
 // CHECK:STDOUT:   ret void, !dbg !217
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -567,7 +567,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: uselistorder ptr @_CUse.Main, { 4, 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @llvm.memcpy.p0.p0.i64, { 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.a57bde901ea09783, { 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.d2af40fdbb7bde20, { 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -599,7 +599,7 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: !209 = !DILocation(line: 18, column: 3, scope: !180)
 // CHECK:STDOUT: !210 = !DILocation(line: 5, column: 1, scope: !180)
 // CHECK:STDOUT: !211 = !{!181}
-// CHECK:STDOUT: !212 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !179, retainedNodes: !218)
+// CHECK:STDOUT: !212 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.d2af40fdbb7bde20", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !179, retainedNodes: !218)
 // CHECK:STDOUT: !213 = !DILocalVariable(arg: 1, scope: !212, type: !37)
 // CHECK:STDOUT: !215 = !DILocation(line: 29, column: 5, scope: !212)
 // CHECK:STDOUT: !217 = !DILocation(line: 28, column: 1, scope: !212)

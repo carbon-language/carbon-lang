@@ -16,6 +16,7 @@
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/diagnostic.h"
 #include "toolchain/parse/node_ids.h"
+#include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/named_constraint.h"
 #include "toolchain/sem_ir/specific_named_constraint.h"
@@ -221,13 +222,23 @@ static auto ValidateRequire(Context& context, SemIR::LocId full_require_loc_id,
                    "facet type has constraints that we don't handle yet");
       return std::nullopt;
     }
-    auto named_constraints_from_type_impls = llvm::map_range(
-        constraint_declared_facet_type.type_impls_named_constraints,
-        [](auto impls) { return impls.specific_named_constraint; });
-    auto named_constraints = llvm::concat<const SemIR::SpecificNamedConstraint>(
-        constraint_declared_facet_type.extend_named_constraints,
-        constraint_declared_facet_type.self_impls_named_constraints,
-        named_constraints_from_type_impls);
+
+    llvm::SmallVector<SemIR::SpecificNamedConstraint> named_constraints;
+    for (auto c :
+         constraint_declared_facet_type
+             .Only<SemIR::DeclaredFacetType::ExtendsNamedConstraint>()) {
+      named_constraints.push_back(c.specific_named_constraint);
+    }
+    for (auto c : constraint_declared_facet_type
+                      .Only<SemIR::DeclaredFacetType::ImplsNamedConstraint>()) {
+      named_constraints.push_back(c.specific_named_constraint);
+    }
+    for (auto c :
+         constraint_declared_facet_type
+             .Only<SemIR::DeclaredFacetType::TypeImplsNamedConstraint>()) {
+      named_constraints.push_back(c.specific_named_constraint);
+    }
+
     for (auto c : named_constraints) {
       if (c.named_constraint_id == named_constraint->named_constraint_id) {
         const auto& named_constraint =

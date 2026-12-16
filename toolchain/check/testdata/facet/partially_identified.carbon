@@ -186,7 +186,7 @@ constraint W {
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   require impls X where .XZ = (Self as (W & Z));
   // CHECK:STDERR:        ·                                ┳━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                                ┗━━┫ error: facet type `Z & W` can not be
+  // CHECK:STDERR:        ·                                ┗━━┫ error: facet type `W & Z` can not be
   // CHECK:STDERR:        ·                                   ┃        identified
   // CHECK:STDERR:        ·                                   ┃        [ImplLookupInUnidentifiedFacetType]
   // CHECK:STDERR:        ╰────

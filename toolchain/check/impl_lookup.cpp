@@ -132,13 +132,45 @@ static auto FindAssociatedImportIRs(
         case CARBON_KIND(SemIR::DeclaredFacetTypeId declared_facet_type_id): {
           const auto& declared_facet_type =
               context.declared_facet_types().Get(declared_facet_type_id);
-          for (const auto& impl : declared_facet_type.extend_constraints) {
-            add_entity(context.interfaces().Get(impl.interface_id));
-            push_args(impl.specific_id);
-          }
-          for (const auto& impl : declared_facet_type.self_impls_constraints) {
-            add_entity(context.interfaces().Get(impl.interface_id));
-            push_args(impl.specific_id);
+          for (auto c : declared_facet_type.constraints) {
+            CARBON_KIND_SWITCH(c) {
+              case CARBON_KIND(SemIR::DeclaredFacetType::ExtendsInterface i): {
+                add_entity(context.interfaces().Get(
+                    i.specific_interface.interface_id));
+                push_args(i.specific_interface.specific_id);
+                break;
+              }
+              case CARBON_KIND(SemIR::DeclaredFacetType::ImplsInterface i): {
+                add_entity(context.interfaces().Get(
+                    i.specific_interface.interface_id));
+                push_args(i.specific_interface.specific_id);
+                break;
+              }
+              case CARBON_KIND(
+                  SemIR::DeclaredFacetType::ExtendsNamedConstraint _): {
+                // TODO: Add constraint to worklist?
+                break;
+              }
+              case CARBON_KIND(
+                  SemIR::DeclaredFacetType::ImplsNamedConstraint _): {
+                // TODO: Add constraint to worklist?
+                break;
+              }
+              case CARBON_KIND(
+                  SemIR::DeclaredFacetType::TypeImplsInterface _): {
+                // TODO: Add self and interface to worklist?
+                break;
+              }
+              case CARBON_KIND(
+                  SemIR::DeclaredFacetType::TypeImplsNamedConstraint _): {
+                // TODO: Add self and constraint to worklist?
+                break;
+              }
+              case CARBON_KIND(SemIR::DeclaredFacetType::Rewrite _): {
+                // TODO: Add rhs to worklist?
+                break;
+              }
+            }
           }
           break;
         }

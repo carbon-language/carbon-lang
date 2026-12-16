@@ -38,7 +38,7 @@ fn CallF() -> i32 {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %n.var), !dbg !30
 // CHECK:STDOUT:   store i32 0, ptr %n.var, align 4, !dbg !30
 // CHECK:STDOUT:   %.loc22_14 = load i32, ptr %n.var, align 4, !dbg !33
-// CHECK:STDOUT:   %C.F.call = call i32 @_CF.C.Main.c1e78edb0fdb70ce(ptr %c.var, i32 %.loc22_14), !dbg !32
+// CHECK:STDOUT:   %C.F.call = call i32 @_CF.C.Main.b6c593d0729e8f39(ptr %c.var, i32 %.loc22_14), !dbg !32
 // CHECK:STDOUT:   ret i32 %C.F.call, !dbg !37
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -49,7 +49,7 @@ fn CallF() -> i32 {
 // CHECK:STDOUT: declare void @llvm.memcpy.p0.p0.i64(ptr noalias writeonly captures(none), ptr noalias readonly captures(none), i64, i1 immarg) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CF.C.Main.c1e78edb0fdb70ce(ptr %self, i32 %x) #0 !dbg !38 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CF.C.Main.b6c593d0729e8f39(ptr %self, i32 %x) #0 !dbg !38 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 %x, !dbg !46
 // CHECK:STDOUT: }
@@ -79,7 +79,7 @@ fn CallF() -> i32 {
 // CHECK:STDOUT: !35 = !{!22, !34, !22}
 // CHECK:STDOUT: !36 = !DISubroutineType(types: !35)
 // CHECK:STDOUT: !37 = !DILocation(line: 22, column: 3, scope: !25)
-// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "F", linkageName: "_CF.C.Main.c1e78edb0fdb70ce", scope: null, file: !20, line: 14, type: !36, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !47)
+// CHECK:STDOUT: !38 = distinct !DISubprogram(name: "F", linkageName: "_CF.C.Main.b6c593d0729e8f39", scope: null, file: !20, line: 14, type: !36, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !47)
 // CHECK:STDOUT: !39 = !DILocalVariable(arg: 1, scope: !38, type: !34)
 // CHECK:STDOUT: !40 = !DILocalVariable(arg: 2, scope: !38, type: !22)
 // CHECK:STDOUT: !46 = !DILocation(line: 15, column: 5, scope: !38)

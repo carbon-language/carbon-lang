@@ -28,6 +28,7 @@
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/constant.h"
+#include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/file.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/ids.h"
@@ -3977,97 +3978,81 @@ static auto ResolveDeclaredFacetType(
     const SemIR::DeclaredFacetType& import_declared_facet_type,
     SemIR::DeclaredFacetType* local_declared_facet_type) -> void {
   if (local_declared_facet_type) {
-    local_declared_facet_type->extend_constraints.reserve(
-        import_declared_facet_type.extend_constraints.size());
-  }
-  for (auto interface : import_declared_facet_type.extend_constraints) {
-    auto data = GetLocalSpecificInterfaceData(resolver, interface);
-    if (local_declared_facet_type) {
-      local_declared_facet_type->extend_constraints.push_back(
-          GetLocalSpecificInterface(resolver, interface, data));
-    }
+    local_declared_facet_type->constraints.reserve(
+        import_declared_facet_type.constraints.size());
   }
 
-  if (local_declared_facet_type) {
-    local_declared_facet_type->self_impls_constraints.reserve(
-        import_declared_facet_type.self_impls_constraints.size());
-  }
-  for (auto interface : import_declared_facet_type.self_impls_constraints) {
-    auto data = GetLocalSpecificInterfaceData(resolver, interface);
-    if (local_declared_facet_type) {
-      local_declared_facet_type->self_impls_constraints.push_back(
-          GetLocalSpecificInterface(resolver, interface, data));
-    }
-  }
-
-  if (local_declared_facet_type) {
-    local_declared_facet_type->extend_named_constraints.reserve(
-        import_declared_facet_type.extend_named_constraints.size());
-  }
-  for (auto constraint : import_declared_facet_type.extend_named_constraints) {
-    auto data = GetLocalSpecificNamedConstraintData(resolver, constraint);
-    if (local_declared_facet_type) {
-      local_declared_facet_type->extend_named_constraints.push_back(
-          GetLocalSpecificNamedConstraint(resolver, constraint, data));
-    }
-  }
-
-  if (local_declared_facet_type) {
-    local_declared_facet_type->self_impls_named_constraints.reserve(
-        import_declared_facet_type.self_impls_named_constraints.size());
-  }
-  for (auto constraint :
-       import_declared_facet_type.self_impls_named_constraints) {
-    auto data = GetLocalSpecificNamedConstraintData(resolver, constraint);
-    if (local_declared_facet_type) {
-      local_declared_facet_type->self_impls_named_constraints.push_back(
-          GetLocalSpecificNamedConstraint(resolver, constraint, data));
-    }
-  }
-
-  if (local_declared_facet_type) {
-    local_declared_facet_type->type_impls_interfaces.reserve(
-        import_declared_facet_type.type_impls_interfaces.size());
-  }
-  for (const auto& type_impls :
-       import_declared_facet_type.type_impls_interfaces) {
-    auto self_type = GetLocalConstantInstId(resolver, type_impls.self_type);
-    auto data =
-        GetLocalSpecificInterfaceData(resolver, type_impls.specific_interface);
-    if (local_declared_facet_type) {
-      local_declared_facet_type->type_impls_interfaces.push_back(
-          {self_type, GetLocalSpecificInterface(
-                          resolver, type_impls.specific_interface, data)});
-    }
-  }
-
-  if (local_declared_facet_type) {
-    local_declared_facet_type->type_impls_named_constraints.reserve(
-        import_declared_facet_type.type_impls_named_constraints.size());
-  }
-  for (const auto& type_impls :
-       import_declared_facet_type.type_impls_named_constraints) {
-    auto self_type = GetLocalConstantInstId(resolver, type_impls.self_type);
-    auto data = GetLocalSpecificNamedConstraintData(
-        resolver, type_impls.specific_named_constraint);
-    if (local_declared_facet_type) {
-      local_declared_facet_type->type_impls_named_constraints.push_back(
-          {self_type,
-           GetLocalSpecificNamedConstraint(
-               resolver, type_impls.specific_named_constraint, data)});
-    }
-  }
-
-  if (local_declared_facet_type) {
-    local_declared_facet_type->rewrite_constraints.reserve(
-        import_declared_facet_type.rewrite_constraints.size());
-  }
-  for (auto rewrite : import_declared_facet_type.rewrite_constraints) {
-    auto lhs_id = GetLocalConstantInstId(resolver, rewrite.lhs_id);
-    auto rhs_id = GetLocalConstantInstId(resolver, rewrite.rhs_id);
-    if (local_declared_facet_type) {
-      local_declared_facet_type->rewrite_constraints.push_back(
-          {.lhs_id = lhs_id, .rhs_id = rhs_id});
+  for (auto c : import_declared_facet_type.constraints) {
+    CARBON_KIND_SWITCH(c) {
+      case CARBON_KIND(SemIR::DeclaredFacetType::ExtendsInterface i): {
+        auto data =
+            GetLocalSpecificInterfaceData(resolver, i.specific_interface);
+        if (local_declared_facet_type) {
+          local_declared_facet_type->constraints.push_back(decltype(i){
+              GetLocalSpecificInterface(resolver, i.specific_interface, data)});
+        }
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::ImplsInterface i): {
+        auto data =
+            GetLocalSpecificInterfaceData(resolver, i.specific_interface);
+        if (local_declared_facet_type) {
+          local_declared_facet_type->constraints.push_back(decltype(i){
+              GetLocalSpecificInterface(resolver, i.specific_interface, data)});
+        }
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::ExtendsNamedConstraint c): {
+        auto data = GetLocalSpecificNamedConstraintData(
+            resolver, c.specific_named_constraint);
+        if (local_declared_facet_type) {
+          local_declared_facet_type->constraints.push_back(
+              decltype(c){GetLocalSpecificNamedConstraint(
+                  resolver, c.specific_named_constraint, data)});
+        }
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::ImplsNamedConstraint c): {
+        auto data = GetLocalSpecificNamedConstraintData(
+            resolver, c.specific_named_constraint);
+        if (local_declared_facet_type) {
+          local_declared_facet_type->constraints.push_back(
+              decltype(c){GetLocalSpecificNamedConstraint(
+                  resolver, c.specific_named_constraint, data)});
+        }
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::TypeImplsInterface t): {
+        auto self_type = GetLocalConstantInstId(resolver, t.self_type);
+        auto data =
+            GetLocalSpecificInterfaceData(resolver, t.specific_interface);
+        if (local_declared_facet_type) {
+          local_declared_facet_type->constraints.push_back(decltype(t){
+              self_type,
+              GetLocalSpecificInterface(resolver, t.specific_interface, data)});
+        }
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::TypeImplsNamedConstraint t): {
+        auto self_type = GetLocalConstantInstId(resolver, t.self_type);
+        auto data = GetLocalSpecificNamedConstraintData(
+            resolver, t.specific_named_constraint);
+        if (local_declared_facet_type) {
+          local_declared_facet_type->constraints.push_back(decltype(t){
+              self_type, GetLocalSpecificNamedConstraint(
+                             resolver, t.specific_named_constraint, data)});
+        }
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::Rewrite r): {
+        auto lhs_id = GetLocalConstantInstId(resolver, r.lhs_id);
+        auto rhs_id = GetLocalConstantInstId(resolver, r.rhs_id);
+        if (local_declared_facet_type) {
+          local_declared_facet_type->constraints.push_back(
+              decltype(r){lhs_id, rhs_id});
+        }
+        break;
+      }
     }
   }
 }
@@ -4322,8 +4307,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::InstId import_inst_id) -> ResolveResult {
   const auto& name_scope =
       resolver.import_name_scopes().Get(inst.name_scope_id);
-  // A package from a different file becomes a child of the package here, as it
-  // would be if it were imported.
+  // A package from a different file becomes a child of the package here, as
+  // it would be if it were imported.
   auto parent_scope_id =
       resolver.import_name_scopes().IsPackage(inst.name_scope_id)
           ? SemIR::NameScopeId::Package
@@ -4345,8 +4330,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       resolver.local_name_scopes().Add(inst_id, name_id, parent_scope_id);
   auto& local_scope =
       resolver.local_name_scopes().Get(namespace_decl.name_scope_id);
-  // Namespaces from this package are eagerly imported, so anything we load here
-  // must be a closed import.
+  // Namespaces from this package are eagerly imported, so anything we load
+  // here must be a closed import.
   local_scope.set_is_closed_import(true);
 
   // If this was a C++ namespace, connect it to the corresponding C++
@@ -4616,8 +4601,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 
   auto orig_type_inst_ids =
       resolver.import_inst_blocks().Get(inst.type_elements_id);
-  // TODO: It might be nice to make the `InstBlock` in `TupleType` record in the
-  // type system that its holding `TypeInstId` elements.
+  // TODO: It might be nice to make the `InstBlock` in `TupleType` record in
+  // the type system that its holding `TypeInstId` elements.
   llvm::SmallVector<SemIR::InstId> type_inst_ids;
   type_inst_ids.reserve(orig_type_inst_ids.size());
   for (auto elem_type_inst_id :
@@ -4708,8 +4693,8 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
                                     SemIR::ConstantId const_id)
     -> ResolveResult {
   // These instruction types are imported across multiple phases to arrive at
-  // their constant value. We can't just import their constant value instruction
-  // directly.
+  // their constant value. We can't just import their constant value
+  // instruction directly.
   auto untyped_inst = resolver.import_insts().GetWithAttachedType(inst_id);
   CARBON_KIND_SWITCH(untyped_inst) {
     case CARBON_KIND(SemIR::AssociatedConstantDecl inst): {
@@ -4743,8 +4728,8 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       break;
   }
 
-  // Other instructions are imported in a single phase (once their dependencies
-  // are all imported).
+  // Other instructions are imported in a single phase (once their
+  // dependencies are all imported).
   CARBON_CHECK(!const_id.has_value());
 
   auto inst_constant_id = resolver.import_constant_values().Get(inst_id);
@@ -4756,8 +4741,8 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
     return ResolveResult::Done(SemIR::ConstantId::NotConstant);
   }
 
-  // Import the canonical constant value instruction for `inst_id` directly. We
-  // don't try to import the non-canonical `inst_id`.
+  // Import the canonical constant value instruction for `inst_id` directly.
+  // We don't try to import the non-canonical `inst_id`.
   auto constant_inst_id =
       resolver.import_constant_values().GetInstId(inst_constant_id);
   CARBON_DCHECK(resolver.import_constant_values().GetConstantInstId(
@@ -5046,8 +5031,8 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst);
     }
     default:
-      // Found a canonical instruction which needs to be resolved, but which is
-      // not yet handled.
+      // Found a canonical instruction which needs to be resolved, but which
+      // is not yet handled.
       //
       // TODO: Could we turn this into a compile-time error?
       CARBON_FATAL(
@@ -5164,8 +5149,8 @@ auto ImportRefResolver::DoAllWork() -> void {
         break;
       }
       case CARBON_KIND(GenericWork generic_work): {
-        // Generics may require 2 steps to finish, similar to step 2 and step 3
-        // of instructions.
+        // Generics may require 2 steps to finish, similar to step 2 and step
+        // 3 of instructions.
         initial_work_ = work_stack_.size();
         if (TryFinishGeneric(*this, generic_work.import_id,
                              generic_work.local_id)) {
@@ -5174,8 +5159,8 @@ auto ImportRefResolver::DoAllWork() -> void {
         break;
       }
       case CARBON_KIND(SpecificWork specific_work): {
-        // Specifics may require 2 steps to finish, similar to step 2 and step 3
-        // of instructions.
+        // Specifics may require 2 steps to finish, similar to step 2 and step
+        // 3 of instructions.
         initial_work_ = work_stack_.size();
         if (TryFinishSpecific(*this, specific_work.import_id,
                               specific_work.local_id)) {
@@ -5213,7 +5198,8 @@ auto ImportRefResolver::ResolveType(SemIR::TypeId import_type_id)
   auto import_type_inst_id = import_ir().types().GetAsTypeInstId(
       import_ir().constant_values().GetInstId(import_type_const_id));
 
-  // Builtin types don't require constant resolution; we can use them directly.
+  // Builtin types don't require constant resolution; we can use them
+  // directly.
   if (SemIR::IsSingletonInstId(import_type_inst_id)) {
     // Singletons are all types, and need to go through GetSingletonType to
     // complete them.
@@ -5409,9 +5395,9 @@ auto LoadImportIRInst(Context& context, SemIR::ImportIRInst import_ir_inst)
   ImportRefResolver resolver(&context, load_ir_inst.ir_id());
 
   // Loading an import ref creates local constants from the import ones, but
-  // shouldn't be generating novel instructions in the semir as a side effect of
-  // that process. Doing so in a generic context would also cause them to end up
-  // in the eval block, which would be doubly wrong.
+  // shouldn't be generating novel instructions in the semir as a side effect
+  // of that process. Doing so in a generic context would also cause them to
+  // end up in the eval block, which would be doubly wrong.
   context.inst_block_stack().Push();
 
   auto type_id = resolver.ResolveType(load_type_id);
@@ -5449,7 +5435,8 @@ auto LoadImportRef(Context& context, SemIR::InstId inst_id) -> void {
                              .import_ir_inst_id = inst->import_ir_inst_id,
                              .entity_name_id = inst->entity_name_id});
 
-  // Store the constant for both the ImportRefLoaded and indirect instructions.
+  // Store the constant for both the ImportRefLoaded and indirect
+  // instructions.
   context.constant_values().Set(inst_id, constant_id);
 }
 

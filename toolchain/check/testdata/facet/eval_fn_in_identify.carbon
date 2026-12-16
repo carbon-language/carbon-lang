@@ -197,7 +197,7 @@ eval fn LookupWithType(template T: I) -> type {
 
 impl () as I where .Cond = false and .X = LookupWithType(.Self) {}
 
-// --- fail_todo_template_facet_with_wrong_order_ids_for_rewrites.carbon
+// --- template_facet_with_wrong_order_ids_for_rewrites.carbon
 library "[[@TEST_NAME]]";
 
 interface I {
@@ -206,32 +206,14 @@ interface I {
 }
 
 eval fn LookupWithType(template T: I) -> type {
-  // CHECK:STDERR:        ╭─┤ fail_todo_template_facet_with_wrong_order_ids_for_rewrites.carbon:[[@LINE+12]]:10
-  // CHECK:STDERR: ->     │   return T.(I.A);
-  // CHECK:STDERR:        ·          ━━━┳━━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: accessing member from impl before it has a defined value
-  // CHECK:STDERR:        ·                ┃        [ImplAccessMemberBeforeSet]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ impl () as I where .A = () and .B = LookupWithType(.Self) {}
-  // CHECK:STDERR:        · ──────────────────────┬────────────────────────────────────
-  // CHECK:STDERR:        ·                       ╰──┤ in monomorphization of `LookupWithType(() as I)` here
-  // CHECK:STDERR:        ·                          │ [ResolvingSpecificHere]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   return T.(I.A);
 }
 
 // This makes the canonical instruction `.Self.(I.B)` have a lower id index
-// than `.Self.(I.A)` which then messes up the order of the rewrites in
-// the DeclaredFacetType. Then we try to set `.B` in the witness table below
-// before `.A` and we fail the evaluation of LookupWithType.
-//
-// TODO: If we preserved the order of rewrites in the declared facet type then
-// this would work though it may pose canonicalization challenges. If we do
-// rewrite constraint resolution in identify then could we reorder constraints
-// in the IdentifiedFacetType so that dependencies come first, and defer any
-// RHS with an eval fn call to be assumed dependent on everything without a
-// call?
+// than `.Self.(I.A)` which can mess up the order of the rewrites in
+// the DeclaredFacetType if we canonicalized based on constant id ordering.
+// Then we would try to set `.B` in the witness table below before `.A` and
+// we would fail the evaluation of LookupWithType.
 impl {} as I where .B = () and .A = () {}
 
 impl () as I where .A = () and .B = LookupWithType(.Self) {}

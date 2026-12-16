@@ -1124,26 +1124,24 @@ auto InstNamer::NamingContext::NameInst() -> void {
     case CARBON_KIND(FacetType inst): {
       const auto& declared_facet_type =
           sem_ir().declared_facet_types().Get(inst.declared_facet_type_id);
-      bool has_where =
-          declared_facet_type.other_requirements ||
-          !declared_facet_type.self_impls_constraints.empty() ||
-          !declared_facet_type.self_impls_named_constraints.empty() ||
-          !declared_facet_type.type_impls_interfaces.empty() ||
-          !declared_facet_type.type_impls_named_constraints.empty() ||
-          !declared_facet_type.rewrite_constraints.empty();
-      if (declared_facet_type.extend_constraints.size() == 1 &&
-          declared_facet_type.extend_named_constraints.empty()) {
+      // TODO: This takes 3+ iterations through the facet type. If that's a
+      // problem we could do this with one iteration and a switch statement.
+      auto interfaces =
+          declared_facet_type.Only<DeclaredFacetType::ExtendsInterface>();
+      auto num_interfaces = llvm::range_size(interfaces);
+      auto constraints =
+          declared_facet_type.Only<DeclaredFacetType::ExtendsNamedConstraint>();
+      auto num_constraints = llvm::range_size(constraints);
+      bool has_where = !declared_facet_type.IsExtendedOnly();
+      if (num_interfaces == 1 && num_constraints == 0) {
         AddEntityNameAndMaybePush(
-            declared_facet_type.extend_constraints.front().interface_id,
+            interfaces.begin()->specific_interface.interface_id,
             has_where ? "_where.type" : ".type");
-      } else if (declared_facet_type.extend_named_constraints.size() == 1 &&
-                 declared_facet_type.extend_constraints.empty()) {
+      } else if (num_interfaces == 0 && num_constraints == 1) {
         AddEntityNameAndMaybePush(
-            declared_facet_type.extend_named_constraints.front()
-                .named_constraint_id,
+            constraints.begin()->specific_named_constraint.named_constraint_id,
             has_where ? "_where.type" : ".type");
-      } else if (declared_facet_type.extend_constraints.empty() &&
-                 declared_facet_type.extend_named_constraints.empty()) {
+      } else if (num_interfaces == 0 && num_constraints == 0) {
         AddInstName(has_where ? "type_where" : "type");
       } else {
         AddInstName("facet_type");

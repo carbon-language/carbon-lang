@@ -459,12 +459,12 @@ fn H(d: D) {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CH.Main(ptr %d) #0 !dbg !118 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CG.Main.ded9c09e8201baae(ptr %d), !dbg !122
+// CHECK:STDOUT:   call void @_CG.Main.3336f7f8fef41e20(ptr %d), !dbg !122
 // CHECK:STDOUT:   ret void, !dbg !123
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CG.Main.ded9c09e8201baae(ptr %x) #0 !dbg !125 {
+// CHECK:STDOUT: define linkonce_odr void @_CG.Main.3336f7f8fef41e20(ptr %x) #0 !dbg !125 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %I.WithSelf.F.call = call ptr @"_CF.D.Main:I.Main"(ptr %x), !dbg !128
 // CHECK:STDOUT:   ret void, !dbg !129
@@ -494,7 +494,7 @@ fn H(d: D) {
 // CHECK:STDOUT: !122 = !DILocation(line: 21, column: 3, scope: !118)
 // CHECK:STDOUT: !123 = !DILocation(line: 20, column: 1, scope: !118)
 // CHECK:STDOUT: !124 = !{!119}
-// CHECK:STDOUT: !125 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.ded9c09e8201baae", scope: null, file: !105, line: 9, type: !108, spFlags: DISPFlagDefinition, unit: !106, retainedNodes: !130)
+// CHECK:STDOUT: !125 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.3336f7f8fef41e20", scope: null, file: !105, line: 9, type: !108, spFlags: DISPFlagDefinition, unit: !106, retainedNodes: !130)
 // CHECK:STDOUT: !126 = !DILocalVariable(arg: 1, scope: !125, type: !47)
 // CHECK:STDOUT: !128 = !DILocation(line: 10, column: 3, scope: !125)
 // CHECK:STDOUT: !129 = !DILocation(line: 9, column: 1, scope: !125)

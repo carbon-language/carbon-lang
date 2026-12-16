@@ -36,15 +36,15 @@ fn M() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ptr_i32.var), !dbg !40
 // CHECK:STDOUT:   store ptr poison, ptr %ptr_i32.var, align 8, !dbg !40
 // CHECK:STDOUT:   %.loc19_5 = load ptr, ptr %ptr_i32.var, align 8, !dbg !42
-// CHECK:STDOUT:   %F.call.loc19 = call ptr @_CF.Main.0c003240050f2e63(ptr %.loc19_5), !dbg !43
+// CHECK:STDOUT:   %F.call.loc19 = call ptr @_CF.Main.8a728624fc324b33(ptr %.loc19_5), !dbg !43
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ptr_f64.var), !dbg !47
 // CHECK:STDOUT:   store ptr poison, ptr %ptr_f64.var, align 8, !dbg !47
 // CHECK:STDOUT:   %.loc21_5 = load ptr, ptr %ptr_f64.var, align 8, !dbg !49
-// CHECK:STDOUT:   %F.call.loc21 = call ptr @_CF.Main.0c003240050f2e63(ptr %.loc21_5), !dbg !50
+// CHECK:STDOUT:   %F.call.loc21 = call ptr @_CF.Main.8a728624fc324b33(ptr %.loc21_5), !dbg !50
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %ptr_i8.var), !dbg !51
 // CHECK:STDOUT:   store ptr poison, ptr %ptr_i8.var, align 8, !dbg !51
 // CHECK:STDOUT:   %.loc23_5 = load ptr, ptr %ptr_i8.var, align 8, !dbg !53
-// CHECK:STDOUT:   %F.call.loc23 = call ptr @_CF.Main.0c003240050f2e63(ptr %.loc23_5), !dbg !54
+// CHECK:STDOUT:   %F.call.loc23 = call ptr @_CF.Main.8a728624fc324b33(ptr %.loc23_5), !dbg !54
 // CHECK:STDOUT:   ret void, !dbg !55
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -52,14 +52,14 @@ fn M() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @_CF.Main.0c003240050f2e63(ptr %x) #0 !dbg !56 {
+// CHECK:STDOUT: define linkonce_odr ptr @_CF.Main.8a728624fc324b33(ptr %x) #0 !dbg !56 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret ptr %x, !dbg !62
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @llvm.lifetime.start.p0, { 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CF.Main.0c003240050f2e63, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CF.Main.8a728624fc324b33, { 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -87,7 +87,7 @@ fn M() {
 // CHECK:STDOUT: !53 = !DILocation(line: 23, column: 5, scope: !39)
 // CHECK:STDOUT: !54 = !DILocation(line: 23, column: 3, scope: !39)
 // CHECK:STDOUT: !55 = !DILocation(line: 17, column: 1, scope: !39)
-// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.0c003240050f2e63", scope: null, file: !35, line: 13, type: !46, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !63)
+// CHECK:STDOUT: !56 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.8a728624fc324b33", scope: null, file: !35, line: 13, type: !46, spFlags: DISPFlagDefinition, unit: !36, retainedNodes: !63)
 // CHECK:STDOUT: !57 = !DILocalVariable(arg: 1, scope: !56, type: !44)
 // CHECK:STDOUT: !62 = !DILocation(line: 14, column: 3, scope: !56)
 // CHECK:STDOUT: !63 = !{!57}

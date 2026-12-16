@@ -20,6 +20,7 @@
 #include "toolchain/parse/tree_and_subtrees.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
 #include "toolchain/sem_ir/constant.h"
+#include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/entity_with_params_base.h"
 #include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/formatter_chunks.h"
@@ -1593,77 +1594,106 @@ auto Formatter::FormatArg(DeclaredFacetTypeId id) -> void {
     }
   };
 
-  llvm::ListSeparator sep(" & ");
-  if (declared_facet_type.extend_constraints.empty() &&
-      declared_facet_type.extend_named_constraints.empty()) {
-    out() << "type";
-  } else {
-    for (auto extend : declared_facet_type.extend_constraints) {
-      out() << sep;
-      FormatName(extend.interface_id);
-      format_specific(extend.specific_id);
-    }
-    for (auto extend : declared_facet_type.extend_named_constraints) {
-      out() << sep;
-      FormatName(extend.named_constraint_id);
-      format_specific(extend.specific_id);
+  bool some_extend = false;
+  llvm::ListSeparator extend_sep(" & ");
+  for (auto c : declared_facet_type.constraints) {
+    CARBON_KIND_SWITCH(c) {
+      case CARBON_KIND(DeclaredFacetType::ExtendsInterface i): {
+        out() << extend_sep;
+        FormatName(i.specific_interface.interface_id);
+        format_specific(i.specific_interface.specific_id);
+        some_extend = true;
+        break;
+      }
+      case CARBON_KIND(DeclaredFacetType::ExtendsNamedConstraint c): {
+        out() << extend_sep;
+        FormatName(c.specific_named_constraint.named_constraint_id);
+        format_specific(c.specific_named_constraint.specific_id);
+        some_extend = true;
+        break;
+      }
+      default:
+        break;
     }
   }
+  if (!some_extend) {
+    out() << "type";
+  }
 
-  if (declared_facet_type.other_requirements ||
-      !declared_facet_type.self_impls_constraints.empty() ||
-      !declared_facet_type.type_impls_interfaces.empty() ||
-      !declared_facet_type.type_impls_named_constraints.empty() ||
-      !declared_facet_type.rewrite_constraints.empty()) {
-    out() << " where ";
-    llvm::ListSeparator and_sep(" and ");
-    int num_self_impls =
-        declared_facet_type.self_impls_constraints.size() +
-        declared_facet_type.self_impls_named_constraints.size();
-    if (num_self_impls > 0) {
-      out() << and_sep << ".Self impls ";
-      llvm::ListSeparator amp_sep(" & ");
-      if (num_self_impls > 1) {
-        out() << "(";
+  bool some_where = false;
+  llvm::ListSeparator where_sep(" and ");
+  for (auto c : declared_facet_type.constraints) {
+    CARBON_KIND_SWITCH(c) {
+      case CARBON_KIND(DeclaredFacetType::ExtendsInterface _): {
+        break;  // Handled in the loop above.
       }
-      for (auto self_impls : declared_facet_type.self_impls_constraints) {
-        out() << amp_sep;
-        FormatName(self_impls.interface_id);
-        format_specific(self_impls.specific_id);
+      case CARBON_KIND(DeclaredFacetType::ExtendsNamedConstraint _): {
+        break;  // Handled in the loop above.
       }
-      for (auto self_impls : declared_facet_type.self_impls_named_constraints) {
-        out() << amp_sep;
-        FormatName(self_impls.named_constraint_id);
-        format_specific(self_impls.specific_id);
+      case CARBON_KIND(DeclaredFacetType::ImplsInterface i): {
+        if (!some_where) {
+          some_where = true;
+          out() << " where ";
+        }
+        out() << where_sep;
+        out() << ".Self impls ";
+        FormatName(i.specific_interface.interface_id);
+        format_specific(i.specific_interface.specific_id);
+        break;
       }
-      if (num_self_impls > 1) {
-        out() << ")";
+      case CARBON_KIND(DeclaredFacetType::ImplsNamedConstraint c): {
+        if (!some_where) {
+          some_where = true;
+          out() << " where ";
+        }
+        out() << where_sep;
+        out() << ".Self impls ";
+        FormatName(c.specific_named_constraint.named_constraint_id);
+        format_specific(c.specific_named_constraint.specific_id);
+        break;
+      }
+      case CARBON_KIND(DeclaredFacetType::TypeImplsInterface t): {
+        if (!some_where) {
+          some_where = true;
+          out() << " where ";
+        }
+        out() << where_sep;
+        FormatName(t.self_type);
+        out() << " impls ";
+        FormatName(t.specific_interface.interface_id);
+        format_specific(t.specific_interface.specific_id);
+        break;
+      }
+      case CARBON_KIND(DeclaredFacetType::TypeImplsNamedConstraint t): {
+        if (!some_where) {
+          some_where = true;
+          out() << " where ";
+        }
+        out() << where_sep;
+        FormatName(t.self_type);
+        out() << " impls ";
+        FormatName(t.specific_named_constraint.named_constraint_id);
+        format_specific(t.specific_named_constraint.specific_id);
+        break;
+      }
+      case CARBON_KIND(DeclaredFacetType::Rewrite r): {
+        if (!some_where) {
+          some_where = true;
+          out() << " where ";
+        }
+        out() << where_sep;
+        FormatArg(r.lhs_id);
+        out() << " = ";
+        FormatArg(r.rhs_id);
+        break;
       }
     }
-    for (const auto& type_impls : declared_facet_type.type_impls_interfaces) {
-      out() << and_sep;
-      FormatName(type_impls.self_type);
-      out() << " impls ";
-      FormatName(type_impls.specific_interface.interface_id);
-      format_specific(type_impls.specific_interface.specific_id);
+  }
+  if (declared_facet_type.other_requirements) {
+    if (!some_where) {
+      out() << " where ";
     }
-    for (const auto& type_impls :
-         declared_facet_type.type_impls_named_constraints) {
-      out() << and_sep;
-      FormatName(type_impls.self_type);
-      out() << " impls ";
-      FormatName(type_impls.specific_named_constraint.named_constraint_id);
-      format_specific(type_impls.specific_named_constraint.specific_id);
-    }
-    for (auto rewrite : declared_facet_type.rewrite_constraints) {
-      out() << and_sep;
-      FormatArg(rewrite.lhs_id);
-      out() << " = ";
-      FormatArg(rewrite.rhs_id);
-    }
-    if (declared_facet_type.other_requirements) {
-      out() << and_sep << "TODO";
-    }
+    out() << where_sep << "TODO";
   }
   out() << ">";
 }

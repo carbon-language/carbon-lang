@@ -347,77 +347,74 @@ auto SubstPeriodSelfInFacetType(Context& context, SemIR::LocId loc_id,
   const auto& orig_declared_facet_type = context.declared_facet_types().Get(
       orig_facet_type.declared_facet_type_id);
 
-  auto replace_interface = [&](SemIR::SpecificInterface si) {
-    return SubstInteriorPeriodSelf(context, loc_id, si,
-                                   period_self_replacement_id);
-  };
-  auto replace_constraint = [&](SemIR::SpecificNamedConstraint sc) {
-    return SubstInteriorPeriodSelf(context, loc_id, sc,
-                                   period_self_replacement_id);
-  };
-  auto replace_type_impls_interface =
-      [&](SemIR::DeclaredFacetType::TypeImplsInterface impls)
-      -> SemIR::DeclaredFacetType::TypeImplsInterface {
-    auto self = SubstInteriorPeriodSelf(
-        context, loc_id, context.constant_values().Get(impls.self_type),
-        period_self_replacement_id);
-    auto interface = SubstInteriorPeriodSelf(
-        context, loc_id, impls.specific_interface, period_self_replacement_id);
-    return {context.constant_values().GetInstId(self), interface};
-  };
-  auto replace_type_impls_constraint =
-      [&](SemIR::DeclaredFacetType::TypeImplsNamedConstraint impls)
-      -> SemIR::DeclaredFacetType::TypeImplsNamedConstraint {
-    auto self = SubstInteriorPeriodSelf(
-        context, loc_id, context.constant_values().Get(impls.self_type),
-        period_self_replacement_id);
-    auto constraint = SubstInteriorPeriodSelf(context, loc_id,
-                                              impls.specific_named_constraint,
-                                              period_self_replacement_id);
-    return {context.constant_values().GetInstId(self), constraint};
-  };
-  auto replace_rewrite = [&](SemIR::DeclaredFacetType::RewriteConstraint r)
-      -> SemIR::DeclaredFacetType::RewriteConstraint {
-    auto lhs = SubstInteriorPeriodSelf(context, loc_id,
-                                       context.constant_values().Get(r.lhs_id),
-                                       period_self_replacement_id);
-    auto rhs = SubstInteriorPeriodSelf(context, loc_id,
-                                       context.constant_values().Get(r.rhs_id),
-                                       period_self_replacement_id);
-    return {context.constant_values().GetInstId(lhs),
-            context.constant_values().GetInstId(rhs)};
-  };
+  llvm::SmallVector<SemIR::DeclaredFacetType::Constraint> mapped;
+  mapped.reserve(orig_declared_facet_type.constraints.size());
 
-  SemIR::DeclaredFacetType declared_facet_type;
-  llvm::append_range(
-      declared_facet_type.extend_constraints,
-      llvm::map_range(orig_declared_facet_type.extend_constraints,
-                      replace_interface));
-  llvm::append_range(
-      declared_facet_type.extend_named_constraints,
-      llvm::map_range(orig_declared_facet_type.extend_named_constraints,
-                      replace_constraint));
-  llvm::append_range(
-      declared_facet_type.self_impls_constraints,
-      llvm::map_range(orig_declared_facet_type.self_impls_constraints,
-                      replace_interface));
-  llvm::append_range(
-      declared_facet_type.self_impls_named_constraints,
-      llvm::map_range(orig_declared_facet_type.self_impls_named_constraints,
-                      replace_constraint));
-  llvm::append_range(
-      declared_facet_type.type_impls_interfaces,
-      llvm::map_range(orig_declared_facet_type.type_impls_interfaces,
-                      replace_type_impls_interface));
-  llvm::append_range(
-      declared_facet_type.type_impls_named_constraints,
-      llvm::map_range(orig_declared_facet_type.type_impls_named_constraints,
-                      replace_type_impls_constraint));
-  llvm::append_range(
-      declared_facet_type.rewrite_constraints,
-      llvm::map_range(orig_declared_facet_type.rewrite_constraints,
-                      replace_rewrite));
+  for (auto c : orig_declared_facet_type.constraints) {
+    CARBON_KIND_SWITCH(c) {
+      case CARBON_KIND(SemIR::DeclaredFacetType::ExtendsInterface i): {
+        mapped.push_back(decltype(i){
+            SubstInteriorPeriodSelf(context, loc_id, i.specific_interface,
+                                    period_self_replacement_id)});
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::ImplsInterface i): {
+        mapped.push_back(
+            decltype(i){.specific_interface = SubstInteriorPeriodSelf(
+                            context, loc_id, i.specific_interface,
+                            period_self_replacement_id)});
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::ExtendsNamedConstraint c): {
+        mapped.push_back(decltype(c){SubstInteriorPeriodSelf(
+            context, loc_id, c.specific_named_constraint,
+            period_self_replacement_id)});
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::ImplsNamedConstraint c): {
+        mapped.push_back(decltype(c){SubstInteriorPeriodSelf(
+            context, loc_id, c.specific_named_constraint,
+            period_self_replacement_id)});
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::TypeImplsInterface t): {
+        auto self = SubstInteriorPeriodSelf(
+            context, loc_id, context.constant_values().Get(t.self_type),
+            period_self_replacement_id);
+        auto interface = SubstInteriorPeriodSelf(
+            context, loc_id, t.specific_interface, period_self_replacement_id);
+        mapped.push_back(
+            decltype(t){context.constant_values().GetInstId(self), interface});
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::TypeImplsNamedConstraint t): {
+        auto self = SubstInteriorPeriodSelf(
+            context, loc_id, context.constant_values().Get(t.self_type),
+            period_self_replacement_id);
+        auto constraint = SubstInteriorPeriodSelf(context, loc_id,
+                                                  t.specific_named_constraint,
+                                                  period_self_replacement_id);
+        mapped.push_back(
+            decltype(t){context.constant_values().GetInstId(self), constraint});
+        break;
+      }
+      case CARBON_KIND(SemIR::DeclaredFacetType::Rewrite r): {
+        auto lhs = SubstInteriorPeriodSelf(
+            context, loc_id, context.constant_values().Get(r.lhs_id),
+            period_self_replacement_id);
+        auto rhs = SubstInteriorPeriodSelf(
+            context, loc_id, context.constant_values().Get(r.rhs_id),
+            period_self_replacement_id);
+        mapped.push_back(decltype(r){context.constant_values().GetInstId(lhs),
+                                     context.constant_values().GetInstId(rhs)});
+        break;
+      }
+    }
+  }
 
+  SemIR::DeclaredFacetType declared_facet_type{
+      .constraints = mapped,
+      .other_requirements = orig_declared_facet_type.other_requirements};
   declared_facet_type.Canonicalize();
   if (declared_facet_type == orig_declared_facet_type) {
     // Nothing was substituted, keep the original instruction.

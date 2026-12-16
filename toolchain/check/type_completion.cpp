@@ -145,16 +145,19 @@ static auto RequireCompleteFacetType(
   const auto& declared_facet_type =
       context.declared_facet_types().Get(facet_type.declared_facet_type_id);
 
-  for (auto extends : declared_facet_type.extend_constraints) {
-    auto interface_id = extends.interface_id;
+  for (auto extends :
+       declared_facet_type.Only<SemIR::DeclaredFacetType::ExtendsInterface>()) {
+    auto interface_id = extends.specific_interface.interface_id;
     const auto& interface = context.interfaces().Get(interface_id);
     if (!interface.is_complete()) {
       *incomplete = interface_id;
       return false;
     }
     if (interface.generic_id.has_value()) {
-      ResolveSpecificDefinition(context, loc_id, extends.specific_id);
-      if (context.specifics().HasError(extends.specific_id)) {
+      ResolveSpecificDefinition(context, loc_id,
+                                extends.specific_interface.specific_id);
+      if (context.specifics().HasError(
+              extends.specific_interface.specific_id)) {
         return false;
       }
     }
@@ -165,14 +168,18 @@ static auto RequireCompleteFacetType(
     auto self_facet = interface_with_self_self_specific_args.back();
     auto interface_with_self_specific_id = MakeSpecificWithInnerSelf(
         context, loc_id, interface.generic_id, interface.generic_with_self_id,
-        extends.specific_id, context.constant_values().Get(self_facet));
+        extends.specific_interface.specific_id,
+        context.constant_values().Get(self_facet));
     if (context.specifics().HasError(interface_with_self_specific_id)) {
       return false;
     }
   }
 
-  for (auto extends : declared_facet_type.extend_named_constraints) {
-    auto named_constraint_id = extends.named_constraint_id;
+  for (auto extends :
+       declared_facet_type
+           .Only<SemIR::DeclaredFacetType::ExtendsNamedConstraint>()) {
+    auto named_constraint_id =
+        extends.specific_named_constraint.named_constraint_id;
     const auto& constraint =
         context.named_constraints().Get(named_constraint_id);
     if (!constraint.is_complete()) {
@@ -180,8 +187,10 @@ static auto RequireCompleteFacetType(
       return false;
     }
     if (constraint.generic_id.has_value()) {
-      ResolveSpecificDefinition(context, loc_id, extends.specific_id);
-      if (context.specifics().HasError(extends.specific_id)) {
+      ResolveSpecificDefinition(context, loc_id,
+                                extends.specific_named_constraint.specific_id);
+      if (context.specifics().HasError(
+              extends.specific_named_constraint.specific_id)) {
         return false;
       }
     }
@@ -192,7 +201,8 @@ static auto RequireCompleteFacetType(
     auto self_facet = constraint_with_self_self_specific_args.back();
     auto constraint_with_self_specific_id = MakeSpecificWithInnerSelf(
         context, loc_id, constraint.generic_id, constraint.generic_with_self_id,
-        extends.specific_id, context.constant_values().Get(self_facet));
+        extends.specific_named_constraint.specific_id,
+        context.constant_values().Get(self_facet));
     if (context.specifics().HasError(constraint_with_self_specific_id)) {
       return false;
     }
@@ -1098,9 +1108,13 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
     const auto& declared_facet_type =
         context.declared_facet_types().Get(next_impls.declared_facet_type);
 
-    auto self_and_interface = [&](SemIR::SpecificInterface impls_interface)
+    auto extends_interface = [&](SemIR::DeclaredFacetType::ExtendsInterface i)
         -> IdentifiedFacetType::RequiredImpl {
-      return {self_const_id, impls_interface};
+      return {self_const_id, i.specific_interface};
+    };
+    auto impls_interface = [&](SemIR::DeclaredFacetType::ImplsInterface i)
+        -> IdentifiedFacetType::RequiredImpl {
+      return {self_const_id, i.specific_interface};
     };
     auto type_and_interface =
         [&](SemIR::DeclaredFacetType::TypeImplsInterface impls)
@@ -1109,21 +1123,31 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
               impls.specific_interface};
     };
 
+    // TODO: Would this be cleaner as a single for loop over `constraints` and a
+    // switch?
     if (facet_type_extends) {
-      llvm::append_range(extends,
-                         llvm::map_range(declared_facet_type.extend_constraints,
-                                         self_and_interface));
+      llvm::append_range(
+          extends, llvm::map_range(
+                       declared_facet_type
+                           .Only<SemIR::DeclaredFacetType::ExtendsInterface>(),
+                       extends_interface));
     } else {
-      llvm::append_range(impls,
-                         llvm::map_range(declared_facet_type.extend_constraints,
-                                         self_and_interface));
+      llvm::append_range(
+          impls, llvm::map_range(
+                     declared_facet_type
+                         .Only<SemIR::DeclaredFacetType::ExtendsInterface>(),
+                     extends_interface));
     }
     llvm::append_range(
-        impls, llvm::map_range(declared_facet_type.self_impls_constraints,
-                               self_and_interface));
+        impls,
+        llvm::map_range(declared_facet_type
+                            .Only<SemIR::DeclaredFacetType::ImplsInterface>(),
+                        impls_interface));
     llvm::append_range(
-        impls, llvm::map_range(declared_facet_type.type_impls_interfaces,
-                               type_and_interface));
+        impls, llvm::map_range(
+                   declared_facet_type
+                       .Only<SemIR::DeclaredFacetType::TypeImplsInterface>(),
+                   type_and_interface));
     if (facet_type_extends) {
       auto rewrite_as_constants =
           [&](auto rewrite) -> IdentifiedFacetType::Rewrite {
@@ -1131,8 +1155,10 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
                 context.constant_values().Get(rewrite.rhs_id)};
       };
       llvm::append_range(
-          rewrites, llvm::map_range(declared_facet_type.rewrite_constraints,
-                                    rewrite_as_constants));
+          rewrites,
+          llvm::map_range(
+              declared_facet_type.Only<SemIR::DeclaredFacetType::Rewrite>(),
+              rewrite_as_constants));
     } else {
       auto rewrite_as_constants =
           [&](auto rewrite) -> IdentifiedFacetType::Equivalent {
@@ -1140,21 +1166,36 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
                 context.constant_values().Get(rewrite.rhs_id)};
       };
       llvm::append_range(
-          equivalents, llvm::map_range(declared_facet_type.rewrite_constraints,
-                                       rewrite_as_constants));
+          equivalents,
+          llvm::map_range(
+              declared_facet_type.Only<SemIR::DeclaredFacetType::Rewrite>(),
+              rewrite_as_constants));
     }
     // TODO: Store equivalent constraints from the `declared_facet_type` once
     // they exist.
 
-    if (declared_facet_type.extend_named_constraints.empty() &&
-        declared_facet_type.self_impls_named_constraints.empty() &&
-        declared_facet_type.type_impls_named_constraints.empty()) {
+    auto extend_named_constraints =
+        declared_facet_type
+            .Only<SemIR::DeclaredFacetType::ExtendsNamedConstraint>();
+    auto self_impls_named_constraints =
+        declared_facet_type
+            .Only<SemIR::DeclaredFacetType::ImplsNamedConstraint>();
+    auto type_impls_named_constraints =
+        declared_facet_type
+            .Only<SemIR::DeclaredFacetType::TypeImplsNamedConstraint>();
+
+    auto range_empty = [](auto&& range) {
+      return range.begin() == range.end();
+    };
+    if (range_empty(extend_named_constraints) &&
+        range_empty(self_impls_named_constraints) &&
+        range_empty(type_impls_named_constraints)) {
       continue;
     }
 
-    for (auto extends : declared_facet_type.extend_named_constraints) {
-      const auto& constraint =
-          context.named_constraints().Get(extends.named_constraint_id);
+    for (auto extends : extend_named_constraints) {
+      const auto& constraint = context.named_constraints().Get(
+          extends.specific_named_constraint.named_constraint_id);
 
       llvm::ArrayRef<SemIR::RequireImplsId> require_impls_ids;
       if (constraint.is_complete()) {
@@ -1164,18 +1205,19 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
         partially_identified = true;
         if (constraint.is_being_defined()) {
           require_impls_ids = context.require_impls_stack().PeekForScope(
-              extends.named_constraint_id);
+              extends.specific_named_constraint.named_constraint_id);
         } else {
           continue;
         }
       } else {
-        *incomplete = extends.named_constraint_id;
+        *incomplete = extends.specific_named_constraint.named_constraint_id;
         return IdentifiedFacetTypeId::None;
       }
 
       auto constraint_with_self_specific_id = MakeSpecificWithInnerSelf(
           context, loc_id, constraint.generic_id,
-          constraint.generic_with_self_id, extends.specific_id, self_const_id);
+          constraint.generic_with_self_id,
+          extends.specific_named_constraint.specific_id, self_const_id);
       if (context.specifics().HasError(constraint_with_self_specific_id)) {
         return IdentifiedFacetTypeId::None;
       }
@@ -1207,9 +1249,9 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
       }
     }
 
-    for (auto impls : declared_facet_type.self_impls_named_constraints) {
-      const auto& constraint =
-          context.named_constraints().Get(impls.named_constraint_id);
+    for (auto impls : self_impls_named_constraints) {
+      const auto& constraint = context.named_constraints().Get(
+          impls.specific_named_constraint.named_constraint_id);
 
       llvm::ArrayRef<SemIR::RequireImplsId> require_impls_ids;
       if (constraint.is_complete()) {
@@ -1219,18 +1261,19 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
         partially_identified = true;
         if (constraint.is_being_defined()) {
           require_impls_ids = context.require_impls_stack().PeekForScope(
-              impls.named_constraint_id);
+              impls.specific_named_constraint.named_constraint_id);
         } else {
           continue;
         }
       } else {
-        *incomplete = impls.named_constraint_id;
+        *incomplete = impls.specific_named_constraint.named_constraint_id;
         return IdentifiedFacetTypeId::None;
       }
 
       auto constraint_with_self_specific_id = MakeSpecificWithInnerSelf(
           context, loc_id, constraint.generic_id,
-          constraint.generic_with_self_id, impls.specific_id, self_const_id);
+          constraint.generic_with_self_id,
+          impls.specific_named_constraint.specific_id, self_const_id);
       if (context.specifics().HasError(constraint_with_self_specific_id)) {
         return IdentifiedFacetTypeId::None;
       }
@@ -1261,8 +1304,7 @@ static auto IdentifyFacetType(Context& context, SemIR::LocId loc_id,
       }
     }
 
-    for (const auto& type_impls :
-         declared_facet_type.type_impls_named_constraints) {
+    for (const auto& type_impls : type_impls_named_constraints) {
       auto [self_type_inst_id, impls] = type_impls;
       const auto& constraint =
           context.named_constraints().Get(impls.named_constraint_id);

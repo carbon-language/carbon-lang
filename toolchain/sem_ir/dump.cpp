@@ -295,38 +295,72 @@ LLVM_DUMP_METHOD auto Dump(const File& file,
   const auto& facet_type =
       file.declared_facet_types().Get(declared_facet_type_id);
   out << ": " << facet_type;
-  for (auto impls : facet_type.extend_constraints) {
-    out << "\n  - " << DumpInterfaceSummary(file, impls.interface_id);
-    if (impls.specific_id.has_value()) {
-      out << "; " << DumpSpecificSummary(file, impls.specific_id);
+  for (auto c : facet_type.constraints) {
+    CARBON_KIND_SWITCH(c) {
+      case CARBON_KIND(DeclaredFacetType::ExtendsInterface i): {
+        auto si = i.specific_interface;
+        out << "\n  - .Self";
+        out << "\n    extends " << DumpInterfaceSummary(file, si.interface_id);
+        if (si.specific_id.has_value()) {
+          out << "; " << DumpSpecificSummary(file, si.specific_id);
+        }
+        break;
+      }
+      case CARBON_KIND(DeclaredFacetType::ImplsInterface i): {
+        auto si = i.specific_interface;
+        out << "\n  - .Self";
+        out << "\n    impls " << DumpInterfaceSummary(file, si.interface_id);
+        if (si.specific_id.has_value()) {
+          out << "; " << DumpSpecificSummary(file, si.specific_id);
+        }
+        break;
+      }
+      case CARBON_KIND(DeclaredFacetType::ExtendsNamedConstraint c): {
+        auto sc = c.specific_named_constraint;
+        out << "\n  - .Self";
+        out << "\n    extends "
+            << DumpNamedConstraintSummary(file, sc.named_constraint_id);
+        if (sc.specific_id.has_value()) {
+          out << "; " << DumpSpecificSummary(file, sc.specific_id);
+        }
+        break;
+      }
+      case CARBON_KIND(DeclaredFacetType::ImplsNamedConstraint c): {
+        auto sc = c.specific_named_constraint;
+        out << "\n  - .Self";
+        out << "\n    impls "
+            << DumpNamedConstraintSummary(file, sc.named_constraint_id);
+        if (sc.specific_id.has_value()) {
+          out << "; " << DumpSpecificSummary(file, sc.specific_id);
+        }
+        break;
+      }
+      case CARBON_KIND(DeclaredFacetType::TypeImplsInterface t): {
+        auto si = t.specific_interface;
+        out << "\n  - " << DumpInstSummary(file, t.self_type);
+        out << "\n    impls " << DumpInterfaceSummary(file, si.interface_id);
+        if (si.specific_id.has_value()) {
+          out << "; " << DumpSpecificSummary(file, si.specific_id);
+        }
+        break;
+      }
+      case CARBON_KIND(DeclaredFacetType::TypeImplsNamedConstraint t): {
+        auto sc = t.specific_named_constraint;
+        out << "\n  - " << DumpInstSummary(file, t.self_type);
+        out << "\n    impls "
+            << DumpNamedConstraintSummary(file, sc.named_constraint_id);
+        if (sc.specific_id.has_value()) {
+          out << "; " << DumpSpecificSummary(file, sc.specific_id);
+        }
+        break;
+      }
+      case CARBON_KIND(DeclaredFacetType::Rewrite r): {
+        out << "\n  - rewrite";
+        out << "\n    " << DumpInstSummary(file, r.lhs_id);
+        out << "\n    " << DumpInstSummary(file, r.rhs_id);
+        break;
+      }
     }
-    out << " (extend)";
-  }
-  for (auto impls : facet_type.self_impls_constraints) {
-    out << "\n  - " << DumpInterfaceSummary(file, impls.interface_id);
-    if (impls.specific_id.has_value()) {
-      out << "; " << DumpSpecificSummary(file, impls.specific_id);
-    }
-  }
-  for (auto impls : facet_type.extend_named_constraints) {
-    out << "\n  - "
-        << DumpNamedConstraintSummary(file, impls.named_constraint_id);
-    if (impls.specific_id.has_value()) {
-      out << "; " << DumpSpecificSummary(file, impls.specific_id);
-    }
-    out << " (extend)";
-  }
-  for (auto impls : facet_type.self_impls_named_constraints) {
-    out << "\n  - "
-        << DumpNamedConstraintSummary(file, impls.named_constraint_id);
-    if (impls.specific_id.has_value()) {
-      out << "; " << DumpSpecificSummary(file, impls.specific_id);
-    }
-  }
-  for (auto rewrite : facet_type.rewrite_constraints) {
-    out << "\n"
-        << "  - " << DumpInstSummary(file, rewrite.lhs_id) << "\n"
-        << "  - " << DumpInstSummary(file, rewrite.rhs_id);
   }
   return out.TakeStr();
 }
