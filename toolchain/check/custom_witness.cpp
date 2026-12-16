@@ -585,7 +585,8 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
   }
 }
 
-// Calls `Core.StaticDestroy(self.<field>)` for each struct field.
+// Calls `Core.StaticDestroy` on each struct field with non-trivial destruction
+// in reverse order of declaration.
 static auto DestroyStructFields(
     Context& context, SemIR::LocId loc_id, SemIR::InstId callee_self_param_id,
     llvm::ArrayRef<SemIR::StructTypeField> struct_fields) -> void {
