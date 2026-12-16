@@ -2064,7 +2064,7 @@ class B {
   }
 }
 
-// --- fail_todo_cpp_friend_type_param_for_generic_class.carbon
+// --- cpp_friend_type_param_for_generic_class.carbon
 library "[[@TEST_NAME]]";
 import Cpp library "cpp_friend_type_param.h";
 
@@ -2072,17 +2072,6 @@ class C {}
 
 class B(T: type) {
   fn G() {
-    // CHECK:STDERR:        ╭─┤ fail_todo_cpp_friend_type_param_for_generic_class.carbon:[[@LINE+11]]:5
-    // CHECK:STDERR: ->     │     Cpp.A(Self).F();
-    // CHECK:STDERR:        ·     ━━━━━━┳━━━━━━
-    // CHECK:STDERR:        ·           ┗━━┫ error: cannot access private member `F` of type `Cpp.A`
-    // CHECK:STDERR:        ·              ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ┆
-    // CHECK:STDERR:        │   B(C).G();
-    // CHECK:STDERR:        ·   ───┬──
-    // CHECK:STDERR:        ·      ╰──┤ in monomorphization of `G()` here [ResolvingSpecificHere]
-    // CHECK:STDERR:        ╰────
-    // CHECK:STDERR:
     Cpp.A(Self).F();
   }
 }
@@ -2091,7 +2080,7 @@ fn H() {
   B(C).G();
 }
 
-// --- fail_todo_cpp_friend_type_param_for_generic_method.carbon
+// --- cpp_friend_type_param_for_generic_method.carbon
 library "[[@TEST_NAME]]";
 import Cpp library "cpp_friend_type_param.h";
 
@@ -2100,17 +2089,6 @@ class D {}
 
 class B(T: type) {
   fn G(generic _: type) {
-    // CHECK:STDERR:        ╭─┤ fail_todo_cpp_friend_type_param_for_generic_method.carbon:[[@LINE+11]]:5
-    // CHECK:STDERR: ->     │     Cpp.A(Self).F();
-    // CHECK:STDERR:        ·     ━━━━━━┳━━━━━━
-    // CHECK:STDERR:        ·           ┗━━┫ error: cannot access private member `F` of type `Cpp.A`
-    // CHECK:STDERR:        ·              ┃        [ClassInvalidMemberAccess]
-    // CHECK:STDERR:        ┆
-    // CHECK:STDERR:        │   B(C).G(D);
-    // CHECK:STDERR:        ·   ───┬──
-    // CHECK:STDERR:        ·      ╰──┤ in monomorphization of `G(D)` here [ResolvingSpecificHere]
-    // CHECK:STDERR:        ╰────
-    // CHECK:STDERR:
     Cpp.A(Self).F();
   }
 }
@@ -2149,7 +2127,7 @@ fn H() {
   B(C).G(D);
 }
 
-// --- fail_todo_cpp_friend_type_param_for_enclosing_generic_class.carbon
+// --- cpp_friend_type_param_for_enclosing_generic_class.carbon
 library "[[@TEST_NAME]]";
 import Cpp library "cpp_friend_type_param.h";
 
@@ -2158,17 +2136,6 @@ class C {}
 class Outer(T: type) {
   class Inner {
     fn G() {
-      // CHECK:STDERR:        ╭─┤ fail_todo_cpp_friend_type_param_for_enclosing_generic_class.carbon:[[@LINE+11]]:7
-      // CHECK:STDERR: ->     │       Cpp.A(Outer(T)).F();
-      // CHECK:STDERR:        ·       ━━━━━━━━┳━━━━━━━━
-      // CHECK:STDERR:        ·               ┗━━┫ error: cannot access private member `F` of type `Cpp.A`
-      // CHECK:STDERR:        ·                  ┃        [ClassInvalidMemberAccess]
-      // CHECK:STDERR:        ┆
-      // CHECK:STDERR:        │   Outer(C).Inner.G();
-      // CHECK:STDERR:        ·   ────────┬───────
-      // CHECK:STDERR:        ·           ╰──┤ in monomorphization of `G()` here [ResolvingSpecificHere]
-      // CHECK:STDERR:        ╰────
-      // CHECK:STDERR:
       Cpp.A(Outer(T)).F();
     }
   }

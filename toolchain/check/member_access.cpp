@@ -103,19 +103,54 @@ static auto IsInstanceType(Context& context, SemIR::TypeId type_id) -> bool {
   return false;
 }
 
-// Returns whether `class_info` lists `access_inst_id` as a friend.
+// Returns whether `class_info` lists `access_inst_id` as a friend. When
+// `access_specific_id` has a value, also returns true if `class_info` lists a
+// matching specific `ClassType` for `access_inst_id` as a friend.
 static auto IsFriendScope(const SemIR::File& sem_ir,
                           const SemIR::Class& class_info,
-                          SemIR::InstId access_inst_id) -> bool {
-  return class_info.friend_scopes.Contains(
-      sem_ir.constant_values().Get(access_inst_id));
+                          SemIR::InstId access_inst_id,
+                          SemIR::SpecificId access_specific_id) -> bool {
+  if (class_info.friend_scopes.Contains(
+          sem_ir.constant_values().Get(access_inst_id))) {
+    return true;
+  }
+  if (!access_specific_id.has_value()) {
+    return false;
+  }
+  auto access_class_decl =
+      sem_ir.insts().TryGetAs<SemIR::ClassDecl>(access_inst_id);
+  if (!access_class_decl) {
+    return false;
+  }
+  auto access_args = sem_ir.inst_blocks().Get(
+      sem_ir.specifics().Get(access_specific_id).args_id);
+  // Scan `friend_scopes` directly instead of forming a `ClassType` for lookup
+  // to avoid unnecessarily mutating SemIR.
+  for (auto friend_const_id : class_info.friend_scopes.entries()) {
+    auto friend_class_type =
+        sem_ir.constant_values().TryGetInstAs<SemIR::ClassType>(
+            friend_const_id);
+    if (!friend_class_type ||
+        friend_class_type->class_id != access_class_decl->class_id) {
+      continue;
+    }
+    // A non-generic `ClassType` for the same class would have matched
+    // `Contains` above. Enclosing class bindings form a prefix of
+    // `access_specific_id`'s bindings, so match only the prefix.
+    auto friend_args = sem_ir.inst_blocks().Get(
+        sem_ir.specifics().Get(friend_class_type->specific_id).args_id);
+    CARBON_CHECK(friend_args.size() <= access_args.size());
+    if (friend_args == access_args.take_front(friend_args.size())) {
+      return true;
+    }
+  }
+  return false;
 }
 
 auto GetHighestAllowedAccess(Context& context,
                              SemIR::ConstantId name_scope_const_id)
     -> SemIR::AccessKind {
-  SemIR::NameScopeId access_context_scope_id =
-      context.access_context().scope_id;
+  auto [access_context_scope_id, access_specific_id] = context.access_context();
   if (!access_context_scope_id.has_value()) {
     return SemIR::AccessKind::Public;
   }
@@ -146,7 +181,8 @@ auto GetHighestAllowedAccess(Context& context,
         return SemIR::AccessKind::Private;
       }
       const auto& scope = context.name_scopes().Get(access_context_scope_id);
-      if (IsFriendScope(context.sem_ir(), class_info, scope.inst_id())) {
+      if (IsFriendScope(context.sem_ir(), class_info, scope.inst_id(),
+                        access_specific_id)) {
         return SemIR::AccessKind::Private;
       }
       access_context_scope_id = scope.parent_scope_id();
