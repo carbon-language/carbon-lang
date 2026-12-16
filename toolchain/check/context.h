@@ -385,10 +385,12 @@ class Context {
 
   auto core_identifiers() -> CoreIdentifierCache& { return core_identifiers_; }
 
-  // Scope for querying member access. For example, when checking a class
-  // method, `scope_id` is that method's class scope.
+  // Scope and specific for querying member access. For example, when checking
+  // a class method, `scope_id` is that method's class scope, and during
+  // monomorphization `specific_id` is the specific being evaluated.
   struct AccessContext {
     SemIR::NameScopeId scope_id;
+    SemIR::SpecificId specific_id = SemIR::SpecificId::None;
 
     auto operator==(const AccessContext&) const -> bool = default;
   };
