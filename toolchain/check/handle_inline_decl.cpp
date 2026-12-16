@@ -8,6 +8,7 @@
 #include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/modifiers.h"
 #include "toolchain/lex/token_kind.h"
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/parse/typed_nodes.h"
@@ -15,14 +16,20 @@
 
 namespace Carbon::Check {
 
-auto HandleParseNode(Context& /*context*/,
-                     Parse::InlineIntroducerId /*node_id*/) -> bool {
+auto HandleParseNode(Context& context, Parse::InlineIntroducerId /*node_id*/)
+    -> bool {
+  // Optional modifiers follow.
+  context.decl_introducer_state_stack().Push<Lex::TokenKind::Inline>();
   return true;
 }
 
 auto HandleParseNode(Context& context, Parse::InlineCppDeclId node_id) -> bool {
   auto body_id = context.node_stack()
                      .PopForSoloNodeId<Parse::NodeKind::InlineImportBody>();
+
+  auto introducer =
+      context.decl_introducer_state_stack().Pop<Lex::TokenKind::Inline>();
+  LimitModifiersOnDecl(context, introducer, KeywordModifierSet::None);
 
   // If there are no Cpp imports prior to this point, the `Cpp` expression after
   // `import` will have already produced an error.

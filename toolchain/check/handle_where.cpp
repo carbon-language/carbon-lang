@@ -11,6 +11,7 @@
 #include "toolchain/check/identified_facet_type.h"
 #include "toolchain/check/impl.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/modifiers.h"
 #include "toolchain/check/period_self.h"
 #include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
@@ -593,6 +594,8 @@ auto HandleParseNode(Context& context,
   }
 
   context.node_stack().Push(node_id, scope_inst_id);
+  // Optional modifiers follow.
+  context.decl_introducer_state_stack().Push<Lex::TokenKind::Where>();
   return true;
 }
 
@@ -607,6 +610,9 @@ auto HandleParseNode(Context& context, Parse::WhereAssignmentDeclId node_id)
   auto lhs_name_id =
       context.node_stack()
           .Pop<Parse::NodeKind::IdentifierNameNotBeforeSignature>();
+  auto introducer =
+      context.decl_introducer_state_stack().Pop<Lex::TokenKind::Where>();
+  LimitModifiersOnDecl(context, introducer, KeywordModifierSet::None);
   auto scope_inst_id =
       context.node_stack().Pop<Parse::NodeKind::WhereAssignmentIntroducer>();
   if (scope_inst_id == SemIR::ErrorInst::InstId) {

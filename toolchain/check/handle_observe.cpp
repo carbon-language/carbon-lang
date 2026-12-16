@@ -9,6 +9,7 @@
 #include "toolchain/check/generic.h"
 #include "toolchain/check/handle.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/modifiers.h"
 #include "toolchain/check/type.h"
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/parse/node_kind.h"
@@ -34,6 +35,8 @@ auto HandleParseNode(Context& context, Parse::ObserveIntroducerId node_id)
   context.args_type_info_stack().Push();
 
   context.node_stack().Push(node_id, scope_inst_id);
+  // Optional modifiers follow.
+  context.decl_introducer_state_stack().Push<Lex::TokenKind::Observe>();
   return true;
 }
 
@@ -96,6 +99,9 @@ auto HandleParseNode(Context& context, Parse::ObserveImplsId node_id) -> bool {
 
 auto HandleParseNode(Context& context, Parse::ObserveDeclId node_id) -> bool {
   context.node_stack().PopAndIgnore();
+  auto introducer =
+      context.decl_introducer_state_stack().Pop<Lex::TokenKind::Observe>();
+  LimitModifiersOnDecl(context, introducer, KeywordModifierSet::None);
   auto scope_inst_id =
       context.node_stack().Pop<Parse::NodeKind::ObserveIntroducer>();
   auto operations_id = context.args_type_info_stack().Pop();

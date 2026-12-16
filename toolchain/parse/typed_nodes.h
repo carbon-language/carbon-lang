@@ -262,6 +262,7 @@ struct InlineCppDecl {
       {.category = NodeCategory::Decl, .bracketed_by = InlineIntroducer::Kind});
 
   InlineIntroducerId introducer;
+  llvm::SmallVector<AnyModifierId> modifiers;
   CppNameExprId cpp_name;
   InlineImportBodyId body;
   Lex::SemiTokenIndex token;
@@ -1513,6 +1514,7 @@ struct WhereAssignmentDecl {
       {.category = NodeCategory::Decl,
        .bracketed_by = WhereAssignmentIntroducer::Kind});
   WhereAssignmentIntroducerId introducer;
+  llvm::SmallVector<AnyModifierId> modifiers;
   IdentifierNameNotBeforeSignatureId lhs;
   WhereAssignmentOperatorId op;
   AnyExprId rhs;
@@ -1770,6 +1772,7 @@ struct FriendDecl {
       {.category = NodeCategory::Decl, .bracketed_by = FriendIntroducer::Kind});
 
   FriendIntroducerId introducer;
+  llvm::SmallVector<AnyModifierId> modifiers;
 
   // TODO: figure out the more general syntax for the name part of a friend
   // declaration.
