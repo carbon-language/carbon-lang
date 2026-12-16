@@ -231,7 +231,7 @@ class A {}
 class B {}
 
 class C(T: type) {
-  fn C(unused x: T) -> package.C(A) {
+  fn C(_: T) -> package.C(A) {
     return {};
   }
 }
@@ -279,13 +279,13 @@ class B {}
 
 class C(T: type) {
   // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_constructor_additional_generic_param.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   fn C[U: type](unused x: U) -> Self {
-  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR: ->     │   fn C[U: type](_: U) -> Self {
+  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·         ┗━━┫ error: semantics TODO: `support exporting generic member functions`
   // CHECK:STDERR:        ·            ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  fn C[U: type](unused x: U) -> Self {
+  fn C[U: type](_: U) -> Self {
     return {};
   }
 }
