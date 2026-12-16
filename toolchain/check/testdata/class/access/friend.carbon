@@ -253,6 +253,8 @@ class B {
 library "[[@TEST_NAME]]";
 
 class A {}
+// This has a `template` parameter so that the access check happens during
+// monomorphization.
 class B(template T: type);
 
 class C(template T: type) {
@@ -275,6 +277,8 @@ fn H() {
 library "[[@TEST_NAME]]";
 
 class A {}
+// This has a `template` parameter so that the access check happens during
+// monomorphization.
 class B(template T: type);
 
 class C(template T: type) {
