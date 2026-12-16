@@ -23,7 +23,11 @@ fn Test(generic N: Core.FloatLiteral) -> Expect(N) { return {}; }
 //@dump-sem-ir-begin
 let v1: Core.FloatLiteral = Add(0x1.0000000000, 100.0);
 let v2: Core.FloatLiteral = Add(0x1000.0p10, 0x1.0p10);
+let v3: Core.FloatLiteral = Add(1.0e1000000000, 1.0e1000000000);
+let v4: Core.FloatLiteral = Add(0x1.0p-2147483644, 0x1.0p-2147483644);
 //@dump-sem-ir-end
+
+fn Negate(a: Core.FloatLiteral) -> Core.FloatLiteral = "float.negate";
 
 fn F() {
     Test(Add(1.0, 1.0)) as Expect(2.0);
@@ -33,6 +37,7 @@ fn F() {
     Test(Add(1.0e-20, 1.0e20)) as Expect(1.00000000000000000000000000000000000000001e20);
     Test(Add(1.0, 1.000000000000000000000000000000)) as Expect(2.0);
     Test(Add(0.922337203685477580, 0.0000000000000000001)) as Expect(0.9223372036854775801);
+    Test(Add(Add(819.1e3361, 1.0), Negate(819.1e3361))) as Expect(1.0);
 }
 
 // --- fail_too_large.carbon
@@ -51,6 +56,42 @@ fn F(){
      // CHECK:STDERR:        ╰────
      // CHECK:STDERR:
      Add(0x1.0p1024000000000, 0.0000000000000000001);
+     // CHECK:STDERR:        ╭─┤ fail_too_large.carbon:[[@LINE+8]]:6
+     // CHECK:STDERR: ->     │      Add(1.0e2147483647, 1.0);
+     // CHECK:STDERR:        ·      ┳━━━━━━━━━━━━━━━━━━━━━━━
+     // CHECK:STDERR:        ·      ┗━━┫ error: binary calculation `10*10^2147483646 + 10*10^-1` would exceed
+     // CHECK:STDERR:        ·         ┃        the maximum supported integer width of 8388608
+     // CHECK:STDERR:        ·         ┃        [CompileTimeFloatLiteralBinaryOperationOutOfRange]
+     // CHECK:STDERR:        ╰────
+     // CHECK:STDERR:
+     Add(1.0e2147483647, 1.0);
+     // CHECK:STDERR:        ╭─┤ fail_too_large.carbon:[[@LINE+8]]:6
+     // CHECK:STDERR: ->     │      Add(1.0e2000000000, 1.0e-2000000000);
+     // CHECK:STDERR:        ·      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     // CHECK:STDERR:        ·      ┗━━┫ error: binary calculation `10*10^1999999999 + 10*10^-2000000001` would
+     // CHECK:STDERR:        ·         ┃        exceed the maximum supported integer width of 8388608
+     // CHECK:STDERR:        ·         ┃        [CompileTimeFloatLiteralBinaryOperationOutOfRange]
+     // CHECK:STDERR:        ╰────
+     // CHECK:STDERR:
+     Add(1.0e2000000000, 1.0e-2000000000);
+     // CHECK:STDERR:        ╭─┤ fail_too_large.carbon:[[@LINE+8]]:6
+     // CHECK:STDERR: ->     │      Add(1.0e1000000000, 0x1.0p-1000000000);
+     // CHECK:STDERR:        ·      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+     // CHECK:STDERR:        ·      ┗━━┫ error: binary calculation `10*10^999999999 + 16*2^-1000000004` would
+     // CHECK:STDERR:        ·         ┃        exceed the maximum supported integer width of 8388608
+     // CHECK:STDERR:        ·         ┃        [CompileTimeFloatLiteralBinaryOperationOutOfRange]
+     // CHECK:STDERR:        ╰────
+     // CHECK:STDERR:
+     Add(1.0e1000000000, 0x1.0p-1000000000);
+     // CHECK:STDERR:        ╭─┤ fail_too_large.carbon:[[@LINE+8]]:6
+     // CHECK:STDERR: ->     │      Add(0x1.0p-2147483644, 1.0);
+     // CHECK:STDERR:        ·      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━
+     // CHECK:STDERR:        ·      ┗━━┫ error: binary calculation `16*2^-2147483648 + 10*10^-1` would exceed
+     // CHECK:STDERR:        ·         ┃        the maximum supported integer width of 8388608
+     // CHECK:STDERR:        ·         ┃        [CompileTimeFloatLiteralBinaryOperationOutOfRange]
+     // CHECK:STDERR:        ╰────
+     // CHECK:STDERR:
+     Add(0x1.0p-2147483644, 1.0);
 }
 
 // CHECK:STDOUT: --- float_literal_add.carbon = $float_literal_add
@@ -72,6 +113,14 @@ fn F(){
 // CHECK:STDOUT:   %float.846: Core.FloatLiteral = float_literal_value 65536p6 [concrete]
 // CHECK:STDOUT:   %float.333: Core.FloatLiteral = float_literal_value 16p6 [concrete]
 // CHECK:STDOUT:   %float.283: Core.FloatLiteral = float_literal_value 65552p6 [concrete]
+// CHECK:STDOUT:   %v3.patt: %pattern_type.dab = value_binding_pattern v3 [concrete]
+// CHECK:STDOUT:   %float.c4eac8.1: Core.FloatLiteral = float_literal_value 10e999999999 [concrete]
+// CHECK:STDOUT:   %float.c4eac8.2: Core.FloatLiteral = float_literal_value 10e999999999 [concrete]
+// CHECK:STDOUT:   %float.397: Core.FloatLiteral = float_literal_value 20e999999999 [concrete]
+// CHECK:STDOUT:   %v4.patt: %pattern_type.dab = value_binding_pattern v4 [concrete]
+// CHECK:STDOUT:   %float.c28fd7.1: Core.FloatLiteral = float_literal_value 16p-2147483648 [concrete]
+// CHECK:STDOUT:   %float.c28fd7.2: Core.FloatLiteral = float_literal_value 16p-2147483648 [concrete]
+// CHECK:STDOUT:   %float.f09: Core.FloatLiteral = float_literal_value 32p-2147483648 [concrete]
 // CHECK:STDOUT:   %TrivialDestroyImpl.type: type = facet_type <@TrivialDestroyImpl> [concrete]
 // CHECK:STDOUT:   %SubobjectDestroy.type: type = facet_type <@SubobjectDestroy> [concrete]
 // CHECK:STDOUT:   %DestroyImpl.type: type = facet_type <@DestroyImpl> [concrete]
@@ -113,6 +162,22 @@ fn F(){
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %v2.patt: %pattern_type.dab = value_binding_pattern v2 [concrete = constants.%v2.patt]
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %.loc13: type = splice_block %FloatLiteral.ref.loc13 [concrete = Core.FloatLiteral] {
+// CHECK:STDOUT:     %Core.ref.loc13: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
+// CHECK:STDOUT:     %FloatLiteral.ref.loc13: type = name_ref FloatLiteral, imports.%Core.FloatLiteral [concrete = Core.FloatLiteral]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %v3: Core.FloatLiteral = wrapper_binding v3, @__global_init.%.loc13_63.2
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %v3.patt: %pattern_type.dab = value_binding_pattern v3 [concrete = constants.%v3.patt]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %.loc14: type = splice_block %FloatLiteral.ref.loc14 [concrete = Core.FloatLiteral] {
+// CHECK:STDOUT:     %Core.ref.loc14: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
+// CHECK:STDOUT:     %FloatLiteral.ref.loc14: type = name_ref FloatLiteral, imports.%Core.FloatLiteral [concrete = Core.FloatLiteral]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %v4: Core.FloatLiteral = wrapper_binding v4, @__global_init.%.loc14_69.2
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %v4.patt: %pattern_type.dab = value_binding_pattern v4 [concrete = constants.%v4.patt]
+// CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {
@@ -129,6 +194,18 @@ fn F(){
 // CHECK:STDOUT:   %Add.call.loc12: init Core.FloatLiteral = call %Add.ref.loc12(%float.loc12_33, %float.loc12_46) [concrete = constants.%float.283]
 // CHECK:STDOUT:   %.loc12_54.1: Core.FloatLiteral = value_of_initializer %Add.call.loc12 [concrete = constants.%float.283]
 // CHECK:STDOUT:   %.loc12_54.2: Core.FloatLiteral = converted %Add.call.loc12, %.loc12_54.1 [concrete = constants.%float.283]
+// CHECK:STDOUT:   %Add.ref.loc13: %Add.type = name_ref Add, file.%Add.decl [concrete = constants.%Add]
+// CHECK:STDOUT:   %float.loc13_33: Core.FloatLiteral = float_literal_value 10e999999999 [concrete = constants.%float.c4eac8.1]
+// CHECK:STDOUT:   %float.loc13_49: Core.FloatLiteral = float_literal_value 10e999999999 [concrete = constants.%float.c4eac8.2]
+// CHECK:STDOUT:   %Add.call.loc13: init Core.FloatLiteral = call %Add.ref.loc13(%float.loc13_33, %float.loc13_49) [concrete = constants.%float.397]
+// CHECK:STDOUT:   %.loc13_63.1: Core.FloatLiteral = value_of_initializer %Add.call.loc13 [concrete = constants.%float.397]
+// CHECK:STDOUT:   %.loc13_63.2: Core.FloatLiteral = converted %Add.call.loc13, %.loc13_63.1 [concrete = constants.%float.397]
+// CHECK:STDOUT:   %Add.ref.loc14: %Add.type = name_ref Add, file.%Add.decl [concrete = constants.%Add]
+// CHECK:STDOUT:   %float.loc14_33: Core.FloatLiteral = float_literal_value 16p-2147483648 [concrete = constants.%float.c28fd7.1]
+// CHECK:STDOUT:   %float.loc14_52: Core.FloatLiteral = float_literal_value 16p-2147483648 [concrete = constants.%float.c28fd7.2]
+// CHECK:STDOUT:   %Add.call.loc14: init Core.FloatLiteral = call %Add.ref.loc14(%float.loc14_33, %float.loc14_52) [concrete = constants.%float.f09]
+// CHECK:STDOUT:   %.loc14_69.1: Core.FloatLiteral = value_of_initializer %Add.call.loc14 [concrete = constants.%float.f09]
+// CHECK:STDOUT:   %.loc14_69.2: Core.FloatLiteral = converted %Add.call.loc14, %.loc14_69.1 [concrete = constants.%float.f09]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

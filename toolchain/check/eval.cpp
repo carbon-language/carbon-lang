@@ -6,7 +6,9 @@
 
 #include <algorithm>
 #include <array>
-#include <cmath>
+#include <cstdint>
+#include <cstdlib>
+#include <limits>
 #include <optional>
 #include <utility>
 
@@ -2130,19 +2132,21 @@ static auto OverflowAdd(const llvm::APInt& lhs, const llvm::APInt& rhs)
 }
 
 struct FactoredExponent {
-  int twos = 0;
-  int fives = 0;
+  // Stored as 64-bit signed integers so differences and small multiples of
+  // 32-bit exponents cannot overflow.
+  int64_t twos = 0;
+  int64_t fives = 0;
 };
 
-// Decomposes Real's exponents into form 2^a * 5^b where a and b are 32-bit
-// ints. Returns nullopt if exponent is too large.
+// Decomposes Real's exponents into form 2^a * 5^b where a and b fit in 32-bit
+// signed integers. Returns nullopt if exponent is too large.
 static auto TryGetFactoredExponent(const Real& real)
     -> std::optional<FactoredExponent> {
   if (real.exponent.getSignificantBits() > 32) {
-    // Reject evaluation if we can't fit exponent into int.
+    // Reject evaluation if we can't fit exponent into int32_t.
     return std::nullopt;
   }
-  auto exponent = static_cast<int>(real.exponent.getZExtValue());
+  int64_t exponent = real.exponent.getSExtValue();
   return FactoredExponent{
       .twos = exponent,
       .fives = real.is_decimal ? exponent : 0,
@@ -2155,8 +2159,10 @@ static auto RecombineFactoredExponent(llvm::APInt mantissa,
     -> Real {
   CARBON_CHECK(exponent.fives == exponent.twos || exponent.fives == 0,
                "exponent must by dyadic or decadic");
+  CARBON_CHECK(exponent.twos >= std::numeric_limits<int32_t>::min() &&
+               exponent.twos <= std::numeric_limits<int32_t>::max());
   return {
-      .mantissa = mantissa,
+      .mantissa = std::move(mantissa),
       .exponent = llvm::APInt(32, exponent.twos, /*isSigned=*/true),
       .is_decimal = exponent.fives == exponent.twos,
   };
@@ -2176,11 +2182,11 @@ static auto FindCommonExponent(FactoredExponent lhs, FactoredExponent rhs)
   // If both lhs and rhs have positive 5^n factor, we can convert to dyadic or
   // decadic real. Choose the one that minimizes mantissa size.
   // Assume x * 5^n requires 3n bits and x * 2^n requires n bits.
-  int factor_diff = std::abs(min_factors.fives - min_factors.twos);
-  int decadic_bits =
+  int64_t factor_diff = std::abs(min_factors.fives - min_factors.twos);
+  int64_t decadic_bits =
       min_factors.fives > min_factors.twos ? 3 * factor_diff : factor_diff;
   if (min_factors.fives >= 0) {
-    int dyadic_bits = 3 * min_factors.fives;
+    int64_t dyadic_bits = 3 * min_factors.fives;
     if (dyadic_bits < decadic_bits) {
       // Result will be (likely) smaller if stored as dyadic real.
       return {
@@ -2190,7 +2196,7 @@ static auto FindCommonExponent(FactoredExponent lhs, FactoredExponent rhs)
     }
   }
 
-  int min_exponent = std::min(min_factors.fives, min_factors.twos);
+  int64_t min_exponent = std::min(min_factors.fives, min_factors.twos);
   return {
       .twos = min_exponent,
       .fives = min_exponent,
@@ -2207,11 +2213,24 @@ static auto ComputeExponentDelta(const FactoredExponent& lhs,
   };
 }
 
-// Estimates additional bits required to apply exponent to an APInt.
-static auto EstimateBitsForExponent(const FactoredExponent& exponent) -> int {
+// Estimates an upper bound on the additional bits required to apply exponent to
+// an APInt.
+static auto EstimateBitsForExponent(const FactoredExponent& exponent)
+    -> uint64_t {
   CARBON_CHECK(exponent.twos >= 0 && exponent.fives >= 0);
-  return static_cast<int>(std::ceil(std::log2f(5) * exponent.fives)) +
-         exponent.twos;
+  // 5^n requires ceil(n * log2(5)) bits, where log2(5) ~= 2.321928094887...
+  // Use a rational upper bound so we never underestimate the required width.
+  constexpr uint64_t Log2Of5Numer = 23'219'281;
+  constexpr uint64_t Log2Of5Denom = 10'000'000;
+  uint64_t fives = static_cast<uint64_t>(exponent.fives);
+  uint64_t twos = static_cast<uint64_t>(exponent.twos);
+  CARBON_CHECK(fives <=
+               (std::numeric_limits<uint64_t>::max() - (Log2Of5Denom - 1)) /
+                   Log2Of5Numer);
+  uint64_t fives_bits =
+      (fives * Log2Of5Numer + (Log2Of5Denom - 1)) / Log2Of5Denom;
+  CARBON_CHECK(fives_bits <= std::numeric_limits<uint64_t>::max() - twos);
+  return fives_bits + twos;
 }
 
 // Multiplies factored exponent with provided APInt sign, result is sign
@@ -2220,9 +2239,10 @@ static auto ApplyFactoredExponent(const FactoredExponent& exponent,
                                   const llvm::APInt& mantissa,
                                   unsigned bit_width) -> llvm::APInt {
   CARBON_CHECK(exponent.twos >= 0 && exponent.fives >= 0);
+  CARBON_CHECK(static_cast<uint64_t>(exponent.twos) < bit_width);
   auto result = mantissa.sextOrTrunc(bit_width);
   if (exponent.twos > 0) {
-    result <<= exponent.twos;
+    result <<= static_cast<unsigned>(exponent.twos);
   }
   if (exponent.fives > 0) {
     result *= llvm::APIntOps::pow(llvm::APInt(bit_width, 5), exponent.fives);
@@ -2255,17 +2275,18 @@ static auto TryAddRealLiterals(const Real& lhs, const Real& rhs)
 
   // Assume no overflow during addition, OverflowAdd will grow final result if
   // necessary.
-  auto bit_width = std::max({
+  uint64_t required_bit_width = std::max({
       lhs.mantissa.getSignificantBits() +
           EstimateBitsForExponent(lhs_exponent_delta),
       rhs.mantissa.getSignificantBits() +
           EstimateBitsForExponent(rhs_exponent_delta),
-      static_cast<unsigned>(IntStore::MinAPWidth),
+      static_cast<uint64_t>(IntStore::MinAPWidth),
   });
-  if (bit_width > IntStore::MaxIntWidth) {
+  if (required_bit_width > IntStore::MaxIntWidth) {
     // Mantissa is too big.
     return std::nullopt;
   }
+  unsigned bit_width = static_cast<unsigned>(required_bit_width);
 
   auto lhs_mantissa =
       ApplyFactoredExponent(lhs_exponent_delta, lhs.mantissa, bit_width);
