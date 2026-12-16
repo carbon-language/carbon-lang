@@ -269,14 +269,16 @@ auto EvalConstantInst(Context& context, SemIR::ImplSelfWitness inst)
   return ConstantEvalResult::NewSamePhase(inst);
 }
 
-auto EvalConstantInst(Context& context, SemIR::RewriteTargetPayload inst)
+auto EvalConstantInst(Context& context, SemIR::RewriteTarget inst)
     -> ConstantEvalResult {
+  auto args = context.bundles().Get(inst.args_id);
   // Canonicalize the self in the same way as LookupImplWitness so that we can
   // compare them.
-  inst.query_self_inst_id = context.constant_values().GetInstId(
+  args.query_self_inst_id = context.constant_values().GetInstId(
       GetCanonicalQuerySelfForLookupImplWitness(
-          context, context.constant_values().Get(inst.query_self_inst_id),
+          context, context.constant_values().Get(args.query_self_inst_id),
           nullptr));
+  inst.args_id = context.bundles().AddCanonical(args);
   return ConstantEvalResult::NewSamePhase(inst);
 }
 
@@ -350,9 +352,7 @@ static auto TryFindValueInRewriteConstraints(
       continue;
     }
 
-    auto rewrite_lhs_payload =
-        context.insts().GetAs<SemIR::RewriteTargetPayload>(
-            rewrite_lhs_access->payload_id);
+    auto rewrite_lhs_args = context.bundles().Get(rewrite_lhs_access->args_id);
 
     // The LHS of a rewrite can be an arbitrary type. For example:
     // ```
@@ -388,7 +388,7 @@ static auto TryFindValueInRewriteConstraints(
     // ImplWitnessAccess. But we should also be searching facets in the specific
     // interfaces that would be part of the type structure. That is, we should
     // match the search in `CollectFacetWitnessSources()`.
-    auto rewrite_lhs_self = rewrite_lhs_payload.query_self_inst_id;
+    auto rewrite_lhs_self = rewrite_lhs_args.query_self_inst_id;
     bool mismatching_qualifier = false;
     for (auto qualifier : access_qualifiers) {
       auto rewrite_lhs_access =
@@ -429,7 +429,7 @@ static auto TryFindValueInRewriteConstraints(
     auto rewrite_lhs_interface = EvaluateIdentifiedWitnesses(
         context, loc_id,
         context.specific_interfaces().Get(
-            rewrite_lhs_payload.query_specific_interface_id));
+            rewrite_lhs_args.query_specific_interface_id));
 
     if (rewrite_lhs_interface !=
         context.specific_interfaces().Get(specific_interface_id)) {

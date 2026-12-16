@@ -1384,11 +1384,10 @@ class Stringifier {
   }
 
   auto StringifyInst(InstId /*inst_id*/, RewriteTarget inst) -> void {
-    auto payload =
-        sem_ir_->insts().GetAs<RewriteTargetPayload>(inst.payload_id);
+    auto args = sem_ir_->bundles().Get(inst.args_id);
 
     auto specific_interface =
-        sem_ir_->specific_interfaces().Get(payload.query_specific_interface_id);
+        sem_ir_->specific_interfaces().Get(args.query_specific_interface_id);
 
     const auto& interface =
         sem_ir_->interfaces().Get(specific_interface.interface_id);
@@ -1414,13 +1413,13 @@ class Stringifier {
 
     bool is_period_self = false;
     if (auto sym_name = sem_ir_->insts().TryGetAs<SymbolicBinding>(
-            payload.query_self_inst_id)) {
+            args.query_self_inst_id)) {
       auto name_id =
           sem_ir_->entity_names().Get(sym_name->entity_name_id).name_id;
       is_period_self = (name_id == NameId::PeriodSelf);
     }
     if (!is_period_self) {
-      step_stack_->PushInstId(payload.query_self_inst_id);
+      step_stack_->PushInstId(args.query_self_inst_id);
     }
   }
 
