@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <array>
+#include <type_traits>
 
 #include "toolchain/base/index_base.h"
 #include "toolchain/lex/token_index.h"
@@ -137,17 +138,67 @@ inline constexpr bool IsNodeIdForKind = false;
 template <const NodeKind& K>
 inline constexpr bool IsNodeIdForKind<NodeIdForKind<K>> = true;
 
+template <typename T>
+inline constexpr bool IsNodeIdInCategory = false;
+template <NodeCategory::RawEnumType Category>
+inline constexpr bool IsNodeIdInCategory<NodeIdInCategory<Category>> = true;
+
 // Specialized below, after `NodeIdOneOf` is defined.
 template <typename T>
 inline constexpr bool IsNodeIdOneOf = false;
 }  // namespace Internal
 
 // The node kinds that `T` can refer to, as a static array of
-// `NodeKind::RawEnumType`. `T` can be a typed node, `NodeIdForKind`, or
-// `NodeIdOneOf`.
+// `NodeKind::RawEnumType`. `T` can be a typed node, `NodeIdForKind`,
+// `NodeIdInCategory`, or `NodeIdOneOf`.
+//
+// For a `NodeIdInCategory`, this depends on the typed node definitions, so it
+// can only be used after typed_nodes.h is included.
 template <typename T>
 inline constexpr auto NodeIdKinds =
     std::array<NodeKind::RawEnumType, 1>{T::Kind};
+
+namespace Internal {
+// Returns whether the typed node for `IdT` has a category that overlaps with
+// `Category`. `IdT` is a template parameter so that the `NodeForId` lookup is
+// deferred until this is instantiated, which must be after the typed nodes are
+// defined.
+template <NodeCategory::RawEnumType Category, typename IdT>
+constexpr auto IsInCategory() -> bool {
+  constexpr bool HasTypedNode = requires { sizeof(NodeForId<IdT>); };
+  static_assert(HasTypedNode,
+                "The node kinds in a category are only available after "
+                "including typed_nodes.h");
+  // Avoid a second, less clear error after the `static_assert`.
+  if constexpr (HasTypedNode) {
+    return NodeForId<IdT>::TypedNode::Kind.category().HasAnyOf(Category);
+  } else {
+    return false;
+  }
+}
+
+// Returns the node kinds whose category overlaps with `Category`.
+template <NodeCategory::RawEnumType Category>
+constexpr auto NodeKindsInCategory() {
+  // Compute the size of the result array.
+  constexpr int Count =
+#define CARBON_PARSE_NODE_KIND(Name) IsInCategory<Category, Name##Id>() +
+#include "toolchain/parse/node_kind.def"
+      0;
+  std::array<NodeKind::RawEnumType, Count> kinds = {};
+  auto* out = kinds.data();
+#define CARBON_PARSE_NODE_KIND(Name)        \
+  if (IsInCategory<Category, Name##Id>()) { \
+    *out++ = NodeKind::Name;                \
+  }
+#include "toolchain/parse/node_kind.def"
+  return kinds;
+}
+}  // namespace Internal
+
+template <NodeCategory::RawEnumType Category>
+inline constexpr auto NodeIdKinds<NodeIdInCategory<Category>> =
+    Internal::NodeKindsInCategory<Category>();
 
 namespace Internal {
 // Concatenates `NodeIdKinds` of each `T`.
@@ -160,11 +211,14 @@ constexpr auto ConcatNodeIdKinds() {
 }
 }  // namespace Internal
 
-// NodeId with kind that matches one of the `T::Kind`s. Each `T` may also be
-// another `NodeIdOneOf`, in which case all of its kinds are matched.
+// NodeId with kind that matches one of the `T::Kind`s. Each `T` may also be a
+// `NodeIdInCategory` or another `NodeIdOneOf`, in which case all of its kinds
+// are matched.
 template <typename... T>
   requires(sizeof...(T) >= 2 &&
-           ((Internal::IsTypedNode<T> || Internal::IsNodeIdOneOf<T>) && ...))
+           ((Internal::IsTypedNode<T> || Internal::IsNodeIdInCategory<T> ||
+             Internal::IsNodeIdOneOf<T>) &&
+            ...))
 struct NodeIdOneOf : public NodeId {
  private:
   // True if `kind` is one of `NodeIdKinds<NodeIdOneOf>`.
@@ -189,10 +243,11 @@ struct NodeIdOneOf : public NodeId {
     return NodeIdOneOf(node_id);
   }
 
-  // Supports conversion from a `NodeIdForKind` or `NodeIdOneOf` that can only
-  // refer to kinds this can refer to.
+  // Supports conversion from a `NodeIdForKind`, `NodeIdInCategory`, or
+  // `NodeIdOneOf` that can only refer to kinds this can refer to.
   template <typename OtherT>
     requires((Internal::IsNodeIdForKind<OtherT> ||
+              Internal::IsNodeIdInCategory<OtherT> ||
               Internal::IsNodeIdOneOf<OtherT>) &&
              IsSubset<OtherT>)
   explicit(false) NodeIdOneOf(OtherT node_id) : NodeId(node_id) {}

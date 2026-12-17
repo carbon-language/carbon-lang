@@ -878,10 +878,7 @@ struct ReturnStatement {
        .bracketed_by = ReturnStatementStart::Kind});
 
   ReturnStatementStartId introducer;
-  // TODO: This should be optional<OneOf<AnyExprId, ReturnVarModifierId>>,
-  // but we don't have support for OneOf between a node kind and a category.
-  std::optional<AnyExprId> expr;
-  std::optional<ReturnVarModifierId> var;
+  std::optional<NodeIdOneOf<AnyExprId, ReturnVarModifierId>> operand;
   Lex::SemiTokenIndex token;
 };
 
