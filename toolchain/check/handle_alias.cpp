@@ -10,6 +10,7 @@
 #include "toolchain/check/modifiers.h"
 #include "toolchain/check/name_component.h"
 #include "toolchain/parse/node_ids.h"
+#include "toolchain/sem_ir/alias.h"
 #include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/typed_insts.h"
@@ -23,42 +24,42 @@ auto HandleParseNode(Context& context, Parse::AliasIntroducerId /*node_id*/)
   StartGenericDecl(context);
   // Optional modifiers and the name follow.
   context.decl_introducer_state_stack().Push<Lex::TokenKind::Alias>();
-  // Aliases can't have non-constant targets, but we diagnose that later. Don't
-  // diagnose references to enclosing non-constant state in name lookup since
-  // that would produce a less useful error message.
   context.decl_name_stack().PushScopeAndStartName(
-      ScopeStack::NonConstantAccess::Permitted);
+      ScopeStack::NonConstantAccess::Disallowed);
   return true;
 }
 
-auto HandleParseNode(Context& /*context*/,
-                     Parse::AliasInitializerId /*node_id*/) -> bool {
+auto HandleParseNode(Context& context, Parse::AliasInitializerId node_id)
+    -> bool {
+  context.alias_name_stack().push_back(
+      PopNameComponentWithoutParams(context, Lex::TokenKind::Alias));
+  auto& name = context.alias_name_stack().back();
+
+  auto parent_scope_id = context.decl_name_stack().PeekParentScopeId();
+
+  auto alias_decl_id = AddPlaceholderInstInNoBlock<SemIR::AliasDecl>(
+      context, node_id,
+      {.type_id = SemIR::TypeId::None, .alias_id = SemIR::AliasId::None});
+  SemIR::Alias alias = {MakeEntityWithParamsBase(
+      parent_scope_id, name, alias_decl_id,
+      /*is_extern=*/false, SemIR::LibraryNameId::None)};
+  alias.generic_id = BuildGenericDecl(context, alias_decl_id);
+  auto alias_id = context.aliases().Add(alias);
+  context.node_stack().Push(node_id, alias_id);
+
+  context.inst_block_stack().Push();
+  context.region_stack().PushRegion(context.inst_block_stack().PeekOrAdd());
   return true;
 }
 
-auto HandleParseNode(Context& context, Parse::AliasId /*node_id*/) -> bool {
+auto HandleParseNode(Context& context, Parse::AliasId node_id) -> bool {
   auto [expr_node, expr_id] = context.node_stack().PopExprWithNodeId();
-
-  bool diagnosed_params = false;
-  auto name_context =
-      context.decl_name_stack().FinishName(PopNameComponentWithoutParams(
-          context, Lex::TokenKind::Alias, &diagnosed_params));
-  if (diagnosed_params) {
-    // If the alias had generic parameters, they could be SymbolicBindings which
-    // then appear in the `expr_id`. Using those elsewhere is then invalid and
-    // creates invalid states in the toolchain.
-    expr_id = SemIR::ErrorInst::InstId;
-  }
-
-  DiscardGenericDecl(context);
+  auto [init_node, alias_id] =
+      context.node_stack().PopWithNodeId<Parse::NodeKind::AliasInitializer>();
 
   auto introducer =
       context.decl_introducer_state_stack().Pop<Lex::TokenKind::Alias>();
   LimitModifiersOnDecl(context, introducer, KeywordModifierSet::Access);
-
-  auto entity_name_id = context.entity_names().Add(
-      {.name_id = name_context.name_id_for_new_inst(),
-       .parent_scope_id = name_context.parent_scope_id});
 
   switch (SemIR::GetExprCategory(context.sem_ir(), expr_id)) {
     case SemIR::ExprCategory::Value:
@@ -89,16 +90,29 @@ auto HandleParseNode(Context& context, Parse::AliasId /*node_id*/) -> bool {
     // runtime value with an error.
     expr_id = SemIR::ErrorInst::InstId;
   }
-  auto alias_id = AddInst<SemIR::AliasBinding>(
-      context, name_context.loc_id,
-      {.type_id = context.insts().Get(expr_id).type_id(),
-       .entity_name_id = entity_name_id,
-       .value_id = expr_id});
 
+  auto& alias = context.aliases().Get(alias_id);
+  auto alias_decl_id = alias.first_decl_id();
+
+  auto block_id = context.inst_block_stack().Pop();
+  CARBON_CHECK(block_id == context.region_stack().PeekRegion().back());
+  alias.target_region_id = context.expr_regions().Add(
+      {.block_ids = context.region_stack().PopRegion(), .result_id = expr_id});
+  alias.definition_id = alias_decl_id;
+
+  auto alias_decl = context.insts().GetAs<SemIR::AliasDecl>(alias_decl_id);
+  alias_decl.type_id = context.insts().Get(expr_id).type_id();
+  alias_decl.alias_id = alias_id;
+  ReplaceLocIdAndInstBeforeConstantUse(
+      context, alias_decl_id, SemIR::LocIdAndInst(node_id, alias_decl));
+  context.inst_block_stack().AddInstId(alias_decl_id);
+
+  auto name_context = context.decl_name_stack().FinishName(
+      context.alias_name_stack().pop_back_val());
   // Add the name of the binding to the current scope.
   context.decl_name_stack().PopScope();
   context.decl_name_stack().AddNameOrDiagnose(
-      name_context, alias_id, introducer.modifier_set.GetAccessKind());
+      name_context, alias_decl_id, introducer.modifier_set.GetAccessKind());
   return true;
 }
 

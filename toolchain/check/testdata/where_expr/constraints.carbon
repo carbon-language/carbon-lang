@@ -287,7 +287,7 @@ fn F() {
 // CHECK:STDOUT:       %.Self.frozen.loc13_19: %I.type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.ad7]
 // CHECK:STDOUT:       %base_facet_type = requirement_base_facet_type %I.ref [concrete]
 // CHECK:STDOUT:       %.Self.ref.loc13_25.1: %I.type = name_ref .Self, %.Self.frozen.loc13_19 [symbolic_self = constants.%.Self.frozen.ad7]
-// CHECK:STDOUT:       %Type.ref: type = name_ref Type, file.%Type [concrete = type]
+// CHECK:STDOUT:       %Type.ref: type = name_ref Type, file.%Type.decl [concrete = type]
 // CHECK:STDOUT:       %.Self.as_type.loc13_25.1: type = facet_access_type %.Self.ref.loc13_25.1 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %.loc13_25.1: type = converted %.Self.ref.loc13_25.1, %.Self.as_type.loc13_25.1 [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:       %impls.loc13_31.1 = requirement_impls %.loc13_25.1, %Type.ref [concrete]

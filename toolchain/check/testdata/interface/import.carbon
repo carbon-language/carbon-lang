@@ -311,10 +311,10 @@ var f: ForwardDeclared* = &f_ref.f;
 // CHECK:STDOUT:     .UseEmpty = %UseEmpty.decl
 // CHECK:STDOUT:     .UseBasic = %UseBasic.decl
 // CHECK:STDOUT:     .UseForwardDeclared = %UseForwardDeclared.decl
-// CHECK:STDOUT:     .UseBasicT = %UseBasicT
-// CHECK:STDOUT:     .UseBasicF = %UseBasicF
-// CHECK:STDOUT:     .UseForwardDeclaredT = %UseForwardDeclaredT
-// CHECK:STDOUT:     .UseForwardDeclaredF = %UseForwardDeclaredF
+// CHECK:STDOUT:     .UseBasicT = %UseBasicT.decl
+// CHECK:STDOUT:     .UseBasicF = %UseBasicF.decl
+// CHECK:STDOUT:     .UseForwardDeclaredT = %UseForwardDeclaredT.decl
+// CHECK:STDOUT:     .UseForwardDeclaredF = %UseForwardDeclaredF.decl
 // CHECK:STDOUT:     .f = %f
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import = import Core
@@ -343,22 +343,14 @@ var f: ForwardDeclared* = &f_ref.f;
 // CHECK:STDOUT:     %ForwardDeclared.ref: type = name_ref ForwardDeclared, imports.%Main.ForwardDeclared [concrete = constants.%ForwardDeclared.type]
 // CHECK:STDOUT:     %f: %ForwardDeclared.type = wrapper_binding f, %f.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Basic.ref.loc10: type = name_ref Basic, imports.%Main.Basic [concrete = constants.%Basic.type]
-// CHECK:STDOUT:   %T.ref.loc10: %Basic.assoc_type = name_ref T, imports.%Main.import_ref.5b8 [concrete = constants.%assoc0.2b3]
-// CHECK:STDOUT:   %UseBasicT: %Basic.assoc_type = alias_binding UseBasicT, %T.ref.loc10 [concrete = constants.%assoc0.2b3]
-// CHECK:STDOUT:   %Basic.ref.loc11: type = name_ref Basic, imports.%Main.Basic [concrete = constants.%Basic.type]
-// CHECK:STDOUT:   %F.ref.loc11: %Basic.assoc_type = name_ref F, imports.%Main.import_ref.249 [concrete = constants.%assoc1.618]
-// CHECK:STDOUT:   %UseBasicF: %Basic.assoc_type = alias_binding UseBasicF, %F.ref.loc11 [concrete = constants.%assoc1.618]
-// CHECK:STDOUT:   %ForwardDeclared.ref.loc13: type = name_ref ForwardDeclared, imports.%Main.ForwardDeclared [concrete = constants.%ForwardDeclared.type]
-// CHECK:STDOUT:   %T.ref.loc13: %ForwardDeclared.assoc_type = name_ref T, imports.%Main.import_ref.825 [concrete = constants.%assoc0.096]
-// CHECK:STDOUT:   %UseForwardDeclaredT: %ForwardDeclared.assoc_type = alias_binding UseForwardDeclaredT, %T.ref.loc13 [concrete = constants.%assoc0.096]
-// CHECK:STDOUT:   %ForwardDeclared.ref.loc14: type = name_ref ForwardDeclared, imports.%Main.ForwardDeclared [concrete = constants.%ForwardDeclared.type]
-// CHECK:STDOUT:   %F.ref.loc14: %ForwardDeclared.assoc_type = name_ref F, imports.%Main.import_ref.b55 [concrete = constants.%assoc1.c4d]
-// CHECK:STDOUT:   %UseForwardDeclaredF: %ForwardDeclared.assoc_type = alias_binding UseForwardDeclaredF, %F.ref.loc14 [concrete = constants.%assoc1.c4d]
+// CHECK:STDOUT:   %UseBasicT.decl: %Basic.assoc_type = alias_decl @UseBasicT [concrete = constants.%assoc0.2b3]
+// CHECK:STDOUT:   %UseBasicF.decl: %Basic.assoc_type = alias_decl @UseBasicF [concrete = constants.%assoc1.618]
+// CHECK:STDOUT:   %UseForwardDeclaredT.decl: %ForwardDeclared.assoc_type = alias_decl @UseForwardDeclaredT [concrete = constants.%assoc0.096]
+// CHECK:STDOUT:   %UseForwardDeclaredF.decl: %ForwardDeclared.assoc_type = alias_decl @UseForwardDeclaredF [concrete = constants.%assoc1.c4d]
 // CHECK:STDOUT:   %f.var: ref %ptr.31c = var_storage %f.var_patt [concrete]
 // CHECK:STDOUT:   %.loc16: type = splice_block %ptr [concrete = constants.%ptr.31c] {
-// CHECK:STDOUT:     %ForwardDeclared.ref.loc16: type = name_ref ForwardDeclared, imports.%Main.ForwardDeclared [concrete = constants.%ForwardDeclared.type]
-// CHECK:STDOUT:     %ptr: type = ptr_type %ForwardDeclared.ref.loc16 [concrete = constants.%ptr.31c]
+// CHECK:STDOUT:     %ForwardDeclared.ref: type = name_ref ForwardDeclared, imports.%Main.ForwardDeclared [concrete = constants.%ForwardDeclared.type]
+// CHECK:STDOUT:     %ptr: type = ptr_type %ForwardDeclared.ref [concrete = constants.%ptr.31c]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %f: ref %ptr.31c = wrapper_binding f, %f.var [concrete = %f.var]
 // CHECK:STDOUT:   name_binding_decl {
@@ -393,6 +385,26 @@ var f: ForwardDeclared* = &f_ref.f;
 // CHECK:STDOUT:   witness = (imports.%Main.T.c9b, imports.%Main.F.38c)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @UseBasicT = %T.ref in {
+// CHECK:STDOUT:   %Basic.ref: type = name_ref Basic, imports.%Main.Basic [concrete = constants.%Basic.type]
+// CHECK:STDOUT:   %T.ref: %Basic.assoc_type = name_ref T, imports.%Main.import_ref.5b8 [concrete = constants.%assoc0.2b3]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @UseBasicF = %F.ref in {
+// CHECK:STDOUT:   %Basic.ref: type = name_ref Basic, imports.%Main.Basic [concrete = constants.%Basic.type]
+// CHECK:STDOUT:   %F.ref: %Basic.assoc_type = name_ref F, imports.%Main.import_ref.249 [concrete = constants.%assoc1.618]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @UseForwardDeclaredT = %T.ref in {
+// CHECK:STDOUT:   %ForwardDeclared.ref: type = name_ref ForwardDeclared, imports.%Main.ForwardDeclared [concrete = constants.%ForwardDeclared.type]
+// CHECK:STDOUT:   %T.ref: %ForwardDeclared.assoc_type = name_ref T, imports.%Main.import_ref.825 [concrete = constants.%assoc0.096]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @UseForwardDeclaredF = %F.ref in {
+// CHECK:STDOUT:   %ForwardDeclared.ref: type = name_ref ForwardDeclared, imports.%Main.ForwardDeclared [concrete = constants.%ForwardDeclared.type]
+// CHECK:STDOUT:   %F.ref: %ForwardDeclared.assoc_type = name_ref F, imports.%Main.import_ref.b55 [concrete = constants.%assoc1.c4d]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @UseEmpty(%e.param: %Empty.type) {

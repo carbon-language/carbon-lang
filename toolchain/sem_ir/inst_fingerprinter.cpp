@@ -421,6 +421,10 @@ struct Worklist {
     }
   }
 
+  auto Add(AliasId alias_id) -> void {
+    AddEntity(sem_ir->aliases().Get(alias_id));
+  }
+
   auto Add(FunctionId function_id) -> void {
     const auto& function = sem_ir->functions().Get(function_id);
     if (!function.name_id.has_value()) {

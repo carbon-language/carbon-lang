@@ -800,11 +800,14 @@ export Poison;
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   package: <namespace> = namespace [concrete] {
 // CHECK:STDOUT:     .C = <poisoned>
-// CHECK:STDOUT:     .Local = %Local
+// CHECK:STDOUT:     .Local = %Local.decl
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %default.import = import <none>
+// CHECK:STDOUT:   %Local.decl: <error> = alias_decl @Local [concrete = <error>]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @Local = %C.ref in {
 // CHECK:STDOUT:   %C.ref: <error> = name_ref C, <error> [concrete = <error>]
-// CHECK:STDOUT:   %Local: <error> = alias_binding Local, %C.ref [concrete = <error>]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- use_non_export_then_base.carbon = $use_non_export_then_base

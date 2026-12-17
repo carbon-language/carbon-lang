@@ -18,6 +18,7 @@
 #include "toolchain/base/value_store.h"
 #include "toolchain/base/yaml.h"
 #include "toolchain/parse/tree.h"
+#include "toolchain/sem_ir/alias.h"
 #include "toolchain/sem_ir/associated_constant.h"
 #include "toolchain/sem_ir/bundle.h"
 #include "toolchain/sem_ir/class.h"
@@ -194,6 +195,8 @@ class File : public Printable<File> {
   }
   auto thunks() -> ThunkStore& { return thunks_; }
   auto thunks() const -> const ThunkStore& { return thunks_; }
+  auto aliases() -> AliasStore& { return aliases_; }
+  auto aliases() const -> const AliasStore& { return aliases_; }
   auto classes() -> ClassStore& { return classes_; }
   auto classes() const -> const ClassStore& { return classes_; }
   auto fields() -> FieldStore& { return fields_; }
@@ -406,6 +409,9 @@ class File : public Printable<File> {
 
   // Storage for thunk info records.
   ThunkStore thunks_;
+
+  // Storage for aliases.
+  AliasStore aliases_;
 
   // Storage for classes.
   ClassStore classes_;

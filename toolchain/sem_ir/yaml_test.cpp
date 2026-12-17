@@ -64,6 +64,7 @@ TEST(SemIRTest, Yaml) {
       Pair("clang_decl_signatures", Yaml::Mapping(SizeIs(0))),
       Pair("name_scopes", Yaml::Mapping(SizeIs(1))),
       Pair("entity_names", Yaml::Mapping(SizeIs(1))),
+      Pair("aliases", Yaml::Mapping(SizeIs(0))),
       Pair("functions", Yaml::Mapping(SizeIs(1))),
       Pair("classes", Yaml::Mapping(SizeIs(0))),
       Pair("interfaces", Yaml::Mapping(SizeIs(0))),

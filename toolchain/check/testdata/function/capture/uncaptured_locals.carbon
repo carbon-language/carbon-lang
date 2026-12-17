@@ -264,11 +264,15 @@ fn F() -> i32 {
   var x: i32 = 0;
   // This should produce an error indicating that the alias initializer is
   // non-constant, not that we cannot reference the local from the alias.
-  // CHECK:STDERR:        ╭─┤ fail_non_constant_alias_to_local.carbon:[[@LINE+7]]:13
+  // CHECK:STDERR:        ╭─┤ fail_non_constant_alias_to_local.carbon:[[@LINE+11]]:13
+  // CHECK:STDERR:        │   var x: i32 = 0;
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ declared here [UncapturedLocalDecl]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   alias a = x;
   // CHECK:STDERR:        ·             ┳
-  // CHECK:STDERR:        ·             ┗━━┫ error: alias refers to a runtime value
-  // CHECK:STDERR:        ·                ┃        [AliasRequiresConstantValue]
+  // CHECK:STDERR:        ·             ┗━━┫ error: cannot reference local `x` declared in enclosing scope
+  // CHECK:STDERR:        ·                ┃        [UncapturedLocal]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   alias a = x;
@@ -513,7 +517,7 @@ fn Outer(generic T: type, p: i32) -> i32 {
 // CHECK:STDOUT:     name_binding_decl {
 // CHECK:STDOUT:       %b.patt: %pattern_type.d94 = value_binding_pattern b [concrete = constants.%b.patt]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %const_alias.ref: Core.IntLiteral = name_ref const_alias, @Outer.%const_alias [concrete = constants.%int_3.1ba]
+// CHECK:STDOUT:     %const_alias.ref: Core.IntLiteral = name_ref const_alias, @Outer.%const_alias.decl [concrete = constants.%int_3.1ba]
 // CHECK:STDOUT:     %impl.elem0.loc38: %.8f2 = impl_witness_access constants.%ImplicitAs.impl_witness.c2c, element0 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.c66]
 // CHECK:STDOUT:     %bound_method.loc38_25.1: <bound method> = bound_method %const_alias.ref, %impl.elem0.loc38 [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.bound.90f]
 // CHECK:STDOUT:     %specific_fn.loc38: <specific function> = specific_function %impl.elem0.loc38, @Core.IntLiteral.as.ImplicitAs.impl.Convert(constants.%int_32) [concrete = constants.%Core.IntLiteral.as.ImplicitAs.impl.Convert.specific_fn]

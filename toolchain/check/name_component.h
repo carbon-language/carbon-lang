@@ -61,10 +61,8 @@ auto PopNameComponent(
     -> NameComponent;
 
 // Equivalent to PopNameComponent, but also diagnoses if the name component has
-// parameters. Sets `*diagnosed_params` to true when diagnosing parameters if
-// it's not null.
-auto PopNameComponentWithoutParams(Context& context, Lex::TokenKind introducer,
-                                   bool* diagnosed_params = nullptr)
+// parameters.
+auto PopNameComponentWithoutParams(Context& context, Lex::TokenKind introducer)
     -> NameComponent;
 
 }  // namespace Carbon::Check

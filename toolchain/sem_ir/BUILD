@@ -89,6 +89,7 @@ cc_library(
 cc_library(
     name = "file",
     srcs = [
+        "alias.cpp",
         "associated_constant.cpp",
         "builtin_function_kind.cpp",
         "bundle.cpp",
@@ -124,6 +125,7 @@ cc_library(
         "vtable.cpp",
     ],
     hdrs = [
+        "alias.h",
         "associated_constant.h",
         "builtin_function_kind.h",
         "bundle.h",

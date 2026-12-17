@@ -1954,9 +1954,75 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
-                                SemIR::AliasBinding inst) -> ResolveResult {
-  auto value_id = GetLocalConstantId(resolver, inst.value_id);
-  return ResolveResult::RetryOrDone(resolver, value_id);
+                                SemIR::AliasDecl import_inst,
+                                SemIR::ConstantId local_alias_const_id)
+    -> ResolveResult {
+  const auto& import_alias =
+      resolver.import_ir().aliases().Get(import_inst.alias_id);
+  auto local_alias_id = SemIR::AliasId::None;
+  if (!local_alias_const_id.has_value()) {
+    auto import_result_id = resolver.import_ir()
+                                .expr_regions()
+                                .Get(import_alias.target_region_id)
+                                .result_id;
+    auto local_result_id = GetLocalConstantInstId(resolver, import_result_id);
+    auto local_type_const_id =
+        GetLocalConstantId(resolver, import_inst.type_id);
+    if (resolver.HasNewWork()) {
+      return ResolveResult::Retry();
+    }
+
+    SemIR::AliasDecl local_alias_decl = {
+        .type_id = resolver.local_types().GetTypeIdForTypeConstantId(
+            local_type_const_id),
+        .alias_id = SemIR::AliasId::None};
+    auto local_alias_decl_id = AddPlaceholderImportedInst(
+        resolver, import_alias.latest_decl_id(), local_alias_decl);
+    auto local_region_id = resolver.local_context().expr_regions().Add(
+        {.block_ids = {SemIR::InstBlockId::Empty},
+         .result_id = local_result_id});
+    local_alias_decl.alias_id = resolver.local_context().aliases().Add(
+        {GetIncompleteLocalEntityBase(resolver, local_alias_decl_id,
+                                      import_alias),
+         {.target_region_id = local_region_id}});
+    local_alias_const_id = ReplacePlaceholderImportedInst(
+        resolver, local_alias_decl_id, local_alias_decl);
+    local_alias_id = local_alias_decl.alias_id;
+  } else {
+    local_alias_id = resolver.local_constant_values()
+                         .GetInstAs<SemIR::AliasDecl>(local_alias_const_id)
+                         .alias_id;
+  }
+
+  // Load constants for the definition.
+  auto parent_scope_id =
+      GetLocalNameScopeId(resolver, import_alias.parent_scope_id);
+  auto implicit_param_patterns = GetLocalBlockImportRefInfo(
+      resolver, import_alias.implicit_param_patterns_id);
+  auto param_patterns =
+      GetLocalBlockImportRefInfo(resolver, import_alias.param_patterns_id);
+  if (import_alias.generic_id.has_value()) {
+    resolver.local_context().TODO(
+        SemIR::LocId::None, "Missing support for importing generic aliases");
+    return ResolveResult::Done(SemIR::ErrorInst::ConstantId,
+                               SemIR::ErrorInst::InstId);
+  }
+
+  auto& local_alias = resolver.local_context().aliases().Get(local_alias_id);
+
+  if (resolver.HasNewWork()) {
+    return ResolveResult::Retry(local_alias_const_id,
+                                local_alias.first_decl_id());
+  }
+
+  local_alias.parent_scope_id = parent_scope_id;
+  local_alias.implicit_param_patterns_id =
+      AddLoadedImportRefBlock(resolver, implicit_param_patterns);
+  local_alias.param_patterns_id =
+      AddLoadedImportRefBlock(resolver, param_patterns);
+  local_alias.definition_id = local_alias.first_decl_id();
+
+  return ResolveResult::Done(local_alias_const_id, local_alias.first_decl_id());
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -4662,6 +4728,9 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
   // directly.
   auto untyped_inst = resolver.import_insts().GetWithAttachedType(inst_id);
   CARBON_KIND_SWITCH(untyped_inst) {
+    case CARBON_KIND(SemIR::AliasDecl inst): {
+      return TryResolveTypedInst(resolver, inst, const_id);
+    }
     case CARBON_KIND(SemIR::AssociatedConstantDecl inst): {
       return TryResolveTypedInst(resolver, inst, const_id);
     }
@@ -4701,8 +4770,10 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
   if (!inst_constant_id.is_constant()) {
     // TODO: Import of non-constant BindNames happens when importing `let`
     // declarations.
-    CARBON_CHECK(resolver.import_insts().Is<SemIR::AnyBinding>(inst_id),
-                 "TryResolveInst on non-constant instruction {0}", inst_id);
+    CARBON_CHECK(
+        (resolver.import_insts().IsOneOf<SemIR::AnyBinding, SemIR::AliasDecl>(
+            inst_id)),
+        "TryResolveInst on non-constant instruction {0}", inst_id);
     return ResolveResult::Done(SemIR::ConstantId::NotConstant);
   }
 
@@ -4739,9 +4810,6 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
     }
     case CARBON_KIND(SemIR::BaseDecl inst): {
       return TryResolveTypedInst(resolver, inst, constant_inst_id);
-    }
-    case CARBON_KIND(SemIR::AliasBinding inst): {
-      return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::SymbolicBinding inst): {
       return TryResolveTypedInst(resolver, inst);

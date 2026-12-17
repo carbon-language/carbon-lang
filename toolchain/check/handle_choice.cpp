@@ -203,6 +203,8 @@ static auto MakeBinding(Context& context, const ChoiceInfo& choice_info,
       ConvertToValueOfType(context, binding.node_id, discriminant_value_id,
                            choice_info.discriminant_type_id);
 
+  context.inst_block_stack().Push();
+  context.region_stack().PushRegion(context.inst_block_stack().PeekOrAdd());
   auto self_value_id = ConvertToValueOfType(
       context, binding.node_id,
       AddInst<SemIR::StructLiteral>(
@@ -218,21 +220,27 @@ static auto MakeBinding(Context& context, const ChoiceInfo& choice_info,
           }),
       choice_info.self_type_id);
 
-  auto entity_name_id = context.entity_names().Add(
-      {.name_id = binding.name_component.name_id,
-       .parent_scope_id = choice_info.name_scope_id});
-  auto bind_name_id =
-      AddInst<SemIR::AliasBinding>(context, binding.node_id,
-                                   {
-                                       .type_id = choice_info.self_type_id,
-                                       .entity_name_id = entity_name_id,
-                                       .value_id = self_value_id,
-                                   });
+  context.inst_block_stack().Pop();
+  auto region_id = context.expr_regions().Add(
+      {.block_ids = context.region_stack().PopRegion(),
+       .result_id = self_value_id});
+  SemIR::AliasDecl alias_decl = {.type_id = choice_info.self_type_id,
+                                 .alias_id = SemIR::AliasId::None};
+  auto alias_decl_id = AddPlaceholderInst(context, binding.node_id, alias_decl);
+  SemIR::Alias alias = {
+      MakeEntityWithParamsBase(choice_info.name_scope_id,
+                               binding.name_component, alias_decl_id,
+                               /*is_extern=*/false, SemIR::LibraryNameId::None),
+      {.target_region_id = region_id}};
+  // Mark this as a definition so that it can't be redeclared.
+  alias.definition_id = alias_decl_id;
+  alias_decl.alias_id = context.aliases().Add(alias);
+  ReplaceInstBeforeConstantUse(context, alias_decl_id, alias_decl);
   context.name_scopes()
       .Get(choice_info.name_scope_id)
       .AddRequired({.name_id = binding.name_component.name_id,
                     .result = SemIR::ScopeLookupResult::MakeFound(
-                        bind_name_id, SemIR::AccessKind::Public)});
+                        alias_decl_id, SemIR::AccessKind::Public)});
 }
 
 auto HandleParseNode(Context& context, Parse::ChoiceDefinitionId node_id)

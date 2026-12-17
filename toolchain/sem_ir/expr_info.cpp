@@ -183,6 +183,9 @@ static auto GetExprCategoryImpl(const File* ir, InstId inst_id,
         }
         inst_id = inst.value_id;
         return std::nullopt;
+      } else if constexpr (std::same_as<TypedInstT, AliasDecl>) {
+        inst_id = GetAliasTargetId(*ir, inst.alias_id);
+        return std::nullopt;
       } else {
         static_assert(
             TypedInstT::Kind.expr_category() !=

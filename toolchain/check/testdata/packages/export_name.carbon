@@ -1037,16 +1037,22 @@ private export C;
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   package: <namespace> = namespace [concrete] {
 // CHECK:STDOUT:     .C = <poisoned>
-// CHECK:STDOUT:     .Local = %Local
+// CHECK:STDOUT:     .Local = %Local.decl
 // CHECK:STDOUT:     .NS = <poisoned>
-// CHECK:STDOUT:     .NSLocal = %NSLocal
+// CHECK:STDOUT:     .NSLocal = %NSLocal.decl
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %default.import = import <none>
+// CHECK:STDOUT:   %Local.decl: <error> = alias_decl @Local [concrete = <error>]
+// CHECK:STDOUT:   %NSLocal.decl: <error> = alias_decl @NSLocal [concrete = <error>]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @Local = %C.ref in {
 // CHECK:STDOUT:   %C.ref: <error> = name_ref C, <error> [concrete = <error>]
-// CHECK:STDOUT:   %Local: <error> = alias_binding Local, %C.ref [concrete = <error>]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: alias @NSLocal = %NSC.ref in {
 // CHECK:STDOUT:   %NS.ref: <error> = name_ref NS, <error> [concrete = <error>]
 // CHECK:STDOUT:   %NSC.ref: <error> = name_ref NSC, <error> [concrete = <error>]
-// CHECK:STDOUT:   %NSLocal: <error> = alias_binding NSLocal, %NSC.ref [concrete = <error>]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- repeat_export.carbon = $repeat_export

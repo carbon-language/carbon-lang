@@ -83,11 +83,11 @@ auto EvalConstantInst(Context& context, SemIR::AsCompatible inst)
   return ConstantEvalResult::NewAnyPhase(value_inst);
 }
 
-auto EvalConstantInst(Context& context, SemIR::AliasBinding inst)
+auto EvalConstantInst(Context& context, SemIR::AliasDecl inst)
     -> ConstantEvalResult {
   // An alias evaluates to the value it's bound to.
-  return ConstantEvalResult::Existing(
-      context.constant_values().Get(inst.value_id));
+  auto result_id = GetAliasTargetId(context.sem_ir(), inst.alias_id);
+  return ConstantEvalResult::Existing(context.constant_values().Get(result_id));
 }
 
 auto EvalConstantInst(Context& context, SemIR::WrapperBinding inst)

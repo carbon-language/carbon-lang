@@ -282,7 +282,7 @@ fn Test() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Test() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %BoolLiteral.ref.loc7: type = name_ref BoolLiteral, file.%BoolLiteral [concrete = bool]
+// CHECK:STDOUT:   %BoolLiteral.ref.loc7: type = name_ref BoolLiteral, file.%BoolLiteral.decl [concrete = bool]
 // CHECK:STDOUT:   %Core.ref.loc7: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:   %SubobjectDestroy.ref: type = name_ref SubobjectDestroy, imports.%Core.SubobjectDestroy [concrete = constants.%SubobjectDestroy.type]
 // CHECK:STDOUT:   %SubobjectDestroy.facet: %SubobjectDestroy.type = facet_value %BoolLiteral.ref.loc7, (constants.%custom_witness.b80) [concrete = constants.%SubobjectDestroy.facet.b4b]
@@ -294,7 +294,7 @@ fn Test() {
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %true, %impl.elem0 [concrete = constants.%bool.as.Copy.impl.Op.bound]
 // CHECK:STDOUT:   %bool.as.Copy.impl.Op.call: init bool = call %bound_method(%true) [concrete = constants.%true]
 // CHECK:STDOUT:   assign %x.var, %bool.as.Copy.impl.Op.call
-// CHECK:STDOUT:   %BoolLiteral.ref.loc14: type = name_ref BoolLiteral, file.%BoolLiteral [concrete = bool]
+// CHECK:STDOUT:   %BoolLiteral.ref.loc14: type = name_ref BoolLiteral, file.%BoolLiteral.decl [concrete = bool]
 // CHECK:STDOUT:   %x: ref bool = wrapper_binding x, %x.var
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %x.patt: %pattern_type.831 = ref_binding_pattern x [concrete = constants.%x.patt]

@@ -114,9 +114,7 @@ interface C {
 // CHECK:STDOUT:   %J2.WithSelf.decl = interface_with_self_decl @J2 [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
-// CHECK:STDOUT:   %I2.ref: type = name_ref I2, file.%I2.decl [concrete = constants.%I2.type]
-// CHECK:STDOUT:   %T2.ref: %I2.assoc_type = name_ref T2, @T2.%assoc0 [concrete = constants.%assoc0.d6c]
-// CHECK:STDOUT:   %U2: %I2.assoc_type = alias_binding U2, %T2.ref [concrete = constants.%assoc0.d6c]
+// CHECK:STDOUT:   %U2.decl: %I2.assoc_type = alias_decl @U2 [concrete = constants.%assoc0.d6c]
 // CHECK:STDOUT:   %J2.WithSelf.F2.decl: @J2.WithSelf.%J2.WithSelf.F2.type (%J2.WithSelf.F2.type) = fn_decl @J2.WithSelf.F2 [symbolic = @J2.WithSelf.%J2.WithSelf.F2 (constants.%J2.WithSelf.F2)] {
 // CHECK:STDOUT:     %return.param_patt.loc14_14.1: @J2.WithSelf.F2.%pattern_type (%pattern_type.9da) = out_param_pattern [symbolic = %return.param_patt.loc14_14.2 (constants.%return.param_patt)]
 // CHECK:STDOUT:     %return.patt.loc14_11.1: @J2.WithSelf.F2.%pattern_type (%pattern_type.9da) = return_slot_pattern %return.param_patt.loc14_14.1, %U2.ref [symbolic = %return.patt.loc14_11.2 (constants.%return.patt)]
@@ -136,11 +134,18 @@ interface C {
 // CHECK:STDOUT:   .Self = %Self
 // CHECK:STDOUT:   .I2 = <poisoned>
 // CHECK:STDOUT:   .I2 = <poisoned>
-// CHECK:STDOUT:   .U2 = @J2.WithSelf.%U2
+// CHECK:STDOUT:   .U2 = @J2.WithSelf.%U2.decl
 // CHECK:STDOUT:   .F2 = @J2.WithSelf.%assoc0
 // CHECK:STDOUT:   witness = (@J2.WithSelf.%J2.WithSelf.F2.decl)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: generic alias @U2(@J2.%Self: %J2.type) {
+// CHECK:STDOUT:   alias = %T2.ref in {
+// CHECK:STDOUT:     %I2.ref: type = name_ref I2, file.%I2.decl [concrete = constants.%I2.type]
+// CHECK:STDOUT:     %T2.ref: %I2.assoc_type = name_ref T2, @T2.%assoc0 [concrete = constants.%assoc0.d6c]
+// CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @J2.WithSelf.F2(@J2.%Self: %J2.type) {
@@ -158,6 +163,8 @@ interface C {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @J2.WithSelf(constants.%Self.226) {}
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @U2(constants.%Self.226) {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @J2.WithSelf.F2(constants.%Self.226) {
 // CHECK:STDOUT:   %Self => constants.%Self.226

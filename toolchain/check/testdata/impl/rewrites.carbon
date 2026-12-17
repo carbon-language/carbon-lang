@@ -349,11 +349,12 @@ interface Z(T: type) {
   let Z1: type;
 }
 class C(T: Y) {
-  // CHECK:STDERR:        ╭─┤ fail_rewrite_error_on_lhs.carbon:[[@LINE+14]]:9
+  // CHECK:STDERR:        ╭─┤ fail_rewrite_error_on_lhs.carbon:[[@LINE+15]]:15
   // CHECK:STDERR: ->     │   alias A = Z(T.Y1) where .Z1 = ();
-  // CHECK:STDERR:        ·         ┳
-  // CHECK:STDERR:        ·         ┗━━┫ error: accessing member from impl before it has a defined value
-  // CHECK:STDERR:        ·            ┃        [ImplAccessMemberBeforeSet]
+  // CHECK:STDERR:        ·               ┳━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: accessing member from impl before it has a defined
+  // CHECK:STDERR:        ·                  ┃        value
+  // CHECK:STDERR:        ·                  ┃        [ImplAccessMemberBeforeSet]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   alias B = C(Self).A;
   // CHECK:STDERR:        ·             ────┬────

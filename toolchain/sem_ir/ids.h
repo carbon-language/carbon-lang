@@ -321,6 +321,13 @@ struct CheckIRId : public IdBase<CheckIRId> {
   using IdBase::IdBase;
 };
 
+// The ID of an `Alias`.
+struct AliasId : public IdBase<AliasId> {
+  static constexpr llvm::StringLiteral Label = "alias";
+
+  using IdBase::IdBase;
+};
+
 // The ID of a `Class`.
 struct ClassId : public IdBase<ClassId> {
   static constexpr llvm::StringLiteral Label = "class";
