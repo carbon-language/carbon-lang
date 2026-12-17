@@ -248,7 +248,8 @@ as a 32-bit two's complement signed integer. `Main` then returns the output of
 String literal syntax is covered in the
 [string literal lexical conventions](../lexical_conventions/string_literals.md).
 
-No design for string types has been through the proposal process yet.
+Detailed string APIs and string literal typing have not been through the
+proposal process yet.
 
 ## Character literals
 
@@ -293,3 +294,5 @@ an adapter for `u8`.
     [#2113: Structure, scope, and naming of the prelude and syntax aliases](https://github.com/carbon-language/carbon-lang/issues/2113)
 -   Proposal
     [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/pull/6710)
+-   Proposal
+    [#8336: `Core` library keyword aliases](https://github.com/carbon-language/carbon-lang/pull/8336)
