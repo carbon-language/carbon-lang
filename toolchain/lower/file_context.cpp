@@ -384,8 +384,8 @@ auto FileContext::GetCppThunkLLVMFunction(
           CreateGlobalDecl(cpp_decl), /*isForDefinition=*/false));
   CARBON_CHECK(llvm_function);
 
-  // The thunk takes all of its parameters by reference, so Clang should lower
-  // them the same way we do. However, some C++ ABIs return `this` from
+  // The thunk takes its parameters by reference or by simple value, so Clang
+  // should lower them the same way we do. Some C++ ABIs return `this` from
   // constructors; `BuildFunctionBody` handles that.
   auto* cpp_type = llvm_function->getFunctionType();
   auto* carbon_type = function_type_info.type;
@@ -969,16 +969,8 @@ auto FileContext::BuildVtable(const SemIR::Vtable& vtable,
     // Find the clang decl corresponding to this vtable and specific. For
     // generic classes this will be a `ClassTemplateSpecializationDecl`,
     // otherwise it will be a regular `CXXRecordDecl`.
-    auto lookup_id = SemIR::InstId::None;
-    if (class_info.generic_id.has_value()) {
-      SemIR::ClassType class_type{SemIR::TypeType::TypeId, vtable.class_id,
-                                  specific_id};
-      auto const_id = sem_ir().constants().Get(class_type);
-      lookup_id = sem_ir().constant_values().GetInstId(const_id);
-    } else {
-      lookup_id = class_info.first_decl_id();
-    }
-    const auto* clang_decl = sem_ir().clang_decls().Lookup(lookup_id);
+    const auto* clang_decl =
+        sem_ir().clang_decls().Lookup(class_info.first_decl_id(), specific_id);
     CARBON_CHECK(clang_decl, "Missing Clang declaration for class {0}",
                  class_info.name_id);
     auto* cxx_record_decl = cast<clang::CXXRecordDecl>(clang_decl->key.decl);

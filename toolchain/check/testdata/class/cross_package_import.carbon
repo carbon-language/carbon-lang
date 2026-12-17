@@ -55,7 +55,7 @@ import Other library "other_extern";
 // CHECK:STDERR:        ╭─┤ fail_extern.carbon:[[@LINE+49]]:8
 // CHECK:STDERR: ->     │ var c: Other.C = {};
 // CHECK:STDERR:        ·        ┳━━━━━━
-// CHECK:STDERR:        ·        ┗━━┫ error: binding pattern has incomplete type `C` in name binding
+// CHECK:STDERR:        ·        ┗━━┫ error: binding pattern has incomplete type `Other.C` in name binding
 // CHECK:STDERR:        ·           ┃        declaration
 // CHECK:STDERR:        ·           ┃        [IncompleteTypeInBindingDecl]
 // CHECK:STDERR:        ┆

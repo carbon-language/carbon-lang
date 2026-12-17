@@ -45,10 +45,12 @@ struct FunctionFields {
     // can be used to find the corresponding C++ function, which will have the
     // same mangled name.
     //
-    // `special_function_kind_data` is the `InstId` of the wrapped function. If
-    // the wrapped function is in Carbon, the Carbon version of the thunk will
-    // be a definition. If the wrapped function is in C++, the C++ version of
-    // the thunk will be a definition.
+    // `special_function_kind_data` is the corresponding `ThunkId`, whose
+    // `callee_id` is the `InstId` of the wrapped function and whose
+    // `specific_id` is the specific of the wrapped function if it is generic.
+    // If the wrapped function is in Carbon, the Carbon version of the thunk
+    // will be a definition. If the wrapped function is in C++, the C++ version
+    // of the thunk will be a definition.
     CppThunk,
     // A function that was imported from C++, for which we generated a
     // `CppThunk`. `special_function_kind_data` is the `InstId` of that thunk.
@@ -210,7 +212,7 @@ struct FunctionFields {
 
   // Data that is specific to the special function kind. Use
   // `non_generated_builtin_function_kind()`, `generated_function_id()`,
-  // `thunk_decl_id()` or `cpp_thunk_decl_id()` to access this.
+  // `thunk_id()`, `cpp_thunk_id()`, or `cpp_thunk_decl_id()` to access this.
   AnyRawId special_function_kind_data = AnyRawId(AnyRawId::NoneIndex);
 
   // The following members are accumulated throughout the function definition.
@@ -298,9 +300,8 @@ struct Function : public EntityWithParamsBase,
         cpp_thunk_decl_id_val.has_value()) {
       out << ", cpp_thunk_decl: " << cpp_thunk_decl_id_val;
     }
-    if (auto cpp_thunk_callee_val = cpp_thunk_callee();
-        cpp_thunk_callee_val.has_value()) {
-      out << ", cpp_thunk_callee: " << cpp_thunk_callee_val;
+    if (auto cpp_thunk_id_val = cpp_thunk_id(); cpp_thunk_id_val.has_value()) {
+      out << ", cpp_thunk: " << cpp_thunk_id_val;
     }
     if (interface_modifier != InterfaceModifier::None) {
       out << ", interface_modifier: " << interface_modifier;
@@ -352,11 +353,12 @@ struct Function : public EntityWithParamsBase,
                : InstId::None;
   }
 
-  // Gets the `InstId` of the C++ function called by this thunk.
-  auto cpp_thunk_callee() const -> InstId {
+  // Returns the ThunkId for this C++ thunk function, or None if it's not a
+  // C++ thunk.
+  auto cpp_thunk_id() const -> ThunkId {
     return special_function_kind == SpecialFunctionKind::CppThunk
-               ? InstId(special_function_kind_data.index)
-               : InstId::None;
+               ? ThunkId(special_function_kind_data.index)
+               : ThunkId::None;
   }
 
   // Gets the BuiltinFunctionKind for the function, if it has one. This applies
@@ -431,11 +433,12 @@ struct Function : public EntityWithParamsBase,
     special_function_kind_data = AnyRawId(thunk_id.index);
   }
 
-  // Sets that this function is a thunk for a C++ function.
-  auto SetCppThunk(InstId decl_id) -> void {
+  // Sets that this function is a C++ interop thunk.
+  auto SetCppThunk(ThunkId thunk_id) -> void {
     CARBON_CHECK(special_function_kind == SpecialFunctionKind::None);
+    CARBON_CHECK(thunk_id.has_value());
     special_function_kind = SpecialFunctionKind::CppThunk;
-    special_function_kind_data = AnyRawId(decl_id.index);
+    special_function_kind_data = AnyRawId(thunk_id.index);
   }
 
   // Sets that this function is a thunk for a C++ function pointer.
@@ -506,12 +509,26 @@ auto TryGetCalleeAsBoundMethod(const File& sem_ir, InstId callee_id,
 auto GetCallee(const File& sem_ir, InstId callee_id,
                SpecificId caller_specific_id = SpecificId::None) -> Callee;
 
+// Returns information for the function corresponding to callee_id in
+// caller_specific_id, where the callee instruction and the caller specific may
+// be in different files. Returns the file in which the callee entity was found
+// and the callee information in that file.
+auto GetCallee(const File& callee_ir, InstId callee_id,
+               const File& caller_specific_ir, SpecificId caller_specific_id)
+    -> std::pair<const File*, Callee>;
+
 // Like `GetCallee`, but restricts to the `Function` callee kind.
 //
 // It is invalid to call this with a callee that has an error inside it.
 auto GetCalleeAsFunction(const File& sem_ir, InstId callee_id,
                          SpecificId caller_specific_id = SpecificId::None)
     -> CalleeFunction;
+
+// Cross-file version of `GetCalleeAsFunction`.
+auto GetCalleeAsFunction(const File& callee_ir, InstId callee_id,
+                         const File& caller_specific_ir,
+                         SpecificId caller_specific_id)
+    -> std::pair<const File*, CalleeFunction>;
 
 struct DecomposedVirtualFunction {
   // The canonical instruction from the `fn_decl_const_id`.

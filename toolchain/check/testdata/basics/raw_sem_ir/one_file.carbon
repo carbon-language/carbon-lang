@@ -30,15 +30,15 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     name5:           U
 // CHECK:STDOUT:     name6:           V
 // CHECK:STDOUT:   import_irs:
-// CHECK:STDOUT:     'import_ir(Local)': {decl_id: inst<none>, is_export: false}
+// CHECK:STDOUT:     'import_ir(Local)': {decl_id: inst<none>, is_export: false, sem_ir: one_file.carbon}
 // CHECK:STDOUT:     'import_ir(ApiForImpl)': {decl_id: inst<none>, is_export: false}
 // CHECK:STDOUT:     'import_ir(Cpp)':  {decl_id: inst<none>, is_export: false}
-// CHECK:STDOUT:     import_ir78000003: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000004: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000005: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000006: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000007: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000008: {decl_id: inst7800000F, is_export: false}
+// CHECK:STDOUT:     import_ir78000003: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/convert.carbon}
+// CHECK:STDOUT:     import_ir78000004: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/default.carbon}
+// CHECK:STDOUT:     import_ir78000005: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/destroy.carbon}
+// CHECK:STDOUT:     import_ir78000006: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/copy.carbon}
+// CHECK:STDOUT:     import_ir78000007: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/form.carbon}
+// CHECK:STDOUT:     import_ir78000008: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/as.carbon}
 // CHECK:STDOUT:   import_ir_insts:
 // CHECK:STDOUT:     import_ir_inst0: {ir_id: import_ir78000006, inst_id: inst4800000F}
 // CHECK:STDOUT:     import_ir_inst1: {ir_id: import_ir78000006, inst_id: inst48000014}
@@ -554,6 +554,9 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
+// CHECK:STDOUT:   expr_regions:
+// CHECK:STDOUT:     region78000000:  { result_id: inst78000013, block_ids: {inst_block78000006}}
+// CHECK:STDOUT:     region78000001:  { result_id: inst7800001C, block_ids: {inst_block78000008}}
 // CHECK:STDOUT:   declared_facet_types:
 // CHECK:STDOUT:     'declared_facet_type(Empty)': {}
 // CHECK:STDOUT:     declared_facet_type78000001: {extends interface: [interface78000000]}
@@ -639,7 +642,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst7800005B:    {kind: ImportRefLoaded, arg0: import_ir_inst2, arg1: entity_name<none>, type: type(inst78000082)}
 // CHECK:STDOUT:     inst7800005C:    {kind: ImportRefUnloaded, arg0: import_ir_inst3, arg1: entity_name78000005}
 // CHECK:STDOUT:     inst7800005D:    {kind: ImportRefLoaded, arg0: import_ir_inst4, arg1: entity_name<none>, type: type(inst78000058)}
-// CHECK:STDOUT:     inst7800005E:    {kind: FunctionDecl, arg0: function78000001, arg1: inst_block_empty, type: type(symbolic_constant7800001F)}
+// CHECK:STDOUT:     inst7800005E:    {kind: FunctionDecl, arg0: function78000001, arg1: inst_block_empty, type: type(symbolic_constant78000025)}
 // CHECK:STDOUT:     inst7800005F:    {kind: FunctionType, arg0: function78000001, arg1: specific78000001, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000060:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant7800001F)}
 // CHECK:STDOUT:     inst78000061:    {kind: FacetAccessType, arg0: inst7800005A, type: type(TypeType)}
@@ -688,7 +691,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst7800008C:    {kind: ImportRefUnloaded, arg0: import_ir_inst1A, arg1: entity_name<none>}
 // CHECK:STDOUT:     inst7800008D:    {kind: ImplWitnessTable, arg0: inst_block78000026, arg1: impl78000000}
 // CHECK:STDOUT:     inst7800008E:    {kind: ImplWitness, arg0: inst7800008D, arg1: specific78000004, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst7800008F:    {kind: FunctionDecl, arg0: function78000002, arg1: inst_block_empty, type: type(symbolic_constant7800004D)}
+// CHECK:STDOUT:     inst7800008F:    {kind: FunctionDecl, arg0: function78000002, arg1: inst_block_empty, type: type(symbolic_constant78000052)}
 // CHECK:STDOUT:     inst78000090:    {kind: FunctionType, arg0: function78000002, arg1: specific78000004, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000091:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant7800004D)}
 // CHECK:STDOUT:     inst78000092:    {kind: PatternType, arg0: inst7800008A, type: type(TypeType)}
@@ -796,7 +799,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst780000F8:    {kind: PointerType, arg0: inst780000F7, type: type(TypeType)}
 // CHECK:STDOUT:     inst780000F9:    {kind: ImplSelfWitness, arg0: inst780000F8, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780000FA:    {kind: ImplWitness, arg0: inst780000EF, arg1: specific7800000C, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst780000FB:    {kind: FunctionDecl, arg0: function78000003, arg1: inst_block_empty, type: type(symbolic_constant780000B1)}
+// CHECK:STDOUT:     inst780000FB:    {kind: FunctionDecl, arg0: function78000003, arg1: inst_block_empty, type: type(symbolic_constant780000B5)}
 // CHECK:STDOUT:     inst780000FC:    {kind: FunctionType, arg0: function78000003, arg1: specific7800000B, type: type(TypeType)}
 // CHECK:STDOUT:     inst780000FD:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780000B1)}
 // CHECK:STDOUT:     inst780000FE:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant78000007)}
@@ -850,7 +853,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst7800012E:    {kind: ImportRefUnloaded, arg0: import_ir_inst82, arg1: entity_name<none>}
 // CHECK:STDOUT:     inst7800012F:    {kind: ImplWitnessTable, arg0: inst_block78000048, arg1: impl78000008}
 // CHECK:STDOUT:     inst78000130:    {kind: ImplWitness, arg0: inst7800012F, arg1: specific7800000E, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst78000131:    {kind: FunctionDecl, arg0: function78000004, arg1: inst_block_empty, type: type(symbolic_constant780000DE)}
+// CHECK:STDOUT:     inst78000131:    {kind: FunctionDecl, arg0: function78000004, arg1: inst_block_empty, type: type(symbolic_constant780000E3)}
 // CHECK:STDOUT:     inst78000132:    {kind: FunctionType, arg0: function78000004, arg1: specific7800000E, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000133:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780000DE)}
 // CHECK:STDOUT:     inst78000134:    {kind: PatternType, arg0: inst7800012C, type: type(TypeType)}
@@ -943,7 +946,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst7800018B:    {kind: ImportRefUnloaded, arg0: import_ir_instB9, arg1: entity_name<none>}
 // CHECK:STDOUT:     inst7800018C:    {kind: ImplWitnessTable, arg0: inst_block78000064, arg1: impl78000009}
 // CHECK:STDOUT:     inst7800018D:    {kind: ImplWitness, arg0: inst7800018C, arg1: specific78000017, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst7800018E:    {kind: FunctionDecl, arg0: function78000005, arg1: inst_block_empty, type: type(symbolic_constant78000150)}
+// CHECK:STDOUT:     inst7800018E:    {kind: FunctionDecl, arg0: function78000005, arg1: inst_block_empty, type: type(symbolic_constant78000155)}
 // CHECK:STDOUT:     inst7800018F:    {kind: FunctionType, arg0: function78000005, arg1: specific78000017, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000190:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant78000150)}
 // CHECK:STDOUT:     inst78000191:    {kind: PatternType, arg0: inst78000189, type: type(TypeType)}

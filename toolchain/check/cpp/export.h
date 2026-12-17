@@ -145,7 +145,8 @@ auto ExportFunctionSpecializationToCpp(
 
 // Export a Carbon destructor into C++.
 //
-// The destructor calls the `Destroy` operator.
+// The destructor runs the class's own `Core.DestroyImpl.Op`. As with any C++
+// destructor, C++ then destroys the fields and base of the class.
 auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
                            clang::CXXRecordDecl* record_decl)
     -> clang::CXXDestructorDecl*;

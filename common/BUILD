@@ -34,6 +34,7 @@ cc_library(
     deps = [
         ":check",
         ":filesystem",
+        ":string_helpers",
         "@llvm-project//llvm:Support",
     ],
 )
@@ -183,6 +184,26 @@ cc_test(
     deps = [
         ":enum_mask_base",
         ":raw_string_ostream",
+        "//testing/base:gtest_main",
+        "@googletest//:gtest",
+    ],
+)
+
+cc_library(
+    name = "env",
+    srcs = ["env.cpp"],
+    hdrs = ["env.h"],
+    deps = [
+        ":check",
+    ],
+)
+
+cc_test(
+    name = "env_test",
+    size = "small",
+    srcs = ["env_test.cpp"],
+    deps = [
+        ":env",
         "//testing/base:gtest_main",
         "@googletest//:gtest",
     ],

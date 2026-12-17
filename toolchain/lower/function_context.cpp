@@ -164,7 +164,8 @@ auto FunctionContext::GetBlockArg(SemIR::InstBlockId block_id, TypeInFile type)
 
   // The number of predecessor slots to reserve.
   static constexpr unsigned NumReservedPredecessors = 2;
-  auto* phi = llvm::PHINode::Create(GetType(type), NumReservedPredecessors);
+  auto* phi = llvm::PHINode::Create(GetType(GetValueRepr(type).type()),
+                                    NumReservedPredecessors);
   phi->insertInto(block, block->begin());
   return phi;
 }

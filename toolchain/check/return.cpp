@@ -139,7 +139,7 @@ static auto ConvertReturnExpr(Context& context, SemIR::LocId loc_id,
       return {.expr_id =
                   Convert(context, loc_id, expr_id,
                           ConversionTarget{
-                              .kind = ConversionTarget::DurableRef,
+                              .kind = ConversionTarget::Kind::DurableRef,
                               .type_id = context.types().GetTypeIdForTypeInstId(
                                   ref_form.type_component_inst_id)})};
     }
@@ -147,7 +147,7 @@ static auto ConvertReturnExpr(Context& context, SemIR::LocId loc_id,
       return {.expr_id =
                   Convert(context, loc_id, expr_id,
                           ConversionTarget{
-                              .kind = ConversionTarget::Value,
+                              .kind = ConversionTarget::Kind::Value,
                               .type_id = context.types().GetTypeIdForTypeInstId(
                                   value_form.type_component_inst_id)})};
     }

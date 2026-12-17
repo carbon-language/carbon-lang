@@ -14,6 +14,7 @@
 #include <system_error>
 
 #include "common/check.h"
+#include "common/env.h"
 #include "common/filesystem.h"
 #include "llvm/ADT/ScopeExit.h"
 #include "llvm/Support/FileSystem.h"
@@ -333,10 +334,10 @@ TEST_F(BusyboxInfoTest, EnvBinaryPathOverride) {
   // Set the environment to our actual busybox.
   dir_.Symlink("carbon-busybox", running_binary_).Check();
 
-  setenv(Argv0OverrideEnv, (path_ / "carbon-busybox").c_str(), /*overwrite=*/1);
+  SetEnv(Argv0OverrideEnv, (path_ / "carbon-busybox").c_str());
   auto info = GetBusyboxInfo("/some/nonexistent/path");
   if (getenv(Argv0OverrideEnv)) {
-    unsetenv(Argv0OverrideEnv);
+    UnsetEnv(Argv0OverrideEnv);
     ADD_FAILURE() << "GetBusyboxInfo should unset Argv0OverrideEnv";
   }
 

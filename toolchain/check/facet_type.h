@@ -23,16 +23,6 @@ auto FacetTypeFromNamedConstraint(Context& context,
                                   SemIR::SpecificId specific_id)
     -> SemIR::FacetType;
 
-// Given an ImplWitnessAccessSubstituted, returns the InstId of the
-// ImplWitnessAccess. Otherwise, returns the input `inst_id` unchanged.
-//
-// This must be used when accessing the LHS of a rewrite constraint which has
-// not yet been resolved in order to preserve which associated constant is being
-// rewritten.
-auto GetImplWitnessAccessWithoutSubstitution(const SemIR::File& sem_ir,
-                                             SemIR::InstId inst_id)
-    -> SemIR::InstId;
-
 // Perform rewrite constraint resolution for a facet type. The rewrite
 // constraints resolution is described here:
 // https://docs.carbon-lang.dev/docs/design/generics/appendix-rewrite-constraints.html#rewrite-constraint-resolution

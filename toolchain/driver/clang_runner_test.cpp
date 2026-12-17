@@ -14,6 +14,7 @@
 #include "common/error_test_helpers.h"
 #include "common/ostream.h"
 #include "common/raw_string_ostream.h"
+#include "common/string_helpers.h"
 #include "llvm/ADT/IntrusiveRefCntPtr.h"
 #include "llvm/ADT/Twine.h"
 #include "llvm/Object/Binary.h"
@@ -75,7 +76,7 @@ TEST_F(ClangRunnerTest, Version) {
                                  .str()));
   // Clang's install should be our private LLVM install bin directory.
   EXPECT_THAT(out, HasSubstr(std::string("InstalledDir: ") +
-                             install_paths_.llvm_install_bin().native()));
+                             PathToString(install_paths_.llvm_install_bin())));
 }
 
 TEST_F(ClangRunnerTest, DashC) {
@@ -218,7 +219,7 @@ TEST_F(ClangRunnerTest, ParamsFile) {
   overlay_fs->pushOverlay(in_memory_fs);
 
   std::filesystem::path params_path = "/params";
-  in_memory_fs->addFile(params_path.native(), 0,
+  in_memory_fs->addFile(PathToString(params_path), 0,
                         llvm::MemoryBuffer::getMemBuffer(R"(
 --version
 )"));
@@ -232,7 +233,7 @@ TEST_F(ClangRunnerTest, ParamsFile) {
       Testing::CallWithCapturedOutput(out, err,
                                       [&] {
                                         return runner.RunWithNoRuntimes(
-                                            {"@" + params_path.native()});
+                                            {"@" + PathToString(params_path)});
                                       }),
       IsSuccess(true))
       << "Verbose output:\n"

@@ -371,10 +371,8 @@ static auto DiagnoseInvalidQualifiedNameAccess(
   diag.Emit();
 }
 
-// Returns whether the access is prohibited by the access modifiers.
-static auto IsAccessProhibited(Context& context,
-                               std::optional<AccessInfo> access_info,
-                               SemIR::AccessKind access_kind) -> bool {
+auto IsAccessProhibited(Context& context, std::optional<AccessInfo> access_info,
+                        SemIR::AccessKind access_kind) -> bool {
   // Namespace members are always available within the current library;
   // filtering of private names happens in import, not here.
   if (!access_info || context.constant_values().InstIs<SemIR::Namespace>(

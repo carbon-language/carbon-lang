@@ -24,7 +24,7 @@ fn Foo(n: ()) -> ((), ()) {
 // CHECK:STDOUT:     name0:           Foo
 // CHECK:STDOUT:     name1:           n
 // CHECK:STDOUT:   import_irs:
-// CHECK:STDOUT:     'import_ir(Local)': {decl_id: inst<none>, is_export: false}
+// CHECK:STDOUT:     'import_ir(Local)': {decl_id: inst<none>, is_export: false, sem_ir: one_file_with_textual_ir.carbon}
 // CHECK:STDOUT:     'import_ir(ApiForImpl)': {decl_id: inst<none>, is_export: false}
 // CHECK:STDOUT:     'import_ir(Cpp)':  {decl_id: inst<none>, is_export: false}
 // CHECK:STDOUT:   import_ir_insts: {}
@@ -91,6 +91,8 @@ fn Foo(n: ()) -> ((), ()) {
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
+// CHECK:STDOUT:   expr_regions:
+// CHECK:STDOUT:     region50000000:  { result_id: inst50000012, block_ids: {inst_block50000006}}
 // CHECK:STDOUT:   declared_facet_types:
 // CHECK:STDOUT:     'declared_facet_type(Empty)': {}
 // CHECK:STDOUT:   insts:

@@ -2143,7 +2143,8 @@ auto Lexer::LexWordAsDollarIntLiteralToken(llvm::StringRef word,
       byte_offset);
 }
 
-auto Lexer::LexIdentifierToken(llvm::StringRef text, int32_t byte_offset)
+[[clang::always_inline]] auto Lexer::LexIdentifierToken(llvm::StringRef text,
+                                                        int32_t byte_offset)
     -> void {
   LexTokenWithPayload(TokenKind::Identifier,
                       buffer_.value_stores_->identifiers().Add(text).index,

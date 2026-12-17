@@ -343,34 +343,70 @@ fn Test() {
   UnboundElementType as Core.Destroy;
 }
 
-// --- fail_destroy_impl_used_before_definition.carbon
+// --- fail_tuple_destroy_used_before_element_destroy_impl_defined.carbon
 library "[[@TEST_NAME]]";
 
-class C {}
+class Element {}
 
-impl C as Core.DestroyImpl;
+impl Element as Core.DestroyImpl;
+
+alias Tuple = (Element,);
 
 fn F() {
-  // TODO: try to remove ConversionFailureTypeToFacet since ImplAccessMemberBeforeSet is the
-  // overarching reason.
-  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_used_before_definition.carbon:[[@LINE+14]]:3
-  // CHECK:STDERR: ->     │   (C,) as Core.Destroy;
-  // CHECK:STDERR:        ·   ━━━━━━━━━━┳━━━━━━━━━
+  // TODO: remove ConversionFailureTypeToFacet error, or make it a note.
+  // CHECK:STDERR:        ╭─┤ fail_tuple_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+15]]:3
+  // CHECK:STDERR: ->     │   Tuple as Core.Destroy;
+  // CHECK:STDERR:        ·   ━━━━━━━━━━┳━━━━━━━━━━
   // CHECK:STDERR:        ·             ┗━━┫ error: accessing member from impl before it has a defined value
   // CHECK:STDERR:        ·                ┃        [ImplAccessMemberBeforeSet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_used_before_definition.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   (C,) as Core.Destroy;
-  // CHECK:STDERR:        ·   ━━┳━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `(C,)` into type implementing `Core.Destroy`
-  // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╭─┤ fail_tuple_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   Tuple as Core.Destroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `(Element,)` into type implementing
+  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  (C,) as Core.Destroy;
+  Tuple as Core.Destroy;
 }
 
-impl C as Core.DestroyImpl {
+impl Element as Core.DestroyImpl {
+  fn Op(unused ref self) {}
+}
+
+// --- fail_class_destroy_used_before_element_destroy_impl_defined.carbon
+library "[[@TEST_NAME]]";
+
+class Member {}
+
+impl Member as Core.DestroyImpl;
+
+class Class {
+  var member: Member;
+}
+
+fn F() {
+  // TODO: remove ConversionFailureTypeToFacet error, or make it a note.
+  // CHECK:STDERR:        ╭─┤ fail_class_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR: ->     │   Class as Core.Destroy;
+  // CHECK:STDERR:        ·   ━━━━━━━━━━┳━━━━━━━━━━
+  // CHECK:STDERR:        ·             ┗━━┫ error: accessing member from impl before it has a defined value
+  // CHECK:STDERR:        ·                ┃        [ImplAccessMemberBeforeSet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_class_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   Class as Core.Destroy;
+  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·    ┗━━┫ error: cannot convert type `Class` into type implementing `Core.Destroy`
+  // CHECK:STDERR:        ·       ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Class as Core.Destroy;
+}
+
+impl Member as Core.DestroyImpl {
   fn Op(unused ref self) {}
 }
 
@@ -438,6 +474,12 @@ fn F() {
   // CHECK:STDERR:        ·   ━━┳━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `NoDestroy` into type implementing `Destroy`
   // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╭─┤ fail_todo_prelude_without_destroy_impl.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR: ->     │   (C,) as SubobjectDestroy;
+  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·   ┗━━┫ error: `inst66000052` declares a custom implementation for
+  // CHECK:STDERR:        ·      ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
+  // CHECK:STDERR:        ·      ┃        [MissingImplForCoreDestroyOp]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   NoDestroy as Destroy;

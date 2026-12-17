@@ -828,32 +828,28 @@ static auto GetConstantDeclaredFacetType(EvalContext& eval_context,
                  &self_phase)}});
   }
 
-  // The rewrite constraints may not be fully resolved yet, so there may be
-  // `ImplWitnessAccessSubstituted` insts on the LHS that we need to look
-  // through in order to constant-evaluate correctly.
   declared_facet_type.rewrite_constraints.reserve(
       orig.rewrite_constraints.size());
   for (const auto& rewrite : orig.rewrite_constraints) {
     declared_facet_type.rewrite_constraints.push_back(
-        {.lhs_id = RequireConstantValue(
-             eval_context,
-             GetImplWitnessAccessWithoutSubstitution(
-                 eval_context.context().sem_ir(), rewrite.lhs_id),
-             &self_phase),
+        {.lhs_id =
+             RequireConstantValue(eval_context, rewrite.lhs_id, &self_phase),
          .rhs_id =
              RequireConstantValue(eval_context, rewrite.rhs_id, &self_phase)});
-  }
-
-  if (!ResolveFacetTypeRewriteConstraints(
-          eval_context.context(), loc_id,
-          declared_facet_type.rewrite_constraints)) {
-    *phase = Phase::UnknownDueToError;
   }
 
   // Update phase, ignoring `.Self` dependence from constraints whose `.Self` is
   // scoped to this facet type.
   if (self_phase > Phase::PeriodSelfSymbolic) {
     *phase = LatestPhase(*phase, self_phase);
+  }
+
+  if (*phase != Phase::UnknownDueToError) {
+    if (!ResolveFacetTypeRewriteConstraints(
+            eval_context.context(), loc_id,
+            declared_facet_type.rewrite_constraints)) {
+      *phase = Phase::UnknownDueToError;
+    }
   }
 
   // TODO: Process other requirements.
@@ -867,7 +863,7 @@ static auto GetConstantValue(EvalContext& eval_context,
                              SemIR::DeclaredFacetTypeId declared_facet_type_id,
                              Phase* phase) -> SemIR::DeclaredFacetTypeId {
   SemIR::DeclaredFacetType declared_facet_type = GetConstantDeclaredFacetType(
-      eval_context, SemIR::LocId::None,
+      eval_context, eval_context.fallback_loc_id(),
       eval_context.declared_facet_types().Get(declared_facet_type_id), phase);
   return eval_context.declared_facet_types().Add(declared_facet_type);
 }
@@ -1098,6 +1094,9 @@ static auto PerformCharLiteralConvertInt(Context& context, SemIR::LocId loc_id,
                                          SemIR::TypeId dest_type_id)
     -> SemIR::ConstantId {
   auto arg = context.insts().GetAs<SemIR::CharLiteralValue>(arg_id);
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto [is_signed, bit_width_id] =
       context.sem_ir().types().GetIntTypeInfo(dest_type_id);
   CARBON_CHECK(bit_width_id.has_value());
@@ -1277,14 +1276,11 @@ static auto PerformIntConvert(Context& context, SemIR::InstId arg_id,
                               SemIR::TypeId dest_type_id) -> SemIR::ConstantId {
   auto arg_val =
       context.ints().Get(context.insts().GetAs<SemIR::IntValue>(arg_id).int_id);
-  auto dest_int_info = context.sem_ir().types().TryGetIntTypeInfo(dest_type_id);
-  if (!dest_int_info) {
-    // The destination is not a valid integer type, such as when its bit width
-    // was diagnosed as invalid. The error was already diagnosed when forming
-    // the type, so just produce an error value.
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::ConstantId;
   }
-  auto [dest_is_signed, bit_width_id] = *dest_int_info;
+  auto [dest_is_signed, bit_width_id] =
+      context.sem_ir().types().GetIntTypeInfo(dest_type_id);
   if (bit_width_id.has_value()) {
     // TODO: If the value fits in the destination type, reuse the existing
     // int_id rather than recomputing it. This is probably the most common case.
@@ -1307,12 +1303,11 @@ static auto PerformCheckedIntConvert(Context& context, SemIR::LocId loc_id,
   auto arg = context.insts().GetAs<SemIR::IntValue>(arg_id);
   auto arg_val = context.ints().Get(arg.int_id);
 
-  auto dest_int_info = context.sem_ir().types().TryGetIntTypeInfo(dest_type_id);
-  if (!dest_int_info) {
-    // The destination is not a valid integer type; see PerformIntConvert.
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::ConstantId;
   }
-  auto [is_signed, bit_width_id] = *dest_int_info;
+  auto [is_signed, bit_width_id] =
+      context.sem_ir().types().GetIntTypeInfo(dest_type_id);
   auto width = bit_width_id.has_value()
                    ? context.ints().Get(bit_width_id).getZExtValue()
                    : arg_val.getBitWidth();
@@ -1382,6 +1377,9 @@ static auto PerformFloatConvert(Context& context, SemIR::LocId loc_id,
   auto dest_type_object_rep_id = context.types().GetObjectRepr(dest_type_id);
   CARBON_CHECK(dest_type_object_rep_id.has_value(),
                "Conversion to incomplete type");
+  if (dest_type_object_rep_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto dest_float_type =
       context.types().TryGetAs<SemIR::FloatType>(dest_type_object_rep_id);
   CARBON_CHECK(dest_float_type || context.types().Is<SemIR::FloatLiteralType>(
@@ -1456,8 +1454,13 @@ static auto PerformIntToFloatConvert(Context& context, SemIR::LocId loc_id,
   auto dest_type_object_rep_id = context.types().GetObjectRepr(dest_type_id);
   CARBON_CHECK(dest_type_object_rep_id.has_value(),
                "Conversion to incomplete type");
+  if (dest_type_object_rep_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto dest_float_type =
       context.types().TryGetAs<SemIR::FloatType>(dest_type_object_rep_id);
+  CARBON_CHECK(dest_float_type || context.types().Is<SemIR::FloatLiteralType>(
+                                      dest_type_object_rep_id));
 
   if (!dest_float_type) {
     // Target is Core.FloatLiteral, which is always exact.
@@ -1696,6 +1699,9 @@ static auto PerformFloatToIntConvert(Context& context, SemIR::LocId loc_id,
                                      SemIR::InstId arg_id,
                                      SemIR::TypeId dest_type_id)
     -> SemIR::ConstantId {
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto [dest_is_signed, bit_width_id] =
       context.sem_ir().types().GetIntTypeInfo(dest_type_id);
 
@@ -3301,13 +3307,6 @@ static auto AddRequirementRewrite(Context& context,
 
   // The DeclaredFacetType must hold canonical IDs for constant comparison, yet
   // here we must insert the non-canonical IDs:
-  // * Rewrite constraints are resolved once the DeclaredFacetType is fully
-  //   constructed in order to produce the constant value of the facet type.
-  //   That resolution step needs the non-canonical insts to do its job
-  //   correctly. For instance, the LHS may be a `ImplWitnessAccessSubstituted`
-  //   instruction which preserves which element in the witness is being
-  //   assigned to but evaluates to the RHS of some other rewrite. So the
-  //   constant value would be incorrect to use.
   // * We use the id of the non-canonical RHS instruction as a hint to order
   //   diagnostics in the resolution of rewrites, so that they can usually refer
   //   to the rewrites in the same order as they are written in the code. Using
@@ -3522,17 +3521,29 @@ auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
   // to make this a more clear pattern?
 
   // The `declaring_impl_decls` is a global state that modifies the evaluation
-  // of LookupImplWitness. As a global state, it should only affect new
-  // instructions introduced during a given state. When we are evaluating for a
-  // specific, we are resolving existing instructions in the eval block for a
-  // generic. The global state should not apply to anything done while resolving
-  // a specific.
+  // of LookupImplWitness. The flag can not affect resolving a specific since a
+  // specific must be equally correct after `declaring_impl_decls` changes.
   //
   // TODO: Instead of moving the whole stack here, track an index on Context
   // that is the start of the stack that we're going to consider (in practice we
   // only consider a single value right now, but we'd only consider the latest
   // value at least at that tracked index).
-  CheckedSaveAndRestore declaring(context.declaring_impl_decls(), {});
+  CheckedSaveAndRestore declaring(
+      context.declaring_impl_decls(), {},
+      [](const auto& expected, const auto& actual) -> bool {
+        CARBON_CHECK(expected.empty());
+        return actual.empty();
+      });
+
+  // The `where_stack` affects evaluation of accesses through `.Self`. These
+  // can not affect resolving a specific since a specific must be equally
+  // correct after `where_stack` changes.
+  CheckedSaveAndRestore where(
+      context.where_stack(), {},
+      [](const auto& expected, const auto& actual) -> bool {
+        CARBON_CHECK(expected.empty());
+        return actual.empty();
+      });
 
   // The `eval_impl_lookup_to_identified_witness` is also a global state that
   // modifies the evaluation of LookupImplWitness. We don't want to apply that

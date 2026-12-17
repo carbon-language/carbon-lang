@@ -14,51 +14,8 @@ namespace Carbon::Check {
 
 // Description of the target of a conversion.
 struct ConversionTarget {
-  enum Kind : int8_t {
-    // Perform no conversion. The source expression must already have type
-    // `type_id`.
-    NoOp,
-    // Convert to a value of type `type_id`.
-    Value,
-    // Convert to either a value or a reference of type `type_id`.
-    ValueOrRef,
-    // Convert to a durable reference of type `type_id`.
-    DurableRef,
-    // Convert to a reference, suitable for binding to a reference parameter.
-    // This allows both durable and ephemeral references. The restriction that
-    // only a `ref self` parameter can bind to an ephemeral reference is
-    // enforced separately when handling `ref` tags on call arguments.
-    RefParam,
-    // Equivalent to RefParam, except that the source expression is not required
-    // to be marked with a `ref` tag, such as an argument to a `ref self`
-    // parameter or an operator operand.
-    UnmarkedRefParam,
-    // Convert to a reference of type `type_id`, for use as the argument to a
-    // C++ thunk.
-    CppThunkRef,
-    // Convert for an explicit `as` cast. This allows any expression category
-    // as the result, and uses the `As` interface instead of the `ImplicitAs`
-    // interface.
-    ExplicitAs,
-    // Convert for an explicit `unsafe as` cast. This allows any expression
-    // category as the result, and uses the `UnsafeAs` interface instead of the
-    // `As` or `ImplicitAs` interface.
-    ExplicitUnsafeAs,
-    // The result of the conversion is discarded. It can't be an initializing
-    // expression, but can be anything else.
-    Discarded,
-    // Convert to an initializing expression that uses `type_id`'s initializing
-    // representation. The resulting expression will usually be a
-    // repr-initializing expression, but may be an in-place initializing
-    // expression if the source expression was. If `storage_id` is present, it
-    // is used as the storage argument for the converted expression, and it must
-    // be present if the initializing representation might be in-place.
-    Initializing,
-    // Convert to an in-place initializing expression whose storage is
-    // designated by `storage_id` (which must not be `None`).
-    InPlaceInitializing,
-    Last = InPlaceInitializing
-  };
+  using Kind = SemIR::ConversionTargetKind;
+
   // The kind of the target for this conversion.
   Kind kind;
   // The target type for the conversion.
@@ -84,11 +41,11 @@ struct ConversionTarget {
 
   // Are we converting this value into an initializer for an object?
   auto is_initializer() const -> bool {
-    return kind == Initializing || kind == InPlaceInitializing;
+    return kind == Kind::Initializing || kind == Kind::InPlaceInitializing;
   }
   // Is this some kind of explicit `as` conversion?
   auto is_explicit_as() const -> bool {
-    return kind == ExplicitAs || kind == ExplicitUnsafeAs;
+    return kind == Kind::ExplicitAs || kind == Kind::ExplicitUnsafeAs;
   }
 };
 

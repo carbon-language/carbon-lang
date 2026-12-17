@@ -31,6 +31,9 @@ struct Real : public Printable<Real> {
     output_stream << "*" << (is_decimal ? "10" : "2") << "^" << exponent;
   }
 
+  // Prints this real value as a Carbon floating-point literal.
+  auto PrintAsLiteral(llvm::raw_ostream& out) const -> void;
+
   // The mantissa, represented as a signed integer.
   llvm::APInt mantissa;
 

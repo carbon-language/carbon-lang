@@ -338,6 +338,17 @@ LLVM_DUMP_METHOD auto Dump(const File& file, EntityNameId entity_name_id)
   return out.TakeStr();
 }
 
+LLVM_DUMP_METHOD auto Dump(const File& file, ExprRegionId expr_region_id)
+    -> std::string {
+  RawStringOstream out;
+  out << expr_region_id;
+  if (expr_region_id.has_value()) {
+    const auto& expr_region = file.expr_regions().Get(expr_region_id);
+    out << ": " << expr_region;
+  }
+  return out.TakeStr();
+}
+
 LLVM_DUMP_METHOD auto Dump(const File& file, FieldId field_id) -> std::string {
   RawStringOstream out;
   out << field_id;
@@ -396,6 +407,16 @@ LLVM_DUMP_METHOD auto Dump(const File& file, ImplId impl_id) -> std::string {
     out << '\n' << Dump(file, inst_block_id);
   }
   out << "\n  - witness loc: " << DumpLocSummary(file, LocId(impl.witness_id));
+  return out.TakeStr();
+}
+
+LLVM_DUMP_METHOD auto Dump(const File& file, ImportIRId import_ir_id)
+    -> std::string {
+  RawStringOstream out;
+  out << import_ir_id;
+  if (import_ir_id.has_value()) {
+    out << ": " << file.import_irs().Get(import_ir_id);
+  }
   return out.TakeStr();
 }
 
@@ -711,6 +732,9 @@ LLVM_DUMP_METHOD static auto MakeEntityNameId(int id) -> EntityNameId {
 LLVM_DUMP_METHOD static auto MakeDeclaredFacetTypeId(int id)
     -> DeclaredFacetTypeId {
   return DeclaredFacetTypeId(id);
+}
+LLVM_DUMP_METHOD static auto MakeExprRegionId(int id) -> ExprRegionId {
+  return ExprRegionId(id);
 }
 LLVM_DUMP_METHOD static auto MakeFunctionId(int id) -> FunctionId {
   return FunctionId(id);

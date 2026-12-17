@@ -495,11 +495,28 @@ inline auto CarbonHashValue(llvm::ArrayRef<T> values) -> HashCode {
   return static_cast<HashCode>(hasher);
 }
 
+// Computes a hash code for a sized byte sequence. Leaving this `inline` rather
+// than `noinline` lets tight loops inline it while non-loop callers can share
+// an out-of-line call (preserving registers on AArch64 via `preserve_most`).
+//
+// Use `preserve_most` on AArch64 where the convention leaves enough scratch
+// registers (`x8`, `x16`-`x18`) for all `<= 32`-byte paths to run without
+// saving registers, shrink-wrapping saves onto the `> 32`-byte cold path. On
+// x86-64, `preserve_most` leaves only `rax` and `r11` as scratch registers (not
+// even `rdx` for `mulx`), forcing pushes and pops on every call.
+#if __has_cpp_attribute(clang::preserve_most) && defined(__aarch64__)
+[[clang::preserve_most]]
+#endif
+[[gnu::pure]] inline auto HashSizedBytesValue(const std::byte* data,
+                                              size_t size) -> HashCode {
+  Hasher hasher;
+  hasher.HashSizedBytes(llvm::ArrayRef<std::byte>(data, size));
+  return static_cast<HashCode>(hasher);
+}
+
 [[clang::always_inline]] inline auto CarbonHashValue(
     llvm::ArrayRef<std::byte> bytes) -> HashCode {
-  Hasher hasher;
-  hasher.HashSizedBytes(bytes);
-  return static_cast<HashCode>(hasher);
+  return HashSizedBytesValue(bytes.data(), bytes.size());
 }
 
 // Hashing implementation for `llvm::StringRef`. We forward all the other

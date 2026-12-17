@@ -51,17 +51,17 @@ interface Outer {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Interface.type: type = facet_type <@Interface> [concrete]
-// CHECK:STDOUT:   %Self.3ce: %Interface.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Interface.WithSelf.F.type: type = fn_type @Interface.WithSelf.F, @Interface.WithSelf(%Self.3ce) [symbolic]
+// CHECK:STDOUT:   %Self.5c7: %Interface.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Interface.WithSelf.F.type: type = fn_type @Interface.WithSelf.F, @Interface.WithSelf(%Self.5c7) [symbolic]
 // CHECK:STDOUT:   %Interface.WithSelf.F: %Interface.WithSelf.F.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %Outer.type: type = facet_type <@Outer> [concrete]
-// CHECK:STDOUT:   %Self.a58: %Outer.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Inner.type: type = facet_type <@Inner, @Inner(%Self.a58)> [symbolic]
-// CHECK:STDOUT:   %Self.4ae: %Inner.type = symbolic_binding Self, 1 [symbolic]
-// CHECK:STDOUT:   %Inner.WithSelf.F.type.3f066d.1: type = fn_type @Inner.WithSelf.F.loc36, @Inner.WithSelf(%Self.a58, %Self.4ae) [symbolic]
-// CHECK:STDOUT:   %Inner.WithSelf.F.3cb3ec.1: %Inner.WithSelf.F.type.3f066d.1 = struct_value () [symbolic]
-// CHECK:STDOUT:   %Inner.WithSelf.F.type.3f066d.2: type = fn_type @Inner.WithSelf.F.loc46, @Inner.WithSelf(%Self.a58, %Self.4ae) [symbolic]
-// CHECK:STDOUT:   %Inner.WithSelf.F.3cb3ec.2: %Inner.WithSelf.F.type.3f066d.2 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Self.f54: %Outer.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %Inner.type: type = facet_type <@Inner, @Inner(%Self.f54)> [symbolic]
+// CHECK:STDOUT:   %Self.1e5: %Inner.type = symbolic_binding Self, 1 [symbolic]
+// CHECK:STDOUT:   %Inner.WithSelf.F.type.e44081.1: type = fn_type @Inner.WithSelf.F.loc36, @Inner.WithSelf(%Self.f54, %Self.1e5) [symbolic]
+// CHECK:STDOUT:   %Inner.WithSelf.F.30adf7.1: %Inner.WithSelf.F.type.e44081.1 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Inner.WithSelf.F.type.e44081.2: type = fn_type @Inner.WithSelf.F.loc46, @Inner.WithSelf(%Self.f54, %Self.1e5) [symbolic]
+// CHECK:STDOUT:   %Inner.WithSelf.F.30adf7.2: %Inner.WithSelf.F.type.e44081.2 = struct_value () [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -75,7 +75,7 @@ interface Outer {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Interface {
-// CHECK:STDOUT:   %Self: %Interface.type = symbolic_binding Self, 0 [symbolic = constants.%Self.3ce]
+// CHECK:STDOUT:   %Self: %Interface.type = symbolic_binding Self, 0 [symbolic = constants.%Self.5c7]
 // CHECK:STDOUT:   %Interface.WithSelf.decl = interface_with_self_decl @Interface [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -87,12 +87,12 @@ interface Outer {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Outer {
-// CHECK:STDOUT:   %Self: %Outer.type = symbolic_binding Self, 0 [symbolic = constants.%Self.a58]
+// CHECK:STDOUT:   %Self: %Outer.type = symbolic_binding Self, 0 [symbolic = constants.%Self.f54]
 // CHECK:STDOUT:   %Outer.WithSelf.decl = interface_with_self_decl @Outer [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !with Self:
 // CHECK:STDOUT:   %Inner.decl: type = interface_decl @Inner [symbolic = @Outer.WithSelf.%Inner.type (constants.%Inner.type)] {} {}
-// CHECK:STDOUT:   %Inner.WithSelf.F.decl: @Outer.WithSelf.%Inner.WithSelf.F.type (%Inner.WithSelf.F.type.3f066d.2) = fn_decl @Inner.WithSelf.F.loc46 [symbolic = @Outer.WithSelf.%Inner.WithSelf.F (constants.%Inner.WithSelf.F.3cb3ec.2)] {} {}
+// CHECK:STDOUT:   %Inner.WithSelf.F.decl: @Outer.WithSelf.%Inner.WithSelf.F.type (%Inner.WithSelf.F.type.e44081.2) = fn_decl @Inner.WithSelf.F.loc46 [symbolic = @Outer.WithSelf.%Inner.WithSelf.F (constants.%Inner.WithSelf.F.30adf7.2)] {} {}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = %Self
@@ -104,16 +104,16 @@ interface Outer {
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic interface @Inner(@Outer.%Self: %Outer.type) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self.loc29_19.2: %Outer.type = symbolic_binding Self, 0 [symbolic = %Self.loc29_19.2 (constants.%Self.a58)]
+// CHECK:STDOUT:   %Self.loc29_19.2: %Outer.type = symbolic_binding Self, 0 [symbolic = %Self.loc29_19.2 (constants.%Self.f54)]
 // CHECK:STDOUT:   %Inner.type: type = facet_type <@Inner, @Inner(%Self.loc29_19.2)> [symbolic = %Inner.type (constants.%Inner.type)]
-// CHECK:STDOUT:   %Self.loc29_19.3: @Inner.%Inner.type (%Inner.type) = symbolic_binding Self, 1 [symbolic = %Self.loc29_19.3 (constants.%Self.4ae)]
+// CHECK:STDOUT:   %Self.loc29_19.3: @Inner.%Inner.type (%Inner.type) = symbolic_binding Self, 1 [symbolic = %Self.loc29_19.3 (constants.%Self.1e5)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   interface {
-// CHECK:STDOUT:     %Self.loc29_19.1: @Inner.%Inner.type (%Inner.type) = symbolic_binding Self, 1 [symbolic = %Self.loc29_19.3 (constants.%Self.4ae)]
+// CHECK:STDOUT:     %Self.loc29_19.1: @Inner.%Inner.type (%Inner.type) = symbolic_binding Self, 1 [symbolic = %Self.loc29_19.3 (constants.%Self.1e5)]
 // CHECK:STDOUT:     %Inner.WithSelf.decl = interface_with_self_decl @Inner [concrete]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !with Self:
-// CHECK:STDOUT:     %Inner.WithSelf.F.decl: @Inner.WithSelf.%Inner.WithSelf.F.type (%Inner.WithSelf.F.type.3f066d.1) = fn_decl @Inner.WithSelf.F.loc36 [symbolic = @Inner.WithSelf.%Inner.WithSelf.F (constants.%Inner.WithSelf.F.3cb3ec.1)] {} {}
+// CHECK:STDOUT:     %Inner.WithSelf.F.decl: @Inner.WithSelf.%Inner.WithSelf.F.type (%Inner.WithSelf.F.type.e44081.1) = fn_decl @Inner.WithSelf.F.loc36 [symbolic = @Inner.WithSelf.%Inner.WithSelf.F (constants.%Inner.WithSelf.F.30adf7.1)] {} {}
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = %Self.loc29_19.1
@@ -141,22 +141,22 @@ interface Outer {
 // CHECK:STDOUT:   fn();
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Interface.WithSelf(constants.%Self.3ce) {}
+// CHECK:STDOUT: specific @Interface.WithSelf(constants.%Self.5c7) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Interface.WithSelf.F(constants.%Self.3ce) {}
+// CHECK:STDOUT: specific @Interface.WithSelf.F(constants.%Self.5c7) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Outer.WithSelf(constants.%Self.a58) {}
+// CHECK:STDOUT: specific @Outer.WithSelf(constants.%Self.f54) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Inner(constants.%Self.a58) {
+// CHECK:STDOUT: specific @Inner(constants.%Self.f54) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self.loc29_19.2 => constants.%Self.a58
+// CHECK:STDOUT:   %Self.loc29_19.2 => constants.%Self.f54
 // CHECK:STDOUT:   %Inner.type => constants.%Inner.type
-// CHECK:STDOUT:   %Self.loc29_19.3 => constants.%Self.4ae
+// CHECK:STDOUT:   %Self.loc29_19.3 => constants.%Self.1e5
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Inner.WithSelf(constants.%Self.a58, constants.%Self.4ae) {}
+// CHECK:STDOUT: specific @Inner.WithSelf(constants.%Self.f54, constants.%Self.1e5) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Inner.WithSelf.F.loc36(constants.%Self.a58, constants.%Self.4ae) {}
+// CHECK:STDOUT: specific @Inner.WithSelf.F.loc36(constants.%Self.f54, constants.%Self.1e5) {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Inner.WithSelf.F.loc46(constants.%Self.a58, constants.%Self.4ae) {}
+// CHECK:STDOUT: specific @Inner.WithSelf.F.loc46(constants.%Self.f54, constants.%Self.1e5) {}
 // CHECK:STDOUT:

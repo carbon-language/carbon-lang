@@ -468,9 +468,13 @@ static auto LookupClangDeclInstId(Context& context, SemIR::ClangDeclKey key)
     const auto& clang_decl = clang_decls.Get(context_clang_decl_id);
     if (clang_decl.var_storage_inst_id.has_value()) {
       return clang_decl.var_storage_inst_id;
-    } else {
-      return clang_decls.Get(context_clang_decl_id).inst_id;
     }
+    if (auto const_id = SemIR::GetClassSpecializationConstantId(
+            context.sem_ir(), clang_decl);
+        const_id.has_value()) {
+      return context.constant_values().GetInstId(const_id);
+    }
+    return clang_decl.inst_id;
   }
   return SemIR::InstId::None;
 }
@@ -580,7 +584,8 @@ static auto BuildClassDecl(Context& context,
        .is_extern = false,
        .extern_library_id = SemIR::LibraryNameId::None,
        .non_owning_decl_id = SemIR::InstId::None,
-       .first_owning_decl_id = class_decl_id},
+       .first_owning_decl_id = class_decl_id,
+       .return_specifier_node_id = Parse::NodeId::None},
       {// `.self_type_id` depends on the ClassType, so is set below.
        .self_type_id = SemIR::TypeId::None,
        // TODO: Support Dynamic classes.
@@ -1995,6 +2000,7 @@ static auto ImportFunction(Context& context, SemIR::LocId loc_id,
               .non_owning_decl_id = SemIR::InstId::None,
               // Set by `MakeFunctionDecl`.
               .first_owning_decl_id = SemIR::InstId::None,
+              .return_specifier_node_id = Parse::NodeId::None,
           },
           {
               .call_param_patterns_id =
@@ -2008,8 +2014,7 @@ static auto ImportFunction(Context& context, SemIR::LocId loc_id,
               .virtual_index = virtual_index,
               .evaluation_mode = evaluation_mode,
               .self_param_id = FindSelfPattern(
-                  context, function_params_insts->implicit_param_patterns_id,
-                  function_params_insts->param_patterns_id),
+                  context, function_params_insts->param_patterns_id),
           }});
   context.imports().push_back(decl_id);
   return decl_id;
@@ -2048,7 +2053,8 @@ static auto DefineAsThunkCall(Context& context, SemIR::LocId loc_id,
   auto thunk_function_id =
       context.insts().GetAs<SemIR::FunctionDecl>(*thunk_decl_id).function_id;
   auto& thunk_function = context.functions().Get(thunk_function_id);
-  thunk_function.SetCppThunk(function.first_owning_decl_id);
+  thunk_function.SetCppThunk(
+      context.thunks().Add({.callee_id = function.first_owning_decl_id}));
   function.SetHasCppThunk(*thunk_decl_id);
 }
 

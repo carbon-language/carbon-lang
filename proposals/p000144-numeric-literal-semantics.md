@@ -263,6 +263,7 @@ Advantages:
 
 -   Only introduces two new types, not an unbounded parameterized family of
     types.
+
 -   Writing a function that takes any integer literal can be done with more
     obvious syntax and less syntactic overhead. Instead of:
 

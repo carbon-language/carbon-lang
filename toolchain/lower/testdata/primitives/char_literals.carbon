@@ -144,9 +144,9 @@ fn AddSubInt8() {
 // CHECK:STDOUT: define void @_CSubCharChar.Main(i8 %c) #0 !dbg !88 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CDiscard.Main.084a2801e0f5d754({} zeroinitializer), !dbg !91
-// CHECK:STDOUT:   %char.as.SubWith.impl.Op.call = call i32 @"_COp.Char.Core:SubWith.b3ae10bc7652a5fd.Core.152f81f66486e8d9"(i8 %c, i8 120), !dbg !92
+// CHECK:STDOUT:   %char.as.SubWith.impl.Op.call = call i32 @"_COp.Char.Core:SubWith.5fed6ec46cbbadd9.Core.4a175616f390868d"(i8 %c, i8 120), !dbg !92
 // CHECK:STDOUT:   call void @_CDiscard.Main.f789f17025e82cd2(i32 %char.as.SubWith.impl.Op.call), !dbg !95
-// CHECK:STDOUT:   %T.as_type.as.SubWith.impl.Op.call = call i32 @"_COp.cc0a6a6cba9efea5:SubWith.295cf9b677564c5c.Core.152f81f66486e8d9"(i8 120, i8 %c), !dbg !97
+// CHECK:STDOUT:   %T.as_type.as.SubWith.impl.Op.call = call i32 @"_COp.a0269272089a4973:SubWith.295cf9b677564c5c.Core.4a175616f390868d"(i8 120, i8 %c), !dbg !97
 // CHECK:STDOUT:   call void @_CDiscard.Main.f789f17025e82cd2(i32 %T.as_type.as.SubWith.impl.Op.call), !dbg !98
 // CHECK:STDOUT:   ret void, !dbg !99
 // CHECK:STDOUT: }
@@ -200,17 +200,17 @@ fn AddSubInt8() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_COp.Char.Core:SubWith.b3ae10bc7652a5fd.Core.152f81f66486e8d9"(i8 %self, i8 %other) #0 !dbg !152 {
-// CHECK:STDOUT:   %1 = call i32 @"_CConvert.Char.Core:As.5d7343568c0b5715.Core.1f4acc0ac643200b"(i8 %self), !dbg !159
-// CHECK:STDOUT:   %2 = call i32 @"_CConvert.Char.Core:As.5d7343568c0b5715.Core.1f4acc0ac643200b"(i8 %other), !dbg !162
+// CHECK:STDOUT: define linkonce_odr i32 @"_COp.Char.Core:SubWith.5fed6ec46cbbadd9.Core.4a175616f390868d"(i8 %self, i8 %other) #0 !dbg !152 {
+// CHECK:STDOUT:   %1 = call i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0"(i8 %self), !dbg !159
+// CHECK:STDOUT:   %2 = call i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0"(i8 %other), !dbg !162
 // CHECK:STDOUT:   %3 = sub i32 %1, %2, !dbg !163
 // CHECK:STDOUT:   ret i32 %3, !dbg !164
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_COp.cc0a6a6cba9efea5:SubWith.295cf9b677564c5c.Core.152f81f66486e8d9"(i8 %self, i8 %other) #0 !dbg !166 {
-// CHECK:STDOUT:   %1 = call i32 @"_CConvert.Char.Core:As.5d7343568c0b5715.Core.1f4acc0ac643200b"(i8 %self), !dbg !173
-// CHECK:STDOUT:   %2 = call i32 @"_CConvert.Char.Core:As.5d7343568c0b5715.Core.1f4acc0ac643200b"(i8 %other), !dbg !174
+// CHECK:STDOUT: define linkonce_odr i32 @"_COp.a0269272089a4973:SubWith.295cf9b677564c5c.Core.4a175616f390868d"(i8 %self, i8 %other) #0 !dbg !166 {
+// CHECK:STDOUT:   %1 = call i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0"(i8 %self), !dbg !173
+// CHECK:STDOUT:   %2 = call i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0"(i8 %other), !dbg !174
 // CHECK:STDOUT:   %3 = sub i32 %1, %2, !dbg !175
 // CHECK:STDOUT:   ret i32 %3, !dbg !176
 // CHECK:STDOUT: }
@@ -218,19 +218,19 @@ fn AddSubInt8() {
 // CHECK:STDOUT: declare i32 @"_COp.Char.Core:SubWith.295cf9b677564c5c.Core"(i8, i8)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.Char.Core:As.5d7343568c0b5715.Core.1f4acc0ac643200b"(i8 %self) #0 !dbg !183 {
-// CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.3260578ee2895055.Core.72a42c05223717b0"(i8 %self), !dbg !189
+// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0"(i8 %self) #0 !dbg !183 {
+// CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.f80a701adc0358a9.Core.1a5736656c32d56e"(i8 %self), !dbg !189
 // CHECK:STDOUT:   ret i32 %1, !dbg !189
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.3260578ee2895055.Core.72a42c05223717b0"(i8 %self) #0 !dbg !192 {
-// CHECK:STDOUT:   %1 = call i32 @"_CConvert.Int.9452f4c51951679b.Core:FromUInt.d5fcae374dd6ad24.Core.bab069830b51f4b6"(i8 %self), !dbg !198
+// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.f80a701adc0358a9.Core.1a5736656c32d56e"(i8 %self) #0 !dbg !192 {
+// CHECK:STDOUT:   %1 = call i32 @"_CConvert.Int.9452f4c51951679b.Core:FromUInt.c921a397f3247309.Core.55e45b736ffb4edd"(i8 %self), !dbg !198
 // CHECK:STDOUT:   ret i32 %1, !dbg !199
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.Int.9452f4c51951679b.Core:FromUInt.d5fcae374dd6ad24.Core.bab069830b51f4b6"(i8 %from) #0 !dbg !201 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.Int.9452f4c51951679b.Core:FromUInt.c921a397f3247309.Core.55e45b736ffb4edd"(i8 %from) #0 !dbg !201 {
 // CHECK:STDOUT:   %1 = call i8 @"_CAsUInt.UInt.9452f4c51951679b.Core:AnyUInt.Core.ca1ac10d3fc7c1a8"(i8 %from), !dbg !206
 // CHECK:STDOUT:   %2 = zext i8 %1 to i32, !dbg !209
 // CHECK:STDOUT:   ret i32 %2, !dbg !210
@@ -247,7 +247,7 @@ fn AddSubInt8() {
 // CHECK:STDOUT: uselistorder ptr @_CDiscard.Main.f789f17025e82cd2, { 5, 0, 4, 1, 2, 3 }
 // CHECK:STDOUT: uselistorder ptr @_CDiscard.Main.a4c7fafe8a72cac4, { 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CDiscard.Main.084a2801e0f5d754, { 6, 0, 1, 2, 3, 4, 5 }
-// CHECK:STDOUT: uselistorder ptr @"_CConvert.Char.Core:As.5d7343568c0b5715.Core.1f4acc0ac643200b", { 3, 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0", { 3, 2, 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
@@ -364,7 +364,7 @@ fn AddSubInt8() {
 // CHECK:STDOUT: !149 = !DILocation(line: 19, column: 1, scope: !146)
 // CHECK:STDOUT: !150 = !{!147}
 // CHECK:STDOUT: !151 = !DIFile(filename: "{{.*}}/prelude/types/char.carbon", directory: "")
-// CHECK:STDOUT: !152 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Char.Core:SubWith.b3ae10bc7652a5fd.Core.152f81f66486e8d9", scope: null, file: !151, line: 129, type: !94, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !165)
+// CHECK:STDOUT: !152 = distinct !DISubprogram(name: "Op", linkageName: "_COp.Char.Core:SubWith.5fed6ec46cbbadd9.Core.4a175616f390868d", scope: null, file: !151, line: 129, type: !94, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !165)
 // CHECK:STDOUT: !153 = !DILocalVariable(arg: 1, scope: !152, type: !6)
 // CHECK:STDOUT: !154 = !DILocalVariable(arg: 2, scope: !152, type: !6)
 // CHECK:STDOUT: !159 = !DILocation(line: 130, column: 13, scope: !152)
@@ -374,7 +374,7 @@ fn AddSubInt8() {
 // CHECK:STDOUT: !163 = !DILocation(line: 130, column: 12, scope: !152)
 // CHECK:STDOUT: !164 = !DILocation(line: 130, column: 5, scope: !152)
 // CHECK:STDOUT: !165 = !{!153, !154}
-// CHECK:STDOUT: !166 = distinct !DISubprogram(name: "Op", linkageName: "_COp.cc0a6a6cba9efea5:SubWith.295cf9b677564c5c.Core.152f81f66486e8d9", scope: null, file: !151, line: 123, type: !94, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !177)
+// CHECK:STDOUT: !166 = distinct !DISubprogram(name: "Op", linkageName: "_COp.a0269272089a4973:SubWith.295cf9b677564c5c.Core.4a175616f390868d", scope: null, file: !151, line: 123, type: !94, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !177)
 // CHECK:STDOUT: !167 = !DILocalVariable(arg: 1, scope: !166, type: !6)
 // CHECK:STDOUT: !168 = !DILocalVariable(arg: 2, scope: !166, type: !6)
 // CHECK:STDOUT: !173 = !DILocation(line: 124, column: 13, scope: !166)
@@ -382,17 +382,17 @@ fn AddSubInt8() {
 // CHECK:STDOUT: !175 = !DILocation(line: 124, column: 12, scope: !166)
 // CHECK:STDOUT: !176 = !DILocation(line: 124, column: 5, scope: !166)
 // CHECK:STDOUT: !177 = !{!167, !168}
-// CHECK:STDOUT: !183 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Char.Core:As.5d7343568c0b5715.Core.1f4acc0ac643200b", scope: null, file: !151, line: 42, type: !161, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !190)
+// CHECK:STDOUT: !183 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0", scope: null, file: !151, line: 42, type: !161, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !190)
 // CHECK:STDOUT: !184 = !DILocalVariable(arg: 1, scope: !183, type: !6)
 // CHECK:STDOUT: !189 = !DILocation(line: 43, column: 5, scope: !183)
 // CHECK:STDOUT: !190 = !{!184}
 // CHECK:STDOUT: !191 = !DIFile(filename: "{{.*}}/prelude/types/uint.carbon", directory: "")
-// CHECK:STDOUT: !192 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.3260578ee2895055.Core.72a42c05223717b0", scope: null, file: !191, line: 88, type: !161, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !200)
+// CHECK:STDOUT: !192 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.f80a701adc0358a9.Core.1a5736656c32d56e", scope: null, file: !191, line: 88, type: !161, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !200)
 // CHECK:STDOUT: !193 = !DILocalVariable(arg: 1, scope: !192, type: !6)
 // CHECK:STDOUT: !198 = !DILocation(line: 89, column: 12, scope: !192)
 // CHECK:STDOUT: !199 = !DILocation(line: 89, column: 5, scope: !192)
 // CHECK:STDOUT: !200 = !{!193}
-// CHECK:STDOUT: !201 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Int.9452f4c51951679b.Core:FromUInt.d5fcae374dd6ad24.Core.bab069830b51f4b6", scope: null, file: !191, line: 80, type: !161, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !211)
+// CHECK:STDOUT: !201 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Int.9452f4c51951679b.Core:FromUInt.c921a397f3247309.Core.55e45b736ffb4edd", scope: null, file: !191, line: 80, type: !161, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !211)
 // CHECK:STDOUT: !202 = !DILocalVariable(arg: 1, scope: !201, type: !6)
 // CHECK:STDOUT: !206 = !DILocation(line: 82, column: 17, scope: !201)
 // CHECK:STDOUT: !207 = !{!6, !6}
