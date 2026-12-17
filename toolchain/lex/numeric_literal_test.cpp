@@ -28,6 +28,7 @@ using ::testing::VariantWith;
 
 struct RealMatcher {
   Matcher<bool> is_decimal = _;
+  Matcher<bool> is_negative = false;
   Matcher<llvm::APInt> mantissa = _;
   Matcher<llvm::APInt> exponent = _;
 };
@@ -66,6 +67,7 @@ class NumericLiteralTest : public ::testing::Test {
     return VariantWith<RealId>(
         ResultOf([this](RealId id) { return value_stores.reals().Get(id); },
                  AllOf(Field(&Real::is_decimal, real_matcher.is_decimal),
+                       Field(&Real::is_negative, real_matcher.is_negative),
                        Field(&Real::mantissa, real_matcher.mantissa),
                        Field(&Real::exponent, real_matcher.exponent))));
   }
@@ -249,6 +251,12 @@ TEST_F(NumericLiteralTest, HandlesRealLiteral) {
        .exponent = -2'000'001,
        .radix = 10,
        .int_value = 1},
+      // 64-bit mantissa with MSB set (exercises unsigned mantissa parsing).
+      {.token = "999999999999999999.9",
+       .mantissa = 9'999'999'999'999'999'999ULL,
+       .exponent = -1,
+       .radix = 10,
+       .int_value = 999'999'999'999'999'999ULL},
 
       // Hexadecimal real literals.
       {.token = "0x1_2345_6789.CDEF",
@@ -256,6 +264,11 @@ TEST_F(NumericLiteralTest, HandlesRealLiteral) {
        .exponent = -16,
        .radix = 16,
        .int_value = 0x1'2345'6789},
+      {.token = "0xFFFF_FFFF_FFFF_FFF.0p0",
+       .mantissa = 0xFFFF'FFFF'FFFF'FFF0ULL,
+       .exponent = -4,
+       .radix = 16,
+       .int_value = 0xFFFF'FFFF'FFFF'FFFULL},
       {.token = "0x0.0001p4",
        .mantissa = 1,
        .exponent = -12,
@@ -322,6 +335,27 @@ TEST_F(NumericLiteralTest, HandlesRealLiteral) {
         << testcase.token;
     EXPECT_FALSE(error_tracker.seen_error());
   }
+}
+
+TEST_F(NumericLiteralTest, HandlesUnsigned64BitRealMantissa) {
+  // Verify that 64-bit mantissas with MSB set are stored in 64 bits as
+  // unsigned APInts rather than sign-extended to 65 bits.
+  auto is_unsigned_64bit_msb_set = [](uint64_t expected) {
+    return AllOf(IsUnsignedInt(expected),
+                 Property(&llvm::APInt::getBitWidth, 64),
+                 Property(&llvm::APInt::isSignBitSet, true));
+  };
+  EXPECT_THAT(Parse("999999999999999999.9"),
+              HasRealValue({.is_decimal = true,
+                            .mantissa = is_unsigned_64bit_msb_set(
+                                9'999'999'999'999'999'999ULL),
+                            .exponent = IsSignedInt(-1)}));
+  EXPECT_THAT(Parse("0xFFFF_FFFF_FFFF_FFF.0p0"),
+              HasRealValue({.is_decimal = false,
+                            .mantissa = is_unsigned_64bit_msb_set(
+                                0xFFFF'FFFF'FFFF'FFF0ULL),
+                            .exponent = IsSignedInt(-4)}));
+  EXPECT_FALSE(error_tracker.seen_error());
 }
 
 TEST_F(NumericLiteralTest, HandlesRealLiteralOverflow) {

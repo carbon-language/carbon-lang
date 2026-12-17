@@ -40,7 +40,7 @@ static auto PrintFixedPoint(llvm::raw_ostream& out, llvm::StringRef digits,
 }
 
 auto Real::PrintAsLiteral(llvm::raw_ostream& out) const -> void {
-  if (mantissa.isNegative()) {
+  if (is_negative) {
     out << '-';
   }
   if (!is_decimal) {
@@ -51,7 +51,6 @@ auto Real::PrintAsLiteral(llvm::raw_ostream& out) const -> void {
     return;
   }
 
-  llvm::APInt abs_mantissa = mantissa.abs();
   unsigned radix = is_decimal ? 10 : 16;
   // We print our binary representation as hexadecimal, but the exponent is
   // still a base-2 exponent, so each additional digit printed before the radix
@@ -70,14 +69,13 @@ auto Real::PrintAsLiteral(llvm::raw_ostream& out) const -> void {
     // Only materialize the shifted mantissa if the shifted exponent could
     // possibly fit within the digit count.
     uint64_t max_digits =
-        is_decimal ? (abs_mantissa.getActiveBits() / 3 + 2)
-                   : ((abs_mantissa.getActiveBits() + bit_shift + 3) / 4);
+        is_decimal ? (mantissa.getActiveBits() / 3 + 2)
+                   : ((mantissa.getActiveBits() + bit_shift + 3) / 4);
     if (shifted_exp.abs().ule(max_digits * exp_per_digit)) {
       llvm::APInt fixed_mantissa =
-          bit_shift == 0
-              ? abs_mantissa
-              : abs_mantissa.zext(abs_mantissa.getBitWidth() + bit_shift)
-                    .shl(bit_shift);
+          bit_shift == 0 ? mantissa
+                         : mantissa.zext(mantissa.getBitWidth() + bit_shift)
+                               .shl(bit_shift);
       llvm::SmallString<32> digits;
       fixed_mantissa.toString(digits, radix, /*Signed=*/false);
       size_t frac_digits = shifted_exp.abs().getZExtValue() / exp_per_digit;
@@ -91,7 +89,7 @@ auto Real::PrintAsLiteral(llvm::raw_ostream& out) const -> void {
   // Otherwise, print with an exponent and one significant digit to the left of
   // the radix point.
   llvm::SmallString<32> digits;
-  abs_mantissa.toString(digits, radix, /*Signed=*/false);
+  mantissa.toString(digits, radix, /*Signed=*/false);
   PrintFixedPoint(out, digits, digits.size() - 1);
   llvm::APInt adj_exp = AddSigned(
       exponent, static_cast<int64_t>(digits.size() - 1) * exp_per_digit);

@@ -30,8 +30,13 @@ fn ConvertI32ToF64(a: i32) -> f64 = "int.convert_float";
 fn ConvertU32ToF64(a: u32) -> f64 = "int.convert_float";
 fn ConvertIntLiteralToF64(a: Core.IntLiteral) -> f64 = "int.convert_float";
 fn ConvertIntLiteralToFloatLiteral(a: Core.IntLiteral) -> Core.FloatLiteral = "int.convert_float";
+fn ConvertI8ToFloatLiteral(a: i8) -> Core.FloatLiteral = "int.convert_float";
+fn ConvertI64ToFloatLiteral(a: i64) -> Core.FloatLiteral = "int.convert_float";
+fn ConvertU8ToFloatLiteral(a: u8) -> Core.FloatLiteral = "int.convert_float";
+fn ConvertU64ToFloatLiteral(a: u64) -> Core.FloatLiteral = "int.convert_float";
 
 fn Negate(a: f64) -> f64 = "float.negate";
+fn NegateF128(a: f128) -> f128 = "float.negate";
 
 class Expect[T: type](N: T) {}
 fn Test[T: type](generic N: T) -> Expect(N) { return {}; }
@@ -54,6 +59,14 @@ fn F() {
   Test(ConvertIntLiteralToF64(-1)) as Expect(Negate(1.0));
 
   Test(ConvertIntLiteralToFloatLiteral(1) as f64) as Expect(1.0 as f64);
+  Test(ConvertIntLiteralToFloatLiteral(-1) as f64) as Expect(Negate(1.0));
+  Test(ConvertIntLiteralToFloatLiteral(-0) as f64) as Expect(0.0 as f64);
+  Test(ConvertI8ToFloatLiteral(-128) as f64) as Expect(Negate(128.0));
+  Test(ConvertI64ToFloatLiteral(-9223372036854775808) as f128) as
+      Expect(NegateF128(9223372036854775808.0));
+  Test(ConvertU8ToFloatLiteral(255) as f64) as Expect(255.0 as f64);
+  Test(ConvertU64ToFloatLiteral(0xFFFF_FFFF_FFFF_FFFF) as f128) as
+      Expect(18446744073709551615.0 as f128);
 }
 
 // --- fail_invalid_width.carbon

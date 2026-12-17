@@ -23,9 +23,10 @@ let v2: Core.FloatLiteral = Negate(1.8e9);
 let v3: Core.FloatLiteral = Negate(Negate(87.87));
 let v4: Core.FloatLiteral = Negate(Negate(0x1.8p1));
 
-// Zero is still zero
+// Zero preserves and flips its sign
 let v5: Core.FloatLiteral = Negate(0.0);
 let v6: Core.FloatLiteral = Negate(Negate(0.0));
+let v7: Core.FloatLiteral = Negate(0x0.0p0);
 //@dump-sem-ir-end
 
 // CHECK:STDOUT: --- negate.carbon = $negate
@@ -36,26 +37,29 @@ let v6: Core.FloatLiteral = Negate(Negate(0.0));
 // CHECK:STDOUT:   %Negate.type: type = fn_type @Negate [concrete]
 // CHECK:STDOUT:   %Negate: %Negate.type = struct_value () [concrete]
 // CHECK:STDOUT:   %v1.patt: %pattern_type = value_binding_pattern v1 [concrete]
-// CHECK:STDOUT:   %float.6da: Core.FloatLiteral = float_literal_value 10e-1 [concrete]
-// CHECK:STDOUT:   %float.84a: Core.FloatLiteral = float_literal_value -10e-1 [concrete]
+// CHECK:STDOUT:   %float.249: Core.FloatLiteral = float_literal_value 10e-1 [concrete]
+// CHECK:STDOUT:   %float.377: Core.FloatLiteral = float_literal_value -10e-1 [concrete]
 // CHECK:STDOUT:   %v2.patt: %pattern_type = value_binding_pattern v2 [concrete]
-// CHECK:STDOUT:   %float.c59: Core.FloatLiteral = float_literal_value 18e8 [concrete]
-// CHECK:STDOUT:   %float.838: Core.FloatLiteral = float_literal_value -18e8 [concrete]
+// CHECK:STDOUT:   %float.459: Core.FloatLiteral = float_literal_value 18e8 [concrete]
+// CHECK:STDOUT:   %float.21f: Core.FloatLiteral = float_literal_value -18e8 [concrete]
 // CHECK:STDOUT:   %v3.patt: %pattern_type = value_binding_pattern v3 [concrete]
-// CHECK:STDOUT:   %float.b21268.1: Core.FloatLiteral = float_literal_value 8787e-2 [concrete]
-// CHECK:STDOUT:   %float.923: Core.FloatLiteral = float_literal_value -8787e-2 [concrete]
-// CHECK:STDOUT:   %float.b21268.2: Core.FloatLiteral = float_literal_value 8787e-2 [concrete]
+// CHECK:STDOUT:   %float.883daf.1: Core.FloatLiteral = float_literal_value 8787e-2 [concrete]
+// CHECK:STDOUT:   %float.ed4: Core.FloatLiteral = float_literal_value -8787e-2 [concrete]
+// CHECK:STDOUT:   %float.883daf.2: Core.FloatLiteral = float_literal_value 8787e-2 [concrete]
 // CHECK:STDOUT:   %v4.patt: %pattern_type = value_binding_pattern v4 [concrete]
-// CHECK:STDOUT:   %float.eda197.1: Core.FloatLiteral = float_literal_value 24p-3 [concrete]
-// CHECK:STDOUT:   %float.0b3: Core.FloatLiteral = float_literal_value -24p-3 [concrete]
-// CHECK:STDOUT:   %float.eda197.2: Core.FloatLiteral = float_literal_value 24p-3 [concrete]
+// CHECK:STDOUT:   %float.bd33de.1: Core.FloatLiteral = float_literal_value 24p-3 [concrete]
+// CHECK:STDOUT:   %float.acd: Core.FloatLiteral = float_literal_value -24p-3 [concrete]
+// CHECK:STDOUT:   %float.bd33de.2: Core.FloatLiteral = float_literal_value 24p-3 [concrete]
 // CHECK:STDOUT:   %v5.patt: %pattern_type = value_binding_pattern v5 [concrete]
-// CHECK:STDOUT:   %float.1f75e4.1: Core.FloatLiteral = float_literal_value 0e-1 [concrete]
-// CHECK:STDOUT:   %float.1f75e4.2: Core.FloatLiteral = float_literal_value 0e-1 [concrete]
+// CHECK:STDOUT:   %float.32bc42.1: Core.FloatLiteral = float_literal_value 0e-1 [concrete]
+// CHECK:STDOUT:   %float.6a9bbe.1: Core.FloatLiteral = float_literal_value -0e-1 [concrete]
 // CHECK:STDOUT:   %v6.patt: %pattern_type = value_binding_pattern v6 [concrete]
-// CHECK:STDOUT:   %float.1f75e4.3: Core.FloatLiteral = float_literal_value 0e-1 [concrete]
-// CHECK:STDOUT:   %float.1f75e4.4: Core.FloatLiteral = float_literal_value 0e-1 [concrete]
-// CHECK:STDOUT:   %float.1f75e4.5: Core.FloatLiteral = float_literal_value 0e-1 [concrete]
+// CHECK:STDOUT:   %float.32bc42.2: Core.FloatLiteral = float_literal_value 0e-1 [concrete]
+// CHECK:STDOUT:   %float.6a9bbe.2: Core.FloatLiteral = float_literal_value -0e-1 [concrete]
+// CHECK:STDOUT:   %float.32bc42.3: Core.FloatLiteral = float_literal_value 0e-1 [concrete]
+// CHECK:STDOUT:   %v7.patt: %pattern_type = value_binding_pattern v7 [concrete]
+// CHECK:STDOUT:   %float.c84: Core.FloatLiteral = float_literal_value 0p-4 [concrete]
+// CHECK:STDOUT:   %float.64c: Core.FloatLiteral = float_literal_value -0p-4 [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -116,52 +120,65 @@ let v6: Core.FloatLiteral = Negate(Negate(0.0));
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %v6.patt: %pattern_type = value_binding_pattern v6 [concrete = constants.%v6.patt]
 // CHECK:STDOUT:   }
+// CHECK:STDOUT:   %.loc29: type = splice_block %FloatLiteral.ref.loc29 [concrete = Core.FloatLiteral] {
+// CHECK:STDOUT:     %Core.ref.loc29: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
+// CHECK:STDOUT:     %FloatLiteral.ref.loc29: type = name_ref FloatLiteral, imports.%Core.FloatLiteral [concrete = Core.FloatLiteral]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %v7: Core.FloatLiteral = wrapper_binding v7, @__global_init.%.loc29_43.2
+// CHECK:STDOUT:   name_binding_decl {
+// CHECK:STDOUT:     %v7.patt: %pattern_type = value_binding_pattern v7 [concrete = constants.%v7.patt]
+// CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @__global_init() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %Negate.ref.loc19: %Negate.type = name_ref Negate, file.%Negate.decl [concrete = constants.%Negate]
-// CHECK:STDOUT:   %float.loc19: Core.FloatLiteral = float_literal_value 10e-1 [concrete = constants.%float.6da]
-// CHECK:STDOUT:   %Negate.call.loc19: init Core.FloatLiteral = call %Negate.ref.loc19(%float.loc19) [concrete = constants.%float.84a]
-// CHECK:STDOUT:   %.loc19_39.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc19 [concrete = constants.%float.84a]
-// CHECK:STDOUT:   %.loc19_39.2: Core.FloatLiteral = converted %Negate.call.loc19, %.loc19_39.1 [concrete = constants.%float.84a]
+// CHECK:STDOUT:   %float.loc19: Core.FloatLiteral = float_literal_value 10e-1 [concrete = constants.%float.249]
+// CHECK:STDOUT:   %Negate.call.loc19: init Core.FloatLiteral = call %Negate.ref.loc19(%float.loc19) [concrete = constants.%float.377]
+// CHECK:STDOUT:   %.loc19_39.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc19 [concrete = constants.%float.377]
+// CHECK:STDOUT:   %.loc19_39.2: Core.FloatLiteral = converted %Negate.call.loc19, %.loc19_39.1 [concrete = constants.%float.377]
 // CHECK:STDOUT:   %Negate.ref.loc20: %Negate.type = name_ref Negate, file.%Negate.decl [concrete = constants.%Negate]
-// CHECK:STDOUT:   %float.loc20: Core.FloatLiteral = float_literal_value 18e8 [concrete = constants.%float.c59]
-// CHECK:STDOUT:   %Negate.call.loc20: init Core.FloatLiteral = call %Negate.ref.loc20(%float.loc20) [concrete = constants.%float.838]
-// CHECK:STDOUT:   %.loc20_41.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc20 [concrete = constants.%float.838]
-// CHECK:STDOUT:   %.loc20_41.2: Core.FloatLiteral = converted %Negate.call.loc20, %.loc20_41.1 [concrete = constants.%float.838]
+// CHECK:STDOUT:   %float.loc20: Core.FloatLiteral = float_literal_value 18e8 [concrete = constants.%float.459]
+// CHECK:STDOUT:   %Negate.call.loc20: init Core.FloatLiteral = call %Negate.ref.loc20(%float.loc20) [concrete = constants.%float.21f]
+// CHECK:STDOUT:   %.loc20_41.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc20 [concrete = constants.%float.21f]
+// CHECK:STDOUT:   %.loc20_41.2: Core.FloatLiteral = converted %Negate.call.loc20, %.loc20_41.1 [concrete = constants.%float.21f]
 // CHECK:STDOUT:   %Negate.ref.loc23_29: %Negate.type = name_ref Negate, file.%Negate.decl [concrete = constants.%Negate]
 // CHECK:STDOUT:   %Negate.ref.loc23_36: %Negate.type = name_ref Negate, file.%Negate.decl [concrete = constants.%Negate]
-// CHECK:STDOUT:   %float.loc23: Core.FloatLiteral = float_literal_value 8787e-2 [concrete = constants.%float.b21268.1]
-// CHECK:STDOUT:   %Negate.call.loc23_48: init Core.FloatLiteral = call %Negate.ref.loc23_36(%float.loc23) [concrete = constants.%float.923]
-// CHECK:STDOUT:   %.loc23_48.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc23_48 [concrete = constants.%float.923]
-// CHECK:STDOUT:   %.loc23_48.2: Core.FloatLiteral = converted %Negate.call.loc23_48, %.loc23_48.1 [concrete = constants.%float.923]
-// CHECK:STDOUT:   %Negate.call.loc23_49: init Core.FloatLiteral = call %Negate.ref.loc23_29(%.loc23_48.2) [concrete = constants.%float.b21268.2]
-// CHECK:STDOUT:   %.loc23_49.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc23_49 [concrete = constants.%float.b21268.2]
-// CHECK:STDOUT:   %.loc23_49.2: Core.FloatLiteral = converted %Negate.call.loc23_49, %.loc23_49.1 [concrete = constants.%float.b21268.2]
+// CHECK:STDOUT:   %float.loc23: Core.FloatLiteral = float_literal_value 8787e-2 [concrete = constants.%float.883daf.1]
+// CHECK:STDOUT:   %Negate.call.loc23_48: init Core.FloatLiteral = call %Negate.ref.loc23_36(%float.loc23) [concrete = constants.%float.ed4]
+// CHECK:STDOUT:   %.loc23_48.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc23_48 [concrete = constants.%float.ed4]
+// CHECK:STDOUT:   %.loc23_48.2: Core.FloatLiteral = converted %Negate.call.loc23_48, %.loc23_48.1 [concrete = constants.%float.ed4]
+// CHECK:STDOUT:   %Negate.call.loc23_49: init Core.FloatLiteral = call %Negate.ref.loc23_29(%.loc23_48.2) [concrete = constants.%float.883daf.2]
+// CHECK:STDOUT:   %.loc23_49.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc23_49 [concrete = constants.%float.883daf.2]
+// CHECK:STDOUT:   %.loc23_49.2: Core.FloatLiteral = converted %Negate.call.loc23_49, %.loc23_49.1 [concrete = constants.%float.883daf.2]
 // CHECK:STDOUT:   %Negate.ref.loc24_29: %Negate.type = name_ref Negate, file.%Negate.decl [concrete = constants.%Negate]
 // CHECK:STDOUT:   %Negate.ref.loc24_36: %Negate.type = name_ref Negate, file.%Negate.decl [concrete = constants.%Negate]
-// CHECK:STDOUT:   %float.loc24: Core.FloatLiteral = float_literal_value 24p-3 [concrete = constants.%float.eda197.1]
-// CHECK:STDOUT:   %Negate.call.loc24_50: init Core.FloatLiteral = call %Negate.ref.loc24_36(%float.loc24) [concrete = constants.%float.0b3]
-// CHECK:STDOUT:   %.loc24_50.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc24_50 [concrete = constants.%float.0b3]
-// CHECK:STDOUT:   %.loc24_50.2: Core.FloatLiteral = converted %Negate.call.loc24_50, %.loc24_50.1 [concrete = constants.%float.0b3]
-// CHECK:STDOUT:   %Negate.call.loc24_51: init Core.FloatLiteral = call %Negate.ref.loc24_29(%.loc24_50.2) [concrete = constants.%float.eda197.2]
-// CHECK:STDOUT:   %.loc24_51.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc24_51 [concrete = constants.%float.eda197.2]
-// CHECK:STDOUT:   %.loc24_51.2: Core.FloatLiteral = converted %Negate.call.loc24_51, %.loc24_51.1 [concrete = constants.%float.eda197.2]
+// CHECK:STDOUT:   %float.loc24: Core.FloatLiteral = float_literal_value 24p-3 [concrete = constants.%float.bd33de.1]
+// CHECK:STDOUT:   %Negate.call.loc24_50: init Core.FloatLiteral = call %Negate.ref.loc24_36(%float.loc24) [concrete = constants.%float.acd]
+// CHECK:STDOUT:   %.loc24_50.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc24_50 [concrete = constants.%float.acd]
+// CHECK:STDOUT:   %.loc24_50.2: Core.FloatLiteral = converted %Negate.call.loc24_50, %.loc24_50.1 [concrete = constants.%float.acd]
+// CHECK:STDOUT:   %Negate.call.loc24_51: init Core.FloatLiteral = call %Negate.ref.loc24_29(%.loc24_50.2) [concrete = constants.%float.bd33de.2]
+// CHECK:STDOUT:   %.loc24_51.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc24_51 [concrete = constants.%float.bd33de.2]
+// CHECK:STDOUT:   %.loc24_51.2: Core.FloatLiteral = converted %Negate.call.loc24_51, %.loc24_51.1 [concrete = constants.%float.bd33de.2]
 // CHECK:STDOUT:   %Negate.ref.loc27: %Negate.type = name_ref Negate, file.%Negate.decl [concrete = constants.%Negate]
-// CHECK:STDOUT:   %float.loc27: Core.FloatLiteral = float_literal_value 0e-1 [concrete = constants.%float.1f75e4.1]
-// CHECK:STDOUT:   %Negate.call.loc27: init Core.FloatLiteral = call %Negate.ref.loc27(%float.loc27) [concrete = constants.%float.1f75e4.2]
-// CHECK:STDOUT:   %.loc27_39.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc27 [concrete = constants.%float.1f75e4.2]
-// CHECK:STDOUT:   %.loc27_39.2: Core.FloatLiteral = converted %Negate.call.loc27, %.loc27_39.1 [concrete = constants.%float.1f75e4.2]
+// CHECK:STDOUT:   %float.loc27: Core.FloatLiteral = float_literal_value 0e-1 [concrete = constants.%float.32bc42.1]
+// CHECK:STDOUT:   %Negate.call.loc27: init Core.FloatLiteral = call %Negate.ref.loc27(%float.loc27) [concrete = constants.%float.6a9bbe.1]
+// CHECK:STDOUT:   %.loc27_39.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc27 [concrete = constants.%float.6a9bbe.1]
+// CHECK:STDOUT:   %.loc27_39.2: Core.FloatLiteral = converted %Negate.call.loc27, %.loc27_39.1 [concrete = constants.%float.6a9bbe.1]
 // CHECK:STDOUT:   %Negate.ref.loc28_29: %Negate.type = name_ref Negate, file.%Negate.decl [concrete = constants.%Negate]
 // CHECK:STDOUT:   %Negate.ref.loc28_36: %Negate.type = name_ref Negate, file.%Negate.decl [concrete = constants.%Negate]
-// CHECK:STDOUT:   %float.loc28: Core.FloatLiteral = float_literal_value 0e-1 [concrete = constants.%float.1f75e4.3]
-// CHECK:STDOUT:   %Negate.call.loc28_46: init Core.FloatLiteral = call %Negate.ref.loc28_36(%float.loc28) [concrete = constants.%float.1f75e4.4]
-// CHECK:STDOUT:   %.loc28_46.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc28_46 [concrete = constants.%float.1f75e4.4]
-// CHECK:STDOUT:   %.loc28_46.2: Core.FloatLiteral = converted %Negate.call.loc28_46, %.loc28_46.1 [concrete = constants.%float.1f75e4.4]
-// CHECK:STDOUT:   %Negate.call.loc28_47: init Core.FloatLiteral = call %Negate.ref.loc28_29(%.loc28_46.2) [concrete = constants.%float.1f75e4.5]
-// CHECK:STDOUT:   %.loc28_47.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc28_47 [concrete = constants.%float.1f75e4.5]
-// CHECK:STDOUT:   %.loc28_47.2: Core.FloatLiteral = converted %Negate.call.loc28_47, %.loc28_47.1 [concrete = constants.%float.1f75e4.5]
+// CHECK:STDOUT:   %float.loc28: Core.FloatLiteral = float_literal_value 0e-1 [concrete = constants.%float.32bc42.2]
+// CHECK:STDOUT:   %Negate.call.loc28_46: init Core.FloatLiteral = call %Negate.ref.loc28_36(%float.loc28) [concrete = constants.%float.6a9bbe.2]
+// CHECK:STDOUT:   %.loc28_46.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc28_46 [concrete = constants.%float.6a9bbe.2]
+// CHECK:STDOUT:   %.loc28_46.2: Core.FloatLiteral = converted %Negate.call.loc28_46, %.loc28_46.1 [concrete = constants.%float.6a9bbe.2]
+// CHECK:STDOUT:   %Negate.call.loc28_47: init Core.FloatLiteral = call %Negate.ref.loc28_29(%.loc28_46.2) [concrete = constants.%float.32bc42.3]
+// CHECK:STDOUT:   %.loc28_47.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc28_47 [concrete = constants.%float.32bc42.3]
+// CHECK:STDOUT:   %.loc28_47.2: Core.FloatLiteral = converted %Negate.call.loc28_47, %.loc28_47.1 [concrete = constants.%float.32bc42.3]
+// CHECK:STDOUT:   %Negate.ref.loc29: %Negate.type = name_ref Negate, file.%Negate.decl [concrete = constants.%Negate]
+// CHECK:STDOUT:   %float.loc29: Core.FloatLiteral = float_literal_value 0p-4 [concrete = constants.%float.c84]
+// CHECK:STDOUT:   %Negate.call.loc29: init Core.FloatLiteral = call %Negate.ref.loc29(%float.loc29) [concrete = constants.%float.64c]
+// CHECK:STDOUT:   %.loc29_43.1: Core.FloatLiteral = value_of_initializer %Negate.call.loc29 [concrete = constants.%float.64c]
+// CHECK:STDOUT:   %.loc29_43.2: Core.FloatLiteral = converted %Negate.call.loc29, %.loc29_43.1 [concrete = constants.%float.64c]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
