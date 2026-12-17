@@ -49,12 +49,12 @@ auto SortContentRangesImpl(llvm::SmallVectorImpl<T>& contents,
   if (offsets.size() <= 2) {
     return;
   }
-  CARBON_DCHECK(offsets.back() == contents.size());
+  CARBON_CHECK(offsets.back() == contents.size());
   llvm::SmallVector<llvm::MutableArrayRef<T>> slices;
   slices.reserve(offsets.size() - 1);
   auto contents_ref = llvm::MutableArrayRef(contents);
   for (size_t i = 0; i + 1 < offsets.size(); ++i) {
-    CARBON_DCHECK(offsets[i] <= offsets[i + 1]);
+    CARBON_CHECK(offsets[i] <= offsets[i + 1]);
     slices.push_back(
         contents_ref.slice(offsets[i], offsets[i + 1] - offsets[i]));
   }
@@ -422,12 +422,12 @@ struct Worklist {
     }
     auto block = sem_ir->inst_blocks().Get(inst_block_id);
     AddInteger(block.size());
-    const size_t start = store->ContentSize();
+   size_t start = store->ContentSize();
     for (auto inner_id : block) {
       Add(inner_id);
     }
     if (!NeedsAnotherPass()) {
-      CARBON_DCHECK(store->ContentSize() == start + block.size());
+      CARBON_CHECK(store->ContentSize() == start + block.size());
       store->SortContentsFrom(start);
     }
   }
