@@ -199,8 +199,9 @@ The following subsections describe five core entities:
 ### `Core.Destroy`
 
 The interface `Core.Destroy` describes how a type is destroyed. An object is
-_destructible_ if its type implements `Core.Destroy`, and all of its subobjects
-are also destructible.
+_destructible_ if its type implements `Core.Destroy`. Note that this implies
+that all of its subobjects are also destructible, or for a base class `Base`,
+that `partial Base` is destructible.
 
 ```carbon
 interface Destroy {
@@ -361,7 +362,7 @@ automatically implement `SubobjectDestroy` unless they:
 
 ```carbon
 private interface SubobjectDestroy {
-  private final fn Op(ref self: Self) = "destroy.subobjects";
+  private final fn Op(ref self: partial Self) = "destroy.subobjects";
   friend Destroy;
 }
 ```
