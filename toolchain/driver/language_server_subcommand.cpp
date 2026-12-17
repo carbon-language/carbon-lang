@@ -43,7 +43,7 @@ auto LanguageServerSubcommand::Run(DriverEnv& driver_env) -> DriverResult {
   }
 
   bool success = LanguageServer::Run(
-      *driver_env.installation, driver_env.input_stream,
+      driver_env.fs, *driver_env.installation, driver_env.input_stream,
       *driver_env.output_stream, *driver_env.error_stream,
       driver_env.vlog_stream, *driver_env.consumer, prelude_import_);
   return {.success = success};
