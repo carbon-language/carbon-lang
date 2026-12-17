@@ -252,8 +252,9 @@ interoperability, though bits will be interpreted differently in each language.
 
 ## Bi-directional type mapping: standard library types
 
-TODO: C++ view types such as `std::span` and other standard library types will
-have corresponding types in Carbon.
+> **TODO:** Document C++ standard library type correspondences, including
+> `std::span` and `std::unique_ptr` (`box` / `Core.Box` from
+> [proposal #8336: `Core` library keyword aliases](/proposals/p008336-core-library-keyword-aliases.md)).
 
 ### `std::string_view` and `str`
 
@@ -274,6 +275,8 @@ default until layout compatibility is established.
 >
 > -   Proposal
 >     [#6177: C++ Interop: Mapping `std::string_view` to `Core.Str`](https://github.com/carbon-language/carbon-lang/pull/6177)
+> -   Proposal
+>     [#8336: `Core` library keyword aliases](/proposals/p008336-core-library-keyword-aliases.md)
 
 ## TODO: The operator interoperability model
 
