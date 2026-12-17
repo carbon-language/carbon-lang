@@ -560,8 +560,7 @@ auto EvalConstantInst(Context& context, SemIR::ImportIRId import_ir_id,
       while (true) {
         auto const_id = TryFindValueInRewriteConstraints(
             context, LocIdFromSourceInst(context, import_ir_id, source_inst_id),
-            access_qualifiers, search_interface, inst.index,
-            search_facet);
+            access_qualifiers, search_interface, inst.index, search_facet);
         if (const_id.has_value()) {
           return ConstantEvalResult::Existing(const_id);
         }

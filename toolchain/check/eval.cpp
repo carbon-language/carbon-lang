@@ -958,10 +958,10 @@ static auto GetConstantDeclaredFacetType(
       source_orig.rewrite_constraints.size());
   for (const auto& source_rewrite : source_orig.rewrite_constraints) {
     local_declared_facet_type.rewrite_constraints.push_back(
-        {.lhs_id =
-             RequireConstantValue(eval_context, source_rewrite.lhs_id, &self_phase),
-         .rhs_id =
-             RequireConstantValue(eval_context, source_rewrite.rhs_id, &self_phase)});
+        {.lhs_id = RequireConstantValue(eval_context, source_rewrite.lhs_id,
+                                        &self_phase),
+         .rhs_id = RequireConstantValue(eval_context, source_rewrite.rhs_id,
+                                        &self_phase)});
   }
 
   // Update phase, ignoring `.Self` dependence from constraints whose `.Self` is
@@ -985,13 +985,18 @@ static auto GetConstantDeclaredFacetType(
   return local_declared_facet_type;
 }
 
-static auto GetConstantValue(EvalContext& eval_context,
-                             SemIR::DeclaredFacetTypeId source_declared_facet_type_id,
-                             Phase* phase) -> SemIR::DeclaredFacetTypeId {
-  SemIR::DeclaredFacetType local_declared_facet_type = GetConstantDeclaredFacetType(
-      eval_context, eval_context.fallback_loc_id(),
-      eval_context.source_declared_facet_types().Get(source_declared_facet_type_id), phase);
-  return eval_context.local_declared_facet_types().Add(local_declared_facet_type);
+static auto GetConstantValue(
+    EvalContext& eval_context,
+    SemIR::DeclaredFacetTypeId source_declared_facet_type_id, Phase* phase)
+    -> SemIR::DeclaredFacetTypeId {
+  SemIR::DeclaredFacetType local_declared_facet_type =
+      GetConstantDeclaredFacetType(
+          eval_context, eval_context.fallback_loc_id(),
+          eval_context.source_declared_facet_types().Get(
+              source_declared_facet_type_id),
+          phase);
+  return eval_context.local_declared_facet_types().Add(
+      local_declared_facet_type);
 }
 
 static auto GetConstantValue(EvalContext& eval_context,
@@ -3498,7 +3503,8 @@ auto TryEvalTypedInst<SemIR::Temporary>(EvalContext& eval_context,
 template <>
 auto TryEvalTypedInst<SemIR::TypeOf>(EvalContext& eval_context,
                                      SemIR::InstId /*source_inst_id*/,
-                                     SemIR::Inst source_inst) -> SemIR::ConstantId {
+                                     SemIR::Inst source_inst)
+    -> SemIR::ConstantId {
   auto source_region = eval_context.source_ir().expr_regions().Get(
       source_inst.As<SemIR::TypeOf>().operand_region_id);
   return eval_context.local_types().GetConstantId(
