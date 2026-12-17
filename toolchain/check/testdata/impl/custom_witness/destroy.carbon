@@ -464,7 +464,7 @@ fn F() {
   // CHECK:STDERR:        ╭─┤ fail_todo_prelude_without_destroy_blanket_impl.carbon:[[@LINE+15]]:3
   // CHECK:STDERR: ->     │   NoDestroy as Destroy;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: `inst6100007C` declares a custom implementation for
+  // CHECK:STDERR:        ·   ┗━━┫ error: `inst7100007C` declares a custom implementation for
   // CHECK:STDERR:        ·      ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
   // CHECK:STDERR:        ·      ┃        [MissingImplForCoreDestroyOp]
   // CHECK:STDERR:        ╰────
@@ -474,12 +474,6 @@ fn F() {
   // CHECK:STDERR:        ·   ━━┳━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `NoDestroy` into type implementing `Destroy`
   // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╭─┤ fail_todo_prelude_without_destroy_impl.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   (C,) as SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: `inst66000052` declares a custom implementation for
-  // CHECK:STDERR:        ·      ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
-  // CHECK:STDERR:        ·      ┃        [MissingImplForCoreDestroyOp]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   NoDestroy as Destroy;

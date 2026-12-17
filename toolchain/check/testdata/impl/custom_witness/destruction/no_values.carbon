@@ -219,17 +219,11 @@ fn Consume(_: DestroyedBeforeMemberImplDefined);
 fn F() {
   // TODO: try to remove ConversionFailureTypeToFacet since ImplAccessMemberBeforeSet is the
   // overarching reason.
-  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_used_before_definition.carbon:[[@LINE+27]]:11
+  // CHECK:STDERR:        ╭─┤ fail_destroy_impl_used_before_definition.carbon:[[@LINE+21]]:11
   // CHECK:STDERR: ->     │   Consume(Make());
   // CHECK:STDERR:        ·           ━━┳━━━
   // CHECK:STDERR:        ·             ┗━━┫ error: accessing member from impl before it has a defined value
   // CHECK:STDERR:        ·                ┃        [ImplAccessMemberBeforeSet]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-  // CHECK:STDERR:        │ fn SelfDestruct[T: Destroy](ref t: T) {
-  // CHECK:STDERR:        ·    ──────┬─────
-  // CHECK:STDERR:        ·          ╰──┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·             │ [DeductionGenericHere]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_destroy_impl_used_before_definition.carbon:[[@LINE+14]]:11

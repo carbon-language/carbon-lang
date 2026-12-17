@@ -259,10 +259,10 @@ fn F() {
   // CHECK:STDERR:        ·                  │ [PoisonedImplLookupConcreteResultNoteBadImpl]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-  // CHECK:STDERR:        │ impl forall [T: SubobjectDestroy] T as DestroyImpl {
-  // CHECK:STDERR:        · ──────────────────────────┬─────────────────────────
-  // CHECK:STDERR:        ·                           ╰──┤ the use had selected the `impl` here
-  // CHECK:STDERR:        ·                              │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+  // CHECK:STDERR:        │   impl forall [T: SubobjectDestroy] T as DestroyImpl {
+  // CHECK:STDERR:        ·   ──────────────────────────┬─────────────────────────
+  // CHECK:STDERR:        ·                             ╰──┤ the use had selected the `impl` here
+  // CHECK:STDERR:        ·                                │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   C as Core.TrivialDestroy;
