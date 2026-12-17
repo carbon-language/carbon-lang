@@ -70,7 +70,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
         -   [Methods](#methods)
         -   [Inheritance](#inheritance)
         -   [Access control](#access-control)
-        -   [Destructors](#destructors)
+        -   [Destruction](#destruction)
         -   [`const`](#const)
         -   [Unformed state](#unformed-state)
         -   [Move](#move)
@@ -2019,7 +2019,7 @@ names resolvable by the compiler, and don't act like forward declarations.
 > -   Question-for-leads issue
 >     [#971: Private interfaces in public API files](https://github.com/carbon-language/carbon-lang/issues/971)
 
-#### Destroy
+#### Destruction
 
 Carbon _objects_ have _storage_ where values can be read and written, and a
 _lifetime_ that determines how long they can be used. Storage also allows taking

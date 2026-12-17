@@ -20,6 +20,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Explicitly destroying an object](#explicitly-destroying-an-object)
     -   [Trivial destruction](#trivial-destruction)
     -   [Calling `StaticDestroy`](#calling-staticdestroy)
+-   [Technical limitations](#technical-limitations)
 -   [Rationale](#rationale)
 -   [Alternatives considered](#alternatives-considered)
     -   [Two public interface model (previous design)](#two-public-interface-model-previous-design)
@@ -176,7 +177,7 @@ The destruction model advances these goals:
     [P001154 Destructors]. The language has evolved to a point where we can
     implement destructors in a way that is consistent with the rest of the
     design.
--   [Practical safety and testing mechanisms]: `Core.Destructor` automates
+-   [Practical safety and testing mechanisms]: Object destruction automates
     resource disposal during deinitialisation. Automated resource disposal helps
     avoid saftey-related bugs.
 -   [Interoperability with and migration from existing C++ code]: C++ objects
