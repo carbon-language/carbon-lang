@@ -2327,6 +2327,7 @@ C++ constructors to initialize their base class:
 
 -   There could be some way to export a Carbon class that identifies which
     factory functions may be used as constructors.
+
 -   We could explicitly call the Carbon factory function, as in:
 
     ```

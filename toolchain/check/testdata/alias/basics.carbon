@@ -94,8 +94,8 @@ var a: C = {};
 var b: C = {};
 // CHECK:STDERR:        ╭─┤ fail_name_conflict.carbon:[[@LINE+11]]:7
 // CHECK:STDERR:        │ var b: C = {};
-// CHECK:STDERR:        ·     ──┬─
-// CHECK:STDERR:        ·       ╰──┤ name is previously declared here [NameDeclPrevious]
+// CHECK:STDERR:        ·     ┬
+// CHECK:STDERR:        ·     ╰──┤ name is previously declared here [NameDeclPrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ alias b = C;
 // CHECK:STDERR:        ·       ┳
@@ -120,6 +120,22 @@ var b: ()* = &a;
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 alias c = *b;
+
+// --- fail_use_not_constant.carbon
+
+library "[[@TEST_NAME]]";
+
+fn Make() -> ();
+// CHECK:STDERR:        ╭─┤ fail_use_not_constant.carbon:[[@LINE+7]]:11
+// CHECK:STDERR: ->     │ alias T = Make();
+// CHECK:STDERR:        ·           ━━━┳━━
+// CHECK:STDERR:        ·              ┗━━┫ error: alias refers to a runtime value
+// CHECK:STDERR:        ·                 ┃        [AliasRequiresConstantValue]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias T = Make();
+
+fn F() { T; }
 
 // --- fail_params.carbon
 
@@ -193,7 +209,7 @@ impl alias B = Class;
 // CHECK:STDERR:
 extern alias C = Class;
 
-// CHECK:STDOUT: --- alias.carbon
+// CHECK:STDOUT: --- alias.carbon = $alias
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -210,7 +226,7 @@ extern alias C = Class;
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- alias_of_alias.carbon
+// CHECK:STDOUT: --- alias_of_alias.carbon = $alias_of_alias
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -248,7 +264,7 @@ extern alias C = Class;
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- alias_to_generic.carbon
+// CHECK:STDOUT: --- alias_to_generic.carbon = $alias_to_generic
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

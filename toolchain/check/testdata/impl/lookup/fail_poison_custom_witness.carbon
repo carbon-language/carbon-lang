@@ -40,6 +40,9 @@ impl forall [T: SubobjectDestroy] T as DestroyImpl {
 //   alias Op = T.Op;
 // }
 
+// TODO: rename to `TrivialDestroy` when `require impls` adds a witness table entry.
+interface TrivialDestroyImpl {}
+
 fn SelfDestruct[T: DestroyImpl](unused ref t: T) {}
 
 // --- fail_poison_custom_witness.carbon

@@ -187,15 +187,15 @@ fn F(T: type) {
   T.G();
 }
 
-// CHECK:STDOUT: --- facet_value_copy_from_reference.carbon
+// CHECK:STDOUT: --- facet_value_copy_from_reference.carbon = $facet_value_copy_from_reference
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %I.type: type = facet_type <@I> [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
-// CHECK:STDOUT:   %pattern_type.6cb: type = pattern_type %I.type [concrete]
+// CHECK:STDOUT:   %pattern_type.f4e: type = pattern_type %I.type [concrete]
 // CHECK:STDOUT:   %C.elem: type = unbound_element_type %C, %I.type [concrete]
-// CHECK:STDOUT:   %a.patt: %pattern_type.6cb = value_binding_pattern a [concrete]
+// CHECK:STDOUT:   %a.patt: %pattern_type.f4e = value_binding_pattern a [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: %C) {
@@ -207,12 +207,12 @@ fn F(T: type) {
 // CHECK:STDOUT:   %I.ref: type = name_ref I, file.%I.decl [concrete = constants.%I.type]
 // CHECK:STDOUT:   %a: %I.type = wrapper_binding a, %.loc13_22.2
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %a.patt: %pattern_type.6cb = value_binding_pattern a [concrete = constants.%a.patt]
+// CHECK:STDOUT:     %a.patt: %pattern_type.f4e = value_binding_pattern a [concrete = constants.%a.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_todo_facet_copy_narrowing_from_reference.carbon
+// CHECK:STDOUT: --- fail_todo_facet_copy_narrowing_from_reference.carbon = $fail_todo_facet_copy_narrowing_from_reference
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -220,8 +220,8 @@ fn F(T: type) {
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %facet_type: type = facet_type <@I & @J> [concrete]
 // CHECK:STDOUT:   %C.elem: type = unbound_element_type %C, %facet_type [concrete]
-// CHECK:STDOUT:   %pattern_type.6cb: type = pattern_type %I.type [concrete]
-// CHECK:STDOUT:   %a.patt: %pattern_type.6cb = value_binding_pattern a [concrete]
+// CHECK:STDOUT:   %pattern_type.f4e: type = pattern_type %I.type [concrete]
+// CHECK:STDOUT:   %a.patt: %pattern_type.f4e = value_binding_pattern a [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%c.param: %C) {
@@ -233,7 +233,7 @@ fn F(T: type) {
 // CHECK:STDOUT:   %I.ref: type = name_ref I, file.%I.decl [concrete = constants.%I.type]
 // CHECK:STDOUT:   %a: %I.type = wrapper_binding a, <error> [concrete = <error>]
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %a.patt: %pattern_type.6cb = value_binding_pattern a [concrete = constants.%a.patt]
+// CHECK:STDOUT:     %a.patt: %pattern_type.f4e = value_binding_pattern a [concrete = constants.%a.patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }

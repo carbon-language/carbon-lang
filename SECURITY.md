@@ -29,6 +29,6 @@ If you haven't received a response, a couple steps to take are (in order):
     -   [Richard Smith](mailto:richard@metafoo.co.uk)
 2.  Reach out on
     [#infra](https://discord.com/channels/655572317891461132/707150492370862090)
-    on Discord ([invite](https://discord.gg/ZjVdShJDAs))
+    on Discord ([invite](https://discord.gg/y56KzHQPhW))
     -   This is a public forum, so say you're asking for a security contact
         rather than talking about the security issue directly.

@@ -37,7 +37,7 @@ fn F(x: C, y: C) -> C {
 }
 
 
-// CHECK:STDOUT: --- a.carbon
+// CHECK:STDOUT: --- a.carbon = $a
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -49,7 +49,7 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT:   %self.patt: %pattern_type = wrapper_binding_pattern self, %self.param_patt [symbolic]
 // CHECK:STDOUT:   %other.param_patt: %pattern_type = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %other.patt: %pattern_type = wrapper_binding_pattern other, %other.param_patt [symbolic]
-// CHECK:STDOUT:   %.3bf: Core.Form = init_form %Self.as_type [symbolic]
+// CHECK:STDOUT:   %.5db: Core.Form = init_form %Self.as_type [symbolic]
 // CHECK:STDOUT:   %return.param_patt: %pattern_type = out_param_pattern [symbolic]
 // CHECK:STDOUT:   %return.patt: %pattern_type = return_slot_pattern %return.param_patt, %Self.as_type [symbolic]
 // CHECK:STDOUT:   %Add.WithSelf.Op.type: type = fn_type @Add.WithSelf.Op, @Add.WithSelf(%Self) [symbolic]
@@ -90,7 +90,7 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT:     %Self.ref.loc5_31: %Add.type = name_ref Self, @Add.%Self [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:     %Self.as_type.loc5_31: type = facet_access_type %Self.ref.loc5_31 [symbolic = %Self.as_type.loc5_9.1 (constants.%Self.as_type)]
 // CHECK:STDOUT:     %.loc5_31.2: type = converted %Self.ref.loc5_31, %Self.as_type.loc5_31 [symbolic = %Self.as_type.loc5_9.1 (constants.%Self.as_type)]
-// CHECK:STDOUT:     %.loc5_31.3: Core.Form = init_form %.loc5_31.2 [symbolic = %.loc5_31.1 (constants.%.3bf)]
+// CHECK:STDOUT:     %.loc5_31.3: Core.Form = init_form %.loc5_31.2 [symbolic = %.loc5_31.1 (constants.%.5db)]
 // CHECK:STDOUT:     %self.param: @Add.WithSelf.Op.%Self.as_type.loc5_9.1 (%Self.as_type) = value_param call_param0
 // CHECK:STDOUT:     %.loc5_9.1: type = splice_block %.loc5_9.2 [symbolic = %Self.as_type.loc5_9.1 (constants.%Self.as_type)] {
 // CHECK:STDOUT:       %Self.ref.loc5_9: %Add.type = name_ref Self, @Add.%Self [symbolic = %Self (constants.%Self)]
@@ -126,7 +126,7 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT:   %self.patt.loc5_9.2: @Add.WithSelf.Op.%pattern_type (%pattern_type) = wrapper_binding_pattern self, %self.param_patt.loc5_9.2 [symbolic = %self.patt.loc5_9.2 (constants.%self.patt)]
 // CHECK:STDOUT:   %other.param_patt.loc5_20.2: @Add.WithSelf.Op.%pattern_type (%pattern_type) = value_param_pattern [symbolic = %other.param_patt.loc5_20.2 (constants.%other.param_patt)]
 // CHECK:STDOUT:   %other.patt.loc5_20.2: @Add.WithSelf.Op.%pattern_type (%pattern_type) = wrapper_binding_pattern other, %other.param_patt.loc5_20.2 [symbolic = %other.patt.loc5_20.2 (constants.%other.patt)]
-// CHECK:STDOUT:   %.loc5_31.1: Core.Form = init_form %Self.as_type.loc5_9.1 [symbolic = %.loc5_31.1 (constants.%.3bf)]
+// CHECK:STDOUT:   %.loc5_31.1: Core.Form = init_form %Self.as_type.loc5_9.1 [symbolic = %.loc5_31.1 (constants.%.5db)]
 // CHECK:STDOUT:   %return.param_patt.loc5_31.2: @Add.WithSelf.Op.%pattern_type (%pattern_type) = out_param_pattern [symbolic = %return.param_patt.loc5_31.2 (constants.%return.param_patt)]
 // CHECK:STDOUT:   %return.patt.loc5_28.2: @Add.WithSelf.Op.%pattern_type (%pattern_type) = return_slot_pattern %return.param_patt.loc5_31.2, %Self.as_type.loc5_9.1 [symbolic = %return.patt.loc5_28.2 (constants.%return.patt)]
 // CHECK:STDOUT:
@@ -143,12 +143,12 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT:   %self.patt.loc5_9.2 => constants.%self.patt
 // CHECK:STDOUT:   %other.param_patt.loc5_20.2 => constants.%other.param_patt
 // CHECK:STDOUT:   %other.patt.loc5_20.2 => constants.%other.patt
-// CHECK:STDOUT:   %.loc5_31.1 => constants.%.3bf
+// CHECK:STDOUT:   %.loc5_31.1 => constants.%.5db
 // CHECK:STDOUT:   %return.param_patt.loc5_31.2 => constants.%return.param_patt
 // CHECK:STDOUT:   %return.patt.loc5_28.2 => constants.%return.patt
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- b.carbon
+// CHECK:STDOUT: --- b.carbon = $b
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -158,18 +158,18 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %empty_tuple.type [concrete]
 // CHECK:STDOUT:   %Add.type: type = facet_type <@Add> [concrete]
 // CHECK:STDOUT:   %Self: %Add.type = symbolic_binding Self, 0 [symbolic]
-// CHECK:STDOUT:   %Add.WithSelf.Op.type.e98: type = fn_type @Add.WithSelf.Op, @Add.WithSelf(%Self) [symbolic]
-// CHECK:STDOUT:   %Add.WithSelf.Op.4db: %Add.WithSelf.Op.type.e98 = struct_value () [symbolic]
+// CHECK:STDOUT:   %Add.WithSelf.Op.type.a6f: type = fn_type @Add.WithSelf.Op, @Add.WithSelf(%Self) [symbolic]
+// CHECK:STDOUT:   %Add.WithSelf.Op.962: %Add.WithSelf.Op.type.a6f = struct_value () [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic]
-// CHECK:STDOUT:   %pattern_type.78d: type = pattern_type %Self.as_type [symbolic]
-// CHECK:STDOUT:   %return.param_patt.c69: %pattern_type.78d = out_param_pattern [symbolic]
-// CHECK:STDOUT:   %return.patt.279: %pattern_type.78d = return_slot_pattern %return.param_patt.c69, invalid [symbolic]
-// CHECK:STDOUT:   %self.param_patt.d5a: %pattern_type.78d = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %self.patt.960: %pattern_type.78d = wrapper_binding_pattern self, %self.param_patt.d5a [symbolic]
-// CHECK:STDOUT:   %.719: Core.Form = init_form %Self.as_type [symbolic]
-// CHECK:STDOUT:   %other.param_patt.03b: %pattern_type.78d = value_param_pattern [symbolic]
-// CHECK:STDOUT:   %other.patt.bc5: %pattern_type.78d = wrapper_binding_pattern other, %other.param_patt.03b [symbolic]
-// CHECK:STDOUT:   %.63f: <witness> = impl_self_witness %C, @Add [concrete]
+// CHECK:STDOUT:   %pattern_type.975: type = pattern_type %Self.as_type [symbolic]
+// CHECK:STDOUT:   %return.param_patt.8f4: %pattern_type.975 = out_param_pattern [symbolic]
+// CHECK:STDOUT:   %return.patt.430: %pattern_type.975 = return_slot_pattern %return.param_patt.8f4, invalid [symbolic]
+// CHECK:STDOUT:   %self.param_patt.a62: %pattern_type.975 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %self.patt.4f8: %pattern_type.975 = wrapper_binding_pattern self, %self.param_patt.a62 [symbolic]
+// CHECK:STDOUT:   %.55f: Core.Form = init_form %Self.as_type [symbolic]
+// CHECK:STDOUT:   %other.param_patt.c76: %pattern_type.975 = value_param_pattern [symbolic]
+// CHECK:STDOUT:   %other.patt.541: %pattern_type.975 = wrapper_binding_pattern other, %other.param_patt.c76 [symbolic]
+// CHECK:STDOUT:   %.63f: <witness> = impl_self_witness %C, @Add [symbolic_self]
 // CHECK:STDOUT:   %Add.impl_witness: <witness> = impl_witness @C.as.Add.impl.%Add.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.98b: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %self.param_patt.303: %pattern_type.98b = value_param_pattern [concrete]
@@ -182,8 +182,8 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT:   %C.as.Add.impl.Op.type: type = fn_type @C.as.Add.impl.Op [concrete]
 // CHECK:STDOUT:   %C.as.Add.impl.Op: %C.as.Add.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Add.facet: %Add.type = facet_value %C, (%Add.impl_witness) [concrete]
-// CHECK:STDOUT:   %Add.WithSelf.Op.type.dd6: type = fn_type @Add.WithSelf.Op, @Add.WithSelf(%Add.facet) [concrete]
-// CHECK:STDOUT:   %Add.WithSelf.Op.0b4: %Add.WithSelf.Op.type.dd6 = struct_value () [concrete]
+// CHECK:STDOUT:   %Add.WithSelf.Op.type.fa5: type = fn_type @Add.WithSelf.Op, @Add.WithSelf(%Add.facet) [concrete]
+// CHECK:STDOUT:   %Add.WithSelf.Op.41f: %Add.WithSelf.Op.type.fa5 = struct_value () [concrete]
 // CHECK:STDOUT:   %return.patt.18a: %pattern_type.98b = return_slot_pattern %return.param_patt.89a, invalid [concrete]
 // CHECK:STDOUT:   %empty_tuple.4db: %C = tuple_value () [concrete]
 // CHECK:STDOUT:   %x.param_patt: %pattern_type.98b = value_param_pattern [concrete]
@@ -193,8 +193,8 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Add.assoc_type: type = assoc_entity_type @Add [concrete]
-// CHECK:STDOUT:   %assoc0: %Add.assoc_type = assoc_entity element0, imports.%Main.import_ref.4c8 [concrete]
-// CHECK:STDOUT:   %.89b: type = fn_type_with_self_type %Add.WithSelf.Op.type.dd6, %Add.facet [concrete]
+// CHECK:STDOUT:   %assoc0: %Add.assoc_type = assoc_entity element0, imports.%Main.import_ref.579 [concrete]
+// CHECK:STDOUT:   %.089: type = fn_type_with_self_type %Add.WithSelf.Op.type.fa5, %Add.facet [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -203,11 +203,11 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT:     import Core//prelude
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Main.import_ref.1fd: %Add.assoc_type = import_ref Main//a, loc5_35, loaded [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %Main.Op: @Add.WithSelf.%Add.WithSelf.Op.type (%Add.WithSelf.Op.type.e98) = import_ref Main//a, Op, loaded [symbolic = @Add.WithSelf.%Add.WithSelf.Op (constants.%Add.WithSelf.Op.4db)]
-// CHECK:STDOUT:   %Main.import_ref.9e12ee.2: %Add.type = import_ref Main//a, loc4_15, loaded [symbolic = constants.%Self]
-// CHECK:STDOUT:   %Main.import_ref.6b4 = import_ref Main//a, loc4_15, unloaded
-// CHECK:STDOUT:   %Main.import_ref.4c8: @Add.WithSelf.%Add.WithSelf.Op.type (%Add.WithSelf.Op.type.e98) = import_ref Main//a, loc5_35, loaded [symbolic = @Add.WithSelf.%Add.WithSelf.Op (constants.%Add.WithSelf.Op.4db)]
+// CHECK:STDOUT:   %Main.import_ref.626: %Add.assoc_type = import_ref Main//a, loc5_35, loaded [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %Main.Op: @Add.WithSelf.%Add.WithSelf.Op.type (%Add.WithSelf.Op.type.a6f) = import_ref Main//a, Op, loaded [symbolic = @Add.WithSelf.%Add.WithSelf.Op (constants.%Add.WithSelf.Op.962)]
+// CHECK:STDOUT:   %Main.import_ref.6d0ece.2: %Add.type = import_ref Main//a, loc4_15, loaded [symbolic = constants.%Self]
+// CHECK:STDOUT:   %Main.import_ref.582 = import_ref Main//a, loc4_15, unloaded
+// CHECK:STDOUT:   %Main.import_ref.579: @Add.WithSelf.%Add.WithSelf.Op.type (%Add.WithSelf.Op.type.a6f) = import_ref Main//a, loc5_35, loaded [symbolic = @Add.WithSelf.%Add.WithSelf.Op (constants.%Add.WithSelf.Op.962)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -224,7 +224,7 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     %Add.ref: type = name_ref Add, imports.%Main.Add [concrete = constants.%Add.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc8: <witness> = impl_self_witness @C.as.Add.impl.%C.ref, @Add [concrete = constants.%.63f]
+// CHECK:STDOUT:   %.loc8: <witness> = impl_self_witness @C.as.Add.impl.%C.ref, @Add [symbolic_self = constants.%.63f]
 // CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {
 // CHECK:STDOUT:     %x.param_patt: %pattern_type.98b = value_param_pattern [concrete = constants.%x.param_patt]
 // CHECK:STDOUT:     %x.patt: %pattern_type.98b = wrapper_binding_pattern x, %x.param_patt [concrete = constants.%x.patt]
@@ -248,8 +248,8 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @Add [from "a.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Self = imports.%Main.import_ref.6b4
-// CHECK:STDOUT:   .Op = imports.%Main.import_ref.1fd
+// CHECK:STDOUT:   .Self = imports.%Main.import_ref.582
+// CHECK:STDOUT:   .Op = imports.%Main.import_ref.626
 // CHECK:STDOUT:   .C = <poisoned>
 // CHECK:STDOUT:   witness = (imports.%Main.Op)
 // CHECK:STDOUT:
@@ -297,17 +297,17 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT:   .Self = constants.%C
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @Add.WithSelf.Op(imports.%Main.import_ref.9e12ee.2: %Add.type) [from "a.carbon"] {
+// CHECK:STDOUT: generic fn @Add.WithSelf.Op(imports.%Main.import_ref.6d0ece.2: %Add.type) [from "a.carbon"] {
 // CHECK:STDOUT:   %Self: %Add.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self)]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self [symbolic = %Self.as_type (constants.%Self.as_type)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.78d)]
-// CHECK:STDOUT:   %self.param_patt: @Add.WithSelf.Op.%pattern_type (%pattern_type.78d) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.d5a)]
-// CHECK:STDOUT:   %self.patt: @Add.WithSelf.Op.%pattern_type (%pattern_type.78d) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.960)]
-// CHECK:STDOUT:   %other.param_patt: @Add.WithSelf.Op.%pattern_type (%pattern_type.78d) = value_param_pattern [symbolic = %other.param_patt (constants.%other.param_patt.03b)]
-// CHECK:STDOUT:   %other.patt: @Add.WithSelf.Op.%pattern_type (%pattern_type.78d) = wrapper_binding_pattern other, %other.param_patt [symbolic = %other.patt (constants.%other.patt.bc5)]
-// CHECK:STDOUT:   %.1: Core.Form = init_form %Self.as_type [symbolic = %.1 (constants.%.719)]
-// CHECK:STDOUT:   %return.param_patt: @Add.WithSelf.Op.%pattern_type (%pattern_type.78d) = out_param_pattern [symbolic = %return.param_patt (constants.%return.param_patt.c69)]
-// CHECK:STDOUT:   %return.patt: @Add.WithSelf.Op.%pattern_type (%pattern_type.78d) = return_slot_pattern %return.param_patt, invalid [symbolic = %return.patt (constants.%return.patt.279)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type [symbolic = %pattern_type (constants.%pattern_type.975)]
+// CHECK:STDOUT:   %self.param_patt: @Add.WithSelf.Op.%pattern_type (%pattern_type.975) = value_param_pattern [symbolic = %self.param_patt (constants.%self.param_patt.a62)]
+// CHECK:STDOUT:   %self.patt: @Add.WithSelf.Op.%pattern_type (%pattern_type.975) = wrapper_binding_pattern self, %self.param_patt [symbolic = %self.patt (constants.%self.patt.4f8)]
+// CHECK:STDOUT:   %other.param_patt: @Add.WithSelf.Op.%pattern_type (%pattern_type.975) = value_param_pattern [symbolic = %other.param_patt (constants.%other.param_patt.c76)]
+// CHECK:STDOUT:   %other.patt: @Add.WithSelf.Op.%pattern_type (%pattern_type.975) = wrapper_binding_pattern other, %other.param_patt [symbolic = %other.patt (constants.%other.patt.541)]
+// CHECK:STDOUT:   %.1: Core.Form = init_form %Self.as_type [symbolic = %.1 (constants.%.55f)]
+// CHECK:STDOUT:   %return.param_patt: @Add.WithSelf.Op.%pattern_type (%pattern_type.975) = out_param_pattern [symbolic = %return.param_patt (constants.%return.param_patt.8f4)]
+// CHECK:STDOUT:   %return.patt: @Add.WithSelf.Op.%pattern_type (%pattern_type.975) = return_slot_pattern %return.param_patt, invalid [symbolic = %return.patt (constants.%return.patt.430)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn;
 // CHECK:STDOUT: }
@@ -330,8 +330,8 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %x.ref: %C = name_ref x, %x
 // CHECK:STDOUT:   %Add.ref: type = name_ref Add, imports.%Main.Add [concrete = constants.%Add.type]
-// CHECK:STDOUT:   %Op.ref: %Add.assoc_type = name_ref Op, imports.%Main.import_ref.1fd [concrete = constants.%assoc0]
-// CHECK:STDOUT:   %impl.elem0: %.89b = impl_witness_access constants.%Add.impl_witness, element0 [concrete = constants.%C.as.Add.impl.Op]
+// CHECK:STDOUT:   %Op.ref: %Add.assoc_type = name_ref Op, imports.%Main.import_ref.626 [concrete = constants.%assoc0]
+// CHECK:STDOUT:   %impl.elem0: %.089 = impl_witness_access constants.%Add.impl_witness, element0 [concrete = constants.%C.as.Add.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %x.ref, %impl.elem0
 // CHECK:STDOUT:   %y.ref: %C = name_ref y, %y
 // CHECK:STDOUT:   %C.as.Add.impl.Op.call: init %C = call %bound_method(%x.ref, %y.ref)
@@ -341,28 +341,28 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT: specific @Add.WithSelf(constants.%Self) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Self
-// CHECK:STDOUT:   %Add.WithSelf.Op.type => constants.%Add.WithSelf.Op.type.e98
-// CHECK:STDOUT:   %Add.WithSelf.Op => constants.%Add.WithSelf.Op.4db
+// CHECK:STDOUT:   %Add.WithSelf.Op.type => constants.%Add.WithSelf.Op.type.a6f
+// CHECK:STDOUT:   %Add.WithSelf.Op => constants.%Add.WithSelf.Op.962
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Add.WithSelf.Op(constants.%Self) {
 // CHECK:STDOUT:   %Self => constants.%Self
 // CHECK:STDOUT:   %Self.as_type => constants.%Self.as_type
-// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.78d
-// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.d5a
-// CHECK:STDOUT:   %self.patt => constants.%self.patt.960
-// CHECK:STDOUT:   %other.param_patt => constants.%other.param_patt.03b
-// CHECK:STDOUT:   %other.patt => constants.%other.patt.bc5
-// CHECK:STDOUT:   %.1 => constants.%.719
-// CHECK:STDOUT:   %return.param_patt => constants.%return.param_patt.c69
-// CHECK:STDOUT:   %return.patt => constants.%return.patt.279
+// CHECK:STDOUT:   %pattern_type => constants.%pattern_type.975
+// CHECK:STDOUT:   %self.param_patt => constants.%self.param_patt.a62
+// CHECK:STDOUT:   %self.patt => constants.%self.patt.4f8
+// CHECK:STDOUT:   %other.param_patt => constants.%other.param_patt.c76
+// CHECK:STDOUT:   %other.patt => constants.%other.patt.541
+// CHECK:STDOUT:   %.1 => constants.%.55f
+// CHECK:STDOUT:   %return.param_patt => constants.%return.param_patt.8f4
+// CHECK:STDOUT:   %return.patt => constants.%return.patt.430
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Add.WithSelf(constants.%Add.facet) {
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:   %Self => constants.%Add.facet
-// CHECK:STDOUT:   %Add.WithSelf.Op.type => constants.%Add.WithSelf.Op.type.dd6
-// CHECK:STDOUT:   %Add.WithSelf.Op => constants.%Add.WithSelf.Op.0b4
+// CHECK:STDOUT:   %Add.WithSelf.Op.type => constants.%Add.WithSelf.Op.type.fa5
+// CHECK:STDOUT:   %Add.WithSelf.Op => constants.%Add.WithSelf.Op.41f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Add.WithSelf.Op(constants.%Add.facet) {

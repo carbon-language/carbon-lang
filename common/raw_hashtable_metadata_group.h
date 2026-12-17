@@ -6,6 +6,7 @@
 #define CARBON_COMMON_RAW_HASHTABLE_METADATA_GROUP_H_
 
 #include <cstddef>
+#include <cstdint>
 #include <cstring>
 #include <iterator>
 #include <type_traits>
@@ -473,6 +474,13 @@ class MetadataGroup : public Printable<MetadataGroup> {
   // match the deleted metadata.
   auto MatchDeleted() const -> MatchIndex;
 
+  // Find the first byte of the metadata group that is either empty or deleted
+  // (i.e., not present) and return that index. There is no order or position
+  // required for which of the bytes of metadata is considered "first", any
+  // model will do that makes it efficient to produce the matching index. Must
+  // return an empty match index if all bytes are present.
+  auto MatchEmptyOrDeleted() const -> MatchIndex;
+
  private:
   // Two classes only defined in the benchmark code are allowed to directly call
   // the portable and SIMD implementations for benchmarking purposes.
@@ -541,6 +549,7 @@ class MetadataGroup : public Printable<MetadataGroup> {
 
   auto PortableMatchEmpty() const -> MatchIndex;
   auto PortableMatchDeleted() const -> MatchIndex;
+  auto PortableMatchEmptyOrDeleted() const -> MatchIndex;
 
   static auto PortableCompareEqual(MetadataGroup lhs, MetadataGroup rhs)
       -> bool;
@@ -563,6 +572,7 @@ class MetadataGroup : public Printable<MetadataGroup> {
 
   auto SimdMatchEmpty() const -> MatchIndex;
   auto SimdMatchDeleted() const -> MatchIndex;
+  auto SimdMatchEmptyOrDeleted() const -> MatchIndex;
 
   static auto SimdCompareEqual(MetadataGroup lhs, MetadataGroup rhs) -> bool;
 
@@ -688,6 +698,21 @@ inline auto MetadataGroup::MatchDeleted() const -> MatchIndex {
   }
   if constexpr (UseSimd || DebugSimd) {
     simd_result = SimdMatchDeleted();
+    CARBON_DCHECK(simd_result == portable_result,
+                  "SIMD result '{0}' doesn't match portable result '{1}'",
+                  simd_result, portable_result);
+  }
+  return UseSimd ? simd_result : portable_result;
+}
+
+inline auto MetadataGroup::MatchEmptyOrDeleted() const -> MatchIndex {
+  MatchIndex portable_result;
+  MatchIndex simd_result;
+  if constexpr (!UseSimd || DebugSimd) {
+    portable_result = PortableMatchEmptyOrDeleted();
+  }
+  if constexpr (UseSimd || DebugSimd) {
+    simd_result = SimdMatchEmptyOrDeleted();
     CARBON_DCHECK(simd_result == portable_result,
                   "SIMD result '{0}' doesn't match portable result '{1}'",
                   simd_result, portable_result);
@@ -980,6 +1005,30 @@ inline auto MetadataGroup::PortableMatchDeleted() const -> MatchIndex {
   return MatchIndex(match_bits);
 }
 
+inline auto MetadataGroup::PortableMatchEmptyOrDeleted() const -> MatchIndex {
+  // Use a simple fallback approach for sizes beyond 8.
+  // TODO: Instead of a simple fallback, we should generalize the below
+  // algorithm for sizes above 8, even if to just exercise the same code on
+  // more platforms.
+  if constexpr (Size > 8) {
+    static_assert(Size <= 32, "Sizes larger than 32 not yet supported!");
+    uint32_t bit = 1;
+    for (ssize_t i : llvm::seq<ssize_t>(0, Size)) {
+      if ((metadata_bytes[i] & PresentMask) == 0) {
+        return MatchIndex(bit);
+      }
+      bit <<= 1;
+    }
+    return MatchIndex(0);
+  }
+
+  // Non-present (empty or deleted) bytes have their high bit clear.
+  uint64_t match_bits = ~metadata_ints[0] & Msbs;
+  CARBON_DCHECK(VerifyIndexBits(
+      match_bits, [](uint8_t byte) { return (byte & PresentMask) == 0; }));
+  return MatchIndex(match_bits);
+}
+
 inline auto MetadataGroup::PortableCompareEqual(MetadataGroup lhs,
                                                 MetadataGroup rhs) -> bool {
   return llvm::equal(lhs.metadata_bytes, rhs.metadata_bytes);
@@ -1115,6 +1164,24 @@ inline auto MetadataGroup::SimdMatchDeleted() const -> MatchIndex {
   // general match infrastructure that computes all matches in a bit-encoding.
   // We then convert it into a `MatchIndex` that just finds the first one.
   result = static_cast<MatchIndex>(X86SimdMatch(Deleted));
+#else
+  static_assert(!UseSimd && !DebugSimd, "Unimplemented SIMD operation");
+#endif
+  return result;
+}
+
+inline auto MetadataGroup::SimdMatchEmptyOrDeleted() const -> MatchIndex {
+  MatchIndex result;
+#if CARBON_NEON_SIMD_SUPPORT
+  // Non-present (empty or deleted) bytes have their high bit clear.
+  uint64_t match_bits = vreinterpret_u64_u8(metadata_vec)[0];
+  result = MatchIndex(~match_bits & Msbs);
+#elif CARBON_X86_SIMD_SUPPORT
+  // Present bytes have their high bit set; invert the movemask to find all
+  // non-present (empty or deleted) bytes without a SIMD compare.
+  uint32_t present_bits =
+      static_cast<uint32_t>(_mm_movemask_epi8(metadata_vec));
+  result = MatchIndex(present_bits ^ ((1U << Size) - 1));
 #else
   static_assert(!UseSimd && !DebugSimd, "Unimplemented SIMD operation");
 #endif

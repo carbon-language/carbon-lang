@@ -20,8 +20,8 @@ class C {
 fn F(c: C) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_non_friend.carbon:[[@LINE+11]]:10
   // CHECK:STDERR:        │   private var i: i32;
-  // CHECK:STDERR:        ·               ───┬──
-  // CHECK:STDERR:        ·                  ╰──┤ declared here [ClassMemberDeclaration]
+  // CHECK:STDERR:        ·               ┬
+  // CHECK:STDERR:        ·               ╰──┤ declared here [ClassMemberDeclaration]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return c.i;
   // CHECK:STDERR:        ·          ━┳━
@@ -202,4 +202,110 @@ class C {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   friend v;
+}
+
+// --- friend_in_generic_class.carbon
+library "[[@TEST_NAME]]";
+
+class A {}
+class B;
+
+class C(T: type) {
+  private fn F() {}
+  friend B;
+}
+
+class B {
+  fn G() {
+    C(A).F();
+  }
+}
+
+// --- fail_non_friend_in_generic_class.carbon
+// Same as `friend_in_generic_class.carbon`, but without the `friend B;`.
+library "[[@TEST_NAME]]";
+
+class A {}
+class B;
+
+class C(T: type) {
+  private fn F() {}
+}
+
+class B {
+  fn G() {
+    // CHECK:STDERR:        ╭─┤ fail_non_friend_in_generic_class.carbon:[[@LINE+11]]:5
+    // CHECK:STDERR:        │   private fn F() {}
+    // CHECK:STDERR:        ·              ┬
+    // CHECK:STDERR:        ·              ╰──┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     C(A).F();
+    // CHECK:STDERR:        ·     ━━━┳━━
+    // CHECK:STDERR:        ·        ┗━━┫ error: cannot access private member `F` of type `C(A)`
+    // CHECK:STDERR:        ·           ┃        [ClassInvalidMemberAccess]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    C(A).F();
+  }
+}
+
+// --- friend_in_template_class.carbon
+library "[[@TEST_NAME]]";
+
+class A {}
+// This has a `template` parameter so that the access check happens during
+// monomorphization.
+class B(template T: type);
+
+class C(template T: type) {
+  private fn F() {}
+  friend B;
+}
+
+class B(template T: type) {
+  fn G() {
+    C(T).F();
+  }
+}
+
+fn H() {
+  B(A).G();
+}
+
+// --- fail_non_friend_in_template_class.carbon
+// Same as `friend_in_template_class.carbon`, but without the `friend B;`.
+library "[[@TEST_NAME]]";
+
+class A {}
+// This has a `template` parameter so that the access check happens during
+// monomorphization.
+class B(template T: type);
+
+class C(template T: type) {
+  private fn F() {}
+}
+
+class B(template T: type) {
+  fn G() {
+    // CHECK:STDERR:        ╭─┤ fail_non_friend_in_template_class.carbon:[[@LINE+15]]:5
+    // CHECK:STDERR:        │   private fn F() {}
+    // CHECK:STDERR:        ·              ┬
+    // CHECK:STDERR:        ·              ╰──┤ declared here [ClassMemberDeclaration]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     C(T).F();
+    // CHECK:STDERR:        ·     ━━━┳━━
+    // CHECK:STDERR:        ·        ┗━━┫ error: cannot access private member `F` of type `C(A)`
+    // CHECK:STDERR:        ·           ┃        [ClassInvalidMemberAccess]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR:        │   B(A).G();
+    // CHECK:STDERR:        ·   ───┬──
+    // CHECK:STDERR:        ·      ╰──┤ in monomorphization of `G()` here [ResolvingSpecificHere]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    C(T).F();
+  }
+}
+
+fn H() {
+  B(A).G();
 }

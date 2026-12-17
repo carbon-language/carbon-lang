@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_BASE_VALUE_IDS_H_
 #define CARBON_TOOLCHAIN_BASE_VALUE_IDS_H_
 
+#include <string>
+
 #include "common/check.h"
 #include "common/ostream.h"
 #include "llvm/ADT/APInt.h"
@@ -28,6 +30,9 @@ struct Real : public Printable<Real> {
     mantissa.print(output_stream, /*isSigned=*/true);
     output_stream << "*" << (is_decimal ? "10" : "2") << "^" << exponent;
   }
+
+  // Prints this real value as a Carbon floating-point literal.
+  auto PrintAsLiteral(llvm::raw_ostream& out) const -> void;
 
   // The mantissa, represented as a signed integer.
   llvm::APInt mantissa;

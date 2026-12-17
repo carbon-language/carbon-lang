@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_SEM_IR_FORMATTER_H_
 #define CARBON_TOOLCHAIN_SEM_IR_FORMATTER_H_
 
+#include <array>
 #include <concepts>
 
 #include "common/concepts.h"
@@ -23,7 +24,8 @@ class Formatter {
  public:
   // sem_ir and include_ir_in_dumps must be non-null.
   explicit Formatter(
-      const File* sem_ir, int total_ir_count,
+      const File* sem_ir, const SemIR::ShortFileNameStore* short_file_names,
+      const SemIR::GetInstNamersStore& inst_namers,
       Parse::GetTreeAndSubtreesFn get_tree_and_subtrees,
       const FixedSizeValueStore<CheckIRId, bool>* include_ir_in_dumps,
       bool use_dump_sem_ir_ranges);
@@ -79,8 +81,9 @@ class Formatter {
   auto ShouldFormatInst(InstId inst_id) -> bool;
 
   // Begins a braced block. Writes an open brace, and prepares to insert a
-  // newline after it if the braced block is non-empty.
-  auto OpenBrace() -> void;
+  // newline after it if the braced block is non-empty. If `in` is true,
+  // the brace is prefixed with "in".
+  auto OpenBrace(bool in = false) -> void;
 
   // Ends a braced block by writing a close brace.
   auto CloseBrace() -> void;
@@ -278,6 +281,7 @@ class Formatter {
   auto FormatArg(FieldId id) -> void;
   auto FormatArg(IntKind k) -> void { k.Print(out()); }
   auto FormatArg(FloatKind k) -> void { k.Print(out()); }
+  auto FormatArg(ConversionTargetKind k) -> void { k.Print(out()); }
   auto FormatArg(ImportIRId id) -> void;
   auto FormatArg(IntId id) -> void;
   auto FormatArg(ElementIndex index) -> void { out() << index; }
@@ -345,7 +349,8 @@ class Formatter {
   FormatterChunks chunks_;
 
   const File* sem_ir_;
-  InstNamer inst_namer_;
+  const SemIR::ShortFileNameStore* short_file_names_;
+  InstNamer& inst_namer_;
   Parse::GetTreeAndSubtreesFn get_tree_and_subtrees_;
 
   // For each CheckIRId, whether entities from it should be formatted.

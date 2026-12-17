@@ -22,7 +22,7 @@ fn F() -> () {
 // CHECK:STDERR:
 }
 
-// CHECK:STDOUT: --- fail_missing_return_empty_tuple.carbon
+// CHECK:STDOUT: --- fail_missing_return_empty_tuple.carbon = $fail_missing_return_empty_tuple
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -54,5 +54,6 @@ fn F() -> () {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() -> out %return.param: %empty_tuple.type {
 // CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   return <error>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

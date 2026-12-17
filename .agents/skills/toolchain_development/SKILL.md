@@ -98,6 +98,17 @@ script:
 -   **`llvm::Expected<T>`**: Similar to `ErrorOr`, used when interfacing with
     LLVM.
 
+### `ErrorInst` guards
+
+-   Return or propagate `SemIR::ErrorInst` only when there is local evidence
+    that an error was already diagnosed: typically an existing
+    `ErrorInst::InstId`, `ErrorInst::TypeId`, or similar value. These values
+    are proof that an error has been emitted. Exception: in `convert.cpp`,
+    `diagnose=false` mode produces them without emitting an error.
+-   For other unexpected states, keep the plain `GetAs` or `CARBON_CHECK` so
+    bugs still crash.
+-   Such guards don't need an explanatory comment.
+
 ### Context-Aware Diagnostics
 
 When declaring and emitting errors, ensure semantic wording matches the exact

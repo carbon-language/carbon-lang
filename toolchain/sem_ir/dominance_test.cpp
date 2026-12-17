@@ -138,7 +138,8 @@ TEST_F(DominanceTest, ClassBodyInstIsAllowlisted) {
                          .is_extern = false,
                          .extern_library_id = LibraryNameId::None,
                          .non_owning_decl_id = InstId::None,
-                         .first_owning_decl_id = InstId::None},
+                         .first_owning_decl_id = InstId::None,
+                         .return_specifier_node_id = Parse::NodeId::None},
                         {.self_type_id = TypeType::TypeId,
                          .inheritance_kind = Class::Final,
                          .body_block_id = AddBlock({binding_id})}});
