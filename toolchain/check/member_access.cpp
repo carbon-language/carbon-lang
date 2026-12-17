@@ -139,7 +139,7 @@ auto GetHighestAllowedAccess(Context& context,
       }
       const auto& scope = context.name_scopes().Get(access_context_scope_id);
       auto access_const_id = context.constant_values().Get(scope.inst_id());
-      if (class_info.friend_scopes.Lookup(access_const_id)) {
+      if (class_info.friend_scopes.Contains(access_const_id)) {
         return SemIR::AccessKind::Private;
       }
       access_context_scope_id = scope.parent_scope_id();
