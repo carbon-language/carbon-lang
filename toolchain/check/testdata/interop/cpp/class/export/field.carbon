@@ -167,8 +167,8 @@ import Cpp;
 
 // This should not cause a crash.
 class InvalidBaseClass {
-  // TODO: Consider changing error to ConversionFailureTypeToFacet, and
-  // attach the current MissingImplInMemberAccess as a note.
+  // TODO: Remove MissingImplInMemberAccess error. Types shouldn't become
+  // indestructible because they have an error in their base specifier.
   // CHECK:STDERR:        ╭─┤ fail_invalid.carbon:[[@LINE+14]]:16
   // CHECK:STDERR: ->     │   extend base: Whoops;
   // CHECK:STDERR:        ·                ━━━┳━━
