@@ -80,6 +80,14 @@ class BundleStore {
     return BundleId<BundleT>{store_.AddCanonical(BundleToArray(bundle))};
   }
 
+  // Constructs a bundle from a tuple, and returns the canonical ID of the
+  // bundle, allocating a new one if it does not already exist.
+  template <typename BundleT, typename... Ts>
+  auto AddCanonicalFromTuple(std::tuple<Ts...> tuple) -> BundleId<BundleT> {
+    auto bundle = std::apply([](Ts... ts) { return BundleT{ts...}; }, tuple);
+    return BundleId<BundleT>{store_.AddCanonical(BundleToArray(bundle))};
+  }
+
   // Returns the bundle with the given ID.
   template <typename BundleT>
   auto Get(BundleId<BundleT> bundle_id) const -> BundleT {

@@ -193,7 +193,8 @@ static auto ScopeNeedsImplLookup(Context& context,
 static auto AccessMemberOfImplWitness(
     Context& context, SemIR::LocId loc_id, SemIR::InstId witness_id,
     SemIR::SpecificId interface_with_self_specific_id, SemIR::InstId member_id,
-    bool rewrite_target, SemIR::InstId rewrite_payload_id) -> SemIR::InstId {
+    SemIR::BundleId<SemIR::RewriteTarget::Args> rewrite_bundle_id)
+    -> SemIR::InstId {
   auto member_value_id = context.constant_values().GetConstantInstId(member_id);
   if (!member_value_id.has_value()) {
     if (member_value_id != SemIR::ErrorInst::InstId) {
@@ -215,10 +216,10 @@ static auto AccessMemberOfImplWitness(
   auto assoc_type_id = GetTypeForSpecificAssociatedEntity(
       context, interface_with_self_specific_id, assoc_entity->decl_id);
 
-  if (rewrite_target) {
+  if (rewrite_bundle_id.has_value()) {
     return GetOrAddInst<SemIR::RewriteTarget>(context, loc_id,
                                               {.type_id = assoc_type_id,
-                                               .payload_id = rewrite_payload_id,
+                                               .args_id = rewrite_bundle_id,
                                                .index = assoc_entity->index});
   }
 
@@ -271,8 +272,9 @@ static auto LookupSingleImplWitness(Context& context, SemIR::LocId loc_id,
 static auto AccessMemberOfImplWitnessForType(
     Context& context, SemIR::LocId loc_id, SemIR::TypeInstId type_inst_id,
     SemIR::SpecificInterface specific_interface, SemIR::InstId witness_id,
-    SemIR::InstId member_id, bool rewrite_target,
-    SemIR::InstId rewrite_payload_id) -> SemIR::InstId {
+    SemIR::InstId member_id,
+    SemIR::BundleId<SemIR::RewriteTarget::Args> rewrite_bundle_id)
+    -> SemIR::InstId {
   auto self_facet = GetConstantFacetValueForTypeAndInterface(
       context, type_inst_id, specific_interface, witness_id);
   const auto& interface =
@@ -282,7 +284,7 @@ static auto AccessMemberOfImplWitnessForType(
       specific_interface.specific_id, self_facet);
   return AccessMemberOfImplWitness(context, loc_id, witness_id,
                                    interface_with_self_specific_id, member_id,
-                                   rewrite_target, rewrite_payload_id);
+                                   rewrite_bundle_id);
 }
 
 auto GetAssociatedFunction(Context& context, SemIR::LocId loc_id,
@@ -313,8 +315,8 @@ auto GetAssociatedFunction(Context& context, SemIR::LocId loc_id,
 
   auto member_id = AccessMemberOfImplWitnessForType(
       context, loc_id, type_inst_id, specific_interface, witness_id,
-      lookup_result.target_inst_id(), /*rewrite_target=*/false,
-      /*rewrite_payload_id=*/SemIR::InstId::None);
+      lookup_result.target_inst_id(),
+      /*rewrite_bundle_id=*/SemIR::BundleId<SemIR::RewriteTarget::Args>::None);
   auto callee = SemIR::GetCallee(context.sem_ir(), member_id);
   if (std::holds_alternative<SemIR::CalleeError>(callee)) {
     return std::nullopt;
@@ -362,27 +364,25 @@ static auto PerformImplAccess(Context& context, SemIR::LocId loc_id,
     return SemIR::ErrorInst::InstId;
   }
 
-  auto rewrite_payload_id = SemIR::InstId::None;
+  auto rewrite_bundle_id = SemIR::BundleId<SemIR::RewriteTarget::Args>::None;
   if (rewrite_target) {
     // This is a lookup of a member through `.Self`. We already performed name
     // lookup to see that it's a member of the `specific_interface`. We don't
     // need an actual witness for RewriteTarget, and in particular want to avoid
     // evaluation changing the shape of the RewriteTarget at all.
-    rewrite_payload_id = GetOrAddInst<SemIR::RewriteTargetPayload>(
-        context, loc_id,
-        {.type_id = GetSingletonType(
-             context, SemIR::RewriteTargetPayloadType::TypeInstId),
-         .query_self_inst_id = context.constant_values().GetInstId(
-             GetCanonicalQuerySelfForLookupImplWitness(
-                 context, self_type_id.AsConstantId())),
-         .query_specific_interface_id =
-             context.specific_interfaces().Add(specific_interface)});
+    rewrite_bundle_id =
+        context.bundles().AddCanonical<SemIR::RewriteTarget::Args>({
+            .query_self_inst_id = context.constant_values().GetInstId(
+                GetCanonicalQuerySelfForLookupImplWitness(
+                    context, self_type_id.AsConstantId())),
+            .query_specific_interface_id =
+                context.specific_interfaces().Add(specific_interface),
+        });
   }
 
   return AccessMemberOfImplWitnessForType(
       context, loc_id, context.types().GetTypeInstId(self_type_id),
-      specific_interface, witness_id, member_id, rewrite_target,
-      rewrite_payload_id);
+      specific_interface, witness_id, member_id, rewrite_bundle_id);
 }
 
 // Performs a member name lookup into the specified scope, including performing

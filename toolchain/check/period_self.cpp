@@ -548,11 +548,10 @@ auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
 
 auto GetWhereStackRewriteTarget(Context& context, SemIR::RewriteTarget rewrite)
     -> Context::WhereStackEntry::Target {
-  auto payload =
-      context.insts().GetAs<SemIR::RewriteTargetPayload>(rewrite.payload_id);
+  auto args = context.bundles().Get(rewrite.args_id);
   return Context::WhereStackEntry::Target{
-      .period_self = context.constant_values().Get(payload.query_self_inst_id),
-      .interface = payload.query_specific_interface_id,
+      .period_self = context.constant_values().Get(args.query_self_inst_id),
+      .interface = args.query_specific_interface_id,
       .index = rewrite.index};
 }
 

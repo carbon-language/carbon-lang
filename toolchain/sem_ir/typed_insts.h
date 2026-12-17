@@ -1879,32 +1879,22 @@ struct RewriteTarget {
   static constexpr auto Kind = InstKind::RewriteTarget.Define<Parse::NodeId>(
       {.ir_name = "rewrite_target",
        .is_type = InstIsType::Maybe,
-       .constant_kind = InstConstantKind::Always,
+       .constant_kind = InstConstantKind::SymbolicOnly,
+       .implied_period_self = true,
        .is_lowered = false});
 
+  struct Args {
+    // The self facet that is being rewritten through.
+    InstId query_self_inst_id;
+    // The interface of the associated constant being rewritten.
+    SpecificInterfaceId query_specific_interface_id;
+  };
+
   TypeId type_id;
-  // A RewriteTargetPayload instruction, which is eventually converted to a
-  // witness when RewriteTarget is converted to an ImplWitnessAccess.
-  InstId payload_id;
+  BundleId<Args> args_id;
+  // The index in the interface of the associated constant being rewritten.
   ElementIndex index;
 };
-// Indicates which interface is being targeted for a rewrite constraint.
-struct RewriteTargetPayload {
-  static constexpr auto Kind =
-      InstKind::RewriteTargetPayload.Define<Parse::NodeId>(
-          {.ir_name = "rewrite_target_payload",
-           .constant_kind = InstConstantKind::SymbolicOnly,
-           .implied_period_self = true,
-           .is_lowered = false});
-
-  TypeId type_id;
-  InstId query_self_inst_id;
-  SpecificInterfaceId query_specific_interface_id;
-};
-
-using RewriteTargetPayloadType =
-    SingletonTypeInst<InstKind::RewriteTargetPayloadType,
-                      "<rewrite_target_payload>">;
 
 // An observation that two expressions evaluate to the same constant, as
 // specified by an `expr == expr` clause in an `observe` declaration.

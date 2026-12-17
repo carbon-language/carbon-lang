@@ -281,7 +281,7 @@ fn F() {
   // CHECK:STDERR:        ╭─┤ fail_todo_prelude_without_destroy_impl.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   (C,) as SubobjectDestroy;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: `inst66000053` declares a custom implementation for
+  // CHECK:STDERR:        ·   ┗━━┫ error: `inst66000052` declares a custom implementation for
   // CHECK:STDERR:        ·      ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
   // CHECK:STDERR:        ·      ┃        [MissingImplForCoreDestroyOp]
   // CHECK:STDERR:        ╰────

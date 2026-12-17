@@ -214,13 +214,12 @@ static auto EvalAndAccessRewriteTarget(Context& context, SemIR::LocId loc_id,
   if (auto rewrite =
           context.constant_values().TryGetInstAs<SemIR::RewriteTarget>(
               const_id)) {
-    auto payload =
-        context.insts().GetAs<SemIR::RewriteTargetPayload>(rewrite->payload_id);
+    auto args = context.bundles().Get(rewrite->args_id);
     auto witness_const_id = EvalOrAddInst<SemIR::IdentifiedWitness>(
         context, loc_id,
         {.type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
-         .query_self_inst_id = payload.query_self_inst_id,
-         .query_specific_interface_id = payload.query_specific_interface_id});
+         .query_self_inst_id = args.query_self_inst_id,
+         .query_specific_interface_id = args.query_specific_interface_id});
     auto witness_id = context.constant_values().GetInstId(witness_const_id);
     return EvalOrAddInst<SemIR::ImplWitnessAccess>(context, loc_id,
                                                    {.type_id = rewrite->type_id,
