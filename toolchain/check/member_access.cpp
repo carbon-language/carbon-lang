@@ -106,7 +106,8 @@ static auto IsInstanceType(Context& context, SemIR::TypeId type_id) -> bool {
 auto GetHighestAllowedAccess(Context& context,
                              SemIR::ConstantId name_scope_const_id)
     -> SemIR::AccessKind {
-  SemIR::NameScopeId access_context_scope_id = context.access_context();
+  SemIR::NameScopeId access_context_scope_id =
+      context.access_context().scope_id;
   if (!access_context_scope_id.has_value()) {
     return SemIR::AccessKind::Public;
   }
@@ -149,7 +150,7 @@ auto GetHighestAllowedAccess(Context& context,
     }
 
     // Check if protected access is allowed.
-    access_context_scope_id = context.access_context();
+    access_context_scope_id = context.access_context().scope_id;
     const auto& scope = context.name_scopes().Get(access_context_scope_id);
     for (auto extended_scope_id : scope.extended_scopes()) {
       auto const_id = context.constant_values().Get(extended_scope_id);

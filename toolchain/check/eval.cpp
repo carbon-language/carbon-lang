@@ -3481,7 +3481,7 @@ auto TryEvalInstUnsafe(Context& context, SemIR::InstId inst_id,
 // Finds the scope to use for `context.access_context`, representing the
 // innermost enclosing type scope of the generic.
 static auto FindAccessContext(Context& context, const SemIR::Generic& generic)
-    -> SemIR::NameScopeId {
+    -> Context::AccessContext {
   auto function_decl =
       context.insts().TryGetAs<SemIR::FunctionDecl>(generic.decl_id);
   if (!function_decl || !function_decl->function_id.has_value()) {
@@ -3492,7 +3492,7 @@ static auto FindAccessContext(Context& context, const SemIR::Generic& generic)
     return context.access_context();
   }
 
-  return function.parent_scope_id;
+  return {.scope_id = function.parent_scope_id};
 }
 
 auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,

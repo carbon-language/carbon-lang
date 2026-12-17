@@ -614,9 +614,10 @@ static auto MakeSubobjectDestroyOpBody(Context& context, SemIR::LocId loc_id,
         // TODO: Handle destruction of adapters generally by destroying the
         // adapted type.
         const auto& class_info = context.classes().Get(class_type.class_id);
-        auto access_context =
-            llvm::SaveAndRestore(context.access_context(),
-                                 SemIR::NameScopeId::AllowHighestAccessLevel);
+        auto access_context = llvm::SaveAndRestore(
+            context.access_context(),
+            Context::AccessContext{
+                .scope_id = SemIR::NameScopeId::AllowHighestAccessLevel});
 
         DestroyStructFields(
             context, loc_id, callee_self_param_id,
