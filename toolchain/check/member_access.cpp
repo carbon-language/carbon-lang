@@ -103,6 +103,14 @@ static auto IsInstanceType(Context& context, SemIR::TypeId type_id) -> bool {
   return false;
 }
 
+// Returns whether `class_info` lists `access_inst_id` as a friend.
+static auto IsFriendScope(const SemIR::File& sem_ir,
+                          const SemIR::Class& class_info,
+                          SemIR::InstId access_inst_id) -> bool {
+  return class_info.friend_scopes.Contains(
+      sem_ir.constant_values().Get(access_inst_id));
+}
+
 auto GetHighestAllowedAccess(Context& context,
                              SemIR::ConstantId name_scope_const_id)
     -> SemIR::AccessKind {
@@ -138,8 +146,7 @@ auto GetHighestAllowedAccess(Context& context,
         return SemIR::AccessKind::Private;
       }
       const auto& scope = context.name_scopes().Get(access_context_scope_id);
-      auto access_const_id = context.constant_values().Get(scope.inst_id());
-      if (class_info.friend_scopes.Contains(access_const_id)) {
+      if (IsFriendScope(context.sem_ir(), class_info, scope.inst_id())) {
         return SemIR::AccessKind::Private;
       }
       access_context_scope_id = scope.parent_scope_id();
