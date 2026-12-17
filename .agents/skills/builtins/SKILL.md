@@ -113,6 +113,7 @@ execute compile-time computations:
 
     -   Handle the builtin case inside `MakeConstantForBuiltinCall` (which
         processes the compile-time execution of the call).
+
     -   Confirm type validation phase is `Phase::Concrete` to reject incomplete
         bindings:
 
@@ -129,6 +130,7 @@ execute compile-time computations:
     -   Extract inputs safely from local value stores (e.g.
         `context.ints().Get(arg.int_id)` or
         `context.floats().Get(arg.float_id)`).
+
     -   Leverage high-precision LLVM mathematical structures (`llvm::APInt`,
         `llvm::APFloat`, `llvm::APSInt`) to handle custom bits and signedness
         safely.
@@ -242,7 +244,9 @@ Create validation splits under
     must be named after the builtin they are testing, replacing `.` characters
     in the builtin name with `/` (directories). For example, a test for the
     builtin `"char_literal.convert"` must be located at
-    `toolchain/check/testdata/builtins/char_literal/convert.carbon`.
+    `toolchain/check/testdata/builtins/char_literal/convert.carbon`. When a
+    change affects several builtins, add a `fail_` split to each builtin's
+    existing file rather than creating a new combined file.
 -   **Minimal Prelude & Direct Call Isolation**: Builtin tests must **not** test
     the prelude library or operators. They must use the minimal primitive
     prelude (`// INCLUDE-FILE:

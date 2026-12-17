@@ -456,18 +456,11 @@ auto HandleParseNode(Context& context, Parse::FriendDeclId node_id) -> bool {
   auto [scope_node_id, scope_inst_id] =
       context.node_stack().PopWithNodeId<Parse::NodeKind::IdentifierNameExpr>();
 
-  auto access_scope_inst_id = context.scope_stack().PeekInstId();
-  auto access_scope_inst = context.constant_values().GetInst(
-      context.constant_values().Get(access_scope_inst_id));
-  CARBON_KIND_SWITCH(access_scope_inst) {
-    case SemIR::ClassType::Kind:
-    case SemIR::ParameterizedClassType::Kind:
-      break;
-    default:
-      CARBON_DIAGNOSTIC(FriendNotAllowedInScope, Error,
-                        "`friend` declaration in non-class scope");
-      context.emitter().Emit(node_id, FriendNotAllowedInScope);
-      return false;
+  if (!context.scope_stack().TryGetCurrentScopeAs<SemIR::ClassDecl>()) {
+    CARBON_DIAGNOSTIC(FriendNotAllowedInScope, Error,
+                      "`friend` declaration in non-class scope");
+    context.emitter().Emit(node_id, FriendNotAllowedInScope);
+    return false;
   }
 
   auto scope_const_id = context.constant_values().Get(scope_inst_id);

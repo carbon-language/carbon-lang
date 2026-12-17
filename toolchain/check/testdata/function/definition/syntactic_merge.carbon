@@ -196,7 +196,7 @@ fn Foo[a: C]();
 // CHECK:STDERR:
 fn Foo[unused a: D]() {}
 
-// --- todo_fail_alias_in_return.carbon
+// --- fail_alias_in_return.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -204,6 +204,18 @@ class C {}
 alias D = C;
 
 fn Foo() -> C;
+// CHECK:STDERR:        ╭─┤ fail_alias_in_return.carbon:[[@LINE+12]]:13
+// CHECK:STDERR:        │ fn Foo() -> C;
+// CHECK:STDERR:        ·             ┬
+// CHECK:STDERR:        ·             ╰──┤ comparing with previous declaration's return specifier here
+// CHECK:STDERR:        ·                │ [RedeclReturnSyntaxPrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn Foo() -> D { return {}; }
+// CHECK:STDERR:        ·             ┳
+// CHECK:STDERR:        ·             ┗━━┫ error: redeclaration return specifier syntax differs here
+// CHECK:STDERR:        ·                ┃        [RedeclReturnSyntaxDiffers]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn Foo() -> D { return {}; }
 
 // --- alias_two_file.carbon
@@ -856,7 +868,7 @@ fn Foo(unused a: const (const C)) {}
 // CHECK:STDOUT:   %a.loc20_16.2 => constants.%a.1bf9e8.2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- todo_fail_alias_in_return.carbon = $todo_fail_alias_in_return
+// CHECK:STDOUT: --- fail_alias_in_return.carbon = $fail_alias_in_return
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -867,8 +879,10 @@ fn Foo(unused a: const (const C)) {}
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %return.param_patt: %pattern_type = out_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt: %pattern_type = return_slot_pattern %return.param_patt, %C [concrete]
-// CHECK:STDOUT:   %Foo.type: type = fn_type @Foo [concrete]
-// CHECK:STDOUT:   %Foo: %Foo.type = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.type.11c674.1: type = fn_type @Foo.loc7 [concrete]
+// CHECK:STDOUT:   %Foo.12ccef.1: %Foo.type.11c674.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.type.11c674.2: type = fn_type @Foo.loc20 [concrete]
+// CHECK:STDOUT:   %Foo.12ccef.2: %Foo.type.11c674.2 = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %C.val: %C = struct_value () [concrete]
 // CHECK:STDOUT: }
@@ -882,23 +896,23 @@ fn Foo(unused a: const (const C)) {}
 // CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
 // CHECK:STDOUT:   %C.ref: type = name_ref C, %C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %D: type = alias_binding D, %C.ref [concrete = constants.%C]
-// CHECK:STDOUT:   %Foo.decl.loc7: %Foo.type = fn_decl @Foo [concrete = constants.%Foo] {
+// CHECK:STDOUT:   %Foo.decl.loc7: %Foo.type.11c674.1 = fn_decl @Foo.loc7 [concrete = constants.%Foo.12ccef.1] {
 // CHECK:STDOUT:     %return.param_patt: %pattern_type = out_param_pattern [concrete = constants.%return.param_patt]
-// CHECK:STDOUT:     %return.patt: %pattern_type = return_slot_pattern %return.param_patt, %D.ref [concrete = constants.%return.patt]
+// CHECK:STDOUT:     %return.patt: %pattern_type = return_slot_pattern %return.param_patt, %C.ref [concrete = constants.%return.patt]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     %.loc7: Core.Form = init_form %C.ref [concrete = constants.%.a44]
-// CHECK:STDOUT:     %return.param.loc7: ref %C = out_param call_param0
-// CHECK:STDOUT:     %return.loc7: ref %C = return_slot %return.param.loc7
+// CHECK:STDOUT:     %return.param: ref %C = out_param call_param0
+// CHECK:STDOUT:     %return: ref %C = return_slot %return.param
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Foo.decl.loc8: %Foo.type = fn_decl @Foo [concrete = constants.%Foo] {
+// CHECK:STDOUT:   %Foo.decl.loc20: %Foo.type.11c674.2 = fn_decl @Foo.loc20 [concrete = constants.%Foo.12ccef.2] {
 // CHECK:STDOUT:     %return.param_patt: %pattern_type = out_param_pattern [concrete = constants.%return.param_patt]
 // CHECK:STDOUT:     %return.patt: %pattern_type = return_slot_pattern %return.param_patt, %D.ref [concrete = constants.%return.patt]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %D.ref: type = name_ref D, file.%D [concrete = constants.%C]
-// CHECK:STDOUT:     %.loc8_13: Core.Form = init_form %D.ref [concrete = constants.%.a44]
-// CHECK:STDOUT:     %return.param.loc8: ref %C = out_param call_param0
-// CHECK:STDOUT:     %return.loc8: ref %C = return_slot %return.param.loc8
+// CHECK:STDOUT:     %.loc20_13: Core.Form = init_form %D.ref [concrete = constants.%.a44]
+// CHECK:STDOUT:     %return.param: ref %C = out_param call_param0
+// CHECK:STDOUT:     %return: ref %C = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -910,12 +924,14 @@ fn Foo(unused a: const (const C)) {}
 // CHECK:STDOUT:   .Self = constants.%C
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @Foo() -> out %return.param.loc8: %C {
+// CHECK:STDOUT: fn @Foo.loc7() -> out %return.param: %C;
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @Foo.loc20() -> out %return.param: %C {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc8_25.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc8_25.2: init %C to %return.param.loc8 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc8_26: init %C = converted %.loc8_25.1, %.loc8_25.2 [concrete = constants.%C.val]
-// CHECK:STDOUT:   return %.loc8_26 to %return.param.loc8
+// CHECK:STDOUT:   %.loc20_25.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc20_25.2: init %C to %return.param = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc20_26: init %C = converted %.loc20_25.1, %.loc20_25.2 [concrete = constants.%C.val]
+// CHECK:STDOUT:   return %.loc20_26 to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- alias_two_file.carbon = $alias_two_file

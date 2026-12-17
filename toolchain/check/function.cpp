@@ -26,23 +26,12 @@
 
 namespace Carbon::Check {
 
-auto FindSelfPattern(Context& context,
-                     SemIR::InstBlockId implicit_param_patterns_id,
-                     SemIR::InstBlockId param_patterns_id) -> SemIR::InstId {
-  auto is_self_pattern = [&](auto param_id) {
-    return SemIR::IsSelfPattern(context.sem_ir(), param_id);
-  };
-  // `self` is the first explicit parameter. We also look in the implicit
-  // parameter list for error recovery: declaring `self` there is diagnosed (see
-  // `SelfInImplicitParamList`), but we still treat it as `self` afterwards.
+auto FindSelfPattern(Context& context, SemIR::InstBlockId param_patterns_id)
+    -> SemIR::InstId {
   auto param_patterns = context.inst_blocks().GetOrEmpty(param_patterns_id);
-  if (auto self_id = FindIfOrNone(param_patterns, is_self_pattern);
-      self_id.has_value()) {
-    return self_id;
-  }
-  auto implicit_param_patterns =
-      context.inst_blocks().GetOrEmpty(implicit_param_patterns_id);
-  return FindIfOrNone(implicit_param_patterns, is_self_pattern);
+  return FindIfOrNone(param_patterns, [&](auto param_id) {
+    return SemIR::IsSelfPattern(context.sem_ir(), param_id);
+  });
 }
 
 auto AddReturnPattern(Context& context, SemIR::LocId loc_id,
@@ -249,6 +238,7 @@ auto MakeGeneratedFunctionDecl(Context& context, SemIR::LocId loc_id,
               .non_owning_decl_id = SemIR::InstId::None,
               // Set by `MakeFunctionDecl`.
               .first_owning_decl_id = SemIR::InstId::None,
+              .return_specifier_node_id = Parse::NodeId::None,
           },
           {
               .call_param_patterns_id = insts.call_param_patterns_id,
@@ -283,6 +273,16 @@ auto CheckFunctionReturnTypeMatches(Context& context,
                                                   prev_return_type_id)) {
     if (new_function.name_id == SemIR::NameId::CppOperator &&
         !prev_return_type_id.has_value()) {
+      return true;
+    }
+    // Template types may not have enough information to compare successfully,
+    // so we fall back to syntax comparison between the decls for those.
+    auto prev_type_dep = context.constant_values().GetDependence(
+        context.types().GetConstantId(prev_return_type_id));
+    auto new_type_dep = context.constant_values().GetDependence(
+        context.types().GetConstantId(new_return_type_id));
+    if (prev_type_dep == SemIR::ConstantDependence::Template &&
+        new_type_dep == SemIR::ConstantDependence::Template) {
       return true;
     }
     if (!diagnose) {
@@ -371,13 +371,18 @@ auto CheckFunctionTypeMatches(Context& context,
                               const SemIR::Function& prev_function,
                               SemIR::SpecificId prev_specific_id,
                               bool check_syntax, bool diagnose) -> bool {
-  if (!CheckRedeclParamsMatch(context, DeclParams(new_function),
-                              DeclParams(prev_function), prev_specific_id,
-                              diagnose, check_syntax)) {
+  auto new_entity = DeclParams(new_function);
+  auto prev_entity = DeclParams(prev_function);
+  if (!CheckRedeclParamsMatch(context, new_entity, prev_entity,
+                              prev_specific_id, diagnose, check_syntax)) {
     return false;
   }
   if (!CheckFunctionReturnTypeMatches(context, new_function, prev_function,
                                       prev_specific_id, diagnose)) {
+    return false;
+  }
+  if (check_syntax && !CheckRedeclReturnSyntaxMatches(context, new_entity,
+                                                      prev_entity, diagnose)) {
     return false;
   }
   if (!CheckFunctionEvaluationModeMatches(context, new_function, prev_function,
@@ -391,7 +396,7 @@ auto CheckFunctionReturnPatternType(Context& context, SemIR::LocId loc_id,
                                     SemIR::InstId return_pattern_id,
                                     SemIR::SpecificId specific_id)
     -> SemIR::TypeId {
-  auto arg_type_id = SemIR::ExtractScrutineeType(
+  auto arg_type_id = SemIR::ExtractExpectedScrutineeType(
       context.sem_ir(), SemIR::GetTypeOfInstInSpecific(
                             context.sem_ir(), specific_id, return_pattern_id));
   auto init_repr = SemIR::InitRepr::ForType(context.sem_ir(), arg_type_id);
@@ -857,6 +862,12 @@ auto CheckFunctionReturnOnFinish(Context& context, Parse::NodeId node_id,
           "missing `return` at end of function with declared return type");
       context.emitter().Emit(LocIdForDiagnostics::TokenOnly(node_id),
                              MissingReturnStatement);
+      // Still terminate the block, returning an error, so that later
+      // processing such as compile-time evaluation of the function doesn't
+      // fall off the end of the body.
+      AddReturnInstWithCleanups(context, node_id,
+                                {.expr_id = SemIR::ErrorInst::InstId,
+                                 .dest_id = SemIR::InstId::None});
     } else {
       AddReturnInstWithCleanups(context, node_id);
     }

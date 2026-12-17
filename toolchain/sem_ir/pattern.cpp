@@ -76,6 +76,11 @@ auto GetFirstBindingNameFromPatternId(const File& sem_ir, InstId pattern_id)
       return EntityNameId::None;
     }
 
+    if (inst.Is<ExprPattern>()) {
+      // An expression pattern doesn't bind any names.
+      continue;
+    }
+
     auto [name_id, entity_name_id] = GetBoundEntityName(sem_ir, inst);
     CARBON_CHECK(entity_name_id.has_value(), "Unhandled pattern inst kind {0}",
                  inst);

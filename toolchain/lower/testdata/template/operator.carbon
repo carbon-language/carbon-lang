@@ -135,10 +135,10 @@ fn CallPolynomial(n: i32) -> i32 { return Polynomial(n); }
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @_CPolynomial.Main.55456748a8a2eb70(i32 %n) #0 !dbg !65 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %T.as_type.as.MulWith.impl.Op.call.ff2 = mul i32 3, %n, !dbg !71
-// CHECK:STDOUT:   %Int.as.MulWith.impl.Op.call = mul i32 %T.as_type.as.MulWith.impl.Op.call.ff2, %n, !dbg !71
-// CHECK:STDOUT:   %T.as_type.as.MulWith.impl.Op.call.94d = mul i32 5, %n, !dbg !74
-// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %Int.as.MulWith.impl.Op.call, %T.as_type.as.MulWith.impl.Op.call.94d, !dbg !71
+// CHECK:STDOUT:   %T.as_type.as.MulWith.impl.Op.call.dc4 = mul i32 3, %n, !dbg !71
+// CHECK:STDOUT:   %Int.as.MulWith.impl.Op.call = mul i32 %T.as_type.as.MulWith.impl.Op.call.dc4, %n, !dbg !71
+// CHECK:STDOUT:   %T.as_type.as.MulWith.impl.Op.call.863 = mul i32 5, %n, !dbg !74
+// CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %Int.as.MulWith.impl.Op.call, %T.as_type.as.MulWith.impl.Op.call.863, !dbg !71
 // CHECK:STDOUT:   %Int.as.SubWith.impl.Op.call = sub i32 %Int.as.AddWith.impl.Op.call, 2, !dbg !71
 // CHECK:STDOUT:   ret i32 %Int.as.SubWith.impl.Op.call, !dbg !75
 // CHECK:STDOUT: }

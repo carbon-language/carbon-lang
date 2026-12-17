@@ -96,6 +96,7 @@ conditional conformance options:
     specific `Self` type for conditional conformance choice was eliminated along
     with
     [the `extend` syntax for external impls](p000553-generics-details-part-1.md#extend-blocks).
+
 -   Consistency excluded using deduced arguments in square brackets after the
     `impl` keyword, and an `if` or `where` clause to add constraints:
 
@@ -117,6 +118,7 @@ conditional conformance options:
 
     This was too different from how those same impls would be declared
     out-of-line.
+
 -   Another approach that was too different between inline and out-of-line, is
     to use pattern matching instead of boolean conditions. This might look like:
 

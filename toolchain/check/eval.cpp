@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <optional>
 #include <utility>
 
@@ -25,6 +26,7 @@
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/generic_region_stack.h"
+#include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/name_lookup.h"
@@ -359,9 +361,43 @@ static auto LatestPhase(Phase a, Phase b) -> Phase {
       std::max(static_cast<uint8_t>(a), static_cast<uint8_t>(b)));
 }
 
+// Returns whether a constant inst with the given constant kind can have the
+// given phase.
+static auto ConstantKindAllowsPhase(SemIR::InstConstantKind constant_kind,
+                                    Phase phase) -> bool {
+  if (phase == Phase::UnknownDueToError) {
+    return true;
+  }
+  switch (constant_kind) {
+    case SemIR::InstConstantKind::Never:
+    case SemIR::InstConstantKind::Indirect:
+      return phase == Phase::Runtime;
+    case SemIR::InstConstantKind::SymbolicOnly:
+      return phase > Phase::Concrete;
+    case SemIR::InstConstantKind::TemplateOnly:
+      return phase >= Phase::TemplateSymbolic;
+    case SemIR::InstConstantKind::MultiInstAction:
+    case SemIR::InstConstantKind::InstAction:
+      return phase >= Phase::TemplateSymbolic && phase != Phase::Runtime;
+    case SemIR::InstConstantKind::Always:
+      return phase != Phase::Runtime;
+    case SemIR::InstConstantKind::AlwaysUnique:
+      return phase == Phase::Concrete;
+    case SemIR::InstConstantKind::ConditionalUnique:
+      return phase == Phase::Concrete || phase == Phase::Runtime;
+    case SemIR::InstConstantKind::SymbolicOrReference:
+    case SemIR::InstConstantKind::Conditional:
+    case SemIR::InstConstantKind::WheneverPossible:
+      return true;
+  }
+}
+
 // Forms a `constant_id` describing a given evaluation result.
 static auto MakeConstantResult(Context& context, SemIR::Inst inst, Phase phase)
     -> SemIR::ConstantId {
+  CARBON_CHECK(ConstantKindAllowsPhase(inst.kind().constant_kind(), phase),
+               "{0} can't have phase {1}", inst.kind(), phase);
+
   switch (phase) {
     case Phase::Concrete:
       return context.constants().GetOrAdd(inst,
@@ -918,32 +954,28 @@ static auto GetConstantDeclaredFacetType(
                  &self_phase)}});
   }
 
-  // The rewrite constraints may not be fully resolved yet, so there may be
-  // `ImplWitnessAccessSubstituted` insts on the LHS that we need to look
-  // through in order to constant-evaluate correctly.
   local_declared_facet_type.rewrite_constraints.reserve(
       source_orig.rewrite_constraints.size());
   for (const auto& source_rewrite : source_orig.rewrite_constraints) {
     local_declared_facet_type.rewrite_constraints.push_back(
-        {.lhs_id = RequireConstantValue(
-             eval_context,
-             GetImplWitnessAccessWithoutSubstitution(eval_context.source_ir(),
-                                                     source_rewrite.lhs_id),
-             &self_phase),
-         .rhs_id = RequireConstantValue(eval_context, source_rewrite.rhs_id,
-                                        &self_phase)});
-  }
-
-  if (!ResolveFacetTypeRewriteConstraints(
-          eval_context.context(), loc_id,
-          local_declared_facet_type.rewrite_constraints)) {
-    *phase = Phase::UnknownDueToError;
+        {.lhs_id =
+             RequireConstantValue(eval_context, source_rewrite.lhs_id, &self_phase),
+         .rhs_id =
+             RequireConstantValue(eval_context, source_rewrite.rhs_id, &self_phase)});
   }
 
   // Update phase, ignoring `.Self` dependence from constraints whose `.Self` is
   // scoped to this facet type.
   if (self_phase > Phase::PeriodSelfSymbolic) {
     *phase = LatestPhase(*phase, self_phase);
+  }
+
+  if (*phase != Phase::UnknownDueToError) {
+    if (!ResolveFacetTypeRewriteConstraints(
+            eval_context.context(), loc_id,
+            local_declared_facet_type.rewrite_constraints)) {
+      *phase = Phase::UnknownDueToError;
+    }
   }
 
   // TODO: Process other requirements.
@@ -953,18 +985,13 @@ static auto GetConstantDeclaredFacetType(
   return local_declared_facet_type;
 }
 
-static auto GetConstantValue(
-    EvalContext& eval_context,
-    SemIR::DeclaredFacetTypeId source_declared_facet_type_id, Phase* phase)
-    -> SemIR::DeclaredFacetTypeId {
-  SemIR::DeclaredFacetType local_declared_facet_type =
-      GetConstantDeclaredFacetType(
-          eval_context, SemIR::LocId::None,
-          eval_context.source_declared_facet_types().Get(
-              source_declared_facet_type_id),
-          phase);
-  return eval_context.local_declared_facet_types().Add(
-      local_declared_facet_type);
+static auto GetConstantValue(EvalContext& eval_context,
+                             SemIR::DeclaredFacetTypeId source_declared_facet_type_id,
+                             Phase* phase) -> SemIR::DeclaredFacetTypeId {
+  SemIR::DeclaredFacetType local_declared_facet_type = GetConstantDeclaredFacetType(
+      eval_context, eval_context.fallback_loc_id(),
+      eval_context.source_declared_facet_types().Get(source_declared_facet_type_id), phase);
+  return eval_context.local_declared_facet_types().Add(local_declared_facet_type);
 }
 
 static auto GetConstantValue(EvalContext& eval_context,
@@ -1097,8 +1124,17 @@ auto AddImportedConstant(Context& context, SemIR::Inst inst)
   EvalContext eval_context(&context, SemIR::LocId::None);
   CARBON_CHECK(inst.kind().has_type(), "Can't import untyped instructions: {0}",
                inst.kind());
-  Phase phase = GetPhase(context.constant_values(),
-                         context.types().GetConstantId(inst.type_id()));
+  Phase phase;
+  if (inst.kind().implied_period_self()) {
+    // These instructions implicitly carry a reference to `.Self` and always
+    // eval as symbolic. Ensure the same when importing.
+    phase = Phase::PeriodSelfSymbolic;
+  } else {
+    phase = Phase::Concrete;
+  }
+  phase = LatestPhase(phase,
+                      GetPhase(context.constant_values(),
+                               context.types().GetConstantId(inst.type_id())));
   // We ignore the return value of ReplaceAllFieldsWithConstantValues and just
   // propagate runtime and error constant values into the resulting ConstantId.
   ReplaceAllFieldsWithConstantValues(eval_context, &inst, &phase);
@@ -1207,6 +1243,9 @@ static auto PerformCharLiteralConvertInt(Context& context, SemIR::LocId loc_id,
                                          SemIR::TypeId dest_type_id)
     -> SemIR::ConstantId {
   auto arg = context.insts().GetAs<SemIR::CharLiteralValue>(arg_id);
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto [is_signed, bit_width_id] =
       context.sem_ir().types().GetIntTypeInfo(dest_type_id);
   CARBON_CHECK(bit_width_id.has_value());
@@ -1386,14 +1425,11 @@ static auto PerformIntConvert(Context& context, SemIR::InstId arg_id,
                               SemIR::TypeId dest_type_id) -> SemIR::ConstantId {
   auto arg_val =
       context.ints().Get(context.insts().GetAs<SemIR::IntValue>(arg_id).int_id);
-  auto dest_int_info = context.sem_ir().types().TryGetIntTypeInfo(dest_type_id);
-  if (!dest_int_info) {
-    // The destination is not a valid integer type, such as when its bit width
-    // was diagnosed as invalid. The error was already diagnosed when forming
-    // the type, so just produce an error value.
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::ConstantId;
   }
-  auto [dest_is_signed, bit_width_id] = *dest_int_info;
+  auto [dest_is_signed, bit_width_id] =
+      context.sem_ir().types().GetIntTypeInfo(dest_type_id);
   if (bit_width_id.has_value()) {
     // TODO: If the value fits in the destination type, reuse the existing
     // int_id rather than recomputing it. This is probably the most common case.
@@ -1416,12 +1452,11 @@ static auto PerformCheckedIntConvert(Context& context, SemIR::LocId loc_id,
   auto arg = context.insts().GetAs<SemIR::IntValue>(arg_id);
   auto arg_val = context.ints().Get(arg.int_id);
 
-  auto dest_int_info = context.sem_ir().types().TryGetIntTypeInfo(dest_type_id);
-  if (!dest_int_info) {
-    // The destination is not a valid integer type; see PerformIntConvert.
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::ConstantId;
   }
-  auto [is_signed, bit_width_id] = *dest_int_info;
+  auto [is_signed, bit_width_id] =
+      context.sem_ir().types().GetIntTypeInfo(dest_type_id);
   auto width = bit_width_id.has_value()
                    ? context.ints().Get(bit_width_id).getZExtValue()
                    : arg_val.getBitWidth();
@@ -1491,6 +1526,9 @@ static auto PerformFloatConvert(Context& context, SemIR::LocId loc_id,
   auto dest_type_object_rep_id = context.types().GetObjectRepr(dest_type_id);
   CARBON_CHECK(dest_type_object_rep_id.has_value(),
                "Conversion to incomplete type");
+  if (dest_type_object_rep_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto dest_float_type =
       context.types().TryGetAs<SemIR::FloatType>(dest_type_object_rep_id);
   CARBON_CHECK(dest_float_type || context.types().Is<SemIR::FloatLiteralType>(
@@ -1565,8 +1603,13 @@ static auto PerformIntToFloatConvert(Context& context, SemIR::LocId loc_id,
   auto dest_type_object_rep_id = context.types().GetObjectRepr(dest_type_id);
   CARBON_CHECK(dest_type_object_rep_id.has_value(),
                "Conversion to incomplete type");
+  if (dest_type_object_rep_id == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto dest_float_type =
       context.types().TryGetAs<SemIR::FloatType>(dest_type_object_rep_id);
+  CARBON_CHECK(dest_float_type || context.types().Is<SemIR::FloatLiteralType>(
+                                      dest_type_object_rep_id));
 
   if (!dest_float_type) {
     // Target is Core.FloatLiteral, which is always exact.
@@ -1805,6 +1848,9 @@ static auto PerformFloatToIntConvert(Context& context, SemIR::LocId loc_id,
                                      SemIR::InstId arg_id,
                                      SemIR::TypeId dest_type_id)
     -> SemIR::ConstantId {
+  if (context.types().GetObjectRepr(dest_type_id) == SemIR::ErrorInst::TypeId) {
+    return SemIR::ErrorInst::ConstantId;
+  }
   auto [dest_is_signed, bit_width_id] =
       context.sem_ir().types().GetIntTypeInfo(dest_type_id);
 
@@ -3177,26 +3223,17 @@ static auto ComputeInstPhase(Context& context, SemIR::Inst local_inst)
 // TryEvalTypedInst to avoid repeated instantiation of common code.
 static auto ConvertEvalResultToConstantId(Context& context,
                                           ConstantEvalResult result,
-                                          SemIR::InstKind orig_inst_kind,
                                           Phase orig_phase)
     -> SemIR::ConstantId {
   if (result.is_new()) {
-    auto is_symbolic_only =
-        orig_inst_kind.constant_kind() == SemIR::InstConstantKind::SymbolicOnly;
-    auto is_template_only =
-        orig_inst_kind.constant_kind() == SemIR::InstConstantKind::TemplateOnly;
     auto new_phase = result.same_phase_as_inst()
                          ? orig_phase
                          : ComputeInstPhase(context, result.new_inst());
-    CARBON_CHECK(!is_symbolic_only || new_phase > Phase::Concrete ||
-                     result.new_inst().kind() != orig_inst_kind,
-                 "SymbolicOnly instruction `{0}` has a concrete value",
-                 orig_inst_kind);
-    CARBON_CHECK(!is_template_only || new_phase > Phase::Concrete ||
-                     result.new_inst().kind() != orig_inst_kind,
-                 "TemplateOnly instruction `{0}` has a concrete value",
-                 orig_inst_kind);
-    if (is_template_only && new_phase < Phase::TemplateSymbolic) {
+    // Treat template-only symbolic constants as template constants.
+    if (result.new_inst().kind().constant_kind() ==
+            SemIR::InstConstantKind::TemplateOnly &&
+        new_phase >= Phase::PeriodSelfSymbolic &&
+        new_phase < Phase::TemplateSymbolic) {
       new_phase = Phase::TemplateSymbolic;
     }
     return MakeConstantResult(context, result.new_inst(), new_phase);
@@ -3243,7 +3280,12 @@ static auto TryEvalTypedInst(EvalContext& eval_context,
   } else {
     // Build a constant instruction by replacing each non-constant operand with
     // its constant value.
-    Phase phase = Phase::Concrete;
+    Phase phase;
+    if constexpr (InstT::Kind.implied_period_self()) {
+      phase = Phase::PeriodSelfSymbolic;
+    } else {
+      phase = Phase::Concrete;
+    }
     if ((SemIR::Internal::HasTypeIdMember<InstT> &&
          !ReplaceTypeWithConstantValue(eval_context, source_inst_id, &inst,
                                        &phase)) ||
@@ -3263,11 +3305,18 @@ static auto TryEvalTypedInst(EvalContext& eval_context,
                   ConstantKind == SemIR::InstConstantKind::WheneverPossible) {
       return MakeConstantResult(eval_context.context(), inst, phase);
     } else if constexpr (ConstantKind == SemIR::InstConstantKind::InstAction) {
+      // Even if we're resolving an `identified` specific, we don't want
+      // template evaluation to see that we're identifying. The `identified`
+      // state only applies to existing instructions, not the creation of new
+      // ones instantiating a template.
+      CheckedSaveAndRestore eval_identified(
+          eval_context.context().eval_impl_lookup_to_identified_witness(), 0);
       auto result_inst_id = PerformDelayedAction(
           eval_context.context(), eval_context.local_specific_id(),
           SemIR::LocId(source_inst_id), inst.As<InstT>());
       if (result_inst_id.has_value()) {
         // The result is an instruction.
+        static_assert(!SemIR::InstValue::Kind.implied_period_self());
         return MakeConstantResult(
             eval_context.context(),
             SemIR::InstValue{.type_id = SemIR::InstType::TypeId,
@@ -3279,10 +3328,17 @@ static auto TryEvalTypedInst(EvalContext& eval_context,
                                 Phase::TemplateSymbolic);
     } else if constexpr (ConstantKind ==
                          SemIR::InstConstantKind::MultiInstAction) {
+      // Even if we're resolving an `identified` specific, we don't want
+      // template evaluation to see that we're identifying. The `identified`
+      // state only applies to existing instructions, not the creation of new
+      // ones instantiating a template.
+      CheckedSaveAndRestore eval_identified(
+          eval_context.context().eval_impl_lookup_to_identified_witness(), 0);
       auto result_inst_ids = PerformDelayedAction(
           eval_context.context(), eval_context.local_specific_id(),
           SemIR::LocId(source_inst_id), inst.As<InstT>());
       if (!result_inst_ids.empty()) {
+        static_assert(!SemIR::InstValue::Kind.implied_period_self());
         // The result is a tuple of instruction values.
         for (auto& result_inst_id : result_inst_ids) {
           result_inst_id =
@@ -3292,6 +3348,7 @@ static auto TryEvalTypedInst(EvalContext& eval_context,
                                    .inst_id = result_inst_id},
                   Phase::Concrete));
         }
+        static_assert(!SemIR::TupleValue::Kind.implied_period_self());
         return MakeConstantResult(
             eval_context.context(),
             SemIR::TupleValue{
@@ -3310,12 +3367,11 @@ static auto TryEvalTypedInst(EvalContext& eval_context,
           eval_context.context(),
           EvalConstantInst(eval_context.context(), eval_context.import_ir_id(),
                            source_inst_id, inst.As<InstT>()),
-          InstT::Kind, phase);
+          phase);
     } else {
       return ConvertEvalResultToConstantId(
           eval_context.context(),
-          EvalConstantInst(eval_context.context(), inst.As<InstT>()),
-          InstT::Kind, phase);
+          EvalConstantInst(eval_context.context(), inst.As<InstT>()), phase);
     }
   }
 }
@@ -3340,21 +3396,6 @@ auto TryEvalTypedInst<SemIR::Call>(EvalContext& eval_context,
     -> SemIR::ConstantId {
   return MakeConstantForCall(eval_context, source_inst_id,
                              source_inst.As<SemIR::Call>());
-}
-
-// `typeof` evaluates to the type of its operand. The operand is in a separate
-// region that is not evaluated, so we look at the type of the region's result
-// directly rather than evaluating any operands; this specialization avoids us
-// needing a way to map a `ExprRegionId` to an evaluated version in a specific.
-template <>
-auto TryEvalTypedInst<SemIR::TypeOf>(EvalContext& eval_context,
-                                     SemIR::InstId /*source_inst_id*/,
-                                     SemIR::Inst source_inst)
-    -> SemIR::ConstantId {
-  auto source_region = eval_context.source_ir().expr_regions().Get(
-      source_inst.As<SemIR::TypeOf>().operand_region_id);
-  return eval_context.local_types().GetConstantId(
-      eval_context.GetTypeOfInst(source_region.result_id));
 }
 
 // ImportRefLoaded can have a constant value, but it's owned and maintained by
@@ -3450,6 +3491,20 @@ auto TryEvalTypedInst<SemIR::Temporary>(EvalContext& eval_context,
   return MakeConstantResult(eval_context.context(), temporary, phase);
 }
 
+// `typeof` evaluates to the type of its operand. The operand is in a separate
+// region that is not evaluated, so we look at the type of the region's result
+// directly rather than evaluating any operands; this specialization avoids us
+// needing a way to map a `ExprRegionId` to an evaluated version in a specific.
+template <>
+auto TryEvalTypedInst<SemIR::TypeOf>(EvalContext& eval_context,
+                                     SemIR::InstId /*source_inst_id*/,
+                                     SemIR::Inst source_inst) -> SemIR::ConstantId {
+  auto source_region = eval_context.source_ir().expr_regions().Get(
+      source_inst.As<SemIR::TypeOf>().operand_region_id);
+  return eval_context.local_types().GetConstantId(
+      eval_context.GetTypeOfInst(source_region.result_id));
+}
+
 static auto AddRequirementBase(
     EvalContext& eval_context, SemIR::RequirementBaseFacetType source_base,
     SemIR::DeclaredFacetType* source_declared_facet_type, Phase* phase)
@@ -3512,13 +3567,6 @@ static auto AddRequirementRewrite(
 
   // The DeclaredFacetType must hold canonical IDs for constant comparison, yet
   // here we must insert the non-canonical IDs:
-  // * Rewrite constraints are resolved once the DeclaredFacetType is fully
-  //   constructed in order to produce the constant value of the facet type.
-  //   That resolution step needs the non-canonical insts to do its job
-  //   correctly. For instance, the LHS may be a `ImplWitnessAccessSubstituted`
-  //   instruction which preserves which element in the witness is being
-  //   assigned to but evaluates to the RHS of some other rewrite. So the
-  //   constant value would be incorrect to use.
   // * We use the id of the non-canonical RHS instruction as a hint to order
   //   diagnostics in the resolution of rewrites, so that they can usually refer
   //   to the rewrites in the same order as they are written in the code. Using
@@ -3745,17 +3793,29 @@ auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
   // to make this a more clear pattern?
 
   // The `declaring_impl_decls` is a global state that modifies the evaluation
-  // of LookupImplWitness. As a global state, it should only affect new
-  // instructions introduced during a given state. When we are evaluating for a
-  // specific, we are resolving existing instructions in the eval block for a
-  // generic. The global state should not apply to anything done while resolving
-  // a specific.
+  // of LookupImplWitness. The flag can not affect resolving a specific since a
+  // specific must be equally correct after `declaring_impl_decls` changes.
   //
   // TODO: Instead of moving the whole stack here, track an index on Context
   // that is the start of the stack that we're going to consider (in practice we
   // only consider a single value right now, but we'd only consider the latest
   // value at least at that tracked index).
-  CheckedSaveAndRestore declaring(context.declaring_impl_decls(), {});
+  CheckedSaveAndRestore declaring(
+      context.declaring_impl_decls(), {},
+      [](const auto& expected, const auto& actual) -> bool {
+        CARBON_CHECK(expected.empty());
+        return actual.empty();
+      });
+
+  // The `where_stack` affects evaluation of accesses through `.Self`. These
+  // can not affect resolving a specific since a specific must be equally
+  // correct after `where_stack` changes.
+  CheckedSaveAndRestore where(
+      context.where_stack(), {},
+      [](const auto& expected, const auto& actual) -> bool {
+        CARBON_CHECK(expected.empty());
+        return actual.empty();
+      });
 
   // The `eval_impl_lookup_to_identified_witness` is also a global state that
   // modifies the evaluation of LookupImplWitness. We don't want to apply that
@@ -4171,6 +4231,13 @@ static auto TryEvalCall(EvalContext& outer_eval_context, SemIR::LocId loc_id,
   }
 
   if (local_specific_id.has_value()) {
+    // Even if we're calling a function with an `identified` specific, we don't
+    // want the evaluation to see that we're identifying. That leads to
+    // inconsistent behaviour for the evaluation of a function based on where it
+    // is called.
+    CheckedSaveAndRestore eval_identified(
+        outer_eval_context.context().eval_impl_lookup_to_identified_witness(),
+        0);
     ResolveSpecificDefinition(outer_eval_context.context(), loc_id,
                               local_specific_id);
   }

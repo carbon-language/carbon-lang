@@ -73,6 +73,7 @@ C-family languages provide a `cond ? value1 : value2` operator.
 
 -   In C++, this operator has confusing semantics, due to having a complicated
     set of rules governing how the target type is determined.
+
 -   Despite the complications of the rules, the result type of `?:` is not
     customizable. Instead, C++ invented a `std::common_type` trait that models
     what the result of `?:` should have been.
@@ -83,6 +84,7 @@ being an important case of this: `Use(if cond { v1 } else { v2 })`.
 -   This has a number of behaviors that would be surprising to developers coming
     from C++ and C, such as a final `;` in a `{...}` making a semantic
     difference.
+
 -   The expression semantics leak into the statement semantics. For example,
     Rust rejects:
 
@@ -97,6 +99,7 @@ being an important case of this: `Use(if cond { v1 } else { v2 })`.
     ```
 
     ... because the two arms of the `if` don't have the same type.
+
 -   We have already
     [decided](https://github.com/carbon-language/carbon-lang/issues/430) that we
     do not want Carbon to treat statements such as `if` as being expressions
@@ -290,7 +293,9 @@ syntactic ambiguities.
 Advantages:
 
 -   Looks more like an `if` statement, albeit one with unbraced operands.
+
 -   Slightly shorter.
+
 -   Better line-wrapping for chained `if` expressions:
 
     ```
@@ -345,8 +350,10 @@ Disadvantages:
 
 -   May create confusion between `if` statements and `if` expressions by
     resembling an `if` statement but not matching the semantics.
+
 -   May cause evolutionary problems due to syntactic conflict if we ever make
     the braces or parentheses in `if` statements optional.
+
 -   Requires parentheses, and hence additional presses of "Shift" on US
     keyboards, making it slightly harder to type.
 
@@ -429,8 +436,10 @@ ambiguous. If the author of `A` or `B` wishes to change this behavior:
 
 -   If the common type should be `A`, then `impl A as CommonTypeWith(B)` must be
     provided specifying the common type is `A`.
+
 -   If the common type should be `B`, then `impl B as CommonTypeWith(A)` must be
     provided specifying the common type is `B`.
+
 -   If the common type should be something else, then both `impl`s need to be
     provided:
 
@@ -524,6 +533,7 @@ Disadvantages:
 -   Modification through an lvalue conditional is seldom used in C++, indicating
     that this is not an important feature. The other benefits of a conditional
     producing an lvalue are expected to be obtained by #821.
+
 -   Mutable inputs to operations ("out parameters") in Carbon are expected to be
     expressed as pointers under #821, so there will be a `&` somewhere anyway;
     given the choice between an lvalue conditional:
@@ -540,12 +550,14 @@ Disadvantages:
 
     the latter option would likely be preferred even if the former were
     available.
+
 -   This would create an inconsistency in behavior, which would be particularly
     visible in a generic when determining what constraints are necessary to
     type-check an `if` expression -- the constraints would depend not only on
     operand types, but also on value category, and may result in a hard to
     express constraint such as "either `T*` and `U*` have a common type or `T`
     and `U` have a common type".
+
 -   Certain kinds of lvalue conditional expression have turned out to be hard to
     implement in C++, such as a conditional involving bit-field lvalues. We can
     entirely avoid that class of implementation problems by treating conditional

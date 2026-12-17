@@ -83,6 +83,12 @@ LLVM_DUMP_METHOD static auto Dump(
 }
 
 LLVM_DUMP_METHOD static auto Dump(const Context& context,
+                                  SemIR::ExprRegionId expr_region_id)
+    -> std::string {
+  return SemIR::Dump(context.sem_ir(), expr_region_id);
+}
+
+LLVM_DUMP_METHOD static auto Dump(const Context& context,
                                   SemIR::EntityNameId entity_name_id)
     -> std::string {
   return SemIR::Dump(context.sem_ir(), entity_name_id);
@@ -129,6 +135,12 @@ LLVM_DUMP_METHOD static auto Dump(
 LLVM_DUMP_METHOD static auto Dump(const Context& context, SemIR::ImplId impl_id)
     -> std::string {
   return SemIR::Dump(context.sem_ir(), impl_id);
+}
+
+LLVM_DUMP_METHOD static auto Dump(const Context& context,
+                                  SemIR::ImportIRId import_ir_id)
+    -> std::string {
+  return SemIR::Dump(context.sem_ir(), import_ir_id);
 }
 
 LLVM_DUMP_METHOD static auto Dump(const Context& context,

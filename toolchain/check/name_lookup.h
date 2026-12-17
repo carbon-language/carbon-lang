@@ -150,6 +150,11 @@ inline auto LookupNameInCore(Context& context, SemIR::LocId loc_id,
   return LookupNameInCore(context, loc_id, llvm::ArrayRef{identifier});
 }
 
+// Returns whether access to a member with `access_kind` is prohibited in the
+// given access context.
+auto IsAccessProhibited(Context& context, std::optional<AccessInfo> access_info,
+                        SemIR::AccessKind access_kind) -> bool;
+
 // Checks whether a name is accessible in the given access context. Produces a
 // diagnostic if not.
 auto CheckAccess(Context& context, SemIR::LocId loc_id,

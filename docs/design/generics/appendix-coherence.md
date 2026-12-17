@@ -72,6 +72,7 @@ this:
     ```
 
 -   A `Song` type is defined in package `SongLib`.
+
 -   Package `SongHashArtistAndTitle` defines an implementation of `Hashable` for
     `SongLib.Song`.
 

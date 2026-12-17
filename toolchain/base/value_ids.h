@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_BASE_VALUE_IDS_H_
 #define CARBON_TOOLCHAIN_BASE_VALUE_IDS_H_
 
+#include <string>
+
 #include "common/check.h"
 #include "common/hashing.h"
 #include "common/hashing_llvm.h"
@@ -44,6 +46,9 @@ struct Real : public Printable<Real> {
     hasher.Hash(real.mantissa, real.exponent, real.is_decimal);
     return static_cast<HashCode>(hasher);
   }
+
+  // Prints this real value as a Carbon floating-point literal.
+  auto PrintAsLiteral(llvm::raw_ostream& out) const -> void;
 
   // The mantissa, represented as a signed integer.
   llvm::APInt mantissa;

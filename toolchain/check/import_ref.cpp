@@ -1585,6 +1585,7 @@ static auto GetIncompleteLocalEntityBase(
       .first_owning_decl_id = import_base.first_owning_decl_id.has_value()
                                   ? decl_id
                                   : SemIR::InstId::None,
+      .return_specifier_node_id = Parse::NodeId::None,
   };
 }
 
@@ -2737,6 +2738,14 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 
   auto call_param_patterns = GetLocalBlockImportRefInfo(
       resolver, import_function.call_param_patterns_id);
+  // `ImportFunctionDecl` creates the `FunctionDecl` with an unattached
+  // `FunctionType` to break cycles. If the imported `FunctionDecl` had a
+  // symbolic type (attached to an enclosing generic), resolve and restore the
+  // attached `FunctionType` once the forward declaration is in place.
+  auto function_type_const_id = SemIR::ConstantId::None;
+  if (resolver.import_types().GetConstantId(inst.type_id).is_symbolic()) {
+    function_type_const_id = GetLocalConstantId(resolver, inst.type_id);
+  }
   auto return_type_const_id = SemIR::ConstantId::None;
   if (import_function.return_type_inst_id.has_value()) {
     return_type_const_id =
@@ -2786,6 +2795,17 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry(function_const_id,
                                 new_function.first_decl_id());
+  }
+
+  if (function_type_const_id.has_value()) {
+    auto local_function_decl =
+        resolver.local_insts().GetAs<SemIR::FunctionDecl>(
+            new_function.first_decl_id());
+    local_function_decl.type_id =
+        resolver.local_types().GetTypeIdForTypeConstantId(
+            function_type_const_id);
+    resolver.local_insts().Set(new_function.first_decl_id(),
+                               local_function_decl);
   }
 
   // Add the function declaration.
@@ -4348,15 +4368,15 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::PatternType inst) -> ResolveResult {
   CARBON_CHECK(inst.type_id == SemIR::TypeType::TypeId);
-  auto scrutinee_type_inst_id =
-      GetLocalTypeInstId(resolver, inst.scrutinee_type_inst_id);
+  auto expected_type_inst_id =
+      GetLocalTypeInstId(resolver, inst.expected_type_inst_id);
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
 
   return ResolveResult::Deduplicated<SemIR::PatternType>(
       resolver, {.type_id = SemIR::TypeType::TypeId,
-                 .scrutinee_type_inst_id = scrutinee_type_inst_id});
+                 .expected_type_inst_id = expected_type_inst_id});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -4420,6 +4440,37 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                      type_const_id),
                  .subpattern_id = AddLoadedImportRef(resolver, subpattern),
                  .type_inst_id = SemIR::TypeInstId::None});
+}
+
+static auto TryResolveTypedInst(ImportRefResolver& resolver,
+                                SemIR::RewriteTarget inst) -> ResolveResult {
+  auto type_id = GetLocalConstantId(resolver, inst.type_id);
+
+  auto import_args = resolver.import_ir().bundles().Get(inst.args_id);
+  auto query_self_inst_id =
+      GetLocalConstantInstId(resolver, import_args.query_self_inst_id);
+  const auto& import_specific_interface =
+      resolver.import_specific_interfaces().Get(
+          import_args.query_specific_interface_id);
+  auto data =
+      GetLocalSpecificInterfaceData(resolver, import_specific_interface);
+  if (resolver.HasNewWork()) {
+    return ResolveResult::Retry();
+  }
+
+  auto specific_interface =
+      GetLocalSpecificInterface(resolver, import_specific_interface, data);
+  auto query_specific_interface_id =
+      resolver.local_specific_interfaces().Add(specific_interface);
+  auto args_id =
+      resolver.local_ir().bundles().AddCanonical<SemIR::RewriteTarget::Args>(
+          {.query_self_inst_id = query_self_inst_id,
+           .query_specific_interface_id = query_specific_interface_id});
+  return ResolveResult::Deduplicated<SemIR::RewriteTarget>(
+      resolver,
+      {.type_id = resolver.local_types().GetTypeIdForTypeConstantId(type_id),
+       .args_id = args_id,
+       .index = inst.index});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -4922,6 +4973,9 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst, const_id);
     }
     case CARBON_KIND(SemIR::ReturnSlotPattern inst): {
+      return TryResolveTypedInst(resolver, inst);
+    }
+    case CARBON_KIND(SemIR::RewriteTarget inst): {
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::SpecificFunction inst): {

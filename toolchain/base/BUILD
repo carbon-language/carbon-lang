@@ -149,6 +149,7 @@ cc_library(
         "//common:check",
         "//common:error",
         "//common:filesystem",
+        "//common:string_helpers",
         "@bazel_tools//tools/cpp/runfiles",
         "@llvm-project//clang:basic",
         "@llvm-project//llvm:Support",
@@ -176,6 +177,7 @@ cc_test(
         "//common:error_test_helpers",
         "//common:filesystem",
         "//common:ostream",
+        "//common:string_helpers",
         "//testing/base:global_exe_path",
         "//testing/base:gtest_main",
         "@bazel_tools//tools/cpp/runfiles",
@@ -273,6 +275,7 @@ cc_library(
 
 cc_library(
     name = "value_ids",
+    srcs = ["value_ids.cpp"],
     hdrs = ["value_ids.h"],
     deps = [
         ":index_base",
@@ -280,6 +283,19 @@ cc_library(
         "//common:hashing",
         "//common:hashing_llvm",
         "//common:ostream",
+        "@llvm-project//llvm:Support",
+    ],
+)
+
+cc_test(
+    name = "value_ids_test",
+    size = "small",
+    srcs = ["value_ids_test.cpp"],
+    deps = [
+        ":value_ids",
+        "//common:raw_string_ostream",
+        "//testing/base:gtest_main",
+        "@googletest//:gtest",
         "@llvm-project//llvm:Support",
     ],
 )

@@ -217,6 +217,7 @@ Advantages:
 -   Braces avoid syntax ambiguities.
     -   For example, `if (x) if (y) { ... } else { ... }` has
         difficult-to-understand binding of `else`.
+
 -   Braces avoid errors when adding statements.
 
     -   For example, if:

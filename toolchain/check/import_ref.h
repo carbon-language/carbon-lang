@@ -126,8 +126,8 @@ auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
 template <typename IdT>
   requires SameAsOneOf<IdT, SemIR::BoolValue, SemIR::CharId,
                        SemIR::CallParamIndex, SemIR::CompileTimeBindIndex,
-                       SemIR::ElementIndex, SemIR::FloatKind, IntId,
-                       SemIR::IntKind>
+                       SemIR::ConversionTargetKind, SemIR::ElementIndex,
+                       SemIR::FloatKind, IntId, SemIR::IntKind>
 auto ImportId(Context& /*context*/, SemIR::ImportIRId /*import_ir_id*/, IdT id)
     -> IdT {
   return id;

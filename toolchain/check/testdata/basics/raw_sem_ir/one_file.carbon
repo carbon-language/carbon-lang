@@ -30,15 +30,15 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     name5:           U
 // CHECK:STDOUT:     name6:           V
 // CHECK:STDOUT:   import_irs:
-// CHECK:STDOUT:     'import_ir(Local)': {decl_id: inst<none>, is_export: false}
+// CHECK:STDOUT:     'import_ir(Local)': {decl_id: inst<none>, is_export: false, sem_ir: one_file.carbon}
 // CHECK:STDOUT:     'import_ir(ApiForImpl)': {decl_id: inst<none>, is_export: false}
 // CHECK:STDOUT:     'import_ir(Cpp)':  {decl_id: inst<none>, is_export: false}
-// CHECK:STDOUT:     import_ir78000003: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000004: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000005: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000006: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000007: {decl_id: inst7800000F, is_export: false}
-// CHECK:STDOUT:     import_ir78000008: {decl_id: inst7800000F, is_export: false}
+// CHECK:STDOUT:     import_ir78000003: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/convert.carbon}
+// CHECK:STDOUT:     import_ir78000004: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/default.carbon}
+// CHECK:STDOUT:     import_ir78000005: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/destroy.carbon}
+// CHECK:STDOUT:     import_ir78000006: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/copy.carbon}
+// CHECK:STDOUT:     import_ir78000007: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/form.carbon}
+// CHECK:STDOUT:     import_ir78000008: {decl_id: inst7800000F, is_export: false, sem_ir: min_prelude/parts/as.carbon}
 // CHECK:STDOUT:   import_ir_insts:
 // CHECK:STDOUT:     import_ir_inst0: {ir_id: import_ir78000006, inst_id: inst4800000F}
 // CHECK:STDOUT:     import_ir_inst1: {ir_id: import_ir78000006, inst_id: inst48000014}
@@ -539,12 +539,12 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
-// CHECK:STDOUT:     'type(symbolic_constant780001D1)':
+// CHECK:STDOUT:     'type(symbolic_constant780001D7)':
 // CHECK:STDOUT:       value_repr:      {kind: none, type: type(inst7800002A)}
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
-// CHECK:STDOUT:     'type(symbolic_constant780001D6)':
+// CHECK:STDOUT:     'type(symbolic_constant780001DC)':
 // CHECK:STDOUT:       value_repr:      {kind: none, type: type(inst7800002A)}
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
@@ -554,6 +554,9 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
+// CHECK:STDOUT:   expr_regions:
+// CHECK:STDOUT:     region78000000:  { result_id: inst78000013, block_ids: {inst_block78000006}}
+// CHECK:STDOUT:     region78000001:  { result_id: inst7800001C, block_ids: {inst_block78000008}}
 // CHECK:STDOUT:   declared_facet_types:
 // CHECK:STDOUT:     'declared_facet_type(Empty)': {}
 // CHECK:STDOUT:     declared_facet_type78000001: {extends interface: [interface78000000]}
@@ -639,7 +642,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst7800005B:    {kind: ImportRefLoaded, arg0: import_ir_inst2, arg1: entity_name<none>, type: type(inst78000082)}
 // CHECK:STDOUT:     inst7800005C:    {kind: ImportRefLoaded, arg0: import_ir_inst3, arg1: entity_name78000005, type: type(symbolic_constant78000025)}
 // CHECK:STDOUT:     inst7800005D:    {kind: ImportRefLoaded, arg0: import_ir_inst4, arg1: entity_name<none>, type: type(inst78000058)}
-// CHECK:STDOUT:     inst7800005E:    {kind: FunctionDecl, arg0: function78000001, arg1: inst_block_empty, type: type(symbolic_constant7800001F)}
+// CHECK:STDOUT:     inst7800005E:    {kind: FunctionDecl, arg0: function78000001, arg1: inst_block_empty, type: type(symbolic_constant78000025)}
 // CHECK:STDOUT:     inst7800005F:    {kind: FunctionType, arg0: function78000001, arg1: specific78000001, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000060:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant7800001F)}
 // CHECK:STDOUT:     inst78000061:    {kind: FacetAccessType, arg0: inst7800005A, type: type(TypeType)}
@@ -687,7 +690,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst7800008B:    {kind: ImportRefUnloaded, arg0: import_ir_inst1A, arg1: entity_name<none>}
 // CHECK:STDOUT:     inst7800008C:    {kind: ImplWitnessTable, arg0: inst_block78000026, arg1: impl78000000}
 // CHECK:STDOUT:     inst7800008D:    {kind: ImplWitness, arg0: inst7800008C, arg1: specific78000004, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst7800008E:    {kind: FunctionDecl, arg0: function78000002, arg1: inst_block_empty, type: type(symbolic_constant7800004D)}
+// CHECK:STDOUT:     inst7800008E:    {kind: FunctionDecl, arg0: function78000002, arg1: inst_block_empty, type: type(symbolic_constant78000052)}
 // CHECK:STDOUT:     inst7800008F:    {kind: FunctionType, arg0: function78000002, arg1: specific78000004, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000090:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant7800004D)}
 // CHECK:STDOUT:     inst78000091:    {kind: PatternType, arg0: inst78000089, type: type(TypeType)}
@@ -795,9 +798,9 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst780000F7:    {kind: PointerType, arg0: inst780000F6, type: type(TypeType)}
 // CHECK:STDOUT:     inst780000F8:    {kind: ImplSelfWitness, arg0: inst780000F7, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780000F9:    {kind: ImplWitness, arg0: inst780000EE, arg1: specific7800000C, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst780000FA:    {kind: FunctionDecl, arg0: function78000003, arg1: inst_block_empty, type: type(symbolic_constant780000AD)}
+// CHECK:STDOUT:     inst780000FA:    {kind: FunctionDecl, arg0: function78000003, arg1: inst_block_empty, type: type(symbolic_constant780000B5)}
 // CHECK:STDOUT:     inst780000FB:    {kind: FunctionType, arg0: function78000003, arg1: specific7800000B, type: type(TypeType)}
-// CHECK:STDOUT:     inst780000FC:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780000AD)}
+// CHECK:STDOUT:     inst780000FC:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780000B1)}
 // CHECK:STDOUT:     inst780000FD:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant78000007)}
 // CHECK:STDOUT:     inst780000FE:    {kind: ImportRefLoaded, arg0: import_ir_inst63, arg1: entity_name<none>, type: type(symbolic_constant78000007)}
 // CHECK:STDOUT:     inst780000FF:    {kind: ReturnSlotPattern, arg0: inst780000FD, arg1: inst<none>, type: type(symbolic_constant78000007)}
@@ -807,26 +810,26 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst78000103:    {kind: ImportRefLoaded, arg0: import_ir_inst63, arg1: entity_name<none>, type: type(symbolic_constant78000007)}
 // CHECK:STDOUT:     inst78000104:    {kind: InitForm, arg0: inst7800001D, type: type(inst(FormType))}
 // CHECK:STDOUT:     inst78000105:    {kind: ImportRefLoaded, arg0: import_ir_inst64, arg1: entity_name<none>, type: type(symbolic_constant78000007)}
-// CHECK:STDOUT:     inst78000106:    {kind: ImportRefLoaded, arg0: import_ir_inst65, arg1: entity_name<none>, type: type(symbolic_constant780000B4)}
-// CHECK:STDOUT:     inst78000107:    {kind: ImportRefLoaded, arg0: import_ir_inst66, arg1: entity_name<none>, type: type(symbolic_constant780000B4)}
-// CHECK:STDOUT:     inst78000108:    {kind: ImportRefLoaded, arg0: import_ir_inst67, arg1: entity_name<none>, type: type(symbolic_constant780000B4)}
-// CHECK:STDOUT:     inst78000109:    {kind: ImportRefLoaded, arg0: import_ir_inst67, arg1: entity_name<none>, type: type(symbolic_constant780000B4)}
+// CHECK:STDOUT:     inst78000106:    {kind: ImportRefLoaded, arg0: import_ir_inst65, arg1: entity_name<none>, type: type(symbolic_constant780000B8)}
+// CHECK:STDOUT:     inst78000107:    {kind: ImportRefLoaded, arg0: import_ir_inst66, arg1: entity_name<none>, type: type(symbolic_constant780000B8)}
+// CHECK:STDOUT:     inst78000108:    {kind: ImportRefLoaded, arg0: import_ir_inst67, arg1: entity_name<none>, type: type(symbolic_constant780000B8)}
+// CHECK:STDOUT:     inst78000109:    {kind: ImportRefLoaded, arg0: import_ir_inst67, arg1: entity_name<none>, type: type(symbolic_constant780000B8)}
 // CHECK:STDOUT:     inst7800010A:    {kind: ImportRefLoaded, arg0: import_ir_inst68, arg1: entity_name<none>, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800010B:    {kind: ImportRefLoaded, arg0: import_ir_inst69, arg1: entity_name<none>, type: type(inst(FormType))}
-// CHECK:STDOUT:     inst7800010C:    {kind: ImportRefLoaded, arg0: import_ir_inst6A, arg1: entity_name<none>, type: type(symbolic_constant780000B4)}
+// CHECK:STDOUT:     inst7800010C:    {kind: ImportRefLoaded, arg0: import_ir_inst6A, arg1: entity_name<none>, type: type(symbolic_constant780000B8)}
 // CHECK:STDOUT:     inst7800010D:    {kind: ImportRefLoaded, arg0: import_ir_inst5D, arg1: entity_name<none>, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800010E:    {kind: SymbolicBinding, arg0: entity_name78000001, arg1: inst<none>, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800010F:    {kind: PointerType, arg0: inst7800010E, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000110:    {kind: PatternType, arg0: inst7800010F, type: type(TypeType)}
-// CHECK:STDOUT:     inst78000111:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant780000C6)}
-// CHECK:STDOUT:     inst78000112:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst78000111, type: type(symbolic_constant780000C6)}
+// CHECK:STDOUT:     inst78000111:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant780000CA)}
+// CHECK:STDOUT:     inst78000112:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst78000111, type: type(symbolic_constant780000CA)}
 // CHECK:STDOUT:     inst78000113:    {kind: InitForm, arg0: inst7800010F, type: type(inst(FormType))}
-// CHECK:STDOUT:     inst78000114:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant780000C6)}
-// CHECK:STDOUT:     inst78000115:    {kind: ReturnSlotPattern, arg0: inst78000114, arg1: inst<none>, type: type(symbolic_constant780000C6)}
+// CHECK:STDOUT:     inst78000114:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant780000CA)}
+// CHECK:STDOUT:     inst78000115:    {kind: ReturnSlotPattern, arg0: inst78000114, arg1: inst<none>, type: type(symbolic_constant780000CA)}
 // CHECK:STDOUT:     inst78000116:    {kind: ImportRefLoaded, arg0: import_ir_inst63, arg1: entity_name<none>, type: type(symbolic_constant78000007)}
 // CHECK:STDOUT:     inst78000117:    {kind: ImportRefLoaded, arg0: import_ir_inst64, arg1: entity_name<none>, type: type(symbolic_constant78000007)}
 // CHECK:STDOUT:     inst78000118:    {kind: FunctionType, arg0: function78000003, arg1: specific7800000C, type: type(TypeType)}
-// CHECK:STDOUT:     inst78000119:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780000CD)}
+// CHECK:STDOUT:     inst78000119:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780000D1)}
 // CHECK:STDOUT:     inst7800011A:    {kind: RequireCompleteType, arg0: inst780000F7, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst7800011B:    {kind: ImportRefUnloaded, arg0: import_ir_inst76, arg1: entity_name<none>}
 // CHECK:STDOUT:     inst7800011C:    {kind: ImplDecl, arg0: impl78000006, arg1: inst_block_empty}
@@ -849,29 +852,29 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst7800012D:    {kind: ImportRefUnloaded, arg0: import_ir_inst82, arg1: entity_name<none>}
 // CHECK:STDOUT:     inst7800012E:    {kind: ImplWitnessTable, arg0: inst_block78000048, arg1: impl78000008}
 // CHECK:STDOUT:     inst7800012F:    {kind: ImplWitness, arg0: inst7800012E, arg1: specific7800000E, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst78000130:    {kind: FunctionDecl, arg0: function78000004, arg1: inst_block_empty, type: type(symbolic_constant780000D8)}
+// CHECK:STDOUT:     inst78000130:    {kind: FunctionDecl, arg0: function78000004, arg1: inst_block_empty, type: type(symbolic_constant780000E3)}
 // CHECK:STDOUT:     inst78000131:    {kind: FunctionType, arg0: function78000004, arg1: specific7800000E, type: type(TypeType)}
-// CHECK:STDOUT:     inst78000132:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780000D8)}
+// CHECK:STDOUT:     inst78000132:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780000DE)}
 // CHECK:STDOUT:     inst78000133:    {kind: PatternType, arg0: inst7800012B, type: type(TypeType)}
-// CHECK:STDOUT:     inst78000134:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant780000DB)}
+// CHECK:STDOUT:     inst78000134:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant780000E1)}
 // CHECK:STDOUT:     inst78000135:    {kind: TupleType, arg0: inst_block7800004A, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000136:    {kind: TupleValue, arg0: inst_block78000049, type: type(inst78000135)}
 // CHECK:STDOUT:     inst78000137:    {kind: SymbolicBindingPattern, arg0: entity_name78000020, type: type(inst78000093)}
-// CHECK:STDOUT:     inst78000138:    {kind: ImportRefLoaded, arg0: import_ir_inst84, arg1: entity_name<none>, type: type(symbolic_constant780000DB)}
-// CHECK:STDOUT:     inst78000139:    {kind: ReturnSlotPattern, arg0: inst78000134, arg1: inst<none>, type: type(symbolic_constant780000DB)}
-// CHECK:STDOUT:     inst7800013A:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant780000DB)}
-// CHECK:STDOUT:     inst7800013B:    {kind: ImportRefLoaded, arg0: import_ir_inst85, arg1: entity_name<none>, type: type(symbolic_constant780000DB)}
-// CHECK:STDOUT:     inst7800013C:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst7800013A, type: type(symbolic_constant780000DB)}
-// CHECK:STDOUT:     inst7800013D:    {kind: ImportRefLoaded, arg0: import_ir_inst84, arg1: entity_name<none>, type: type(symbolic_constant780000DB)}
+// CHECK:STDOUT:     inst78000138:    {kind: ImportRefLoaded, arg0: import_ir_inst84, arg1: entity_name<none>, type: type(symbolic_constant780000E1)}
+// CHECK:STDOUT:     inst78000139:    {kind: ReturnSlotPattern, arg0: inst78000134, arg1: inst<none>, type: type(symbolic_constant780000E1)}
+// CHECK:STDOUT:     inst7800013A:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant780000E1)}
+// CHECK:STDOUT:     inst7800013B:    {kind: ImportRefLoaded, arg0: import_ir_inst85, arg1: entity_name<none>, type: type(symbolic_constant780000E1)}
+// CHECK:STDOUT:     inst7800013C:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst7800013A, type: type(symbolic_constant780000E1)}
+// CHECK:STDOUT:     inst7800013D:    {kind: ImportRefLoaded, arg0: import_ir_inst84, arg1: entity_name<none>, type: type(symbolic_constant780000E1)}
 // CHECK:STDOUT:     inst7800013E:    {kind: InitForm, arg0: inst7800012B, type: type(inst(FormType))}
-// CHECK:STDOUT:     inst7800013F:    {kind: ImportRefLoaded, arg0: import_ir_inst85, arg1: entity_name<none>, type: type(symbolic_constant780000DB)}
-// CHECK:STDOUT:     inst78000140:    {kind: ImportRefLoaded, arg0: import_ir_inst86, arg1: entity_name<none>, type: type(symbolic_constant780000E2)}
-// CHECK:STDOUT:     inst78000141:    {kind: ImportRefLoaded, arg0: import_ir_inst87, arg1: entity_name<none>, type: type(symbolic_constant780000E2)}
-// CHECK:STDOUT:     inst78000142:    {kind: ImportRefLoaded, arg0: import_ir_inst88, arg1: entity_name<none>, type: type(symbolic_constant780000E2)}
-// CHECK:STDOUT:     inst78000143:    {kind: ImportRefLoaded, arg0: import_ir_inst88, arg1: entity_name<none>, type: type(symbolic_constant780000E2)}
+// CHECK:STDOUT:     inst7800013F:    {kind: ImportRefLoaded, arg0: import_ir_inst85, arg1: entity_name<none>, type: type(symbolic_constant780000E1)}
+// CHECK:STDOUT:     inst78000140:    {kind: ImportRefLoaded, arg0: import_ir_inst86, arg1: entity_name<none>, type: type(symbolic_constant780000E8)}
+// CHECK:STDOUT:     inst78000141:    {kind: ImportRefLoaded, arg0: import_ir_inst87, arg1: entity_name<none>, type: type(symbolic_constant780000E8)}
+// CHECK:STDOUT:     inst78000142:    {kind: ImportRefLoaded, arg0: import_ir_inst88, arg1: entity_name<none>, type: type(symbolic_constant780000E8)}
+// CHECK:STDOUT:     inst78000143:    {kind: ImportRefLoaded, arg0: import_ir_inst88, arg1: entity_name<none>, type: type(symbolic_constant780000E8)}
 // CHECK:STDOUT:     inst78000144:    {kind: ImportRefLoaded, arg0: import_ir_inst89, arg1: entity_name<none>, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000145:    {kind: ImportRefLoaded, arg0: import_ir_inst8A, arg1: entity_name<none>, type: type(inst(FormType))}
-// CHECK:STDOUT:     inst78000146:    {kind: ImportRefLoaded, arg0: import_ir_inst8B, arg1: entity_name<none>, type: type(symbolic_constant780000E2)}
+// CHECK:STDOUT:     inst78000146:    {kind: ImportRefLoaded, arg0: import_ir_inst8B, arg1: entity_name<none>, type: type(symbolic_constant780000E8)}
 // CHECK:STDOUT:     inst78000147:    {kind: ImportRefLoaded, arg0: import_ir_inst8C, arg1: entity_name<none>, type: type(inst78000058)}
 // CHECK:STDOUT:     inst78000148:    {kind: ImportRefLoaded, arg0: import_ir_inst8D, arg1: entity_name<none>, type: type(inst78000058)}
 // CHECK:STDOUT:     inst78000149:    {kind: SymbolicBinding, arg0: entity_name78000001, arg1: inst<none>, type: type(inst78000058)}
@@ -880,22 +883,22 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst7800014C:    {kind: FacetAccessType, arg0: inst7800014B, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800014D:    {kind: TupleType, arg0: inst_block78000050, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800014E:    {kind: PatternType, arg0: inst7800014D, type: type(TypeType)}
-// CHECK:STDOUT:     inst7800014F:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant780000FC)}
-// CHECK:STDOUT:     inst78000150:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst7800014F, type: type(symbolic_constant780000FC)}
+// CHECK:STDOUT:     inst7800014F:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant78000102)}
+// CHECK:STDOUT:     inst78000150:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst7800014F, type: type(symbolic_constant78000102)}
 // CHECK:STDOUT:     inst78000151:    {kind: InitForm, arg0: inst7800014D, type: type(inst(FormType))}
-// CHECK:STDOUT:     inst78000152:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant780000FC)}
-// CHECK:STDOUT:     inst78000153:    {kind: ReturnSlotPattern, arg0: inst78000152, arg1: inst<none>, type: type(symbolic_constant780000FC)}
+// CHECK:STDOUT:     inst78000152:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant78000102)}
+// CHECK:STDOUT:     inst78000153:    {kind: ReturnSlotPattern, arg0: inst78000152, arg1: inst<none>, type: type(symbolic_constant78000102)}
 // CHECK:STDOUT:     inst78000154:    {kind: LookupImplWitness, arg0: inst78000129, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst78000155:    {kind: FunctionType, arg0: function78000001, arg1: specific7800000F, type: type(TypeType)}
-// CHECK:STDOUT:     inst78000156:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant78000103)}
+// CHECK:STDOUT:     inst78000156:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant78000109)}
 // CHECK:STDOUT:     inst78000157:    {kind: FunctionTypeWithSelfType, arg0: inst78000155, arg1: inst78000129, type: type(TypeType)}
-// CHECK:STDOUT:     inst78000158:    {kind: ImplWitnessAccess, arg0: inst78000154, arg1: element0, type: type(symbolic_constant78000105)}
+// CHECK:STDOUT:     inst78000158:    {kind: ImplWitnessAccess, arg0: inst78000154, arg1: element0, type: type(symbolic_constant7800010B)}
 // CHECK:STDOUT:     inst78000159:    {kind: PatternType, arg0: inst7800012A, type: type(TypeType)}
-// CHECK:STDOUT:     inst7800015A:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant78000107)}
-// CHECK:STDOUT:     inst7800015B:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst7800015A, type: type(symbolic_constant78000107)}
+// CHECK:STDOUT:     inst7800015A:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant7800010D)}
+// CHECK:STDOUT:     inst7800015B:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst7800015A, type: type(symbolic_constant7800010D)}
 // CHECK:STDOUT:     inst7800015C:    {kind: InitForm, arg0: inst7800012A, type: type(inst(FormType))}
-// CHECK:STDOUT:     inst7800015D:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant78000107)}
-// CHECK:STDOUT:     inst7800015E:    {kind: ReturnSlotPattern, arg0: inst7800015D, arg1: inst<none>, type: type(symbolic_constant78000107)}
+// CHECK:STDOUT:     inst7800015D:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant7800010D)}
+// CHECK:STDOUT:     inst7800015E:    {kind: ReturnSlotPattern, arg0: inst7800015D, arg1: inst<none>, type: type(symbolic_constant7800010D)}
 // CHECK:STDOUT:     inst7800015F:    {kind: SpecificImplFunction, arg0: inst78000158, arg1: specific78000010, type: type(inst(SpecificFunctionType))}
 // CHECK:STDOUT:     inst78000160:    {kind: RequireCompleteType, arg0: inst7800012A, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst78000161:    {kind: RequireCompleteType, arg0: inst7800012B, type: type(inst(WitnessType))}
@@ -904,16 +907,16 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst78000164:    {kind: FunctionType, arg0: function78000001, arg1: specific78000012, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000165:    {kind: FunctionTypeWithSelfType, arg0: inst78000164, arg1: inst78000149, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000166:    {kind: LookupImplWitness, arg0: inst78000149, arg1: specific_interface78000000, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst78000167:    {kind: ImplWitnessAccess, arg0: inst78000166, arg1: element0, type: type(symbolic_constant78000120)}
+// CHECK:STDOUT:     inst78000167:    {kind: ImplWitnessAccess, arg0: inst78000166, arg1: element0, type: type(symbolic_constant78000126)}
 // CHECK:STDOUT:     inst78000168:    {kind: SpecificImplFunction, arg0: inst78000167, arg1: specific78000013, type: type(inst(SpecificFunctionType))}
 // CHECK:STDOUT:     inst78000169:    {kind: RequireCompleteType, arg0: inst7800014C, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst7800016A:    {kind: FunctionType, arg0: function78000001, arg1: specific78000014, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800016B:    {kind: FunctionTypeWithSelfType, arg0: inst7800016A, arg1: inst7800014B, type: type(TypeType)}
 // CHECK:STDOUT:     inst7800016C:    {kind: LookupImplWitness, arg0: inst7800014B, arg1: specific_interface78000000, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst7800016D:    {kind: ImplWitnessAccess, arg0: inst7800016C, arg1: element0, type: type(symbolic_constant78000126)}
+// CHECK:STDOUT:     inst7800016D:    {kind: ImplWitnessAccess, arg0: inst7800016C, arg1: element0, type: type(symbolic_constant7800012C)}
 // CHECK:STDOUT:     inst7800016E:    {kind: SpecificImplFunction, arg0: inst7800016D, arg1: specific78000015, type: type(inst(SpecificFunctionType))}
-// CHECK:STDOUT:     inst7800016F:    {kind: ImportRefLoaded, arg0: import_ir_inst84, arg1: entity_name<none>, type: type(symbolic_constant780000DB)}
-// CHECK:STDOUT:     inst78000170:    {kind: ImportRefLoaded, arg0: import_ir_inst85, arg1: entity_name<none>, type: type(symbolic_constant780000DB)}
+// CHECK:STDOUT:     inst7800016F:    {kind: ImportRefLoaded, arg0: import_ir_inst84, arg1: entity_name<none>, type: type(symbolic_constant780000E1)}
+// CHECK:STDOUT:     inst78000170:    {kind: ImportRefLoaded, arg0: import_ir_inst85, arg1: entity_name<none>, type: type(symbolic_constant780000E1)}
 // CHECK:STDOUT:     inst78000171:    {kind: ImportRefLoaded, arg0: import_ir_instA6, arg1: entity_name<none>, type: type(inst78000093)}
 // CHECK:STDOUT:     inst78000172:    {kind: ImportRefLoaded, arg0: import_ir_instA7, arg1: entity_name<none>, type: type(inst78000093)}
 // CHECK:STDOUT:     inst78000173:    {kind: ImportRefLoaded, arg0: import_ir_instA8, arg1: entity_name<none>, type: type(TypeType)}
@@ -932,7 +935,7 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst78000180:    {kind: ImplSelfWitness, arg0: inst7800017F, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst78000181:    {kind: ImplWitness, arg0: inst7800012E, arg1: specific78000016, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst78000182:    {kind: FunctionType, arg0: function78000004, arg1: specific78000016, type: type(TypeType)}
-// CHECK:STDOUT:     inst78000183:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant78000140)}
+// CHECK:STDOUT:     inst78000183:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant78000146)}
 // CHECK:STDOUT:     inst78000184:    {kind: ImportRefUnloaded, arg0: import_ir_instB7, arg1: entity_name<none>}
 // CHECK:STDOUT:     inst78000185:    {kind: ImplDecl, arg0: impl78000009, arg1: inst_block_empty}
 // CHECK:STDOUT:     inst78000186:    {kind: SymbolicBinding, arg0: entity_name7800002F, arg1: inst<none>, type: type(inst78000058)}
@@ -942,29 +945,29 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst7800018A:    {kind: ImportRefUnloaded, arg0: import_ir_instB9, arg1: entity_name<none>}
 // CHECK:STDOUT:     inst7800018B:    {kind: ImplWitnessTable, arg0: inst_block78000064, arg1: impl78000009}
 // CHECK:STDOUT:     inst7800018C:    {kind: ImplWitness, arg0: inst7800018B, arg1: specific78000017, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst7800018D:    {kind: FunctionDecl, arg0: function78000005, arg1: inst_block_empty, type: type(symbolic_constant7800014A)}
+// CHECK:STDOUT:     inst7800018D:    {kind: FunctionDecl, arg0: function78000005, arg1: inst_block_empty, type: type(symbolic_constant78000155)}
 // CHECK:STDOUT:     inst7800018E:    {kind: FunctionType, arg0: function78000005, arg1: specific78000017, type: type(TypeType)}
-// CHECK:STDOUT:     inst7800018F:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant7800014A)}
+// CHECK:STDOUT:     inst7800018F:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant78000150)}
 // CHECK:STDOUT:     inst78000190:    {kind: PatternType, arg0: inst78000188, type: type(TypeType)}
-// CHECK:STDOUT:     inst78000191:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant7800014D)}
+// CHECK:STDOUT:     inst78000191:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant78000153)}
 // CHECK:STDOUT:     inst78000192:    {kind: TupleType, arg0: inst_block78000066, type: type(TypeType)}
 // CHECK:STDOUT:     inst78000193:    {kind: TupleValue, arg0: inst_block78000065, type: type(inst78000192)}
 // CHECK:STDOUT:     inst78000194:    {kind: SymbolicBindingPattern, arg0: entity_name7800002F, type: type(inst78000093)}
-// CHECK:STDOUT:     inst78000195:    {kind: ImportRefLoaded, arg0: import_ir_instBB, arg1: entity_name<none>, type: type(symbolic_constant7800014D)}
-// CHECK:STDOUT:     inst78000196:    {kind: ReturnSlotPattern, arg0: inst78000191, arg1: inst<none>, type: type(symbolic_constant7800014D)}
-// CHECK:STDOUT:     inst78000197:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant7800014D)}
-// CHECK:STDOUT:     inst78000198:    {kind: ImportRefLoaded, arg0: import_ir_instBC, arg1: entity_name<none>, type: type(symbolic_constant7800014D)}
-// CHECK:STDOUT:     inst78000199:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst78000197, type: type(symbolic_constant7800014D)}
-// CHECK:STDOUT:     inst7800019A:    {kind: ImportRefLoaded, arg0: import_ir_instBB, arg1: entity_name<none>, type: type(symbolic_constant7800014D)}
+// CHECK:STDOUT:     inst78000195:    {kind: ImportRefLoaded, arg0: import_ir_instBB, arg1: entity_name<none>, type: type(symbolic_constant78000153)}
+// CHECK:STDOUT:     inst78000196:    {kind: ReturnSlotPattern, arg0: inst78000191, arg1: inst<none>, type: type(symbolic_constant78000153)}
+// CHECK:STDOUT:     inst78000197:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant78000153)}
+// CHECK:STDOUT:     inst78000198:    {kind: ImportRefLoaded, arg0: import_ir_instBC, arg1: entity_name<none>, type: type(symbolic_constant78000153)}
+// CHECK:STDOUT:     inst78000199:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst78000197, type: type(symbolic_constant78000153)}
+// CHECK:STDOUT:     inst7800019A:    {kind: ImportRefLoaded, arg0: import_ir_instBB, arg1: entity_name<none>, type: type(symbolic_constant78000153)}
 // CHECK:STDOUT:     inst7800019B:    {kind: InitForm, arg0: inst78000188, type: type(inst(FormType))}
-// CHECK:STDOUT:     inst7800019C:    {kind: ImportRefLoaded, arg0: import_ir_instBC, arg1: entity_name<none>, type: type(symbolic_constant7800014D)}
-// CHECK:STDOUT:     inst7800019D:    {kind: ImportRefLoaded, arg0: import_ir_instBD, arg1: entity_name<none>, type: type(symbolic_constant78000154)}
-// CHECK:STDOUT:     inst7800019E:    {kind: ImportRefLoaded, arg0: import_ir_instBE, arg1: entity_name<none>, type: type(symbolic_constant78000154)}
-// CHECK:STDOUT:     inst7800019F:    {kind: ImportRefLoaded, arg0: import_ir_instBF, arg1: entity_name<none>, type: type(symbolic_constant78000154)}
-// CHECK:STDOUT:     inst780001A0:    {kind: ImportRefLoaded, arg0: import_ir_instBF, arg1: entity_name<none>, type: type(symbolic_constant78000154)}
+// CHECK:STDOUT:     inst7800019C:    {kind: ImportRefLoaded, arg0: import_ir_instBC, arg1: entity_name<none>, type: type(symbolic_constant78000153)}
+// CHECK:STDOUT:     inst7800019D:    {kind: ImportRefLoaded, arg0: import_ir_instBD, arg1: entity_name<none>, type: type(symbolic_constant7800015A)}
+// CHECK:STDOUT:     inst7800019E:    {kind: ImportRefLoaded, arg0: import_ir_instBE, arg1: entity_name<none>, type: type(symbolic_constant7800015A)}
+// CHECK:STDOUT:     inst7800019F:    {kind: ImportRefLoaded, arg0: import_ir_instBF, arg1: entity_name<none>, type: type(symbolic_constant7800015A)}
+// CHECK:STDOUT:     inst780001A0:    {kind: ImportRefLoaded, arg0: import_ir_instBF, arg1: entity_name<none>, type: type(symbolic_constant7800015A)}
 // CHECK:STDOUT:     inst780001A1:    {kind: ImportRefLoaded, arg0: import_ir_instC0, arg1: entity_name<none>, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001A2:    {kind: ImportRefLoaded, arg0: import_ir_instC1, arg1: entity_name<none>, type: type(inst(FormType))}
-// CHECK:STDOUT:     inst780001A3:    {kind: ImportRefLoaded, arg0: import_ir_instC2, arg1: entity_name<none>, type: type(symbolic_constant78000154)}
+// CHECK:STDOUT:     inst780001A3:    {kind: ImportRefLoaded, arg0: import_ir_instC2, arg1: entity_name<none>, type: type(symbolic_constant7800015A)}
 // CHECK:STDOUT:     inst780001A4:    {kind: ImportRefLoaded, arg0: import_ir_instC3, arg1: entity_name<none>, type: type(inst78000058)}
 // CHECK:STDOUT:     inst780001A5:    {kind: ImportRefLoaded, arg0: import_ir_instC4, arg1: entity_name<none>, type: type(inst78000058)}
 // CHECK:STDOUT:     inst780001A6:    {kind: ImportRefLoaded, arg0: import_ir_instC5, arg1: entity_name<none>, type: type(inst78000058)}
@@ -976,22 +979,22 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst780001AC:    {kind: FacetAccessType, arg0: inst780001AB, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001AD:    {kind: TupleType, arg0: inst_block7800006C, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001AE:    {kind: PatternType, arg0: inst780001AD, type: type(TypeType)}
-// CHECK:STDOUT:     inst780001AF:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant78000173)}
-// CHECK:STDOUT:     inst780001B0:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst780001AF, type: type(symbolic_constant78000173)}
+// CHECK:STDOUT:     inst780001AF:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant78000179)}
+// CHECK:STDOUT:     inst780001B0:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst780001AF, type: type(symbolic_constant78000179)}
 // CHECK:STDOUT:     inst780001B1:    {kind: InitForm, arg0: inst780001AD, type: type(inst(FormType))}
-// CHECK:STDOUT:     inst780001B2:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant78000173)}
-// CHECK:STDOUT:     inst780001B3:    {kind: ReturnSlotPattern, arg0: inst780001B2, arg1: inst<none>, type: type(symbolic_constant78000173)}
+// CHECK:STDOUT:     inst780001B2:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant78000179)}
+// CHECK:STDOUT:     inst780001B3:    {kind: ReturnSlotPattern, arg0: inst780001B2, arg1: inst<none>, type: type(symbolic_constant78000179)}
 // CHECK:STDOUT:     inst780001B4:    {kind: LookupImplWitness, arg0: inst78000186, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780001B5:    {kind: FunctionType, arg0: function78000001, arg1: specific78000018, type: type(TypeType)}
-// CHECK:STDOUT:     inst780001B6:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant7800017A)}
+// CHECK:STDOUT:     inst780001B6:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant78000180)}
 // CHECK:STDOUT:     inst780001B7:    {kind: FunctionTypeWithSelfType, arg0: inst780001B5, arg1: inst78000186, type: type(TypeType)}
-// CHECK:STDOUT:     inst780001B8:    {kind: ImplWitnessAccess, arg0: inst780001B4, arg1: element0, type: type(symbolic_constant7800017C)}
+// CHECK:STDOUT:     inst780001B8:    {kind: ImplWitnessAccess, arg0: inst780001B4, arg1: element0, type: type(symbolic_constant78000182)}
 // CHECK:STDOUT:     inst780001B9:    {kind: PatternType, arg0: inst78000187, type: type(TypeType)}
-// CHECK:STDOUT:     inst780001BA:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant7800017E)}
-// CHECK:STDOUT:     inst780001BB:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst780001BA, type: type(symbolic_constant7800017E)}
+// CHECK:STDOUT:     inst780001BA:    {kind: ValueParamPattern, arg0: name(SelfValue), type: type(symbolic_constant78000184)}
+// CHECK:STDOUT:     inst780001BB:    {kind: WrapperBindingPattern, arg0: entity_name78000007, arg1: inst780001BA, type: type(symbolic_constant78000184)}
 // CHECK:STDOUT:     inst780001BC:    {kind: InitForm, arg0: inst78000187, type: type(inst(FormType))}
-// CHECK:STDOUT:     inst780001BD:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant7800017E)}
-// CHECK:STDOUT:     inst780001BE:    {kind: ReturnSlotPattern, arg0: inst780001BD, arg1: inst<none>, type: type(symbolic_constant7800017E)}
+// CHECK:STDOUT:     inst780001BD:    {kind: OutParamPattern, arg0: name(ReturnSlot), type: type(symbolic_constant78000184)}
+// CHECK:STDOUT:     inst780001BE:    {kind: ReturnSlotPattern, arg0: inst780001BD, arg1: inst<none>, type: type(symbolic_constant78000184)}
 // CHECK:STDOUT:     inst780001BF:    {kind: SpecificImplFunction, arg0: inst780001B8, arg1: specific78000019, type: type(inst(SpecificFunctionType))}
 // CHECK:STDOUT:     inst780001C0:    {kind: RequireCompleteType, arg0: inst78000187, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780001C1:    {kind: RequireCompleteType, arg0: inst78000188, type: type(inst(WitnessType))}
@@ -1000,22 +1003,22 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst780001C4:    {kind: FunctionType, arg0: function78000001, arg1: specific7800001B, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001C5:    {kind: FunctionTypeWithSelfType, arg0: inst780001C4, arg1: inst780001A7, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001C6:    {kind: LookupImplWitness, arg0: inst780001A7, arg1: specific_interface78000000, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst780001C7:    {kind: ImplWitnessAccess, arg0: inst780001C6, arg1: element0, type: type(symbolic_constant7800019D)}
+// CHECK:STDOUT:     inst780001C7:    {kind: ImplWitnessAccess, arg0: inst780001C6, arg1: element0, type: type(symbolic_constant780001A3)}
 // CHECK:STDOUT:     inst780001C8:    {kind: SpecificImplFunction, arg0: inst780001C7, arg1: specific7800001C, type: type(inst(SpecificFunctionType))}
 // CHECK:STDOUT:     inst780001C9:    {kind: RequireCompleteType, arg0: inst780001AA, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780001CA:    {kind: FunctionType, arg0: function78000001, arg1: specific7800001D, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001CB:    {kind: FunctionTypeWithSelfType, arg0: inst780001CA, arg1: inst780001A9, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001CC:    {kind: LookupImplWitness, arg0: inst780001A9, arg1: specific_interface78000000, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst780001CD:    {kind: ImplWitnessAccess, arg0: inst780001CC, arg1: element0, type: type(symbolic_constant780001A3)}
+// CHECK:STDOUT:     inst780001CD:    {kind: ImplWitnessAccess, arg0: inst780001CC, arg1: element0, type: type(symbolic_constant780001A9)}
 // CHECK:STDOUT:     inst780001CE:    {kind: SpecificImplFunction, arg0: inst780001CD, arg1: specific7800001E, type: type(inst(SpecificFunctionType))}
 // CHECK:STDOUT:     inst780001CF:    {kind: RequireCompleteType, arg0: inst780001AC, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780001D0:    {kind: FunctionType, arg0: function78000001, arg1: specific7800001F, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001D1:    {kind: FunctionTypeWithSelfType, arg0: inst780001D0, arg1: inst780001AB, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001D2:    {kind: LookupImplWitness, arg0: inst780001AB, arg1: specific_interface78000000, type: type(inst(WitnessType))}
-// CHECK:STDOUT:     inst780001D3:    {kind: ImplWitnessAccess, arg0: inst780001D2, arg1: element0, type: type(symbolic_constant780001A9)}
+// CHECK:STDOUT:     inst780001D3:    {kind: ImplWitnessAccess, arg0: inst780001D2, arg1: element0, type: type(symbolic_constant780001AF)}
 // CHECK:STDOUT:     inst780001D4:    {kind: SpecificImplFunction, arg0: inst780001D3, arg1: specific78000020, type: type(inst(SpecificFunctionType))}
-// CHECK:STDOUT:     inst780001D5:    {kind: ImportRefLoaded, arg0: import_ir_instBB, arg1: entity_name<none>, type: type(symbolic_constant7800014D)}
-// CHECK:STDOUT:     inst780001D6:    {kind: ImportRefLoaded, arg0: import_ir_instBC, arg1: entity_name<none>, type: type(symbolic_constant7800014D)}
+// CHECK:STDOUT:     inst780001D5:    {kind: ImportRefLoaded, arg0: import_ir_instBB, arg1: entity_name<none>, type: type(symbolic_constant78000153)}
+// CHECK:STDOUT:     inst780001D6:    {kind: ImportRefLoaded, arg0: import_ir_instBC, arg1: entity_name<none>, type: type(symbolic_constant78000153)}
 // CHECK:STDOUT:     inst780001D7:    {kind: ImportRefLoaded, arg0: import_ir_instE6, arg1: entity_name<none>, type: type(inst78000093)}
 // CHECK:STDOUT:     inst780001D8:    {kind: ImportRefLoaded, arg0: import_ir_instE7, arg1: entity_name<none>, type: type(inst78000093)}
 // CHECK:STDOUT:     inst780001D9:    {kind: ImportRefLoaded, arg0: import_ir_instE8, arg1: entity_name<none>, type: type(inst78000093)}
@@ -1039,19 +1042,19 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:     inst780001EB:    {kind: ImplSelfWitness, arg0: inst780001EA, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780001EC:    {kind: ImplWitness, arg0: inst7800018B, arg1: specific78000021, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780001ED:    {kind: FunctionType, arg0: function78000005, arg1: specific78000021, type: type(TypeType)}
-// CHECK:STDOUT:     inst780001EE:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780001CA)}
+// CHECK:STDOUT:     inst780001EE:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780001D0)}
 // CHECK:STDOUT:     inst780001EF:    {kind: LookupImplWitness, arg0: inst7800001D, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780001F0:    {kind: FacetValue, arg0: inst7800001D, arg1: inst_block78000081, type: type(inst78000058)}
 // CHECK:STDOUT:     inst780001F1:    {kind: FunctionType, arg0: function78000001, arg1: specific78000022, type: type(TypeType)}
-// CHECK:STDOUT:     inst780001F2:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780001CF)}
+// CHECK:STDOUT:     inst780001F2:    {kind: StructValue, arg0: inst_block_empty, type: type(symbolic_constant780001D5)}
 // CHECK:STDOUT:     inst780001F3:    {kind: FunctionTypeWithSelfType, arg0: inst780001F1, arg1: inst780001F0, type: type(TypeType)}
-// CHECK:STDOUT:     inst780001F4:    {kind: ImplWitnessAccess, arg0: inst780001EF, arg1: element0, type: type(symbolic_constant780001D6)}
-// CHECK:STDOUT:     inst780001F5:    {kind: ImplWitnessAccess, arg0: inst780001EF, arg1: element0, type: type(symbolic_constant780001D1)}
+// CHECK:STDOUT:     inst780001F4:    {kind: ImplWitnessAccess, arg0: inst780001EF, arg1: element0, type: type(symbolic_constant780001DC)}
+// CHECK:STDOUT:     inst780001F5:    {kind: ImplWitnessAccess, arg0: inst780001EF, arg1: element0, type: type(symbolic_constant780001D7)}
 // CHECK:STDOUT:     inst780001F6:    {kind: LookupImplWitness, arg0: inst7800001E, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780001F7:    {kind: FacetValue, arg0: inst7800001E, arg1: inst_block78000084, type: type(inst78000058)}
 // CHECK:STDOUT:     inst780001F8:    {kind: FunctionType, arg0: function78000001, arg1: specific78000023, type: type(TypeType)}
 // CHECK:STDOUT:     inst780001F9:    {kind: FunctionTypeWithSelfType, arg0: inst780001F8, arg1: inst780001F7, type: type(TypeType)}
-// CHECK:STDOUT:     inst780001FA:    {kind: ImplWitnessAccess, arg0: inst780001F6, arg1: element0, type: type(symbolic_constant780001D6)}
+// CHECK:STDOUT:     inst780001FA:    {kind: ImplWitnessAccess, arg0: inst780001F6, arg1: element0, type: type(symbolic_constant780001DC)}
 // CHECK:STDOUT:     inst780001FB:    {kind: BoundMethod, arg0: inst78000050, arg1: inst780001F4, type: type(inst(BoundMethodType))}
 // CHECK:STDOUT:     inst780001FC:    {kind: LookupImplWitness, arg0: inst7800001D, arg1: specific_interface78000000, type: type(inst(WitnessType))}
 // CHECK:STDOUT:     inst780001FD:    {kind: FacetValue, arg0: inst7800001D, arg1: inst_block78000081, type: type(inst78000058)}
@@ -1265,308 +1268,308 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       inst780000D1:    symbolic_constant7800009B
 // CHECK:STDOUT:       inst780000D2:    constant<none>
 // CHECK:STDOUT:       inst780000D3:    concrete_constant(inst780000D3)
-// CHECK:STDOUT:       inst780000D4:    concrete_constant(inst780000D4)
+// CHECK:STDOUT:       inst780000D4:    symbolic_constant7800009C
 // CHECK:STDOUT:       inst780000D5:    concrete_constant(inst(BoolType))
 // CHECK:STDOUT:       inst780000D6:    concrete_constant(inst78000058)
-// CHECK:STDOUT:       inst780000D7:    concrete_constant(inst780000D4)
+// CHECK:STDOUT:       inst780000D7:    symbolic_constant7800009C
 // CHECK:STDOUT:       inst780000D8:    constant<none>
 // CHECK:STDOUT:       inst780000D9:    concrete_constant(inst780000D9)
-// CHECK:STDOUT:       inst780000DA:    concrete_constant(inst780000DA)
+// CHECK:STDOUT:       inst780000DA:    symbolic_constant7800009D
 // CHECK:STDOUT:       inst780000DB:    concrete_constant(inst(CharLiteralType))
 // CHECK:STDOUT:       inst780000DC:    concrete_constant(inst78000058)
-// CHECK:STDOUT:       inst780000DD:    concrete_constant(inst780000DA)
+// CHECK:STDOUT:       inst780000DD:    symbolic_constant7800009D
 // CHECK:STDOUT:       inst780000DE:    constant<none>
 // CHECK:STDOUT:       inst780000DF:    concrete_constant(inst780000DF)
-// CHECK:STDOUT:       inst780000E0:    concrete_constant(inst780000E0)
+// CHECK:STDOUT:       inst780000E0:    symbolic_constant7800009E
 // CHECK:STDOUT:       inst780000E1:    concrete_constant(inst(FloatLiteralType))
 // CHECK:STDOUT:       inst780000E2:    concrete_constant(inst78000058)
-// CHECK:STDOUT:       inst780000E3:    concrete_constant(inst780000E0)
+// CHECK:STDOUT:       inst780000E3:    symbolic_constant7800009E
 // CHECK:STDOUT:       inst780000E4:    constant<none>
 // CHECK:STDOUT:       inst780000E5:    concrete_constant(inst780000E5)
-// CHECK:STDOUT:       inst780000E6:    concrete_constant(inst780000E6)
+// CHECK:STDOUT:       inst780000E6:    symbolic_constant7800009F
 // CHECK:STDOUT:       inst780000E7:    concrete_constant(inst(IntLiteralType))
 // CHECK:STDOUT:       inst780000E8:    concrete_constant(inst78000058)
-// CHECK:STDOUT:       inst780000E9:    concrete_constant(inst780000E6)
-// CHECK:STDOUT:       inst780000EA:    symbolic_constant780001CD
+// CHECK:STDOUT:       inst780000E9:    symbolic_constant7800009F
+// CHECK:STDOUT:       inst780000EA:    symbolic_constant780001D3
 // CHECK:STDOUT:       inst780000EB:    concrete_constant(inst780000EB)
-// CHECK:STDOUT:       inst780000EC:    symbolic_constant7800009C
+// CHECK:STDOUT:       inst780000EC:    symbolic_constant780000A0
 // CHECK:STDOUT:       inst780000ED:    constant<none>
 // CHECK:STDOUT:       inst780000EE:    concrete_constant(inst780000EE)
-// CHECK:STDOUT:       inst780000EF:    symbolic_constant7800009F
-// CHECK:STDOUT:       inst780000F0:    symbolic_constant780000A6
-// CHECK:STDOUT:       inst780000F1:    symbolic_constant7800009E
+// CHECK:STDOUT:       inst780000EF:    symbolic_constant780000A3
+// CHECK:STDOUT:       inst780000F0:    symbolic_constant780000AA
+// CHECK:STDOUT:       inst780000F1:    symbolic_constant780000A2
 // CHECK:STDOUT:       inst780000F2:    concrete_constant(inst78000058)
-// CHECK:STDOUT:       inst780000F3:    symbolic_constant7800009D
-// CHECK:STDOUT:       inst780000F4:    symbolic_constant780000A5
-// CHECK:STDOUT:       inst780000F5:    symbolic_constant780000A7
-// CHECK:STDOUT:       inst780000F6:    symbolic_constant780000A8
-// CHECK:STDOUT:       inst780000F7:    symbolic_constant780000A9
-// CHECK:STDOUT:       inst780000F8:    symbolic_constant780000AA
-// CHECK:STDOUT:       inst780000F9:    symbolic_constant780000AB
-// CHECK:STDOUT:       inst780000FA:    symbolic_constant780000AF
-// CHECK:STDOUT:       inst780000FB:    symbolic_constant780000AD
-// CHECK:STDOUT:       inst780000FC:    symbolic_constant780000AE
-// CHECK:STDOUT:       inst780000FD:    symbolic_constant780000B0
-// CHECK:STDOUT:       inst780000FE:    symbolic_constant780000B0
-// CHECK:STDOUT:       inst780000FF:    symbolic_constant780000B2
-// CHECK:STDOUT:       inst78000100:    symbolic_constant780000B5
-// CHECK:STDOUT:       inst78000101:    symbolic_constant780000B5
-// CHECK:STDOUT:       inst78000102:    symbolic_constant780000B6
-// CHECK:STDOUT:       inst78000103:    symbolic_constant780000B0
-// CHECK:STDOUT:       inst78000104:    symbolic_constant780000BA
-// CHECK:STDOUT:       inst78000105:    symbolic_constant780000B5
-// CHECK:STDOUT:       inst78000106:    symbolic_constant780000C3
-// CHECK:STDOUT:       inst78000107:    symbolic_constant780000C2
-// CHECK:STDOUT:       inst78000108:    symbolic_constant780000B7
-// CHECK:STDOUT:       inst78000109:    symbolic_constant780000B7
-// CHECK:STDOUT:       inst7800010A:    symbolic_constant780000C1
-// CHECK:STDOUT:       inst7800010B:    symbolic_constant780000C0
-// CHECK:STDOUT:       inst7800010C:    symbolic_constant780000B3
-// CHECK:STDOUT:       inst7800010D:    symbolic_constant780000A5
-// CHECK:STDOUT:       inst7800010E:    symbolic_constant780000C4
-// CHECK:STDOUT:       inst7800010F:    symbolic_constant780000C5
-// CHECK:STDOUT:       inst78000110:    symbolic_constant780000C6
-// CHECK:STDOUT:       inst78000111:    symbolic_constant780000C7
-// CHECK:STDOUT:       inst78000112:    symbolic_constant780000C8
-// CHECK:STDOUT:       inst78000113:    symbolic_constant780000C9
-// CHECK:STDOUT:       inst78000114:    symbolic_constant780000CA
-// CHECK:STDOUT:       inst78000115:    symbolic_constant780000CB
-// CHECK:STDOUT:       inst78000116:    symbolic_constant780000B0
-// CHECK:STDOUT:       inst78000117:    symbolic_constant780000B5
-// CHECK:STDOUT:       inst78000118:    symbolic_constant780000CD
-// CHECK:STDOUT:       inst78000119:    symbolic_constant780000CE
-// CHECK:STDOUT:       inst7800011A:    symbolic_constant780000CF
+// CHECK:STDOUT:       inst780000F3:    symbolic_constant780000A1
+// CHECK:STDOUT:       inst780000F4:    symbolic_constant780000A9
+// CHECK:STDOUT:       inst780000F5:    symbolic_constant780000AB
+// CHECK:STDOUT:       inst780000F6:    symbolic_constant780000AC
+// CHECK:STDOUT:       inst780000F7:    symbolic_constant780000AD
+// CHECK:STDOUT:       inst780000F8:    symbolic_constant780000AE
+// CHECK:STDOUT:       inst780000F9:    symbolic_constant780000AF
+// CHECK:STDOUT:       inst780000FA:    symbolic_constant780000B3
+// CHECK:STDOUT:       inst780000FB:    symbolic_constant780000B1
+// CHECK:STDOUT:       inst780000FC:    symbolic_constant780000B2
+// CHECK:STDOUT:       inst780000FD:    symbolic_constant780000B4
+// CHECK:STDOUT:       inst780000FE:    symbolic_constant780000B4
+// CHECK:STDOUT:       inst780000FF:    symbolic_constant780000B6
+// CHECK:STDOUT:       inst78000100:    symbolic_constant780000B9
+// CHECK:STDOUT:       inst78000101:    symbolic_constant780000B9
+// CHECK:STDOUT:       inst78000102:    symbolic_constant780000BA
+// CHECK:STDOUT:       inst78000103:    symbolic_constant780000B4
+// CHECK:STDOUT:       inst78000104:    symbolic_constant780000BE
+// CHECK:STDOUT:       inst78000105:    symbolic_constant780000B9
+// CHECK:STDOUT:       inst78000106:    symbolic_constant780000C7
+// CHECK:STDOUT:       inst78000107:    symbolic_constant780000C6
+// CHECK:STDOUT:       inst78000108:    symbolic_constant780000BB
+// CHECK:STDOUT:       inst78000109:    symbolic_constant780000BB
+// CHECK:STDOUT:       inst7800010A:    symbolic_constant780000C5
+// CHECK:STDOUT:       inst7800010B:    symbolic_constant780000C4
+// CHECK:STDOUT:       inst7800010C:    symbolic_constant780000B7
+// CHECK:STDOUT:       inst7800010D:    symbolic_constant780000A9
+// CHECK:STDOUT:       inst7800010E:    symbolic_constant780000C8
+// CHECK:STDOUT:       inst7800010F:    symbolic_constant780000C9
+// CHECK:STDOUT:       inst78000110:    symbolic_constant780000CA
+// CHECK:STDOUT:       inst78000111:    symbolic_constant780000CB
+// CHECK:STDOUT:       inst78000112:    symbolic_constant780000CC
+// CHECK:STDOUT:       inst78000113:    symbolic_constant780000CD
+// CHECK:STDOUT:       inst78000114:    symbolic_constant780000CE
+// CHECK:STDOUT:       inst78000115:    symbolic_constant780000CF
+// CHECK:STDOUT:       inst78000116:    symbolic_constant780000B4
+// CHECK:STDOUT:       inst78000117:    symbolic_constant780000B9
+// CHECK:STDOUT:       inst78000118:    symbolic_constant780000D1
+// CHECK:STDOUT:       inst78000119:    symbolic_constant780000D2
+// CHECK:STDOUT:       inst7800011A:    symbolic_constant780000D3
 // CHECK:STDOUT:       inst7800011B:    constant<none>
 // CHECK:STDOUT:       inst7800011C:    concrete_constant(inst7800011C)
-// CHECK:STDOUT:       inst7800011D:    concrete_constant(inst7800011D)
+// CHECK:STDOUT:       inst7800011D:    symbolic_constant780000D4
 // CHECK:STDOUT:       inst7800011E:    concrete_constant(inst(TypeType))
 // CHECK:STDOUT:       inst7800011F:    concrete_constant(inst78000058)
-// CHECK:STDOUT:       inst78000120:    concrete_constant(inst7800011D)
+// CHECK:STDOUT:       inst78000120:    symbolic_constant780000D4
 // CHECK:STDOUT:       inst78000121:    constant<none>
 // CHECK:STDOUT:       inst78000122:    concrete_constant(inst78000122)
-// CHECK:STDOUT:       inst78000123:    concrete_constant(inst78000123)
+// CHECK:STDOUT:       inst78000123:    symbolic_constant780000D5
 // CHECK:STDOUT:       inst78000124:    concrete_constant(inst7800002A)
 // CHECK:STDOUT:       inst78000125:    concrete_constant(inst78000058)
-// CHECK:STDOUT:       inst78000126:    concrete_constant(inst78000123)
+// CHECK:STDOUT:       inst78000126:    symbolic_constant780000D5
 // CHECK:STDOUT:       inst78000127:    constant<none>
 // CHECK:STDOUT:       inst78000128:    concrete_constant(inst78000128)
-// CHECK:STDOUT:       inst78000129:    symbolic_constant780000D0
-// CHECK:STDOUT:       inst7800012A:    symbolic_constant780000D1
-// CHECK:STDOUT:       inst7800012B:    symbolic_constant780000D2
-// CHECK:STDOUT:       inst7800012C:    symbolic_constant780000D3
+// CHECK:STDOUT:       inst78000129:    symbolic_constant780000D6
+// CHECK:STDOUT:       inst7800012A:    symbolic_constant780000D7
+// CHECK:STDOUT:       inst7800012B:    symbolic_constant780000D8
+// CHECK:STDOUT:       inst7800012C:    symbolic_constant780000D9
 // CHECK:STDOUT:       inst7800012D:    constant<none>
 // CHECK:STDOUT:       inst7800012E:    concrete_constant(inst7800012E)
-// CHECK:STDOUT:       inst7800012F:    symbolic_constant780000D6
-// CHECK:STDOUT:       inst78000130:    symbolic_constant780000DA
-// CHECK:STDOUT:       inst78000131:    symbolic_constant780000D8
-// CHECK:STDOUT:       inst78000132:    symbolic_constant780000D9
-// CHECK:STDOUT:       inst78000133:    symbolic_constant780000DB
-// CHECK:STDOUT:       inst78000134:    symbolic_constant780000DC
+// CHECK:STDOUT:       inst7800012F:    symbolic_constant780000DC
+// CHECK:STDOUT:       inst78000130:    symbolic_constant780000E0
+// CHECK:STDOUT:       inst78000131:    symbolic_constant780000DE
+// CHECK:STDOUT:       inst78000132:    symbolic_constant780000DF
+// CHECK:STDOUT:       inst78000133:    symbolic_constant780000E1
+// CHECK:STDOUT:       inst78000134:    symbolic_constant780000E2
 // CHECK:STDOUT:       inst78000135:    concrete_constant(inst78000135)
-// CHECK:STDOUT:       inst78000136:    symbolic_constant780000DE
-// CHECK:STDOUT:       inst78000137:    symbolic_constant780000DF
-// CHECK:STDOUT:       inst78000138:    symbolic_constant780000DC
-// CHECK:STDOUT:       inst78000139:    symbolic_constant780000E0
-// CHECK:STDOUT:       inst7800013A:    symbolic_constant780000E3
-// CHECK:STDOUT:       inst7800013B:    symbolic_constant780000E3
-// CHECK:STDOUT:       inst7800013C:    symbolic_constant780000E4
-// CHECK:STDOUT:       inst7800013D:    symbolic_constant780000DC
-// CHECK:STDOUT:       inst7800013E:    symbolic_constant780000E8
-// CHECK:STDOUT:       inst7800013F:    symbolic_constant780000E3
-// CHECK:STDOUT:       inst78000140:    symbolic_constant780000F6
-// CHECK:STDOUT:       inst78000141:    symbolic_constant780000F5
-// CHECK:STDOUT:       inst78000142:    symbolic_constant780000E5
-// CHECK:STDOUT:       inst78000143:    symbolic_constant780000E5
-// CHECK:STDOUT:       inst78000144:    symbolic_constant780000F4
-// CHECK:STDOUT:       inst78000145:    symbolic_constant780000F3
-// CHECK:STDOUT:       inst78000146:    symbolic_constant780000E1
-// CHECK:STDOUT:       inst78000147:    symbolic_constant780000F2
-// CHECK:STDOUT:       inst78000148:    symbolic_constant780000F1
-// CHECK:STDOUT:       inst78000149:    symbolic_constant780000F7
-// CHECK:STDOUT:       inst7800014A:    symbolic_constant780000F8
-// CHECK:STDOUT:       inst7800014B:    symbolic_constant780000F9
-// CHECK:STDOUT:       inst7800014C:    symbolic_constant780000FA
-// CHECK:STDOUT:       inst7800014D:    symbolic_constant780000FB
-// CHECK:STDOUT:       inst7800014E:    symbolic_constant780000FC
-// CHECK:STDOUT:       inst7800014F:    symbolic_constant780000FD
-// CHECK:STDOUT:       inst78000150:    symbolic_constant780000FE
-// CHECK:STDOUT:       inst78000151:    symbolic_constant780000FF
-// CHECK:STDOUT:       inst78000152:    symbolic_constant78000100
-// CHECK:STDOUT:       inst78000153:    symbolic_constant78000101
-// CHECK:STDOUT:       inst78000154:    symbolic_constant78000102
-// CHECK:STDOUT:       inst78000155:    symbolic_constant78000103
-// CHECK:STDOUT:       inst78000156:    symbolic_constant78000104
-// CHECK:STDOUT:       inst78000157:    symbolic_constant78000105
-// CHECK:STDOUT:       inst78000158:    symbolic_constant78000106
-// CHECK:STDOUT:       inst78000159:    symbolic_constant78000107
-// CHECK:STDOUT:       inst7800015A:    symbolic_constant78000108
-// CHECK:STDOUT:       inst7800015B:    symbolic_constant78000109
-// CHECK:STDOUT:       inst7800015C:    symbolic_constant7800010A
-// CHECK:STDOUT:       inst7800015D:    symbolic_constant7800010B
-// CHECK:STDOUT:       inst7800015E:    symbolic_constant7800010C
-// CHECK:STDOUT:       inst7800015F:    symbolic_constant7800010D
-// CHECK:STDOUT:       inst78000160:    symbolic_constant78000113
-// CHECK:STDOUT:       inst78000161:    symbolic_constant7800011B
-// CHECK:STDOUT:       inst78000162:    symbolic_constant7800011D
-// CHECK:STDOUT:       inst78000163:    symbolic_constant7800011E
-// CHECK:STDOUT:       inst78000164:    symbolic_constant7800011F
-// CHECK:STDOUT:       inst78000165:    symbolic_constant78000120
-// CHECK:STDOUT:       inst78000166:    symbolic_constant78000121
-// CHECK:STDOUT:       inst78000167:    symbolic_constant78000122
-// CHECK:STDOUT:       inst78000168:    symbolic_constant78000123
-// CHECK:STDOUT:       inst78000169:    symbolic_constant78000124
-// CHECK:STDOUT:       inst7800016A:    symbolic_constant78000125
-// CHECK:STDOUT:       inst7800016B:    symbolic_constant78000126
-// CHECK:STDOUT:       inst7800016C:    symbolic_constant78000127
-// CHECK:STDOUT:       inst7800016D:    symbolic_constant78000128
-// CHECK:STDOUT:       inst7800016E:    symbolic_constant78000129
-// CHECK:STDOUT:       inst7800016F:    symbolic_constant780000DC
-// CHECK:STDOUT:       inst78000170:    symbolic_constant780000E3
-// CHECK:STDOUT:       inst78000171:    symbolic_constant78000134
-// CHECK:STDOUT:       inst78000172:    symbolic_constant78000133
-// CHECK:STDOUT:       inst78000173:    symbolic_constant780000D5
+// CHECK:STDOUT:       inst78000136:    symbolic_constant780000E4
+// CHECK:STDOUT:       inst78000137:    symbolic_constant780000E5
+// CHECK:STDOUT:       inst78000138:    symbolic_constant780000E2
+// CHECK:STDOUT:       inst78000139:    symbolic_constant780000E6
+// CHECK:STDOUT:       inst7800013A:    symbolic_constant780000E9
+// CHECK:STDOUT:       inst7800013B:    symbolic_constant780000E9
+// CHECK:STDOUT:       inst7800013C:    symbolic_constant780000EA
+// CHECK:STDOUT:       inst7800013D:    symbolic_constant780000E2
+// CHECK:STDOUT:       inst7800013E:    symbolic_constant780000EE
+// CHECK:STDOUT:       inst7800013F:    symbolic_constant780000E9
+// CHECK:STDOUT:       inst78000140:    symbolic_constant780000FC
+// CHECK:STDOUT:       inst78000141:    symbolic_constant780000FB
+// CHECK:STDOUT:       inst78000142:    symbolic_constant780000EB
+// CHECK:STDOUT:       inst78000143:    symbolic_constant780000EB
+// CHECK:STDOUT:       inst78000144:    symbolic_constant780000FA
+// CHECK:STDOUT:       inst78000145:    symbolic_constant780000F9
+// CHECK:STDOUT:       inst78000146:    symbolic_constant780000E7
+// CHECK:STDOUT:       inst78000147:    symbolic_constant780000F8
+// CHECK:STDOUT:       inst78000148:    symbolic_constant780000F7
+// CHECK:STDOUT:       inst78000149:    symbolic_constant780000FD
+// CHECK:STDOUT:       inst7800014A:    symbolic_constant780000FE
+// CHECK:STDOUT:       inst7800014B:    symbolic_constant780000FF
+// CHECK:STDOUT:       inst7800014C:    symbolic_constant78000100
+// CHECK:STDOUT:       inst7800014D:    symbolic_constant78000101
+// CHECK:STDOUT:       inst7800014E:    symbolic_constant78000102
+// CHECK:STDOUT:       inst7800014F:    symbolic_constant78000103
+// CHECK:STDOUT:       inst78000150:    symbolic_constant78000104
+// CHECK:STDOUT:       inst78000151:    symbolic_constant78000105
+// CHECK:STDOUT:       inst78000152:    symbolic_constant78000106
+// CHECK:STDOUT:       inst78000153:    symbolic_constant78000107
+// CHECK:STDOUT:       inst78000154:    symbolic_constant78000108
+// CHECK:STDOUT:       inst78000155:    symbolic_constant78000109
+// CHECK:STDOUT:       inst78000156:    symbolic_constant7800010A
+// CHECK:STDOUT:       inst78000157:    symbolic_constant7800010B
+// CHECK:STDOUT:       inst78000158:    symbolic_constant7800010C
+// CHECK:STDOUT:       inst78000159:    symbolic_constant7800010D
+// CHECK:STDOUT:       inst7800015A:    symbolic_constant7800010E
+// CHECK:STDOUT:       inst7800015B:    symbolic_constant7800010F
+// CHECK:STDOUT:       inst7800015C:    symbolic_constant78000110
+// CHECK:STDOUT:       inst7800015D:    symbolic_constant78000111
+// CHECK:STDOUT:       inst7800015E:    symbolic_constant78000112
+// CHECK:STDOUT:       inst7800015F:    symbolic_constant78000113
+// CHECK:STDOUT:       inst78000160:    symbolic_constant78000119
+// CHECK:STDOUT:       inst78000161:    symbolic_constant78000121
+// CHECK:STDOUT:       inst78000162:    symbolic_constant78000123
+// CHECK:STDOUT:       inst78000163:    symbolic_constant78000124
+// CHECK:STDOUT:       inst78000164:    symbolic_constant78000125
+// CHECK:STDOUT:       inst78000165:    symbolic_constant78000126
+// CHECK:STDOUT:       inst78000166:    symbolic_constant78000127
+// CHECK:STDOUT:       inst78000167:    symbolic_constant78000128
+// CHECK:STDOUT:       inst78000168:    symbolic_constant78000129
+// CHECK:STDOUT:       inst78000169:    symbolic_constant7800012A
+// CHECK:STDOUT:       inst7800016A:    symbolic_constant7800012B
+// CHECK:STDOUT:       inst7800016B:    symbolic_constant7800012C
+// CHECK:STDOUT:       inst7800016C:    symbolic_constant7800012D
+// CHECK:STDOUT:       inst7800016D:    symbolic_constant7800012E
+// CHECK:STDOUT:       inst7800016E:    symbolic_constant7800012F
+// CHECK:STDOUT:       inst7800016F:    symbolic_constant780000E2
+// CHECK:STDOUT:       inst78000170:    symbolic_constant780000E9
+// CHECK:STDOUT:       inst78000171:    symbolic_constant7800013A
+// CHECK:STDOUT:       inst78000172:    symbolic_constant78000139
+// CHECK:STDOUT:       inst78000173:    symbolic_constant780000DB
 // CHECK:STDOUT:       inst78000174:    concrete_constant(inst78000058)
-// CHECK:STDOUT:       inst78000175:    symbolic_constant780000D4
-// CHECK:STDOUT:       inst78000176:    symbolic_constant780000F2
-// CHECK:STDOUT:       inst78000177:    symbolic_constant780000F1
-// CHECK:STDOUT:       inst78000178:    symbolic_constant78000135
-// CHECK:STDOUT:       inst78000179:    symbolic_constant78000136
-// CHECK:STDOUT:       inst7800017A:    symbolic_constant78000137
-// CHECK:STDOUT:       inst7800017B:    symbolic_constant78000138
-// CHECK:STDOUT:       inst7800017C:    symbolic_constant78000139
-// CHECK:STDOUT:       inst7800017D:    symbolic_constant7800013A
-// CHECK:STDOUT:       inst7800017E:    symbolic_constant7800013B
-// CHECK:STDOUT:       inst7800017F:    symbolic_constant7800013C
-// CHECK:STDOUT:       inst78000180:    symbolic_constant7800013D
-// CHECK:STDOUT:       inst78000181:    symbolic_constant7800013E
-// CHECK:STDOUT:       inst78000182:    symbolic_constant78000140
-// CHECK:STDOUT:       inst78000183:    symbolic_constant78000141
+// CHECK:STDOUT:       inst78000175:    symbolic_constant780000DA
+// CHECK:STDOUT:       inst78000176:    symbolic_constant780000F8
+// CHECK:STDOUT:       inst78000177:    symbolic_constant780000F7
+// CHECK:STDOUT:       inst78000178:    symbolic_constant7800013B
+// CHECK:STDOUT:       inst78000179:    symbolic_constant7800013C
+// CHECK:STDOUT:       inst7800017A:    symbolic_constant7800013D
+// CHECK:STDOUT:       inst7800017B:    symbolic_constant7800013E
+// CHECK:STDOUT:       inst7800017C:    symbolic_constant7800013F
+// CHECK:STDOUT:       inst7800017D:    symbolic_constant78000140
+// CHECK:STDOUT:       inst7800017E:    symbolic_constant78000141
+// CHECK:STDOUT:       inst7800017F:    symbolic_constant78000142
+// CHECK:STDOUT:       inst78000180:    symbolic_constant78000143
+// CHECK:STDOUT:       inst78000181:    symbolic_constant78000144
+// CHECK:STDOUT:       inst78000182:    symbolic_constant78000146
+// CHECK:STDOUT:       inst78000183:    symbolic_constant78000147
 // CHECK:STDOUT:       inst78000184:    constant<none>
 // CHECK:STDOUT:       inst78000185:    concrete_constant(inst78000185)
-// CHECK:STDOUT:       inst78000186:    symbolic_constant78000142
-// CHECK:STDOUT:       inst78000187:    symbolic_constant78000143
-// CHECK:STDOUT:       inst78000188:    symbolic_constant78000144
-// CHECK:STDOUT:       inst78000189:    symbolic_constant78000145
+// CHECK:STDOUT:       inst78000186:    symbolic_constant78000148
+// CHECK:STDOUT:       inst78000187:    symbolic_constant78000149
+// CHECK:STDOUT:       inst78000188:    symbolic_constant7800014A
+// CHECK:STDOUT:       inst78000189:    symbolic_constant7800014B
 // CHECK:STDOUT:       inst7800018A:    constant<none>
 // CHECK:STDOUT:       inst7800018B:    concrete_constant(inst7800018B)
-// CHECK:STDOUT:       inst7800018C:    symbolic_constant78000148
-// CHECK:STDOUT:       inst7800018D:    symbolic_constant7800014C
-// CHECK:STDOUT:       inst7800018E:    symbolic_constant7800014A
-// CHECK:STDOUT:       inst7800018F:    symbolic_constant7800014B
-// CHECK:STDOUT:       inst78000190:    symbolic_constant7800014D
-// CHECK:STDOUT:       inst78000191:    symbolic_constant7800014E
+// CHECK:STDOUT:       inst7800018C:    symbolic_constant7800014E
+// CHECK:STDOUT:       inst7800018D:    symbolic_constant78000152
+// CHECK:STDOUT:       inst7800018E:    symbolic_constant78000150
+// CHECK:STDOUT:       inst7800018F:    symbolic_constant78000151
+// CHECK:STDOUT:       inst78000190:    symbolic_constant78000153
+// CHECK:STDOUT:       inst78000191:    symbolic_constant78000154
 // CHECK:STDOUT:       inst78000192:    concrete_constant(inst78000192)
-// CHECK:STDOUT:       inst78000193:    symbolic_constant78000150
-// CHECK:STDOUT:       inst78000194:    symbolic_constant78000151
-// CHECK:STDOUT:       inst78000195:    symbolic_constant7800014E
-// CHECK:STDOUT:       inst78000196:    symbolic_constant78000152
-// CHECK:STDOUT:       inst78000197:    symbolic_constant78000155
-// CHECK:STDOUT:       inst78000198:    symbolic_constant78000155
-// CHECK:STDOUT:       inst78000199:    symbolic_constant78000156
-// CHECK:STDOUT:       inst7800019A:    symbolic_constant7800014E
-// CHECK:STDOUT:       inst7800019B:    symbolic_constant7800015A
-// CHECK:STDOUT:       inst7800019C:    symbolic_constant78000155
-// CHECK:STDOUT:       inst7800019D:    symbolic_constant7800016B
-// CHECK:STDOUT:       inst7800019E:    symbolic_constant7800016A
-// CHECK:STDOUT:       inst7800019F:    symbolic_constant78000157
-// CHECK:STDOUT:       inst780001A0:    symbolic_constant78000157
-// CHECK:STDOUT:       inst780001A1:    symbolic_constant78000169
-// CHECK:STDOUT:       inst780001A2:    symbolic_constant78000168
-// CHECK:STDOUT:       inst780001A3:    symbolic_constant78000153
-// CHECK:STDOUT:       inst780001A4:    symbolic_constant78000167
-// CHECK:STDOUT:       inst780001A5:    symbolic_constant78000166
-// CHECK:STDOUT:       inst780001A6:    symbolic_constant78000165
-// CHECK:STDOUT:       inst780001A7:    symbolic_constant7800016C
-// CHECK:STDOUT:       inst780001A8:    symbolic_constant7800016D
-// CHECK:STDOUT:       inst780001A9:    symbolic_constant7800016E
-// CHECK:STDOUT:       inst780001AA:    symbolic_constant7800016F
-// CHECK:STDOUT:       inst780001AB:    symbolic_constant78000170
-// CHECK:STDOUT:       inst780001AC:    symbolic_constant78000171
-// CHECK:STDOUT:       inst780001AD:    symbolic_constant78000172
-// CHECK:STDOUT:       inst780001AE:    symbolic_constant78000173
-// CHECK:STDOUT:       inst780001AF:    symbolic_constant78000174
-// CHECK:STDOUT:       inst780001B0:    symbolic_constant78000175
-// CHECK:STDOUT:       inst780001B1:    symbolic_constant78000176
-// CHECK:STDOUT:       inst780001B2:    symbolic_constant78000177
-// CHECK:STDOUT:       inst780001B3:    symbolic_constant78000178
-// CHECK:STDOUT:       inst780001B4:    symbolic_constant78000179
-// CHECK:STDOUT:       inst780001B5:    symbolic_constant7800017A
-// CHECK:STDOUT:       inst780001B6:    symbolic_constant7800017B
-// CHECK:STDOUT:       inst780001B7:    symbolic_constant7800017C
-// CHECK:STDOUT:       inst780001B8:    symbolic_constant7800017D
-// CHECK:STDOUT:       inst780001B9:    symbolic_constant7800017E
-// CHECK:STDOUT:       inst780001BA:    symbolic_constant7800017F
-// CHECK:STDOUT:       inst780001BB:    symbolic_constant78000180
-// CHECK:STDOUT:       inst780001BC:    symbolic_constant78000181
-// CHECK:STDOUT:       inst780001BD:    symbolic_constant78000182
-// CHECK:STDOUT:       inst780001BE:    symbolic_constant78000183
-// CHECK:STDOUT:       inst780001BF:    symbolic_constant78000184
-// CHECK:STDOUT:       inst780001C0:    symbolic_constant7800018A
-// CHECK:STDOUT:       inst780001C1:    symbolic_constant78000198
-// CHECK:STDOUT:       inst780001C2:    symbolic_constant7800019A
-// CHECK:STDOUT:       inst780001C3:    symbolic_constant7800019B
-// CHECK:STDOUT:       inst780001C4:    symbolic_constant7800019C
-// CHECK:STDOUT:       inst780001C5:    symbolic_constant7800019D
-// CHECK:STDOUT:       inst780001C6:    symbolic_constant7800019E
-// CHECK:STDOUT:       inst780001C7:    symbolic_constant7800019F
-// CHECK:STDOUT:       inst780001C8:    symbolic_constant780001A0
-// CHECK:STDOUT:       inst780001C9:    symbolic_constant780001A1
-// CHECK:STDOUT:       inst780001CA:    symbolic_constant780001A2
-// CHECK:STDOUT:       inst780001CB:    symbolic_constant780001A3
-// CHECK:STDOUT:       inst780001CC:    symbolic_constant780001A4
-// CHECK:STDOUT:       inst780001CD:    symbolic_constant780001A5
-// CHECK:STDOUT:       inst780001CE:    symbolic_constant780001A6
-// CHECK:STDOUT:       inst780001CF:    symbolic_constant780001A7
-// CHECK:STDOUT:       inst780001D0:    symbolic_constant780001A8
-// CHECK:STDOUT:       inst780001D1:    symbolic_constant780001A9
-// CHECK:STDOUT:       inst780001D2:    symbolic_constant780001AA
-// CHECK:STDOUT:       inst780001D3:    symbolic_constant780001AB
-// CHECK:STDOUT:       inst780001D4:    symbolic_constant780001AC
-// CHECK:STDOUT:       inst780001D5:    symbolic_constant7800014E
-// CHECK:STDOUT:       inst780001D6:    symbolic_constant78000155
-// CHECK:STDOUT:       inst780001D7:    symbolic_constant780001BB
-// CHECK:STDOUT:       inst780001D8:    symbolic_constant780001BA
-// CHECK:STDOUT:       inst780001D9:    symbolic_constant780001B9
-// CHECK:STDOUT:       inst780001DA:    symbolic_constant78000147
+// CHECK:STDOUT:       inst78000193:    symbolic_constant78000156
+// CHECK:STDOUT:       inst78000194:    symbolic_constant78000157
+// CHECK:STDOUT:       inst78000195:    symbolic_constant78000154
+// CHECK:STDOUT:       inst78000196:    symbolic_constant78000158
+// CHECK:STDOUT:       inst78000197:    symbolic_constant7800015B
+// CHECK:STDOUT:       inst78000198:    symbolic_constant7800015B
+// CHECK:STDOUT:       inst78000199:    symbolic_constant7800015C
+// CHECK:STDOUT:       inst7800019A:    symbolic_constant78000154
+// CHECK:STDOUT:       inst7800019B:    symbolic_constant78000160
+// CHECK:STDOUT:       inst7800019C:    symbolic_constant7800015B
+// CHECK:STDOUT:       inst7800019D:    symbolic_constant78000171
+// CHECK:STDOUT:       inst7800019E:    symbolic_constant78000170
+// CHECK:STDOUT:       inst7800019F:    symbolic_constant7800015D
+// CHECK:STDOUT:       inst780001A0:    symbolic_constant7800015D
+// CHECK:STDOUT:       inst780001A1:    symbolic_constant7800016F
+// CHECK:STDOUT:       inst780001A2:    symbolic_constant7800016E
+// CHECK:STDOUT:       inst780001A3:    symbolic_constant78000159
+// CHECK:STDOUT:       inst780001A4:    symbolic_constant7800016D
+// CHECK:STDOUT:       inst780001A5:    symbolic_constant7800016C
+// CHECK:STDOUT:       inst780001A6:    symbolic_constant7800016B
+// CHECK:STDOUT:       inst780001A7:    symbolic_constant78000172
+// CHECK:STDOUT:       inst780001A8:    symbolic_constant78000173
+// CHECK:STDOUT:       inst780001A9:    symbolic_constant78000174
+// CHECK:STDOUT:       inst780001AA:    symbolic_constant78000175
+// CHECK:STDOUT:       inst780001AB:    symbolic_constant78000176
+// CHECK:STDOUT:       inst780001AC:    symbolic_constant78000177
+// CHECK:STDOUT:       inst780001AD:    symbolic_constant78000178
+// CHECK:STDOUT:       inst780001AE:    symbolic_constant78000179
+// CHECK:STDOUT:       inst780001AF:    symbolic_constant7800017A
+// CHECK:STDOUT:       inst780001B0:    symbolic_constant7800017B
+// CHECK:STDOUT:       inst780001B1:    symbolic_constant7800017C
+// CHECK:STDOUT:       inst780001B2:    symbolic_constant7800017D
+// CHECK:STDOUT:       inst780001B3:    symbolic_constant7800017E
+// CHECK:STDOUT:       inst780001B4:    symbolic_constant7800017F
+// CHECK:STDOUT:       inst780001B5:    symbolic_constant78000180
+// CHECK:STDOUT:       inst780001B6:    symbolic_constant78000181
+// CHECK:STDOUT:       inst780001B7:    symbolic_constant78000182
+// CHECK:STDOUT:       inst780001B8:    symbolic_constant78000183
+// CHECK:STDOUT:       inst780001B9:    symbolic_constant78000184
+// CHECK:STDOUT:       inst780001BA:    symbolic_constant78000185
+// CHECK:STDOUT:       inst780001BB:    symbolic_constant78000186
+// CHECK:STDOUT:       inst780001BC:    symbolic_constant78000187
+// CHECK:STDOUT:       inst780001BD:    symbolic_constant78000188
+// CHECK:STDOUT:       inst780001BE:    symbolic_constant78000189
+// CHECK:STDOUT:       inst780001BF:    symbolic_constant7800018A
+// CHECK:STDOUT:       inst780001C0:    symbolic_constant78000190
+// CHECK:STDOUT:       inst780001C1:    symbolic_constant7800019E
+// CHECK:STDOUT:       inst780001C2:    symbolic_constant780001A0
+// CHECK:STDOUT:       inst780001C3:    symbolic_constant780001A1
+// CHECK:STDOUT:       inst780001C4:    symbolic_constant780001A2
+// CHECK:STDOUT:       inst780001C5:    symbolic_constant780001A3
+// CHECK:STDOUT:       inst780001C6:    symbolic_constant780001A4
+// CHECK:STDOUT:       inst780001C7:    symbolic_constant780001A5
+// CHECK:STDOUT:       inst780001C8:    symbolic_constant780001A6
+// CHECK:STDOUT:       inst780001C9:    symbolic_constant780001A7
+// CHECK:STDOUT:       inst780001CA:    symbolic_constant780001A8
+// CHECK:STDOUT:       inst780001CB:    symbolic_constant780001A9
+// CHECK:STDOUT:       inst780001CC:    symbolic_constant780001AA
+// CHECK:STDOUT:       inst780001CD:    symbolic_constant780001AB
+// CHECK:STDOUT:       inst780001CE:    symbolic_constant780001AC
+// CHECK:STDOUT:       inst780001CF:    symbolic_constant780001AD
+// CHECK:STDOUT:       inst780001D0:    symbolic_constant780001AE
+// CHECK:STDOUT:       inst780001D1:    symbolic_constant780001AF
+// CHECK:STDOUT:       inst780001D2:    symbolic_constant780001B0
+// CHECK:STDOUT:       inst780001D3:    symbolic_constant780001B1
+// CHECK:STDOUT:       inst780001D4:    symbolic_constant780001B2
+// CHECK:STDOUT:       inst780001D5:    symbolic_constant78000154
+// CHECK:STDOUT:       inst780001D6:    symbolic_constant7800015B
+// CHECK:STDOUT:       inst780001D7:    symbolic_constant780001C1
+// CHECK:STDOUT:       inst780001D8:    symbolic_constant780001C0
+// CHECK:STDOUT:       inst780001D9:    symbolic_constant780001BF
+// CHECK:STDOUT:       inst780001DA:    symbolic_constant7800014D
 // CHECK:STDOUT:       inst780001DB:    concrete_constant(inst78000058)
-// CHECK:STDOUT:       inst780001DC:    symbolic_constant78000146
-// CHECK:STDOUT:       inst780001DD:    symbolic_constant78000167
-// CHECK:STDOUT:       inst780001DE:    symbolic_constant78000166
-// CHECK:STDOUT:       inst780001DF:    symbolic_constant78000165
-// CHECK:STDOUT:       inst780001E0:    symbolic_constant780001BC
-// CHECK:STDOUT:       inst780001E1:    symbolic_constant780001BD
-// CHECK:STDOUT:       inst780001E2:    symbolic_constant780001BE
-// CHECK:STDOUT:       inst780001E3:    symbolic_constant780001BF
-// CHECK:STDOUT:       inst780001E4:    symbolic_constant780001C0
-// CHECK:STDOUT:       inst780001E5:    symbolic_constant780001C1
-// CHECK:STDOUT:       inst780001E6:    symbolic_constant780001C2
-// CHECK:STDOUT:       inst780001E7:    symbolic_constant780001C3
-// CHECK:STDOUT:       inst780001E8:    symbolic_constant780001C4
-// CHECK:STDOUT:       inst780001E9:    symbolic_constant780001C5
-// CHECK:STDOUT:       inst780001EA:    symbolic_constant780001C6
-// CHECK:STDOUT:       inst780001EB:    symbolic_constant780001C7
-// CHECK:STDOUT:       inst780001EC:    symbolic_constant780001C8
-// CHECK:STDOUT:       inst780001ED:    symbolic_constant780001CA
-// CHECK:STDOUT:       inst780001EE:    symbolic_constant780001CB
-// CHECK:STDOUT:       inst780001EF:    symbolic_constant780001CC
-// CHECK:STDOUT:       inst780001F0:    symbolic_constant780001CE
-// CHECK:STDOUT:       inst780001F1:    symbolic_constant780001CF
-// CHECK:STDOUT:       inst780001F2:    symbolic_constant780001D0
-// CHECK:STDOUT:       inst780001F3:    symbolic_constant780001D1
-// CHECK:STDOUT:       inst780001F4:    symbolic_constant780001D7
-// CHECK:STDOUT:       inst780001F5:    symbolic_constant780001D2
-// CHECK:STDOUT:       inst780001F6:    symbolic_constant780001D3
-// CHECK:STDOUT:       inst780001F7:    symbolic_constant780001D4
-// CHECK:STDOUT:       inst780001F8:    symbolic_constant780001D5
-// CHECK:STDOUT:       inst780001F9:    symbolic_constant780001D6
-// CHECK:STDOUT:       inst780001FA:    symbolic_constant780001D7
-// CHECK:STDOUT:       inst780001FD:    symbolic_constant780001D4
-// CHECK:STDOUT:       inst780001FE:    symbolic_constant780001D4
-// CHECK:STDOUT:       inst78000200:    symbolic_constant780001D4
-// CHECK:STDOUT:       inst78000201:    symbolic_constant780001D4
-// CHECK:STDOUT:       inst78000202:    symbolic_constant780001D9
-// CHECK:STDOUT:       inst78000203:    symbolic_constant780001D8
-// CHECK:STDOUT:       inst78000204:    symbolic_constant780001D9
+// CHECK:STDOUT:       inst780001DC:    symbolic_constant7800014C
+// CHECK:STDOUT:       inst780001DD:    symbolic_constant7800016D
+// CHECK:STDOUT:       inst780001DE:    symbolic_constant7800016C
+// CHECK:STDOUT:       inst780001DF:    symbolic_constant7800016B
+// CHECK:STDOUT:       inst780001E0:    symbolic_constant780001C2
+// CHECK:STDOUT:       inst780001E1:    symbolic_constant780001C3
+// CHECK:STDOUT:       inst780001E2:    symbolic_constant780001C4
+// CHECK:STDOUT:       inst780001E3:    symbolic_constant780001C5
+// CHECK:STDOUT:       inst780001E4:    symbolic_constant780001C6
+// CHECK:STDOUT:       inst780001E5:    symbolic_constant780001C7
+// CHECK:STDOUT:       inst780001E6:    symbolic_constant780001C8
+// CHECK:STDOUT:       inst780001E7:    symbolic_constant780001C9
+// CHECK:STDOUT:       inst780001E8:    symbolic_constant780001CA
+// CHECK:STDOUT:       inst780001E9:    symbolic_constant780001CB
+// CHECK:STDOUT:       inst780001EA:    symbolic_constant780001CC
+// CHECK:STDOUT:       inst780001EB:    symbolic_constant780001CD
+// CHECK:STDOUT:       inst780001EC:    symbolic_constant780001CE
+// CHECK:STDOUT:       inst780001ED:    symbolic_constant780001D0
+// CHECK:STDOUT:       inst780001EE:    symbolic_constant780001D1
+// CHECK:STDOUT:       inst780001EF:    symbolic_constant780001D2
+// CHECK:STDOUT:       inst780001F0:    symbolic_constant780001D4
+// CHECK:STDOUT:       inst780001F1:    symbolic_constant780001D5
+// CHECK:STDOUT:       inst780001F2:    symbolic_constant780001D6
+// CHECK:STDOUT:       inst780001F3:    symbolic_constant780001D7
+// CHECK:STDOUT:       inst780001F4:    symbolic_constant780001DD
+// CHECK:STDOUT:       inst780001F5:    symbolic_constant780001D8
+// CHECK:STDOUT:       inst780001F6:    symbolic_constant780001D9
+// CHECK:STDOUT:       inst780001F7:    symbolic_constant780001DA
+// CHECK:STDOUT:       inst780001F8:    symbolic_constant780001DB
+// CHECK:STDOUT:       inst780001F9:    symbolic_constant780001DC
+// CHECK:STDOUT:       inst780001FA:    symbolic_constant780001DD
+// CHECK:STDOUT:       inst780001FD:    symbolic_constant780001DA
+// CHECK:STDOUT:       inst780001FE:    symbolic_constant780001DA
+// CHECK:STDOUT:       inst78000200:    symbolic_constant780001DA
+// CHECK:STDOUT:       inst78000201:    symbolic_constant780001DA
+// CHECK:STDOUT:       inst78000202:    symbolic_constant780001DF
+// CHECK:STDOUT:       inst78000203:    symbolic_constant780001DE
+// CHECK:STDOUT:       inst78000204:    symbolic_constant780001DF
 // CHECK:STDOUT:       inst78000209:    concrete_constant(inst7800002C)
 // CHECK:STDOUT:       inst7800020A:    concrete_constant(inst7800002C)
 // CHECK:STDOUT:       inst7800020B:    concrete_constant(inst7800002C)
@@ -1727,324 +1730,330 @@ fn Foo[T: type](p: T*) -> (T*, ()) {
 // CHECK:STDOUT:       symbolic_constant78000099: {inst: inst78000090, kind: checked, attached: {generic: generic78000003, index: generic_inst_in_def1}}
 // CHECK:STDOUT:       symbolic_constant7800009A: {inst: inst7800008F, kind: checked, attached: {generic: generic78000003, index: generic_inst_in_def0}}
 // CHECK:STDOUT:       symbolic_constant7800009B: {inst: inst78000090, kind: checked, attached: {generic: generic78000003, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant7800009C: {inst: inst780000EC, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800009D: {inst: inst780000EC, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant7800009E: {inst: inst7800001D, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant7800009F: {inst: inst780000EF, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000A0: {inst: inst780000EF, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant7800009C: {inst: inst780000D4, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800009D: {inst: inst780000DA, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800009E: {inst: inst780000E0, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800009F: {inst: inst780000E6, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000A0: {inst: inst780000EC, kind: checked, attached: null}
 // CHECK:STDOUT:       symbolic_constant780000A1: {inst: inst780000EC, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl3}}
 // CHECK:STDOUT:       symbolic_constant780000A2: {inst: inst7800001D, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant780000A3: {inst: inst78000019, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant780000A4: {inst: inst78000016, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant780000A5: {inst: inst78000019, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant780000A6: {inst: inst78000016, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant780000A7: {inst: inst78000016, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant780000A8: {inst: inst78000019, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant780000A9: {inst: inst7800001D, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant780000AA: {inst: inst780000EC, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant780000AB: {inst: inst780000EF, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant780000AC: {inst: inst7800004A, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def2}}
-// CHECK:STDOUT:       symbolic_constant780000AD: {inst: inst780000FB, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000AE: {inst: inst780000FC, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000AF: {inst: inst780000FC, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant780000B0: {inst: inst780000FD, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000B1: {inst: inst780000FB, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def0}}
-// CHECK:STDOUT:       symbolic_constant780000B2: {inst: inst780000FF, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000B3: {inst: inst780000FF, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant780000B4: {inst: inst7800001F, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant780000B5: {inst: inst78000100, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000B6: {inst: inst78000102, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000B7: {inst: inst78000102, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant780000B8: {inst: inst780000FF, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant780000B9: {inst: inst780000FD, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant780000BA: {inst: inst78000104, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000BB: {inst: inst78000104, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant780000BC: {inst: inst78000102, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant780000BD: {inst: inst78000100, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant780000BE: {inst: inst7800001D, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant780000BF: {inst: inst78000019, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant780000C0: {inst: inst78000104, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant780000C1: {inst: inst7800001D, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant780000C2: {inst: inst780000FD, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant780000C3: {inst: inst78000100, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant780000C4: {inst: inst78000019, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant780000A3: {inst: inst780000EF, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000A4: {inst: inst780000EF, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant780000A5: {inst: inst780000EC, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant780000A6: {inst: inst7800001D, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant780000A7: {inst: inst78000019, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant780000A8: {inst: inst78000016, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant780000A9: {inst: inst78000019, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant780000AA: {inst: inst78000016, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant780000AB: {inst: inst78000016, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant780000AC: {inst: inst78000019, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant780000AD: {inst: inst7800001D, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant780000AE: {inst: inst780000EC, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant780000AF: {inst: inst780000EF, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant780000B0: {inst: inst7800004A, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def2}}
+// CHECK:STDOUT:       symbolic_constant780000B1: {inst: inst780000FB, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000B2: {inst: inst780000FC, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000B3: {inst: inst780000FC, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant780000B4: {inst: inst780000FD, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000B5: {inst: inst780000FB, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def0}}
+// CHECK:STDOUT:       symbolic_constant780000B6: {inst: inst780000FF, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000B7: {inst: inst780000FF, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant780000B8: {inst: inst7800001F, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant780000B9: {inst: inst78000100, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000BA: {inst: inst78000102, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000BB: {inst: inst78000102, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant780000BC: {inst: inst780000FF, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant780000BD: {inst: inst780000FD, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant780000BE: {inst: inst78000104, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000BF: {inst: inst78000104, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant780000C0: {inst: inst78000102, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant780000C1: {inst: inst78000100, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant780000C2: {inst: inst7800001D, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant780000C3: {inst: inst78000019, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant780000C4: {inst: inst78000104, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl5}}
 // CHECK:STDOUT:       symbolic_constant780000C5: {inst: inst7800001D, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant780000C6: {inst: inst7800001F, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant780000C6: {inst: inst780000FD, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl6}}
 // CHECK:STDOUT:       symbolic_constant780000C7: {inst: inst78000100, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant780000C8: {inst: inst78000102, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant780000C9: {inst: inst78000104, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant780000CA: {inst: inst780000FD, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant780000CB: {inst: inst780000FF, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant780000CC: {inst: inst780000FC, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant780000CD: {inst: inst780000FB, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def0}}
-// CHECK:STDOUT:       symbolic_constant780000CE: {inst: inst780000FC, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant780000CF: {inst: inst7800004A, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def2}}
-// CHECK:STDOUT:       symbolic_constant780000D0: {inst: inst78000129, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000D1: {inst: inst7800012A, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000D2: {inst: inst7800012B, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000D3: {inst: inst7800012C, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000D4: {inst: inst7800012C, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl8}}
-// CHECK:STDOUT:       symbolic_constant780000D5: {inst: inst7800012B, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant780000D6: {inst: inst7800012F, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000D7: {inst: inst7800012F, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl9}}
-// CHECK:STDOUT:       symbolic_constant780000D8: {inst: inst78000131, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000D9: {inst: inst78000132, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000DA: {inst: inst78000132, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant780000DB: {inst: inst78000133, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000DC: {inst: inst78000134, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000DD: {inst: inst78000131, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_def0}}
-// CHECK:STDOUT:       symbolic_constant780000DE: {inst: inst78000136, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000DF: {inst: inst78000137, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000E0: {inst: inst78000139, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000E1: {inst: inst78000139, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl10}}
-// CHECK:STDOUT:       symbolic_constant780000E2: {inst: inst78000133, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant780000E3: {inst: inst7800013A, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000E4: {inst: inst7800013C, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000E5: {inst: inst7800013C, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant780000E6: {inst: inst78000139, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl10}}
-// CHECK:STDOUT:       symbolic_constant780000E7: {inst: inst78000134, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl9}}
-// CHECK:STDOUT:       symbolic_constant780000E8: {inst: inst7800013E, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780000E9: {inst: inst7800013E, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl8}}
-// CHECK:STDOUT:       symbolic_constant780000EA: {inst: inst7800013C, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant780000EB: {inst: inst7800013A, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant780000EC: {inst: inst7800012B, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant780000ED: {inst: inst7800012A, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant780000EE: {inst: inst78000129, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant780000EF: {inst: inst78000088, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant780000F0: {inst: inst78000087, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant780000F1: {inst: inst78000129, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant780000F2: {inst: inst78000087, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant780000F3: {inst: inst7800013E, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl8}}
-// CHECK:STDOUT:       symbolic_constant780000F4: {inst: inst7800012B, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant780000F5: {inst: inst78000134, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl9}}
-// CHECK:STDOUT:       symbolic_constant780000F6: {inst: inst7800013A, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant780000F7: {inst: inst78000087, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant780000F8: {inst: inst78000088, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant780000F9: {inst: inst78000129, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant780000FA: {inst: inst7800012A, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant780000FB: {inst: inst7800012B, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant780000FC: {inst: inst78000133, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant780000FD: {inst: inst7800013A, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant780000FE: {inst: inst7800013C, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant780000FF: {inst: inst7800013E, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl8}}
-// CHECK:STDOUT:       symbolic_constant78000100: {inst: inst78000134, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl9}}
-// CHECK:STDOUT:       symbolic_constant78000101: {inst: inst78000139, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl10}}
-// CHECK:STDOUT:       symbolic_constant78000102: {inst: inst78000154, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000103: {inst: inst78000155, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000104: {inst: inst78000156, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000105: {inst: inst78000157, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000106: {inst: inst78000158, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000107: {inst: inst78000159, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000108: {inst: inst7800015A, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000109: {inst: inst7800015B, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800010A: {inst: inst7800015C, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800010B: {inst: inst7800015D, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800010C: {inst: inst7800015E, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800010D: {inst: inst7800015F, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800010E: {inst: inst7800015F, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def12}}
-// CHECK:STDOUT:       symbolic_constant7800010F: {inst: inst78000158, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def11}}
-// CHECK:STDOUT:       symbolic_constant78000110: {inst: inst78000154, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def10}}
-// CHECK:STDOUT:       symbolic_constant78000111: {inst: inst78000157, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def9}}
-// CHECK:STDOUT:       symbolic_constant78000112: {inst: inst78000155, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def8}}
-// CHECK:STDOUT:       symbolic_constant78000113: {inst: inst78000160, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000114: {inst: inst78000160, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def7}}
-// CHECK:STDOUT:       symbolic_constant78000115: {inst: inst780000B9, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def6}}
-// CHECK:STDOUT:       symbolic_constant78000116: {inst: inst780000B2, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def5}}
-// CHECK:STDOUT:       symbolic_constant78000117: {inst: inst780000AE, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def4}}
-// CHECK:STDOUT:       symbolic_constant78000118: {inst: inst780000B1, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def3}}
-// CHECK:STDOUT:       symbolic_constant78000119: {inst: inst780000AF, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def2}}
-// CHECK:STDOUT:       symbolic_constant7800011A: {inst: inst780000BA, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant7800011B: {inst: inst78000161, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800011C: {inst: inst78000161, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def0}}
-// CHECK:STDOUT:       symbolic_constant7800011D: {inst: inst78000161, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def0}}
-// CHECK:STDOUT:       symbolic_constant7800011E: {inst: inst780000BA, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant780000C8: {inst: inst78000019, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant780000C9: {inst: inst7800001D, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant780000CA: {inst: inst7800001F, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant780000CB: {inst: inst78000100, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant780000CC: {inst: inst78000102, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant780000CD: {inst: inst78000104, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant780000CE: {inst: inst780000FD, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant780000CF: {inst: inst780000FF, kind: checked, attached: {generic: generic78000006, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant780000D0: {inst: inst780000FC, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant780000D1: {inst: inst780000FB, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def0}}
+// CHECK:STDOUT:       symbolic_constant780000D2: {inst: inst780000FC, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant780000D3: {inst: inst7800004A, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_def2}}
+// CHECK:STDOUT:       symbolic_constant780000D4: {inst: inst7800011D, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000D5: {inst: inst78000123, kind: self, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000D6: {inst: inst78000129, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000D7: {inst: inst7800012A, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000D8: {inst: inst7800012B, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000D9: {inst: inst7800012C, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000DA: {inst: inst7800012C, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl8}}
+// CHECK:STDOUT:       symbolic_constant780000DB: {inst: inst7800012B, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant780000DC: {inst: inst7800012F, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000DD: {inst: inst7800012F, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl9}}
+// CHECK:STDOUT:       symbolic_constant780000DE: {inst: inst78000131, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000DF: {inst: inst78000132, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000E0: {inst: inst78000132, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant780000E1: {inst: inst78000133, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000E2: {inst: inst78000134, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000E3: {inst: inst78000131, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_def0}}
+// CHECK:STDOUT:       symbolic_constant780000E4: {inst: inst78000136, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000E5: {inst: inst78000137, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000E6: {inst: inst78000139, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000E7: {inst: inst78000139, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl10}}
+// CHECK:STDOUT:       symbolic_constant780000E8: {inst: inst78000133, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant780000E9: {inst: inst7800013A, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000EA: {inst: inst7800013C, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000EB: {inst: inst7800013C, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant780000EC: {inst: inst78000139, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl10}}
+// CHECK:STDOUT:       symbolic_constant780000ED: {inst: inst78000134, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl9}}
+// CHECK:STDOUT:       symbolic_constant780000EE: {inst: inst7800013E, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780000EF: {inst: inst7800013E, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl8}}
+// CHECK:STDOUT:       symbolic_constant780000F0: {inst: inst7800013C, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant780000F1: {inst: inst7800013A, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant780000F2: {inst: inst7800012B, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant780000F3: {inst: inst7800012A, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant780000F4: {inst: inst78000129, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant780000F5: {inst: inst78000088, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant780000F6: {inst: inst78000087, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant780000F7: {inst: inst78000129, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant780000F8: {inst: inst78000087, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant780000F9: {inst: inst7800013E, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl8}}
+// CHECK:STDOUT:       symbolic_constant780000FA: {inst: inst7800012B, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant780000FB: {inst: inst78000134, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl9}}
+// CHECK:STDOUT:       symbolic_constant780000FC: {inst: inst7800013A, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant780000FD: {inst: inst78000087, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant780000FE: {inst: inst78000088, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant780000FF: {inst: inst78000129, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant78000100: {inst: inst7800012A, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant78000101: {inst: inst7800012B, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant78000102: {inst: inst78000133, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant78000103: {inst: inst7800013A, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant78000104: {inst: inst7800013C, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant78000105: {inst: inst7800013E, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl8}}
+// CHECK:STDOUT:       symbolic_constant78000106: {inst: inst78000134, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl9}}
+// CHECK:STDOUT:       symbolic_constant78000107: {inst: inst78000139, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_decl10}}
+// CHECK:STDOUT:       symbolic_constant78000108: {inst: inst78000154, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000109: {inst: inst78000155, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800010A: {inst: inst78000156, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800010B: {inst: inst78000157, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800010C: {inst: inst78000158, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800010D: {inst: inst78000159, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800010E: {inst: inst7800015A, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800010F: {inst: inst7800015B, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000110: {inst: inst7800015C, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000111: {inst: inst7800015D, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000112: {inst: inst7800015E, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000113: {inst: inst7800015F, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000114: {inst: inst7800015F, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def12}}
+// CHECK:STDOUT:       symbolic_constant78000115: {inst: inst78000158, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def11}}
+// CHECK:STDOUT:       symbolic_constant78000116: {inst: inst78000154, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def10}}
+// CHECK:STDOUT:       symbolic_constant78000117: {inst: inst78000157, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def9}}
+// CHECK:STDOUT:       symbolic_constant78000118: {inst: inst78000155, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def8}}
+// CHECK:STDOUT:       symbolic_constant78000119: {inst: inst78000160, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800011A: {inst: inst78000160, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def7}}
+// CHECK:STDOUT:       symbolic_constant7800011B: {inst: inst780000B9, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def6}}
+// CHECK:STDOUT:       symbolic_constant7800011C: {inst: inst780000B2, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def5}}
+// CHECK:STDOUT:       symbolic_constant7800011D: {inst: inst780000AE, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def4}}
+// CHECK:STDOUT:       symbolic_constant7800011E: {inst: inst780000B1, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def3}}
 // CHECK:STDOUT:       symbolic_constant7800011F: {inst: inst780000AF, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def2}}
-// CHECK:STDOUT:       symbolic_constant78000120: {inst: inst780000B1, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def3}}
-// CHECK:STDOUT:       symbolic_constant78000121: {inst: inst780000AE, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def4}}
-// CHECK:STDOUT:       symbolic_constant78000122: {inst: inst780000B2, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def5}}
-// CHECK:STDOUT:       symbolic_constant78000123: {inst: inst780000B9, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def6}}
-// CHECK:STDOUT:       symbolic_constant78000124: {inst: inst78000160, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def7}}
-// CHECK:STDOUT:       symbolic_constant78000125: {inst: inst78000155, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def8}}
-// CHECK:STDOUT:       symbolic_constant78000126: {inst: inst78000157, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def9}}
-// CHECK:STDOUT:       symbolic_constant78000127: {inst: inst78000154, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def10}}
-// CHECK:STDOUT:       symbolic_constant78000128: {inst: inst78000158, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def11}}
-// CHECK:STDOUT:       symbolic_constant78000129: {inst: inst7800015F, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def12}}
-// CHECK:STDOUT:       symbolic_constant7800012A: {inst: inst7800012C, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl8}}
-// CHECK:STDOUT:       symbolic_constant7800012B: {inst: inst7800012B, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant7800012C: {inst: inst7800012A, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant7800012D: {inst: inst78000088, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant7800012E: {inst: inst78000136, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant7800012F: {inst: inst78000129, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant78000130: {inst: inst78000137, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant78000131: {inst: inst78000087, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant78000132: {inst: inst78000094, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant78000133: {inst: inst78000137, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant78000134: {inst: inst78000094, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant78000135: {inst: inst78000094, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant78000136: {inst: inst78000087, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant78000137: {inst: inst78000137, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant78000138: {inst: inst78000129, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant78000139: {inst: inst78000136, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant7800013A: {inst: inst78000088, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant7800013B: {inst: inst7800012A, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant7800013C: {inst: inst7800012B, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant7800013D: {inst: inst7800012C, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl8}}
-// CHECK:STDOUT:       symbolic_constant7800013E: {inst: inst7800012F, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl9}}
-// CHECK:STDOUT:       symbolic_constant7800013F: {inst: inst78000132, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant78000140: {inst: inst78000131, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_def0}}
-// CHECK:STDOUT:       symbolic_constant78000141: {inst: inst78000132, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant78000142: {inst: inst78000186, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000143: {inst: inst78000187, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000144: {inst: inst78000188, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000145: {inst: inst78000189, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000146: {inst: inst78000189, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl11}}
-// CHECK:STDOUT:       symbolic_constant78000147: {inst: inst78000188, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl10}}
-// CHECK:STDOUT:       symbolic_constant78000148: {inst: inst7800018C, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000149: {inst: inst7800018C, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl12}}
-// CHECK:STDOUT:       symbolic_constant7800014A: {inst: inst7800018E, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800014B: {inst: inst7800018F, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800014C: {inst: inst7800018F, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant7800014D: {inst: inst78000190, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800014E: {inst: inst78000191, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800014F: {inst: inst7800018E, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_def0}}
-// CHECK:STDOUT:       symbolic_constant78000150: {inst: inst78000193, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000151: {inst: inst78000194, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000152: {inst: inst78000196, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000153: {inst: inst78000196, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl12}}
-// CHECK:STDOUT:       symbolic_constant78000154: {inst: inst78000190, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant78000155: {inst: inst78000197, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000156: {inst: inst78000199, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000157: {inst: inst78000199, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl9}}
-// CHECK:STDOUT:       symbolic_constant78000158: {inst: inst78000196, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl12}}
-// CHECK:STDOUT:       symbolic_constant78000159: {inst: inst78000191, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl11}}
-// CHECK:STDOUT:       symbolic_constant7800015A: {inst: inst7800019B, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800015B: {inst: inst7800019B, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl10}}
-// CHECK:STDOUT:       symbolic_constant7800015C: {inst: inst78000199, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl9}}
-// CHECK:STDOUT:       symbolic_constant7800015D: {inst: inst78000197, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl8}}
-// CHECK:STDOUT:       symbolic_constant7800015E: {inst: inst78000188, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant7800015F: {inst: inst78000187, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant78000160: {inst: inst78000186, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant78000161: {inst: inst7800012A, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant78000162: {inst: inst78000129, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant78000163: {inst: inst78000088, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant78000164: {inst: inst78000087, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant78000165: {inst: inst78000186, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant78000166: {inst: inst78000129, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant78000167: {inst: inst78000087, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant78000168: {inst: inst7800019B, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl10}}
-// CHECK:STDOUT:       symbolic_constant78000169: {inst: inst78000188, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant7800016A: {inst: inst78000191, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl11}}
-// CHECK:STDOUT:       symbolic_constant7800016B: {inst: inst78000197, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl8}}
-// CHECK:STDOUT:       symbolic_constant7800016C: {inst: inst78000087, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant7800016D: {inst: inst78000088, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant7800016E: {inst: inst78000129, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant7800016F: {inst: inst7800012A, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant78000170: {inst: inst78000186, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant78000171: {inst: inst78000187, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant78000172: {inst: inst78000188, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant78000173: {inst: inst78000190, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant78000174: {inst: inst78000197, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl8}}
-// CHECK:STDOUT:       symbolic_constant78000175: {inst: inst78000199, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl9}}
-// CHECK:STDOUT:       symbolic_constant78000176: {inst: inst7800019B, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl10}}
-// CHECK:STDOUT:       symbolic_constant78000177: {inst: inst78000191, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl11}}
-// CHECK:STDOUT:       symbolic_constant78000178: {inst: inst78000196, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl12}}
-// CHECK:STDOUT:       symbolic_constant78000179: {inst: inst780001B4, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800017A: {inst: inst780001B5, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800017B: {inst: inst780001B6, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800017C: {inst: inst780001B7, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800017D: {inst: inst780001B8, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800017E: {inst: inst780001B9, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800017F: {inst: inst780001BA, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000180: {inst: inst780001BB, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000181: {inst: inst780001BC, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000182: {inst: inst780001BD, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000183: {inst: inst780001BE, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000184: {inst: inst780001BF, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000185: {inst: inst780001BF, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def18}}
-// CHECK:STDOUT:       symbolic_constant78000186: {inst: inst780001B8, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def17}}
-// CHECK:STDOUT:       symbolic_constant78000187: {inst: inst780001B4, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def16}}
-// CHECK:STDOUT:       symbolic_constant78000188: {inst: inst780001B7, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def15}}
-// CHECK:STDOUT:       symbolic_constant78000189: {inst: inst780001B5, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def14}}
-// CHECK:STDOUT:       symbolic_constant7800018A: {inst: inst780001C0, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant7800018B: {inst: inst780001C0, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def13}}
-// CHECK:STDOUT:       symbolic_constant7800018C: {inst: inst7800015F, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def12}}
-// CHECK:STDOUT:       symbolic_constant7800018D: {inst: inst78000158, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def11}}
-// CHECK:STDOUT:       symbolic_constant7800018E: {inst: inst78000154, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def10}}
-// CHECK:STDOUT:       symbolic_constant7800018F: {inst: inst78000157, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def9}}
-// CHECK:STDOUT:       symbolic_constant78000190: {inst: inst78000155, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def8}}
-// CHECK:STDOUT:       symbolic_constant78000191: {inst: inst78000160, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def7}}
-// CHECK:STDOUT:       symbolic_constant78000192: {inst: inst780000B9, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def6}}
-// CHECK:STDOUT:       symbolic_constant78000193: {inst: inst780000B2, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def5}}
-// CHECK:STDOUT:       symbolic_constant78000194: {inst: inst780000AE, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def4}}
-// CHECK:STDOUT:       symbolic_constant78000195: {inst: inst780000B1, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def3}}
-// CHECK:STDOUT:       symbolic_constant78000196: {inst: inst780000AF, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def2}}
-// CHECK:STDOUT:       symbolic_constant78000197: {inst: inst780000BA, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant78000198: {inst: inst780001C1, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant78000199: {inst: inst780001C1, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def0}}
-// CHECK:STDOUT:       symbolic_constant7800019A: {inst: inst780001C1, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def0}}
-// CHECK:STDOUT:       symbolic_constant7800019B: {inst: inst780000BA, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant78000120: {inst: inst780000BA, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant78000121: {inst: inst78000161, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000122: {inst: inst78000161, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def0}}
+// CHECK:STDOUT:       symbolic_constant78000123: {inst: inst78000161, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def0}}
+// CHECK:STDOUT:       symbolic_constant78000124: {inst: inst780000BA, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant78000125: {inst: inst780000AF, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def2}}
+// CHECK:STDOUT:       symbolic_constant78000126: {inst: inst780000B1, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def3}}
+// CHECK:STDOUT:       symbolic_constant78000127: {inst: inst780000AE, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def4}}
+// CHECK:STDOUT:       symbolic_constant78000128: {inst: inst780000B2, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def5}}
+// CHECK:STDOUT:       symbolic_constant78000129: {inst: inst780000B9, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def6}}
+// CHECK:STDOUT:       symbolic_constant7800012A: {inst: inst78000160, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def7}}
+// CHECK:STDOUT:       symbolic_constant7800012B: {inst: inst78000155, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def8}}
+// CHECK:STDOUT:       symbolic_constant7800012C: {inst: inst78000157, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def9}}
+// CHECK:STDOUT:       symbolic_constant7800012D: {inst: inst78000154, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def10}}
+// CHECK:STDOUT:       symbolic_constant7800012E: {inst: inst78000158, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def11}}
+// CHECK:STDOUT:       symbolic_constant7800012F: {inst: inst7800015F, kind: checked, attached: {generic: generic78000008, index: generic_inst_in_def12}}
+// CHECK:STDOUT:       symbolic_constant78000130: {inst: inst7800012C, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl8}}
+// CHECK:STDOUT:       symbolic_constant78000131: {inst: inst7800012B, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant78000132: {inst: inst7800012A, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant78000133: {inst: inst78000088, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant78000134: {inst: inst78000136, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant78000135: {inst: inst78000129, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant78000136: {inst: inst78000137, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant78000137: {inst: inst78000087, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant78000138: {inst: inst78000094, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant78000139: {inst: inst78000137, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant7800013A: {inst: inst78000094, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant7800013B: {inst: inst78000094, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant7800013C: {inst: inst78000087, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant7800013D: {inst: inst78000137, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant7800013E: {inst: inst78000129, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant7800013F: {inst: inst78000136, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant78000140: {inst: inst78000088, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant78000141: {inst: inst7800012A, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant78000142: {inst: inst7800012B, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant78000143: {inst: inst7800012C, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl8}}
+// CHECK:STDOUT:       symbolic_constant78000144: {inst: inst7800012F, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_decl9}}
+// CHECK:STDOUT:       symbolic_constant78000145: {inst: inst78000132, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant78000146: {inst: inst78000131, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_def0}}
+// CHECK:STDOUT:       symbolic_constant78000147: {inst: inst78000132, kind: checked, attached: {generic: generic78000007, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant78000148: {inst: inst78000186, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000149: {inst: inst78000187, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800014A: {inst: inst78000188, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800014B: {inst: inst78000189, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800014C: {inst: inst78000189, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl11}}
+// CHECK:STDOUT:       symbolic_constant7800014D: {inst: inst78000188, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl10}}
+// CHECK:STDOUT:       symbolic_constant7800014E: {inst: inst7800018C, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800014F: {inst: inst7800018C, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl12}}
+// CHECK:STDOUT:       symbolic_constant78000150: {inst: inst7800018E, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000151: {inst: inst7800018F, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000152: {inst: inst7800018F, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant78000153: {inst: inst78000190, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000154: {inst: inst78000191, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000155: {inst: inst7800018E, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_def0}}
+// CHECK:STDOUT:       symbolic_constant78000156: {inst: inst78000193, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000157: {inst: inst78000194, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000158: {inst: inst78000196, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000159: {inst: inst78000196, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl12}}
+// CHECK:STDOUT:       symbolic_constant7800015A: {inst: inst78000190, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant7800015B: {inst: inst78000197, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800015C: {inst: inst78000199, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800015D: {inst: inst78000199, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl9}}
+// CHECK:STDOUT:       symbolic_constant7800015E: {inst: inst78000196, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl12}}
+// CHECK:STDOUT:       symbolic_constant7800015F: {inst: inst78000191, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl11}}
+// CHECK:STDOUT:       symbolic_constant78000160: {inst: inst7800019B, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000161: {inst: inst7800019B, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl10}}
+// CHECK:STDOUT:       symbolic_constant78000162: {inst: inst78000199, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl9}}
+// CHECK:STDOUT:       symbolic_constant78000163: {inst: inst78000197, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl8}}
+// CHECK:STDOUT:       symbolic_constant78000164: {inst: inst78000188, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant78000165: {inst: inst78000187, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant78000166: {inst: inst78000186, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant78000167: {inst: inst7800012A, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant78000168: {inst: inst78000129, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant78000169: {inst: inst78000088, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant7800016A: {inst: inst78000087, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant7800016B: {inst: inst78000186, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant7800016C: {inst: inst78000129, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant7800016D: {inst: inst78000087, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant7800016E: {inst: inst7800019B, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl10}}
+// CHECK:STDOUT:       symbolic_constant7800016F: {inst: inst78000188, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant78000170: {inst: inst78000191, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl11}}
+// CHECK:STDOUT:       symbolic_constant78000171: {inst: inst78000197, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl8}}
+// CHECK:STDOUT:       symbolic_constant78000172: {inst: inst78000087, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant78000173: {inst: inst78000088, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant78000174: {inst: inst78000129, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant78000175: {inst: inst7800012A, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant78000176: {inst: inst78000186, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant78000177: {inst: inst78000187, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant78000178: {inst: inst78000188, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant78000179: {inst: inst78000190, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant7800017A: {inst: inst78000197, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl8}}
+// CHECK:STDOUT:       symbolic_constant7800017B: {inst: inst78000199, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl9}}
+// CHECK:STDOUT:       symbolic_constant7800017C: {inst: inst7800019B, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl10}}
+// CHECK:STDOUT:       symbolic_constant7800017D: {inst: inst78000191, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl11}}
+// CHECK:STDOUT:       symbolic_constant7800017E: {inst: inst78000196, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_decl12}}
+// CHECK:STDOUT:       symbolic_constant7800017F: {inst: inst780001B4, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000180: {inst: inst780001B5, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000181: {inst: inst780001B6, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000182: {inst: inst780001B7, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000183: {inst: inst780001B8, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000184: {inst: inst780001B9, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000185: {inst: inst780001BA, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000186: {inst: inst780001BB, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000187: {inst: inst780001BC, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000188: {inst: inst780001BD, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000189: {inst: inst780001BE, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800018A: {inst: inst780001BF, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800018B: {inst: inst780001BF, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def18}}
+// CHECK:STDOUT:       symbolic_constant7800018C: {inst: inst780001B8, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def17}}
+// CHECK:STDOUT:       symbolic_constant7800018D: {inst: inst780001B4, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def16}}
+// CHECK:STDOUT:       symbolic_constant7800018E: {inst: inst780001B7, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def15}}
+// CHECK:STDOUT:       symbolic_constant7800018F: {inst: inst780001B5, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def14}}
+// CHECK:STDOUT:       symbolic_constant78000190: {inst: inst780001C0, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant78000191: {inst: inst780001C0, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def13}}
+// CHECK:STDOUT:       symbolic_constant78000192: {inst: inst7800015F, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def12}}
+// CHECK:STDOUT:       symbolic_constant78000193: {inst: inst78000158, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def11}}
+// CHECK:STDOUT:       symbolic_constant78000194: {inst: inst78000154, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def10}}
+// CHECK:STDOUT:       symbolic_constant78000195: {inst: inst78000157, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def9}}
+// CHECK:STDOUT:       symbolic_constant78000196: {inst: inst78000155, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def8}}
+// CHECK:STDOUT:       symbolic_constant78000197: {inst: inst78000160, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def7}}
+// CHECK:STDOUT:       symbolic_constant78000198: {inst: inst780000B9, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def6}}
+// CHECK:STDOUT:       symbolic_constant78000199: {inst: inst780000B2, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def5}}
+// CHECK:STDOUT:       symbolic_constant7800019A: {inst: inst780000AE, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def4}}
+// CHECK:STDOUT:       symbolic_constant7800019B: {inst: inst780000B1, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def3}}
 // CHECK:STDOUT:       symbolic_constant7800019C: {inst: inst780000AF, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def2}}
-// CHECK:STDOUT:       symbolic_constant7800019D: {inst: inst780000B1, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def3}}
-// CHECK:STDOUT:       symbolic_constant7800019E: {inst: inst780000AE, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def4}}
-// CHECK:STDOUT:       symbolic_constant7800019F: {inst: inst780000B2, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def5}}
-// CHECK:STDOUT:       symbolic_constant780001A0: {inst: inst780000B9, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def6}}
-// CHECK:STDOUT:       symbolic_constant780001A1: {inst: inst78000160, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def7}}
-// CHECK:STDOUT:       symbolic_constant780001A2: {inst: inst78000155, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def8}}
-// CHECK:STDOUT:       symbolic_constant780001A3: {inst: inst78000157, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def9}}
-// CHECK:STDOUT:       symbolic_constant780001A4: {inst: inst78000154, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def10}}
-// CHECK:STDOUT:       symbolic_constant780001A5: {inst: inst78000158, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def11}}
-// CHECK:STDOUT:       symbolic_constant780001A6: {inst: inst7800015F, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def12}}
-// CHECK:STDOUT:       symbolic_constant780001A7: {inst: inst780001C0, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def13}}
-// CHECK:STDOUT:       symbolic_constant780001A8: {inst: inst780001B5, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def14}}
-// CHECK:STDOUT:       symbolic_constant780001A9: {inst: inst780001B7, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def15}}
-// CHECK:STDOUT:       symbolic_constant780001AA: {inst: inst780001B4, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def16}}
-// CHECK:STDOUT:       symbolic_constant780001AB: {inst: inst780001B8, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def17}}
-// CHECK:STDOUT:       symbolic_constant780001AC: {inst: inst780001BF, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def18}}
-// CHECK:STDOUT:       symbolic_constant780001AD: {inst: inst78000189, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl11}}
-// CHECK:STDOUT:       symbolic_constant780001AE: {inst: inst78000188, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl10}}
-// CHECK:STDOUT:       symbolic_constant780001AF: {inst: inst78000187, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl9}}
-// CHECK:STDOUT:       symbolic_constant780001B0: {inst: inst7800012A, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl8}}
-// CHECK:STDOUT:       symbolic_constant780001B1: {inst: inst78000088, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant780001B2: {inst: inst78000193, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant780001B3: {inst: inst78000186, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant780001B4: {inst: inst78000194, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant780001B5: {inst: inst78000129, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant780001B6: {inst: inst78000137, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant780001B7: {inst: inst78000087, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant780001B8: {inst: inst78000094, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant780001B9: {inst: inst78000194, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant780001BA: {inst: inst78000137, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant780001BB: {inst: inst78000094, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl0}}
-// CHECK:STDOUT:       symbolic_constant780001BC: {inst: inst78000094, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant7800019D: {inst: inst780000BA, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant7800019E: {inst: inst780001C1, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant7800019F: {inst: inst780001C1, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def0}}
+// CHECK:STDOUT:       symbolic_constant780001A0: {inst: inst780001C1, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def0}}
+// CHECK:STDOUT:       symbolic_constant780001A1: {inst: inst780000BA, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant780001A2: {inst: inst780000AF, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def2}}
+// CHECK:STDOUT:       symbolic_constant780001A3: {inst: inst780000B1, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def3}}
+// CHECK:STDOUT:       symbolic_constant780001A4: {inst: inst780000AE, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def4}}
+// CHECK:STDOUT:       symbolic_constant780001A5: {inst: inst780000B2, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def5}}
+// CHECK:STDOUT:       symbolic_constant780001A6: {inst: inst780000B9, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def6}}
+// CHECK:STDOUT:       symbolic_constant780001A7: {inst: inst78000160, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def7}}
+// CHECK:STDOUT:       symbolic_constant780001A8: {inst: inst78000155, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def8}}
+// CHECK:STDOUT:       symbolic_constant780001A9: {inst: inst78000157, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def9}}
+// CHECK:STDOUT:       symbolic_constant780001AA: {inst: inst78000154, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def10}}
+// CHECK:STDOUT:       symbolic_constant780001AB: {inst: inst78000158, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def11}}
+// CHECK:STDOUT:       symbolic_constant780001AC: {inst: inst7800015F, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def12}}
+// CHECK:STDOUT:       symbolic_constant780001AD: {inst: inst780001C0, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def13}}
+// CHECK:STDOUT:       symbolic_constant780001AE: {inst: inst780001B5, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def14}}
+// CHECK:STDOUT:       symbolic_constant780001AF: {inst: inst780001B7, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def15}}
+// CHECK:STDOUT:       symbolic_constant780001B0: {inst: inst780001B4, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def16}}
+// CHECK:STDOUT:       symbolic_constant780001B1: {inst: inst780001B8, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def17}}
+// CHECK:STDOUT:       symbolic_constant780001B2: {inst: inst780001BF, kind: checked, attached: {generic: generic7800000A, index: generic_inst_in_def18}}
+// CHECK:STDOUT:       symbolic_constant780001B3: {inst: inst78000189, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl11}}
+// CHECK:STDOUT:       symbolic_constant780001B4: {inst: inst78000188, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl10}}
+// CHECK:STDOUT:       symbolic_constant780001B5: {inst: inst78000187, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl9}}
+// CHECK:STDOUT:       symbolic_constant780001B6: {inst: inst7800012A, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl8}}
+// CHECK:STDOUT:       symbolic_constant780001B7: {inst: inst78000088, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant780001B8: {inst: inst78000193, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant780001B9: {inst: inst78000186, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant780001BA: {inst: inst78000194, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant780001BB: {inst: inst78000129, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant780001BC: {inst: inst78000137, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl2}}
 // CHECK:STDOUT:       symbolic_constant780001BD: {inst: inst78000087, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl1}}
-// CHECK:STDOUT:       symbolic_constant780001BE: {inst: inst78000137, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl2}}
-// CHECK:STDOUT:       symbolic_constant780001BF: {inst: inst78000129, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl3}}
-// CHECK:STDOUT:       symbolic_constant780001C0: {inst: inst78000194, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant780001C1: {inst: inst78000186, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl5}}
-// CHECK:STDOUT:       symbolic_constant780001C2: {inst: inst78000193, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl6}}
-// CHECK:STDOUT:       symbolic_constant780001C3: {inst: inst78000088, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl7}}
-// CHECK:STDOUT:       symbolic_constant780001C4: {inst: inst7800012A, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl8}}
-// CHECK:STDOUT:       symbolic_constant780001C5: {inst: inst78000187, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl9}}
-// CHECK:STDOUT:       symbolic_constant780001C6: {inst: inst78000188, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl10}}
-// CHECK:STDOUT:       symbolic_constant780001C7: {inst: inst78000189, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl11}}
-// CHECK:STDOUT:       symbolic_constant780001C8: {inst: inst7800018C, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl12}}
-// CHECK:STDOUT:       symbolic_constant780001C9: {inst: inst7800018F, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant780001CA: {inst: inst7800018E, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_def0}}
-// CHECK:STDOUT:       symbolic_constant780001CB: {inst: inst7800018F, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_def1}}
-// CHECK:STDOUT:       symbolic_constant780001CC: {inst: inst780001EF, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780001CD: {inst: inst780000EF, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl4}}
-// CHECK:STDOUT:       symbolic_constant780001CE: {inst: inst780001F0, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780001CF: {inst: inst780001F1, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780001D0: {inst: inst780001F2, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780001D1: {inst: inst780001F3, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780001D2: {inst: inst780001F5, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780001D3: {inst: inst780001EF, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def2}}
-// CHECK:STDOUT:       symbolic_constant780001D4: {inst: inst780001F0, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def3}}
-// CHECK:STDOUT:       symbolic_constant780001D5: {inst: inst780001F1, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def4}}
-// CHECK:STDOUT:       symbolic_constant780001D6: {inst: inst780001F3, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def5}}
-// CHECK:STDOUT:       symbolic_constant780001D7: {inst: inst780001F5, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def6}}
-// CHECK:STDOUT:       symbolic_constant780001D8: {inst: inst78000203, kind: checked, attached: null}
-// CHECK:STDOUT:       symbolic_constant780001D9: {inst: inst78000203, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def7}}
+// CHECK:STDOUT:       symbolic_constant780001BE: {inst: inst78000094, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant780001BF: {inst: inst78000194, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant780001C0: {inst: inst78000137, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant780001C1: {inst: inst78000094, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant780001C2: {inst: inst78000094, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl0}}
+// CHECK:STDOUT:       symbolic_constant780001C3: {inst: inst78000087, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl1}}
+// CHECK:STDOUT:       symbolic_constant780001C4: {inst: inst78000137, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl2}}
+// CHECK:STDOUT:       symbolic_constant780001C5: {inst: inst78000129, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl3}}
+// CHECK:STDOUT:       symbolic_constant780001C6: {inst: inst78000194, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant780001C7: {inst: inst78000186, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl5}}
+// CHECK:STDOUT:       symbolic_constant780001C8: {inst: inst78000193, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl6}}
+// CHECK:STDOUT:       symbolic_constant780001C9: {inst: inst78000088, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl7}}
+// CHECK:STDOUT:       symbolic_constant780001CA: {inst: inst7800012A, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl8}}
+// CHECK:STDOUT:       symbolic_constant780001CB: {inst: inst78000187, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl9}}
+// CHECK:STDOUT:       symbolic_constant780001CC: {inst: inst78000188, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl10}}
+// CHECK:STDOUT:       symbolic_constant780001CD: {inst: inst78000189, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl11}}
+// CHECK:STDOUT:       symbolic_constant780001CE: {inst: inst7800018C, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_decl12}}
+// CHECK:STDOUT:       symbolic_constant780001CF: {inst: inst7800018F, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant780001D0: {inst: inst7800018E, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_def0}}
+// CHECK:STDOUT:       symbolic_constant780001D1: {inst: inst7800018F, kind: checked, attached: {generic: generic78000009, index: generic_inst_in_def1}}
+// CHECK:STDOUT:       symbolic_constant780001D2: {inst: inst780001EF, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780001D3: {inst: inst780000EF, kind: checked, attached: {generic: generic78000005, index: generic_inst_in_decl4}}
+// CHECK:STDOUT:       symbolic_constant780001D4: {inst: inst780001F0, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780001D5: {inst: inst780001F1, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780001D6: {inst: inst780001F2, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780001D7: {inst: inst780001F3, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780001D8: {inst: inst780001F5, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780001D9: {inst: inst780001EF, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def2}}
+// CHECK:STDOUT:       symbolic_constant780001DA: {inst: inst780001F0, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def3}}
+// CHECK:STDOUT:       symbolic_constant780001DB: {inst: inst780001F1, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def4}}
+// CHECK:STDOUT:       symbolic_constant780001DC: {inst: inst780001F3, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def5}}
+// CHECK:STDOUT:       symbolic_constant780001DD: {inst: inst780001F5, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def6}}
+// CHECK:STDOUT:       symbolic_constant780001DE: {inst: inst78000203, kind: checked, attached: null}
+// CHECK:STDOUT:       symbolic_constant780001DF: {inst: inst78000203, kind: checked, attached: {generic: generic78000000, index: generic_inst_in_def7}}
 // CHECK:STDOUT:   inst_blocks:
 // CHECK:STDOUT:     inst_block_empty: {}
 // CHECK:STDOUT:     exports:

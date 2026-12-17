@@ -78,32 +78,185 @@ void FUnsupported() {
 }
 ''';
 
-// --- fail_todo_generic_class_method_call.carbon
+// --- generic_class_method_call.carbon
 library "[[@TEST_NAME]]";
 import Cpp;
 
 class ClassWithMethod(T: type) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_method_call.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   fn M(unused ref self) {}
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: semantics TODO:
-  // CHECK:STDERR:        ·      ┃        `support exporting member functions of parameterized classes`
-  // CHECK:STDERR:        ·      ┃        [SemanticsTodo]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   fn M(unused ref self) {}
 }
 
 inline Cpp '''
 void FMethodCall() {
   Carbon::ClassWithMethod<int> c;
-  // CHECK:STDERR:        ╭─┤ fail_todo_generic_class_method_call.carbon:[[@LINE+7]]:5
-  // CHECK:STDERR: ->     │   c.M();
-  // CHECK:STDERR:        ·   ━ ┳
-  // CHECK:STDERR:        ·     ┗━━┫ error: no member named 'M' in 'Carbon::Main::ClassWithMethod<int>'
-  // CHECK:STDERR:        ·        ┃        [CppInteropParseError]
+  c.M();
+}
+''';
+
+// --- generic_class_method_with_generic_return.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {}
+
+class C(T: type) {
+  fn Make() -> C(T) {
+    return {};
+  }
+}
+
+inline Cpp '''
+void F() {
+  Carbon::C<Carbon::A>::Make();
+}
+''';
+
+// --- generic_class_multiple_specializations_distinct_methods.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {}
+class B {}
+
+class C(T: type) {
+  fn F(unused ref self) {}
+  fn G(unused ref self) {}
+}
+
+inline Cpp '''
+void F() {
+  Carbon::C<Carbon::A> a;
+  a.F();
+  Carbon::C<Carbon::B> b;
+  b.G();
+}
+''';
+
+// --- generic_class_multiple_specializations_same_method.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {
+  var n: i32;
+  impl as Core.Copy {
+    fn Op(self) -> Self {
+      return {.n = self.n};
+    }
+  }
+}
+
+class C(T: Core.Copy) {
+  var x: T;
+  fn Get(self) -> T {
+    return self.x;
+  }
+  fn Set(ref self, v: T) {
+    self.x = v;
+  }
+}
+
+inline Cpp '''
+void F() {
+  Carbon::C<int> a;
+  a.Set(1);
+  int x = a.Get();
+  (void)x;
+
+  Carbon::C<Carbon::A> b;
+  Carbon::A v;
+  v.n = 2;
+  b.Set(v);
+  Carbon::A r = b.Get();
+  (void)r;
+}
+''';
+
+// --- generic_class_multiple_specializations_static_method.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {}
+class B {}
+
+class C(T: type) {
+  fn Make() -> C(T) {
+    return {};
+  }
+}
+
+inline Cpp '''
+void F() {
+  Carbon::C<Carbon::A> a = Carbon::C<Carbon::A>::Make();
+  Carbon::C<Carbon::B> b = Carbon::C<Carbon::B>::Make();
+  (void)a;
+  (void)b;
+}
+''';
+
+// --- generic_class_with_generic_member_alias.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {}
+class B {}
+
+class C(T: type) {
+  alias Elem = T;
+}
+
+inline Cpp '''
+void F() {
+  Carbon::C<Carbon::A>::Elem a = Carbon::A();
+  Carbon::C<Carbon::B>::Elem b = Carbon::B();
+  (void)a;
+  (void)b;
+}
+''';
+
+// --- fail_nested_generic_class_in_generic_class.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {}
+
+class C(T: type) {
+  class N(U: type) {}
+}
+
+inline Cpp '''
+void F() {
+  // CHECK:STDERR:        ╭─┤ fail_nested_generic_class_in_generic_class.carbon:[[@LINE+32]]:25
+  // CHECK:STDERR: ->     │   Carbon::C<Carbon::A>::N<Carbon::A> n;
+  // CHECK:STDERR:        ·                         ┳
+  // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━┛
+  // CHECK:STDERR:        · ┃ error: semantics TODO: `interop with generic class nested in generic scope`
+  // CHECK:STDERR:        · ┃        [SemanticsTodo]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  c.M();
+  // CHECK:STDERR:        ╭─┤ fail_nested_generic_class_in_generic_class.carbon:[[@LINE+24]]:25
+  // CHECK:STDERR: ->     │   Carbon::C<Carbon::A>::N<Carbon::A> n;
+  // CHECK:STDERR:        ·                         ┳
+  // CHECK:STDERR:        ·                         ┗━━┫ error: no member named 'N' in
+  // CHECK:STDERR:        ·                            ┃        'Carbon::Main::C<Carbon::Main::A>'
+  // CHECK:STDERR:        ·                            ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_nested_generic_class_in_generic_class.carbon:[[@LINE+16]]:36
+  // CHECK:STDERR: ->     │   Carbon::C<Carbon::A>::N<Carbon::A> n;
+  // CHECK:STDERR:        ·                           ━━━━━━━━╸╻
+  // CHECK:STDERR:        ·                                    ┗━━┫ error: expected '(' for function-style
+  // CHECK:STDERR:        ·                                       ┃        cast or type construction
+  // CHECK:STDERR:        ·                                       ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_nested_generic_class_in_generic_class.carbon:[[@LINE+8]]:38
+  // CHECK:STDERR: ->     │   Carbon::C<Carbon::A>::N<Carbon::A> n;
+  // CHECK:STDERR:        ·                                      ┳
+  // CHECK:STDERR:        ·                                      ┗━━┫ error: use of undeclared identifier
+  // CHECK:STDERR:        ·                                         ┃        'n'
+  // CHECK:STDERR:        ·                                         ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Carbon::C<Carbon::A>::N<Carbon::A> n;
 }
 ''';

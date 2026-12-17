@@ -117,6 +117,7 @@ At the end, it should be possible to:
 
 -   Run `carbon build program.carbon` with non-prelude `Core` imports, and get
     an executable program.
+
 -   Have Bazel rules that mix C++ code and Carbon code. For example:
 
     ```bazel

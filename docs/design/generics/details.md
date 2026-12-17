@@ -2943,16 +2943,20 @@ The `.Self` construct follows these rules:
 
     references to `.Self` are resolved to `X`. This allows you to use `.Self` as
     an interface parameter as in `X: I(.Self)`.
+
 -   `A where` introduces a checked generic binding `.Self: A` and a `.Foo`
 
     _designator_ for each
 
     member `Foo` of `A`.
+
 -   It's an error to reference `.Self` if it refers to more than one different
     thing or isn't a facet.
+
 -   You get the innermost, most-specific type for `.Self` if it is introduced
     twice in a scope. By the previous rule, it is only legal if they all refer
     to the same facet binding.
+
 -   `.Self` may not be on the left side of the `=` in a rewrite constraint.
 
 So in `X: A where ...` (where `X` is a checked binding), `.Self` is

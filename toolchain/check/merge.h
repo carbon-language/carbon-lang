@@ -81,7 +81,8 @@ struct DeclParams {
         first_param_node_id(base.first_param_node_id),
         last_param_node_id(base.last_param_node_id),
         implicit_param_patterns_id(base.implicit_param_patterns_id),
-        param_patterns_id(base.param_patterns_id) {}
+        param_patterns_id(base.param_patterns_id),
+        return_specifier_node_id(base.return_specifier_node_id) {}
 
   DeclParams(SemIR::LocId loc_id, Parse::NodeId first_param_node_id,
              Parse::NodeId last_param_node_id,
@@ -91,7 +92,8 @@ struct DeclParams {
         first_param_node_id(first_param_node_id),
         last_param_node_id(last_param_node_id),
         implicit_param_patterns_id(implicit_param_patterns_id),
-        param_patterns_id(param_patterns_id) {}
+        param_patterns_id(param_patterns_id),
+        return_specifier_node_id(Parse::NodeId::None) {}
 
   // The location of the declaration of the entity.
   SemIR::LocId loc_id;
@@ -108,6 +110,9 @@ struct DeclParams {
   // The explicit parameters of the entity. Can be `None` if there is no
   // explicit parameter list.
   SemIR::InstBlockId param_patterns_id;
+
+  // Parse tree node for the return specifier, if present. `None` otherwise.
+  Parse::NodeId return_specifier_node_id;
 };
 
 // Checks that the parameters in a redeclaration of an entity match the
@@ -125,6 +130,13 @@ inline auto CheckRedeclParamsMatch(Context& context,
                                 SemIR::SpecificId::None, /*diagnose=*/true,
                                 /*check_syntax=*/true);
 }
+
+// Checks that the syntax for any return specifiers matches. If not, produces a
+// diagnostic if `diagnose` is true, and returns false.
+auto CheckRedeclReturnSyntaxMatches(Context& context,
+                                    const DeclParams& new_entity,
+                                    const DeclParams& prev_entity,
+                                    bool diagnose) -> bool;
 
 // Provides type traits and data for merging redeclarations.
 template <typename EntityT>

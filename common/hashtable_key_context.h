@@ -6,6 +6,8 @@
 #define CARBON_COMMON_HASHTABLE_KEY_CONTEXT_H_
 
 #include <concepts>
+#include <cstddef>
+#include <cstdint>
 
 #include "common/hashing.h"
 #include "llvm/ADT/APFloat.h"
@@ -251,7 +253,8 @@ inline auto HashtableEq(const LeftT& lhs, const RightT& rhs) -> bool {
 }
 
 template <typename AnyKeyT>
-auto DefaultKeyContext::HashKey(const AnyKeyT& key) const -> HashCode {
+[[clang::always_inline]] auto DefaultKeyContext::HashKey(
+    const AnyKeyT& key) const -> HashCode {
   return HashValue(key);
 }
 
@@ -263,8 +266,8 @@ auto DefaultKeyContext::KeyEq(const AnyKeyT& lhs_key,
 
 template <typename DerivedT>
 template <typename AnyKeyT>
-auto TranslatingKeyContext<DerivedT>::HashKey(const AnyKeyT& key) const
-    -> HashCode {
+[[clang::always_inline]] auto TranslatingKeyContext<DerivedT>::HashKey(
+    const AnyKeyT& key) const -> HashCode {
   const DerivedT& self = *static_cast<const DerivedT*>(this);
   if constexpr (requires { self.TranslateKey(key); }) {
     return HashValue(self.TranslateKey(key));
