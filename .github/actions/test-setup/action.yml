@@ -39,11 +39,10 @@ runs:
           has_cpp_files:
             - '{**/*.cpp,**/*.h}'
 
-    # Disable uploads when the remote cache is read-only.
+    # Disable uploads when the remote cache is read-only (no key provided).
     - name: Set up remote cache access (read-only)
       if:
-        steps.filter.outputs.has_code == 'true' && github.event_name ==
-        'pull_request'
+        steps.filter.outputs.has_code == 'true' && inputs.remote_cache_key == ''
       shell: bash
       run: |
         echo "remote_cache_upload=--remote_upload_local_results=false" \
@@ -52,8 +51,7 @@ runs:
     # Provide a cache key when the remote cache is read-write.
     - name: Set up remote cache access (read-write)
       if:
-        steps.filter.outputs.has_code == 'true' && github.event_name !=
-        'pull_request'
+        steps.filter.outputs.has_code == 'true' && inputs.remote_cache_key != ''
       shell: bash
       env:
         REMOTE_CACHE_KEY: ${{ inputs.remote_cache_key }}

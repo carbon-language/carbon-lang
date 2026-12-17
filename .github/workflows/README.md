@@ -39,3 +39,14 @@ on:
   push:
     branches: [action-test]
 ```
+
+## Remote build cache
+
+`tests.yaml` writes to the shared GCS Bazel remote build cache on `push`,
+`merge_group`, and `pull_request` runs whose head branch is in this repository
+(excluding Dependabot). Fork PRs only have read-only cache access.
+
+When opening a pull request that triggers a large rebuild (such as an LLVM
+roll), maintainers can push the PR branch directly to
+`carbon-language/carbon-lang` rather than a fork so the first PR build warms the
+remote cache for subsequent PR revisions and the merge queue.
