@@ -5,6 +5,9 @@
 #ifndef CARBON_TOOLCHAIN_PARSE_NODE_IDS_H_
 #define CARBON_TOOLCHAIN_PARSE_NODE_IDS_H_
 
+#include <algorithm>
+#include <array>
+
 #include "toolchain/base/index_base.h"
 #include "toolchain/lex/token_index.h"
 #include "toolchain/parse/node_category.h"
@@ -128,23 +131,52 @@ template <typename T>
 concept IsTypedNode = requires {
   { T::Kind } -> IsNodeKind;
 };
+
+template <typename T>
+inline constexpr bool IsNodeIdForKind = false;
+template <const NodeKind& K>
+inline constexpr bool IsNodeIdForKind<NodeIdForKind<K>> = true;
+
+// Specialized below, after `NodeIdOneOf` is defined.
+template <typename T>
+inline constexpr bool IsNodeIdOneOf = false;
 }  // namespace Internal
 
-// NodeId with kind that matches one of the `T::Kind`s.
+// The node kinds that `T` can refer to, as a static array of
+// `NodeKind::RawEnumType`. `T` can be a typed node, `NodeIdForKind`, or
+// `NodeIdOneOf`.
+template <typename T>
+inline constexpr auto NodeIdKinds =
+    std::array<NodeKind::RawEnumType, 1>{T::Kind};
+
+namespace Internal {
+// Concatenates `NodeIdKinds` of each `T`.
 template <typename... T>
-  requires(sizeof...(T) >= 2 && (Internal::IsTypedNode<T> && ...))
+constexpr auto ConcatNodeIdKinds() {
+  std::array<NodeKind::RawEnumType, (NodeIdKinds<T>.size() + ...)> kinds = {};
+  auto* out = kinds.data();
+  ((out = std::copy(NodeIdKinds<T>.begin(), NodeIdKinds<T>.end(), out)), ...);
+  return kinds;
+}
+}  // namespace Internal
+
+// NodeId with kind that matches one of the `T::Kind`s. Each `T` may also be
+// another `NodeIdOneOf`, in which case all of its kinds are matched.
+template <typename... T>
+  requires(sizeof...(T) >= 2 &&
+           ((Internal::IsTypedNode<T> || Internal::IsNodeIdOneOf<T>) && ...))
 struct NodeIdOneOf : public NodeId {
  private:
-  // True if `OtherT` is one of `T`.
-  template <typename OtherT>
-  static constexpr bool Contains = (std::is_same<OtherT, T>{} || ...);
+  // True if `kind` is one of `NodeIdKinds<NodeIdOneOf>`.
+  static constexpr auto Contains(NodeKind::RawEnumType kind) -> bool {
+    const auto& kinds = NodeIdKinds<NodeIdOneOf>;
+    return std::find(kinds.begin(), kinds.end(), kind) != kinds.end();
+  }
 
-  // True if `NodeIdOneOf<SubsetT...>` is a subset of this `NodeIdOneOf`.
-  template <typename Unused>
-  static constexpr bool IsSubset = false;
-  template <typename... SubsetT>
-  static constexpr bool IsSubset<NodeIdOneOf<SubsetT...>> =
-      (Contains<SubsetT> && ...);
+  // True if every kind `OtherT` can refer to is one of this type's kinds.
+  template <typename OtherT>
+  static constexpr bool IsSubset = std::all_of(
+      NodeIdKinds<OtherT>.begin(), NodeIdKinds<OtherT>.end(), Contains);
 
   // Private to prevent accidental explicit construction from an untyped
   // NodeId.
@@ -157,17 +189,24 @@ struct NodeIdOneOf : public NodeId {
     return NodeIdOneOf(node_id);
   }
 
-  template <const NodeKind& Kind>
-    requires(Contains<NodeIdForKind<Kind>>)
-  explicit(false) NodeIdOneOf(NodeIdForKind<Kind> node_id) : NodeId(node_id) {}
-
-  template <typename OtherNodeIdOneOf>
-    requires(IsSubset<OtherNodeIdOneOf>)
-  explicit(false) NodeIdOneOf(OtherNodeIdOneOf node_id) : NodeId(node_id) {}
+  // Supports conversion from a `NodeIdForKind` or `NodeIdOneOf` that can only
+  // refer to kinds this can refer to.
+  template <typename OtherT>
+    requires((Internal::IsNodeIdForKind<OtherT> ||
+              Internal::IsNodeIdOneOf<OtherT>) &&
+             IsSubset<OtherT>)
+  explicit(false) NodeIdOneOf(OtherT node_id) : NodeId(node_id) {}
 
   explicit(false) constexpr NodeIdOneOf(NoneNodeId /*none*/)
       : NodeId(NoneIndex) {}
 };
+
+template <typename... T>
+inline constexpr bool Internal::IsNodeIdOneOf<NodeIdOneOf<T...>> = true;
+
+template <typename... T>
+inline constexpr auto NodeIdKinds<NodeIdOneOf<T...>> =
+    Internal::ConcatNodeIdKinds<T...>();
 
 using AnyClassDeclId =
     NodeIdOneOf<ClassDeclId, ClassDefinitionStartId,
