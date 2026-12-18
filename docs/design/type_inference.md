@@ -53,4 +53,4 @@ return types.
 ## References
 
 -   Proposal
-    [#851: auto keyword for vars](https://github.com/carbon-language/carbon-lang/pull/851)
+    [#851: auto keyword for vars](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000851-variable-type-inference.md)

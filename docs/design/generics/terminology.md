@@ -845,11 +845,11 @@ associated facet, or can define a relationship between multiple facets.
 
 ## References
 
--   [#447: Generics terminology](https://github.com/carbon-language/carbon-lang/pull/447)
--   [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/pull/731)
--   [#950: Generic details 6: remove facets](https://github.com/carbon-language/carbon-lang/pull/950)
--   [#1013: Generics: Set associated constants using where constraints](https://github.com/carbon-language/carbon-lang/pull/1013)
--   [#2138: Checked and template generic terminology](https://github.com/carbon-language/carbon-lang/pull/2138)
--   [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/pull/2360)
--   [#2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/pull/2760)
--   [#7254: Replace `:!` and `:?` with keywords and contextual defaults](https://github.com/carbon-language/carbon-lang/pull/7254)
+-   [#447: Generics terminology](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000447-generics-terminology.md)
+-   [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000731-generics-details-2-adapters-associated-types-parameterized-interfaces.md)
+-   [#950: Generic details 6: remove facets](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000950-generics-details-6-remove-facets.md)
+-   [#1013: Generics: Set associated constants using where constraints](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001013-generics-set-associated-constants-using-where-constraints.md)
+-   [#2138: Checked and template generic terminology](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002138-checked-and-template-generic-terminology.md)
+-   [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002360-types-are-values-of-type-type.md)
+-   [#2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002760-consistent-class-and-interface-syntax.md)
+-   [#7254: Replace `:!` and `:?` with keywords and contextual defaults](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007254-replace-and-with-keywords-and-contextual-defaults.md)

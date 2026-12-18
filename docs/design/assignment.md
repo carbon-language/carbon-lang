@@ -345,12 +345,12 @@ impl MyString as AddAssignWith(like MyString) {
 -   Leads issue
     [#451: Do we want variable-arity operators?](https://github.com/carbon-language/carbon-lang/issues/451)
 -   Proposal
-    [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257)
+    [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000257-initialization-of-memory-and-variables.md)
 -   Proposal
-    [#1083: Arithmetic](https://github.com/carbon-language/carbon-lang/pull/1083)
+    [#1083: Arithmetic](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001083-arithmetic-expressions.md)
 -   Proposal
-    [#1178: Rework operator interfaces](https://github.com/carbon-language/carbon-lang/pull/1178)
+    [#1178: Rework operator interfaces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001178-rework-operator-interfaces.md)
 -   Proposal
-    [#1191: Bitwise and shift operators](https://github.com/carbon-language/carbon-lang/pull/1191)
+    [#1191: Bitwise and shift operators](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001191-bitwise-and-shift-operators.md)
 -   Proposal
-    [#2511: Assignment statements](https://github.com/carbon-language/carbon-lang/pull/2511)
+    [#2511: Assignment statements](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002511-assignment-statements.md)

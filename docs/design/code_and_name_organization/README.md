@@ -1072,14 +1072,14 @@ files. This should be part of a larger testing plan.
 ## References
 
 -   Proposal
-    [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/pull/107)
+    [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000107-code-and-name-organization.md)
 -   Proposal
-    [#2550: Simplified package declaration for the main package](https://github.com/carbon-language/carbon-lang/pull/2550)
+    [#2550: Simplified package declaration for the main package](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002550-simplified-package-declaration-for-the-main-package.md)
 -   Proposal
-    [#3403: Change Main//default to an api file](https://github.com/carbon-language/carbon-lang/pull/3403)
+    [#3403: Change Main//default to an api file](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003403-change-main-default-to-an-api-file.md)
 -   Proposal
-    [#3453: Clarify name bindings in namespaces.](https://github.com/carbon-language/carbon-lang/pull/3407)
+    [#3453: Clarify name bindings in namespaces.](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003407-clarify-name-bindings-in-namespaces.md)
 -   Proposal
-    [#3927: More consistent package syntax](https://github.com/carbon-language/carbon-lang/pull/3927)
+    [#3927: More consistent package syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003927-more-consistent-package-syntax.md)
 -   Proposal
-    [#3938: Exporting imported names](https://github.com/carbon-language/carbon-lang/pull/3938)
+    [#3938: Exporting imported names](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003938-exporting-imported-names.md)

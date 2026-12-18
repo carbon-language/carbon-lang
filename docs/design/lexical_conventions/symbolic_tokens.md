@@ -114,32 +114,32 @@ source file:
 ## References
 
 -   Proposal
-    [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/pull/162)
+    [#162: Basic Syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000162-basic-syntax.md)
 -   Proposal
-    [#339: Add `var <type> <identifier> [ = <value> ];` syntax for variables](https://github.com/carbon-language/carbon-lang/pull/339)
+    [#339: Add `var <type> <identifier> [ = <value> ];` syntax for variables](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000339-var-statement.md)
 -   Proposal
-    [#438: Add statement syntax for function declarations](https://github.com/carbon-language/carbon-lang/pull/438)
+    [#438: Add statement syntax for function declarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000438-functions.md)
 -   Proposal
-    [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/pull/561)
+    [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md)
 -   Proposal
-    [#601: Operator tokens](https://github.com/carbon-language/carbon-lang/pull/601)
+    [#601: Operator tokens](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000601-operator-tokens.md)
 -   Proposal
-    [#676: `:!` generic syntax](https://github.com/carbon-language/carbon-lang/pull/676)
+    [#676: `:!` generic syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000676-generic-syntax.md)
 -   Proposal
-    [#702: Comparison operators](https://github.com/carbon-language/carbon-lang/pull/702)
+    [#702: Comparison operators](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000702-comparison-operators.md)
 -   Proposal
-    [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/pull/989)
+    [#989: Member access expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000989-member-access-expressions.md)
 -   Proposal
-    [#1083: Arithmetic expressions](https://github.com/carbon-language/carbon-lang/pull/1083)
+    [#1083: Arithmetic expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001083-arithmetic-expressions.md)
 -   Proposal
-    [#1191: Bitwise operators](https://github.com/carbon-language/carbon-lang/pull/1191)
+    [#1191: Bitwise operators](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001191-bitwise-and-shift-operators.md)
 -   Proposal
-    [#2188: Pattern matching syntax and semantics](https://github.com/carbon-language/carbon-lang/pull/2188)
+    [#2188: Pattern matching syntax and semantics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002188-pattern-matching-syntax-and-semantics.md)
 -   Proposal
-    [#2274: Subscript syntax and semantics](https://github.com/carbon-language/carbon-lang/pull/2274)
+    [#2274: Subscript syntax and semantics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002274-subscript-syntax-and-semantics.md)
 -   Proposal
-    [#2511: Assignment statements](https://github.com/carbon-language/carbon-lang/pull/2511)
+    [#2511: Assignment statements](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002511-assignment-statements.md)
 -   Proposal
-    [#2665: Semicolons terminate statements](https://github.com/carbon-language/carbon-lang/pull/2665)
+    [#2665: Semicolons terminate statements](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002665-semicolons-terminate-statements.md)
 -   Proposal
-    [#7254: Replace `:!` and `:?` with keywords and contextual defaults](https://github.com/carbon-language/carbon-lang/pull/7254)
+    [#7254: Replace `:!` and `:?` with keywords and contextual defaults](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007254-replace-and-with-keywords-and-contextual-defaults.md)

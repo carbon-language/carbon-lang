@@ -491,7 +491,7 @@ let lambda: auto = fn [self] { self.F(); };
 ```
 
 Note: Following
-[#3720](https://github.com/carbon-language/carbon-lang/pull/3720), an expression
+[#3720](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003720-member-binding-operators.md), an expression
 of the form `x.(F)`, where `F` is a function with a `self` or `ref self`
 parameter, produces a callable that holds the value of `x`, and does not hold
 the value of `F`. As a consequence, we can't support combining captures and
@@ -904,20 +904,20 @@ Other designs build upon basic function syntax to add advanced features:
 ## References
 
 -   Proposal
-    [#438: Add statement syntax for function declarations](https://github.com/carbon-language/carbon-lang/pull/438)
+    [#438: Add statement syntax for function declarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000438-functions.md)
 -   Proposal
-    [#826: Function return type inference](https://github.com/carbon-language/carbon-lang/pull/826)
+    [#826: Function return type inference](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000826-function-return-type-inference.md)
 -   Proposal
-    [#2022: Unused Pattern Bindings (Unused Function Parameters)](https://github.com/carbon-language/carbon-lang/pull/2022)
+    [#2022: Unused Pattern Bindings (Unused Function Parameters)](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002022-unused-pattern-bindings-unused-function-parameters.md)
 -   Proposal
-    [#2875: Functions, function types, and function calls](https://github.com/carbon-language/carbon-lang/pull/2875)
+    [#2875: Functions, function types, and function calls](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002875-functions-function-types-and-function-calls.md)
 -   Proposal
-    [#3762: Merging forward declarations](https://github.com/carbon-language/carbon-lang/pull/3762)
+    [#3762: Merging forward declarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003762-merging-forward-declarations.md)
 -   Proposal
-    [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/pull/3763)
+    [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003763-matching-redeclarations.md)
 -   Proposal
-    [#3848: Lambdas](https://github.com/carbon-language/carbon-lang/pull/3848)
+    [#3848: Lambdas](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003848-lambdas.md)
 -   Proposal
-    [#5434: `ref` parameters, arguments, returns and `val` returns](https://github.com/carbon-language/carbon-lang/pull/5434)
+    [#5434: `ref` parameters, arguments, returns and `val` returns](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p005434-ref-parameters-arguments-returns-and-val-returns.md)
 -   Proposal
-    [#7254: Replace `:!` and `:?` with keywords and contextual defaults](https://github.com/carbon-language/carbon-lang/pull/7254)
+    [#7254: Replace `:!` and `:?` with keywords and contextual defaults](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007254-replace-and-with-keywords-and-contextual-defaults.md)

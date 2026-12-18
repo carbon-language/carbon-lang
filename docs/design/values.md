@@ -608,7 +608,7 @@ _unformed_.
 
 **Future work:** More details on initialization and unformed objects should be
 added to the design from the proposal
-[#257](https://github.com/carbon-language/carbon-lang/pull/257), see
+[#257](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000257-initialization-of-memory-and-variables.md), see
 [#1993](https://github.com/carbon-language/carbon-lang/issues/1993). When added,
 it should be linked from here for the details on the initialization semantics
 specifically.

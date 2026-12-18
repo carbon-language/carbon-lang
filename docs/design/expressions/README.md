@@ -432,4 +432,4 @@ Other expression documents will list more references; this lists references not
 noted elsewhere.
 
 -   Proposal
-    [#555: Operator precedence](https://github.com/carbon-language/carbon-lang/pull/555).
+    [#555: Operator precedence](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000555-operator-precedence.md).

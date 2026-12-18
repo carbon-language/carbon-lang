@@ -101,4 +101,4 @@ will make decisions on future naming.
 ## References
 
 -   Proposal
-    [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/pull/861)
+    [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000861-naming-conventions.md)

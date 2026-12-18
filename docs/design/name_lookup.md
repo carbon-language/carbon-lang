@@ -85,10 +85,10 @@ This is aligned with the
 ## References
 
 -   Proposal
-    [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/pull/107)
+    [#107: Code and name organization](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000107-code-and-name-organization.md)
 -   Proposal
-    [#2287: Allow unqualified name lookup](https://github.com/carbon-language/carbon-lang/pull/2287)
+    [#2287: Allow unqualified name lookup](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002287-allow-unqualified-name-lookup.md)
 -   Proposal
-    [#2550: Simplified package declaration for the `Main` package](https://github.com/carbon-language/carbon-lang/pull/2550)
+    [#2550: Simplified package declaration for the `Main` package](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002550-simplified-package-declaration-for-the-main-package.md)
 -   Proposal
-    [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/pull/3763)
+    [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003763-matching-redeclarations.md)

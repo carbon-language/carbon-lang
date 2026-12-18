@@ -166,8 +166,8 @@ Raw identifiers:
 ## References
 
 -   Proposal
-    [#142: Unicode source files](https://github.com/carbon-language/carbon-lang/pull/142)
+    [#142: Unicode source files](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000142-unicode-source-files.md)
 -   Proposal
-    [#2015: Numeric type literal syntax](https://github.com/carbon-language/carbon-lang/pull/2015)
+    [#2015: Numeric type literal syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002015-numeric-type-literal-syntax.md)
 -   Proposal
-    [#3797: Raw identifier syntax](https://github.com/carbon-language/carbon-lang/pull/3797)
+    [#3797: Raw identifier syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003797-raw-identifier-syntax.md)

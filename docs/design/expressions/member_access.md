@@ -498,7 +498,7 @@ fn CallsDrawTemplate(c: Cowboy) {
 ```
 
 Since we have decided to forbid specialization of class templates, see
-[proposal #2200: Template generics](https://github.com/carbon-language/carbon-lang/pull/2200),
+[proposal #2200: Template generics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002200-template-generics.md),
 the compiler can assume the body of a templated class will be the same for all
 argument values:
 
@@ -1287,7 +1287,7 @@ impl __TypeOf_C_Static as Call(()) where .Result = i32 {
 
 Going back to `v.F()` and `r.F()`, after member binding the next step is to
 resolve the call. As described in
-[proposal #2875](https://github.com/carbon-language/carbon-lang/pull/2875), this
+[proposal #2875](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002875-functions-function-types-and-function-calls.md), this
 call is rewritten to an invocation of the `Op` method of the `Call(())`
 interface, using the implementations just defined. Note:
 
@@ -1791,17 +1791,17 @@ var n: i32 = 1 + X.Y;
 ## References
 
 -   Proposal
-    [#989: member access expressions](https://github.com/carbon-language/carbon-lang/pull/989)
+    [#989: member access expressions](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000989-member-access-expressions.md)
 -   [Question for leads: constrained template name lookup](https://github.com/carbon-language/carbon-lang/issues/949)
 -   Proposal
-    [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/pull/2360)
+    [#2360: Types are values of type `type`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002360-types-are-values-of-type-type.md)
 -   Proposal
-    [#2550: Simplified package declaration for the `Main` package](https://github.com/carbon-language/carbon-lang/pull/2550)
+    [#2550: Simplified package declaration for the `Main` package](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002550-simplified-package-declaration-for-the-main-package.md)
 -   Proposal
-    [#3720: Member binding operators](https://github.com/carbon-language/carbon-lang/pull/3720)
+    [#3720: Member binding operators](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003720-member-binding-operators.md)
 -   Proposal
-    [#5434: `ref` parameters, arguments, returns and `val` returns](https://github.com/carbon-language/carbon-lang/pull/5434)
+    [#5434: `ref` parameters, arguments, returns and `val` returns](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p005434-ref-parameters-arguments-returns-and-val-returns.md)
 -   Proposal
-    [#6395: Type completeness in extend](https://github.com/carbon-language/carbon-lang/pull/6395)
+    [#6395: Type completeness in extend](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006395-type-completeness-in-extend.md)
 -   Proposal
-    [#7697: Updates to member access](https://github.com/carbon-language/carbon-lang/pull/7697)
+    [#7697: Updates to member access](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007697-updates-to-member-access.md)

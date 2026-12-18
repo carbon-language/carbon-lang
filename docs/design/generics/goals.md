@@ -682,6 +682,6 @@ but it is not a goal for Carbon to support such an implementation strategy.
 
 Proposals:
 
--   [#24: Generics goals](https://github.com/carbon-language/carbon-lang/pull/24)
--   [#950: Generic details 6: remove facets](https://github.com/carbon-language/carbon-lang/pull/950)
--   [#2138: Checked and template generic terminology](https://github.com/carbon-language/carbon-lang/pull/2138)
+-   [#24: Generics goals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000024-generics-goals.md)
+-   [#950: Generic details 6: remove facets](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000950-generics-details-6-remove-facets.md)
+-   [#2138: Checked and template generic terminology](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002138-checked-and-template-generic-terminology.md)

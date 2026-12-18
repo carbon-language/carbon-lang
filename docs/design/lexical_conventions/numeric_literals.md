@@ -153,10 +153,10 @@ cases for the goal of not leaving room for a lower level language:
 ## References
 
 -   Proposal
-    [#143: Numeric literals](https://github.com/carbon-language/carbon-lang/pull/143)
+    [#143: Numeric literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000143-numeric-literals.md)
 -   Proposal
-    [#866: Allow ties in floating literals](https://github.com/carbon-language/carbon-lang/pull/866)
+    [#866: Allow ties in floating literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000866-allow-ties-in-floating-literals.md)
 -   Proposal
-    [#1983: Weaken digit separator placement rules](https://github.com/carbon-language/carbon-lang/pull/1983)
+    [#1983: Weaken digit separator placement rules](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001983-weaken-digit-separator-placement-rules.md)
 -   Proposal
-    [#6910: Support octal literals](https://github.com/carbon-language/carbon-lang/pull/6910)
+    [#6910: Support octal literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006910-support-octal-literals.md)

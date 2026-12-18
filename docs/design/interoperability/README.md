@@ -243,12 +243,12 @@ interoperability, though bits will be interpreted differently in each language.
 > References:
 >
 > -   Proposal
->     [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/pull/6710)
+>     [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006710-char-redesign.md)
 
 ## TODO: Advanced type mapping: pointers, references, and `const`
 
 > **TODO:** Incorporate proposal
-> [#6357: C++ Interop: Mapping pointer types](https://github.com/carbon-language/carbon-lang/pull/6357)
+> [#6357: C++ Interop: Mapping pointer types](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006357-c-interop-mapping-pointer-types.md)
 
 ## Bi-directional type mapping: standard library types
 
@@ -273,11 +273,11 @@ default until layout compatibility is established.
 > References:
 >
 > -   Proposal
->     [#6177: C++ Interop: Mapping `std::string_view` to `Core.Str`](https://github.com/carbon-language/carbon-lang/pull/6177)
+>     [#6177: C++ Interop: Mapping `std::string_view` to `Core.Str`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006177-c-interop-mapping-std-string-view-to-core-str.md)
 
 ## TODO: The operator interoperability model
 
 ## References
 
 -   Proposal
-    [#6358: C++ Interop: API importing and semantics](https://github.com/carbon-language/carbon-lang/pull/6358)
+    [#6358: C++ Interop: API importing and semantics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006358-c-interop-api-importing-and-semantics.md)

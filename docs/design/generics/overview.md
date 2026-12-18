@@ -699,10 +699,10 @@ impl Distance as MultipliableWith(like f64) ...
 
 ## References
 
--   [#524: Generics overview](https://github.com/carbon-language/carbon-lang/pull/524)
--   [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/pull/731)
--   [#818: Constraints for generics (generics details 3)](https://github.com/carbon-language/carbon-lang/pull/818)
--   [#920: Generic parameterized impls (details 5)](https://github.com/carbon-language/carbon-lang/pull/920)
--   [#950: Generic details 6: remove facets](https://github.com/carbon-language/carbon-lang/pull/950)
--   [#1013: Generics: Set associated constants using `where` constraints](https://github.com/carbon-language/carbon-lang/pull/1013)
--   [#1084: Generics details 9: forward declarations](https://github.com/carbon-language/carbon-lang/pull/1084)
+-   [#524: Generics overview](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000524-generics-overview.md)
+-   [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000731-generics-details-2-adapters-associated-types-parameterized-interfaces.md)
+-   [#818: Constraints for generics (generics details 3)](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000818-constraints-for-generics-generics-details-3.md)
+-   [#920: Generic parameterized impls (details 5)](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000920-generic-blanket-impls-details-5.md)
+-   [#950: Generic details 6: remove facets](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000950-generics-details-6-remove-facets.md)
+-   [#1013: Generics: Set associated constants using `where` constraints](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001013-generics-set-associated-constants-using-where-constraints.md)
+-   [#1084: Generics details 9: forward declarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001084-generics-details-9-forward-declarations.md)

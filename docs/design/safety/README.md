@@ -440,12 +440,12 @@ borrowed deeply.
 ## References
 
 -   Proposal
-    [#196: Language-level safety strategy](https://github.com/carbon-language/carbon-lang/pull/196)
+    [#196: Language-level safety strategy](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000196-language-level-safety-strategy.md)
 -   Proposal
-    [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257)
+    [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000257-initialization-of-memory-and-variables.md)
 -   Proposal
-    [#5914: Updating Carbon's safety strategy](https://github.com/carbon-language/carbon-lang/pull/5914)
+    [#5914: Updating Carbon's safety strategy](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p005914-updating-carbon-s-safety-strategy.md)
 -   (Pending) proposal
     [#7640: Reworking unformed state](https://github.com/carbon-language/carbon-lang/pull/7640)
 -   Proposal
-    [#8118: Memory safety intro](https://github.com/carbon-language/carbon-lang/pull/8118)
+    [#8118: Memory safety intro](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p008118-memory-safety-intro.md)

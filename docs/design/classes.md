@@ -676,7 +676,7 @@ valid.
 
 A data class has an unformed state if all its members do. Treatment of unformed
 state follows proposal
-[#257](https://github.com/carbon-language/carbon-lang/pull/257).
+[#257](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000257-initialization-of-memory-and-variables.md).
 
 Destruction is performed field-wise in reverse order.
 
@@ -1543,7 +1543,7 @@ Like for classes without inheritance, constructors for a derived class are
 ordinary functions that return an instance of the derived class. Generally
 constructor functions should return the constructed value without copying, as in
 proposal
-[#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257).
+[#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000257-initialization-of-memory-and-variables.md).
 This means either
 [creating the object in the return statement itself](/proposals/p000257-initialization-of-memory-and-variables.md#function-returns-and-initialization),
 or in
@@ -2059,7 +2059,7 @@ This matches
 and [D](https://wiki.dlang.org/Access_specifiers_and_visibility).
 
 **References:** Proposal
-[#561: Basic classes](https://github.com/carbon-language/carbon-lang/pull/561)
+[#561: Basic classes](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md)
 included the decision that
 [members default to publicly accessible](/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md#access-control)
 originally asked in issue
@@ -2229,7 +2229,7 @@ fn SortIntVector(
 ```
 
 This would allow the same syntax at the call site, but avoids
-[some concerns with field defaults](https://github.com/carbon-language/carbon-lang/pull/561#discussion_r683856715)
+[some concerns with field defaults](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md#discussion_r683856715)
 and allows some other use cases such as destructuring return values.
 
 #### Discussion
@@ -2496,7 +2496,7 @@ the type of `U.x`."
 
 ## Alternatives considered
 
--   [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257)
+-   [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000257-initialization-of-memory-and-variables.md)
 
     -   [Require compile-time-proven initialization](/proposals/p000257-initialization-of-memory-and-variables.md#require-compile-time-proven-initialization)
     -   [C and C++ uninitialized](/proposals/p000257-initialization-of-memory-and-variables.md#c-and-c-uninitialized)
@@ -2507,7 +2507,7 @@ the type of `U.x`."
     -   [Named return variable in place of a return type](/proposals/p000257-initialization-of-memory-and-variables.md#named-return-variable-in-place-of-a-return-type)
     -   [Allow unformed members](/proposals/p000257-initialization-of-memory-and-variables.md#allow-unformed-members)
 
--   [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/pull/561)
+-   [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md)
 
     -   [Early proposal #98](https://github.com/carbon-language/carbon-lang/pull/98)
     -   [Interfaces implemented for anonymous data classes](/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md#interfaces-implemented-for-anonymous-data-classes)
@@ -2515,7 +2515,7 @@ the type of `U.x`."
     -   [Introducer for structural data class types](/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md#introducer-for-structural-data-class-types)
     -   [Terminology](/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md#terminology)
 
--   [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/pull/722)
+-   [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000722-nominal-classes-and-methods.md)
 
     -   [Method syntax](/proposals/p000722-nominal-classes-and-methods.md#method-syntax)
     -   [Marking mutating methods at the call site](/proposals/p000722-nominal-classes-and-methods.md#marking-mutating-methods-at-the-call-site)
@@ -2524,11 +2524,11 @@ the type of `U.x`."
     -   [Nominal data class](/proposals/p000722-nominal-classes-and-methods.md#nominal-data-class)
     -   [Let constants](/proposals/p000722-nominal-classes-and-methods.md#let-constants)
 
--   [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/pull/731)
+-   [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000731-generics-details-2-adapters-associated-types-parameterized-interfaces.md)
 
     -   [`adaptor` instead of `adapter`](/proposals/p000731-generics-details-2-adapters-associated-types-parameterized-interfaces.md#adaptor-instead-of-adapter)
 
--   [#777: Inheritance](https://github.com/carbon-language/carbon-lang/pull/777)
+-   [#777: Inheritance](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000777-inheritance.md)
 
     -   [Classes are final by default](/proposals/p000777-inheritance.md#classes-are-final-by-default)
     -   [Allow keywords to be written when they would have no effect](/proposals/p000777-inheritance.md#allow-keywords-to-be-written-when-they-would-have-no-effect)
@@ -2541,7 +2541,7 @@ the type of `U.x`."
     -   [Separate "exact" and "or derived" variations on types](/proposals/p000777-inheritance.md#separate-exact-and-or-derived-variations-on-types)
     -   [Separate "exact" and "or derived" variations on pointers](/proposals/p000777-inheritance.md#separate-exact-and-or-derived-variations-on-pointers)
 
--   [#875: Principle: Information accumulation](https://github.com/carbon-language/carbon-lang/pull/875)
+-   [#875: Principle: Information accumulation](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000875-principle-information-accumulation.md)
 
     -   Allow information to be used before it is provided
         [globally](/proposals/p000875-principle-information-accumulation.md#strict-global-consistency),
@@ -2551,13 +2551,13 @@ the type of `U.x`."
     -   [Do not allow inline method bodies to use members before they are declared](/proposals/p000875-principle-information-accumulation.md#strict-top-down)
     -   [Do not allow separate declaration and definition](/proposals/p000875-principle-information-accumulation.md#disallow-separate-declaration-and-definition)
 
--   [#981: Implicit conversions for aggregates](https://github.com/carbon-language/carbon-lang/pull/981)
+-   [#981: Implicit conversions for aggregates](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000981-implicit-conversions-for-aggregates.md)
 
     -   [Field order is not significant](/proposals/p000981-implicit-conversions-for-aggregates.md#field-order-is-not-significant)
     -   [Different field orders are incompatible](/proposals/p000981-implicit-conversions-for-aggregates.md#different-field-orders-are-incompatible)
     -   [Explicit instead of implicit conversions](/proposals/p000981-implicit-conversions-for-aggregates.md#explicit-instead-of-implicit-conversions)
 
--   [#1154: Destructors](https://github.com/carbon-language/carbon-lang/pull/1154)
+-   [#1154: Destructors](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001154-destructors.md)
 
     -   [Types implement destructor interface](/proposals/p001154-destructors.md#types-implement-destructor-interface)
     -   [Prevent virtual function calls in destructors](/proposals/p001154-destructors.md#prevent-virtual-function-calls-in-destructors)
@@ -2567,31 +2567,31 @@ the type of `U.x`."
     -   [Facet type naming](/proposals/p001154-destructors.md#type-of-type-naming)
     -   [Other approaches to extensible classes without vtables](/proposals/p001154-destructors.md#other-approaches-to-extensible-classes-without-vtables)
 
--   [#2107: Clarify rules around `Self` and `.Self`](https://github.com/carbon-language/carbon-lang/pull/2107)
+-   [#2107: Clarify rules around `Self` and `.Self`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002107-clarify-rules-around-self-and-self.md)
 
     -   [`Self` not a keyword](/proposals/p002107-clarify-rules-around-self-and-self.md#self-not-a-keyword)
     -   [Make `Self` a member of all types](/proposals/p002107-clarify-rules-around-self-and-self.md#make-self-a-member-of-all-types)
     -   [`where` operator could be associative](/proposals/p002107-clarify-rules-around-self-and-self.md#where-operator-could-be-associative)
 
--   [#2287: Allow unqualified name lookup for class members](https://github.com/carbon-language/carbon-lang/pull/2287)
+-   [#2287: Allow unqualified name lookup for class members](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002287-allow-unqualified-name-lookup.md)
 
     -   [No unqualified lookup when defining outside a scope](/proposals/p002287-allow-unqualified-name-lookup.md#no-unqualified-lookup-when-defining-outside-a-scope)
 
--   [#2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/pull/2760)
+-   [#2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002760-consistent-class-and-interface-syntax.md)
 
     -   [Use `extends` instead of `extend`](/proposals/p002760-consistent-class-and-interface-syntax.md#use-extends-instead-of-extend)
     -   [List base class in class declaration](/proposals/p002760-consistent-class-and-interface-syntax.md#list-base-class-in-class-declaration)
     -   [Continue to use `adapter` or `adaptor` instead of `adapt`](/proposals/p002760-consistent-class-and-interface-syntax.md#continue-to-use-adapter-or-adaptor-instead-of-adapt)
     -   [Use some other syntax for extending adapters](/proposals/p002760-consistent-class-and-interface-syntax.md#use-some-other-syntax-for-extending-adapters)
 
--   [#5017: Destructor syntax](https://github.com/carbon-language/carbon-lang/pull/5017)
+-   [#5017: Destructor syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p005017-destructor-syntax.md)
 
     -   [Destructor syntax options](/proposals/p005017-destructor-syntax.md#destructor-syntax-options)
     -   [Destructor name options](/proposals/p005017-destructor-syntax.md#destructor-name-options)
 
--   [#6008: Replace `impl fn` with `override fn`](https://github.com/carbon-language/carbon-lang/pull/6008)
+-   [#6008: Replace `impl fn` with `override fn`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006008-replace-impl-fn-with-override-fn.md)
 
--   [#7016: Updating `self` syntax and adding `static` fields](https://github.com/carbon-language/carbon-lang/pull/7016)
+-   [#7016: Updating `self` syntax and adding `static` fields](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md)
 
     -   [Don't put `self` in either parameter list](/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md#dont-put-self-in-either-parameter-list)
     -   [`self` syntax in the deduced parameter list `[]`](/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md#self-syntax-in-the-deduced-parameter-list-)
@@ -2605,18 +2605,18 @@ the type of `U.x`."
 
 ## References
 
--   [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257)
--   [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/pull/561)
--   [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/pull/722)
--   [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/pull/731)
--   [#777: Inheritance](https://github.com/carbon-language/carbon-lang/pull/777)
--   [#875: Principle: Information accumulation](https://github.com/carbon-language/carbon-lang/pull/875)
--   [#981: Implicit conversions for aggregates](https://github.com/carbon-language/carbon-lang/pull/981)
--   [#1154: Destructors](https://github.com/carbon-language/carbon-lang/pull/1154)
--   [#2107: Clarify rules around `Self` and `.Self`](https://github.com/carbon-language/carbon-lang/pull/2107)
--   [#2287: Allow unqualified name lookup for class members](https://github.com/carbon-language/carbon-lang/pull/2287)
--   [#2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/pull/2760)
--   [#3762: Merging forward declarations](https://github.com/carbon-language/carbon-lang/pull/3762)
--   [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/pull/3763)
--   [#5017: Destructor syntax](https://github.com/carbon-language/carbon-lang/pull/5017)
--   [#7016: Updating `self` syntax and adding `static` fields](https://github.com/carbon-language/carbon-lang/pull/7016)
+-   [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000257-initialization-of-memory-and-variables.md)
+-   [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000561-basic-classes-use-cases-struct-literals-struct-types-and-future-work.md)
+-   [#722: Nominal classes and methods](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000722-nominal-classes-and-methods.md)
+-   [#731: Generics details 2: adapters, associated types, parameterized interfaces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000731-generics-details-2-adapters-associated-types-parameterized-interfaces.md)
+-   [#777: Inheritance](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000777-inheritance.md)
+-   [#875: Principle: Information accumulation](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000875-principle-information-accumulation.md)
+-   [#981: Implicit conversions for aggregates](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000981-implicit-conversions-for-aggregates.md)
+-   [#1154: Destructors](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001154-destructors.md)
+-   [#2107: Clarify rules around `Self` and `.Self`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002107-clarify-rules-around-self-and-self.md)
+-   [#2287: Allow unqualified name lookup for class members](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002287-allow-unqualified-name-lookup.md)
+-   [#2760: Consistent `class` and `interface` syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002760-consistent-class-and-interface-syntax.md)
+-   [#3762: Merging forward declarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003762-merging-forward-declarations.md)
+-   [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p003763-matching-redeclarations.md)
+-   [#5017: Destructor syntax](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p005017-destructor-syntax.md)
+-   [#7016: Updating `self` syntax and adding `static` fields](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md)

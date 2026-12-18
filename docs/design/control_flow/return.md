@@ -176,8 +176,8 @@ avoid copies.
 ## References
 
 -   Proposal
-    [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257)
+    [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000257-initialization-of-memory-and-variables.md)
 -   Proposal
-    [#415: Syntax: `return`](https://github.com/carbon-language/carbon-lang/pull/415)
+    [#415: Syntax: `return`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000415-syntax-return.md)
 -   Proposal
-    [#538: `return` with no argument](https://github.com/carbon-language/carbon-lang/pull/538)
+    [#538: `return` with no argument](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000538-return-with-no-argument.md)

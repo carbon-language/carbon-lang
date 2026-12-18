@@ -147,6 +147,6 @@ also customize how `and`, `or`, and `not` treats them.
 ## References
 
 -   Proposal
-    [#680: And, or, not](https://github.com/carbon-language/carbon-lang/pull/680).
+    [#680: And, or, not](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000680-and-or-not.md).
 -   Proposal
-    [#702: Comparison operators](https://github.com/carbon-language/carbon-lang/pull/702).
+    [#702: Comparison operators](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000702-comparison-operators.md).

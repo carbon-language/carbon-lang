@@ -45,4 +45,4 @@ otherwise specified.
 ## References
 
 -   Proposal
-    [#142: Unicode source files](https://github.com/carbon-language/carbon-lang/pull/142)
+    [#142: Unicode source files](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000142-unicode-source-files.md)

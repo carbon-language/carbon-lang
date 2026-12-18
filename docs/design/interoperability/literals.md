@@ -131,6 +131,6 @@ C++ to Carbon type mapping
 
 ## References
 
--   [Proposal #144: Numeric literal semantics](https://github.com/carbon-language/carbon-lang/pull/144)
--   [Proposal #5448: Carbon / C++ interop primitive types](https://github.com/carbon-language/carbon-lang/pull/5448)
--   [Proposal #6668: C++ interop type mapping for integer and floating-point literals](https://github.com/carbon-language/carbon-lang/pull/6668)
+-   [Proposal #144: Numeric literal semantics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p000144-numeric-literal-semantics.md)
+-   [Proposal #5448: Carbon / C++ interop primitive types](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p005448-carbon-c-interop-primitive-types.md)
+-   [Proposal #6668: C++ interop type mapping for integer and floating-point literals](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006668-c-interop-type-mapping-for-integer-and-floating-point-literals.md)

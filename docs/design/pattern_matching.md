@@ -981,8 +981,8 @@ pattern matching machinery, what (if any) restrictions are imposed, etc.
 ## References
 
 -   Proposal
-    [#2022: Unused Pattern Bindings (Unused Function Parameters)](https://github.com/carbon-language/carbon-lang/pull/2022)
+    [#2022: Unused Pattern Bindings (Unused Function Parameters)](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002022-unused-pattern-bindings-unused-function-parameters.md)
 -   Proposal
-    [#2188: Pattern matching syntax and semantics](https://github.com/carbon-language/carbon-lang/pull/2188)
+    [#2188: Pattern matching syntax and semantics](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p002188-pattern-matching-syntax-and-semantics.md)
 -   Proposal
-    [#7254: Replace `:!` and `:?` with keywords and contextual defaults](https://github.com/carbon-language/carbon-lang/pull/7254)
+    [#7254: Replace `:!` and `:?` with keywords and contextual defaults](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007254-replace-and-with-keywords-and-contextual-defaults.md)

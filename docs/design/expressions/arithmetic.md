@@ -313,10 +313,10 @@ to give the semantics described above.
 ## References
 
 -   Proposal
-    [#1083: Arithmetic](https://github.com/carbon-language/carbon-lang/pull/1083)
+    [#1083: Arithmetic](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001083-arithmetic-expressions.md)
 -   Proposal
-    [#1178: Rework operator interfaces](https://github.com/carbon-language/carbon-lang/pull/1178)
+    [#1178: Rework operator interfaces](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p001178-rework-operator-interfaces.md)
 -   Proposal
-    [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/pull/6710)
+    [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p006710-char-redesign.md)
 -   Proposal
-    [#7314: `CharLiteral` difference should be an `IntLiteral`](https://github.com/carbon-language/carbon-lang/pull/7314)
+    [#7314: `CharLiteral` difference should be an `IntLiteral`](https://github.com/carbon-language/carbon-lang/blob/trunk/proposals/p007314-charliteral-difference-should-be-an-intliteral.md)
