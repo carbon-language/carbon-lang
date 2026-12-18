@@ -1027,8 +1027,9 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
       if (callee.self_param_id != SemIR::InstId::None) {
         return std::nullopt;
       }
-      if (!context.insts().Is<SemIR::InitForm>(callee.GetDeclaredReturnForm(
-              context.sem_ir(), callee_specific_id))) {
+      if (!context.insts().TryGetAsIfValid<SemIR::InitForm>(
+              callee.GetDeclaredReturnForm(context.sem_ir(),
+                                           callee_specific_id))) {
         return std::nullopt;
       }
       auto class_type_id =

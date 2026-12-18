@@ -148,6 +148,48 @@ void CallFactoryReturnsByRef() {
 }
 ''';
 
+// --- fail_factory_no_return_type.carbon
+library "[[@TEST_NAME]]";
+
+import Cpp;
+
+class FactoryNoReturnType {
+  fn FactoryNoReturnType(i: i32);
+}
+
+inline Cpp '''
+void CallFactoryNoReturnType() {
+  // CHECK:STDERR:        ╭─┤ fail_factory_no_return_type.carbon:[[@LINE+27]]:31
+  // CHECK:STDERR:        │ class FactoryNoReturnType {
+  // CHECK:STDERR:        ·                           ┬
+  // CHECK:STDERR:        ·                           ╰──┤ candidate constructor (the implicit copy
+  // CHECK:STDERR:        ·                           │  │ constructor) not viable: no known conversion from
+  // CHECK:STDERR:        ·                           │  │ 'int' to 'const FactoryNoReturnType' for 1st
+  // CHECK:STDERR:        ·                           │  │ argument
+  // CHECK:STDERR:        ·                           │  │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                           ╰────┤ candidate constructor (the implicit move
+  // CHECK:STDERR:        ·                           │    │ constructor) not viable: no known conversion
+  // CHECK:STDERR:        ·                           │    │ from 'int' to 'FactoryNoReturnType' for 1st
+  // CHECK:STDERR:        ·                           │    │ argument
+  // CHECK:STDERR:        ·                           │    │ [CppInteropParseNote]
+  // CHECK:STDERR:        ·                           ╰──────┤ candidate constructor (the implicit default
+  // CHECK:STDERR:        ·                                  │ constructor) not viable: requires 0
+  // CHECK:STDERR:        ·                                  │ arguments, but 1 was provided
+  // CHECK:STDERR:        ·                                  │ [CppInteropParseNote]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   Carbon::FactoryNoReturnType a(42);
+  // CHECK:STDERR:        ·                               ┳ ━━
+  // CHECK:STDERR:        ·                               ┗━━┫ error: no matching constructor for
+  // CHECK:STDERR:        ·                                  ┃        initialization of
+  // CHECK:STDERR:        ·                                  ┃        'Carbon::FactoryNoReturnType' (aka
+  // CHECK:STDERR:        ·                                  ┃        'Carbon::Main::FactoryNoReturnType')
+  // CHECK:STDERR:        ·                                  ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  Carbon::FactoryNoReturnType a(42);
+}
+''';
+
 // --- fail_todo_call_generic_constructor.carbon
 library "[[@TEST_NAME]]";
 
