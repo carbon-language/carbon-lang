@@ -9,6 +9,8 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/interop/cpp/basics/import/bad_import.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interop/cpp/basics/import/bad_import.carbon
+
+// --- fail_unterminated_import_inline.carbon
 // CHECK:STDERR:        ╭─┤ <carbon Cpp imports>:1:2
 // CHECK:STDERR: ->     │ ;
 // CHECK:STDERR:        ·  ┳
@@ -20,8 +22,6 @@
 // CHECK:STDERR:        ·          ╰──┤ to match this '{' [CppInteropParseNote]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-
-// --- fail_unterminated_import_inline.carbon
 
 library "[[@TEST_NAME]]";
 

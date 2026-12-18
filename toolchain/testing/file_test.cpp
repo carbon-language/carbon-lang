@@ -118,7 +118,8 @@ class ToolchainFileTest : public FileTestBase {
   auto GetDefaultFileRE(llvm::ArrayRef<llvm::StringRef> filenames) const
       -> std::optional<RE2> override;
 
-  // Generally uses the parent implementation, with special handling for lex.
+  // Constructs replacements that can find references to `filenames` in
+  // toolchain output.
   auto GetLineNumberReplacements(llvm::ArrayRef<llvm::StringRef> filenames)
       const -> llvm::SmallVector<LineNumberReplacement> override;
 
@@ -346,7 +347,27 @@ auto ToolchainFileTest::GetDefaultFileRE(
 auto ToolchainFileTest::GetLineNumberReplacements(
     llvm::ArrayRef<llvm::StringRef> filenames) const
     -> llvm::SmallVector<LineNumberReplacement> {
-  auto replacements = FileTestBase::GetLineNumberReplacements(filenames);
+  llvm::SmallVector<LineNumberReplacement> replacements =
+      FileTestBase::GetLineNumberReplacements(filenames);
+
+  // Lines that match these regexes can be used to anchor the toolchain output
+  // at the line, or in the file split, that is matched by the regex. So these
+  // are written carefully to only match output that should get anchored into
+  // a file split.
+  //
+  // The default set of replacements match any filename with a `:` after
+  // it. But in frame diagnostics, when we don't have a line number we omit the
+  // `:` too. And for diagnostics without a line number, we still want to attach
+  // the diagnostic to that file split regardless.
+  //
+  // Find filenames referenced in diagnostics after the diagnostic line drawing
+  // characters (which match `\W` here).
+  replacements.push_back({.has_file = true,
+                          .re = std::make_shared<RE2>(llvm::formatv(
+                              R"(^// CHECK:STDERR: \W+ ({0})(?::(\d+))?$)",
+                              llvm::join(filenames, "|"))),
+                          .line_formatv = R"({0})"});
+
   if (component_ == "lex") {
     replacements.push_back({.has_file = false,
                             .re = std::make_shared<RE2>(R"(line: (\s*\d+))"),
@@ -432,16 +453,10 @@ auto ToolchainFileTest::FinalizeCheckLines(CheckLineArray& check_lines,
                                            bool is_stderr) const -> void {
   if (is_stderr) {
     // A blank row ends each diagnostic. Within one, the rows before the first
-    // row with a line number, such as a frame's path rows, take that row's
+    // row with a matched filename, such as a frame's path rows, take that row's
     // location, so that they stay with the frame instead of attaching to
-    // whatever came before it. Later rows without a location follow the rows
-    // before them, as they always do.
-    //
-    // TODO: A frame whose first location row names only a file, or a file
-    // outside the test such as the prelude, has no line number here, so it is
-    // placed after the diagnostic before it, sometimes in another file's split.
-    // Matching the file name in such a location row against the test's files
-    // would at least place it in that file's split.
+    // whatever came before it. Later rows, until the ending blank row, are all
+    // treated as part of the block.
     llvm::SmallVector<FileTestAutoupdater::CheckLine*> unplaced_rows;
     bool block_placed = false;
     for (auto& check_line : check_lines) {
@@ -449,7 +464,11 @@ auto ToolchainFileTest::FinalizeCheckLines(CheckLineArray& check_lines,
         unplaced_rows.clear();
         block_placed = false;
       } else if (block_placed) {
-        // Trailing rows are placed by the rows before them.
+        // Trailing rows are placed by the rows before them, even if they
+        // contain a filename which would cause them to have a location. We
+        // clear the location so that they stay in the current block instead of
+        // being placed in the file split they refer to.
+        check_line.set_location(0, -1);
       } else if (check_line.line_number() == -1) {
         unplaced_rows.push_back(&check_line);
       } else {
