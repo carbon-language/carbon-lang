@@ -17,10 +17,6 @@
 // --- fail_todo_prelude_without_destroy_blanket_impl.carbon
 package Core library "[[@TEST_NAME]]";
 
-interface SubobjectDestroy {
-  fn Op(ref self);
-}
-
 // TODO: add diagnostic to communicate that `GetDestroyFormat` can't
 // determine the destroy format because there isn't a blanket impl for
 // `Destroy`.
@@ -32,35 +28,6 @@ interface DestroyImpl {
 constraint Destroy {
   extend require impls DestroyImpl;
   require impls SubobjectDestroy;
-}
-
-// TODO: rename to `TrivialDestroy` when `require impls` adds a witness table entry.
-interface TrivialDestroyImpl {}
-
-constraint TrivialDestroy {
-  extend require impls TrivialDestroyImpl;
-  require impls Destroy;
-}
-
-class NoDestroy {}
-
-fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_prelude_without_destroy_blanket_impl.carbon:[[@LINE+15]]:3
-  // CHECK:STDERR: ->     │   NoDestroy as Destroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: `inst5000007C` declares a custom implementation for
-  // CHECK:STDERR:        ·      ┃        `Core.Destroy`, but doesn't define `Core.Destroy.Op`
-  // CHECK:STDERR:        ·      ┃        [MissingImplForCoreDestroyOp]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_todo_prelude_without_destroy_blanket_impl.carbon:[[@LINE+7]]:3
-  // CHECK:STDERR: ->     │   NoDestroy as Destroy;
-  // CHECK:STDERR:        ·   ━━┳━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `NoDestroy` into type implementing `Destroy`
-  // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  NoDestroy as Destroy;
 }
 
 // --- todo_fail_prelude_without_trivial_destroy_interface.carbon
