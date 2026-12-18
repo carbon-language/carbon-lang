@@ -16,18 +16,15 @@
 library "[[@TEST_NAME]]";
 
 class Incomplete;
-
-fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_incomplete_class.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   Incomplete as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Incomplete` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  Incomplete as Core.TrivialDestroy;
-}
+// CHECK:STDERR:        ╭─┤ fail_incomplete_class.carbon:[[@LINE+8]]:11
+// CHECK:STDERR: ->     │ alias A = Incomplete as Core.TrivialDestroy;
+// CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Incomplete` into type implementing
+// CHECK:STDERR:        ·              ┃        `Core.TrivialDestroy`
+// CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = Incomplete as Core.TrivialDestroy;
 
 // --- fail_symbolic_type.carbon
 library "[[@TEST_NAME]]";
@@ -43,19 +40,6 @@ fn Test(generic T: type) {
   // CHECK:STDERR:
   T as Core.TrivialDestroy;
 }
-
-// --- fail_destroy_impl_used_before_definition.carbon
-library "[[@TEST_NAME]]";
-
-class C {}
-
-impl C as Core.TrivialDestroyImpl;
-
-fn F() {
-  C as Core.TrivialDestroy;
-}
-
-impl C as Core.TrivialDestroyImpl {}
 
 // --- todo_fail_impl_witness_detected.carbon
 library "[[@TEST_NAME]]";

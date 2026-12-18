@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/destroy.carbon
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/convert.carbon
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
@@ -13,22 +13,41 @@
 // Most tests are in `destruction/nontrivial` and `destruction/trivial` because they require integration
 // testing.
 
-// --- fail_incomplete_class.carbon
+// --- fail_incomplete_class_not_subobject_destroy.carbon
 library "[[@TEST_NAME]]";
 
 class Incomplete;
 
-fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_incomplete_class.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   Incomplete as Core.SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Incomplete` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.SubobjectDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  Incomplete as Core.SubobjectDestroy;
-}
+// `Incomplete` can't be destroyed because it can't be constructed
+// as an object. See `fail_incomplete_class_not_constructible.carbon`.
+// CHECK:STDERR:        ╭─┤ fail_incomplete_class_not_subobject_destroy.carbon:[[@LINE+8]]:11
+// CHECK:STDERR: ->     │ alias A = Incomplete as Core.SubobjectDestroy;
+// CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Incomplete` into type implementing
+// CHECK:STDERR:        ·              ┃        `Core.SubobjectDestroy`
+// CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = Incomplete as Core.SubobjectDestroy;
+
+// --- fail_incomplete_class_not_constructible.carbon
+library "[[@TEST_NAME]]";
+
+class Incomplete;
+
+// CHECK:STDERR:        ╭─┤ fail_incomplete_class_not_constructible.carbon:[[@LINE+12]]:8
+// CHECK:STDERR:        │ class Incomplete;
+// CHECK:STDERR:        ·       ─────┬────
+// CHECK:STDERR:        ·            ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ var _: Incomplete = {};
+// CHECK:STDERR:        ·        ┳━━━━━━━━━
+// CHECK:STDERR:        ·        ┗━━┫ error: binding pattern has incomplete type `Incomplete` in name
+// CHECK:STDERR:        ·           ┃        binding declaration
+// CHECK:STDERR:        ·           ┃        [IncompleteTypeInBindingDecl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+var _: Incomplete = {};
 
 // --- fail_symbolic_type.carbon
 library "[[@TEST_NAME]]";
@@ -45,7 +64,7 @@ fn Test(generic T: type) {
   T as Core.SubobjectDestroy;
 }
 
-// --- fail_associated_entity.carbon
+// --- fail_associated_entity_not_subobject_destroy.carbon
 library "[[@TEST_NAME]]";
 
 interface I {
@@ -54,117 +73,184 @@ interface I {
 
 alias AssociatedEntityType = typeof(I.F);
 
-fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_associated_entity.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   AssociatedEntityType as Core.SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `AssociatedEntityType` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.SubobjectDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  AssociatedEntityType as Core.SubobjectDestroy;
+// `AssociatedEntityType` can't be destroyed because it can't be
+// constructed as an object. See `fail_associated_entity_not_constructible.carbon`.
+// CHECK:STDERR:        ╭─┤ fail_associated_entity_not_subobject_destroy.carbon:[[@LINE+8]]:11
+// CHECK:STDERR: ->     │ alias A = AssociatedEntityType as Core.SubobjectDestroy;
+// CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `AssociatedEntityType` into type
+// CHECK:STDERR:        ·              ┃        implementing `Core.SubobjectDestroy`
+// CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = AssociatedEntityType as Core.SubobjectDestroy;
+
+// --- fail_associated_entity_not_constructible.carbon
+library "[[@TEST_NAME]]";
+
+interface I {
+  fn F();
 }
 
-// --- fail_function_with_self_type.carbon
+alias AssociatedEntityType = typeof(I.F);
+// CHECK:STDERR:        ╭─┤ fail_associated_entity_not_constructible.carbon:[[@LINE+8]]:31
+// CHECK:STDERR: ->     │ var _: AssociatedEntityType = I.F;
+// CHECK:STDERR:        ·                               ┳━━
+// CHECK:STDERR:        ·                               ┗━━┫ error: cannot copy value of type
+// CHECK:STDERR:        ·                                  ┃        `<associated entity in I>`
+// CHECK:STDERR:        ·                                  ┃        [CopyOfUncopyableType]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+var _: AssociatedEntityType = I.F;
+
+// --- fail_function_with_self_type_not_subobject_destroy.carbon
 library "[[@TEST_NAME]]";
 
 interface I { fn F(self); }
 impl () as I { fn F(unused self) {} }
 alias FunctionTypeWithSelfType = typeof((() as I).F);
 
-fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_function_with_self_type.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   FunctionTypeWithSelfType as Core.SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `FunctionTypeWithSelfType` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.SubobjectDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  FunctionTypeWithSelfType as Core.SubobjectDestroy;
-}
+// `FunctionTypeWithSelfType` can't be destroyed because it can't be
+// constructed as an object. See `fail_function_with_self_type_not_constructible.carbon`.
+// CHECK:STDERR:        ╭─┤ fail_function_with_self_type_not_subobject_destroy.carbon:[[@LINE+8]]:11
+// CHECK:STDERR: ->     │ alias A = FunctionTypeWithSelfType as Core.SubobjectDestroy;
+// CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `FunctionTypeWithSelfType` into type
+// CHECK:STDERR:        ·              ┃        implementing `Core.SubobjectDestroy`
+// CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = FunctionTypeWithSelfType as Core.SubobjectDestroy;
 
-// --- fail_generic_interface.carbon
+// --- fail_function_with_self_type_not_constructible.carbon
+library "[[@TEST_NAME]]";
+
+interface I { fn F(self); }
+impl () as I { fn F(unused self) {} }
+alias FunctionTypeWithSelfType = typeof((() as I).F);
+
+// CHECK:STDERR:        ╭─┤ fail_function_with_self_type_not_constructible.carbon:[[@LINE+8]]:35
+// CHECK:STDERR: ->     │ var _: FunctionTypeWithSelfType = (() as I).F;
+// CHECK:STDERR:        ·                                   ┳━━━━━━━━━━
+// CHECK:STDERR:        ·                                   ┗━━┫ error: cannot copy value of type
+// CHECK:STDERR:        ·                                      ┃        `<type of F in () as I>`
+// CHECK:STDERR:        ·                                      ┃        [CopyOfUncopyableType]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+var _: FunctionTypeWithSelfType = (() as I).F;
+
+// --- fail_generic_interface_not_subobject_destroy.carbon
 library "[[@TEST_NAME]]";
 
 interface GenericInterface(T: type) {}
 alias GenericInterfaceType = typeof(GenericInterface);
 
-fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_generic_interface.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   GenericInterfaceType as Core.SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `GenericInterfaceType` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.SubobjectDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  GenericInterfaceType as Core.SubobjectDestroy;
-}
+// `GenericInterfaceType` can't be destroyed because it can't be constructed
+// as an object. See `fail_generic_interface_not_constructible.carbon`.
+// CHECK:STDERR:        ╭─┤ fail_generic_interface_not_subobject_destroy.carbon:[[@LINE+8]]:11
+// CHECK:STDERR: ->     │ alias A = GenericInterfaceType as Core.SubobjectDestroy;
+// CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `GenericInterfaceType` into type
+// CHECK:STDERR:        ·              ┃        implementing `Core.SubobjectDestroy`
+// CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = GenericInterfaceType as Core.SubobjectDestroy;
 
-// --- fail_generic_named_constraint.carbon
+// --- fail_generic_interface_not_constructible.carbon
 library "[[@TEST_NAME]]";
 
-constraint GenericClass(T: type) {}
-alias GenericNamedConstraintType = typeof(GenericClass);
+interface GenericInterface(T: type) {}
+alias GenericInterfaceType = typeof(GenericInterface);
 
-fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_generic_named_constraint.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   GenericNamedConstraintType as Core.SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `GenericNamedConstraintType` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.SubobjectDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  GenericNamedConstraintType as Core.SubobjectDestroy;
-}
+// CHECK:STDERR:        ╭─┤ fail_generic_interface_not_constructible.carbon:[[@LINE+8]]:31
+// CHECK:STDERR: ->     │ var _: GenericInterfaceType = GenericInterface;
+// CHECK:STDERR:        ·                               ┳━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                               ┗━━┫ error: cannot copy value of type
+// CHECK:STDERR:        ·                                  ┃        `<type of GenericInterface>`
+// CHECK:STDERR:        ·                                  ┃        [CopyOfUncopyableType]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+var _: GenericInterfaceType = {};
 
-// --- fail_namespace.carbon
+// --- fail_namespace_not_subobject_destroy.carbon
 library "[[@TEST_NAME]]";
 
 namespace N;
 alias NamespaceType = typeof(N);
 
-fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_namespace.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   NamespaceType as Core.SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `NamespaceType` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.SubobjectDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  NamespaceType as Core.SubobjectDestroy;
-}
+// `NamespaceType` can't be destroyed because it can't be constructed as an
+// object. See `fail_namespace_not_constructible.carbon`.
+// CHECK:STDERR:        ╭─┤ fail_namespace_not_subobject_destroy.carbon:[[@LINE+8]]:11
+// CHECK:STDERR: ->     │ alias A = NamespaceType as Core.SubobjectDestroy;
+// CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `NamespaceType` into type implementing
+// CHECK:STDERR:        ·              ┃        `Core.SubobjectDestroy`
+// CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = NamespaceType as Core.SubobjectDestroy;
 
-// --- fail_parameterised_class.carbon
+// --- fail_namespace_not_constructible.carbon
+library "[[@TEST_NAME]]";
+
+namespace N;
+alias NamespaceType = typeof(N);
+
+// CHECK:STDERR:        ╭─┤ fail_namespace_not_constructible.carbon:[[@LINE+7]]:24
+// CHECK:STDERR: ->     │ var _: NamespaceType = N;
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: expression cannot be used as a value
+// CHECK:STDERR:        ·                           ┃        [UseOfNonExprAsValue]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+var _: NamespaceType = N;
+
+// --- fail_parameterised_class_not_subobject_destroy.carbon
 library "[[@TEST_NAME]]";
 
 class GenericClass(T: type) {}
 alias ParameterizedClassType = typeof(GenericClass);
 
-fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_parameterised_class.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   ParameterizedClassType as Core.SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `ParameterizedClassType` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Core.SubobjectDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  ParameterizedClassType as Core.SubobjectDestroy;
-}
+// `ParameterizedClassType` can't be destroyed because it can't be
+// constructed as an object. See `fail_parameterised_class_not_constructible.carbon`.
+// CHECK:STDERR:        ╭─┤ fail_parameterised_class_not_subobject_destroy.carbon:[[@LINE+8]]:11
+// CHECK:STDERR: ->     │ alias A = ParameterizedClassType as Core.SubobjectDestroy;
+// CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `ParameterizedClassType` into type
+// CHECK:STDERR:        ·              ┃        implementing `Core.SubobjectDestroy`
+// CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = ParameterizedClassType as Core.SubobjectDestroy;
 
-// --- fail_tuple_access_with_facet_type_first.carbon
+// --- fail_parameterised_class_not_constructible.carbon
+library "[[@TEST_NAME]]";
+
+class GenericClass(T: type) {}
+alias ParameterizedClassType = typeof(GenericClass);
+
+// CHECK:STDERR:        ╭─┤ fail_parameterised_class_not_constructible.carbon:[[@LINE+8]]:33
+// CHECK:STDERR: ->     │ var _: ParameterizedClassType = GenericClass;
+// CHECK:STDERR:        ·                                 ┳━━━━━━━━━━━
+// CHECK:STDERR:        ·                                 ┗━━┫ error: cannot copy value of type
+// CHECK:STDERR:        ·                                    ┃        `<type of GenericClass>`
+// CHECK:STDERR:        ·                                    ┃        [CopyOfUncopyableType]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+var _: ParameterizedClassType = GenericClass;
+
+// --- fail_tuple_access_with_facet_type_first_not_subobject_destroy.carbon
 library "[[@TEST_NAME]]";
 
 class HasSubobjectDestruction {}
 
 fn Test(generic T: (type, HasSubobjectDestruction)) {
   alias TupleAccessFirst = T.0;
-  // CHECK:STDERR:        ╭─┤ fail_tuple_access_with_facet_type_first.carbon:[[@LINE+8]]:3
+
+  // `TupleAccessFirst` can't be destroyed because it can't be constructed
+  // as an object. See `fail_tuple_access_with_facet_type_first_not_constructible.carbon`.
+  // CHECK:STDERR:        ╭─┤ fail_tuple_access_with_facet_type_first_not_subobject_destroy.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   TupleAccessFirst as Core.SubobjectDestroy;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `TupleAccessFirst` into type implementing
@@ -175,14 +261,35 @@ fn Test(generic T: (type, HasSubobjectDestruction)) {
   TupleAccessFirst as Core.SubobjectDestroy;
 }
 
-// --- fail_tuple_access_with_facet_type_second.carbon
+// --- fail_tuple_access_with_facet_type_first_not_constructible.carbon
+library "[[@TEST_NAME]]";
+
+class HasSubobjectDestruction {}
+
+fn Test(generic T: (type, HasSubobjectDestruction)) {
+  alias TupleAccessFirst = T.0;
+
+  // CHECK:STDERR:        ╭─┤ fail_tuple_access_with_facet_type_first_not_constructible.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   var _: TupleAccessFirst = type;
+  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot implicitly convert expression of type `type` to `T.0`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var _: TupleAccessFirst = type;
+}
+
+// --- fail_tuple_access_with_facet_type_second_not_subobject_destroy.carbon
 library "[[@TEST_NAME]]";
 
 class HasSubobjectDestruction {}
 
 fn Test(generic T: (HasSubobjectDestruction, type)) {
   alias TupleAccessSecond = T.1;
-  // CHECK:STDERR:        ╭─┤ fail_tuple_access_with_facet_type_second.carbon:[[@LINE+8]]:3
+
+  // `TupleAccessSecond` can't be destroyed because it can't be constructed
+  // as an object. See `fail_tuple_access_with_facet_type_second_not_constructible.carbon`.
+  // CHECK:STDERR:        ╭─┤ fail_tuple_access_with_facet_type_second_not_subobject_destroy.carbon:[[@LINE+8]]:3
   // CHECK:STDERR: ->     │   TupleAccessSecond as Core.SubobjectDestroy;
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `TupleAccessSecond` into type implementing
@@ -193,7 +300,25 @@ fn Test(generic T: (HasSubobjectDestruction, type)) {
   TupleAccessSecond as Core.SubobjectDestroy;
 }
 
-// --- fail_unbound_element.carbon
+// --- fail_tuple_access_with_facet_type_second_not_constructible.carbon
+library "[[@TEST_NAME]]";
+
+class HasSubobjectDestruction {}
+
+fn Test(generic T: (HasSubobjectDestruction, type)) {
+  alias TupleAccessSecond = T.1;
+
+  // CHECK:STDERR:        ╭─┤ fail_tuple_access_with_facet_type_second_not_constructible.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   var _: TupleAccessSecond = type;
+  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot implicitly convert expression of type `type` to `T.1`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var _: TupleAccessSecond = type;
+}
+
+// --- fail_unbound_element_not_subobject_destroy.carbon
 library "[[@TEST_NAME]]";
 
 class HasSubobjectDestruction {}
@@ -204,42 +329,36 @@ class C {
 
 alias UnboundElementType = typeof(C.x);
 
-fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_unbound_element.carbon:[[@LINE+8]]:3
-  // CHECK:STDERR: ->     │   UnboundElementType as Core.SubobjectDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `UnboundElementType` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.SubobjectDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
-  UnboundElementType as Core.SubobjectDestroy;
-}
-
-// --- fail_destroy_impl_used_before_definition.carbon
-library "[[@TEST_NAME]]";
-
-class C {}
-
-impl C as Core.DestroyImpl;
-
-fn F() {
-  C as Core.SubobjectDestroy;
-}
-
-// CHECK:STDERR:        ╭─┤ fail_destroy_impl_used_before_definition.carbon:[[@LINE+12]]:1
-// CHECK:STDERR: ->     │ impl C as Core.DestroyImpl {}
-// CHECK:STDERR:        · ━━━━━━━┳━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·        ┗━━┫ error: missing implementation of Op in impl of interface DestroyImpl
-// CHECK:STDERR:        ·           ┃        [ImplMissingFunction]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ min_prelude/parts/destroy.carbon
-// CHECK:STDERR:        │   fn Op(ref self);
-// CHECK:STDERR:        ·      ─┬
-// CHECK:STDERR:        ·       ╰──┤ associated function Op declared here [AssociatedFunctionHere]
+// `UnboundElementType` can't be destroyed because it can't be constructed
+// as an object. See `fail_unbound_element_not_constructible.carbon`.
+// CHECK:STDERR:        ╭─┤ fail_unbound_element_not_subobject_destroy.carbon:[[@LINE+8]]:11
+// CHECK:STDERR: ->     │ alias A = UnboundElementType as Core.SubobjectDestroy;
+// CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `UnboundElementType` into type
+// CHECK:STDERR:        ·              ┃        implementing `Core.SubobjectDestroy`
+// CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-impl C as Core.DestroyImpl {}
+alias A = UnboundElementType as Core.SubobjectDestroy;
+
+// --- fail_unbound_element_not_constructible.carbon
+library "[[@TEST_NAME]]";
+
+class HasSubobjectDestruction {}
+
+class C {
+  var x: HasSubobjectDestruction;
+}
+
+alias UnboundElementType = typeof(C.x);
+// CHECK:STDERR:        ╭─┤ fail_unbound_element_not_constructible.carbon:[[@LINE+7]]:29
+// CHECK:STDERR: ->     │ var _: UnboundElementType = C.x;
+// CHECK:STDERR:        ·                             ━┳━
+// CHECK:STDERR:        ·                              ┗━━┫ error: expression cannot be used as a value
+// CHECK:STDERR:        ·                                 ┃        [UseOfNonExprAsValue]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+var _: UnboundElementType = C.x;
 
 // --- todo_fail_impl_witness_detected.carbon
 library "[[@TEST_NAME]]";

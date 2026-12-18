@@ -27,6 +27,13 @@ interface DestroyImpl {
 
 constraint Destroy {
   extend require impls DestroyImpl;
+  // CHECK:STDERR:        ╭─┤ fail_todo_prelude_without_destroy_blanket_impl.carbon:[[@LINE+7]]:17
+  // CHECK:STDERR: ->     │   require impls SubobjectDestroy;
+  // CHECK:STDERR:        ·                 ━━━━━━━━┳━━━━━━━
+  // CHECK:STDERR:        ·                         ┗━━┫ error: name `SubobjectDestroy` not found
+  // CHECK:STDERR:        ·                            ┃        [NameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   require impls SubobjectDestroy;
 }
 
