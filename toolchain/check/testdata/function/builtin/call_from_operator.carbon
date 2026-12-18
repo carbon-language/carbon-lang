@@ -882,6 +882,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %T.patt.a4c: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %Self.78f: %As.type.22f = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %As.assoc_type.e47: type = assoc_entity_type @As, @As(%T) [symbolic]
+// CHECK:STDOUT:   %assoc0.14d: %As.assoc_type.e47 = assoc_entity element0, imports.%Core.Convert.4fe [symbolic]
 // CHECK:STDOUT:   %As.WithSelf.Convert.type.874: type = fn_type @As.WithSelf.Convert, @As.WithSelf(%T, %Self.78f) [symbolic]
 // CHECK:STDOUT:   %As.WithSelf.Convert.914: %As.WithSelf.Convert.type.874 = struct_value () [symbolic]
 // CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T [symbolic]
@@ -897,8 +898,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %As.WithSelf.Convert.type.2b0: type = fn_type @As.WithSelf.Convert, @As.WithSelf(%i32.builtin, %Self.78f) [symbolic]
 // CHECK:STDOUT:   %As.WithSelf.Convert.301: %As.WithSelf.Convert.type.2b0 = struct_value () [symbolic]
 // CHECK:STDOUT:   %As.assoc_type.12b: type = assoc_entity_type @As, @As(%i32.builtin) [concrete]
-// CHECK:STDOUT:   %assoc0.b41: %As.assoc_type.12b = assoc_entity element0, imports.%Core.import_ref.f00 [concrete]
-// CHECK:STDOUT:   %assoc0.03f: %As.assoc_type.e47 = assoc_entity element0, imports.%Core.import_ref.f18 [symbolic]
+// CHECK:STDOUT:   %assoc0.e8f: %As.assoc_type.12b = assoc_entity element0, imports.%Core.Convert.4fe [concrete]
 // CHECK:STDOUT:   %As.impl_witness: <witness> = impl_witness imports.%As.impl_witness_table [concrete]
 // CHECK:STDOUT:   %As.facet: %As.type.8ce = facet_value Core.IntLiteral, (%As.impl_witness) [concrete]
 // CHECK:STDOUT:   %As.WithSelf.Convert.type.fae: type = fn_type @As.WithSelf.Convert, @As.WithSelf(%i32.builtin, %As.facet) [concrete]
@@ -916,6 +916,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %AddWith.type.648: type = facet_type <@AddWith, @AddWith(%T)> [symbolic]
 // CHECK:STDOUT:   %Self.2b6: %AddWith.type.648 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %AddWith.assoc_type.1d5: type = assoc_entity_type @AddWith, @AddWith(%T) [symbolic]
+// CHECK:STDOUT:   %assoc0.fa4: %AddWith.assoc_type.1d5 = assoc_entity element0, imports.%Core.Op [symbolic]
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.type.38f: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%T, %Self.2b6) [symbolic]
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.af1: %AddWith.WithSelf.Op.type.38f = struct_value () [symbolic]
 // CHECK:STDOUT:   %Self.as_type.d7e: type = facet_access_type %Self.2b6 [symbolic]
@@ -932,8 +933,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.type.848: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i32.builtin, %Self.2b6) [symbolic]
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.a35: %AddWith.WithSelf.Op.type.848 = struct_value () [symbolic]
 // CHECK:STDOUT:   %AddWith.assoc_type.5ec: type = assoc_entity_type @AddWith, @AddWith(%i32.builtin) [concrete]
-// CHECK:STDOUT:   %assoc0.a31: %AddWith.assoc_type.5ec = assoc_entity element0, imports.%Core.import_ref.8f9 [concrete]
-// CHECK:STDOUT:   %assoc0.7df: %AddWith.assoc_type.1d5 = assoc_entity element0, imports.%Core.import_ref.1f2c [symbolic]
+// CHECK:STDOUT:   %assoc0.9e8: %AddWith.assoc_type.5ec = assoc_entity element0, imports.%Core.Op [concrete]
 // CHECK:STDOUT:   %AddWith.impl_witness: <witness> = impl_witness imports.%AddWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %AddWith.facet: %AddWith.type.a8b = facet_value %i32.builtin, (%AddWith.impl_witness) [concrete]
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.type.b17: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%i32.builtin, %AddWith.facet) [concrete]
@@ -948,6 +948,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %ImplicitAs.type.ac7: type = facet_type <@ImplicitAs, @ImplicitAs(%T)> [symbolic]
 // CHECK:STDOUT:   %Self.ccc: %ImplicitAs.type.ac7 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.assoc_type.07d: type = assoc_entity_type @ImplicitAs, @ImplicitAs(%T) [symbolic]
+// CHECK:STDOUT:   %assoc0.2fc: %ImplicitAs.assoc_type.07d = assoc_entity element0, imports.%Core.Convert.9ed [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.5f5: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%T, %Self.ccc) [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.62f: %ImplicitAs.WithSelf.Convert.type.5f5 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Self.as_type.25c: type = facet_access_type %Self.ccc [symbolic]
@@ -959,8 +960,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.2a4: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(Core.IntLiteral, %Self.ccc) [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.05c: %ImplicitAs.WithSelf.Convert.type.2a4 = struct_value () [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.assoc_type.32b: type = assoc_entity_type @ImplicitAs, @ImplicitAs(Core.IntLiteral) [concrete]
-// CHECK:STDOUT:   %assoc0.ab2: %ImplicitAs.assoc_type.32b = assoc_entity element0, imports.%Core.import_ref.089 [concrete]
-// CHECK:STDOUT:   %assoc0.516: %ImplicitAs.assoc_type.07d = assoc_entity element0, imports.%Core.import_ref.403 [symbolic]
+// CHECK:STDOUT:   %assoc0.b07: %ImplicitAs.assoc_type.32b = assoc_entity element0, imports.%Core.Convert.9ed [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.fa9: type = facet_type <@ImplicitAs, @ImplicitAs(%i32.builtin)> [concrete]
 // CHECK:STDOUT:   %Self.b2e: %ImplicitAs.type.fa9 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.555: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.26c [concrete]
@@ -990,7 +990,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.ff8: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32.builtin, %Self.ccc) [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.89e: %ImplicitAs.WithSelf.Convert.type.ff8 = struct_value () [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.assoc_type.d73: type = assoc_entity_type @ImplicitAs, @ImplicitAs(%i32.builtin) [concrete]
-// CHECK:STDOUT:   %assoc0.448: %ImplicitAs.assoc_type.d73 = assoc_entity element0, imports.%Core.import_ref.089 [concrete]
+// CHECK:STDOUT:   %assoc0.84b: %ImplicitAs.assoc_type.d73 = assoc_entity element0, imports.%Core.Convert.9ed [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness.00d: <witness> = impl_witness imports.%ImplicitAs.impl_witness_table.dbe [concrete]
 // CHECK:STDOUT:   %ImplicitAs.facet.777: %ImplicitAs.type.fa9 = facet_value Core.IntLiteral, (%ImplicitAs.impl_witness.00d) [concrete]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.147: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%i32.builtin, %ImplicitAs.facet.777) [concrete]
@@ -1014,42 +1014,36 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.Int: %Int.type = import_ref Core//default, Int, loaded [concrete = constants.%Int]
 // CHECK:STDOUT:   %Core.As: %As.type.116 = import_ref Core//default, As, loaded [concrete = constants.%As.generic]
-// CHECK:STDOUT:   %Core.import_ref.522: @As.WithSelf.%As.assoc_type (%As.assoc_type.e47) = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @As.WithSelf.%assoc0 (constants.%assoc0.03f)]
-// CHECK:STDOUT:   %Core.Convert.c5c = import_ref Core//default, Convert, unloaded
-// CHECK:STDOUT:   %Core.import_ref.f00: @As.WithSelf.%As.WithSelf.Convert.type (%As.WithSelf.Convert.type.874) = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @As.WithSelf.%As.WithSelf.Convert (constants.%As.WithSelf.Convert.914)]
+// CHECK:STDOUT:   %Core.import_ref.522: @As.WithSelf.%As.assoc_type (%As.assoc_type.e47) = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @As.WithSelf.%assoc0 (constants.%assoc0.14d)]
+// CHECK:STDOUT:   %Core.Convert.4fe: @As.WithSelf.%As.WithSelf.Convert.type (%As.WithSelf.Convert.type.874) = import_ref Core//default, Convert, loaded [symbolic = @As.WithSelf.%As.WithSelf.Convert (constants.%As.WithSelf.Convert.914)]
 // CHECK:STDOUT:   %Core.import_ref.b3bc94.2: type = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @As.%T (constants.%T)]
 // CHECK:STDOUT:   %Core.import_ref.529ce3.2: @As.%As.type (%As.type.22f) = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @As.%Self (constants.%Self.78f)]
 // CHECK:STDOUT:   %Core.import_ref.1bc = import_ref Core//default, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.b3bc94.3: type = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @As.%T (constants.%T)]
-// CHECK:STDOUT:   %Core.import_ref.f18 = import_ref Core//default, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.d8f: <witness> = import_ref Core//default, loc{{\d+_\d+}}, loaded [concrete = constants.%As.impl_witness]
 // CHECK:STDOUT:   %Core.import_ref.2dc10a.1: type = import_ref Core//default, loc{{\d+_\d+}}, loaded [concrete = Core.IntLiteral]
 // CHECK:STDOUT:   %Core.import_ref.3ef: type = import_ref Core//default, loc{{\d+_\d+}}, loaded [concrete = constants.%As.type.8ce]
 // CHECK:STDOUT:   %Core.import_ref.06c923.1: %Core.IntLiteral.as.As.impl.Convert.type = import_ref Core//default, loc{{\d+_\d+}}, loaded [concrete = constants.%Core.IntLiteral.as.As.impl.Convert]
 // CHECK:STDOUT:   %As.impl_witness_table = impl_witness_table (%Core.import_ref.06c923.1), @Core.IntLiteral.as.As.impl [concrete]
 // CHECK:STDOUT:   %Core.AddWith: %AddWith.type.2ef = import_ref Core//default, AddWith, loaded [concrete = constants.%AddWith.generic]
-// CHECK:STDOUT:   %Core.import_ref.d8b: @AddWith.WithSelf.%AddWith.assoc_type (%AddWith.assoc_type.1d5) = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.WithSelf.%assoc0 (constants.%assoc0.7df)]
-// CHECK:STDOUT:   %Core.Op = import_ref Core//default, Op, unloaded
-// CHECK:STDOUT:   %Core.import_ref.8f9: @AddWith.WithSelf.%AddWith.WithSelf.Op.type (%AddWith.WithSelf.Op.type.38f) = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.WithSelf.%AddWith.WithSelf.Op (constants.%AddWith.WithSelf.Op.af1)]
+// CHECK:STDOUT:   %Core.import_ref.d8b: @AddWith.WithSelf.%AddWith.assoc_type (%AddWith.assoc_type.1d5) = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.WithSelf.%assoc0 (constants.%assoc0.fa4)]
+// CHECK:STDOUT:   %Core.Op: @AddWith.WithSelf.%AddWith.WithSelf.Op.type (%AddWith.WithSelf.Op.type.38f) = import_ref Core//default, Op, loaded [symbolic = @AddWith.WithSelf.%AddWith.WithSelf.Op (constants.%AddWith.WithSelf.Op.af1)]
 // CHECK:STDOUT:   %Core.import_ref.b3bc94.5: type = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.%T (constants.%T)]
 // CHECK:STDOUT:   %Core.import_ref.46badb.2: @AddWith.%AddWith.type (%AddWith.type.648) = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.%Self (constants.%Self.2b6)]
 // CHECK:STDOUT:   %Core.import_ref.835 = import_ref Core//default, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.b3bc94.6: type = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.%T (constants.%T)]
-// CHECK:STDOUT:   %Core.import_ref.1f2c = import_ref Core//default, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.1f2e: <witness> = import_ref Core//default, loc{{\d+_\d+}}, loaded [concrete = constants.%AddWith.impl_witness]
+// CHECK:STDOUT:   %Core.import_ref.1f2: <witness> = import_ref Core//default, loc{{\d+_\d+}}, loaded [concrete = constants.%AddWith.impl_witness]
 // CHECK:STDOUT:   %Core.import_ref.63cbb1.2: type = import_ref Core//default, loc{{\d+_\d+}}, loaded [concrete = constants.%i32.builtin]
 // CHECK:STDOUT:   %Core.import_ref.327: type = import_ref Core//default, loc{{\d+_\d+}}, loaded [concrete = constants.%AddWith.type.a8b]
 // CHECK:STDOUT:   %Core.import_ref.9c3: %i32.builtin.as.AddWith.impl.Op.type = import_ref Core//default, loc{{\d+_\d+}}, loaded [concrete = constants.%i32.builtin.as.AddWith.impl.Op]
 // CHECK:STDOUT:   %AddWith.impl_witness_table = impl_witness_table (%Core.import_ref.9c3), @i32.builtin.as.AddWith.impl [concrete]
 // CHECK:STDOUT:   %Core.ImplicitAs: %ImplicitAs.type.0ff = import_ref Core//default, ImplicitAs, loaded [concrete = constants.%ImplicitAs.generic]
-// CHECK:STDOUT:   %Core.import_ref.3c3: @ImplicitAs.WithSelf.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.07d) = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.WithSelf.%assoc0 (constants.%assoc0.516)]
-// CHECK:STDOUT:   %Core.Convert.39e = import_ref Core//default, Convert, unloaded
-// CHECK:STDOUT:   %Core.import_ref.089: @ImplicitAs.WithSelf.%ImplicitAs.WithSelf.Convert.type (%ImplicitAs.WithSelf.Convert.type.5f5) = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.WithSelf.%ImplicitAs.WithSelf.Convert (constants.%ImplicitAs.WithSelf.Convert.62f)]
+// CHECK:STDOUT:   %Core.import_ref.3c3: @ImplicitAs.WithSelf.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.07d) = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.WithSelf.%assoc0 (constants.%assoc0.2fc)]
+// CHECK:STDOUT:   %Core.Convert.9ed: @ImplicitAs.WithSelf.%ImplicitAs.WithSelf.Convert.type (%ImplicitAs.WithSelf.Convert.type.5f5) = import_ref Core//default, Convert, loaded [symbolic = @ImplicitAs.WithSelf.%ImplicitAs.WithSelf.Convert (constants.%ImplicitAs.WithSelf.Convert.62f)]
 // CHECK:STDOUT:   %Core.import_ref.b3bc94.8: type = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.%T (constants.%T)]
 // CHECK:STDOUT:   %Core.import_ref.5dea5a.2: @ImplicitAs.%ImplicitAs.type (%ImplicitAs.type.ac7) = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.%Self (constants.%Self.ccc)]
 // CHECK:STDOUT:   %Core.import_ref.905 = import_ref Core//default, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.b3bc94.9: type = import_ref Core//default, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.%T (constants.%T)]
-// CHECK:STDOUT:   %Core.import_ref.403 = import_ref Core//default, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.0ba: <witness> = import_ref Core//default, loc{{\d+_\d+}}, loaded [concrete = constants.%ImplicitAs.impl_witness.00d]
 // CHECK:STDOUT:   %Core.import_ref.2dc10a.2: type = import_ref Core//default, loc{{\d+_\d+}}, loaded [concrete = Core.IntLiteral]
 // CHECK:STDOUT:   %Core.import_ref.b02: type = import_ref Core//default, loc{{\d+_\d+}}, loaded [concrete = constants.%ImplicitAs.type.fa9]
@@ -1119,7 +1113,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = imports.%Core.import_ref.1bc
 // CHECK:STDOUT:     .Convert = imports.%Core.import_ref.522
-// CHECK:STDOUT:     witness = (imports.%Core.Convert.c5c)
+// CHECK:STDOUT:     witness = (imports.%Core.Convert.4fe)
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
 // CHECK:STDOUT:   }
@@ -1155,7 +1149,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   !members:
 // CHECK:STDOUT:     .Self = imports.%Core.import_ref.905
 // CHECK:STDOUT:     .Convert = imports.%Core.import_ref.3c3
-// CHECK:STDOUT:     witness = (imports.%Core.Convert.39e)
+// CHECK:STDOUT:     witness = (imports.%Core.Convert.9ed)
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !requires:
 // CHECK:STDOUT:   }
@@ -1168,7 +1162,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:
 // CHECK:STDOUT: impl @i32.builtin.as.AddWith.impl: imports.%Core.import_ref.63cbb1.2 as imports.%Core.import_ref.327 [from "core.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   witness = imports.%Core.import_ref.1f2e
+// CHECK:STDOUT:   witness = imports.%Core.import_ref.1f2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: impl @Core.IntLiteral.as.ImplicitAs.impl: imports.%Core.import_ref.2dc10a.2 as imports.%Core.import_ref.b02 [from "core.carbon"] {
@@ -1325,7 +1319,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %As.WithSelf.Convert.type => constants.%As.WithSelf.Convert.type.2b0
 // CHECK:STDOUT:   %As.WithSelf.Convert => constants.%As.WithSelf.Convert.301
 // CHECK:STDOUT:   %As.assoc_type => constants.%As.assoc_type.12b
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b41
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.e8f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @As.WithSelf(constants.%i32.builtin, constants.%As.facet) {
@@ -1336,7 +1330,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %As.WithSelf.Convert.type => constants.%As.WithSelf.Convert.type.fae
 // CHECK:STDOUT:   %As.WithSelf.Convert => constants.%As.WithSelf.Convert.69b
 // CHECK:STDOUT:   %As.assoc_type => constants.%As.assoc_type.12b
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b41
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.e8f
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AddWith(constants.%T) {
@@ -1378,7 +1372,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.848
 // CHECK:STDOUT:   %AddWith.WithSelf.Op => constants.%AddWith.WithSelf.Op.a35
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.5ec
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a31
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.9e8
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @AddWith.WithSelf(constants.%i32.builtin, constants.%AddWith.facet) {
@@ -1389,7 +1383,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.b17
 // CHECK:STDOUT:   %AddWith.WithSelf.Op => constants.%AddWith.WithSelf.Op.695
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.5ec
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a31
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.9e8
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @ImplicitAs(constants.%T) {
@@ -1430,7 +1424,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type => constants.%ImplicitAs.WithSelf.Convert.type.2a4
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert => constants.%ImplicitAs.WithSelf.Convert.05c
 // CHECK:STDOUT:   %ImplicitAs.assoc_type => constants.%ImplicitAs.assoc_type.32b
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.ab2
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b07
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @ImplicitAs(constants.%i32.builtin) {
@@ -1450,7 +1444,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type => constants.%ImplicitAs.WithSelf.Convert.type.5fc
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert => constants.%ImplicitAs.WithSelf.Convert.1f0
 // CHECK:STDOUT:   %ImplicitAs.assoc_type => constants.%ImplicitAs.assoc_type.32b
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.ab2
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b07
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @ImplicitAs.WithSelf(constants.%i32.builtin, constants.%Self.ccc) {
@@ -1461,7 +1455,7 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type => constants.%ImplicitAs.WithSelf.Convert.type.ff8
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert => constants.%ImplicitAs.WithSelf.Convert.89e
 // CHECK:STDOUT:   %ImplicitAs.assoc_type => constants.%ImplicitAs.assoc_type.d73
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.448
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.84b
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @ImplicitAs.WithSelf(constants.%i32.builtin, constants.%ImplicitAs.facet.777) {
@@ -1472,6 +1466,6 @@ var arr: array(i32, (1 as i32) + (2 as i32)) = (3, 4, (3 as i32) + (4 as i32));
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type => constants.%ImplicitAs.WithSelf.Convert.type.147
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert => constants.%ImplicitAs.WithSelf.Convert.9de
 // CHECK:STDOUT:   %ImplicitAs.assoc_type => constants.%ImplicitAs.assoc_type.d73
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.448
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.84b
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

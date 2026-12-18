@@ -270,7 +270,7 @@ static auto TryGetSpecificWitnessIdForImpl(
   // to the facet value here, and if the query was a FacetAccessType we did the
   // same there so they still match.
   auto deduced_self_const_id =
-      GetCanonicalFacet(context, noncanonical_deduced_self_const_id);
+      GetCanonicalFacet(context.sem_ir(), noncanonical_deduced_self_const_id);
   if (query_self_const_id != deduced_self_const_id) {
     return SemIR::ConstantId::None;
   }
@@ -333,7 +333,7 @@ static auto CollectFacetWitnessSources(
     SemIR::ConstantId query_facet_type_const_id)
     -> llvm::SmallVector<FacetWitnessSource> {
   auto query_self_inst_id = context.constant_values().GetInstId(
-      GetCanonicalFacet(context, query_self_const_id));
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
   auto query_facet_type_inst_id =
       context.constant_values().GetInstId(query_facet_type_const_id);
 
@@ -461,7 +461,7 @@ static auto CollectFacetWitnessSources(
     // constraints.
     const auto& impls = context.where_stack().Peek().impls;
     for (auto [self_const_id, facet_type_const_id] : impls) {
-      self_const_id = GetCanonicalFacet(context, self_const_id);
+      self_const_id = GetCanonicalFacet(context.sem_ir(), self_const_id);
       // TypeType (and ErrorInst) is never stored in the impls stack, so we
       // always have a FacetType in `facet_type_const_id`.
       auto identified_id = TryToIdentifyFacetType(
@@ -627,7 +627,7 @@ class ImportImplFilter {
     // Compare the interfaces themselves.
     // TODO: Should we check the scope of the interface before doing this?
     auto local_version_of_import_interface_id =
-        ImportInterface(*context_, import_ir_id_, import_interface_id);
+        ImportId(*context_, import_ir_id_, import_interface_id);
     return local_version_of_import_interface_id == local_interface_id;
   }
 
@@ -683,7 +683,7 @@ static auto CollectCandidateImplsForQuery(
       if (filter.IsRelevantImpl(import_impl_id)) {
         // TODO: Track the relevant impls and only consider those ones and any
         // local impls, rather than looping over all impls below.
-        ImportImpl(context, import_ir_id, import_impl_id);
+        ImportId(context, import_ir_id, import_impl_id);
       }
     }
   }
@@ -1100,7 +1100,7 @@ auto GetCanonicalQuerySelfForLookupImplWitness(Context& context,
   // LookupImplWitness instruction, avoiding multiple constant values for
   // `<facet value>` and `<facet value> as type`, which always have the same
   // lookup result.
-  return GetCanonicalFacet(context,
+  return GetCanonicalFacet(context.sem_ir(),
                            context.constant_values().Get(self_inst_id));
 }
 
@@ -1170,7 +1170,7 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
   if (!context.declaring_impl_decls().empty()) {
     const auto& declaring = context.declaring_impl_decls().Peek();
     if (query_self_const_id == declaring.self_id ||
-        IsPeriodSelf(context, eval_query.query_self_inst_id)) {
+        IsPeriodSelf(context.sem_ir(), eval_query.query_self_inst_id)) {
       if (query_specific_interface == declaring.specific_interface) {
         return EvalOrAddInst<SemIR::ImplSelfWitness>(
             context, loc_id,

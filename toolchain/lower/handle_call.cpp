@@ -592,9 +592,9 @@ static auto HandleBuiltinCall(FunctionContext& context, SemIR::InstId inst_id,
     case SemIR::BuiltinFunctionKind::IntConvertChecked:
     case SemIR::BuiltinFunctionKind::IntConvertFloatChecked: {
       // TODO: Check this statically.
-      CARBON_CHECK(builtin_kind.IsCompTimeOnly(
-          context.sem_ir(), arg_ids,
-          context.sem_ir().insts().Get(inst_id).type_id()));
+      CARBON_CHECK(builtin_kind.IsCompTimeOnlyCall(context.specific_sem_ir(),
+                                                   context.specific_id(),
+                                                   context.sem_ir(), inst_id));
       CARBON_FATAL("Missing constant value for call to comptime-only function");
     }
 

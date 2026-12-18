@@ -446,6 +446,7 @@ let n: type = i32;
 // CHECK:STDOUT:   %ImplicitAs.type.ac7: type = facet_type <@ImplicitAs, @ImplicitAs(%T)> [symbolic]
 // CHECK:STDOUT:   %Self.ccc: %ImplicitAs.type.ac7 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.assoc_type.07d: type = assoc_entity_type @ImplicitAs, @ImplicitAs(%T) [symbolic]
+// CHECK:STDOUT:   %assoc0.2fc: %ImplicitAs.assoc_type.07d = assoc_entity element0, imports.%Core.Convert [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.5f5: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%T, %Self.ccc) [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.62f: %ImplicitAs.WithSelf.Convert.type.5f5 = struct_value () [symbolic]
 // CHECK:STDOUT:   %return.param_patt.41d: %pattern_type.51d = out_param_pattern [symbolic]
@@ -460,14 +461,13 @@ let n: type = i32;
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.9da: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(type, %Self.ccc) [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.0e3: %ImplicitAs.WithSelf.Convert.type.9da = struct_value () [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.assoc_type.5a6: type = assoc_entity_type @ImplicitAs, @ImplicitAs(type) [concrete]
-// CHECK:STDOUT:   %assoc0.ab3: %ImplicitAs.assoc_type.5a6 = assoc_entity element0, imports.%Core.import_ref.089 [concrete]
-// CHECK:STDOUT:   %assoc0.516: %ImplicitAs.assoc_type.07d = assoc_entity element0, imports.%Core.import_ref.403 [symbolic]
+// CHECK:STDOUT:   %assoc0.549: %ImplicitAs.assoc_type.5a6 = assoc_entity element0, imports.%Core.Convert [concrete]
 // CHECK:STDOUT:   %ImplicitAs.type.276: type = facet_type <@ImplicitAs, @ImplicitAs(%X)> [concrete]
 // CHECK:STDOUT:   %Self.b82: %ImplicitAs.type.276 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.c32: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%X, %Self.ccc) [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.218: %ImplicitAs.WithSelf.Convert.type.c32 = struct_value () [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.assoc_type.59e: type = assoc_entity_type @ImplicitAs, @ImplicitAs(%X) [concrete]
-// CHECK:STDOUT:   %assoc0.c29: %ImplicitAs.assoc_type.59e = assoc_entity element0, imports.%Core.import_ref.089 [concrete]
+// CHECK:STDOUT:   %assoc0.4f4: %ImplicitAs.assoc_type.59e = assoc_entity element0, imports.%Core.Convert [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -484,14 +484,12 @@ let n: type = i32;
 // CHECK:STDOUT:   %Core.import_ref.b3bc94.1: type = import_ref Core//prelude_fake_int, loc{{\d+_\d+}}, loaded [symbolic = @Int.%T (constants.%T)]
 // CHECK:STDOUT:   %Core.import_ref.b42: @Int.%T (%T) = import_ref Core//prelude_fake_int, loc{{\d+_\d+}}, loaded [symbolic = @Int.%N (constants.%N)]
 // CHECK:STDOUT:   %Core.ImplicitAs: %ImplicitAs.type.0ff = import_ref Core//prelude_fake_int, ImplicitAs, loaded [concrete = constants.%ImplicitAs.generic]
-// CHECK:STDOUT:   %Core.import_ref.3c3: @ImplicitAs.WithSelf.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.07d) = import_ref Core//prelude_fake_int, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.WithSelf.%assoc0 (constants.%assoc0.516)]
-// CHECK:STDOUT:   %Core.Convert = import_ref Core//prelude_fake_int, Convert, unloaded
-// CHECK:STDOUT:   %Core.import_ref.089: @ImplicitAs.WithSelf.%ImplicitAs.WithSelf.Convert.type (%ImplicitAs.WithSelf.Convert.type.5f5) = import_ref Core//prelude_fake_int, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.WithSelf.%ImplicitAs.WithSelf.Convert (constants.%ImplicitAs.WithSelf.Convert.62f)]
+// CHECK:STDOUT:   %Core.import_ref.3c3: @ImplicitAs.WithSelf.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.07d) = import_ref Core//prelude_fake_int, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.WithSelf.%assoc0 (constants.%assoc0.2fc)]
+// CHECK:STDOUT:   %Core.Convert: @ImplicitAs.WithSelf.%ImplicitAs.WithSelf.Convert.type (%ImplicitAs.WithSelf.Convert.type.5f5) = import_ref Core//prelude_fake_int, Convert, loaded [symbolic = @ImplicitAs.WithSelf.%ImplicitAs.WithSelf.Convert (constants.%ImplicitAs.WithSelf.Convert.62f)]
 // CHECK:STDOUT:   %Core.import_ref.b3bc94.3: type = import_ref Core//prelude_fake_int, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.%T (constants.%T)]
 // CHECK:STDOUT:   %Core.import_ref.5dea5a.2: @ImplicitAs.%ImplicitAs.type (%ImplicitAs.type.ac7) = import_ref Core//prelude_fake_int, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.%Self (constants.%Self.ccc)]
 // CHECK:STDOUT:   %Core.import_ref.905 = import_ref Core//prelude_fake_int, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT:   %Core.import_ref.b3bc94.4: type = import_ref Core//prelude_fake_int, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.%T (constants.%T)]
-// CHECK:STDOUT:   %Core.import_ref.403 = import_ref Core//prelude_fake_int, loc{{\d+_\d+}}, unloaded
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -630,7 +628,7 @@ let n: type = i32;
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type => constants.%ImplicitAs.WithSelf.Convert.type.9da
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert => constants.%ImplicitAs.WithSelf.Convert.0e3
 // CHECK:STDOUT:   %ImplicitAs.assoc_type => constants.%ImplicitAs.assoc_type.5a6
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.ab3
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.549
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @ImplicitAs(constants.%X) {
@@ -650,7 +648,7 @@ let n: type = i32;
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type => constants.%ImplicitAs.WithSelf.Convert.type.c32
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert => constants.%ImplicitAs.WithSelf.Convert.218
 // CHECK:STDOUT:   %ImplicitAs.assoc_type => constants.%ImplicitAs.assoc_type.59e
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.c29
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.4f4
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- prelude_use_in_prelude.carbon = $prelude_use_in_prelude

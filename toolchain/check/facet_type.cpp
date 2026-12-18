@@ -114,7 +114,7 @@ class AccessRewriteValues {
   auto KeyFromWhereStackTarget(Context& context,
                                Context::WhereStackEntry::Target target) -> Key {
     auto self_const_id =
-        IsPeriodSelf(context,
+        IsPeriodSelf(context.sem_ir(),
                      context.constant_values().GetInstId(target.period_self))
             ? SemIR::ConstantId::None
             : target.period_self;

@@ -399,7 +399,7 @@ fn G() {
 // CHECK:STDOUT:   %I.WithSelf.F.type.016: type = fn_type @I.WithSelf.F, @I.WithSelf(%Self.93d) [symbolic]
 // CHECK:STDOUT:   %I.WithSelf.F.c09: %I.WithSelf.F.type.016 = struct_value () [symbolic]
 // CHECK:STDOUT:   %I.assoc_type: type = assoc_entity_type @I [concrete]
-// CHECK:STDOUT:   %assoc0.05c: %I.assoc_type = assoc_entity element0, imports.%Main.import_ref.e69 [concrete]
+// CHECK:STDOUT:   %assoc0.50d: %I.assoc_type = assoc_entity element0, imports.%Main.F.50a [concrete]
 // CHECK:STDOUT:   %Y: %empty_tuple.type = symbolic_binding Y, 0 [symbolic]
 // CHECK:STDOUT:   %C.49b051.2: type = class_type @C, @C(%Y) [symbolic]
 // CHECK:STDOUT:   %.26c: <witness> = impl_self_witness %C.49b051.2, @I [symbolic]
@@ -453,12 +453,11 @@ fn G() {
 // CHECK:STDOUT:   %Main.import_ref.8f2: <witness> = import_ref Main//b, loc5_17, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.d3f = import_ref Main//b, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %Main.import_ref.c90e1a.1: %empty_tuple.type = import_ref Main//b, loc5_10, loaded [symbolic = @C.%X (constants.%X)]
-// CHECK:STDOUT:   %Main.import_ref.d7b: %I.assoc_type = import_ref Main//a, loc5_14, loaded [concrete = constants.%assoc0.05c]
-// CHECK:STDOUT:   %Main.F.5b6 = import_ref Main//a, F, unloaded
+// CHECK:STDOUT:   %Main.import_ref.d7b: %I.assoc_type = import_ref Main//a, loc5_14, loaded [concrete = constants.%assoc0.50d]
+// CHECK:STDOUT:   %Main.F.50a: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type.016) = import_ref Main//a, F, loaded [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.c09)]
 // CHECK:STDOUT:   %I.WithSelf.F.decl: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type.016) = fn_decl @I.WithSelf.F [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.c09)] {} {}
 // CHECK:STDOUT:   %Main.import_ref.1c6c51.2: %I.type = import_ref Main//a, loc4_13, loaded [symbolic = constants.%Self.93d]
 // CHECK:STDOUT:   %Main.import_ref.9e9 = import_ref Main//a, loc4_13, unloaded
-// CHECK:STDOUT:   %Main.import_ref.e69: @I.WithSelf.%I.WithSelf.F.type (%I.WithSelf.F.type.016) = import_ref Main//a, loc5_14, loaded [symbolic = @I.WithSelf.%I.WithSelf.F (constants.%I.WithSelf.F.c09)]
 // CHECK:STDOUT:   %Main.import_ref.ecf: <witness> = import_ref Main//b, loc7_31, loaded [symbolic = @C.as.I.impl.%I.impl_witness (constants.%I.impl_witness.b61)]
 // CHECK:STDOUT:   %Main.import_ref.d2b: @C.as.I.impl.%C.as.I.impl.F.type.2 (%C.as.I.impl.F.type.712592.1) = import_ref Main//b, loc8_24, loaded [symbolic = @C.as.I.impl.%C.as.I.impl.F.2 (constants.%C.as.I.impl.F.61c4cb.1)]
 // CHECK:STDOUT:   %I.impl_witness_table = impl_witness_table (%Main.import_ref.d2b), @C.as.I.impl [concrete]
@@ -489,7 +488,7 @@ fn G() {
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = imports.%Main.import_ref.9e9
 // CHECK:STDOUT:   .F = imports.%Main.import_ref.d7b
-// CHECK:STDOUT:   witness = (imports.%Main.F.5b6)
+// CHECK:STDOUT:   witness = (imports.%Main.F.50a)
 // CHECK:STDOUT:
 // CHECK:STDOUT: !requires:
 // CHECK:STDOUT: }
@@ -535,7 +534,7 @@ fn G() {
 // CHECK:STDOUT:   %.loc7_7: %empty_tuple.type = converted %.loc7_6, %empty_tuple [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:   %C: type = class_type @C, @C(constants.%empty_tuple) [concrete = constants.%C.6dc]
 // CHECK:STDOUT:   %I.ref: type = name_ref I, imports.%Main.I [concrete = constants.%I.type]
-// CHECK:STDOUT:   %F.ref.loc7_11: %I.assoc_type = name_ref F, imports.%Main.import_ref.d7b [concrete = constants.%assoc0.05c]
+// CHECK:STDOUT:   %F.ref.loc7_11: %I.assoc_type = name_ref F, imports.%Main.import_ref.d7b [concrete = constants.%assoc0.50d]
 // CHECK:STDOUT:   %I.facet: %I.type = facet_value %C, (constants.%I.impl_witness.14b) [concrete = constants.%I.facet.13f]
 // CHECK:STDOUT:   %.loc7_8: %I.type = converted %C, %I.facet [concrete = constants.%I.facet.13f]
 // CHECK:STDOUT:   %impl.elem0: %.a12 = impl_witness_access constants.%I.impl_witness.14b, element0 [concrete = constants.%C.as.I.impl.F.5910b4.2]

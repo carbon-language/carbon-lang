@@ -572,13 +572,13 @@ fn F[T: Ptr](var t: T) -> T.(Ptr.Type) {
 // CHECK:STDOUT:   %ImplicitAs.type.ac7: type = facet_type <@ImplicitAs, @ImplicitAs(%Dest)> [symbolic]
 // CHECK:STDOUT:   %Self.ccc: %ImplicitAs.type.ac7 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.assoc_type.07d: type = assoc_entity_type @ImplicitAs, @ImplicitAs(%Dest) [symbolic]
+// CHECK:STDOUT:   %assoc0.2fc: %ImplicitAs.assoc_type.07d = assoc_entity element0, imports.%Core.Convert [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.5f5: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%Dest, %Self.ccc) [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.62f: %ImplicitAs.WithSelf.Convert.type.5f5 = struct_value () [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.type.863: type = facet_type <@ImplicitAs, @ImplicitAs(%impl.elem0)> [symbolic]
 // CHECK:STDOUT:   %ImplicitAs.assoc_type.58a: type = assoc_entity_type @ImplicitAs, @ImplicitAs(%impl.elem0) [symbolic]
-// CHECK:STDOUT:   %assoc0.d21: %ImplicitAs.assoc_type.58a = assoc_entity element0, imports.%Core.import_ref.089 [symbolic]
+// CHECK:STDOUT:   %assoc0.72c: %ImplicitAs.assoc_type.58a = assoc_entity element0, imports.%Core.Convert [symbolic]
 // CHECK:STDOUT:   %require_complete.21b: <witness> = require_complete_type %ImplicitAs.type.863 [symbolic]
-// CHECK:STDOUT:   %assoc0.516: %ImplicitAs.assoc_type.07d = assoc_entity element0, imports.%Core.import_ref.403 [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -588,9 +588,8 @@ fn F[T: Ptr](var t: T) -> T.(Ptr.Type) {
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.ImplicitAs: %ImplicitAs.type.0ff = import_ref Core//prelude/parts/as, ImplicitAs, loaded [concrete = constants.%ImplicitAs.generic]
-// CHECK:STDOUT:   %Core.import_ref.3c3: @ImplicitAs.WithSelf.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.07d) = import_ref Core//prelude/parts/as, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.WithSelf.%assoc0 (constants.%assoc0.516)]
-// CHECK:STDOUT:   %Core.import_ref.089: @ImplicitAs.WithSelf.%ImplicitAs.WithSelf.Convert.type (%ImplicitAs.WithSelf.Convert.type.5f5) = import_ref Core//prelude/parts/as, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.WithSelf.%ImplicitAs.WithSelf.Convert (constants.%ImplicitAs.WithSelf.Convert.62f)]
-// CHECK:STDOUT:   %Core.import_ref.403 = import_ref Core//prelude/parts/as, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.3c3: @ImplicitAs.WithSelf.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.07d) = import_ref Core//prelude/parts/as, loc{{\d+_\d+}}, loaded [symbolic = @ImplicitAs.WithSelf.%assoc0 (constants.%assoc0.2fc)]
+// CHECK:STDOUT:   %Core.Convert: @ImplicitAs.WithSelf.%ImplicitAs.WithSelf.Convert.type (%ImplicitAs.WithSelf.Convert.type.5f5) = import_ref Core//prelude/parts/as, Convert, loaded [symbolic = @ImplicitAs.WithSelf.%ImplicitAs.WithSelf.Convert (constants.%ImplicitAs.WithSelf.Convert.62f)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -812,14 +811,14 @@ fn F[T: Ptr](var t: T) -> T.(Ptr.Type) {
 // CHECK:STDOUT:   %ImplicitAs.type.loc23_23.2: type = facet_type <@ImplicitAs, @ImplicitAs(%impl.elem0.loc23_18.2)> [symbolic = %ImplicitAs.type.loc23_23.2 (constants.%ImplicitAs.type.863)]
 // CHECK:STDOUT:   %require_complete.loc23_23: <witness> = require_complete_type %ImplicitAs.type.loc23_23.2 [symbolic = %require_complete.loc23_23 (constants.%require_complete.21b)]
 // CHECK:STDOUT:   %ImplicitAs.assoc_type: type = assoc_entity_type @ImplicitAs, @ImplicitAs(%impl.elem0.loc23_18.2) [symbolic = %ImplicitAs.assoc_type (constants.%ImplicitAs.assoc_type.58a)]
-// CHECK:STDOUT:   %assoc0: @F.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.58a) = assoc_entity element0, imports.%Core.import_ref.089 [symbolic = %assoc0 (constants.%assoc0.d21)]
+// CHECK:STDOUT:   %assoc0: @F.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.58a) = assoc_entity element0, imports.%Core.Convert [symbolic = %assoc0 (constants.%assoc0.72c)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn(%t.param: @F.%T.as_type.loc14_26.1 (%T.as_type)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     %t.ref: @F.%T.as_type.loc14_26.1 (%T.as_type) = name_ref t, %t
 // CHECK:STDOUT:     %ImplicitAs.type.loc23_23.1: type = facet_type <@ImplicitAs, @ImplicitAs(constants.%impl.elem0)> [symbolic = %ImplicitAs.type.loc23_23.2 (constants.%ImplicitAs.type.863)]
-// CHECK:STDOUT:     %.loc23_23.1: @F.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.58a) = specific_constant imports.%Core.import_ref.3c3, @ImplicitAs.WithSelf(constants.%impl.elem0, constants.%Self.ccc) [symbolic = %assoc0 (constants.%assoc0.d21)]
-// CHECK:STDOUT:     %Convert.ref: @F.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.58a) = name_ref Convert, %.loc23_23.1 [symbolic = %assoc0 (constants.%assoc0.d21)]
+// CHECK:STDOUT:     %.loc23_23.1: @F.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.58a) = specific_constant imports.%Core.import_ref.3c3, @ImplicitAs.WithSelf(constants.%impl.elem0, constants.%Self.ccc) [symbolic = %assoc0 (constants.%assoc0.72c)]
+// CHECK:STDOUT:     %Convert.ref: @F.%ImplicitAs.assoc_type (%ImplicitAs.assoc_type.58a) = name_ref Convert, %.loc23_23.1 [symbolic = %assoc0 (constants.%assoc0.72c)]
 // CHECK:STDOUT:     %.loc23_23.2: @F.%impl.elem0.loc23_18.2 (%impl.elem0) = converted %t.ref, <error> [concrete = <error>]
 // CHECK:STDOUT:     %.loc23_18.1: type = splice_block %impl.elem0.loc23_18.1 [symbolic = %impl.elem0.loc23_18.2 (constants.%impl.elem0)] {
 // CHECK:STDOUT:       %T.ref.loc23: %Z.type.55c = name_ref T, %T.loc14_15.2 [symbolic = %T.loc14_15.1 (constants.%T.4c7)]

@@ -238,11 +238,11 @@ var f: ForwardDeclared* = &f_ref.f;
 // CHECK:STDOUT:   %UseForwardDeclared.type: type = fn_type @UseForwardDeclared [concrete]
 // CHECK:STDOUT:   %UseForwardDeclared: %UseForwardDeclared.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Basic.assoc_type: type = assoc_entity_type @Basic [concrete]
-// CHECK:STDOUT:   %assoc0.2b3: %Basic.assoc_type = assoc_entity element0, imports.%Main.import_ref.98e [concrete]
-// CHECK:STDOUT:   %assoc1.618: %Basic.assoc_type = assoc_entity element1, imports.%Main.import_ref.40a [concrete]
+// CHECK:STDOUT:   %assoc0.b51: %Basic.assoc_type = assoc_entity element0, imports.%Main.T.e1d [concrete]
+// CHECK:STDOUT:   %assoc1.250: %Basic.assoc_type = assoc_entity element1, imports.%Main.F.231 [concrete]
 // CHECK:STDOUT:   %ForwardDeclared.assoc_type: type = assoc_entity_type @ForwardDeclared [concrete]
-// CHECK:STDOUT:   %assoc0.096: %ForwardDeclared.assoc_type = assoc_entity element0, imports.%Main.import_ref.643 [concrete]
-// CHECK:STDOUT:   %assoc1.c4d: %ForwardDeclared.assoc_type = assoc_entity element1, imports.%Main.import_ref.e1f [concrete]
+// CHECK:STDOUT:   %assoc0.6c2: %ForwardDeclared.assoc_type = assoc_entity element0, imports.%Main.T.c9b [concrete]
+// CHECK:STDOUT:   %assoc1.999: %ForwardDeclared.assoc_type = assoc_entity element1, imports.%Main.F.38c [concrete]
 // CHECK:STDOUT:   %ptr.31c: type = ptr_type %ForwardDeclared.type [concrete]
 // CHECK:STDOUT:   %pattern_type.7dd: type = pattern_type %ptr.31c [concrete]
 // CHECK:STDOUT:   %f.patt.fcc: %pattern_type.7dd = ref_binding_pattern f [concrete]
@@ -279,22 +279,18 @@ var f: ForwardDeclared* = &f_ref.f;
 // CHECK:STDOUT:     import Core//prelude/...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Main.import_ref.52f = import_ref Main//a, loc4_17, unloaded
-// CHECK:STDOUT:   %Main.import_ref.5b8: %Basic.assoc_type = import_ref Main//a, loc8_8, loaded [concrete = constants.%assoc0.2b3]
-// CHECK:STDOUT:   %Main.import_ref.249: %Basic.assoc_type = import_ref Main//a, loc9_9, loaded [concrete = constants.%assoc1.618]
+// CHECK:STDOUT:   %Main.import_ref.5b8: %Basic.assoc_type = import_ref Main//a, loc8_8, loaded [concrete = constants.%assoc0.b51]
+// CHECK:STDOUT:   %Main.import_ref.249: %Basic.assoc_type = import_ref Main//a, loc9_9, loaded [concrete = constants.%assoc1.250]
 // CHECK:STDOUT:   %Main.T.e1d = import_ref Main//a, T, unloaded
 // CHECK:STDOUT:   %Main.F.231 = import_ref Main//a, F, unloaded
 // CHECK:STDOUT:   %Main.import_ref.5753f7.2: %Basic.type = import_ref Main//a, loc7_17, loaded [symbolic = constants.%Self.96a]
 // CHECK:STDOUT:   %Main.import_ref.484 = import_ref Main//a, loc7_17, unloaded
-// CHECK:STDOUT:   %Main.import_ref.825: %ForwardDeclared.assoc_type = import_ref Main//a, loc16_8, loaded [concrete = constants.%assoc0.096]
-// CHECK:STDOUT:   %Main.import_ref.b55: %ForwardDeclared.assoc_type = import_ref Main//a, loc17_9, loaded [concrete = constants.%assoc1.c4d]
+// CHECK:STDOUT:   %Main.import_ref.825: %ForwardDeclared.assoc_type = import_ref Main//a, loc16_8, loaded [concrete = constants.%assoc0.6c2]
+// CHECK:STDOUT:   %Main.import_ref.b55: %ForwardDeclared.assoc_type = import_ref Main//a, loc17_9, loaded [concrete = constants.%assoc1.999]
 // CHECK:STDOUT:   %Main.T.c9b = import_ref Main//a, T, unloaded
 // CHECK:STDOUT:   %Main.F.38c = import_ref Main//a, F, unloaded
 // CHECK:STDOUT:   %Main.import_ref.96c1e0.2: %ForwardDeclared.type = import_ref Main//a, loc15_27, loaded [symbolic = constants.%Self.4a8]
 // CHECK:STDOUT:   %Main.import_ref.117 = import_ref Main//a, loc15_27, unloaded
-// CHECK:STDOUT:   %Main.import_ref.98e = import_ref Main//a, loc8_8, unloaded
-// CHECK:STDOUT:   %Main.import_ref.40a = import_ref Main//a, loc9_9, unloaded
-// CHECK:STDOUT:   %Main.import_ref.643 = import_ref Main//a, loc16_8, unloaded
-// CHECK:STDOUT:   %Main.import_ref.e1f = import_ref Main//a, loc17_9, unloaded
 // CHECK:STDOUT:   %f_ref.var: ref %struct_type.f = var_storage constants.%f_ref.var_patt [concrete]
 // CHECK:STDOUT:   %Core.Copy: type = import_ref Core//prelude/parts/copy, Copy, loaded [concrete = constants.%Copy.type]
 // CHECK:STDOUT:   %Core.import_ref.318: @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op.type (%ptr.as.Copy.impl.Op.type.00a) = import_ref Core//prelude/parts/copy, loc{{\d+_\d+}}, loaded [symbolic = @ptr.as.Copy.impl.%ptr.as.Copy.impl.Op (constants.%ptr.as.Copy.impl.Op.229)]
@@ -344,17 +340,17 @@ var f: ForwardDeclared* = &f_ref.f;
 // CHECK:STDOUT:     %f: %ForwardDeclared.type = wrapper_binding f, %f.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Basic.ref.loc10: type = name_ref Basic, imports.%Main.Basic [concrete = constants.%Basic.type]
-// CHECK:STDOUT:   %T.ref.loc10: %Basic.assoc_type = name_ref T, imports.%Main.import_ref.5b8 [concrete = constants.%assoc0.2b3]
-// CHECK:STDOUT:   %UseBasicT: %Basic.assoc_type = alias_binding UseBasicT, %T.ref.loc10 [concrete = constants.%assoc0.2b3]
+// CHECK:STDOUT:   %T.ref.loc10: %Basic.assoc_type = name_ref T, imports.%Main.import_ref.5b8 [concrete = constants.%assoc0.b51]
+// CHECK:STDOUT:   %UseBasicT: %Basic.assoc_type = alias_binding UseBasicT, %T.ref.loc10 [concrete = constants.%assoc0.b51]
 // CHECK:STDOUT:   %Basic.ref.loc11: type = name_ref Basic, imports.%Main.Basic [concrete = constants.%Basic.type]
-// CHECK:STDOUT:   %F.ref.loc11: %Basic.assoc_type = name_ref F, imports.%Main.import_ref.249 [concrete = constants.%assoc1.618]
-// CHECK:STDOUT:   %UseBasicF: %Basic.assoc_type = alias_binding UseBasicF, %F.ref.loc11 [concrete = constants.%assoc1.618]
+// CHECK:STDOUT:   %F.ref.loc11: %Basic.assoc_type = name_ref F, imports.%Main.import_ref.249 [concrete = constants.%assoc1.250]
+// CHECK:STDOUT:   %UseBasicF: %Basic.assoc_type = alias_binding UseBasicF, %F.ref.loc11 [concrete = constants.%assoc1.250]
 // CHECK:STDOUT:   %ForwardDeclared.ref.loc13: type = name_ref ForwardDeclared, imports.%Main.ForwardDeclared [concrete = constants.%ForwardDeclared.type]
-// CHECK:STDOUT:   %T.ref.loc13: %ForwardDeclared.assoc_type = name_ref T, imports.%Main.import_ref.825 [concrete = constants.%assoc0.096]
-// CHECK:STDOUT:   %UseForwardDeclaredT: %ForwardDeclared.assoc_type = alias_binding UseForwardDeclaredT, %T.ref.loc13 [concrete = constants.%assoc0.096]
+// CHECK:STDOUT:   %T.ref.loc13: %ForwardDeclared.assoc_type = name_ref T, imports.%Main.import_ref.825 [concrete = constants.%assoc0.6c2]
+// CHECK:STDOUT:   %UseForwardDeclaredT: %ForwardDeclared.assoc_type = alias_binding UseForwardDeclaredT, %T.ref.loc13 [concrete = constants.%assoc0.6c2]
 // CHECK:STDOUT:   %ForwardDeclared.ref.loc14: type = name_ref ForwardDeclared, imports.%Main.ForwardDeclared [concrete = constants.%ForwardDeclared.type]
-// CHECK:STDOUT:   %F.ref.loc14: %ForwardDeclared.assoc_type = name_ref F, imports.%Main.import_ref.b55 [concrete = constants.%assoc1.c4d]
-// CHECK:STDOUT:   %UseForwardDeclaredF: %ForwardDeclared.assoc_type = alias_binding UseForwardDeclaredF, %F.ref.loc14 [concrete = constants.%assoc1.c4d]
+// CHECK:STDOUT:   %F.ref.loc14: %ForwardDeclared.assoc_type = name_ref F, imports.%Main.import_ref.b55 [concrete = constants.%assoc1.999]
+// CHECK:STDOUT:   %UseForwardDeclaredF: %ForwardDeclared.assoc_type = alias_binding UseForwardDeclaredF, %F.ref.loc14 [concrete = constants.%assoc1.999]
 // CHECK:STDOUT:   %f.var: ref %ptr.31c = var_storage %f.var_patt [concrete]
 // CHECK:STDOUT:   %.loc16: type = splice_block %ptr [concrete = constants.%ptr.31c] {
 // CHECK:STDOUT:     %ForwardDeclared.ref.loc16: type = name_ref ForwardDeclared, imports.%Main.ForwardDeclared [concrete = constants.%ForwardDeclared.type]
