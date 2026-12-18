@@ -110,7 +110,7 @@ exceptionally rare operation.
     control of its own destiny.
 
 We do not know what idiomatic Carbon will look like, so we should pick a style
-to experiment with, and revise as necessary. The toolchain can't facilitate a
+to experiment with, and revise as necessary. The toolchain can't facilitate
 friend functions right now, so we need to implement `StaticDestroy` as a method
 for the time being.
 
@@ -160,6 +160,7 @@ able to prune the calls during lowering.
 
 ## Technical limitations
 
+-   The toolchain doesn't support private interface methods.
 -   The `partial` keyword can't currently be applied to final types. As such, it
     can't be applied to checked generic type parameters. We intend to relax this
     restriction in order to support `impl`s such as the above.
