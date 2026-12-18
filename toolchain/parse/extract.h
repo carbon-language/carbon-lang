@@ -5,7 +5,6 @@
 #ifndef CARBON_TOOLCHAIN_PARSE_EXTRACT_H_
 #define CARBON_TOOLCHAIN_PARSE_EXTRACT_H_
 
-#include <initializer_list>
 #include <optional>
 #include <tuple>
 #include <utility>
@@ -13,6 +12,7 @@
 #include "common/error.h"
 #include "common/find.h"
 #include "common/struct_reflection.h"
+#include "llvm/ADT/ArrayRef.h"
 #include "llvm/Support/TypeName.h"
 #include "toolchain/parse/tree.h"
 #include "toolchain/parse/tree_and_subtrees.h"
@@ -67,7 +67,8 @@ class NodeExtractor {
 
   // Determines whether the current position matches any of the specified node
   // kinds. If not, produces a suitable trace message.
-  auto MatchesNodeIdOneOf(std::initializer_list<NodeKind> kinds) const -> bool;
+  auto MatchesNodeIdOneOf(llvm::ArrayRef<NodeKind::RawEnumType> kinds) const
+      -> bool;
 
   // Determines whether the token corresponding to the enclosing node is of the
   // specified kind. If not, produces a suitable trace message.
@@ -169,7 +170,7 @@ template <typename... T>
 struct Extractable<NodeIdOneOf<T...>> {
   static auto Extract(NodeExtractor& extractor)
       -> std::optional<NodeIdOneOf<T...>> {
-    if (extractor.MatchesNodeIdOneOf({T::Kind...})) {
+    if (extractor.MatchesNodeIdOneOf(NodeIdKinds<NodeIdOneOf<T...>>)) {
       return extractor.tree().As<NodeIdOneOf<T...>>(extractor.ExtractNode());
     } else {
       return std::nullopt;
