@@ -260,3 +260,56 @@ void F() {
   Carbon::C<Carbon::A>::N<Carbon::A> n;
 }
 ''';
+
+// --- nested_class_in_generic_class.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {}
+class B {}
+
+class C(T: type) {
+  class N {
+    var t: T;
+    fn F(ref self) -> T* {
+      return &self.t;
+    }
+  }
+}
+
+inline Cpp '''
+void G() {
+  Carbon::C<Carbon::A>::N a;
+  Carbon::C<Carbon::B>::N b;
+  Carbon::A* a_t = a.F();
+  Carbon::B* b_t = b.F();
+  (void)a_t;
+  (void)b_t;
+}
+''';
+
+// --- nested_class_in_generic_class_multilevel.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {}
+class B {}
+
+class C(T: type) {
+  class M {
+    class N {
+      var t: T;
+    }
+  }
+}
+
+inline Cpp '''
+void F() {
+  Carbon::C<Carbon::A>::M::N a;
+  Carbon::A a_t = a.t;
+  Carbon::C<Carbon::B>::M::N b;
+  Carbon::B b_t = b.t;
+  (void)a_t;
+  (void)b_t;
+}
+''';

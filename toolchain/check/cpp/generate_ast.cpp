@@ -543,7 +543,7 @@ auto CarbonExternalASTSource::CompleteType(clang::TagDecl* tag_decl) -> void {
                        context_->types().GetTypeInstId(class_type_id));
 
   // TODO: support exporting destructors for generic classes.
-  if (!llvm::isa<clang::ClassTemplateSpecializationDecl>(class_decl)) {
+  if (!class_type.specific_id.has_value()) {
     class_decl->addDecl(
         ExportDestructorToCpp(*context_, class_info, class_decl));
   }
