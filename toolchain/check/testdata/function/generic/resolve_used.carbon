@@ -11,6 +11,8 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/function/generic/resolve_used.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/function/generic/resolve_used.carbon
+
+// --- fail_todo_call_monomorphization_error.carbon
 // CHECK:STDERR:        ╭─┤ min_prelude/parts/int.carbon:12:9
 // CHECK:STDERR: ->     │   adapt MakeInt(N);
 // CHECK:STDERR:        ·         ━━━━━┳━━━━
@@ -30,8 +32,6 @@
 // CHECK:STDERR:        ·             │ [ResolvingSpecificHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-
-// --- fail_todo_call_monomorphization_error.carbon
 
 library "[[@TEST_NAME]]";
 
@@ -119,56 +119,56 @@ fn CallNegative() {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %ErrorIfNIsZero.decl: %ErrorIfNIsZero.type = fn_decl @ErrorIfNIsZero [concrete = constants.%ErrorIfNIsZero] {
-// CHECK:STDOUT:     %N.patt.loc4_28.1: %pattern_type.dc0 = symbolic_binding_pattern N, 0 [symbolic = %N.patt.loc4_28.2 (constants.%N.patt)]
+// CHECK:STDOUT:     %N.patt.loc23_28.1: %pattern_type.dc0 = symbolic_binding_pattern N, 0 [symbolic = %N.patt.loc23_28.2 (constants.%N.patt)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %.loc4: type = splice_block %IntLiteral.ref [concrete = Core.IntLiteral] {
+// CHECK:STDOUT:     %.loc23: type = splice_block %IntLiteral.ref [concrete = Core.IntLiteral] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
-// CHECK:STDOUT:       %Core.ref.loc4: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
+// CHECK:STDOUT:       %Core.ref.loc23: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %IntLiteral.ref: type = name_ref IntLiteral, imports.%Core.IntLiteral [concrete = Core.IntLiteral]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %N.loc4_28.2: Core.IntLiteral = symbolic_binding N, 0 [symbolic = %N.loc4_28.1 (constants.%N)]
+// CHECK:STDOUT:     %N.loc23_28.2: Core.IntLiteral = symbolic_binding N, 0 [symbolic = %N.loc23_28.1 (constants.%N)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %CallNegative.decl: %CallNegative.type = fn_decl @CallNegative [concrete = constants.%CallNegative] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic fn @ErrorIfNIsZero(%N.loc4_28.2: Core.IntLiteral) {
-// CHECK:STDOUT:   %N.patt.loc4_28.2: %pattern_type.dc0 = symbolic_binding_pattern N, 0 [symbolic = %N.patt.loc4_28.2 (constants.%N.patt)]
-// CHECK:STDOUT:   %N.loc4_28.1: Core.IntLiteral = symbolic_binding N, 0 [symbolic = %N.loc4_28.1 (constants.%N)]
+// CHECK:STDOUT: generic fn @ErrorIfNIsZero(%N.loc23_28.2: Core.IntLiteral) {
+// CHECK:STDOUT:   %N.patt.loc23_28.2: %pattern_type.dc0 = symbolic_binding_pattern N, 0 [symbolic = %N.patt.loc23_28.2 (constants.%N.patt)]
+// CHECK:STDOUT:   %N.loc23_28.1: Core.IntLiteral = symbolic_binding N, 0 [symbolic = %N.loc23_28.1 (constants.%N)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Int.loc9_27.2: type = class_type @Int, @Int(%N.loc4_28.1) [symbolic = %Int.loc9_27.2 (constants.%Int)]
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Int.loc9_27.2 [symbolic = %require_complete (constants.%require_complete.d0a)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Int.loc9_27.2 [symbolic = %pattern_type (constants.%pattern_type.551)]
-// CHECK:STDOUT:   %v.patt.loc9_15.2: @ErrorIfNIsZero.%pattern_type (%pattern_type.551) = ref_binding_pattern v [symbolic = %v.patt.loc9_15.2 (constants.%v.patt.fc3)]
-// CHECK:STDOUT:   %v.var_patt.loc9_3.2: @ErrorIfNIsZero.%pattern_type (%pattern_type.551) = var_pattern %v.patt.loc9_15.2 [symbolic = %v.var_patt.loc9_3.2 (constants.%v.var_patt.c99)]
-// CHECK:STDOUT:   %DefaultOrUnformed.lookup_impl_witness: <witness> = lookup_impl_witness %Int.loc9_27.2, @DefaultOrUnformed [symbolic = %DefaultOrUnformed.lookup_impl_witness (constants.%DefaultOrUnformed.lookup_impl_witness)]
-// CHECK:STDOUT:   %DefaultOrUnformed.facet.loc9_28.2: %DefaultOrUnformed.type = facet_value %Int.loc9_27.2, (%DefaultOrUnformed.lookup_impl_witness) [symbolic = %DefaultOrUnformed.facet.loc9_28.2 (constants.%DefaultOrUnformed.facet.367)]
-// CHECK:STDOUT:   %DefaultOrUnformed.WithSelf.Op.type: type = fn_type @DefaultOrUnformed.WithSelf.Op, @DefaultOrUnformed.WithSelf(%DefaultOrUnformed.facet.loc9_28.2) [symbolic = %DefaultOrUnformed.WithSelf.Op.type (constants.%DefaultOrUnformed.WithSelf.Op.type.2b8)]
-// CHECK:STDOUT:   %.loc9_28.3: type = fn_type_with_self_type %DefaultOrUnformed.WithSelf.Op.type, %DefaultOrUnformed.facet.loc9_28.2 [symbolic = %.loc9_28.3 (constants.%.571)]
-// CHECK:STDOUT:   %impl.elem0.loc9_28.2: @ErrorIfNIsZero.%.loc9_28.3 (%.571) = impl_witness_access %DefaultOrUnformed.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc9_28.2 (constants.%impl.elem0.085)]
-// CHECK:STDOUT:   %specific_impl_fn.loc9_28.2: <specific function> = specific_impl_function %impl.elem0.loc9_28.2, @DefaultOrUnformed.WithSelf.Op(%DefaultOrUnformed.facet.loc9_28.2) [symbolic = %specific_impl_fn.loc9_28.2 (constants.%specific_impl_fn.7a4)]
+// CHECK:STDOUT:   %Int.loc28_27.2: type = class_type @Int, @Int(%N.loc23_28.1) [symbolic = %Int.loc28_27.2 (constants.%Int)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Int.loc28_27.2 [symbolic = %require_complete (constants.%require_complete.d0a)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Int.loc28_27.2 [symbolic = %pattern_type (constants.%pattern_type.551)]
+// CHECK:STDOUT:   %v.patt.loc28_15.2: @ErrorIfNIsZero.%pattern_type (%pattern_type.551) = ref_binding_pattern v [symbolic = %v.patt.loc28_15.2 (constants.%v.patt.fc3)]
+// CHECK:STDOUT:   %v.var_patt.loc28_3.2: @ErrorIfNIsZero.%pattern_type (%pattern_type.551) = var_pattern %v.patt.loc28_15.2 [symbolic = %v.var_patt.loc28_3.2 (constants.%v.var_patt.c99)]
+// CHECK:STDOUT:   %DefaultOrUnformed.lookup_impl_witness: <witness> = lookup_impl_witness %Int.loc28_27.2, @DefaultOrUnformed [symbolic = %DefaultOrUnformed.lookup_impl_witness (constants.%DefaultOrUnformed.lookup_impl_witness)]
+// CHECK:STDOUT:   %DefaultOrUnformed.facet.loc28_28.2: %DefaultOrUnformed.type = facet_value %Int.loc28_27.2, (%DefaultOrUnformed.lookup_impl_witness) [symbolic = %DefaultOrUnformed.facet.loc28_28.2 (constants.%DefaultOrUnformed.facet.367)]
+// CHECK:STDOUT:   %DefaultOrUnformed.WithSelf.Op.type: type = fn_type @DefaultOrUnformed.WithSelf.Op, @DefaultOrUnformed.WithSelf(%DefaultOrUnformed.facet.loc28_28.2) [symbolic = %DefaultOrUnformed.WithSelf.Op.type (constants.%DefaultOrUnformed.WithSelf.Op.type.2b8)]
+// CHECK:STDOUT:   %.loc28_28.3: type = fn_type_with_self_type %DefaultOrUnformed.WithSelf.Op.type, %DefaultOrUnformed.facet.loc28_28.2 [symbolic = %.loc28_28.3 (constants.%.571)]
+// CHECK:STDOUT:   %impl.elem0.loc28_28.2: @ErrorIfNIsZero.%.loc28_28.3 (%.571) = impl_witness_access %DefaultOrUnformed.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc28_28.2 (constants.%impl.elem0.085)]
+// CHECK:STDOUT:   %specific_impl_fn.loc28_28.2: <specific function> = specific_impl_function %impl.elem0.loc28_28.2, @DefaultOrUnformed.WithSelf.Op(%DefaultOrUnformed.facet.loc28_28.2) [symbolic = %specific_impl_fn.loc28_28.2 (constants.%specific_impl_fn.7a4)]
 // CHECK:STDOUT:
 // CHECK:STDOUT:   fn() {
 // CHECK:STDOUT:   !entry:
-// CHECK:STDOUT:     %v.var: ref @ErrorIfNIsZero.%Int.loc9_27.2 (%Int) = var_storage %v.var_patt.loc9_3.1
-// CHECK:STDOUT:     %DefaultOrUnformed.facet.loc9_28.1: %DefaultOrUnformed.type = facet_value constants.%Int, (constants.%DefaultOrUnformed.lookup_impl_witness) [symbolic = %DefaultOrUnformed.facet.loc9_28.2 (constants.%DefaultOrUnformed.facet.367)]
-// CHECK:STDOUT:     %.loc9_28.1: %DefaultOrUnformed.type = converted constants.%Int, %DefaultOrUnformed.facet.loc9_28.1 [symbolic = %DefaultOrUnformed.facet.loc9_28.2 (constants.%DefaultOrUnformed.facet.367)]
-// CHECK:STDOUT:     %as_type: type = facet_access_type %.loc9_28.1 [symbolic = %Int.loc9_27.2 (constants.%Int)]
-// CHECK:STDOUT:     %.loc9_28.2: type = converted %.loc9_28.1, %as_type [symbolic = %Int.loc9_27.2 (constants.%Int)]
-// CHECK:STDOUT:     %impl.elem0.loc9_28.1: @ErrorIfNIsZero.%.loc9_28.3 (%.571) = impl_witness_access constants.%DefaultOrUnformed.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc9_28.2 (constants.%impl.elem0.085)]
-// CHECK:STDOUT:     %specific_impl_fn.loc9_28.1: <specific function> = specific_impl_function %impl.elem0.loc9_28.1, @DefaultOrUnformed.WithSelf.Op(constants.%DefaultOrUnformed.facet.367) [symbolic = %specific_impl_fn.loc9_28.2 (constants.%specific_impl_fn.7a4)]
-// CHECK:STDOUT:     %DefaultOrUnformed.WithSelf.Op.call: init @ErrorIfNIsZero.%Int.loc9_27.2 (%Int) = call %specific_impl_fn.loc9_28.1()
+// CHECK:STDOUT:     %v.var: ref @ErrorIfNIsZero.%Int.loc28_27.2 (%Int) = var_storage %v.var_patt.loc28_3.1
+// CHECK:STDOUT:     %DefaultOrUnformed.facet.loc28_28.1: %DefaultOrUnformed.type = facet_value constants.%Int, (constants.%DefaultOrUnformed.lookup_impl_witness) [symbolic = %DefaultOrUnformed.facet.loc28_28.2 (constants.%DefaultOrUnformed.facet.367)]
+// CHECK:STDOUT:     %.loc28_28.1: %DefaultOrUnformed.type = converted constants.%Int, %DefaultOrUnformed.facet.loc28_28.1 [symbolic = %DefaultOrUnformed.facet.loc28_28.2 (constants.%DefaultOrUnformed.facet.367)]
+// CHECK:STDOUT:     %as_type: type = facet_access_type %.loc28_28.1 [symbolic = %Int.loc28_27.2 (constants.%Int)]
+// CHECK:STDOUT:     %.loc28_28.2: type = converted %.loc28_28.1, %as_type [symbolic = %Int.loc28_27.2 (constants.%Int)]
+// CHECK:STDOUT:     %impl.elem0.loc28_28.1: @ErrorIfNIsZero.%.loc28_28.3 (%.571) = impl_witness_access constants.%DefaultOrUnformed.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc28_28.2 (constants.%impl.elem0.085)]
+// CHECK:STDOUT:     %specific_impl_fn.loc28_28.1: <specific function> = specific_impl_function %impl.elem0.loc28_28.1, @DefaultOrUnformed.WithSelf.Op(constants.%DefaultOrUnformed.facet.367) [symbolic = %specific_impl_fn.loc28_28.2 (constants.%specific_impl_fn.7a4)]
+// CHECK:STDOUT:     %DefaultOrUnformed.WithSelf.Op.call: init @ErrorIfNIsZero.%Int.loc28_27.2 (%Int) = call %specific_impl_fn.loc28_28.1()
 // CHECK:STDOUT:     assign %v.var, %DefaultOrUnformed.WithSelf.Op.call
-// CHECK:STDOUT:     %.loc9_27: type = splice_block %Int.loc9_27.1 [symbolic = %Int.loc9_27.2 (constants.%Int)] {
-// CHECK:STDOUT:       %Core.ref.loc9: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
+// CHECK:STDOUT:     %.loc28_27: type = splice_block %Int.loc28_27.1 [symbolic = %Int.loc28_27.2 (constants.%Int)] {
+// CHECK:STDOUT:       %Core.ref.loc28: <namespace> = name_ref Core, imports.%Core [concrete = imports.%Core]
 // CHECK:STDOUT:       %Int.ref: %Int.type = name_ref Int, imports.%Core.Int [concrete = constants.%Int.generic]
-// CHECK:STDOUT:       %N.ref: Core.IntLiteral = name_ref N, %N.loc4_28.2 [symbolic = %N.loc4_28.1 (constants.%N)]
-// CHECK:STDOUT:       %Int.loc9_27.1: type = class_type @Int, @Int(constants.%N) [symbolic = %Int.loc9_27.2 (constants.%Int)]
+// CHECK:STDOUT:       %N.ref: Core.IntLiteral = name_ref N, %N.loc23_28.2 [symbolic = %N.loc23_28.1 (constants.%N)]
+// CHECK:STDOUT:       %Int.loc28_27.1: type = class_type @Int, @Int(constants.%N) [symbolic = %Int.loc28_27.2 (constants.%Int)]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %v: ref @ErrorIfNIsZero.%Int.loc9_27.2 (%Int) = wrapper_binding v, %v.var
+// CHECK:STDOUT:     %v: ref @ErrorIfNIsZero.%Int.loc28_27.2 (%Int) = wrapper_binding v, %v.var
 // CHECK:STDOUT:     name_binding_decl {
-// CHECK:STDOUT:       %v.patt.loc9_15.1: @ErrorIfNIsZero.%pattern_type (%pattern_type.551) = ref_binding_pattern v [symbolic = %v.patt.loc9_15.2 (constants.%v.patt.fc3)]
-// CHECK:STDOUT:       %v.var_patt.loc9_3.1: @ErrorIfNIsZero.%pattern_type (%pattern_type.551) = var_pattern %v.patt.loc9_15.1 [symbolic = %v.var_patt.loc9_3.2 (constants.%v.var_patt.c99)]
+// CHECK:STDOUT:       %v.patt.loc28_15.1: @ErrorIfNIsZero.%pattern_type (%pattern_type.551) = ref_binding_pattern v [symbolic = %v.patt.loc28_15.2 (constants.%v.patt.fc3)]
+// CHECK:STDOUT:       %v.var_patt.loc28_3.1: @ErrorIfNIsZero.%pattern_type (%pattern_type.551) = var_pattern %v.patt.loc28_15.1 [symbolic = %v.var_patt.loc28_3.2 (constants.%v.var_patt.c99)]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -184,25 +184,25 @@ fn CallNegative() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @ErrorIfNIsZero(constants.%N) {
-// CHECK:STDOUT:   %N.patt.loc4_28.2 => constants.%N.patt
-// CHECK:STDOUT:   %N.loc4_28.1 => constants.%N
+// CHECK:STDOUT:   %N.patt.loc23_28.2 => constants.%N.patt
+// CHECK:STDOUT:   %N.loc23_28.1 => constants.%N
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @ErrorIfNIsZero(constants.%int_0) {
-// CHECK:STDOUT:   %N.patt.loc4_28.2 => constants.%N.patt
-// CHECK:STDOUT:   %N.loc4_28.1 => constants.%int_0
+// CHECK:STDOUT:   %N.patt.loc23_28.2 => constants.%N.patt
+// CHECK:STDOUT:   %N.loc23_28.1 => constants.%int_0
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Int.loc9_27.2 => constants.%i0
+// CHECK:STDOUT:   %Int.loc28_27.2 => constants.%i0
 // CHECK:STDOUT:   %require_complete => <error>
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.4ed
-// CHECK:STDOUT:   %v.patt.loc9_15.2 => constants.%v.patt.661
-// CHECK:STDOUT:   %v.var_patt.loc9_3.2 => constants.%v.var_patt.2b3
+// CHECK:STDOUT:   %v.patt.loc28_15.2 => constants.%v.patt.661
+// CHECK:STDOUT:   %v.var_patt.loc28_3.2 => constants.%v.var_patt.2b3
 // CHECK:STDOUT:   %DefaultOrUnformed.lookup_impl_witness => constants.%DefaultOrUnformed.impl_witness.acd
-// CHECK:STDOUT:   %DefaultOrUnformed.facet.loc9_28.2 => constants.%DefaultOrUnformed.facet.d33
+// CHECK:STDOUT:   %DefaultOrUnformed.facet.loc28_28.2 => constants.%DefaultOrUnformed.facet.d33
 // CHECK:STDOUT:   %DefaultOrUnformed.WithSelf.Op.type => constants.%DefaultOrUnformed.WithSelf.Op.type.9cd
-// CHECK:STDOUT:   %.loc9_28.3 => constants.%.395
-// CHECK:STDOUT:   %impl.elem0.loc9_28.2 => constants.%T.as.DefaultOrUnformed.impl.Op.9c5
-// CHECK:STDOUT:   %specific_impl_fn.loc9_28.2 => constants.%T.as.DefaultOrUnformed.impl.Op.specific_fn
+// CHECK:STDOUT:   %.loc28_28.3 => constants.%.395
+// CHECK:STDOUT:   %impl.elem0.loc28_28.2 => constants.%T.as.DefaultOrUnformed.impl.Op.9c5
+// CHECK:STDOUT:   %specific_impl_fn.loc28_28.2 => constants.%T.as.DefaultOrUnformed.impl.Op.specific_fn
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

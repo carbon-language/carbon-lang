@@ -9,26 +9,6 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/array/basics.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/array/basics.carbon
-// CHECK:STDERR:        ╭─┤ min_prelude/parts/array.carbon:14:3
-// CHECK:STDERR: ->     │   adapt MakeArray(T, N);
-// CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·   ┗━━┫ error: `<builtin array(T, N)>` evaluates to incomplete type
-// CHECK:STDERR:        ·      ┃        `<builtin array(Incomplete, 1)>`
-// CHECK:STDERR:        ·      ┃        [IncompleteTypeInMonomorphization]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ fail_incomplete_element.carbon
-// CHECK:STDERR:        │ class Incomplete;
-// CHECK:STDERR:        ·       ─────┬────
-// CHECK:STDERR:        ·            ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        │ var a: array(Incomplete, 1);
-// CHECK:STDERR:        ·        ──────────┬─────────
-// CHECK:STDERR:        ·                  ╰──┤ in monomorphization of `array(Incomplete, 1)` here
-// CHECK:STDERR:        ·                  │  │ [ResolvingSpecificHere]
-// CHECK:STDERR:        ·                  ╰────┤ in completion of type `array(Incomplete, 1)` here
-// CHECK:STDERR:        ·                       │ [InTypeCompletion]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 
 // --- assign_var.carbon
 
@@ -96,6 +76,26 @@ var b: array((), 9) = a;
 //@dump-sem-ir-end
 
 // --- fail_incomplete_element.carbon
+// CHECK:STDERR:        ╭─┤ min_prelude/parts/array.carbon:14:3
+// CHECK:STDERR: ->     │   adapt MakeArray(T, N);
+// CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·   ┗━━┫ error: `<builtin array(T, N)>` evaluates to incomplete type
+// CHECK:STDERR:        ·      ┃        `<builtin array(Incomplete, 1)>`
+// CHECK:STDERR:        ·      ┃        [IncompleteTypeInMonomorphization]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_incomplete_element.carbon
+// CHECK:STDERR:        │ class Incomplete;
+// CHECK:STDERR:        ·       ─────┬────
+// CHECK:STDERR:        ·            ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ var a: array(Incomplete, 1);
+// CHECK:STDERR:        ·        ──────────┬─────────
+// CHECK:STDERR:        ·                  ╰──┤ in monomorphization of `array(Incomplete, 1)` here
+// CHECK:STDERR:        ·                  │  │ [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                  ╰────┤ in completion of type `array(Incomplete, 1)` here
+// CHECK:STDERR:        ·                       │ [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 
 library "[[@TEST_NAME]]";
 
