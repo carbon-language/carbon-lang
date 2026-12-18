@@ -1421,17 +1421,6 @@ static auto BuildCppToCarbonThunkFunctionType(Context& context,
       ->getAs<clang::FunctionProtoType>();
 }
 
-// Look up the `SemIR::Class` associated with a `clang::Decl`. The mapping is
-// required to exist.
-static auto GetClassInfoForClangDecl(Context& context, clang::Decl* decl)
-    -> const SemIR::Class& {
-  auto clang_decl_id = context.clang_decls().LookupId(
-      SemIR::ClangDeclKey::ForNonFunctionDecl(decl));
-  const auto& clang_decl = context.clang_decls().Get(clang_decl_id);
-  auto class_decl = context.insts().GetAs<SemIR::ClassDecl>(clang_decl.inst_id);
-  return context.classes().Get(class_decl.class_id);
-}
-
 // Create the declaration of the C++ thunk.
 static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
                                       const FunctionInfo& target,
@@ -1492,8 +1481,14 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
     }
 
     // Map Carbon access to C++ access.
-    const auto& class_info = GetClassInfoForClangDecl(context, parent_class);
-    const auto& class_scope = context.name_scopes().Get(class_info.scope_id);
+    auto parent_scope_id = target.function.parent_scope_id;
+    // TODO: Support exporting member functions whose parent scope is not a
+    // class, such as a function in an `impl`.
+    CARBON_CHECK(
+        context.name_scopes().InstIs<SemIR::ClassDecl>(parent_scope_id),
+        "Parent scope of member function is non-class {0}",
+        context.name_scopes().GetInstIfValid(parent_scope_id).second);
+    const auto& class_scope = context.name_scopes().Get(parent_scope_id);
     SetCppClassMemberAccess(class_scope, target.function.name_id,
                             thunk_function_decl);
 
