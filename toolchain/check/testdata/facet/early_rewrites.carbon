@@ -638,3 +638,47 @@ class NeedTuple(T: Tuple) {}
 // constant value, then the lookup of `.Z1` will not find the rewrite.
 
 fn F(generic _: (Z where .Z1 = ()) & Y where .Z2 = NeedTuple(.Z1));
+
+interface X { let X1: type; }
+
+// Now add a third layer. In the first facet type `.Self` has type `Z`. In
+// the second, it has type `Z & X`. And in the third, it has type
+// `Z & X & Y`.
+
+fn G(generic _: ((Z where .Z1 = ()) & X where .X1 = .Z1) & Y where .Z2 = NeedTuple(.X1));
+
+// --- access_through_period_self_param.carbon
+library "[[@TEST_NAME]]";
+
+class C { alias C1 = (); }
+
+interface I(T: type) {
+  let I1: type;
+  let I2: type;
+}
+
+// The `where` introduces `.Self` of type `I(.Self)`. This verifies
+// the type `I(.Self)` is seen consistently in the facet type. The `.Self`
+// in `I(.Self)` is introduced as frozen and should be used as frozen
+// throughout.
+fn F(generic _: I(.Self) where .I1 = C and .I2 = .I1.C1) {}
+
+// --- access_through_indirect_period_self_param.carbon
+library "[[@TEST_NAME]]";
+
+class C { alias C1 = (); }
+
+interface I(T: type) {
+  let I1: type;
+  let I2: type;
+}
+
+// The `where` introduces `.Self` of type `I(.Self)`. This verifies
+// the type `I(.Self)` is seen consistently in the facet type. The type
+// `typeof(T)` is `I(.Self)` but the `.Self` value is thawed at that point
+// since it refers to `T`. Whereas the `.Self` value introduced by `where`
+// is frozen. So the result of `typeof(T)` when used in the facet type
+// should be a new `I(.Self)` that refers to the current binding, and is
+// frozen.
+fn F(generic T: I(.Self),
+     generic _: typeof(T) where .I1 = C and .I2 = .I1.C1) {}
