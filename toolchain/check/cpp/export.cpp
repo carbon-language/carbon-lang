@@ -1421,17 +1421,6 @@ static auto BuildCppToCarbonThunkFunctionType(Context& context,
       ->getAs<clang::FunctionProtoType>();
 }
 
-// Look up the `SemIR::Class` associated with a `clang::Decl`. The mapping is
-// required to exist.
-static auto GetClassInfoForClangDecl(Context& context, clang::Decl* decl)
-    -> const SemIR::Class& {
-  auto clang_decl_id = context.clang_decls().LookupId(
-      SemIR::ClangDeclKey::ForNonFunctionDecl(decl));
-  const auto& clang_decl = context.clang_decls().Get(clang_decl_id);
-  auto class_decl = context.insts().GetAs<SemIR::ClassDecl>(clang_decl.inst_id);
-  return context.classes().Get(class_decl.class_id);
-}
-
 // Create the declaration of the C++ thunk.
 static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
                                       const FunctionInfo& target,
@@ -1492,8 +1481,8 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
     }
 
     // Map Carbon access to C++ access.
-    const auto& class_info = GetClassInfoForClangDecl(context, parent_class);
-    const auto& class_scope = context.name_scopes().Get(class_info.scope_id);
+    const auto& class_scope =
+        context.name_scopes().Get(target.function.parent_scope_id);
     SetCppClassMemberAccess(class_scope, target.function.name_id,
                             thunk_function_decl);
 
