@@ -314,6 +314,8 @@ class Context {
     };
     llvm::SmallVector<SelfImplsFacetType> impls;
 
+    // The `.Self` facet introduced by the `where` keyword that pushed the stack
+    // entry.
     SemIR::InstId period_self;
   };
 
