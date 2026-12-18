@@ -1481,8 +1481,14 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
     }
 
     // Map Carbon access to C++ access.
-    const auto& class_scope =
-        context.name_scopes().Get(target.function.parent_scope_id);
+    auto parent_scope_id = target.function.parent_scope_id;
+    // TODO: Support exporting member functions whose parent scope is not a
+    // class, such as a function in an `impl`.
+    CARBON_CHECK(
+        context.name_scopes().InstIs<SemIR::ClassDecl>(parent_scope_id),
+        "Parent scope of member function is non-class {0}",
+        context.name_scopes().GetInstIfValid(parent_scope_id).second);
+    const auto& class_scope = context.name_scopes().Get(parent_scope_id);
     SetCppClassMemberAccess(class_scope, target.function.name_id,
                             thunk_function_decl);
 
