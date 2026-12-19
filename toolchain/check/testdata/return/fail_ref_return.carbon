@@ -11,7 +11,11 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/return/fail_ref_return.carbon
 
 fn F() -> ref i32 {
-  // CHECK:STDERR:        ╭─┤ fail_ref_return.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_ref_return.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │ fn F() -> ref i32 {
+  // CHECK:STDERR:        ·           ───┬───
+  // CHECK:STDERR:        ·              ╰──┤ return type declared here [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return 0;
   // CHECK:STDERR:        ·   ┳━━━━━━━━
   // CHECK:STDERR:        ·   ┗━━┫ error: cannot bind durable reference to non-reference value of type `i32`

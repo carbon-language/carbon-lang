@@ -76,19 +76,20 @@ fn UInt(n: IntLiteral) -> type = "int.make_type_unsigned";
 
 fn ConvertToU8(c: CharLiteral) -> UInt(8) = "char_literal.convert_int";
 
-// CHECK:STDERR:        ╭─┤ fail_overflow.carbon:[[@LINE+15]]:13
+// CHECK:STDERR:        ╭─┤ fail_overflow.carbon:[[@LINE+16]]:13
 // CHECK:STDERR: ->     │ let g: u8 = ConvertToU8('\u{100}');
 // CHECK:STDERR:        ·             ┳━━━━━━━━━━━━━━━━━━━━━
 // CHECK:STDERR:        ·             ┗━━┫ error: character value U+0100 too large for type `<builtin u8>`
 // CHECK:STDERR:        ·                ┃        [CharTooLargeForType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR:        ╭─┤ fail_overflow.carbon:[[@LINE+8]]:13
+// CHECK:STDERR:        ╭─┤ fail_overflow.carbon:[[@LINE+9]]:13
 // CHECK:STDERR: ->     │ let g: u8 = ConvertToU8('\u{100}');
-// CHECK:STDERR:        ·             ┳━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·             ┗━━┫ error: cannot implicitly convert expression of type
-// CHECK:STDERR:        ·                ┃        `<builtin u8>` to `u8`
-// CHECK:STDERR:        ·                ┃        [ConversionFailure]
+// CHECK:STDERR:        ·     ──┬──   ┳━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·       │     ┗━━┫ error: cannot implicitly convert expression of type
+// CHECK:STDERR:        ·       │        ┃        `<builtin u8>` to `u8`
+// CHECK:STDERR:        ·       │        ┃        [ConversionFailure]
+// CHECK:STDERR:        ·       ╰──────────┤ initializing this binding [InPatternInit]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let g: u8 = ConvertToU8('\u{100}');

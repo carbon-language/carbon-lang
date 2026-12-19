@@ -156,118 +156,180 @@ library "[[@TEST_NAME]]";
 import Cpp library "multiple_inheritance.h";
 
 fn ConvertA(p: Cpp.C*) -> Cpp.A* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │ fn ConvertA(p: Cpp.C*) -> Cpp.A* {
+  // CHECK:STDERR:        ·                           ───┬──
+  // CHECK:STDERR:        ·                              ╰──┤ return type declared here
+  // CHECK:STDERR:        ·                                 │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ━┳━━━━━━━
-  // CHECK:STDERR:        ·    ┗━━┫ error: cannot implicitly convert expression of type `Cpp.C*` to `Cpp.A*`
-  // CHECK:STDERR:        ·       ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `Cpp.C*` to
+  // CHECK:STDERR:        ·             ┃        `Cpp.A*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn ConvertB(p: Cpp.C*) -> Cpp.B* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │ fn ConvertB(p: Cpp.C*) -> Cpp.B* {
+  // CHECK:STDERR:        ·                           ───┬──
+  // CHECK:STDERR:        ·                              ╰──┤ return type declared here
+  // CHECK:STDERR:        ·                                 │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ━┳━━━━━━━
-  // CHECK:STDERR:        ·    ┗━━┫ error: cannot implicitly convert expression of type `Cpp.C*` to `Cpp.B*`
-  // CHECK:STDERR:        ·       ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `Cpp.C*` to
+  // CHECK:STDERR:        ·             ┃        `Cpp.B*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn ConvertOneNonEmptyBaseToEmpty1(p: Cpp.OneNonEmptyBase*) -> Cpp.Empty1* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │ fn ConvertOneNonEmptyBaseToEmpty1(p: Cpp.OneNonEmptyBase*) -> Cpp.Empty1* {
+  // CHECK:STDERR:        ·                                                               ┬──────────
+  // CHECK:STDERR:        ·                                                               ╰──┤ return type
+  // CHECK:STDERR:        ·                                                                  │ declared here
+  // CHECK:STDERR:        ·                                                                  │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·      ┃        `Cpp.OneNonEmptyBase*` to `Cpp.Empty1*`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·             ┃        `Cpp.OneNonEmptyBase*` to `Cpp.Empty1*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn ConvertOneNonEmptyBaseToEmpty2(p: Cpp.OneNonEmptyBase*) -> Cpp.Empty2* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │ fn ConvertOneNonEmptyBaseToEmpty2(p: Cpp.OneNonEmptyBase*) -> Cpp.Empty2* {
+  // CHECK:STDERR:        ·                                                               ┬──────────
+  // CHECK:STDERR:        ·                                                               ╰──┤ return type
+  // CHECK:STDERR:        ·                                                                  │ declared here
+  // CHECK:STDERR:        ·                                                                  │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·      ┃        `Cpp.OneNonEmptyBase*` to `Cpp.Empty2*`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·             ┃        `Cpp.OneNonEmptyBase*` to `Cpp.Empty2*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn ConvertTwoNonEmptyBasesToA(p: Cpp.TwoNonEmptyBases*) -> Cpp.A* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │ fn ConvertTwoNonEmptyBasesToA(p: Cpp.TwoNonEmptyBases*) -> Cpp.A* {
+  // CHECK:STDERR:        ·                                                            ┬─────
+  // CHECK:STDERR:        ·                                                            ╰──┤ return type
+  // CHECK:STDERR:        ·                                                               │ declared here
+  // CHECK:STDERR:        ·                                                               │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·      ┃        `Cpp.TwoNonEmptyBases*` to `Cpp.A*`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·             ┃        `Cpp.TwoNonEmptyBases*` to `Cpp.A*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn ConvertTwoNonEmptyBasesToB(p: Cpp.TwoNonEmptyBases*) -> Cpp.B* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │ fn ConvertTwoNonEmptyBasesToB(p: Cpp.TwoNonEmptyBases*) -> Cpp.B* {
+  // CHECK:STDERR:        ·                                                            ┬─────
+  // CHECK:STDERR:        ·                                                            ╰──┤ return type
+  // CHECK:STDERR:        ·                                                               │ declared here
+  // CHECK:STDERR:        ·                                                               │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·      ┃        `Cpp.TwoNonEmptyBases*` to `Cpp.B*`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·             ┃        `Cpp.TwoNonEmptyBases*` to `Cpp.B*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn ConvertOnePolymorphicBaseToA(p: Cpp.OnePolymorphicBase*) -> Cpp.A* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+15]]:10
+  // CHECK:STDERR:        │ fn ConvertOnePolymorphicBaseToA(p: Cpp.OnePolymorphicBase*) -> Cpp.A* {
+  // CHECK:STDERR:        ·                                                                ┬─────
+  // CHECK:STDERR:        ·                                                                ╰──┤ return type
+  // CHECK:STDERR:        ·                                                                   │ declared
+  // CHECK:STDERR:        ·                                                                   │ here
+  // CHECK:STDERR:        ·                                                                   │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·      ┃        `Cpp.OnePolymorphicBase*` to `Cpp.A*`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·             ┃        `Cpp.OnePolymorphicBase*` to `Cpp.A*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn ConvertOnePolymorphicBaseToB(p: Cpp.OnePolymorphicBase*) -> Cpp.B* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+15]]:10
+  // CHECK:STDERR:        │ fn ConvertOnePolymorphicBaseToB(p: Cpp.OnePolymorphicBase*) -> Cpp.B* {
+  // CHECK:STDERR:        ·                                                                ┬─────
+  // CHECK:STDERR:        ·                                                                ╰──┤ return type
+  // CHECK:STDERR:        ·                                                                   │ declared
+  // CHECK:STDERR:        ·                                                                   │ here
+  // CHECK:STDERR:        ·                                                                   │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·      ┃        `Cpp.OnePolymorphicBase*` to `Cpp.B*`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·             ┃        `Cpp.OnePolymorphicBase*` to `Cpp.B*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn ConvertTwoPolymorphicBasesToPolymorphic1(p: Cpp.TwoPolymorphicBases*) -> Cpp.Polymorphic1* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │ ...hicBasesToPolymorphic1(p: Cpp.TwoPolymorphicBases*) -> Cpp.Polymorphic1* {
+  // CHECK:STDERR:        ·                                                           ┬────────────────
+  // CHECK:STDERR:        ·                                                           ╰──┤ return type
+  // CHECK:STDERR:        ·                                                              │ declared here
+  // CHECK:STDERR:        ·                                                              │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·      ┃        `Cpp.TwoPolymorphicBases*` to `Cpp.Polymorphic1*`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·             ┃        `Cpp.TwoPolymorphicBases*` to `Cpp.Polymorphic1*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn ConvertTwoPolymorphicBasesToPolymorphic2(p: Cpp.TwoPolymorphicBases*) -> Cpp.Polymorphic2* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_multiple_inheritance.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        │ ...hicBasesToPolymorphic2(p: Cpp.TwoPolymorphicBases*) -> Cpp.Polymorphic2* {
+  // CHECK:STDERR:        ·                                                           ┬────────────────
+  // CHECK:STDERR:        ·                                                           ╰──┤ return type
+  // CHECK:STDERR:        ·                                                              │ declared here
+  // CHECK:STDERR:        ·                                                              │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·      ┃        `Cpp.TwoPolymorphicBases*` to `Cpp.Polymorphic2*`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·             ┃        `Cpp.TwoPolymorphicBases*` to `Cpp.Polymorphic2*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
@@ -316,12 +378,17 @@ library "[[@TEST_NAME]]";
 import Cpp library "virtual_inheritance.h";
 
 fn Convert(p: Cpp.VirtB*) -> Cpp.VirtA* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_virtual_inheritance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_virtual_inheritance.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │ fn Convert(p: Cpp.VirtB*) -> Cpp.VirtA* {
+  // CHECK:STDERR:        ·                              ─────┬────
+  // CHECK:STDERR:        ·                                   ╰──┤ return type declared here
+  // CHECK:STDERR:        ·                                      │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.VirtB*` to
-  // CHECK:STDERR:        ·      ┃        `Cpp.VirtA*`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `Cpp.VirtB*`
+  // CHECK:STDERR:        ·             ┃        to `Cpp.VirtA*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
@@ -352,96 +419,122 @@ library "[[@TEST_NAME]]";
 import Cpp library "diamond.h";
 
 fn ConvertBA(p: Cpp.DiamondB*) -> Cpp.DiamondA* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │ fn ConvertBA(p: Cpp.DiamondB*) -> Cpp.DiamondA* {
+  // CHECK:STDERR:        ·                                   ──────┬──────
+  // CHECK:STDERR:        ·                                         ╰──┤ return type declared here
+  // CHECK:STDERR:        ·                                            │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.DiamondB*` to
-  // CHECK:STDERR:        ·      ┃        `Cpp.DiamondA*`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·             ┃        `Cpp.DiamondB*` to `Cpp.DiamondA*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn ConvertCA(p: Cpp.DiamondC*) -> Cpp.DiamondA* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │ fn ConvertCA(p: Cpp.DiamondC*) -> Cpp.DiamondA* {
+  // CHECK:STDERR:        ·                                   ──────┬──────
+  // CHECK:STDERR:        ·                                         ╰──┤ return type declared here
+  // CHECK:STDERR:        ·                                            │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.DiamondC*` to
-  // CHECK:STDERR:        ·      ┃        `Cpp.DiamondA*`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·             ┃        `Cpp.DiamondC*` to `Cpp.DiamondA*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn ConvertDB(p: Cpp.DiamondD*) -> Cpp.DiamondB* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │ fn ConvertDB(p: Cpp.DiamondD*) -> Cpp.DiamondB* {
+  // CHECK:STDERR:        ·                                   ──────┬──────
+  // CHECK:STDERR:        ·                                         ╰──┤ return type declared here
+  // CHECK:STDERR:        ·                                            │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.DiamondD*` to
-  // CHECK:STDERR:        ·      ┃        `Cpp.DiamondB*`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·             ┃        `Cpp.DiamondD*` to `Cpp.DiamondB*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn ConvertDC(p: Cpp.DiamondD*) -> Cpp.DiamondC* {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │ fn ConvertDC(p: Cpp.DiamondD*) -> Cpp.DiamondC* {
+  // CHECK:STDERR:        ·                                   ──────┬──────
+  // CHECK:STDERR:        ·                                         ╰──┤ return type declared here
+  // CHECK:STDERR:        ·                                            │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `Cpp.DiamondD*` to
-  // CHECK:STDERR:        ·      ┃        `Cpp.DiamondC*`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·             ┃        `Cpp.DiamondD*` to `Cpp.DiamondC*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
 }
 
 fn AccessBA(d: Cpp.DiamondD) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:11
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+9]]:13
   // CHECK:STDERR: ->     │   return (d as Cpp.DiamondB).b;
-  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert expression of type `Cpp.DiamondD` to
-  // CHECK:STDERR:        ·              ┃        `Cpp.DiamondB` with `as`
-  // CHECK:STDERR:        ·              ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·           ┬ ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           │ ┗━━┫ error: cannot convert expression to type `Cpp.DiamondB` with
+  // CHECK:STDERR:        ·           │    ┃        `as`
+  // CHECK:STDERR:        ·           │    ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·           ╰──────┤ expression has type `Cpp.DiamondD` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return (d as Cpp.DiamondB).b;
 }
 
 fn AccessCA(d: Cpp.DiamondD) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:11
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+9]]:13
   // CHECK:STDERR: ->     │   return (d as Cpp.DiamondC).b;
-  // CHECK:STDERR:        ·           ┳━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert expression of type `Cpp.DiamondD` to
-  // CHECK:STDERR:        ·              ┃        `Cpp.DiamondC` with `as`
-  // CHECK:STDERR:        ·              ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·           ┬ ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           │ ┗━━┫ error: cannot convert expression to type `Cpp.DiamondC` with
+  // CHECK:STDERR:        ·           │    ┃        `as`
+  // CHECK:STDERR:        ·           │    ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·           ╰──────┤ expression has type `Cpp.DiamondD` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return (d as Cpp.DiamondC).b;
 }
 
 fn AccessDB(d: Cpp.DiamondD) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+10]]:10
   // CHECK:STDERR: ->     │   return d.b;
-  // CHECK:STDERR:        ·          ┳━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `Cpp.DiamondD`
-  // CHECK:STDERR:        ·             ┃        to `Cpp.DiamondB`
-  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳ ┬
+  // CHECK:STDERR:        ·          ┗━━━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·            │  ┃        `Cpp.DiamondD` to `Cpp.DiamondB`
+  // CHECK:STDERR:        ·            │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·            ╰────┤ in order to access a member of type `Cpp.DiamondB`
+  // CHECK:STDERR:        ·                 │ [AccessingMemberOfType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return d.b;
 }
 
 fn AccessDC(d: Cpp.DiamondD) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+10]]:10
   // CHECK:STDERR: ->     │   return d.c;
-  // CHECK:STDERR:        ·          ┳━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `Cpp.DiamondD`
-  // CHECK:STDERR:        ·             ┃        to `Cpp.DiamondC`
-  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳ ┬
+  // CHECK:STDERR:        ·          ┗━━━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·            │  ┃        `Cpp.DiamondD` to `Cpp.DiamondC`
+  // CHECK:STDERR:        ·            │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·            ╰────┤ in order to access a member of type `Cpp.DiamondC`
+  // CHECK:STDERR:        ·                 │ [AccessingMemberOfType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return d.c;

@@ -12,12 +12,13 @@
 
 fn F(generic T: type, generic U: type) {
   var p: T*;
-  // CHECK:STDERR:        ╭─┤ fail_type_param_mismatch.carbon:[[@LINE+8]]:21
+  // CHECK:STDERR:        ╭─┤ fail_type_param_mismatch.carbon:[[@LINE+9]]:21
   // CHECK:STDERR: ->     │   let unused n: U = *p;
-  // CHECK:STDERR:        ·                     ┳━
-  // CHECK:STDERR:        ·                     ┗━━┫ error: cannot implicitly convert expression of type `T`
-  // CHECK:STDERR:        ·                        ┃        to `U`
-  // CHECK:STDERR:        ·                        ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·              ──┬─   ┳━
+  // CHECK:STDERR:        ·                │    ┗━━┫ error: cannot implicitly convert expression of type `T`
+  // CHECK:STDERR:        ·                │       ┃        to `U`
+  // CHECK:STDERR:        ·                │       ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                ╰─────────┤ initializing this binding [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused n: U = *p;

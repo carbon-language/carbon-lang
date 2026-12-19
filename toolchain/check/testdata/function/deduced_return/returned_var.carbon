@@ -79,11 +79,12 @@ library "[[@TEST_NAME]]";
 
 fn F(b: bool) -> auto {
   if (b) {
-    // CHECK:STDERR:        ╭─┤ fail_return_before_returned_var.carbon:[[@LINE+11]]:5
+    // CHECK:STDERR:        ╭─┤ fail_return_before_returned_var.carbon:[[@LINE+12]]:12
     // CHECK:STDERR: ->     │     return true;
-    // CHECK:STDERR:        ·     ━━━━┳━━━━━━━
-    // CHECK:STDERR:        ·         ┗━━┫ error: cannot implicitly convert expression of type `bool` to `i32`
-    // CHECK:STDERR:        ·            ┃        [ConversionFailure]
+    // CHECK:STDERR:        ·            ┳━━━
+    // CHECK:STDERR:        ·            ┗━━┫ error: cannot implicitly convert expression of type `bool` to
+    // CHECK:STDERR:        ·               ┃        `i32`
+    // CHECK:STDERR:        ·               ┃        [ConversionFailure]
     // CHECK:STDERR:        │   }
     // CHECK:STDERR:        │   returned var r: i32 = 0;
     // CHECK:STDERR:        ·                   ─┬─

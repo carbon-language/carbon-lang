@@ -43,12 +43,12 @@ class HasNonTrivialDestruction {
 alias MaybeUnformed = Core.MaybeUnformed(HasNonTrivialDestruction);
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_maybe_unformed.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_maybe_unformed.carbon:[[@LINE+8]]:17
   // CHECK:STDERR: ->     │   MaybeUnformed as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `MaybeUnformed` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: cannot convert type `MaybeUnformed` into type
+  // CHECK:STDERR:        ·                    ┃        implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·                    ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   MaybeUnformed as Core.TrivialDestroy;
@@ -70,12 +70,12 @@ class HasNonTrivialMember {
 alias MaybeUnformed = Core.MaybeUnformed(HasNonTrivialMember);
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_maybe_unformed_member.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_maybe_unformed_member.carbon:[[@LINE+8]]:17
   // CHECK:STDERR: ->     │   MaybeUnformed as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `MaybeUnformed` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: cannot convert type `MaybeUnformed` into type
+  // CHECK:STDERR:        ·                    ┃        implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·                    ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   MaybeUnformed as Core.TrivialDestroy;
@@ -99,12 +99,12 @@ class HasNonTrivialMember {
 alias MaybeUnformed = Core.MaybeUnformed(const HasNonTrivialMember);
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_maybe_unformed_of_const.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_maybe_unformed_of_const.carbon:[[@LINE+8]]:17
   // CHECK:STDERR: ->     │   MaybeUnformed as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `MaybeUnformed` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                 ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: cannot convert type `MaybeUnformed` into type
+  // CHECK:STDERR:        ·                    ┃        implementing `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·                    ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   MaybeUnformed as Core.TrivialDestroy;
@@ -128,12 +128,12 @@ class HasNonTrivialMember {
 alias Const = const Core.MaybeUnformed(HasNonTrivialMember);
 
 fn Test() {
-  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_maybe_unformed.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_nontrivial_const_maybe_unformed.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Const as Core.TrivialDestroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Const` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.TrivialDestroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Const` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.TrivialDestroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Const as Core.TrivialDestroy;

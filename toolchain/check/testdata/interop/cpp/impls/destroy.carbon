@@ -295,13 +295,14 @@ struct NonTrivial {
 };
 ''';
 
-// CHECK:STDERR:        ╭─┤ fail_nontrivial_cpp_class.carbon:[[@LINE+9]]:30
+// CHECK:STDERR:        ╭─┤ fail_nontrivial_cpp_class.carbon:[[@LINE+10]]:30
 // CHECK:STDERR: ->     │ let X: Core.TrivialDestroy = Cpp.NonTrivial;
-// CHECK:STDERR:        ·                              ┳━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                              ┗━━┫ error: cannot convert type `Cpp.NonTrivial`
-// CHECK:STDERR:        ·                                 ┃        into type implementing
-// CHECK:STDERR:        ·                                 ┃        `Core.TrivialDestroy`
-// CHECK:STDERR:        ·                                 ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·     ───────────┬──────────   ┳━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                │             ┗━━┫ error: cannot convert type `Cpp.NonTrivial`
+// CHECK:STDERR:        ·                │                ┃        into type implementing
+// CHECK:STDERR:        ·                │                ┃        `Core.TrivialDestroy`
+// CHECK:STDERR:        ·                │                ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                ╰──────────────────┤ initializing this binding [InPatternInit]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let X: Core.TrivialDestroy = Cpp.NonTrivial;

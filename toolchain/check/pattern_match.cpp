@@ -281,7 +281,31 @@ class MatchContext {
   SemIR::LocId loc_id_;
 };
 
+// Pattern kinds, for diagnostics. Converted to an int for a select.
+enum class PatternKind : uint8_t {
+  Binding = 0,
+  Variable = 1,
+  Field = 2,
+  Other = 3,
+};
+
 }  // namespace
+
+// Returns the kind of `pattern_id` to name in a diagnostic.
+static auto GetPatternKind(Context& context, SemIR::InstId pattern_id)
+    -> PatternKind {
+  auto pattern = context.insts().Get(pattern_id);
+  if (pattern.Is<SemIR::AnyBindingPattern>()) {
+    return PatternKind::Binding;
+  }
+  if (pattern.Is<SemIR::VarPattern>()) {
+    return PatternKind::Variable;
+  }
+  if (pattern.Is<SemIR::FieldDecl>()) {
+    return PatternKind::Field;
+  }
+  return PatternKind::Other;
+}
 
 // TODO: There is a cycle through pattern matching with an action.
 // NOLINTNEXTLINE(misc-no-recursion)
@@ -292,6 +316,27 @@ auto MatchContext::Match(State state, WorkItem entry) -> void {
           CARBON_DIAGNOSTIC_LABEL(InCallToFunctionParam,
                                   "initializing function parameter");
           builder.Attach(entry.pattern_id, InCallToFunctionParam);
+        } else if (std::holds_alternative<LocalState*>(state)) {
+          // A failure initializing a pattern is usually about its declared
+          // type, which is written in the pattern, so attach a label to the
+          // pattern unless the diagnostic is already located there.
+          // Initializing from something that isn't an expression fails
+          // regardless of that type.
+          const auto* pre_work = std::get_if<PreWork>(&entry.work);
+          bool from_non_expr = pre_work && pre_work->scrutinee_id.has_value() &&
+                               SemIR::GetExprCategory(context_.sem_ir(),
+                                                      pre_work->scrutinee_id) ==
+                                   SemIR::ExprCategory::NotExpr;
+          if (!from_non_expr && !builder.IsLocatedAt(entry.pattern_id)) {
+            CARBON_DIAGNOSTIC_LABEL(
+                InPatternInit,
+                "initializing this "
+                "{0:=0:binding|=1:variable|=2:field|=3:pattern}",
+                Diagnostics::IntAsSelect);
+            builder.Attach(
+                entry.pattern_id, InPatternInit,
+                static_cast<int>(GetPatternKind(context_, entry.pattern_id)));
+          }
         }
       });
   CARBON_CHECK(stack_.empty());
@@ -792,12 +837,19 @@ auto MatchContext::DoPreWork(State state, SemIR::TuplePattern tuple_pattern,
         context_.inst_blocks().Get(scrutinee_literal->elements_id);
     if (subscrutinee_ids.size() != subpattern_ids.size()) {
       CARBON_DIAGNOSTIC(TuplePatternSizeDoesntMatchLiteral, Error,
-                        "tuple pattern expects {0} element{0:s}, but tuple "
-                        "literal has {1}",
-                        Diagnostics::IntAsSelect, Diagnostics::IntAsSelect);
-      context_.emitter().Emit(entry.pattern_id,
-                              TuplePatternSizeDoesntMatchLiteral,
-                              subpattern_ids.size(), subscrutinee_ids.size());
+                        "tuple pattern expects {0} element{0:s}",
+                        Diagnostics::IntAsSelect);
+      // The message is located at the pattern, so attach a label to the literal
+      // with its element count.
+      CARBON_DIAGNOSTIC_LABEL(TupleLiteralElementCount,
+                              "tuple literal has {0} element{0:s}",
+                              Diagnostics::IntAsSelect);
+      context_.emitter()
+          .Build(entry.pattern_id, TuplePatternSizeDoesntMatchLiteral,
+                 subpattern_ids.size())
+          .Attach(scrutinee_id, TupleLiteralElementCount,
+                  subscrutinee_ids.size())
+          .Emit();
       return;
     }
     add_all_subscrutinees(subscrutinee_ids);

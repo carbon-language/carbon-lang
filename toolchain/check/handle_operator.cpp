@@ -22,8 +22,16 @@ namespace Carbon::Check {
 static auto HandleUnaryOperator(Context& context, Parse::AnyExprId expr_node_id,
                                 CoreIdentifier interface_name) -> bool {
   auto operand_id = context.node_stack().PopExpr();
+  // The parse node's token is the operator, so `TokenOnly` locates the message
+  // at the operator alone.
+  auto diagnose_missing_impl = [&](SemIR::TypeId interface_type_id) {
+    return StartDiagnoseMissingImplForType(
+        context, LocIdForDiagnostics::TokenOnly(expr_node_id),
+        interface_type_id, operand_id);
+  };
   auto result_id = BuildUnaryOperator(
-      context, expr_node_id, {.interface_name = interface_name}, operand_id);
+      context, expr_node_id, {.interface_name = interface_name}, operand_id,
+      /*diagnose=*/true, diagnose_missing_impl);
   context.node_stack().Push(expr_node_id, result_id);
   return true;
 }
@@ -41,11 +49,27 @@ static auto HandleBinaryOperator(Context& context,
   // this function for it.
   SemIR::InstId args[] = {
       context.types().GetTypeInstId(context.insts().Get(rhs_id).type_id())};
+  // The parse node's token is the operator, so `TokenOnly` locates the message
+  // at the operator alone. The labels on the operands say which operand has
+  // which of the types the message names.
+  auto diagnose_missing_impl = [&](SemIR::TypeId interface_type_id) {
+    CARBON_DIAGNOSTIC_LABEL(BinaryOperatorLhsType, "left operand has type {0}",
+                            TypeOfInstId);
+    CARBON_DIAGNOSTIC_LABEL(BinaryOperatorRhsType, "right operand has type {0}",
+                            TypeOfInstId);
+    auto builder = StartDiagnoseMissingImplForType(
+        context, LocIdForDiagnostics::TokenOnly(expr_node_id),
+        interface_type_id, lhs_id);
+    builder.Attach(lhs_id, BinaryOperatorLhsType, lhs_id);
+    builder.Attach(rhs_id, BinaryOperatorRhsType, rhs_id);
+    return builder;
+  };
   auto result_id = BuildBinaryOperator(context, expr_node_id,
                                        {.interface_name = interface_name,
                                         .interface_args_ref = args,
                                         .op_name = op_name},
-                                       lhs_id, rhs_id);
+                                       lhs_id, rhs_id, /*diagnose=*/true,
+                                       diagnose_missing_impl);
   context.node_stack().Push(expr_node_id, result_id);
   return true;
 }

@@ -36,12 +36,16 @@ fn H() -> i32 { return G(0 as i32); }
 // --- fail_instantiation_error.carbon
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR:        ╭─┤ fail_instantiation_error.carbon:[[@LINE+12]]:47
+// CHECK:STDERR:        ╭─┤ fail_instantiation_error.carbon:[[@LINE+16]]:47
 // CHECK:STDERR: ->     │ fn F[template T: type](x: T) -> auto { return x.n; }
 // CHECK:STDERR:        ·                                               ┳━━
 // CHECK:STDERR:        ·                                               ┗━━┫ error: member name `n` not
 // CHECK:STDERR:        ·                                                  ┃        found in `D`
 // CHECK:STDERR:        ·                                                  ┃        [MemberNameNotFoundInInstScope]
+// CHECK:STDERR:        │
+// CHECK:STDERR:        │ class D {
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ `D` defined here [MemberNameNotFoundScope]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR:        │   return F(d);
 // CHECK:STDERR:        ·          ──┬─

@@ -159,12 +159,12 @@ class B {
 // We do not try to implicitly convert from the first operand of `as` to the
 // adapted type of the second operand.
 
-// CHECK:STDERR:        ╭─┤ fail_adapt_init_from_struct.carbon:[[@LINE+8]]:12
+// CHECK:STDERR:        ╭─┤ fail_adapt_init_from_struct.carbon:[[@LINE+8]]:22
 // CHECK:STDERR: ->     │ var b: B = {.x = ()} as B;
-// CHECK:STDERR:        ·            ┳━━━━━━━━━━━━━
-// CHECK:STDERR:        ·            ┗━━┫ error: cannot convert expression of type `{.x: ()}` to `B` with
-// CHECK:STDERR:        ·               ┃        `as`
-// CHECK:STDERR:        ·               ┃        [ConversionFailure]
+// CHECK:STDERR:        ·            ────┬──── ┳━━━
+// CHECK:STDERR:        ·                │     ┗━━┫ error: cannot convert expression to type `B` with `as`
+// CHECK:STDERR:        ·                │        ┃        [ConversionFailureWithAs]
+// CHECK:STDERR:        ·                ╰──────────┤ expression has type `{.x: ()}` [AsOperandType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var b: B = {.x = ()} as B;

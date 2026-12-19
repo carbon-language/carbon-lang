@@ -68,11 +68,12 @@ interface Z {
 
 //@dump-sem-ir-begin
 impl () as Z {
-  // CHECK:STDERR:        ╭─┤ fail_convert_failed.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_convert_failed.carbon:[[@LINE+8]]:15
   // CHECK:STDERR: ->     │   where Z1 = ({} as C);
-  // CHECK:STDERR:        ·   ━━━━━━━━━━┳━━━━━━━━━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: cannot implicitly convert expression of type `C` to `B`
-  // CHECK:STDERR:        ·                ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·               ┳━━━━━━
+  // CHECK:STDERR:        ·               ┗━━┫ error: cannot implicitly convert expression of type `C` to
+  // CHECK:STDERR:        ·                  ┃        `B`
+  // CHECK:STDERR:        ·                  ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   where Z1 = ({} as C);
@@ -520,12 +521,12 @@ impl C as Z {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: impl @empty_tuple.type.as.Z.impl: %.loc12_7.2 as %Z.ref {
-// CHECK:STDOUT:   %.loc20_16.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc21_16.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:   %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %.loc20_16.2: ref %C = temporary_storage
-// CHECK:STDOUT:   %.loc20_16.3: init %C to %.loc20_16.2 = class_init () [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc20_18: init %C = converted %.loc20_16.1, %.loc20_16.3 [concrete = constants.%C.val]
-// CHECK:STDOUT:   %.loc20_23: %B = converted %.loc20_18, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc21_16.2: ref %C = temporary_storage
+// CHECK:STDOUT:   %.loc21_16.3: init %C to %.loc21_16.2 = class_init () [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc21_18: init %C = converted %.loc21_16.1, %.loc21_16.3 [concrete = constants.%C.val]
+// CHECK:STDOUT:   %.loc21_23: %B = converted %.loc21_18, <error> [concrete = <error>]
 // CHECK:STDOUT:   %Z.impl_witness_table = impl_witness_table (<error>), @empty_tuple.type.as.Z.impl [concrete]
 // CHECK:STDOUT:   %Z.impl_witness: <witness> = impl_witness %Z.impl_witness_table [concrete = constants.%Z.impl_witness]
 // CHECK:STDOUT:

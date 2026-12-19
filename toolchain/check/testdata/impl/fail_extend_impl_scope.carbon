@@ -32,7 +32,11 @@ library "[[@TEST_NAME]]";
 interface J {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_extend_impl_function_scope.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_extend_impl_function_scope.carbon:[[@LINE+11]]:3
+  // CHECK:STDERR:        │ fn F() {
+  // CHECK:STDERR:        ·    ┬
+  // CHECK:STDERR:        ·    ╰──┤ appears in this definition [EnclosingScope]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   extend impl {} as J {}
   // CHECK:STDERR:        ·   ━━━━━━━━━━┳━━━━━━━━━━
   // CHECK:STDERR:        ·             ┗━━┫ error: `extend impl` can only be used in an interface or class
@@ -42,13 +46,34 @@ fn F() {
   extend impl {} as J {}
 }
 
+fn G() {
+  if (true) {
+    // CHECK:STDERR:        ╭─┤ fail_extend_impl_function_scope.carbon:[[@LINE+11]]:5
+    // CHECK:STDERR:        │ fn G() {
+    // CHECK:STDERR:        ·    ┬
+    // CHECK:STDERR:        ·    ╰──┤ appears in this definition [EnclosingScope]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     extend impl () as J {}
+    // CHECK:STDERR:        ·     ━━━━━━━━━┳━━━━━━━━━━━
+    // CHECK:STDERR:        ·              ┗━━┫ error: `extend impl` can only be used in an interface or class
+    // CHECK:STDERR:        ·                 ┃        [ExtendImplOutsideClass]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    extend impl () as J {}
+  }
+}
+
 // --- fail_extend_impl_self_interface.carbon
 library "[[@TEST_NAME]]";
 
 interface Z {
   fn Zero();
 
-  // CHECK:STDERR:        ╭─┤ fail_extend_impl_self_interface.carbon:[[@LINE+7]]:15
+  // CHECK:STDERR:        ╭─┤ fail_extend_impl_self_interface.carbon:[[@LINE+11]]:15
+  // CHECK:STDERR:        │ interface Z {
+  // CHECK:STDERR:        ·           ┬
+  // CHECK:STDERR:        ·           ╰──┤ appears in this definition [EnclosingScope]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   extend impl as Z {
   // CHECK:STDERR:        ·               ━┳
   // CHECK:STDERR:        ·                ┗━━┫ error: `impl as` can only be used in a class
@@ -136,11 +161,18 @@ fn F() {
 // CHECK:STDOUT:   %J.type: type = facet_type <@J> [concrete]
 // CHECK:STDOUT:   %Self: %J.type = symbolic_binding Self, 0 [symbolic]
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
+// CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %.948: <witness> = impl_self_witness %empty_struct_type, @J [symbolic_self]
-// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness @empty_struct_type.as.J.impl.%J.impl_witness_table [concrete]
+// CHECK:STDOUT:   %J.impl_witness.efd: <witness> = impl_witness @empty_struct_type.as.J.impl.%J.impl_witness_table [concrete]
+// CHECK:STDOUT:   %G.type: type = fn_type @G [concrete]
+// CHECK:STDOUT:   %G: %G.type = struct_value () [concrete]
+// CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
+// CHECK:STDOUT:   %empty_tuple: %empty_tuple.type = tuple_value () [concrete]
+// CHECK:STDOUT:   %.6dd: <witness> = impl_self_witness %empty_tuple.type, @J [symbolic_self]
+// CHECK:STDOUT:   %J.impl_witness.4ca: <witness> = impl_witness @empty_tuple.type.as.J.impl.%J.impl_witness_table [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -155,10 +187,12 @@ fn F() {
 // CHECK:STDOUT:     .Core = imports.%Core
 // CHECK:STDOUT:     .J = %J.decl
 // CHECK:STDOUT:     .F = %F.decl
+// CHECK:STDOUT:     .G = %G.decl
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.import = import Core
 // CHECK:STDOUT:   %J.decl: type = interface_decl @J [concrete = constants.%J.type] {} {}
 // CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {} {}
+// CHECK:STDOUT:   %G.decl: %G.type = fn_decl @G [concrete = constants.%G] {} {}
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: interface @J {
@@ -172,9 +206,18 @@ fn F() {
 // CHECK:STDOUT: !requires:
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: impl @empty_struct_type.as.J.impl: %.loc13_16.2 as %J.ref {
+// CHECK:STDOUT: impl @empty_struct_type.as.J.impl: %.loc17_16.2 as %J.ref {
 // CHECK:STDOUT:   %J.impl_witness_table = impl_witness_table (), @empty_struct_type.as.J.impl [concrete]
-// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness]
+// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.efd]
+// CHECK:STDOUT:
+// CHECK:STDOUT: !members:
+// CHECK:STDOUT:   extend %J.ref
+// CHECK:STDOUT:   witness = <error>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: impl @empty_tuple.type.as.J.impl: %.loc33_18.2 as %J.ref {
+// CHECK:STDOUT:   %J.impl_witness_table = impl_witness_table (), @empty_tuple.type.as.J.impl [concrete]
+// CHECK:STDOUT:   %J.impl_witness: <witness> = impl_witness %J.impl_witness_table [concrete = constants.%J.impl_witness.4ca]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   extend %J.ref
@@ -184,11 +227,29 @@ fn F() {
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   impl_decl @empty_struct_type.as.J.impl [concrete] {} {
-// CHECK:STDOUT:     %.loc13_16.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:     %.loc13_16.2: type = converted %.loc13_16.1, constants.%empty_struct_type [concrete = constants.%empty_struct_type]
+// CHECK:STDOUT:     %.loc17_16.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:     %.loc17_16.2: type = converted %.loc17_16.1, constants.%empty_struct_type [concrete = constants.%empty_struct_type]
 // CHECK:STDOUT:     %J.ref: type = name_ref J, file.%J.decl [concrete = constants.%J.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc13: <witness> = impl_self_witness @empty_struct_type.as.J.impl.%.loc13_16.2, @J [symbolic_self = constants.%.948]
+// CHECK:STDOUT:   %.loc17: <witness> = impl_self_witness @empty_struct_type.as.J.impl.%.loc17_16.2, @J [symbolic_self = constants.%.948]
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @G() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %true: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:   if %true br !if.then else br !if.else
+// CHECK:STDOUT:
+// CHECK:STDOUT: !if.then:
+// CHECK:STDOUT:   impl_decl @empty_tuple.type.as.J.impl [concrete] {} {
+// CHECK:STDOUT:     %.loc33_18.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:     %.loc33_18.2: type = converted %.loc33_18.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
+// CHECK:STDOUT:     %J.ref: type = name_ref J, file.%J.decl [concrete = constants.%J.type]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %.loc33: <witness> = impl_self_witness @empty_tuple.type.as.J.impl.%.loc33_18.2, @J [symbolic_self = constants.%.6dd]
+// CHECK:STDOUT:   br !if.else
+// CHECK:STDOUT:
+// CHECK:STDOUT: !if.else:
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -266,7 +327,7 @@ fn F() {
 // CHECK:STDOUT:   impl_decl @<error>.as.Z.impl [concrete] {} {
 // CHECK:STDOUT:     %Z.ref: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc13: <witness> = impl_self_witness <error>, @Z [concrete = <error>]
+// CHECK:STDOUT:   %.loc17: <witness> = impl_self_witness <error>, @Z [concrete = <error>]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = %Self
@@ -310,7 +371,7 @@ fn F() {
 // CHECK:STDOUT:     %Self.ref: type = name_ref Self, constants.%Point [concrete = constants.%Point]
 // CHECK:STDOUT:     %Z.ref: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc19: <witness> = impl_self_witness @Point.as.Z.impl.%Self.ref, @Z [symbolic_self = constants.%.354]
+// CHECK:STDOUT:   %.loc23: <witness> = impl_self_witness @Point.as.Z.impl.%Self.ref, @Z [symbolic_self = constants.%.354]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
@@ -341,21 +402,21 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %.loc28_5.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc32_5.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:   %Point.ref: type = name_ref Point, file.%Point.decl [concrete = constants.%Point]
-// CHECK:STDOUT:   %.loc28_5.2: ref %Point = temporary_storage
-// CHECK:STDOUT:   %.loc28_5.3: init %Point to %.loc28_5.2 = class_init () [concrete = constants.%Point.val]
-// CHECK:STDOUT:   %.loc28_7.1: init %Point = converted %.loc28_5.1, %.loc28_5.3 [concrete = constants.%Point.val]
-// CHECK:STDOUT:   %.loc28_7.2: ref %Point = temporary %.loc28_5.2, %.loc28_7.1 [concrete = constants.%.e6b]
+// CHECK:STDOUT:   %.loc32_5.2: ref %Point = temporary_storage
+// CHECK:STDOUT:   %.loc32_5.3: init %Point to %.loc32_5.2 = class_init () [concrete = constants.%Point.val]
+// CHECK:STDOUT:   %.loc32_7.1: init %Point = converted %.loc32_5.1, %.loc32_5.3 [concrete = constants.%Point.val]
+// CHECK:STDOUT:   %.loc32_7.2: ref %Point = temporary %.loc32_5.2, %.loc32_7.1 [concrete = constants.%.e6b]
 // CHECK:STDOUT:   %Zero.ref: %Z.assoc_type = name_ref Zero, @Z.WithSelf.%assoc0 [concrete = constants.%assoc0.ad3]
 // CHECK:STDOUT:   %impl.elem0: %.54c = impl_witness_access constants.%Z.impl_witness, element0 [concrete = constants.%Point.as.Z.impl.Zero]
 // CHECK:STDOUT:   %Point.as.Z.impl.Zero.call: init %empty_tuple.type = call %impl.elem0()
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc28_7.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc32_7.1(%self.param: ref %empty_struct_type) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc28_7.2(%self.param: ref %Point) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc32_7.2(%self.param: ref %Point) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Z.WithSelf(constants.%Self.8e3) {
 // CHECK:STDOUT: !definition:

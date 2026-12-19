@@ -28,6 +28,15 @@ interface J {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F() -> U;
+  // CHECK:STDERR:        ╭─┤ fail_alias_to_different_interface.carbon:[[@LINE+8]]:11
+  // CHECK:STDERR: ->     │   fn G(x: U);
+  // CHECK:STDERR:        ·           ┳
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Self` that implements `J` into type
+  // CHECK:STDERR:        ·              ┃        implementing `I`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  fn G(x: U);
 }
 
 // --- alias_to_different_interface_with_requires.carbon
@@ -121,9 +130,9 @@ interface C {
 // CHECK:STDOUT:     %return.param_patt.loc14_14.1: @J2.WithSelf.F2.%pattern_type (%pattern_type.9da) = out_param_pattern [symbolic = %return.param_patt.loc14_14.2 (constants.%return.param_patt)]
 // CHECK:STDOUT:     %return.patt.loc14_11.1: @J2.WithSelf.F2.%pattern_type (%pattern_type.9da) = return_slot_pattern %return.param_patt.loc14_14.1, %U2.ref [symbolic = %return.patt.loc14_11.2 (constants.%return.patt)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %Self.as_type.loc14_14.2: type = facet_access_type @J2.%Self [symbolic = %Self.as_type.loc14_14.1 (constants.%Self.as_type)]
+// CHECK:STDOUT:     %Self.as_type.loc14_14.2: type = facet_access_type constants.%Self.226 [symbolic = %Self.as_type.loc14_14.1 (constants.%Self.as_type)]
 // CHECK:STDOUT:     %I2.facet.loc14_14.2: %I2.type = facet_value %Self.as_type.loc14_14.2, (constants.%I2.lookup_impl_witness) [symbolic = %I2.facet.loc14_14.1 (constants.%I2.facet.7e3)]
-// CHECK:STDOUT:     %.loc14_14.2: %I2.type = converted @J2.%Self, %I2.facet.loc14_14.2 [symbolic = %I2.facet.loc14_14.1 (constants.%I2.facet.7e3)]
+// CHECK:STDOUT:     %.loc14_14.2: %I2.type = converted constants.%Self.226, %I2.facet.loc14_14.2 [symbolic = %I2.facet.loc14_14.1 (constants.%I2.facet.7e3)]
 // CHECK:STDOUT:     %impl.elem0.loc14_14.2: type = impl_witness_access constants.%I2.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc14_14.1 (constants.%impl.elem0)]
 // CHECK:STDOUT:     %U2.ref: type = name_ref U2, %impl.elem0.loc14_14.2 [symbolic = %impl.elem0.loc14_14.1 (constants.%impl.elem0)]
 // CHECK:STDOUT:     %.loc14_14.3: Core.Form = init_form %U2.ref [symbolic = %.loc14_14.1 (constants.%.09e)]

@@ -33,6 +33,30 @@ fn F(b: bool) -> auto {
   return true;
 }
 
+// --- fail_mismatch_returned_var.carbon
+
+library "[[@TEST_NAME]]";
+
+fn F(b: bool) -> auto {
+  if (b) {
+    returned var x: i32 = 1;
+    return var;
+  }
+  // CHECK:STDERR:        ╭─┤ fail_mismatch_returned_var.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │     returned var x: i32 = 1;
+  // CHECK:STDERR:        ·                     ─┬─
+  // CHECK:STDERR:        ·                      ╰──┤ return type deduced here [ReturnTypeDeducedHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return true;
+  // CHECK:STDERR:        ·          ┳━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `bool` to
+  // CHECK:STDERR:        ·             ┃        `i32`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return true;
+}
+
 // --- fail_todo_mismatch_int_vs_int_literal.carbon
 library "[[@TEST_NAME]]";
 
@@ -122,7 +146,11 @@ fn F(b: bool) -> auto {
   if (b) {
     return 1 as i32;
   }
-// CHECK:STDERR:        ╭─┤ fail_reachable_end.carbon:[[@LINE+7]]:1
+// CHECK:STDERR:        ╭─┤ fail_reachable_end.carbon:[[@LINE+11]]:1
+// CHECK:STDERR:        │     return 1 as i32;
+// CHECK:STDERR:        ·            ────┬───
+// CHECK:STDERR:        ·                ╰──┤ return type deduced here [MissingReturnStatementDeducedType]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ }
 // CHECK:STDERR:        · ┳
 // CHECK:STDERR:        · ┗━━┫ error: missing `return` at end of function with declared return type

@@ -36,11 +36,11 @@ fn F() {
   // CHECK:STDERR:        ·           ┃        [ImplLookupCycle]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_impl_simple_cycle.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_impl_simple_cycle.carbon:[[@LINE+7]]:9
   // CHECK:STDERR: ->     │   Point as Z;
-  // CHECK:STDERR:        ·   ━━━━━┳━━━━
-  // CHECK:STDERR:        ·        ┗━━┫ error: cannot convert type `Point` into type implementing `Z`
-  // CHECK:STDERR:        ·           ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ━━┳━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Point` into type implementing `Z`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Point as Z;
@@ -71,11 +71,11 @@ fn F() {
   // CHECK:STDERR:        ·      ┃        [ImplLookupCycle]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_impl_simple_where_cycle.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_impl_simple_where_cycle.carbon:[[@LINE+7]]:9
   // CHECK:STDERR: ->     │   Point as Z;
-  // CHECK:STDERR:        ·   ━━━━━┳━━━━
-  // CHECK:STDERR:        ·        ┗━━┫ error: cannot convert type `Point` into type implementing `Z`
-  // CHECK:STDERR:        ·           ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ━━┳━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Point` into type implementing `Z`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Point as Z;
@@ -105,11 +105,11 @@ fn F() {
   // CHECK:STDERR:        ·           ┃        [ImplLookupCycle]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_impl_simple_two_interfaces.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_impl_simple_two_interfaces.carbon:[[@LINE+7]]:9
   // CHECK:STDERR: ->     │   Point as Z;
-  // CHECK:STDERR:        ·   ━━━━━┳━━━━
-  // CHECK:STDERR:        ·        ┗━━┫ error: cannot convert type `Point` into type implementing `Z`
-  // CHECK:STDERR:        ·           ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ━━┳━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Point` into type implementing `Z`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Point as Z;
@@ -147,11 +147,11 @@ fn F() {
   // CHECK:STDERR:        ·         ┃        [ImplLookupCycle]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_impl_long_cycle.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_impl_long_cycle.carbon:[[@LINE+7]]:5
   // CHECK:STDERR: ->     │   C as Z;
-  // CHECK:STDERR:        ·   ━━━┳━━
-  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `C` into type implementing `Z`
-  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·     ━━┳━
+  // CHECK:STDERR:        ·       ┗━━┫ error: cannot convert type `C` into type implementing `Z`
+  // CHECK:STDERR:        ·          ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   C as Z;

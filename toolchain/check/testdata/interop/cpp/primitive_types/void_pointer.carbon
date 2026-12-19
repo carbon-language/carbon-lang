@@ -76,12 +76,14 @@ struct S {};
 
 fn F(input: Cpp.void*) {
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_explicit_as_from_void_pointer_to_cpp_class_pointer.carbon:[[@LINE+8]]:26
+  // CHECK:STDERR:        ╭─┤ fail_explicit_as_from_void_pointer_to_cpp_class_pointer.carbon:[[@LINE+10]]:32
   // CHECK:STDERR: ->     │   let unused p: Cpp.S* = input as Cpp.S*;
-  // CHECK:STDERR:        ·                          ┳━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                          ┗━━┫ error: cannot convert expression of type `void*`
-  // CHECK:STDERR:        ·                             ┃        to `Cpp.S*` with `as`
-  // CHECK:STDERR:        ·                             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                          ──┬── ┳━━━━━━━━
+  // CHECK:STDERR:        ·                            │   ┗━━┫ error: cannot convert expression to type
+  // CHECK:STDERR:        ·                            │      ┃        `Cpp.S*` with `as`
+  // CHECK:STDERR:        ·                            │      ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·                            ╰────────┤ expression has type `void*`
+  // CHECK:STDERR:        ·                                     │ [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused p: Cpp.S* = input as Cpp.S*;
@@ -98,12 +100,13 @@ class C {}
 
 fn F(input: Cpp.void*) {
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_explicit_as_from_void_pointer_to_carbon_class_pointer.carbon:[[@LINE+8]]:22
+  // CHECK:STDERR:        ╭─┤ fail_explicit_as_from_void_pointer_to_carbon_class_pointer.carbon:[[@LINE+9]]:28
   // CHECK:STDERR: ->     │   let unused p: C* = input as C*;
-  // CHECK:STDERR:        ·                      ┳━━━━━━━━━━
-  // CHECK:STDERR:        ·                      ┗━━┫ error: cannot convert expression of type `void*` to
-  // CHECK:STDERR:        ·                         ┃        `C*` with `as`
-  // CHECK:STDERR:        ·                         ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                      ──┬── ┳━━━━
+  // CHECK:STDERR:        ·                        │   ┗━━┫ error: cannot convert expression to type `C*`
+  // CHECK:STDERR:        ·                        │      ┃        with `as`
+  // CHECK:STDERR:        ·                        │      ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·                        ╰────────┤ expression has type `void*` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused p: C* = input as C*;
@@ -408,14 +411,14 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT: fn @F(%input.param: %ptr.00a) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %input.ref: %ptr.00a = name_ref input, %input
-// CHECK:STDOUT:   %Cpp.ref.loc18_35: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
-// CHECK:STDOUT:   %S.ref.loc18_38: type = name_ref S, imports.%S.decl [concrete = constants.%S]
-// CHECK:STDOUT:   %ptr.loc18_40: type = ptr_type %S.ref.loc18_38 [concrete = constants.%ptr.037]
-// CHECK:STDOUT:   %.loc18_32: %ptr.037 = converted %input.ref, <error> [concrete = <error>]
-// CHECK:STDOUT:   %.loc18_22: type = splice_block %ptr.loc18_22 [concrete = constants.%ptr.037] {
-// CHECK:STDOUT:     %Cpp.ref.loc18_17: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
-// CHECK:STDOUT:     %S.ref.loc18_20: type = name_ref S, imports.%S.decl [concrete = constants.%S]
-// CHECK:STDOUT:     %ptr.loc18_22: type = ptr_type %S.ref.loc18_20 [concrete = constants.%ptr.037]
+// CHECK:STDOUT:   %Cpp.ref.loc20_35: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %S.ref.loc20_38: type = name_ref S, imports.%S.decl [concrete = constants.%S]
+// CHECK:STDOUT:   %ptr.loc20_40: type = ptr_type %S.ref.loc20_38 [concrete = constants.%ptr.037]
+// CHECK:STDOUT:   %.loc20_32: %ptr.037 = converted %input.ref, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc20_22: type = splice_block %ptr.loc20_22 [concrete = constants.%ptr.037] {
+// CHECK:STDOUT:     %Cpp.ref.loc20_17: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:     %S.ref.loc20_20: type = name_ref S, imports.%S.decl [concrete = constants.%S]
+// CHECK:STDOUT:     %ptr.loc20_22: type = ptr_type %S.ref.loc20_20 [concrete = constants.%ptr.037]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %p: %ptr.037 = wrapper_binding p, <error> [concrete = <error>]
 // CHECK:STDOUT:   name_binding_decl {
@@ -439,12 +442,12 @@ fn F(input: Cpp.void*) {
 // CHECK:STDOUT: fn @F(%input.param: %ptr.00a) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %input.ref: %ptr.00a = name_ref input, %input
-// CHECK:STDOUT:   %C.ref.loc18_31: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:   %ptr.loc18_32: type = ptr_type %C.ref.loc18_31 [concrete = constants.%ptr.6b6]
-// CHECK:STDOUT:   %.loc18_28: %ptr.6b6 = converted %input.ref, <error> [concrete = <error>]
-// CHECK:STDOUT:   %.loc18_18: type = splice_block %ptr.loc18_18 [concrete = constants.%ptr.6b6] {
-// CHECK:STDOUT:     %C.ref.loc18_17: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:     %ptr.loc18_18: type = ptr_type %C.ref.loc18_17 [concrete = constants.%ptr.6b6]
+// CHECK:STDOUT:   %C.ref.loc19_31: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:   %ptr.loc19_32: type = ptr_type %C.ref.loc19_31 [concrete = constants.%ptr.6b6]
+// CHECK:STDOUT:   %.loc19_28: %ptr.6b6 = converted %input.ref, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc19_18: type = splice_block %ptr.loc19_18 [concrete = constants.%ptr.6b6] {
+// CHECK:STDOUT:     %C.ref.loc19_17: type = name_ref C, file.%C.decl [concrete = constants.%C]
+// CHECK:STDOUT:     %ptr.loc19_18: type = ptr_type %C.ref.loc19_17 [concrete = constants.%ptr.6b6]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %p: %ptr.6b6 = wrapper_binding p, <error> [concrete = <error>]
 // CHECK:STDOUT:   name_binding_decl {

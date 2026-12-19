@@ -122,18 +122,20 @@ import Cpp library "method_ptr.h";
 fn F(ref c: Cpp.C);
 
 fn G() {
-  // CHECK:STDERR:        ╭─┤ fail_pass_function_for_method.carbon:[[@LINE+14]]:39
+  // CHECK:STDERR:        ╭─┤ fail_pass_function_for_method.carbon:[[@LINE+16]]:39
   // CHECK:STDERR:        │ fn F(ref c: Cpp.C);
   // CHECK:STDERR:        · ─────────┬─────────
   // CHECK:STDERR:        ·          ╰──┤ function exported with pointer type `void (*)(class C &)`
   // CHECK:STDERR:        ·             │ [ExportedFromFunction]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   var unused ptr: Cpp.MethodPtrType = F;
-  // CHECK:STDERR:        ·                                       ┳
-  // CHECK:STDERR:        ·                                       ┗━━┫ error: can't convert exported
-  // CHECK:STDERR:        ·                                          ┃        function pointer to
-  // CHECK:STDERR:        ·                                          ┃        `void (C::*)(void) const`
-  // CHECK:STDERR:        ·                                          ┃        [ExportedFunctionPtrTypeMismatch]
+  // CHECK:STDERR:        ·   ────────────────┬────────────────   ┳
+  // CHECK:STDERR:        ·                   │                   ┗━━┫ error: can't convert exported
+  // CHECK:STDERR:        ·                   │                      ┃        function pointer to
+  // CHECK:STDERR:        ·                   │                      ┃        `void (C::*)(void) const`
+  // CHECK:STDERR:        ·                   │                      ┃        [ExportedFunctionPtrTypeMismatch]
+  // CHECK:STDERR:        ·                   ╰────────────────────────┤ initializing this variable
+  // CHECK:STDERR:        ·                                            │ [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused ptr: Cpp.MethodPtrType = F;
@@ -149,7 +151,7 @@ class C {
 }
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_wrong_parent_type.carbon:[[@LINE+15]]:39
+  // CHECK:STDERR:        ╭─┤ fail_wrong_parent_type.carbon:[[@LINE+17]]:39
   // CHECK:STDERR:        │   fn Method(self);
   // CHECK:STDERR:        ·   ┬───────────────
   // CHECK:STDERR:        ·   ╰──┤ function exported with pointer type
@@ -157,11 +159,13 @@ fn F() {
   // CHECK:STDERR:        ·      │ [ExportedFromFunction]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   var unused ptr: Cpp.MethodPtrType = C.Method;
-  // CHECK:STDERR:        ·                                       ┳━━━━━━━
-  // CHECK:STDERR:        ·                                       ┗━━┫ error: can't convert exported member
-  // CHECK:STDERR:        ·                                          ┃        function pointer to
-  // CHECK:STDERR:        ·                                          ┃        `void (C::*)(void) const`
-  // CHECK:STDERR:        ·                                          ┃        [ExportedFunctionPtrTypeMismatch]
+  // CHECK:STDERR:        ·   ────────────────┬────────────────   ┳━━━━━━━
+  // CHECK:STDERR:        ·                   │                   ┗━━┫ error: can't convert exported member
+  // CHECK:STDERR:        ·                   │                      ┃        function pointer to
+  // CHECK:STDERR:        ·                   │                      ┃        `void (C::*)(void) const`
+  // CHECK:STDERR:        ·                   │                      ┃        [ExportedFunctionPtrTypeMismatch]
+  // CHECK:STDERR:        ·                   ╰────────────────────────┤ initializing this variable
+  // CHECK:STDERR:        ·                                            │ [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused ptr: Cpp.MethodPtrType = C.Method;
@@ -182,7 +186,7 @@ using MethodPtrType = void(Carbon::C::*)(float) const;
 
 fn G() {
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_type_mismatch.carbon:[[@LINE+15]]:39
+  // CHECK:STDERR:        ╭─┤ fail_type_mismatch.carbon:[[@LINE+17]]:39
   // CHECK:STDERR:        │   fn Method(self, i: i32);
   // CHECK:STDERR:        ·   ┬───────────────────────
   // CHECK:STDERR:        ·   ╰──┤ function exported with pointer type
@@ -190,11 +194,13 @@ fn G() {
   // CHECK:STDERR:        ·      │ [ExportedFromFunction]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   var unused ptr: Cpp.MethodPtrType = C.Method;
-  // CHECK:STDERR:        ·                                       ━━━━┳━━━
+  // CHECK:STDERR:        ·   ────────────────┬────────────────   ━━━━┳━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
   // CHECK:STDERR:        · ┃ error: can't convert exported member function pointer to
   // CHECK:STDERR:        · ┃        `void (Carbon::Main::C::*)(float) const`
   // CHECK:STDERR:        · ┃        [ExportedFunctionPtrTypeMismatch]
+  // CHECK:STDERR:        ·                   ╰──────────────────────────┤ initializing this variable
+  // CHECK:STDERR:        ·                                              │ [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused ptr: Cpp.MethodPtrType = C.Method;
@@ -421,7 +427,7 @@ fn G() {
 // CHECK:STDOUT:   %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %Method.ref: %C.Method.type = name_ref Method, @C.%C.Method.decl [concrete = constants.%C.Method]
 // CHECK:STDOUT:   assign %ptr.var, <error>
-// CHECK:STDOUT:   %.loc30: type = splice_block %MethodPtrType.ref [concrete = constants.%.659] {
+// CHECK:STDOUT:   %.loc32: type = splice_block %MethodPtrType.ref [concrete = constants.%.659] {
 // CHECK:STDOUT:     %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:     %MethodPtrType.ref: type = name_ref MethodPtrType, constants.%.659 [concrete = constants.%.659]
 // CHECK:STDOUT:   }
@@ -436,9 +442,9 @@ fn G() {
 // CHECK:STDOUT: fn @C.Method.cpp_thunk(%self.param: ref %C, %_.param: %i32) [cpp_thunk @C.%C.Method.decl] {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %.loc30: %C = acquire_value %self.param
+// CHECK:STDOUT:   %.loc32: %C = acquire_value %self.param
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc30(%self.param: ref %.659) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc32(%self.param: ref %.659) = "no_op";
 // CHECK:STDOUT:

@@ -4,14 +4,13 @@
 
 #include "toolchain/check/operator.h"
 
-#include <optional>
-
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/call.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/cpp/call.h"
 #include "toolchain/check/cpp/operators.h"
+#include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/impl_lookup.h"
 #include "toolchain/check/interface.h"
@@ -66,9 +65,22 @@ static auto HasCppClassType(Context& context, SemIR::InstId inst_id) -> bool {
                                      context.insts().Get(inst_id).type_id()));
 }
 
+auto StartDiagnoseMissingImplForType(Context& context,
+                                     LocIdForDiagnostics loc_id,
+                                     SemIR::TypeId interface_type_id,
+                                     SemIR::InstId operand_id)
+    -> DiagnosticBuilder {
+  CARBON_DIAGNOSTIC(MissingImplForType, Error,
+                    "type {0} does not implement interface {1}", TypeOfInstId,
+                    SemIR::TypeId);
+  return context.emitter().Build(loc_id, MissingImplForType, operand_id,
+                                 interface_type_id);
+}
+
 auto BuildUnaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
                         SemIR::InstId operand_id, bool diagnose,
-                        Diagnoser missing_impl_diagnostic) -> SemIR::InstId {
+                        MissingImplDiagnoser missing_impl_diagnostic)
+    -> SemIR::InstId {
   if (operand_id == SemIR::ErrorInst::InstId) {
     // Exit early for errors, which prevent forming an `Op` function.
     return SemIR::ErrorInst::InstId;
@@ -138,7 +150,8 @@ auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)
 
 auto BuildBinaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
                          SemIR::InstId lhs_id, SemIR::InstId rhs_id,
-                         bool diagnose, Diagnoser missing_impl_diagnostic)
+                         bool diagnose,
+                         MissingImplDiagnoser missing_impl_diagnostic)
     -> SemIR::InstId {
   if (lhs_id == SemIR::ErrorInst::InstId) {
     // Exit early for errors, which prevent forming an `Op` function.

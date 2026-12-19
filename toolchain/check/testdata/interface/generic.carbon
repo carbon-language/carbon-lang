@@ -52,17 +52,17 @@ class B {}
 
 fn F(generic T: Generic(A));
 fn G(generic T: Generic(B)) {
-  // CHECK:STDERR:        ╭─┤ fail_mismatched_args.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        ╭─┤ fail_mismatched_args.carbon:[[@LINE+13]]:5
   // CHECK:STDERR:        │ fn F(generic T: Generic(A));
   // CHECK:STDERR:        ·              ──────┬──────
   // CHECK:STDERR:        ·                    ╰──┤ initializing generic parameter `T` declared here
   // CHECK:STDERR:        ·                       │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   F(T);
-  // CHECK:STDERR:        ·   ┳━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `Generic(B)` into type
-  // CHECK:STDERR:        ·      ┃        implementing `Generic(A)`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·     ┳
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `T` that implements `Generic(B)` into type
+  // CHECK:STDERR:        ·        ┃        implementing `Generic(A)`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureFacetToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   F(T);

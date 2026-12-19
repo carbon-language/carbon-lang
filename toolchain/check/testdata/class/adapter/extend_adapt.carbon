@@ -81,12 +81,14 @@ class SomeClassAdapter {
 }
 
 fn F(a: SomeClassAdapter) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_field_access.carbon:[[@LINE+8]]:10
+  // CHECK:STDERR:        ╭─┤ fail_todo_field_access.carbon:[[@LINE+10]]:10
   // CHECK:STDERR: ->     │   return a.b;
-  // CHECK:STDERR:        ·          ┳━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type
-  // CHECK:STDERR:        ·             ┃        `SomeClassAdapter` to `SomeClass`
-  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳ ┬
+  // CHECK:STDERR:        ·          ┗━━━━┫ error: cannot implicitly convert expression of type
+  // CHECK:STDERR:        ·            │  ┃        `SomeClassAdapter` to `SomeClass`
+  // CHECK:STDERR:        ·            │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·            ╰────┤ in order to access a member of type `SomeClass`
+  // CHECK:STDERR:        ·                 │ [AccessingMemberOfType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return a.b;
@@ -102,7 +104,11 @@ class StructAdapter {
 
 fn F(a: StructAdapter) -> i32 {
   // TODO: This should be allowed.
-  // CHECK:STDERR:        ╭─┤ fail_todo_adapt_struct.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR:        ╭─┤ fail_todo_adapt_struct.carbon:[[@LINE+11]]:10
+  // CHECK:STDERR:        │ class StructAdapter {
+  // CHECK:STDERR:        ·       ──────┬──────
+  // CHECK:STDERR:        ·             ╰──┤ `StructAdapter` defined here [MemberNameNotFoundScope]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return a.b;
   // CHECK:STDERR:        ·          ━┳━
   // CHECK:STDERR:        ·           ┗━━┫ error: member name `b` not found in `StructAdapter`
@@ -145,7 +151,11 @@ class IntAdapter {
 
 fn F(a: IntAdapter) -> i32 {
   // Builtin types have no member names.
-  // CHECK:STDERR:        ╭─┤ fail_adapt_builtin.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR:        ╭─┤ fail_adapt_builtin.carbon:[[@LINE+11]]:10
+  // CHECK:STDERR:        │ class IntAdapter {
+  // CHECK:STDERR:        ·       ─────┬────
+  // CHECK:STDERR:        ·            ╰──┤ `IntAdapter` defined here [MemberNameNotFoundScope]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return a.foo;
   // CHECK:STDERR:        ·          ━━┳━━
   // CHECK:STDERR:        ·            ┗━━┫ error: member name `foo` not found in `IntAdapter`
@@ -476,8 +486,8 @@ fn F(a: IntAdapter) -> i32 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %SomeClassAdapter = name_ref a, %a
 // CHECK:STDOUT:   %b.ref: %SomeClass.elem = name_ref b, @SomeClass.%field_decl.loc6 [concrete = @SomeClass.%field_decl.loc6]
-// CHECK:STDOUT:   %.loc22_11.1: %SomeClass = converted %a.ref, <error> [concrete = <error>]
-// CHECK:STDOUT:   %.loc22_11.2: %i32 = class_element_access <error>, element1 [concrete = <error>]
+// CHECK:STDOUT:   %.loc24_11.1: %SomeClass = converted %a.ref, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc24_11.2: %i32 = class_element_access <error>, element1 [concrete = <error>]
 // CHECK:STDOUT:   return <error>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -19,11 +19,13 @@ interface I {
 }
 
 eval fn LookupWithType(generic T: type) -> type {
-  // CHECK:STDERR:        ╭─┤ fail_symbolic_type_in_identify_doesnt_find_self_impl.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR:        ╭─┤ fail_symbolic_type_in_identify_doesnt_find_self_impl.carbon:[[@LINE+9]]:10
   // CHECK:STDERR: ->     │   return T.(I.X);
-  // CHECK:STDERR:        ·          ━━━┳━━━
-  // CHECK:STDERR:        ·             ┗━━┫ error: cannot convert type `T` into type implementing `I`
-  // CHECK:STDERR:        ·                ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ┳ ──┬──
+  // CHECK:STDERR:        ·          ┗━━━━━━┫ error: cannot convert type `T` into type implementing `I`
+  // CHECK:STDERR:        ·              │  ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·              ╰────┤ in order to access the member of its impl of `I`
+  // CHECK:STDERR:        ·                   │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return T.(I.X);

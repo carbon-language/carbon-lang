@@ -106,15 +106,89 @@ let n: Y = ({.x = ()} as X) as Y;
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR:        ╭─┤ fail_no_conversion.carbon:[[@LINE+8]]:13
+// CHECK:STDERR:        ╭─┤ fail_no_conversion.carbon:[[@LINE+8]]:15
 // CHECK:STDERR: ->     │ let a: {} = 1 as {};
-// CHECK:STDERR:        ·             ┳━━━━━━
-// CHECK:STDERR:        ·             ┗━━┫ error: cannot convert expression of type `Core.IntLiteral` to
-// CHECK:STDERR:        ·                ┃        `{}` with `as`
-// CHECK:STDERR:        ·                ┃        [ConversionFailure]
+// CHECK:STDERR:        ·             ┬ ━━┳━━
+// CHECK:STDERR:        ·             │   ┗━━┫ error: cannot convert expression to type `{}` with `as`
+// CHECK:STDERR:        ·             │      ┃        [ConversionFailureWithAs]
+// CHECK:STDERR:        ·             ╰────────┤ expression has type `Core.IntLiteral` [AsOperandType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let a: {} = 1 as {};
+
+// --- fail_non_type_to_facet.carbon
+
+library "[[@TEST_NAME]]";
+
+interface I {}
+
+fn F(x: ()) {
+  // CHECK:STDERR:        ╭─┤ fail_non_type_to_facet.carbon:[[@LINE+9]]:5
+  // CHECK:STDERR: ->     │   x as I;
+  // CHECK:STDERR:        ·   ┬ ┳━━━
+  // CHECK:STDERR:        ·   │ ┗━━┫ error: cannot convert non-type value into type implementing `I` with
+  // CHECK:STDERR:        ·   │    ┃        `as`
+  // CHECK:STDERR:        ·   │    ┃        [ConversionFailureNonTypeToFacetWithAs]
+  // CHECK:STDERR:        ·   ╰──────┤ expression has type `()` [AsOperandType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  x as I;
+  // CHECK:STDERR:        ╭─┤ fail_non_type_to_facet.carbon:[[@LINE+9]]:5
+  // CHECK:STDERR: ->     │   x unsafe as I;
+  // CHECK:STDERR:        ·   ┬ ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   │ ┗━━┫ error: cannot convert non-type value into type implementing `I` with
+  // CHECK:STDERR:        ·   │    ┃        `unsafe as`
+  // CHECK:STDERR:        ·   │    ┃        [ConversionFailureNonTypeToFacetWithAs]
+  // CHECK:STDERR:        ·   ╰──────┤ expression has type `()` [AsOperandType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  x unsafe as I;
+  // CHECK:STDERR:        ╭─┤ fail_non_type_to_facet.carbon:[[@LINE+8]]:5
+  // CHECK:STDERR: ->     │   x as type;
+  // CHECK:STDERR:        ·   ┬ ━━━┳━━━
+  // CHECK:STDERR:        ·   │    ┗━━┫ error: cannot convert non-type value to type `type` with `as`
+  // CHECK:STDERR:        ·   │       ┃        [ConversionFailureNonTypeToFacetWithAs]
+  // CHECK:STDERR:        ·   ╰─────────┤ expression has type `()` [AsOperandType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  x as type;
+  // CHECK:STDERR:        ╭─┤ fail_non_type_to_facet.carbon:[[@LINE+8]]:5
+  // CHECK:STDERR: ->     │   x unsafe as type;
+  // CHECK:STDERR:        ·   ┬ ━━━┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   │    ┗━━┫ error: cannot convert non-type value to type `type` with `unsafe as`
+  // CHECK:STDERR:        ·   │       ┃        [ConversionFailureNonTypeToFacetWithAs]
+  // CHECK:STDERR:        ·   ╰─────────┤ expression has type `()` [AsOperandType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  x unsafe as type;
+}
+
+// --- fail_facet_to_facet.carbon
+
+library "[[@TEST_NAME]]";
+
+interface I {}
+interface J {}
+
+fn F(generic T: I) {
+  // CHECK:STDERR:        ╭─┤ fail_facet_to_facet.carbon:[[@LINE+8]]:5
+  // CHECK:STDERR: ->     │   T as J;
+  // CHECK:STDERR:        ·   ┬ ━━┳━
+  // CHECK:STDERR:        ·   │   ┗━━┫ error: cannot convert type `T` into type implementing `J`
+  // CHECK:STDERR:        ·   │      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·   ╰────────┤ expression has type `I` [AsOperandType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  T as J;
+  // CHECK:STDERR:        ╭─┤ fail_facet_to_facet.carbon:[[@LINE+7]]:15
+  // CHECK:STDERR: ->     │   (T as type) as J;
+  // CHECK:STDERR:        ·               ━━┳━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: cannot convert type `T` into type implementing `J`
+  // CHECK:STDERR:        ·                    ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  (T as type) as J;
+}
 
 // --- fail_not_type.carbon
 

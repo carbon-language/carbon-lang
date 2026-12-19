@@ -7,6 +7,7 @@
 
 #include "toolchain/check/context.h"
 #include "toolchain/check/core_identifier.h"
+#include "toolchain/check/member_access.h"
 #include "toolchain/parse/node_ids.h"
 #include "toolchain/sem_ir/ids.h"
 
@@ -18,6 +19,18 @@ struct Operator {
   CoreIdentifier op_name = CoreIdentifier::Op;
 };
 
+// Builds the diagnostic for an operator whose operand `operand_id` has a type
+// that doesn't implement the operator's interface `interface_type_id`, located
+// at `loc_id`, such as the operator token. The syntax there shows which
+// operation needed the interface, so the message names only the type and the
+// interface. This is for a caller's `missing_impl_diagnostic`, which attaches
+// any labels for the operands.
+auto StartDiagnoseMissingImplForType(Context& context,
+                                     LocIdForDiagnostics loc_id,
+                                     SemIR::TypeId interface_type_id,
+                                     SemIR::InstId operand_id)
+    -> DiagnosticBuilder;
+
 // Checks and builds SemIR for a unary operator expression. For example,
 // `*operand` or `operand*`.
 //
@@ -28,27 +41,27 @@ struct Operator {
 // If specified, `missing_impl_diagnostic` builds the diagnostic for a failed
 // impl lookup for the operator in place of the generic missing-impl
 // diagnostic, for a caller that can describe the failure in terms of its own
-// operation, such as a conversion.
+// operation, such as a conversion, or locate it in the operator's syntax.
 auto BuildUnaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
                         SemIR::InstId operand_id, bool diagnose = true,
-                        Diagnoser missing_impl_diagnostic = nullptr)
+                        MissingImplDiagnoser missing_impl_diagnostic = nullptr)
     -> SemIR::InstId;
 
 // Checks and builds SemIR for a binary operator expression. For example,
 // `lhs_id * rhs_id`.
 //
-// // On failure, an ErrorInst is returned and a diagnostic is produced unless
+// On failure, an ErrorInst is returned and a diagnostic is produced unless
 // `diagnose` is false. It is incorrect to specify `diagnose` as false if the
 // resulting ErrorInst may appear in the produced SemIR.
 //
 // If specified, `missing_impl_diagnostic` builds the diagnostic for a failed
 // impl lookup for the operator in place of the generic missing-impl
 // diagnostic, for a caller that can describe the failure in terms of its own
-// operation, such as a conversion.
+// operation, such as a conversion, or locate it in the operator's syntax.
 auto BuildBinaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
                          SemIR::InstId lhs_id, SemIR::InstId rhs_id,
                          bool diagnose = true,
-                         Diagnoser missing_impl_diagnostic = nullptr)
+                         MissingImplDiagnoser missing_impl_diagnostic = nullptr)
     -> SemIR::InstId;
 
 // Builds `<object>.(Destroy.SelfDestruct)()`, converting adapters to their

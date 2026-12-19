@@ -10,6 +10,7 @@
 #include "toolchain/check/inst.h"
 #include "toolchain/check/modifiers.h"
 #include "toolchain/check/name_lookup.h"
+#include "toolchain/check/name_scope.h"
 #include "toolchain/check/period_self.h"
 #include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
@@ -45,7 +46,9 @@ auto HandleParseNode(Context& context, Parse::RequireIntroducerId node_id)
     CARBON_DIAGNOSTIC(
         RequireInWrongScope, Error,
         "`require` can only be used in an `interface` or `constraint`");
-    context.emitter().Emit(node_id, RequireInWrongScope);
+    auto diag = context.emitter().Build(node_id, RequireInWrongScope);
+    AttachEnclosingScopeLabel(context, diag);
+    diag.Emit();
     scope_inst_id = SemIR::ErrorInst::InstId;
   }
 
@@ -93,9 +96,17 @@ auto HandleParseNode(Context& context, Parse::RequireTypeImplsId node_id)
       CARBON_DIAGNOSTIC(RequireImplsExtendWithExplicitSelf, Error,
                         "`extend require impls` with explicit type");
       // TODO: If the explicit self-type matches a lookup of NameId::SelfType,
-      // add a note to the diagnostic: "remove the explicit `Self` type here",
-      // and continue without an ErrorInst. See ExtendImplSelfAsDefault.
-      context.emitter().Emit(self_node_id, RequireImplsExtendWithExplicitSelf);
+      // say to remove the explicit `Self` type and continue without an
+      // ErrorInst. See ExtendImplSelfAsDefault.
+      auto builder = context.emitter().Build(
+          self_node_id, RequireImplsExtendWithExplicitSelf);
+      if (introducer.modifier_node_id(ModifierOrder::Extend).has_value()) {
+        // The message names `extend`, so its label has no text.
+        CARBON_DIAGNOSTIC_LABEL(RequireImplsExtendHere, "");
+        builder.Attach(introducer.modifier_node_id(ModifierOrder::Extend),
+                       RequireImplsExtendHere);
+      }
+      builder.Emit();
     }
     self_type.inst_id = SemIR::ErrorInst::TypeInstId;
   }

@@ -16,17 +16,18 @@ library "[[@TEST_NAME]]";
 interface Y {}
 interface NeedsY(T: Y) {}
 constraint W {
-  // CHECK:STDERR:        ╭─┤ fail_self_doesnt_meet_constraint.carbon:[[@LINE+13]]:24
+  // CHECK:STDERR:        ╭─┤ fail_self_doesnt_meet_constraint.carbon:[[@LINE+14]]:31
   // CHECK:STDERR:        │ interface NeedsY(T: Y) {}
   // CHECK:STDERR:        ·                  ──┬─
   // CHECK:STDERR:        ·                    ╰──┤ initializing generic parameter `T` declared here
   // CHECK:STDERR:        ·                       │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   extend require impls NeedsY(Self);
-  // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━
-  // CHECK:STDERR:        ·                        ┗━━┫ error: cannot convert type `Self` that implements
-  // CHECK:STDERR:        ·                           ┃        `W` into type implementing `Y`
-  // CHECK:STDERR:        ·                           ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·                               ┳━━━
+  // CHECK:STDERR:        ·                               ┗━━┫ error: cannot convert type `Self` that
+  // CHECK:STDERR:        ·                                  ┃        implements `W` into type implementing
+  // CHECK:STDERR:        ·                                  ┃        `Y`
+  // CHECK:STDERR:        ·                                  ┃        [ConversionFailureFacetToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   extend require impls NeedsY(Self);

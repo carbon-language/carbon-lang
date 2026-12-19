@@ -10,6 +10,7 @@
 #include "toolchain/check/modifiers.h"
 #include "toolchain/check/name_component.h"
 #include "toolchain/check/name_lookup.h"
+#include "toolchain/check/name_scope.h"
 #include "toolchain/check/type.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
@@ -101,7 +102,16 @@ auto HandleParseNode(Context& context, Parse::NamespaceId node_id) -> bool {
             name_context.parent_scope_id)) {
       CARBON_DIAGNOSTIC(NamespaceDeclNotAtTopLevel, Error,
                         "`namespace` declaration not at top level");
-      context.emitter().Emit(node_id, NamespaceDeclNotAtTopLevel);
+      auto builder =
+          context.emitter().Build(node_id, NamespaceDeclNotAtTopLevel);
+      // TODO: Attach a label to the definition that a qualified name such as
+      // `C.N` is written in. The qualifier pushes its own scope, `C`, so that
+      // needs the innermost scope with an instruction at or below the name's
+      // `initial_scope_index`.
+      if (!name_context.has_qualifiers) {
+        AttachEnclosingScopeLabel(context, builder);
+      }
+      builder.Emit();
     }
   }
 

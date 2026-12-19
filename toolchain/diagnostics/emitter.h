@@ -89,6 +89,11 @@ class Emitter {
     // literal that is missing its terminator. See `Message::ranges`.
     auto ExtraRange(LocT loc) -> Builder&;
 
+    // Returns whether the message is located exactly at `loc`. A context scope
+    // uses this to decide whether its label applies, such as skipping a label
+    // at the message's own location.
+    auto IsLocatedAt(LocT loc) -> bool;
+
     // Emits the built diagnostic and its attached labels.
     // For the expected usage see the builder API: `Emitter::Build`.
     template <typename... Args>
@@ -328,6 +333,16 @@ auto Emitter<LocT>::Builder::ExtraRange(LocT loc) -> Builder& {
   llvm::SmallVector<LocationInfo, 0> location_info;
   message_->ranges.push_back(ConvertLoc(LocT(loc), location_info));
   return *this;
+}
+
+template <typename LocT>
+auto Emitter<LocT>::Builder::IsLocatedAt(LocT loc) -> bool {
+  llvm::SmallVector<LocationInfo, 0> location_info;
+  Loc converted = ConvertLoc(LocT(loc), location_info);
+  return converted.filename == message_->loc.filename &&
+         converted.line_number == message_->loc.line_number &&
+         converted.column_number == message_->loc.column_number &&
+         converted.length == message_->loc.length;
 }
 
 template <typename LocT>
