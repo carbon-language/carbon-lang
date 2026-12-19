@@ -70,7 +70,6 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
         -   [Methods](#methods)
         -   [Inheritance](#inheritance)
         -   [Access control](#access-control)
-        -   [Destruction](#destruction)
         -   [`const`](#const)
         -   [Unformed state](#unformed-state)
         -   [Move](#move)
@@ -679,14 +678,19 @@ are available for representing strings with `\`s and `"`s.
 
 Carbon has both abstract _values_ and concrete _objects_. Carbon _values_ are
 things like `42`, `true`, and `i32` (a type value). Carbon _objects_ have
-_storage_ where values can be read and written. Storage also allows taking the
-address of an object in memory in Carbon.
+_storage_ where values can be read and written. Carbon _objects_ have _storage_
+where values can be read and written, and a _lifetime_ that determines how long
+they can be used. Storage also allows taking the address of an object in memory
+in Carbon. Objects are [destroyed](values.md#object-destruction) at the end of
+their lifetime.
 
 > References:
 >
 > -   [Values, variables, and pointers](values.md)
 > -   Proposal
 >     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+> -   Proposal
+>     [#7362: Regularise Carbon destructors](https://github.com/carbon-language/carbon-lang/pull/7362)
 
 ### Expression categories
 
@@ -2018,21 +2022,6 @@ names resolvable by the compiler, and don't act like forward declarations.
 >     [#777: Inheritance](https://github.com/carbon-language/carbon-lang/pull/777)
 > -   Question-for-leads issue
 >     [#971: Private interfaces in public API files](https://github.com/carbon-language/carbon-lang/issues/971)
-
-#### Destruction
-
-Carbon _objects_ have _storage_ where values can be read and written, and a
-_lifetime_ that determines how long they can be used. Storage also allows taking
-the address of an object in memory in Carbon. Objects are [destroyed] at the end
-of their lifetime.
-
-> References:
->
-> -   [Classes: Destructors](values.md#object-destruction)
-> -   Proposal
->     [#7362: Regularise Carbon destructors](https://github.com/carbon-language/carbon-lang/pull/7362)
-
-[destroyed]: values.md#object-destruction
 
 #### `const`
 
