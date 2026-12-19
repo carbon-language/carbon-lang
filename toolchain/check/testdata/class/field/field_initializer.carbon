@@ -92,6 +92,30 @@ class Class {
 
 var C: Class = {};
 
+// --- fail_field_initializer_invalid.carbon
+library "[[@TEST_NAME]]";
+
+//@dump-sem-ir-begin
+class Class {
+  // CHECK:STDERR:        ╭─┤ fail_field_initializer_invalid.carbon:[[@LINE+6]]:19
+  // CHECK:STDERR: ->     │   var field: {} = error;
+  // CHECK:STDERR:        ·                   ━━┳━━
+  // CHECK:STDERR:        ·                     ┗━━┫ error: name `error` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  var field: {} = error;
+}
+//@dump-sem-ir-end
+
+var C: Class = {};
+
+// --- field_initializer_invalid_import.carbon
+library "[[@TEST_NAME]]";
+
+import library "field_initializer_invalid";
+
+var C2: Class = {};
+
 // CHECK:STDOUT: --- field_initializer.carbon = $field_initializer
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
@@ -167,6 +191,42 @@ var C: Class = {};
 // CHECK:STDOUT:   %.loc8_17.2: init %Class to file.%C.var = class_init (constants.%int_123.c07) [concrete = constants.%Class.val]
 // CHECK:STDOUT:   %.loc8_1: init %Class = converted %.loc8_17.1, %.loc8_17.2 [concrete = constants.%Class.val]
 // CHECK:STDOUT:   assign file.%C.var, %.loc8_1
+// CHECK:STDOUT:   <elided>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- fail_field_initializer_invalid.carbon = $fail_field_initializer_invalid
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %Class: type = class_type @Class [concrete]
+// CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
+// CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
+// CHECK:STDOUT:   %Class.elem: type = unbound_element_type %Class, %empty_struct_type [concrete]
+// CHECK:STDOUT:   %struct_type.field.3f9: type = struct_type {.field: %empty_struct_type} [concrete]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %struct_type.field.3f9 [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   %Class.decl: type = class_decl @Class [concrete = constants.%Class] {} {}
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: class @Class {
+// CHECK:STDOUT:   %field_decl: %Class.elem = field_decl field, element0, initializer = inst(ErrorInst), %.loc11_15.2 in [concrete] {
+// CHECK:STDOUT:     %.loc11_15.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:     %.loc11_15.2: type = converted %.loc11_15.1, constants.%empty_struct_type [concrete = constants.%empty_struct_type]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %error.ref: <error> = name_ref error, <error> [concrete = <error>]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.field.3f9 [concrete = constants.%complete_type]
+// CHECK:STDOUT:   complete_type_witness = %complete_type
+// CHECK:STDOUT:
+// CHECK:STDOUT: !members:
+// CHECK:STDOUT:   .Self = constants.%Class
+// CHECK:STDOUT:   .field = %field_decl
+// CHECK:STDOUT:   .error = <poisoned>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @__global_init() {
+// CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
