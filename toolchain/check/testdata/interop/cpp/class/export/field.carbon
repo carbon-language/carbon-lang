@@ -167,10 +167,20 @@ import Cpp;
 
 // This should not cause a crash.
 class InvalidBaseClass {
-  // CHECK:STDERR:        ╭─┤ fail_invalid.carbon:[[@LINE+6]]:16
+  // TODO: Remove MissingImplInMemberAccess error. Types shouldn't become
+  // indestructible because they have an error in their base specifier.
+  // CHECK:STDERR:        ╭─┤ fail_invalid.carbon:[[@LINE+14]]:16
   // CHECK:STDERR: ->     │   extend base: Whoops;
   // CHECK:STDERR:        ·                ━━━┳━━
   // CHECK:STDERR:        ·                   ┗━━┫ error: name `Whoops` not found [NameNotFound]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  // CHECK:STDERR:        ╭─┤ fail_invalid.carbon:[[@LINE-9]]:1
+  // CHECK:STDERR: ->     │ class InvalidBaseClass {
+  // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        · ┗━━┫ error: cannot access member of interface `Core.DestroyImpl` in type
+  // CHECK:STDERR:        ·    ┃        `InvalidBaseClass` that does not implement that interface
+  // CHECK:STDERR:        ·    ┃        [MissingImplInMemberAccess]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   extend base: Whoops;
