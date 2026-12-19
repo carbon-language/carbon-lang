@@ -3756,10 +3756,12 @@ auto TryEvalInstUnsafe(Context& context, SemIR::InstId inst_id,
   return TryEvalInstInContext(eval_context, inst_id, inst);
 }
 
-// Finds the scope to use for `context.access_context`, representing the
-// innermost enclosing type scope of the generic.
-static auto FindAccessContext(Context& context, const SemIR::Generic& generic)
-    -> SemIR::NameScopeId {
+// Finds the access context to use for `context.access_context`, representing
+// the innermost enclosing type scope of the generic along with the specific
+// being evaluated.
+static auto FindAccessContext(Context& context, const SemIR::Generic& generic,
+                              SemIR::SpecificId specific_id)
+    -> Context::AccessContext {
   auto function_decl =
       context.insts().TryGetAs<SemIR::FunctionDecl>(generic.decl_id);
   if (!function_decl || !function_decl->function_id.has_value()) {
@@ -3770,7 +3772,7 @@ static auto FindAccessContext(Context& context, const SemIR::Generic& generic)
     return context.access_context();
   }
 
-  return function.parent_scope_id;
+  return {.scope_id = function.parent_scope_id, .specific_id = specific_id};
 }
 
 auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
@@ -3792,8 +3794,9 @@ auto TryEvalBlockForSpecific(Context& context, SemIR::LocId loc_id,
   }
   specific.SetValueBlock(region, value_block_id);
 
-  CheckedSaveAndRestore access_context(context.access_context(),
-                                       FindAccessContext(context, generic));
+  CheckedSaveAndRestore access_context(
+      context.access_context(),
+      FindAccessContext(context, generic, specific_id));
 
   // TODO: There are now 3 things being set-and-restored. Can this be refactored
   // to make this a more clear pattern?
