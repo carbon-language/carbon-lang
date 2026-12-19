@@ -16,6 +16,14 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
         -   [Direct initialization](#direct-initialization)
         -   [Copy initialization](#copy-initialization)
         -   [Temporary materialization](#temporary-materialization)
+-   [Object destruction](#object-destruction)
+    -   [`Core.Destroy`](#coredestroy)
+        -   [`Core.StaticDestroy`](#corestaticdestroy)
+    -   [`Core.SubobjectDestroy`](#coresubobjectdestroy)
+    -   [Trivial destruction](#trivial-destruction)
+    -   [Dynamic destruction](#dynamic-destruction)
+        -   [`<static_destroy>` vtable entry](#static_destroy-vtable-entry)
+    -   [Proposals](#proposals)
 -   [Binding patterns and local variables with `let` and `var`](#binding-patterns-and-local-variables-with-let-and-var)
     -   [Local variables](#local-variables)
     -   [Consuming function parameters](#consuming-function-parameters)
@@ -166,6 +174,292 @@ storage, but weren't provided dedicated storage and can simply acquire the
 result as a value afterward.
 
 > **Open question:** The lifetimes of temporaries is not yet specified.
+
+## Object destruction
+
+An object will eventually be destroyed provided its type implements
+[`Core.Destroy`](#coredestroy). The toolchain provides a default implementation
+for most types. Users may provide an alternative implementation if necessary.
+Similarly, the toolchain automatically destroys objects by default. Users
+may---under very rare circumstances---manually destroy objects by calling
+[`Core.StaticDestroy`](#corestaticdestroy).
+
+Carbon also provides [support for detecting whether destroying an object results
+in computation](#trivial-destruction), and [support for dispatching to a dynamic
+type's `Core.Destroy` implementation](#dynamic-destruction).
+
+The following subsections describe five core entities:
+
+1.  [`Core.Destroy`](#coredestroy)
+2.  [`Core.StaticDestroy`](#corestaticdestroy)
+3.  [`Core.SubobjectDestroy`](#coresubobjectdestroy)
+4.  [`Core.TrivialDestroy`](#trivial-destruction)
+5.  [`Core.DynamicDestroy`](#dynamic-destruction)
+
+### `Core.Destroy`
+
+The interface `Core.Destroy` describes how a type is destroyed. An object is
+_destructible_ if its type implements `Core.Destroy`. Note that this implies
+that all of its subobjects are also destructible, or for a base class `Base`,
+that `partial Base` is destructible.
+
+```carbon
+interface Destroy {
+  require impls SubobjectDestroy;
+  private fn Op(ref self: partial Self) = "no_op";
+}
+
+final match_first {
+  impl forall [T: TrivialDestroy] const T as Destroy {
+    fn Op(ref self) = "no_op";
+  }
+
+  impl forall [T: Destroy] const T as Destroy {
+    fn Op(ref self) {
+      (&self unsafe as T*)->(DestroyImpl.Op)();
+    }
+  }
+
+  impl forall [T: Destroy] partial T as Destroy {
+    alias Op = T.Op;
+  }
+}
+```
+
+`Destroy.Op` describes how an object performs clean-up and resource
+deallocation. The operation tears down a single object that implements the
+interface. Subobjects and lifetime management are unaffected. Only
+`Core.StaticDestroy` is allowed to call `Destroy.Op`.
+
+The toolchain implements `Destroy.Op` as a built-in operation for all types that
+use the default implementiation for `Destroy`. This built-in does no work. Types
+only need to manually implement `Core.Destroy` if they have a need for custom
+destruction rules. For example, a vector type that acquires storage needs to
+release those resources during destruction:
+
+```carbon
+class Vector(T) {
+  private var data: T*;
+  private var size: i64;
+  private var capacity: i64;
+
+  fn StartWithSize(n: i64) -> Vector(T) {
+    return {.data = Cpp.std.malloc(n as u64) unsafe as T*,
+            .size = n, .capacity = capacity};
+  }
+
+  impl Destroy {
+    private fn Op(ref self) {
+      Cpp.std.free(self.data);
+    }
+  }
+}
+```
+
+#### `Core.StaticDestroy`
+
+`Core.StaticDestroy` destroys a complete object, including all subobjects, and
+ends their lifetimes. `Core.StaticDestroy(x)` calls `x.(Destroy.Op)`, then calls
+`x.(SubobjectDestroy.Op)`. `StaticDestroy` may omit calling `Destroy.Op` if
+`x`'s type does not manually implement `Destroy`.
+
+```carbon
+fn StaticDestroy[T: Destroy](ref x: T) {
+  x.(Destroy.Op)();
+  x.(SubobjectDestroy.Op)();
+}
+```
+
+The behavior for `StaticDestroy` cannot be customized. Types requiring control
+over how their subobjects are destroyed must use a raw storage type for their
+subobjects.
+
+The toolchain automatically calls `StaticDestroy` for all destructible objects
+that go out of scope. For example, the toolchain treats the first `F` as if it
+were the second in the snippet below:
+
+```carbon
+// What the user writes
+fn F() {
+  var v: Vector(i32) = RandomVector();
+  if (v.Len() == 56) {
+    var exaggerated_length: i64 = v.Len() * 2;
+    v.Push(exaggerated_length);
+  }
+}
+```
+
+```carbon
+// How the toolchain sees what the user wrote.
+fn F() {
+  var v: Vector(i32) = RandomVector();
+  if (v.Len() == 56) {
+    var exaggerated_length: i64 = v.Len() * 2;
+    v.Push(exaggerated_length);
+
+    // The toolchain inserts this on behalf of the user.
+    Core.StaticDestroy(exaggerated_length);
+  }
+
+  Core.StaticDestroy(v); // The toolchain inserts this on behalf of the user.
+}
+```
+
+Users may manually call `Core.StaticDestroy`. Users should only manually call
+`Core.StaticDestroy` when explicit lifetime management is necessary. For
+example, a vector type manages its elements' lifetimes in addition to its
+storage. We rewrite the above vector implementation to account for this:
+
+```carbon
+// TODO: change to use a raw storage type, and perform correct explicit object
+// creation.
+class Vector(T: Core.Destroy) {
+  private var data: T*;
+  private var size: i64;
+  private var capacity: i64;
+
+  fn StartWithSize(n: i64) -> Vector(T) {
+    let data: T* = Cpp.std.malloc(n as u64) unsafe as T*;
+    Core.Create(T*).DefaultInitializeRange(data, n);
+    return {.data = data, .size = n, .capacity = n};
+  }
+
+  impl as Core.Destroy {
+    fn Op(ref self) {
+      for (i: i64 in Range(0, size)) {
+        Core.StaticDestroy(self[i]);
+      }
+
+      Cpp.std.free(self.data);
+    }
+  }
+}
+```
+
+The lifetime of an object ends after the call to `Core.StaticDestroy`. In cases
+where `Core.StaticDestroy` is not called, then the object's lifetime ends at the
+point where it would have been called. It is an error to use an object after the
+end of its lifetime.
+
+> [!WARNING]
+Manually calling `Core.StaticDestroy` is unsafe.
+
+### `Core.SubobjectDestroy`
+
+The interface `SubobjectDestroy` is a toolchain-implemented interface that
+`Core.StaticDestroy` calls to destroy an object's subobjects. Types
+automatically implement `SubobjectDestroy` unless they:
+
+-   are abstract and not partial; or
+-   have a subobject that cannot be destroyed; or
+-   have explicitly opted out from being destructible (see
+    [Future work](/proposals/p007362-regularise-carbon-destructors.md#future-work)).
+
+```carbon
+private interface SubobjectDestroy {
+  private final fn Op(ref self: partial Self) = "destroy.subobjects";
+  friend Destroy;
+}
+```
+
+`SubobjectDestroy.Op` behaves uniformly for all types:
+
+1.  Remove qualifiers from the `Self` type.
+2.  Calls `Core.StaticDestroy` on each subobject of `self`. The toolchain adds
+    the `partial` qualifier to `.base` before calling `StaticDestroy`. Fields
+    and bases are destroyed in the reverse order of their construction order.
+
+> [!NOTE]
+`SubobjectDestroy.Op` destroys subobjects in the same order as C++ destruction
+so that both languages destroy Carbon objects with consistent behaviour.
+
+### Trivial destruction
+
+A type has _trivial destruction_ if, and only if, the type and all of its
+subobjects use the default implementation for `Core.Destroy`. Types with trivial
+destruction do not need to call `StaticDestroy` at the end of their lifetime.
+The toolchain does not automatically call `StaticDestroy` for types with trivial
+destruction.
+
+> [!WARNING]
+The toolchain omits automatic calls to `Core.StaticDestroy` as an optimisation.
+The lifetime of an object with trivial destruction ends at the point where
+`Core.StaticDestroy` would have been called, regardless of whether it is called
+in practice.
+
+The interface `TrivialDestroy` represents types that have trivial destruction.
+
+```carbon
+interface TrivialDestroy {
+}
+```
+
+Types with trivial destruction automatically implement this interface. It is an
+error for users to implement `TrivialDestroy`.
+
+### Dynamic destruction
+
+A type has _dynamic destruction_ if it:
+
+-   is final and implements `Core.Destroy`, or
+-   is not imported from C++ and has a virtual pointer, or
+-   is imported from C++ and has a virtual destructor.
+
+Dynamic destruction dispatches destruction to the object that is being pointed
+to. Dynamic destruction is the Carbon analogue for C++ [virtual destructors].
+
+> [!NOTE]
+A type can implement both `TrivialDestroy` and `DynamicDestroy`.
+
+The interface `Core.DynamicDestroy` represents types that have dynamic
+destruction.
+
+```carbon
+interface DynamicDestroy {
+  final fn Op(ref self) = "destroy.dynamic";
+}
+```
+
+`DynamicDestroy.Op` is defined by the toolchain. Types that have dynamic
+destruction automatically implement this interface. It is an error for users to
+maunally implement `DynamicDestroy`.
+
+`DynamicDestroy.Op`'s behaviour:
+
+-   For final types: `DynamicDestroy.Op` calls `Core.StaticDestroy` directly.
+-   For types with a virtual pointer: `DynamicDestroy.Op` makes a virtual call
+    to the `<static_destroy>` entry in the type's vtable.
+
+> [!NOTE]
+Calling `DynamicDestroy.Op` is safe.
+
+#### `<static_destroy>` vtable entry
+
+The toolchain automatically adds `<static_destroy>` to all non-final types with
+a virtual pointer's Carbon vtable, provided the type implements `Core.Destroy`.
+The entry can only be called by `Core.DynamicDestroy.Op`, and is equivalent to
+the following:
+
+```carbon
+protected virtual fn <static_destroy>(ref self) {
+  Core.StaticDestroy(ref self);
+}
+```
+
+> [!NOTE]
+The toolchain uses a special name as its name to avoid clashing with a
+user-defined name. The toolchain is **not** required to use `<static_destroy>`
+specifically.
+
+### Proposals
+
+-   Implements: [P007362]
+-   Replaces: [P001154]
+
+<!-- Links for object destruction -->
+[p001154]: https://github.com/carbon-language/carbon-lang/pull/1154
+[p007362]: https://github.com/carbon-language/carbon-lang/pull/7362
+[virtual destructors]: https://en.wikipedia.org/wiki/Virtual_function#Virtual_destructors
 
 ## Binding patterns and local variables with `let` and `var`
 
@@ -1361,10 +1655,9 @@ correct with either a copy or a reference-based implementation, we want which
 implementation strategy is used to be a predictable and customizable property of
 the type of a value.
 
-A type can optionally control its value representation using a custom syntax
-similar to customizing its [destructor](/docs/design/classes.md#destructors).
-This syntax sets the representation to some type uses a keyword `value_rep` and
-can appear where a member declaration would be valid within the type:
+A type can optionally control its value representation with a custom syntax
+using the keyword `value_rep` that can appear where a member declaration would
+be valid within the type:
 
 ```carbon
 class SomeType {
