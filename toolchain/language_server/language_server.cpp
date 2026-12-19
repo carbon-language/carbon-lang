@@ -5,6 +5,7 @@
 #include "toolchain/language_server/language_server.h"
 
 #include <memory>
+#include <utility>
 
 #include "clang-tools-extra/clangd/LSPBinder.h"
 #include "clang-tools-extra/clangd/Transport.h"
@@ -44,7 +45,8 @@ class Logger : public clang::clangd::Logger {
   std::unique_ptr<clang::clangd::StreamLogger> vlog_logger_;
 };
 
-auto Run(const InstallPaths& installation, FILE* input_stream,
+auto Run(llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
+         const InstallPaths& installation, FILE* input_stream,
          llvm::raw_ostream& output_stream, llvm::raw_ostream& error_stream,
          llvm::raw_ostream* vlog_stream, Diagnostics::Consumer& consumer,
          bool prelude_import) -> bool {
@@ -59,8 +61,8 @@ auto Run(const InstallPaths& installation, FILE* input_stream,
                                       /*InMirror=*/nullptr,
                                       /*Pretty=*/true));
   OutgoingMessages outgoing(transport.get());
-  Context context(&installation, vlog_stream, &consumer, &outgoing,
-                  prelude_import);
+  Context context(std::move(fs), &installation, vlog_stream, &consumer,
+                  &outgoing, prelude_import);
   IncomingMessages incoming(transport.get(), &context);
 
   // Run the server loop.
