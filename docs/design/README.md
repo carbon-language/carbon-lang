@@ -688,6 +688,10 @@ address of an object in memory in Carbon.
 > -   Proposal
 >     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
 
+> **TODO:** Add a summary of extended types (`Core.ExtType`, `fwd`) linking to
+> [Extended types](extended_types.md) to reflect
+> [proposal #8210: Generic across extended types: Overview and design direction](/proposals/p008210-generic-across-extended-types-overview-and-design-direction.md).
+
 ### Expression categories
 
 A Carbon expression produces a value, references an object, or initializes an
