@@ -541,18 +541,30 @@ auto BuildThunk(Context& context, SemIR::FunctionId signature_id,
 }
 
 auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
-                       const SemIR::Class& class_info) -> SemIR::FunctionId {
-  // Create a new function declaration.
+                       SemIR::TypeId class_type_id) -> SemIR::FunctionId {
+  auto class_type = context.types().GetAs<SemIR::ClassType>(class_type_id);
+  auto class_scope_id = context.classes().Get(class_type.class_id).scope_id;
+
+  // Create a new function declaration. The thunk is never generic: for a
+  // specific of a generic class, `self` has the type of that specific.
   auto thunk_name_id = SemIR::NameId::ForIdentifier(
       context.identifiers().Add("__destroy_thunk"));
   auto [thunk_inst_id, thunk_function_id] =
       MakeGeneratedFunctionDecl(context, loc_id,
-                                {.parent_scope_id = class_info.scope_id,
+                                {.parent_scope_id = class_scope_id,
                                  .name_id = thunk_name_id,
-                                 .self_type_id = class_info.self_type_id});
+                                 .self_type_id = class_type_id});
 
   auto& thunk_function = context.functions().Get(thunk_function_id);
-  thunk_function.SetThunk(SemIR::ThunkId::None);
+  if (class_type.specific_id.has_value()) {
+    // Each specific of a generic class gets its own thunk in the scope of the
+    // class. Track the specific so that the thunks have distinct names.
+    thunk_function.SetCppThunk(
+        context.thunks().Add({.callee_id = SemIR::InstId::None,
+                              .specific_id = class_type.specific_id}));
+  } else {
+    thunk_function.SetThunk(SemIR::ThunkId::None);
+  }
 
   context.scope_stack().PushForDeclName();
   StartFunctionDefinition(context, thunk_inst_id, thunk_function_id);
