@@ -29,31 +29,38 @@ auto TypeIterator::Next() -> Step {
       case CARBON_KIND(FacetType facet_type): {
         const auto& declared_facet_type = sem_ir_->declared_facet_types().Get(
             facet_type.declared_facet_type_id);
-        for (const auto& extend : declared_facet_type.extend_constraints) {
-          Push(SpecificInterface{extend.interface_id, extend.specific_id});
-        }
-        for (const auto& extend :
-             declared_facet_type.extend_named_constraints) {
-          Push(SpecificNamedConstraint{extend.named_constraint_id,
-                                       extend.specific_id});
-        }
-        for (const auto& impls : declared_facet_type.self_impls_constraints) {
-          Push(SpecificInterface{impls.interface_id, impls.specific_id});
-        }
-        for (const auto& impls :
-             declared_facet_type.self_impls_named_constraints) {
-          Push(SpecificNamedConstraint{impls.named_constraint_id,
-                                       impls.specific_id});
-        }
-        for (const auto& type_impls :
-             declared_facet_type.type_impls_interfaces) {
-          PushInstId(type_impls.self_type);
-          Push(type_impls.specific_interface);
-        }
-        for (const auto& type_impls :
-             declared_facet_type.type_impls_named_constraints) {
-          PushInstId(type_impls.self_type);
-          Push(type_impls.specific_named_constraint);
+        for (auto c : declared_facet_type.constraints) {
+          CARBON_KIND_SWITCH(c) {
+            case CARBON_KIND(DeclaredFacetType::ExtendsInterface i): {
+              Push(i.specific_interface);
+              break;
+            }
+            case CARBON_KIND(DeclaredFacetType::ImplsInterface i): {
+              Push(i.specific_interface);
+              break;
+            }
+            case CARBON_KIND(DeclaredFacetType::ExtendsNamedConstraint c): {
+              Push(c.specific_named_constraint);
+              break;
+            }
+            case CARBON_KIND(DeclaredFacetType::ImplsNamedConstraint c): {
+              Push(c.specific_named_constraint);
+              break;
+            }
+            case CARBON_KIND(DeclaredFacetType::TypeImplsInterface t): {
+              PushInstId(t.self_type);
+              Push(t.specific_interface);
+              break;
+            }
+            case CARBON_KIND(DeclaredFacetType::TypeImplsNamedConstraint t): {
+              PushInstId(t.self_type);
+              Push(t.specific_named_constraint);
+              break;
+            }
+            case CARBON_KIND(DeclaredFacetType::Rewrite _): {
+              break;
+            }
+          }
         }
         break;
       }
@@ -266,8 +273,8 @@ auto TypeIterator::ProcessType(InstId inst_id) -> std::optional<Step> {
       // We recurse into symbolic ImplWitnessAccess, replacing it with the self
       // value for the iteration. If there are nested accesses, this replaces
       // them all with the root self.
-      if (auto self_witness = sem_ir_->insts().TryGetAs<SemIR::ImplSelfWitness>(
-              access.witness_id)) {
+      if (auto self_witness =
+              sem_ir_->insts().TryGetAs<ImplSelfWitness>(access.witness_id)) {
         PushInstId(self_witness->period_self);
       } else {
         auto lookup_witness =

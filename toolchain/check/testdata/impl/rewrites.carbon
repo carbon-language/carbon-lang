@@ -31,7 +31,7 @@ interface J {}
 // CHECK:STDERR:        ╭─┤ fail_rewrite_in_facet_type_before_missing_impl.carbon:[[@LINE+8]]:1
 // CHECK:STDERR: ->     │ impl forall [T: type] T as I where .X = () and .X impls J {}
 // CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        · ┗━━┫ error: constraint `I where .(I.X) impls J and .(I.X) = ()` being
+// CHECK:STDERR:        · ┗━━┫ error: constraint `I where .(I.X) = () and .(I.X) impls J` being
 // CHECK:STDERR:        ·    ┃        implemented requires that `()` implements `J`
 // CHECK:STDERR:        ·    ┃        [IdentifiedRequireImplsNotImplemented]
 // CHECK:STDERR:        ╰────
@@ -234,7 +234,7 @@ fn F() {
   D(C) as (Z(D(C)) where .Z1 = () and .Z2 = ());
 }
 
-// --- todo_fail_impl_lookups_in_declaration_with_concrete_self_find_other_impl.carbon
+// --- fail_impl_lookups_in_declaration_with_concrete_self_find_other_impl.carbon
 library "[[@TEST_NAME]]";
 
 class C {}
@@ -252,6 +252,23 @@ impl forall [T: type, U: type] G(T) as Z(U) where .Z1 = {} and .Z2 = {} {}
 // The query `G(C) as Z(G(C))` is concrete so any lookups will result in a
 // final witness. Since the query is not done through `.Self` we find the
 // impl above, which poisons this impl.
+// CHECK:STDERR:        ╭─┤ fail_impl_lookups_in_declaration_with_concrete_self_find_other_impl.carbon:[[@LINE+17]]:34
+// CHECK:STDERR:        │ impl forall [T: type, U: type] G(T) as Z(U) where .Z1 = {} and .Z2 = {} {}
+// CHECK:STDERR:        · ────────────────────────────────────┬────────────────────────────────────
+// CHECK:STDERR:        ·                                     ╰──┤ the use had selected the `impl` here
+// CHECK:STDERR:        ·                                        │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ impl G(C) as Z(G(C)) where .Z1 = G(C).(Z(G(C)).Z2) and .Z2 = () {}
+// CHECK:STDERR:        · ────────────────────────────────┬┳━━━━━━━━━━━━━━━━───────────────
+// CHECK:STDERR:        ·                                 │┗━━┫ error: found `impl` that would change the
+// CHECK:STDERR:        ·                                 │   ┃        result of an earlier use of
+// CHECK:STDERR:        ·                                 │   ┃        `G(C) as Z(G(C))`
+// CHECK:STDERR:        ·                                 │   ┃        [PoisonedImplLookupConcreteResult]
+// CHECK:STDERR:        ·                                 ╰─────┤ the use would select the `impl` here but
+// CHECK:STDERR:        ·                                       │ it was not found yet
+// CHECK:STDERR:        ·                                       │ [PoisonedImplLookupConcreteResultNoteBadImpl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 impl G(C) as Z(G(C)) where .Z1 = G(C).(Z(G(C)).Z2) and .Z2 = () {}
 
 // --- impl_lookups_in_declaration_find_own_impl_with_named_constraint.carbon

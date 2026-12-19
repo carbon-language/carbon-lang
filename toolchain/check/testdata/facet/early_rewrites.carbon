@@ -435,7 +435,7 @@ impl D as Z where .Z1 = .Self and .Z2 = () and .Z3 = C(()) {}
 // CHECK:STDERR:        ·                               ┳
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot convert type `D` into type implementing
-// CHECK:STDERR:        · ┃        `Y & Z where .(Y.Y1) = () and .(Z.Z1) = .Self as Y and .(Z.Z2) = () and .(Z.Z3) = C(() as Tuple)`
+// CHECK:STDERR:        · ┃        `Z & Y where .(Y.Y1) = () and .(Z.Z1) = .Self as Y and .(Z.Z2) = () and .(Z.Z3) = C(() as Tuple)`
 // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

@@ -23,6 +23,7 @@
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/base/value_ids.h"
 #include "toolchain/sem_ir/cpp_overload_set.h"
+#include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/dump.h"
 #include "toolchain/sem_ir/entity_with_params_base.h"
 #include "toolchain/sem_ir/ids.h"
@@ -289,6 +290,7 @@ struct Worklist {
       Add(entity_name.name_id);
       if (entity_name.name_id == SemIR::NameId::PeriodSelf) {
         AddInteger(entity_name.is_frozen_period_self);
+        AddInteger(entity_name.inside_impl_decl);
       }
     }
     Add(entity_name.parent_scope_id);
@@ -560,20 +562,43 @@ struct Worklist {
   auto Add(DeclaredFacetTypeId declared_facet_type_id) -> void {
     const auto& facet_type =
         sem_ir->declared_facet_types().Get(declared_facet_type_id);
-    auto add_constraints = [&](auto constraints) {
-      AddInteger(constraints.size());
-      for (auto [first, second] : constraints) {
-        Add(first);
-        Add(second);
+    AddInteger(facet_type.constraints.size());
+    for (auto c : facet_type.constraints) {
+      AddInteger(c.index());
+      CARBON_KIND_SWITCH(c) {
+        case CARBON_KIND(DeclaredFacetType::ExtendsInterface i): {
+          Add(i.specific_interface);
+          break;
+        }
+        case CARBON_KIND(DeclaredFacetType::ImplsInterface i): {
+          Add(i.specific_interface);
+          break;
+        }
+        case CARBON_KIND(DeclaredFacetType::ExtendsNamedConstraint c): {
+          Add(c.specific_named_constraint);
+          break;
+        }
+        case CARBON_KIND(DeclaredFacetType::ImplsNamedConstraint c): {
+          Add(c.specific_named_constraint);
+          break;
+        }
+        case CARBON_KIND(DeclaredFacetType::TypeImplsInterface t): {
+          Add(t.self_type);
+          Add(t.specific_interface);
+          break;
+        }
+        case CARBON_KIND(DeclaredFacetType::TypeImplsNamedConstraint t): {
+          Add(t.self_type);
+          Add(t.specific_named_constraint);
+          break;
+        }
+        case CARBON_KIND(DeclaredFacetType::Rewrite r): {
+          Add(r.lhs_id);
+          Add(r.rhs_id);
+          break;
+        }
       }
-    };
-    add_constraints(facet_type.extend_constraints);
-    add_constraints(facet_type.self_impls_constraints);
-    add_constraints(facet_type.extend_named_constraints);
-    add_constraints(facet_type.self_impls_named_constraints);
-    add_constraints(facet_type.rewrite_constraints);
-    add_constraints(facet_type.type_impls_interfaces);
-    add_constraints(facet_type.type_impls_named_constraints);
+    }
     AddInteger(facet_type.other_requirements);
   }
 

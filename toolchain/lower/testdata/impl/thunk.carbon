@@ -105,7 +105,7 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_CF:thunk:I.e76857549f5899e0.Main:61ea2aba74ab3bf1:I.Main"(ptr sret({ i32 }) %return, ptr %a) #1 !dbg !53 {
+// CHECK:STDOUT: define weak_odr void @"_CF:thunk:I.1b5c058a3f6ca29a.Main:61ea2aba74ab3bf1:I.Main"(ptr sret({ i32 }) %return, ptr %a) #1 !dbg !53 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc20_19.1.temp = alloca { i32 }, align 4, !dbg !56
 // CHECK:STDOUT:   %.loc20_19.2.temp = alloca { i32 }, align 4, !dbg !56
@@ -170,7 +170,7 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
 // CHECK:STDOUT: !50 = !DILocation(line: 20, column: 28, scope: !44)
 // CHECK:STDOUT: !51 = !DILocation(line: 20, column: 21, scope: !44)
 // CHECK:STDOUT: !52 = !{!45}
-// CHECK:STDOUT: !53 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:I.e76857549f5899e0.Main:61ea2aba74ab3bf1:I.Main", scope: null, file: !20, line: 20, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !57)
+// CHECK:STDOUT: !53 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:I.1b5c058a3f6ca29a.Main:61ea2aba74ab3bf1:I.Main", scope: null, file: !20, line: 20, type: !25, spFlags: DISPFlagDefinition, unit: !21, retainedNodes: !57)
 // CHECK:STDOUT: !54 = !DILocalVariable(arg: 1, scope: !53, type: !23)
 // CHECK:STDOUT: !56 = !DILocation(line: 20, column: 3, scope: !53)
 // CHECK:STDOUT: !57 = !{!54}
@@ -213,7 +213,7 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CCallCallGeneric.Main(ptr sret({}) %return, ptr %c, ptr %b) #0 !dbg !89 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CCallGeneric.Main.e67fd12b654eaf96(ptr %return, ptr %c, ptr %b), !dbg !98
+// CHECK:STDOUT:   call void @_CCallGeneric.Main.a43511df1a8af936(ptr %return, ptr %c, ptr %b), !dbg !98
 // CHECK:STDOUT:   ret void, !dbg !99
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -231,14 +231,14 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCallGeneric.Main.e67fd12b654eaf96(ptr sret({}) %return, ptr %c, ptr %b) #0 !dbg !110 {
+// CHECK:STDOUT: define linkonce_odr void @_CCallGeneric.Main.a43511df1a8af936(ptr sret({}) %return, ptr %c, ptr %b) #0 !dbg !110 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_CF:thunk:I.a696206e7db4b83b.Main:C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr %return, ptr %c, ptr %b), !dbg !117
+// CHECK:STDOUT:   call void @"_CF:thunk:I.ce398f77ac6275bf.Main:C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr %return, ptr %c, ptr %b), !dbg !117
 // CHECK:STDOUT:   ret void, !dbg !119
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_CF:thunk:I.a696206e7db4b83b.Main:C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr sret({}) %return, ptr %self, ptr %x) #2 !dbg !121 {
+// CHECK:STDOUT: define linkonce_odr void @"_CF:thunk:I.ce398f77ac6275bf.Main:C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f"(ptr sret({}) %return, ptr %self, ptr %x) #2 !dbg !121 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc18_32.2.temp = alloca {}, align 1, !dbg !125
 // CHECK:STDOUT:   %.loc18_32.3.temp = alloca {}, align 1, !dbg !125
@@ -291,13 +291,13 @@ fn CallCallGeneric(c: C(()), b: B) -> A {
 // CHECK:STDOUT: !103 = !DILocalVariable(arg: 2, scope: !101, type: !23)
 // CHECK:STDOUT: !108 = !DILocation(line: 18, column: 34, scope: !101)
 // CHECK:STDOUT: !109 = !{!102, !103}
-// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "CallGeneric", linkageName: "_CCallGeneric.Main.e67fd12b654eaf96", scope: null, file: !67, line: 25, type: !70, spFlags: DISPFlagDefinition, unit: !68, retainedNodes: !120)
+// CHECK:STDOUT: !110 = distinct !DISubprogram(name: "CallGeneric", linkageName: "_CCallGeneric.Main.a43511df1a8af936", scope: null, file: !67, line: 25, type: !70, spFlags: DISPFlagDefinition, unit: !68, retainedNodes: !120)
 // CHECK:STDOUT: !111 = !DILocalVariable(arg: 1, scope: !110, type: !23)
 // CHECK:STDOUT: !112 = !DILocalVariable(arg: 2, scope: !110, type: !23)
 // CHECK:STDOUT: !117 = !DILocation(line: 26, column: 10, scope: !110)
 // CHECK:STDOUT: !119 = !DILocation(line: 26, column: 3, scope: !110)
 // CHECK:STDOUT: !120 = !{!111, !112}
-// CHECK:STDOUT: !121 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:I.a696206e7db4b83b.Main:C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f", scope: null, file: !67, line: 18, type: !70, spFlags: DISPFlagDefinition, unit: !68, retainedNodes: !126)
+// CHECK:STDOUT: !121 = distinct !DISubprogram(name: "F", linkageName: "_CF:thunk:I.ce398f77ac6275bf.Main:C.eb057aa32837c84e.Main:I.eb057aa32837c84e.Main.e43630e9a6c38c3f", scope: null, file: !67, line: 18, type: !70, spFlags: DISPFlagDefinition, unit: !68, retainedNodes: !126)
 // CHECK:STDOUT: !122 = !DILocalVariable(arg: 1, scope: !121, type: !23)
 // CHECK:STDOUT: !123 = !DILocalVariable(arg: 2, scope: !121, type: !23)
 // CHECK:STDOUT: !125 = !DILocation(line: 18, column: 3, scope: !121)

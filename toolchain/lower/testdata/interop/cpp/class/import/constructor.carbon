@@ -282,7 +282,7 @@ fn Four() {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %_.var = alloca [8 x i8], align 4, !dbg !58
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !58
-// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.a8c7f7a33fc0bb6a"(ptr %_.var), !dbg !58
+// CHECK:STDOUT:   call void @"_COp.3659b8277013746c:DefaultOrUnformed.Core.b626a7ea287cb118"(ptr %_.var), !dbg !58
 // CHECK:STDOUT:   ret void, !dbg !60
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -297,7 +297,7 @@ fn Four() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp"(ptr sret([8 x i8]) %return) #2 !dbg !62 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.eeb136a871718a6f.Core:C.Cpp"(ptr sret([8 x i8]) %return) #2 !dbg !62 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN1CC1Ev.carbon_thunk.(ptr %return), !dbg !63
 // CHECK:STDOUT:   ret void, !dbg !63
@@ -307,8 +307,8 @@ fn Four() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.a8c7f7a33fc0bb6a"(ptr sret([8 x i8]) %return) #0 !dbg !64 {
-// CHECK:STDOUT:   call void @"_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp"(ptr %return), !dbg !67
+// CHECK:STDOUT: define linkonce_odr void @"_COp.3659b8277013746c:DefaultOrUnformed.Core.b626a7ea287cb118"(ptr sret([8 x i8]) %return) #0 !dbg !64 {
+// CHECK:STDOUT:   call void @"_COp:thunk:Default.eeb136a871718a6f.Core:C.Cpp"(ptr %return), !dbg !67
 // CHECK:STDOUT:   ret void, !dbg !68
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -364,9 +364,9 @@ fn Four() {
 // CHECK:STDOUT: !58 = !DILocation(line: 7, column: 3, scope: !57)
 // CHECK:STDOUT: !60 = !DILocation(line: 6, column: 1, scope: !57)
 // CHECK:STDOUT: !61 = !DIFile(filename: "./default.h", directory: "")
-// CHECK:STDOUT: !62 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp", scope: null, file: !61, line: 4, type: !56, spFlags: DISPFlagDefinition, unit: !54)
+// CHECK:STDOUT: !62 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.eeb136a871718a6f.Core:C.Cpp", scope: null, file: !61, line: 4, type: !56, spFlags: DISPFlagDefinition, unit: !54)
 // CHECK:STDOUT: !63 = !DILocation(line: 4, column: 3, scope: !62)
-// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.a8c7f7a33fc0bb6a", scope: null, file: !4, line: 9, type: !56, spFlags: DISPFlagDefinition, unit: !54)
+// CHECK:STDOUT: !64 = distinct !DISubprogram(name: "Op", linkageName: "_COp.3659b8277013746c:DefaultOrUnformed.Core.b626a7ea287cb118", scope: null, file: !4, line: 9, type: !56, spFlags: DISPFlagDefinition, unit: !54)
 // CHECK:STDOUT: !67 = !DILocation(line: 9, column: 28, scope: !64)
 // CHECK:STDOUT: !68 = !DILocation(line: 9, column: 21, scope: !64)
 // CHECK:STDOUT:
@@ -390,11 +390,11 @@ fn Four() {
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc8_65.1.temp), !dbg !72
 // CHECK:STDOUT:   call void @_ZN26ImplicitlyDefaultedDefaultC1Ev.carbon_thunk.(ptr %.loc8_65.1.temp), !dbg !72
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc9), !dbg !75
-// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.2cc8f728f2ffb642"(ptr %_.var.loc9), !dbg !75
+// CHECK:STDOUT:   call void @"_COp.3659b8277013746c:DefaultOrUnformed.Core.96836e7a6d891c61"(ptr %_.var.loc9), !dbg !75
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc12_65.1.temp), !dbg !77
 // CHECK:STDOUT:   call void @_ZN26ExplicitlyDefaultedDefaultC1Ev.carbon_thunk.(ptr %.loc12_65.1.temp), !dbg !77
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.loc13), !dbg !80
-// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.3f39a4aa8399a369"(ptr %_.var.loc13), !dbg !80
+// CHECK:STDOUT:   call void @"_COp.3659b8277013746c:DefaultOrUnformed.Core.75045c25e0932c05"(ptr %_.var.loc13), !dbg !80
 // CHECK:STDOUT:   ret void, !dbg !82
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -409,7 +409,7 @@ fn Four() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.bf4028bb913e528c.Core:ImplicitlyDefaultedDefault.Cpp"(ptr sret([4 x i8]) %return) #2 !dbg !84 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.5442945d916d8a99.Core:ImplicitlyDefaultedDefault.Cpp"(ptr sret([4 x i8]) %return) #2 !dbg !84 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN26ImplicitlyDefaultedDefaultC1Ev.carbon_thunk.(ptr %return), !dbg !85
 // CHECK:STDOUT:   ret void, !dbg !85
@@ -426,7 +426,7 @@ fn Four() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.5776d88ff92c9c94.Core:ExplicitlyDefaultedDefault.Cpp"(ptr sret([4 x i8]) %return) #2 !dbg !86 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.740de49d2af2c168.Core:ExplicitlyDefaultedDefault.Cpp"(ptr sret([4 x i8]) %return) #2 !dbg !86 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN26ExplicitlyDefaultedDefaultC1Ev.carbon_thunk.(ptr %return), !dbg !87
 // CHECK:STDOUT:   ret void, !dbg !87
@@ -436,14 +436,14 @@ fn Four() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #3
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.2cc8f728f2ffb642"(ptr sret([4 x i8]) %return) #0 !dbg !88 {
-// CHECK:STDOUT:   call void @"_COp:thunk:Default.bf4028bb913e528c.Core:ImplicitlyDefaultedDefault.Cpp"(ptr %return), !dbg !91
+// CHECK:STDOUT: define linkonce_odr void @"_COp.3659b8277013746c:DefaultOrUnformed.Core.96836e7a6d891c61"(ptr sret([4 x i8]) %return) #0 !dbg !88 {
+// CHECK:STDOUT:   call void @"_COp:thunk:Default.5442945d916d8a99.Core:ImplicitlyDefaultedDefault.Cpp"(ptr %return), !dbg !91
 // CHECK:STDOUT:   ret void, !dbg !92
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.3f39a4aa8399a369"(ptr sret([4 x i8]) %return) #0 !dbg !93 {
-// CHECK:STDOUT:   call void @"_COp:thunk:Default.5776d88ff92c9c94.Core:ExplicitlyDefaultedDefault.Cpp"(ptr %return), !dbg !96
+// CHECK:STDOUT: define linkonce_odr void @"_COp.3659b8277013746c:DefaultOrUnformed.Core.75045c25e0932c05"(ptr sret([4 x i8]) %return) #0 !dbg !93 {
+// CHECK:STDOUT:   call void @"_COp:thunk:Default.740de49d2af2c168.Core:ExplicitlyDefaultedDefault.Cpp"(ptr %return), !dbg !96
 // CHECK:STDOUT:   ret void, !dbg !97
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -510,14 +510,14 @@ fn Four() {
 // CHECK:STDOUT: !80 = !DILocation(line: 13, column: 3, scope: !71)
 // CHECK:STDOUT: !82 = !DILocation(line: 6, column: 1, scope: !71)
 // CHECK:STDOUT: !83 = !DIFile(filename: "./defaulted_default.h", directory: "")
-// CHECK:STDOUT: !84 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.bf4028bb913e528c.Core:ImplicitlyDefaultedDefault.Cpp", scope: null, file: !83, line: 2, type: !56, spFlags: DISPFlagDefinition, unit: !70)
+// CHECK:STDOUT: !84 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.5442945d916d8a99.Core:ImplicitlyDefaultedDefault.Cpp", scope: null, file: !83, line: 2, type: !56, spFlags: DISPFlagDefinition, unit: !70)
 // CHECK:STDOUT: !85 = !DILocation(line: 2, column: 8, scope: !84)
-// CHECK:STDOUT: !86 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.5776d88ff92c9c94.Core:ExplicitlyDefaultedDefault.Cpp", scope: null, file: !83, line: 7, type: !56, spFlags: DISPFlagDefinition, unit: !70)
+// CHECK:STDOUT: !86 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.740de49d2af2c168.Core:ExplicitlyDefaultedDefault.Cpp", scope: null, file: !83, line: 7, type: !56, spFlags: DISPFlagDefinition, unit: !70)
 // CHECK:STDOUT: !87 = !DILocation(line: 7, column: 3, scope: !86)
-// CHECK:STDOUT: !88 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.2cc8f728f2ffb642", scope: null, file: !4, line: 9, type: !56, spFlags: DISPFlagDefinition, unit: !70)
+// CHECK:STDOUT: !88 = distinct !DISubprogram(name: "Op", linkageName: "_COp.3659b8277013746c:DefaultOrUnformed.Core.96836e7a6d891c61", scope: null, file: !4, line: 9, type: !56, spFlags: DISPFlagDefinition, unit: !70)
 // CHECK:STDOUT: !91 = !DILocation(line: 9, column: 28, scope: !88)
 // CHECK:STDOUT: !92 = !DILocation(line: 9, column: 21, scope: !88)
-// CHECK:STDOUT: !93 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.3f39a4aa8399a369", scope: null, file: !4, line: 9, type: !56, spFlags: DISPFlagDefinition, unit: !70)
+// CHECK:STDOUT: !93 = distinct !DISubprogram(name: "Op", linkageName: "_COp.3659b8277013746c:DefaultOrUnformed.Core.75045c25e0932c05", scope: null, file: !4, line: 9, type: !56, spFlags: DISPFlagDefinition, unit: !70)
 // CHECK:STDOUT: !96 = !DILocation(line: 9, column: 28, scope: !93)
 // CHECK:STDOUT: !97 = !DILocation(line: 9, column: 21, scope: !93)
 // CHECK:STDOUT: !98 = !{!"p1 _ZTS26ImplicitlyDefaultedDefault", !40, i64 0}
@@ -558,7 +558,7 @@ fn Four() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.501fb3a8b162930b.Core:Copy.Cpp"(ptr sret([4 x i8]) %return, ptr %self) #2 !dbg !121 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Copy.b15efeec9771d71b.Core:Copy.Cpp"(ptr sret([4 x i8]) %return, ptr %self) #2 !dbg !121 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN4CopyC1ERKS_.carbon_thunk._(ptr %self, ptr %return), !dbg !123
 // CHECK:STDOUT:   ret void, !dbg !123
@@ -602,7 +602,7 @@ fn Four() {
 // CHECK:STDOUT: !118 = !DILocation(line: 7, column: 3, scope: !112)
 // CHECK:STDOUT: !119 = !{!113}
 // CHECK:STDOUT: !120 = !DIFile(filename: "./copy.h", directory: "")
-// CHECK:STDOUT: !121 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.501fb3a8b162930b.Core:Copy.Cpp", scope: null, file: !120, line: 5, type: !109, spFlags: DISPFlagDefinition, unit: !107, retainedNodes: !124)
+// CHECK:STDOUT: !121 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Copy.b15efeec9771d71b.Core:Copy.Cpp", scope: null, file: !120, line: 5, type: !109, spFlags: DISPFlagDefinition, unit: !107, retainedNodes: !124)
 // CHECK:STDOUT: !122 = !DILocalVariable(arg: 1, scope: !121, type: !25)
 // CHECK:STDOUT: !123 = !DILocation(line: 5, column: 3, scope: !121)
 // CHECK:STDOUT: !124 = !{!122}

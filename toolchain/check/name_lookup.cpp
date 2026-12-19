@@ -18,6 +18,7 @@
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/format_providers.h"
+#include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/import_ir.h"
@@ -509,8 +510,11 @@ auto AppendLookupScopesForConstant(Context& context, SemIR::LocId loc_id,
     auto declared_facet_type =
         context.declared_facet_types().Get(facet_type.declared_facet_type_id);
     // Name lookup into "extend" constraints but not "self impls" constraints.
-    for (const auto& extend : declared_facet_type.extend_constraints) {
-      auto& interface = context.interfaces().Get(extend.interface_id);
+    for (const auto& extend :
+         declared_facet_type
+             .Only<SemIR::DeclaredFacetType::ExtendsInterface>()) {
+      auto& interface =
+          context.interfaces().Get(extend.specific_interface.interface_id);
 
       // We need to build the inner interface-with-self specific. To do that
       // we need to determine the self facet value to use.
@@ -518,15 +522,17 @@ auto AppendLookupScopesForConstant(Context& context, SemIR::LocId loc_id,
           context, interface.generic_with_self_id, self_type_const_id);
       auto interface_with_self_specific_id = MakeSpecificWithInnerSelf(
           context, loc_id, interface.generic_id, interface.generic_with_self_id,
-          extend.specific_id, self_facet);
+          extend.specific_interface.specific_id, self_facet);
 
       scopes->push_back({.name_scope_id = interface.scope_with_self_id,
                          .specific_id = interface_with_self_specific_id,
                          .self_const_id = self_type_const_id});
     }
-    for (const auto& extend : declared_facet_type.extend_named_constraints) {
-      auto& constraint =
-          context.named_constraints().Get(extend.named_constraint_id);
+    for (const auto& extend :
+         declared_facet_type
+             .Only<SemIR::DeclaredFacetType::ExtendsNamedConstraint>()) {
+      auto& constraint = context.named_constraints().Get(
+          extend.specific_named_constraint.named_constraint_id);
 
       // We need to build the inner constraint-with-self specific. To do that
       // we need to determine the self facet value to use.
@@ -534,7 +540,8 @@ auto AppendLookupScopesForConstant(Context& context, SemIR::LocId loc_id,
           context, constraint.generic_with_self_id, self_type_const_id);
       auto constraint_with_self_specific_id = MakeSpecificWithInnerSelf(
           context, loc_id, constraint.generic_id,
-          constraint.generic_with_self_id, extend.specific_id, self_facet);
+          constraint.generic_with_self_id,
+          extend.specific_named_constraint.specific_id, self_facet);
 
       scopes->push_back({.name_scope_id = constraint.scope_with_self_id,
                          .specific_id = constraint_with_self_specific_id,

@@ -44,13 +44,13 @@ fn H() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define void @_CH.Main() #0 !dbg !39 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CG.Main.34fa88f3f6206994(), !dbg !40
-// CHECK:STDOUT:   call void @_CG.Main.34fa88f3f6206994(), !dbg !41
+// CHECK:STDOUT:   call void @_CG.Main.4a3ad631d99da250(), !dbg !40
+// CHECK:STDOUT:   call void @_CG.Main.4a3ad631d99da250(), !dbg !41
 // CHECK:STDOUT:   ret void, !dbg !42
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CG.Main.34fa88f3f6206994() #0 !dbg !43 {
+// CHECK:STDOUT: define linkonce_odr void @_CG.Main.4a3ad631d99da250() #0 !dbg !43 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %_.var = alloca ptr, align 8, !dbg !44
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var), !dbg !44
@@ -62,7 +62,7 @@ fn H() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @_CG.Main.34fa88f3f6206994, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CG.Main.4a3ad631d99da250, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { nocallback nofree nosync nounwind willreturn memory(argmem: readwrite) }
@@ -80,7 +80,7 @@ fn H() {
 // CHECK:STDOUT: !40 = !DILocation(line: 36, column: 3, scope: !39)
 // CHECK:STDOUT: !41 = !DILocation(line: 37, column: 3, scope: !39)
 // CHECK:STDOUT: !42 = !DILocation(line: 35, column: 1, scope: !39)
-// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.34fa88f3f6206994", scope: null, file: !35, line: 22, type: !38, spFlags: DISPFlagDefinition, unit: !36)
+// CHECK:STDOUT: !43 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.4a3ad631d99da250", scope: null, file: !35, line: 22, type: !38, spFlags: DISPFlagDefinition, unit: !36)
 // CHECK:STDOUT: !44 = !DILocation(line: 23, column: 3, scope: !43)
 // CHECK:STDOUT: !46 = !DILocation(line: 22, column: 1, scope: !43)
 // CHECK:STDOUT:

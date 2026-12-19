@@ -38,14 +38,14 @@ auto FacetTypeFromNamedConstraint(Context& context,
 // * Diagnoses cycles between rewrite rules such as `.X = .Y and .Y = .X` or
 //   even `.X = .X`.
 //
-// The rewrite constraints in `rewrites` are modified in place and may be
-// reordered, with `ErrorInst` inserted when diagnosing errors.
+// The rewrite constraints in `constraints` are modified in place and may be
+// removed if duplicated, with `ErrorInst` inserted when diagnosing errors.
 //
 // Returns false if resolve failed due to diagnosing an error. The resulting
 // value of the facet type should be an error constant.
 auto ResolveFacetTypeRewriteConstraints(
     Context& context, SemIR::LocId loc_id,
-    llvm::SmallVector<SemIR::DeclaredFacetType::RewriteConstraint>& rewrites)
+    llvm::SmallVector<SemIR::DeclaredFacetType::Constraint>& constraints)
     -> bool;
 
 // Make a facet value for a type value, which has a FacetType containing the

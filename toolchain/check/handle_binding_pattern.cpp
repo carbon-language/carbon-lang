@@ -173,17 +173,22 @@ static auto FindInvalidWhere(Context& context, SemIR::InstId first_inst_id)
                 const_next_id)) {
       const auto& decl_facet_type = context.declared_facet_types().Get(
           facet_type->declared_facet_type_id);
-      for (auto extend : decl_facet_type.extend_constraints) {
-        for (auto arg_id : context.inst_blocks().Get(
-                 context.specifics().GetArgsOrEmpty(extend.specific_id))) {
+      for (auto extend :
+           decl_facet_type.Only<SemIR::DeclaredFacetType::ExtendsInterface>()) {
+        for (auto arg_id :
+             context.inst_blocks().Get(context.specifics().GetArgsOrEmpty(
+                 extend.specific_interface.specific_id))) {
           if (FindWhere(context, context.constant_values().Get(arg_id))) {
             return SemIR::LocId(next_id);
           }
         }
       }
-      for (auto extend : decl_facet_type.extend_named_constraints) {
-        for (auto arg_id : context.inst_blocks().Get(
-                 context.specifics().GetArgsOrEmpty(extend.specific_id))) {
+      for (auto extend :
+           decl_facet_type
+               .Only<SemIR::DeclaredFacetType::ExtendsNamedConstraint>()) {
+        for (auto arg_id :
+             context.inst_blocks().Get(context.specifics().GetArgsOrEmpty(
+                 extend.specific_named_constraint.specific_id))) {
           if (FindWhere(context, context.constant_values().Get(arg_id))) {
             return SemIR::LocId(next_id);
           }
@@ -661,7 +666,8 @@ auto HandleParseNode(Context& context,
   // compile time binding. This is popped when handling the
   // CompileTimeBindingPatternId.
   context.scope_stack().PushForSameRegion();
-  MakePeriodSelfFacetValue(context, node_id, SemIR::TypeType::TypeId);
+  MakePeriodSelfFacetValue(context, node_id, SemIR::TypeType::TypeId,
+                           /*inside_impl_decl=*/false);
   context.node_stack().Push(
       node_id, SemIR::ElementIndex(context.binding_type_where_count()));
   return true;

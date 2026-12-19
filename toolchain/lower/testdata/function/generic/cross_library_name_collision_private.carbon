@@ -82,30 +82,30 @@ fn Run() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !29 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %Lib1CallF.call = call i32 @_CLib1CallF.Main.c1e78edb0fdb70ce(i32 1, i32 2), !dbg !30
-// CHECK:STDOUT:   %Lib2CallF.call = call i32 @_CLib2CallF.Main.c1e78edb0fdb70ce(i32 1, i32 2), !dbg !35
+// CHECK:STDOUT:   %Lib1CallF.call = call i32 @_CLib1CallF.Main.b6c593d0729e8f39(i32 1, i32 2), !dbg !30
+// CHECK:STDOUT:   %Lib2CallF.call = call i32 @_CLib2CallF.Main.b6c593d0729e8f39(i32 1, i32 2), !dbg !35
 // CHECK:STDOUT:   ret i32 0, !dbg !38
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CLib1CallF.Main.c1e78edb0fdb70ce(i32 %a, i32 %b) #0 !dbg !39 {
-// CHECK:STDOUT:   %1 = call i32 @_CF.Main.c1e78edb0fdb70ce(i32 %a, i32 %b), !dbg !48
+// CHECK:STDOUT: define linkonce_odr i32 @_CLib1CallF.Main.b6c593d0729e8f39(i32 %a, i32 %b) #0 !dbg !39 {
+// CHECK:STDOUT:   %1 = call i32 @_CF.Main.b6c593d0729e8f39(i32 %a, i32 %b), !dbg !48
 // CHECK:STDOUT:   ret i32 %1, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CLib2CallF.Main.c1e78edb0fdb70ce(i32 %a, i32 %b) #0 !dbg !51 {
-// CHECK:STDOUT:   %1 = call i32 @_CF.Main.c1e78edb0fdb70ce(i32 %a, i32 %b), !dbg !60
+// CHECK:STDOUT: define linkonce_odr i32 @_CLib2CallF.Main.b6c593d0729e8f39(i32 %a, i32 %b) #0 !dbg !51 {
+// CHECK:STDOUT:   %1 = call i32 @_CF.Main.b6c593d0729e8f39(i32 %a, i32 %b), !dbg !60
 // CHECK:STDOUT:   ret i32 %1, !dbg !61
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CF.Main.c1e78edb0fdb70ce(i32 %a, i32 %_) #0 !dbg !63 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CF.Main.b6c593d0729e8f39(i32 %a, i32 %_) #0 !dbg !63 {
 // CHECK:STDOUT:   ret i32 %a, !dbg !71
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
-// CHECK:STDOUT: uselistorder ptr @_CF.Main.c1e78edb0fdb70ce, { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CF.Main.b6c593d0729e8f39, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT:
@@ -127,19 +127,19 @@ fn Run() {
 // CHECK:STDOUT: !32 = !DISubroutineType(types: !31)
 // CHECK:STDOUT: !35 = !DILocation(line: 11, column: 16, scope: !29)
 // CHECK:STDOUT: !38 = !DILocation(line: 9, column: 1, scope: !29)
-// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "Lib1CallF", linkageName: "_CLib1CallF.Main.c1e78edb0fdb70ce", scope: null, file: !20, line: 8, type: !32, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !50)
+// CHECK:STDOUT: !39 = distinct !DISubprogram(name: "Lib1CallF", linkageName: "_CLib1CallF.Main.b6c593d0729e8f39", scope: null, file: !20, line: 8, type: !32, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !50)
 // CHECK:STDOUT: !40 = !DILocalVariable(arg: 1, scope: !39, type: !26)
 // CHECK:STDOUT: !41 = !DILocalVariable(arg: 2, scope: !39, type: !26)
 // CHECK:STDOUT: !48 = !DILocation(line: 9, column: 10, scope: !39)
 // CHECK:STDOUT: !49 = !DILocation(line: 9, column: 3, scope: !39)
 // CHECK:STDOUT: !50 = !{!40, !41}
-// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Lib2CallF", linkageName: "_CLib2CallF.Main.c1e78edb0fdb70ce", scope: null, file: !22, line: 11, type: !32, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !62)
+// CHECK:STDOUT: !51 = distinct !DISubprogram(name: "Lib2CallF", linkageName: "_CLib2CallF.Main.b6c593d0729e8f39", scope: null, file: !22, line: 11, type: !32, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !62)
 // CHECK:STDOUT: !52 = !DILocalVariable(arg: 1, scope: !51, type: !26)
 // CHECK:STDOUT: !53 = !DILocalVariable(arg: 2, scope: !51, type: !26)
 // CHECK:STDOUT: !60 = !DILocation(line: 12, column: 10, scope: !51)
 // CHECK:STDOUT: !61 = !DILocation(line: 12, column: 3, scope: !51)
 // CHECK:STDOUT: !62 = !{!52, !53}
-// CHECK:STDOUT: !63 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.c1e78edb0fdb70ce", scope: null, file: !20, line: 4, type: !32, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !72)
+// CHECK:STDOUT: !63 = distinct !DISubprogram(name: "F", linkageName: "_CF.Main.b6c593d0729e8f39", scope: null, file: !20, line: 4, type: !32, spFlags: DISPFlagDefinition, unit: !25, retainedNodes: !72)
 // CHECK:STDOUT: !64 = !DILocalVariable(arg: 1, scope: !63, type: !26)
 // CHECK:STDOUT: !65 = !DILocalVariable(arg: 2, scope: !63, type: !26)
 // CHECK:STDOUT: !71 = !DILocation(line: 5, column: 3, scope: !63)

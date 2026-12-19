@@ -68,7 +68,7 @@ class D(DD: type) {
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     C(()).F(T);
     // CHECK:STDERR:        ·     ┳━━━━━━━━━
-    // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `T` that implements `A & B` into type
+    // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `T` that implements `B & A` into type
     // CHECK:STDERR:        ·        ┃        implementing `A`
     // CHECK:STDERR:        ·        ┃        [ConversionFailureFacetToFacet]
     // CHECK:STDERR:        ╰────

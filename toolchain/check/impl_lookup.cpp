@@ -132,13 +132,45 @@ static auto FindAssociatedImportIRs(
         case CARBON_KIND(SemIR::DeclaredFacetTypeId declared_facet_type_id): {
           const auto& declared_facet_type =
               context.declared_facet_types().Get(declared_facet_type_id);
-          for (const auto& impl : declared_facet_type.extend_constraints) {
-            add_entity(context.interfaces().Get(impl.interface_id));
-            push_args(impl.specific_id);
-          }
-          for (const auto& impl : declared_facet_type.self_impls_constraints) {
-            add_entity(context.interfaces().Get(impl.interface_id));
-            push_args(impl.specific_id);
+          for (auto c : declared_facet_type.constraints) {
+            CARBON_KIND_SWITCH(c) {
+              case CARBON_KIND(SemIR::DeclaredFacetType::ExtendsInterface i): {
+                add_entity(context.interfaces().Get(
+                    i.specific_interface.interface_id));
+                push_args(i.specific_interface.specific_id);
+                break;
+              }
+              case CARBON_KIND(SemIR::DeclaredFacetType::ImplsInterface i): {
+                add_entity(context.interfaces().Get(
+                    i.specific_interface.interface_id));
+                push_args(i.specific_interface.specific_id);
+                break;
+              }
+              case CARBON_KIND(
+                  SemIR::DeclaredFacetType::ExtendsNamedConstraint _): {
+                // TODO: Add constraint to worklist?
+                break;
+              }
+              case CARBON_KIND(
+                  SemIR::DeclaredFacetType::ImplsNamedConstraint _): {
+                // TODO: Add constraint to worklist?
+                break;
+              }
+              case CARBON_KIND(
+                  SemIR::DeclaredFacetType::TypeImplsInterface _): {
+                // TODO: Add self and interface to worklist?
+                break;
+              }
+              case CARBON_KIND(
+                  SemIR::DeclaredFacetType::TypeImplsNamedConstraint _): {
+                // TODO: Add self and constraint to worklist?
+                break;
+              }
+              case CARBON_KIND(SemIR::DeclaredFacetType::Rewrite _): {
+                // TODO: Add rhs to worklist?
+                break;
+              }
+            }
           }
           break;
         }
@@ -1165,21 +1197,16 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
          .query_specific_interface_id =
              eval_query.query_specific_interface_id});
   }
+
   // If the lookup comes from inside an impl decl and is for that impl, get a
   // witness for that impl even though it does not yet exist.
-  if (!context.declaring_impl_decls().empty()) {
-    const auto& declaring = context.declaring_impl_decls().Peek();
-    if (query_self_const_id == declaring.self_id ||
-        IsPeriodSelf(context.sem_ir(), eval_query.query_self_inst_id)) {
-      if (query_specific_interface == declaring.specific_interface) {
-        return EvalOrAddInst<SemIR::ImplSelfWitness>(
-            context, loc_id,
-            {.type_id =
-                 GetSingletonType(context, SemIR::WitnessType::TypeInstId),
-             .period_self = eval_query.query_self_inst_id,
-             .specific_interface_id = eval_query.query_specific_interface_id});
-      }
-    }
+  if (context.declaring_impl_decl_from_period_self().Lookup(
+          std::pair{query_self_const_id, query_specific_interface})) {
+    return EvalOrAddInst<SemIR::ImplSelfWitness>(
+        context, loc_id,
+        {.type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+         .period_self = eval_query.query_self_inst_id,
+         .specific_interface_id = eval_query.query_specific_interface_id});
   }
 
   // If the query self is monomorphized as a FacetValue, we can't use its

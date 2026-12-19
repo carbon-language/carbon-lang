@@ -99,11 +99,11 @@ fn Test(c: C) -> i32 {
 // CHECK:STDOUT:   call void @_CUnit.Main(), !dbg !54
 // CHECK:STDOUT:   %C.Get.call = call i32 @_CGet.C.Main(ptr %c), !dbg !55
 // CHECK:STDOUT:   %ImportedId.call = call i32 @_CImportedId.Main(i32 %C.Get.call), !dbg !56
-// CHECK:STDOUT:   %ImportedGenericId.call = call i32 @_CImportedGenericId.Main.c1e78edb0fdb70ce(i32 %ImportedId.call), !dbg !57
+// CHECK:STDOUT:   %ImportedGenericId.call = call i32 @_CImportedGenericId.Main.b6c593d0729e8f39(i32 %ImportedId.call), !dbg !57
 // CHECK:STDOUT:   %LocalId.call = call i32 @_CLocalId.Main(i32 2), !dbg !58
-// CHECK:STDOUT:   %LocalGenericId.call = call i32 @_CLocalGenericId.Main.c1e78edb0fdb70ce(i32 %LocalId.call), !dbg !59
+// CHECK:STDOUT:   %LocalGenericId.call = call i32 @_CLocalGenericId.Main.b6c593d0729e8f39(i32 %LocalId.call), !dbg !59
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_82.5.temp), !dbg !60
-// CHECK:STDOUT:   call void @_CMakePair.Main.aa5fa5756e306f7d(ptr %.loc20_82.5.temp, i32 %ImportedGenericId.call, i32 %LocalGenericId.call), !dbg !60
+// CHECK:STDOUT:   call void @_CMakePair.Main.9b9edc6ea6624812(ptr %.loc20_82.5.temp, i32 %ImportedGenericId.call, i32 %LocalGenericId.call), !dbg !60
 // CHECK:STDOUT:   %.loc20_82.7.a = getelementptr inbounds nuw i8, ptr %.loc20_82.5.temp, i64 0, !dbg !60
 // CHECK:STDOUT:   %.loc20_82.8 = load i32, ptr %.loc20_82.7.a, align 4, !dbg !60
 // CHECK:STDOUT:   %.loc20_82.9.b = getelementptr inbounds nuw i8, ptr %.loc20_82.5.temp, i64 4, !dbg !60
@@ -121,12 +121,12 @@ fn Test(c: C) -> i32 {
 // CHECK:STDOUT: declare i32 @_CImportedId.Main(i32)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CImportedGenericId.Main.c1e78edb0fdb70ce(i32 %x) #0 !dbg !68 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CImportedGenericId.Main.b6c593d0729e8f39(i32 %x) #0 !dbg !68 {
 // CHECK:STDOUT:   ret i32 %x, !dbg !71
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CLocalGenericId.Main.c1e78edb0fdb70ce(i32 %x) #0 !dbg !73 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CLocalGenericId.Main.b6c593d0729e8f39(i32 %x) #0 !dbg !73 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   ret i32 %x, !dbg !76
 // CHECK:STDOUT: }
@@ -135,7 +135,7 @@ fn Test(c: C) -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMakePair.Main.aa5fa5756e306f7d(ptr sret({ i32, i32 }) %return, i32 %x, i32 %y) #0 !dbg !78 {
+// CHECK:STDOUT: define linkonce_odr void @_CMakePair.Main.9b9edc6ea6624812(ptr sret({ i32, i32 }) %return, i32 %x, i32 %y) #0 !dbg !78 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc10_71.3.a = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !83
 // CHECK:STDOUT:   store i32 %x, ptr %.loc10_71.3.a, align 4, !dbg !83
@@ -190,15 +190,15 @@ fn Test(c: C) -> i32 {
 // CHECK:STDOUT: !65 = !DILocation(line: 21, column: 10, scope: !49)
 // CHECK:STDOUT: !66 = !DILocation(line: 21, column: 3, scope: !49)
 // CHECK:STDOUT: !67 = !{!50}
-// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "ImportedGenericId", linkageName: "_CImportedGenericId.Main.c1e78edb0fdb70ce", scope: null, file: !20, line: 4, type: !24, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !72)
+// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "ImportedGenericId", linkageName: "_CImportedGenericId.Main.b6c593d0729e8f39", scope: null, file: !20, line: 4, type: !24, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !72)
 // CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !22)
 // CHECK:STDOUT: !71 = !DILocation(line: 4, column: 45, scope: !68)
 // CHECK:STDOUT: !72 = !{!69}
-// CHECK:STDOUT: !73 = distinct !DISubprogram(name: "LocalGenericId", linkageName: "_CLocalGenericId.Main.c1e78edb0fdb70ce", scope: null, file: !30, line: 6, type: !24, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !77)
+// CHECK:STDOUT: !73 = distinct !DISubprogram(name: "LocalGenericId", linkageName: "_CLocalGenericId.Main.b6c593d0729e8f39", scope: null, file: !30, line: 6, type: !24, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !77)
 // CHECK:STDOUT: !74 = !DILocalVariable(arg: 1, scope: !73, type: !22)
 // CHECK:STDOUT: !76 = !DILocation(line: 6, column: 42, scope: !73)
 // CHECK:STDOUT: !77 = !{!74}
-// CHECK:STDOUT: !78 = distinct !DISubprogram(name: "MakePair", linkageName: "_CMakePair.Main.aa5fa5756e306f7d", scope: null, file: !30, line: 10, type: !62, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !86)
+// CHECK:STDOUT: !78 = distinct !DISubprogram(name: "MakePair", linkageName: "_CMakePair.Main.9b9edc6ea6624812", scope: null, file: !30, line: 10, type: !62, spFlags: DISPFlagDefinition, unit: !31, retainedNodes: !86)
 // CHECK:STDOUT: !79 = !DILocalVariable(arg: 1, scope: !78, type: !22)
 // CHECK:STDOUT: !80 = !DILocalVariable(arg: 2, scope: !78, type: !22)
 // CHECK:STDOUT: !83 = !DILocation(line: 10, column: 56, scope: !78)

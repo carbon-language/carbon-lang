@@ -260,14 +260,14 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT:   store ptr %target.var, ptr %.loc35_34.2.p, align 8, !dbg !76
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b1.var), !dbg !78
 // CHECK:STDOUT:   call void @_CForwardFreeVar.Main.0a0992ca8c4e9c06(ptr %b1.var, ptr %s.var), !dbg !80
-// CHECK:STDOUT:   %ForwardVal.call = call i32 @_CForwardVal.Main.a51a15b96cd4d0ea(ptr %s.var), !dbg !83
-// CHECK:STDOUT:   %ForwardRef.call = call ptr @_CForwardRef.Main.a51a15b96cd4d0ea(ptr %s.var), !dbg !87
+// CHECK:STDOUT:   %ForwardVal.call = call i32 @_CForwardVal.Main.302eeaf22ee189ad(ptr %s.var), !dbg !83
+// CHECK:STDOUT:   %ForwardRef.call = call ptr @_CForwardRef.Main.302eeaf22ee189ad(ptr %s.var), !dbg !87
 // CHECK:STDOUT:   %.loc38_29 = load i32, ptr %ForwardFreeRef.call, align 4, !dbg !88
 // CHECK:STDOUT:   store i32 %.loc38_29, ptr %ForwardRef.call, align 4, !dbg !87
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b2.var), !dbg !89
-// CHECK:STDOUT:   call void @_CForwardBig.Main.a51a15b96cd4d0ea(ptr %b2.var, ptr %s.var), !dbg !91
+// CHECK:STDOUT:   call void @_CForwardBig.Main.302eeaf22ee189ad(ptr %b2.var, ptr %s.var), !dbg !91
 // CHECK:STDOUT:   %.loc40_39.a = getelementptr inbounds nuw i8, ptr %b2.var, i64 0, !dbg !94
-// CHECK:STDOUT:   %ForwardGeneric.call = call ptr @_CForwardGeneric.Main.eaf9a7fdece77f4d(ptr %s.var, ptr %.loc40_39.a), !dbg !96
+// CHECK:STDOUT:   %ForwardGeneric.call = call ptr @_CForwardGeneric.Main.41001673aa637dcf(ptr %s.var, ptr %.loc40_39.a), !dbg !96
 // CHECK:STDOUT:   store i32 %ForwardVal.call, ptr %ForwardGeneric.call, align 4, !dbg !96
 // CHECK:STDOUT:   %.loc42_12.1.a = getelementptr inbounds nuw i8, ptr %b1.var, i64 0, !dbg !100
 // CHECK:STDOUT:   %.loc42_12.2 = load i32, ptr %.loc42_12.1.a, align 4, !dbg !100
@@ -294,30 +294,30 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr void @_CForwardFreeVar.Main.0a0992ca8c4e9c06(ptr sret({ i32, i32, i32 }) %return, ptr %x) #0 !dbg !120 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CFreeGetVar.Main.a51a15b96cd4d0ea(ptr %return, ptr %x), !dbg !126
+// CHECK:STDOUT:   call void @_CFreeGetVar.Main.302eeaf22ee189ad(ptr %return, ptr %x), !dbg !126
 // CHECK:STDOUT:   ret void, !dbg !127
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CForwardVal.Main.a51a15b96cd4d0ea(ptr %x) #0 !dbg !129 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CForwardVal.Main.302eeaf22ee189ad(ptr %x) #0 !dbg !129 {
 // CHECK:STDOUT:   %1 = call i32 @"_CGetVal.MySource.Main:Source.Main"(ptr %x), !dbg !134
 // CHECK:STDOUT:   ret i32 %1, !dbg !135
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @_CForwardRef.Main.a51a15b96cd4d0ea(ptr %x) #0 !dbg !137 {
+// CHECK:STDOUT: define linkonce_odr ptr @_CForwardRef.Main.302eeaf22ee189ad(ptr %x) #0 !dbg !137 {
 // CHECK:STDOUT:   %1 = call ptr @"_CGetRef.MySource.Main:Source.Main"(ptr %x), !dbg !142
 // CHECK:STDOUT:   ret ptr %1, !dbg !143
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CForwardBig.Main.a51a15b96cd4d0ea(ptr sret({ i32, i32, i32 }) %return, ptr %x) #0 !dbg !145 {
+// CHECK:STDOUT: define linkonce_odr void @_CForwardBig.Main.302eeaf22ee189ad(ptr sret({ i32, i32, i32 }) %return, ptr %x) #0 !dbg !145 {
 // CHECK:STDOUT:   call void @"_CGetBig.MySource.Main:Source.Main"(ptr %return, ptr %x), !dbg !150
 // CHECK:STDOUT:   ret void, !dbg !151
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr ptr @_CForwardGeneric.Main.eaf9a7fdece77f4d(ptr %x, ptr %p) #0 !dbg !153 {
+// CHECK:STDOUT: define linkonce_odr ptr @_CForwardGeneric.Main.41001673aa637dcf(ptr %x, ptr %p) #0 !dbg !153 {
 // CHECK:STDOUT:   %1 = call ptr @"_CGetGeneric.MySource.Main:Source.Main.55456748a8a2eb70"(ptr %x, ptr %p), !dbg !160
 // CHECK:STDOUT:   ret ptr %1, !dbg !162
 // CHECK:STDOUT: }
@@ -333,7 +333,7 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CFreeGetVar.Main.a51a15b96cd4d0ea(ptr sret({ i32, i32, i32 }) %return, ptr %x) #0 !dbg !181 {
+// CHECK:STDOUT: define linkonce_odr void @_CFreeGetVar.Main.302eeaf22ee189ad(ptr sret({ i32, i32, i32 }) %return, ptr %x) #0 !dbg !181 {
 // CHECK:STDOUT:   call void @"_CGetBig.MySource.Main:Source.Main"(ptr %return, ptr %x), !dbg !186
 // CHECK:STDOUT:   ret void, !dbg !187
 // CHECK:STDOUT: }
@@ -420,22 +420,22 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: !126 = !DILocation(line: 14, column: 10, scope: !120)
 // CHECK:STDOUT: !127 = !DILocation(line: 14, column: 3, scope: !120)
 // CHECK:STDOUT: !128 = !{!121}
-// CHECK:STDOUT: !129 = distinct !DISubprogram(name: "ForwardVal", linkageName: "_CForwardVal.Main.a51a15b96cd4d0ea", scope: null, file: !20, line: 30, type: !27, spFlags: DISPFlagDefinition, unit: !24, retainedNodes: !136)
+// CHECK:STDOUT: !129 = distinct !DISubprogram(name: "ForwardVal", linkageName: "_CForwardVal.Main.302eeaf22ee189ad", scope: null, file: !20, line: 30, type: !27, spFlags: DISPFlagDefinition, unit: !24, retainedNodes: !136)
 // CHECK:STDOUT: !130 = !DILocalVariable(arg: 1, scope: !129, type: !25)
 // CHECK:STDOUT: !134 = !DILocation(line: 31, column: 10, scope: !129)
 // CHECK:STDOUT: !135 = !DILocation(line: 31, column: 3, scope: !129)
 // CHECK:STDOUT: !136 = !{!130}
-// CHECK:STDOUT: !137 = distinct !DISubprogram(name: "ForwardRef", linkageName: "_CForwardRef.Main.a51a15b96cd4d0ea", scope: null, file: !20, line: 34, type: !29, spFlags: DISPFlagDefinition, unit: !24, retainedNodes: !144)
+// CHECK:STDOUT: !137 = distinct !DISubprogram(name: "ForwardRef", linkageName: "_CForwardRef.Main.302eeaf22ee189ad", scope: null, file: !20, line: 34, type: !29, spFlags: DISPFlagDefinition, unit: !24, retainedNodes: !144)
 // CHECK:STDOUT: !138 = !DILocalVariable(arg: 1, scope: !137, type: !25)
 // CHECK:STDOUT: !142 = !DILocation(line: 35, column: 10, scope: !137)
 // CHECK:STDOUT: !143 = !DILocation(line: 35, column: 3, scope: !137)
 // CHECK:STDOUT: !144 = !{!138}
-// CHECK:STDOUT: !145 = distinct !DISubprogram(name: "ForwardBig", linkageName: "_CForwardBig.Main.a51a15b96cd4d0ea", scope: null, file: !20, line: 38, type: !29, spFlags: DISPFlagDefinition, unit: !24, retainedNodes: !152)
+// CHECK:STDOUT: !145 = distinct !DISubprogram(name: "ForwardBig", linkageName: "_CForwardBig.Main.302eeaf22ee189ad", scope: null, file: !20, line: 38, type: !29, spFlags: DISPFlagDefinition, unit: !24, retainedNodes: !152)
 // CHECK:STDOUT: !146 = !DILocalVariable(arg: 1, scope: !145, type: !25)
 // CHECK:STDOUT: !150 = !DILocation(line: 39, column: 10, scope: !145)
 // CHECK:STDOUT: !151 = !DILocation(line: 39, column: 3, scope: !145)
 // CHECK:STDOUT: !152 = !{!146}
-// CHECK:STDOUT: !153 = distinct !DISubprogram(name: "ForwardGeneric", linkageName: "_CForwardGeneric.Main.eaf9a7fdece77f4d", scope: null, file: !20, line: 42, type: !98, spFlags: DISPFlagDefinition, unit: !24, retainedNodes: !163)
+// CHECK:STDOUT: !153 = distinct !DISubprogram(name: "ForwardGeneric", linkageName: "_CForwardGeneric.Main.41001673aa637dcf", scope: null, file: !20, line: 42, type: !98, spFlags: DISPFlagDefinition, unit: !24, retainedNodes: !163)
 // CHECK:STDOUT: !154 = !DILocalVariable(arg: 1, scope: !153, type: !25)
 // CHECK:STDOUT: !155 = !DILocalVariable(arg: 2, scope: !153, type: !25)
 // CHECK:STDOUT: !160 = !DILocation(line: 43, column: 10, scope: !153)
@@ -449,7 +449,7 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: !173 = !DILocalVariable(arg: 1, scope: !172, type: !25)
 // CHECK:STDOUT: !179 = !DILocation(line: 16, column: 3, scope: !172)
 // CHECK:STDOUT: !180 = !{!173}
-// CHECK:STDOUT: !181 = distinct !DISubprogram(name: "FreeGetVar", linkageName: "_CFreeGetVar.Main.a51a15b96cd4d0ea", scope: null, file: !20, line: 26, type: !29, spFlags: DISPFlagDefinition, unit: !24, retainedNodes: !188)
+// CHECK:STDOUT: !181 = distinct !DISubprogram(name: "FreeGetVar", linkageName: "_CFreeGetVar.Main.302eeaf22ee189ad", scope: null, file: !20, line: 26, type: !29, spFlags: DISPFlagDefinition, unit: !24, retainedNodes: !188)
 // CHECK:STDOUT: !182 = !DILocalVariable(arg: 1, scope: !181, type: !25)
 // CHECK:STDOUT: !186 = !DILocation(line: 27, column: 10, scope: !181)
 // CHECK:STDOUT: !187 = !DILocation(line: 27, column: 3, scope: !181)
@@ -582,16 +582,16 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT:   %.loc27_34.2.v = getelementptr inbounds nuw i8, ptr %im.var, i64 0, !dbg !242
 // CHECK:STDOUT:   store i32 %x, ptr %.loc27_34.2.v, align 4, !dbg !242
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %o1.var), !dbg !244
-// CHECK:STDOUT:   call void @_CBuildOuter.Main.426281d6347fcc18(ptr %o1.var, ptr %m.var), !dbg !246
+// CHECK:STDOUT:   call void @_CBuildOuter.Main.3722171c29043c00(ptr %o1.var, ptr %m.var), !dbg !246
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %o2.var), !dbg !248
-// CHECK:STDOUT:   call void @_CBuildOuterLocal.Main.426281d6347fcc18(ptr %o2.var, ptr %m.var), !dbg !250
+// CHECK:STDOUT:   call void @_CBuildOuterLocal.Main.3722171c29043c00(ptr %o2.var, ptr %m.var), !dbg !250
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b1.var), !dbg !252
 // CHECK:STDOUT:   %.loc30_43.const_big = getelementptr inbounds nuw i8, ptr %o1.var, i64 4, !dbg !253
 // CHECK:STDOUT:   %.loc30_53.1.a = getelementptr inbounds nuw i8, ptr %.loc30_43.const_big, i64 0, !dbg !253
 // CHECK:STDOUT:   %.loc30_53.2 = load i32, ptr %.loc30_53.1.a, align 4, !dbg !253
 // CHECK:STDOUT:   call void @_CReturnTemplateDest.Main.4e7cc8e2f5e96e27(ptr %b1.var, i32 %.loc30_53.2), !dbg !254
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %b2.var), !dbg !258
-// CHECK:STDOUT:   call void @_CCallTemplateMethod.Main.359d5660580969b5(ptr %b2.var, ptr %im.var, ptr %m.var), !dbg !261
+// CHECK:STDOUT:   call void @_CCallTemplateMethod.Main.6f9946912c1fc3e3(ptr %b2.var, ptr %im.var, ptr %m.var), !dbg !261
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %o3.var), !dbg !263
 // CHECK:STDOUT:   %.loc32_55.const_big = getelementptr inbounds nuw i8, ptr %o2.var, i64 4, !dbg !264
 // CHECK:STDOUT:   %.loc32_65.1.c = getelementptr inbounds nuw i8, ptr %.loc32_55.const_big, i64 8, !dbg !264
@@ -613,7 +613,7 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #1
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CBuildOuter.Main.426281d6347fcc18(ptr sret({ i32, { i32, i32, i32 } }) %return, ptr %x) #0 !dbg !272 {
+// CHECK:STDOUT: define linkonce_odr void @_CBuildOuter.Main.3722171c29043c00(ptr sret({ i32, { i32, i32, i32 } }) %return, ptr %x) #0 !dbg !272 {
 // CHECK:STDOUT:   %1 = call i32 @"_CGet.Maker.Main:ValSource.Main"(ptr %x), !dbg !277
 // CHECK:STDOUT:   %const_big = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !278
 // CHECK:STDOUT:   call void @_CMakeImportedConstBig.Main(ptr %const_big), !dbg !279
@@ -623,7 +623,7 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CBuildOuterLocal.Main.426281d6347fcc18(ptr sret({ i32, { i32, i32, i32 } }) %return, ptr %x) #0 !dbg !282 {
+// CHECK:STDOUT: define linkonce_odr void @_CBuildOuterLocal.Main.3722171c29043c00(ptr sret({ i32, { i32, i32, i32 } }) %return, ptr %x) #0 !dbg !282 {
 // CHECK:STDOUT:   %1 = call i32 @"_CGet.Maker.Main:ValSource.Main"(ptr %x), !dbg !287
 // CHECK:STDOUT:   %const_big = getelementptr inbounds nuw i8, ptr %return, i64 4, !dbg !288
 // CHECK:STDOUT:   %runtime_val = getelementptr inbounds nuw i8, ptr %return, i64 0, !dbg !288
@@ -640,9 +640,9 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CCallTemplateMethod.Main.359d5660580969b5(ptr sret({ i32, i32, i32 }) %return, ptr %x, ptr %y) #0 !dbg !300 {
+// CHECK:STDOUT: define linkonce_odr void @_CCallTemplateMethod.Main.6f9946912c1fc3e3(ptr sret({ i32, i32, i32 }) %return, ptr %x, ptr %y) #0 !dbg !300 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CMakeFromSource.ImportedMaker.Main.426281d6347fcc18(ptr %return, ptr %x, ptr %y), !dbg !307
+// CHECK:STDOUT:   call void @_CMakeFromSource.ImportedMaker.Main.3722171c29043c00(ptr %return, ptr %x, ptr %y), !dbg !307
 // CHECK:STDOUT:   ret void, !dbg !309
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -675,7 +675,7 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CMakeFromSource.ImportedMaker.Main.426281d6347fcc18(ptr sret({ i32, i32, i32 }) %return, ptr %self, ptr %src) #0 !dbg !330 {
+// CHECK:STDOUT: define linkonce_odr void @_CMakeFromSource.ImportedMaker.Main.3722171c29043c00(ptr sret({ i32, i32, i32 }) %return, ptr %self, ptr %src) #0 !dbg !330 {
 // CHECK:STDOUT:   %v = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !337
 // CHECK:STDOUT:   %1 = load i32, ptr %v, align 4, !dbg !337
 // CHECK:STDOUT:   %2 = call i32 @"_CGet.Maker.Main:ValSource.Main"(ptr %src), !dbg !338
@@ -743,14 +743,14 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: !269 = !DILocation(line: 34, column: 10, scope: !231)
 // CHECK:STDOUT: !270 = !DILocation(line: 34, column: 3, scope: !231)
 // CHECK:STDOUT: !271 = !{!232}
-// CHECK:STDOUT: !272 = distinct !DISubprogram(name: "BuildOuter", linkageName: "_CBuildOuter.Main.426281d6347fcc18", scope: null, file: !214, line: 14, type: !29, spFlags: DISPFlagDefinition, unit: !222, retainedNodes: !281)
+// CHECK:STDOUT: !272 = distinct !DISubprogram(name: "BuildOuter", linkageName: "_CBuildOuter.Main.3722171c29043c00", scope: null, file: !214, line: 14, type: !29, spFlags: DISPFlagDefinition, unit: !222, retainedNodes: !281)
 // CHECK:STDOUT: !273 = !DILocalVariable(arg: 1, scope: !272, type: !25)
 // CHECK:STDOUT: !277 = !DILocation(line: 15, column: 26, scope: !272)
 // CHECK:STDOUT: !278 = !DILocation(line: 15, column: 10, scope: !272)
 // CHECK:STDOUT: !279 = !DILocation(line: 15, column: 48, scope: !272)
 // CHECK:STDOUT: !280 = !DILocation(line: 15, column: 3, scope: !272)
 // CHECK:STDOUT: !281 = !{!273}
-// CHECK:STDOUT: !282 = distinct !DISubprogram(name: "BuildOuterLocal", linkageName: "_CBuildOuterLocal.Main.426281d6347fcc18", scope: null, file: !214, line: 18, type: !29, spFlags: DISPFlagDefinition, unit: !222, retainedNodes: !290)
+// CHECK:STDOUT: !282 = distinct !DISubprogram(name: "BuildOuterLocal", linkageName: "_CBuildOuterLocal.Main.3722171c29043c00", scope: null, file: !214, line: 18, type: !29, spFlags: DISPFlagDefinition, unit: !222, retainedNodes: !290)
 // CHECK:STDOUT: !283 = !DILocalVariable(arg: 1, scope: !282, type: !25)
 // CHECK:STDOUT: !287 = !DILocation(line: 19, column: 26, scope: !282)
 // CHECK:STDOUT: !288 = !DILocation(line: 19, column: 10, scope: !282)
@@ -761,7 +761,7 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: !297 = !DILocation(line: 14, column: 3, scope: !291)
 // CHECK:STDOUT: !298 = !DILocation(line: 14, column: 10, scope: !291)
 // CHECK:STDOUT: !299 = !{!292}
-// CHECK:STDOUT: !300 = distinct !DISubprogram(name: "CallTemplateMethod", linkageName: "_CCallTemplateMethod.Main.359d5660580969b5", scope: null, file: !221, line: 17, type: !98, spFlags: DISPFlagDefinition, unit: !222, retainedNodes: !310)
+// CHECK:STDOUT: !300 = distinct !DISubprogram(name: "CallTemplateMethod", linkageName: "_CCallTemplateMethod.Main.6f9946912c1fc3e3", scope: null, file: !221, line: 17, type: !98, spFlags: DISPFlagDefinition, unit: !222, retainedNodes: !310)
 // CHECK:STDOUT: !301 = !DILocalVariable(arg: 1, scope: !300, type: !25)
 // CHECK:STDOUT: !302 = !DILocalVariable(arg: 2, scope: !300, type: !25)
 // CHECK:STDOUT: !307 = !DILocation(line: 18, column: 10, scope: !300)
@@ -778,7 +778,7 @@ fn TestInit(x: i32) -> i32 {
 // CHECK:STDOUT: !327 = !DILocation(line: 18, column: 10, scope: !321)
 // CHECK:STDOUT: !328 = !DILocation(line: 18, column: 3, scope: !321)
 // CHECK:STDOUT: !329 = !{!322}
-// CHECK:STDOUT: !330 = distinct !DISubprogram(name: "MakeFromSource", linkageName: "_CMakeFromSource.ImportedMaker.Main.426281d6347fcc18", scope: null, file: !200, line: 23, type: !98, spFlags: DISPFlagDefinition, unit: !222, retainedNodes: !341)
+// CHECK:STDOUT: !330 = distinct !DISubprogram(name: "MakeFromSource", linkageName: "_CMakeFromSource.ImportedMaker.Main.3722171c29043c00", scope: null, file: !200, line: 23, type: !98, spFlags: DISPFlagDefinition, unit: !222, retainedNodes: !341)
 // CHECK:STDOUT: !331 = !DILocalVariable(arg: 1, scope: !330, type: !25)
 // CHECK:STDOUT: !332 = !DILocalVariable(arg: 2, scope: !330, type: !25)
 // CHECK:STDOUT: !337 = !DILocation(line: 24, column: 18, scope: !330)

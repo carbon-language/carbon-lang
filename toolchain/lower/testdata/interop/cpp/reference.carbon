@@ -145,7 +145,7 @@ fn GetRefs() {
 // CHECK:STDOUT:   %_.var.2 = alloca i32, align 4, !dbg !47
 // CHECK:STDOUT:   %.loc25_23.2.temp = alloca i32, align 4, !dbg !49
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !33
-// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.a8c7f7a33fc0bb6a"(ptr %c.var), !dbg !33
+// CHECK:STDOUT:   call void @"_COp.3659b8277013746c:DefaultOrUnformed.Core.b626a7ea287cb118"(ptr %c.var), !dbg !33
 // CHECK:STDOUT:   call void @_Z8TakeCRefR1C(ptr %c.var), !dbg !37
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %_.var.1), !dbg !38
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 1 %_.var.1, ptr align 1 @C.val.loc19_20, i64 0, i1 false), !dbg !38
@@ -174,7 +174,7 @@ fn GetRefs() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp"(ptr sret({}) %return) #2 !dbg !52 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.eeb136a871718a6f.Core:C.Cpp"(ptr sret({}) %return) #2 !dbg !52 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN1CC1Ev.carbon_thunk.(ptr %return), !dbg !54
 // CHECK:STDOUT:   ret void, !dbg !54
@@ -228,8 +228,8 @@ fn GetRefs() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #5
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.a8c7f7a33fc0bb6a"(ptr sret({}) %return) #0 !dbg !55 {
-// CHECK:STDOUT:   call void @"_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp"(ptr %return), !dbg !58
+// CHECK:STDOUT: define linkonce_odr void @"_COp.3659b8277013746c:DefaultOrUnformed.Core.b626a7ea287cb118"(ptr sret({}) %return) #0 !dbg !55 {
+// CHECK:STDOUT:   call void @"_COp:thunk:Default.eeb136a871718a6f.Core:C.Cpp"(ptr %return), !dbg !58
 // CHECK:STDOUT:   ret void, !dbg !59
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -281,9 +281,9 @@ fn GetRefs() {
 // CHECK:STDOUT: !49 = !DILocation(line: 25, column: 23, scope: !32)
 // CHECK:STDOUT: !50 = !DILocation(line: 25, column: 3, scope: !32)
 // CHECK:STDOUT: !51 = !DILocation(line: 16, column: 1, scope: !32)
-// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp", scope: null, file: !20, line: 5, type: !29, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !52 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.eeb136a871718a6f.Core:C.Cpp", scope: null, file: !20, line: 5, type: !29, spFlags: DISPFlagDefinition, unit: !21)
 // CHECK:STDOUT: !54 = !DILocation(line: 5, column: 7, scope: !52)
-// CHECK:STDOUT: !55 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.a8c7f7a33fc0bb6a", scope: null, file: !4, line: 9, type: !29, spFlags: DISPFlagDefinition, unit: !21)
+// CHECK:STDOUT: !55 = distinct !DISubprogram(name: "Op", linkageName: "_COp.3659b8277013746c:DefaultOrUnformed.Core.b626a7ea287cb118", scope: null, file: !4, line: 9, type: !29, spFlags: DISPFlagDefinition, unit: !21)
 // CHECK:STDOUT: !58 = !DILocation(line: 9, column: 28, scope: !55)
 // CHECK:STDOUT: !59 = !DILocation(line: 9, column: 21, scope: !55)
 // CHECK:STDOUT: !60 = !{!"Simple C++ TBAA"}
@@ -321,7 +321,7 @@ fn GetRefs() {
 // CHECK:STDOUT:   %_.var = alloca i32, align 4, !dbg !92
 // CHECK:STDOUT:   %.loc26_23.2.temp = alloca i32, align 4, !dbg !94
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %c.var), !dbg !78
-// CHECK:STDOUT:   call void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.a8c7f7a33fc0bb6a"(ptr %c.var), !dbg !78
+// CHECK:STDOUT:   call void @"_COp.3659b8277013746c:DefaultOrUnformed.Core.b626a7ea287cb118"(ptr %c.var), !dbg !78
 // CHECK:STDOUT:   call void @_Z8TakeCRefR1C10ForceThunk.carbon_thunk.r(ptr %c.var), !dbg !82
 // CHECK:STDOUT:   call void @llvm.lifetime.start.p0(ptr %.loc20_18.2.temp), !dbg !83
 // CHECK:STDOUT:   call void @_Z9TakeCRRefRK1C10ForceThunk.carbon_thunk._(ptr @C.val.loc20_20.3), !dbg !84
@@ -349,7 +349,7 @@ fn GetRefs() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
-// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp"(ptr sret({}) %return) #2 !dbg !97 {
+// CHECK:STDOUT: define weak_odr void @"_COp:thunk:Default.eeb136a871718a6f.Core:C.Cpp"(ptr sret({}) %return) #2 !dbg !97 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_ZN1CC1Ev.carbon_thunk.(ptr %return), !dbg !99
 // CHECK:STDOUT:   ret void, !dbg !99
@@ -425,8 +425,8 @@ fn GetRefs() {
 // CHECK:STDOUT: declare void @llvm.lifetime.start.p0(ptr captures(none)) #4
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @"_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.a8c7f7a33fc0bb6a"(ptr sret({}) %return) #0 !dbg !100 {
-// CHECK:STDOUT:   call void @"_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp"(ptr %return), !dbg !103
+// CHECK:STDOUT: define linkonce_odr void @"_COp.3659b8277013746c:DefaultOrUnformed.Core.b626a7ea287cb118"(ptr sret({}) %return) #0 !dbg !100 {
+// CHECK:STDOUT:   call void @"_COp:thunk:Default.eeb136a871718a6f.Core:C.Cpp"(ptr %return), !dbg !103
 // CHECK:STDOUT:   ret void, !dbg !104
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -493,9 +493,9 @@ fn GetRefs() {
 // CHECK:STDOUT: !94 = !DILocation(line: 26, column: 23, scope: !77)
 // CHECK:STDOUT: !95 = !DILocation(line: 26, column: 3, scope: !77)
 // CHECK:STDOUT: !96 = !DILocation(line: 17, column: 1, scope: !77)
-// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.9a4a340144a698dd.Core:C.Cpp", scope: null, file: !75, line: 5, type: !29, spFlags: DISPFlagDefinition, unit: !76)
+// CHECK:STDOUT: !97 = distinct !DISubprogram(name: "Op", linkageName: "_COp:thunk:Default.eeb136a871718a6f.Core:C.Cpp", scope: null, file: !75, line: 5, type: !29, spFlags: DISPFlagDefinition, unit: !76)
 // CHECK:STDOUT: !99 = !DILocation(line: 5, column: 7, scope: !97)
-// CHECK:STDOUT: !100 = distinct !DISubprogram(name: "Op", linkageName: "_COp.0d029b32d1a7990d:DefaultOrUnformed.Core.a8c7f7a33fc0bb6a", scope: null, file: !4, line: 9, type: !29, spFlags: DISPFlagDefinition, unit: !76)
+// CHECK:STDOUT: !100 = distinct !DISubprogram(name: "Op", linkageName: "_COp.3659b8277013746c:DefaultOrUnformed.Core.b626a7ea287cb118", scope: null, file: !4, line: 9, type: !29, spFlags: DISPFlagDefinition, unit: !76)
 // CHECK:STDOUT: !103 = !DILocation(line: 9, column: 28, scope: !100)
 // CHECK:STDOUT: !104 = !DILocation(line: 9, column: 21, scope: !100)
 // CHECK:STDOUT: !105 = !{}

@@ -11,6 +11,7 @@
 #include "toolchain/check/period_self.h"
 #include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
+#include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/generic.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
@@ -21,7 +22,8 @@ namespace Carbon::Check {
 auto FacetTypeFromInterface(Context& context, SemIR::InterfaceId interface_id,
                             SemIR::SpecificId specific_id) -> SemIR::FacetType {
   auto declared_facet_type = SemIR::DeclaredFacetType{};
-  declared_facet_type.extend_constraints.push_back({interface_id, specific_id});
+  declared_facet_type.constraints.push_back(
+      SemIR::DeclaredFacetType::ExtendsInterface{{interface_id, specific_id}});
   declared_facet_type.Canonicalize();
   SemIR::DeclaredFacetTypeId declared_facet_type_id =
       context.declared_facet_types().Add(declared_facet_type);
@@ -34,8 +36,9 @@ auto FacetTypeFromNamedConstraint(Context& context,
                                   SemIR::SpecificId specific_id)
     -> SemIR::FacetType {
   auto declared_facet_type = SemIR::DeclaredFacetType{};
-  declared_facet_type.extend_named_constraints.push_back(
-      {named_constraint_id, specific_id});
+  declared_facet_type.constraints.push_back(
+      SemIR::DeclaredFacetType::ExtendsNamedConstraint{
+          {named_constraint_id, specific_id}});
   declared_facet_type.Canonicalize();
   SemIR::DeclaredFacetTypeId declared_facet_type_id =
       context.declared_facet_types().Add(declared_facet_type);
@@ -326,23 +329,31 @@ class SubstImplWitnessAccessCallbacks : public SubstInstCallbacks {
 
 auto ResolveFacetTypeRewriteConstraints(
     Context& context, SemIR::LocId loc_id,
-    llvm::SmallVector<SemIR::DeclaredFacetType::RewriteConstraint>& rewrites)
+    llvm::SmallVector<SemIR::DeclaredFacetType::Constraint>& constraints)
     -> bool {
-  if (rewrites.empty()) {
+  AccessRewriteValues rewrite_values;
+
+  bool has_rewrite = false;
+  for (auto& c : constraints) {
+    if (auto* rewrite = std::get_if<SemIR::DeclaredFacetType::Rewrite>(&c)) {
+      auto lhs_target =
+          context.insts().GetAs<SemIR::RewriteTarget>(rewrite->lhs_id);
+      rewrite_values.InsertNotRewritten(context, lhs_target, rewrite->rhs_id);
+      has_rewrite = true;
+    }
+  }
+  if (!has_rewrite) {
     return true;
   }
 
-  AccessRewriteValues rewrite_values;
+  for (auto& c : constraints) {
+    auto* rewrite = std::get_if<SemIR::DeclaredFacetType::Rewrite>(&c);
+    if (!rewrite) {
+      continue;
+    }
 
-  for (auto& constraint : rewrites) {
     auto lhs_target =
-        context.insts().GetAs<SemIR::RewriteTarget>(constraint.lhs_id);
-    rewrite_values.InsertNotRewritten(context, lhs_target, constraint.rhs_id);
-  }
-
-  for (auto& constraint : rewrites) {
-    auto lhs_target =
-        context.insts().GetAs<SemIR::RewriteTarget>(constraint.lhs_id);
+        context.insts().GetAs<SemIR::RewriteTarget>(rewrite->lhs_id);
     auto* lhs_rewrite_value = rewrite_values.FindRef(context, lhs_target);
     // Every LHS was added with InsertNotRewritten above.
     CARBON_CHECK(lhs_rewrite_value);
@@ -351,7 +362,7 @@ auto ResolveFacetTypeRewriteConstraints(
     auto replace_witness_callbacks =
         SubstImplWitnessAccessCallbacks(&context, loc_id, &rewrite_values);
     auto rhs_subst_inst_id =
-        SubstInst(context, constraint.rhs_id, replace_witness_callbacks);
+        SubstInst(context, rewrite->rhs_id, replace_witness_callbacks);
     if (rhs_subst_inst_id == SemIR::ErrorInst::InstId) {
       return false;
     }
@@ -368,24 +379,13 @@ auto ResolveFacetTypeRewriteConstraints(
                             "values {1} and {2}",
                             InstIdAsConstant, InstIdAsConstant,
                             InstIdAsConstant);
-          // Use inst id ordering as a simple proxy for source ordering, to
-          // try to name the values in the same order they appear in the facet
-          // type.
-          auto source_order1 =
-              lhs_rewrite_value->inst_id.index < constraint.rhs_id.index
-                  ? lhs_rewrite_value->inst_id
-                  : constraint.rhs_id;
-          auto source_order2 =
-              lhs_rewrite_value->inst_id.index >= constraint.rhs_id.index
-                  ? lhs_rewrite_value->inst_id
-                  : constraint.rhs_id;
           // TODO: It would be nice to note the places where the values are
           // assigned but rewrite constraint instructions are from canonical
           // constant values, and have no locations. We'd need to store a
           // location along with them in the rewrite constraints.
           context.emitter().Emit(loc_id, AssociatedConstantWithDifferentValues,
-                                 constraint.lhs_id, source_order1,
-                                 source_order2);
+                                 rewrite->lhs_id, lhs_rewrite_value->inst_id,
+                                 rewrite->rhs_id);
         }
         return false;
       }
@@ -395,28 +395,34 @@ auto ResolveFacetTypeRewriteConstraints(
                                      rhs_subst_inst_id);
   }
 
-  // Rebuild the `rewrites` vector with resolved values for the RHS. Drop any
-  // duplicate rewrites in the `rewrites` vector by walking through the
+  // Rebuild the `constraints` vector with resolved values for the RHS. Drop any
+  // duplicate rewrites in the `constraints` vector by walking through the
   // `rewrite_values` map and dropping the computed RHS value for each LHS the
   // first time we see it, and erasing the constraint from the vector if we see
   // the same LHS again.
-  size_t keep_size = rewrites.size();
-  for (size_t i = 0; i < keep_size;) {
-    auto& constraint = rewrites[i];
-
-    auto lhs_target =
-        context.insts().GetAs<SemIR::RewriteTarget>(constraint.lhs_id);
-    auto& rewrite_value = *rewrite_values.FindRef(context, lhs_target);
-    auto rhs_id = std::exchange(rewrite_value.inst_id, SemIR::InstId::None);
-    if (rhs_id == SemIR::InstId::None) {
-      std::swap(rewrites[i], rewrites[keep_size - 1]);
-      --keep_size;
-    } else {
-      rewrites[i].rhs_id = rhs_id;
-      ++i;
+  size_t keep_size = 0;
+  for (size_t i = 0; i < constraints.size(); ++i) {
+    if (auto* rewrite =
+            std::get_if<SemIR::DeclaredFacetType::Rewrite>(&constraints[i])) {
+      auto lhs_target =
+          context.insts().GetAs<SemIR::RewriteTarget>(rewrite->lhs_id);
+      auto& rewrite_value = *rewrite_values.FindRef(context, lhs_target);
+      auto rhs_id = std::exchange(rewrite_value.inst_id, SemIR::InstId::None);
+      if (rhs_id == SemIR::InstId::None) {
+        // This is a duplicate constraint. We will overwrite it, so don't
+        // include it in `keep_size`.
+        continue;
+      }
+      rewrite->rhs_id = rhs_id;
     }
+    if (keep_size < i) {
+      // We're overwriting removed elements. Shift things down past the last
+      // element we're keeping.
+      constraints[keep_size] = constraints[i];
+    }
+    ++keep_size;
   }
-  rewrites.erase(rewrites.begin() + keep_size, rewrites.end());
+  constraints.truncate(keep_size);
 
   return true;
 }

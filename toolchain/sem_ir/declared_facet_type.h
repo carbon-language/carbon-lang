@@ -11,6 +11,7 @@
 #include "common/hashing.h"
 #include "llvm/ADT/StringExtras.h"
 #include "toolchain/base/canonical_value_store.h"
+#include "toolchain/base/kind_switch.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/specific_interface.h"
 #include "toolchain/sem_ir/specific_named_constraint.h"
@@ -48,31 +49,32 @@ struct DeclaredFacetType : Printable<DeclaredFacetType> {
   static auto ExtendedOnly(const DeclaredFacetType& declared_facet_type)
       -> DeclaredFacetType;
 
-  // TODO: Need to switch to a processed, canonical form, that can support facet
-  // type equality as defined by
-  // https://github.com/carbon-language/carbon-lang/issues/2409.
-
-  // TODO: Replace these vectors with an array allocated in an
-  // `llvm::BumpPtrAllocator`.
-
-  // These are the required interfaces that are lookup contexts.
-  llvm::SmallVector<SpecificInterface> extend_constraints;
-  // These are the required interfaces that are not lookup contexts.
-  llvm::SmallVector<SpecificInterface> self_impls_constraints;
-
-  // These name constraints add interfaces as lookup contexts, if they are
-  // extended in the named constraint.
-  llvm::SmallVector<SpecificNamedConstraint> extend_named_constraints;
-  // These name constraints don't add interfaces as lookup contexts.
-  llvm::SmallVector<SpecificNamedConstraint> self_impls_named_constraints;
-
+  struct ExtendsInterface {
+    SpecificInterface specific_interface;
+    friend auto operator==(const ExtendsInterface& lhs,
+                           const ExtendsInterface& rhs) -> bool = default;
+  };
+  struct ImplsInterface {
+    SpecificInterface specific_interface;
+    friend auto operator==(const ImplsInterface& lhs, const ImplsInterface& rhs)
+        -> bool = default;
+  };
+  struct ExtendsNamedConstraint {
+    SpecificNamedConstraint specific_named_constraint;
+    friend auto operator==(const ExtendsNamedConstraint& lhs,
+                           const ExtendsNamedConstraint& rhs) -> bool = default;
+  };
+  struct ImplsNamedConstraint {
+    SpecificNamedConstraint specific_named_constraint;
+    friend auto operator==(const ImplsNamedConstraint& lhs,
+                           const ImplsNamedConstraint& rhs) -> bool = default;
+  };
   // Requirements on types other than the generic self.
   struct TypeImplsInterface {
     // A facet that is required to implement the interface. Must be a canonical
     // instruction to ensure comparison works correctly.
     InstId self_type;
     SpecificInterface specific_interface;
-
     friend auto operator==(const TypeImplsInterface& lhs,
                            const TypeImplsInterface& rhs) -> bool = default;
   };
@@ -81,36 +83,35 @@ struct DeclaredFacetType : Printable<DeclaredFacetType> {
     // instruction to ensure comparison works correctly.
     InstId self_type;
     SpecificNamedConstraint specific_named_constraint;
-
     friend auto operator==(const TypeImplsNamedConstraint& lhs,
                            const TypeImplsNamedConstraint& rhs)
         -> bool = default;
   };
-  llvm::SmallVector<TypeImplsInterface> type_impls_interfaces;
-  llvm::SmallVector<TypeImplsNamedConstraint> type_impls_named_constraints;
-
   // Rewrite constraints of the form `.T = U`.
   //
   // The InstIds here must be canonical instructions (which come from the
   // instruction in a constant value) in order to ensure comparison works
   // correctly.
-  struct RewriteConstraint {
+  struct Rewrite {
     InstId lhs_id;
     InstId rhs_id;
-
-    static const RewriteConstraint None;
-
-    friend auto operator==(const RewriteConstraint& lhs,
-                           const RewriteConstraint& rhs) -> bool = default;
+    friend auto operator==(const Rewrite& lhs, const Rewrite& rhs)
+        -> bool = default;
   };
-  llvm::SmallVector<RewriteConstraint> rewrite_constraints;
 
+  using Constraint =
+      std::variant<ExtendsInterface, ImplsInterface, ExtendsNamedConstraint,
+                   ImplsNamedConstraint, TypeImplsInterface,
+                   TypeImplsNamedConstraint, Rewrite>;
+
+  // TODO: Canonicalize `A & B` the same as `B & A`. See issue #2409.
+  llvm::SmallVector<Constraint> constraints;
   // TODO: Add same-type constraints.
   // TODO: Remove once all requirements are supported.
   bool other_requirements = false;
 
-  // Sorts and deduplicates constraints. Call after building the value, and then
-  // don't mutate this value afterwards.
+  // Deduplicates constraints. Call after building the value, and then don't
+  // mutate this value afterwards.
   auto Canonicalize() -> void;
 
   auto Print(llvm::raw_ostream& out) const -> void;
@@ -127,27 +128,70 @@ struct DeclaredFacetType : Printable<DeclaredFacetType> {
   // by the facet type. If true, `ExtendedOnly()` would be a no-op.
   auto IsExtendedOnly() const -> bool;
 
+  // Returns a range of all the constraints of type `ConstraintT`.
+  template <class ConstraintT>
+  auto Only() const -> auto {
+    auto filter = [](const DeclaredFacetType::Constraint& c) -> bool {
+      return std::holds_alternative<ConstraintT>(c);
+    };
+    auto map =
+        [](const DeclaredFacetType::Constraint& c) -> const ConstraintT& {
+      return std::get<ConstraintT>(c);
+    };
+    return llvm::map_range(llvm::make_filter_range(constraints, filter), map);
+  }
+
   friend auto operator==(const DeclaredFacetType& lhs,
                          const DeclaredFacetType& rhs) -> bool = default;
 };
-
-constexpr DeclaredFacetType::RewriteConstraint
-    DeclaredFacetType::RewriteConstraint::None = {.lhs_id = InstId::None,
-                                                  .rhs_id = InstId::None};
 
 using DeclaredFacetTypeStore =
     CanonicalValueStore<DeclaredFacetTypeId, DeclaredFacetType, Tag<CheckIRId>>;
 
 // See common/hashing.h.
+inline auto CarbonHashValue(const DeclaredFacetType::Constraint& value)
+    -> HashCode {
+  Hasher hasher;
+  hasher.HashRaw(value.index());
+  CARBON_KIND_SWITCH(value) {
+    case CARBON_KIND(DeclaredFacetType::ExtendsInterface i): {
+      hasher.HashRaw(i.specific_interface);
+      break;
+    }
+    case CARBON_KIND(DeclaredFacetType::ImplsInterface i): {
+      hasher.HashRaw(i.specific_interface);
+      break;
+    }
+    case CARBON_KIND(DeclaredFacetType::ExtendsNamedConstraint c): {
+      hasher.HashRaw(c.specific_named_constraint);
+      break;
+    }
+    case CARBON_KIND(DeclaredFacetType::ImplsNamedConstraint c): {
+      hasher.HashRaw(c.specific_named_constraint);
+      break;
+    }
+    case CARBON_KIND(DeclaredFacetType::TypeImplsInterface t): {
+      hasher.HashRaw(t.self_type);
+      hasher.HashRaw(t.specific_interface);
+      break;
+    }
+    case CARBON_KIND(DeclaredFacetType::TypeImplsNamedConstraint t): {
+      hasher.HashRaw(t.self_type);
+      hasher.HashRaw(t.specific_named_constraint);
+      break;
+    }
+    case CARBON_KIND(DeclaredFacetType::Rewrite r): {
+      hasher.HashRaw(r.lhs_id);
+      hasher.HashRaw(r.rhs_id);
+      break;
+    }
+  }
+  return static_cast<HashCode>(hasher);
+}
+
 inline auto CarbonHashValue(const DeclaredFacetType& value) -> HashCode {
   Hasher hasher;
-  hasher.HashArray(llvm::ArrayRef(value.extend_constraints));
-  hasher.HashArray(llvm::ArrayRef(value.self_impls_constraints));
-  hasher.HashArray(llvm::ArrayRef(value.extend_named_constraints));
-  hasher.HashArray(llvm::ArrayRef(value.self_impls_named_constraints));
-  hasher.HashArray(llvm::ArrayRef(value.rewrite_constraints));
-  hasher.HashArray(llvm::ArrayRef(value.type_impls_interfaces));
-  hasher.HashArray(llvm::ArrayRef(value.type_impls_named_constraints));
+  hasher.HashArray(llvm::ArrayRef(value.constraints));
   hasher.HashRaw(value.other_requirements);
   return static_cast<HashCode>(hasher);
 }

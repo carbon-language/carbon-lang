@@ -4,128 +4,15 @@
 
 #include "toolchain/sem_ir/declared_facet_type.h"
 
-#include <tuple>
-
+#include "common/set.h"
 #include "toolchain/base/canonical_value_store_impl.h"
+#include "toolchain/base/kind_switch.h"
 #include "toolchain/base/value_store_impl.h"
 #include "toolchain/sem_ir/file.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
 namespace Carbon::SemIR {
-
-template <typename T>
-using LessThanFn = llvm::function_ref<auto(const T&, const T&)->bool>;
-
-template <typename VecT>
-static auto SortAndDeduplicate(VecT& vec,
-                               LessThanFn<typename VecT::value_type> compare)
-    -> void {
-  llvm::sort(vec, compare);
-  vec.erase(llvm::unique(vec), vec.end());
-}
-
-// Canonically ordered by the numerical ids.
-static auto InterfaceLess(const SpecificInterface& lhs,
-                          const SpecificInterface& rhs) -> bool {
-  return std::tie(lhs.interface_id.index, lhs.specific_id.index) <
-         std::tie(rhs.interface_id.index, rhs.specific_id.index);
-}
-
-// Canonically ordered by the numerical ids.
-static auto RewriteLess(const DeclaredFacetType::RewriteConstraint& lhs,
-                        const DeclaredFacetType::RewriteConstraint& rhs)
-    -> bool {
-  return std::tie(lhs.lhs_id.index, lhs.rhs_id.index) <
-         std::tie(rhs.lhs_id.index, rhs.rhs_id.index);
-}
-
-// Canonically ordered by the numerical ids.
-static auto NamedConstraintLess(const SpecificNamedConstraint& lhs,
-                                const SpecificNamedConstraint& rhs) -> bool {
-  return std::tie(lhs.named_constraint_id.index, lhs.specific_id.index) <
-         std::tie(rhs.named_constraint_id.index, rhs.specific_id.index);
-}
-
-// Canonically ordered by the numerical ids.
-static auto TypeImplsInterfaceLess(
-    const DeclaredFacetType::TypeImplsInterface& lhs,
-    const DeclaredFacetType::TypeImplsInterface& rhs) -> bool {
-  return std::tie(lhs.self_type.index,
-                  lhs.specific_interface.interface_id.index,
-                  lhs.specific_interface.specific_id.index) <
-         std::tie(rhs.self_type.index,
-                  rhs.specific_interface.interface_id.index,
-                  rhs.specific_interface.specific_id.index);
-}
-
-// Canonically ordered by the numerical ids.
-static auto TypeImplsNamedConstraintLess(
-    const DeclaredFacetType::TypeImplsNamedConstraint& lhs,
-    const DeclaredFacetType::TypeImplsNamedConstraint& rhs) -> bool {
-  return std::tie(lhs.self_type.index,
-                  lhs.specific_named_constraint.named_constraint_id.index,
-                  lhs.specific_named_constraint.specific_id.index) <
-         std::tie(rhs.self_type.index,
-                  rhs.specific_named_constraint.named_constraint_id.index,
-                  rhs.specific_named_constraint.specific_id.index);
-}
-
-// Assuming both `a` and `b` are sorted and deduplicated, replaces `a` with `a -
-// b` as sets. Assumes there are few elements between them.
-template <typename VecT>
-static auto SubtractSorted(VecT& a, const VecT& b,
-                           LessThanFn<typename VecT::value_type> compare)
-    -> void {
-  using Iter = VecT::iterator;
-  Iter a_iter = a.begin();
-  Iter a_end = a.end();
-  using ConstIter = VecT::const_iterator;
-  ConstIter b_iter = b.begin();
-  ConstIter b_end = b.end();
-  // Advance the iterator pointing to the smaller element until we find a match.
-  while (a_iter != a_end && b_iter != b_end) {
-    if (compare(*a_iter, *b_iter)) {
-      ++a_iter;
-    } else if (compare(*b_iter, *a_iter)) {
-      ++b_iter;
-    } else {
-      break;
-    }
-  }
-  if (a_iter == a_end || b_iter == b_end) {
-    // Nothing to remove from `a`.
-    return;
-  }
-  // Found a match, switch to removing elements of `a`.
-  CARBON_DCHECK(*a_iter == *b_iter);
-  // We copy the elements we want to keep to `*a_new_end`, and skip the elements
-  // of `a` that match something in `b`.
-  Iter a_new_end = a_iter;
-  ++a_iter;
-  ++b_iter;
-  while (a_iter != a_end && b_iter != b_end) {
-    if (compare(*a_iter, *b_iter)) {
-      *a_new_end = *a_iter;
-      ++a_new_end;
-      ++a_iter;
-    } else if (compare(*b_iter, *a_iter)) {
-      ++b_iter;
-    } else {
-      CARBON_DCHECK(*a_iter == *b_iter);
-      ++a_iter;
-      ++b_iter;
-    }
-  }
-  // Keep the remaining elements of `a`, if any.
-  for (; a_iter != a_end; ++a_iter) {
-    *a_new_end = *a_iter;
-    ++a_new_end;
-  }
-  // Shrink `a` by the number of elements that we skipped since they matched
-  // something in `b`.
-  a.erase(a_new_end, a_end);
-}
 
 template <typename VecT>
 static auto CombineVectors(VecT& vec, const VecT& lhs, const VecT& rhs) {
@@ -138,22 +25,8 @@ auto DeclaredFacetType::Combine(const DeclaredFacetType& lhs,
                                 const DeclaredFacetType& rhs)
     -> DeclaredFacetType {
   DeclaredFacetType declared_facet_type;
-  CombineVectors(declared_facet_type.extend_constraints, lhs.extend_constraints,
-                 rhs.extend_constraints);
-  CombineVectors(declared_facet_type.self_impls_constraints,
-                 lhs.self_impls_constraints, rhs.self_impls_constraints);
-  CombineVectors(declared_facet_type.extend_named_constraints,
-                 lhs.extend_named_constraints, rhs.extend_named_constraints);
-  CombineVectors(declared_facet_type.self_impls_named_constraints,
-                 lhs.self_impls_named_constraints,
-                 rhs.self_impls_named_constraints);
-  CombineVectors(declared_facet_type.type_impls_interfaces,
-                 lhs.type_impls_interfaces, rhs.type_impls_interfaces);
-  CombineVectors(declared_facet_type.type_impls_named_constraints,
-                 lhs.type_impls_named_constraints,
-                 rhs.type_impls_named_constraints);
-  CombineVectors(declared_facet_type.rewrite_constraints,
-                 lhs.rewrite_constraints, rhs.rewrite_constraints);
+  CombineVectors(declared_facet_type.constraints, lhs.constraints,
+                 rhs.constraints);
   declared_facet_type.other_requirements =
       lhs.other_requirements || rhs.other_requirements;
   return declared_facet_type;
@@ -161,134 +34,153 @@ auto DeclaredFacetType::Combine(const DeclaredFacetType& lhs,
 
 auto DeclaredFacetType::ExtendedOnly(
     const DeclaredFacetType& declared_facet_type) -> DeclaredFacetType {
-  return {
-      .extend_constraints = declared_facet_type.extend_constraints,
-      .extend_named_constraints = declared_facet_type.extend_named_constraints};
+  llvm::SmallVector<Constraint> extended;
+  for (auto c : declared_facet_type.constraints) {
+    CARBON_KIND_SWITCH(c) {
+      case CARBON_KIND(ExtendsInterface i): {
+        extended.push_back(i);
+        break;
+      }
+      case CARBON_KIND(ExtendsNamedConstraint c): {
+        extended.push_back(c);
+        break;
+      }
+      default:
+        break;
+    }
+  }
+  return {.constraints = std::move(extended)};
 }
 
 auto DeclaredFacetType::TryAsSingleExtend() const
     -> std::optional<SingleExtendFacetType> {
-  if (!IsExtendedOnly()) {
-    return std::nullopt;
+  std::optional<SingleExtendFacetType> out;
+  if (other_requirements) {
+    return out;
   }
-  if (extend_constraints.size() == 1 && extend_named_constraints.empty()) {
-    return extend_constraints.front();
+  for (auto c : constraints) {
+    CARBON_KIND_SWITCH(c) {
+      case CARBON_KIND(ExtendsInterface i): {
+        if (out) {
+          return std::nullopt;
+        }
+        out = i.specific_interface;
+        break;
+      }
+      case CARBON_KIND(ExtendsNamedConstraint c): {
+        if (out) {
+          return std::nullopt;
+        }
+        out = c.specific_named_constraint;
+        break;
+      }
+      default:
+        out = {};
+        return out;
+    }
   }
-  if (extend_constraints.empty() && extend_named_constraints.size() == 1) {
-    return extend_named_constraints.front();
-  }
-  return std::nullopt;
+  return out;
 }
 
 auto DeclaredFacetType::IsExtendedOnly() const -> bool {
-  return self_impls_constraints.empty() &&
-         self_impls_named_constraints.empty() &&
-         type_impls_interfaces.empty() &&
-         type_impls_named_constraints.empty() && rewrite_constraints.empty() &&
-         !other_requirements;
+  for (auto c : constraints) {
+    if (!std::holds_alternative<ExtendsInterface>(c) &&
+        !std::holds_alternative<ExtendsNamedConstraint>(c)) {
+      return false;
+    }
+  }
+  return !other_requirements;
 }
 
 auto DeclaredFacetType::Canonicalize() -> void {
-  SortAndDeduplicate(extend_constraints, InterfaceLess);
-  SortAndDeduplicate(self_impls_constraints, InterfaceLess);
-  SubtractSorted(self_impls_constraints, extend_constraints, InterfaceLess);
-  SortAndDeduplicate(extend_named_constraints, NamedConstraintLess);
-  SortAndDeduplicate(self_impls_named_constraints, NamedConstraintLess);
-  SubtractSorted(self_impls_named_constraints, extend_named_constraints,
-                 NamedConstraintLess);
-  SortAndDeduplicate(type_impls_interfaces, TypeImplsInterfaceLess);
-  SortAndDeduplicate(type_impls_named_constraints,
-                     TypeImplsNamedConstraintLess);
-  SortAndDeduplicate(rewrite_constraints, RewriteLess);
+  // TODO: Canonicalize `A & B` the same as `B & A`. See issue #2409.
+
+  // Drop duplicate constraints.
+  Set<Constraint> seen;
+  size_t keep_size = 0;
+  for (size_t i = 0; i < constraints.size(); ++i) {
+    if (!seen.Insert(constraints[i]).is_inserted()) {
+      // This is a duplicate constraint. We will overwrite it, so don't
+      // include it in `keep_size`.
+      continue;
+    }
+    if (keep_size < i) {
+      // We're overwriting removed elements. Shift things down past the last
+      // element we're keeping.
+      constraints[keep_size] = constraints[i];
+    }
+    ++keep_size;
+  }
+  constraints.truncate(keep_size);
 }
 
 auto DeclaredFacetType::Print(llvm::raw_ostream& out) const -> void {
   out << "{";
   llvm::ListSeparator outer_sep;
 
-  if (!extend_constraints.empty()) {
-    out << outer_sep << "extends interface: [";
+  auto for_each = [&](auto&& constraints, llvm::StringRef label, auto func) {
+    bool first = true;
     llvm::ListSeparator sep;
-    for (auto req : extend_constraints) {
-      out << sep << req.interface_id;
-      if (req.specific_id.has_value()) {
-        out << "(" << req.specific_id << ")";
+    for (auto c : constraints) {
+      if (first) {
+        out << outer_sep << label << ": [";
+        first = false;
       }
+      func(c, sep);
     }
-    out << "]";
-  }
+    if (!first) {
+      out << "]";
+    }
+  };
 
-  if (!self_impls_constraints.empty()) {
-    out << outer_sep << "self impls interface: [";
-    llvm::ListSeparator sep;
-    for (auto req : self_impls_constraints) {
-      out << sep << req.interface_id;
-      if (req.specific_id.has_value()) {
-        out << "(" << req.specific_id << ")";
-      }
-    }
-    out << "]";
-  }
-
-  if (!extend_named_constraints.empty()) {
-    out << outer_sep << "extends named constraint: [";
-    llvm::ListSeparator sep;
-    for (auto extend : extend_named_constraints) {
-      out << sep << extend.named_constraint_id;
-      if (extend.specific_id.has_value()) {
-        out << "(" << extend.specific_id << ")";
-      }
-    }
-    out << "]";
-  }
-
-  if (!self_impls_named_constraints.empty()) {
-    out << outer_sep << "self impls named constraint: [";
-    llvm::ListSeparator sep;
-    for (auto self_impls : self_impls_named_constraints) {
-      out << sep << self_impls.named_constraint_id;
-      if (self_impls.specific_id.has_value()) {
-        out << "(" << self_impls.specific_id << ")";
-      }
-    }
-    out << "]";
-  }
-
-  if (!type_impls_interfaces.empty()) {
-    out << outer_sep << "type impls interface: [";
-    llvm::ListSeparator sep;
-    for (const auto& type_impls : type_impls_interfaces) {
-      out << sep << type_impls.self_type;
-      out << " impls " << type_impls.specific_interface.interface_id;
-      if (type_impls.specific_interface.specific_id.has_value()) {
-        out << "(" << type_impls.specific_interface.specific_id << ")";
-      }
-    }
-    out << "]";
-  }
-
-  if (!type_impls_named_constraints.empty()) {
-    out << outer_sep << "type impls constraint: [";
-    llvm::ListSeparator sep;
-    for (const auto& type_impls : type_impls_named_constraints) {
-      out << sep << type_impls.self_type;
-      out << " impls "
-          << type_impls.specific_named_constraint.named_constraint_id;
-      if (type_impls.specific_named_constraint.specific_id.has_value()) {
-        out << "(" << type_impls.specific_named_constraint.specific_id << ")";
-      }
-    }
-    out << "]";
-  }
-
-  if (!rewrite_constraints.empty()) {
-    out << outer_sep << "rewrites: {";
-    llvm::ListSeparator sep;
-    for (auto req : rewrite_constraints) {
-      out << sep << req.lhs_id << ": " << req.rhs_id;
-    }
-    out << "}";
-  }
+  for_each(Only<ExtendsInterface>(), "extends interface",
+           [&](auto i, llvm::ListSeparator& sep) -> void {
+             out << sep << i.specific_interface.interface_id;
+             if (i.specific_interface.specific_id.has_value()) {
+               out << "(" << i.specific_interface.specific_id << ")";
+             }
+           });
+  for_each(Only<ImplsInterface>(), "self impls interface",
+           [&](auto i, llvm::ListSeparator& sep) {
+             out << sep << i.specific_interface.interface_id;
+             if (i.specific_interface.specific_id.has_value()) {
+               out << "(" << i.specific_interface.specific_id << ")";
+             }
+           });
+  for_each(Only<ExtendsNamedConstraint>(), "extends named constraint",
+           [&](auto c, llvm::ListSeparator& sep) {
+             out << sep << c.specific_named_constraint.named_constraint_id;
+             if (c.specific_named_constraint.specific_id.has_value()) {
+               out << "(" << c.specific_named_constraint.specific_id << ")";
+             }
+           });
+  for_each(Only<ImplsNamedConstraint>(), "self impls named constraint",
+           [&](auto c, llvm::ListSeparator& sep) {
+             out << sep << c.specific_named_constraint.named_constraint_id;
+             if (c.specific_named_constraint.specific_id.has_value()) {
+               out << "(" << c.specific_named_constraint.specific_id << ")";
+             }
+           });
+  for_each(Only<TypeImplsInterface>(), "type impls interface",
+           [&](auto t, llvm::ListSeparator& sep) {
+             out << sep << t.self_type;
+             out << " impls " << t.specific_interface.interface_id;
+             if (t.specific_interface.specific_id.has_value()) {
+               out << "(" << t.specific_interface.specific_id << ")";
+             }
+           });
+  for_each(Only<TypeImplsNamedConstraint>(), "type impls named constraint",
+           [&](auto t, llvm::ListSeparator& sep) {
+             out << sep << t.self_type;
+             out << " impls "
+                 << t.specific_named_constraint.named_constraint_id;
+             if (t.specific_named_constraint.specific_id.has_value()) {
+               out << "(" << t.specific_named_constraint.specific_id << ")";
+             }
+           });
+  for_each(Only<Rewrite>(), "rewrites", [&](auto r, llvm::ListSeparator& sep) {
+    out << sep << r.lhs_id << ": " << r.rhs_id;
+  });
 
   if (other_requirements) {
     out << outer_sep << "TODO requirements: true";

@@ -139,7 +139,7 @@ fn F() {
   G({} as C);
 }
 
-// --- compare_equal.carbon
+// --- fail_todo_compare_equal.carbon
 library "[[@TEST_NAME]]";
 
 class WrapType(T: type) {}
@@ -150,14 +150,65 @@ interface I;
 interface J;
 interface K(T: type);
 
+// TODO: Determine the exact canonicalization rules in #2409 and update
+// and/or split this test to verify them.
+
 fn TestIncomplete() {
   AssertSame(Type(I), Type(I & I));
   AssertSame(Type(I), Type(I & I & I));
+  // CHECK:STDERR:        ╭─┤ fail_todo_compare_equal.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn AssertSame[T: type](unused a: WrapType(T), unused b: WrapType(T)) {}
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AssertSame(Type(I & J), Type(J & I));
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: inconsistent deductions for value of generic parameter `T`
+  // CHECK:STDERR:        ·              ┃        [DeductionInconsistent]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssertSame(Type(I & J), Type(J & I));
   AssertSame(Type(I & J), Type(I & I & J));
   AssertSame(Type(I & J), Type(I & J & I));
+  // CHECK:STDERR:        ╭─┤ fail_todo_compare_equal.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn AssertSame[T: type](unused a: WrapType(T), unused b: WrapType(T)) {}
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AssertSame(Type(I & J), Type(J & I & I));
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: inconsistent deductions for value of generic parameter `T`
+  // CHECK:STDERR:        ·              ┃        [DeductionInconsistent]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssertSame(Type(I & J), Type(J & I & I));
+  // CHECK:STDERR:        ╭─┤ fail_todo_compare_equal.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn AssertSame[T: type](unused a: WrapType(T), unused b: WrapType(T)) {}
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AssertSame(Type(I & K({})), Type(K({}) & I));
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: inconsistent deductions for value of generic parameter `T`
+  // CHECK:STDERR:        ·              ┃        [DeductionInconsistent]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssertSame(Type(I & K({})), Type(K({}) & I));
+  // CHECK:STDERR:        ╭─┤ fail_todo_compare_equal.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn AssertSame[T: type](unused a: WrapType(T), unused b: WrapType(T)) {}
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AssertSame(Type(I & K({}) & K(())), Type(K(()) & K({}) & I));
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: inconsistent deductions for value of generic parameter `T`
+  // CHECK:STDERR:        ·              ┃        [DeductionInconsistent]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssertSame(Type(I & K({}) & K(())), Type(K(()) & K({}) & I));
 }
 
@@ -168,11 +219,59 @@ interface K(T: type) {}
 fn TestComplete() {
   AssertSame(Type(I), Type(I & I));
   AssertSame(Type(I), Type(I & I & I));
+  // CHECK:STDERR:        ╭─┤ fail_todo_compare_equal.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn AssertSame[T: type](unused a: WrapType(T), unused b: WrapType(T)) {}
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AssertSame(Type(I & J), Type(J & I));
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: inconsistent deductions for value of generic parameter `T`
+  // CHECK:STDERR:        ·              ┃        [DeductionInconsistent]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssertSame(Type(I & J), Type(J & I));
   AssertSame(Type(I & J), Type(I & I & J));
   AssertSame(Type(I & J), Type(I & J & I));
+  // CHECK:STDERR:        ╭─┤ fail_todo_compare_equal.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn AssertSame[T: type](unused a: WrapType(T), unused b: WrapType(T)) {}
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AssertSame(Type(I & J), Type(J & I & I));
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: inconsistent deductions for value of generic parameter `T`
+  // CHECK:STDERR:        ·              ┃        [DeductionInconsistent]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssertSame(Type(I & J), Type(J & I & I));
+  // CHECK:STDERR:        ╭─┤ fail_todo_compare_equal.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn AssertSame[T: type](unused a: WrapType(T), unused b: WrapType(T)) {}
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AssertSame(Type(I & K({})), Type(K({}) & I));
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: inconsistent deductions for value of generic parameter `T`
+  // CHECK:STDERR:        ·              ┃        [DeductionInconsistent]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssertSame(Type(I & K({})), Type(K({}) & I));
+  // CHECK:STDERR:        ╭─┤ fail_todo_compare_equal.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        │ fn AssertSame[T: type](unused a: WrapType(T), unused b: WrapType(T)) {}
+  // CHECK:STDERR:        ·    ─────┬────
+  // CHECK:STDERR:        ·         ╰──┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·            │ [DeductionGenericHere]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   AssertSame(Type(I & K({}) & K(())), Type(K(()) & K({}) & I));
+  // CHECK:STDERR:        ·   ━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: inconsistent deductions for value of generic parameter `T`
+  // CHECK:STDERR:        ·              ┃        [DeductionInconsistent]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   AssertSame(Type(I & K({}) & K(())), Type(K(()) & K({}) & I));
 }
 
