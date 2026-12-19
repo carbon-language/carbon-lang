@@ -71,10 +71,10 @@ auto StartDiagnoseMissingImplForType(Context& context,
                                      SemIR::InstId operand_id)
     -> DiagnosticBuilder {
   CARBON_DIAGNOSTIC(MissingImplForType, Error,
-                    "type {1} does not implement interface {0}", SemIR::TypeId,
+                    "type {0} does not implement interface {1}", TypeOfInstId,
                     SemIR::TypeId);
-  return context.emitter().Build(loc_id, MissingImplForType, interface_type_id,
-                                 context.insts().Get(operand_id).type_id());
+  return context.emitter().Build(loc_id, MissingImplForType, operand_id,
+                                 interface_type_id);
 }
 
 auto BuildUnaryOperator(Context& context, SemIR::LocId loc_id, Operator op,

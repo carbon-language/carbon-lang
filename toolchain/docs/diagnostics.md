@@ -253,7 +253,8 @@ In the list below, `label` means either:
     these, but not about one declared in a header.
 -   Every label is exercised by a `file_test`, which is what `coverage_test`
     does for kinds. `UNCOVERED_LABELS` is the exemption list, and an entry that
-    gains a test has to come back out of it.
+    gains a test has to come back out of it. A label with no text is never
+    named in output, so it goes on that list too.
 -   Every name a test matches on is a kind or a label that exists, so renaming
     one doesn't leave a test matching nothing.
 
@@ -307,8 +308,8 @@ attaches:
     is about some other part of the declaration is attached to that part: the
     parameter list for `previously declared with parameter count of 2`, the
     modifiers for ``previously declared with `extern library` here``, and the
-    pattern for `initializing this variable`, whose type is what the text is
-    about.
+    pattern for `initializing this variable`, since the declared type that the
+    failure is usually about is written there.
 
 -   Where the right range isn't reachable, attach the closest one that is and
     leave a TODO saying which range it should be and what would make it
@@ -334,12 +335,14 @@ attaches:
 
     With the operands labeled, the message is located at what remains of the
     expression. For an infix operator that is the operator itself, which
-    `LocIdForDiagnostics::TokenOnly` names since the parse node is the operator
-    token. For `a[i]` the parse node names the closing bracket, so the message
-    is located at the index, the operand the object failed to accept, and only
-    the object gets a label. For `x as T` it is located at the operator and the
-    type, `LocIdForDiagnostics::OperatorAndRhs`, and `x` gets a label with its
-    type.
+    `LocIdForDiagnostics::TokenOnly` names since the parse node's token is the
+    operator. For `a[i]` the parse node's token is the closing bracket, so the
+    message is located at the index, the operand the object failed to accept,
+    and only the object gets a label. For `x as T` it is located at the
+    operator and the type, `LocIdForDiagnostics::OperatorAndRhs`, and `x` gets
+    a label with its type. When `x` is a type converted to a facet type, the
+    message names `x` itself, so the label is attached only when `x` is a facet
+    with constraints.
 
 -   Locate the message at the syntax that required the `impl`. Which interface
     a piece of syntax needs is a language rule the reader may not know, and the
@@ -366,9 +369,9 @@ attaches:
     location needs no label.
 
 Some ranges cannot be attached at all, and the reason is worth knowing before
-trying. A label can only be attached to source that the code emitting the
-diagnostic can still locate, and several layers discard that location before
-then:
+trying. A label can only be attached to source that exists and that the code
+emitting the diagnostic can still locate, and several layers discard that
+location before then:
 
 -   **Desugaring drops where each operand was written.** An operator becomes a
     call whose arguments are conversion insts created at the operator's
@@ -380,16 +383,17 @@ then:
     `ConversionFailure` by holding the expression it was given. Closing it
     properly means the desugaring recording where each operand was written.
 
--   **Some scopes have no declaration.** `extend impl` and `impl as` outside a
-    class are only ever reached from a namespace -- the file or package -- or
-    from a scope with no instruction, so there is no declaration of the scope
-    they ended up in to attach a label to.
+-   **Some scopes have no declaration.** The file scope's package namespace is
+    implicit, so a declaration at file scope has no enclosing declaration to
+    attach a label to. A code block has no scope instruction, but a declaration
+    in one is still written in its function, which
+    `ScopeStack::PeekInnermostInstId` finds.
 
-Where that is the case, attach no label and leave a TODO saying which range it
-should be and what would make it available. A label whose location names a file
-but no line refers to no source, which is worse than the message alone.
-`check-toolchain-diagnostics` fails a label no testdata reaches, which is how to
-find one whose location never resolves.
+Where a range exists but can't be reached, attach no label and leave a TODO
+saying which range it should be and what would make it available. A label whose
+location names a file but no line refers to no source, which is worse than the
+message alone. `check-toolchain-diagnostics` fails a label no testdata reaches,
+which is how to find one whose location never resolves.
 
 The obvious source being a dead end is not the same as no source existing, and
 it is worth one more look before writing the TODO. Deduction's inputs are

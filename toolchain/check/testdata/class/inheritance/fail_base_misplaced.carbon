@@ -52,3 +52,9 @@ class C {
     extend base: B;
   }
 }
+
+fn G() {
+  if (true) {
+    extend base: B;
+  }
+}

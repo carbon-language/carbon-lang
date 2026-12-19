@@ -22,4 +22,14 @@ auto TryAsClassScope(Context& context, SemIR::NameScopeId scope_id)
   return {{.class_decl = *class_decl, .name_scope = &scope}};
 }
 
+auto AttachEnclosingScopeLabel(Context& context, DiagnosticBuilder& builder)
+    -> void {
+  auto scope_inst_id = context.scope_stack().PeekInnermostInstId();
+  if (!scope_inst_id.has_value()) {
+    return;
+  }
+  CARBON_DIAGNOSTIC_LABEL(EnclosingScope, "appears in this definition");
+  AttachScopeLabel(context, builder, scope_inst_id, EnclosingScope);
+}
+
 }  // namespace Carbon::Check

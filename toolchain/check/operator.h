@@ -19,19 +19,6 @@ struct Operator {
   CoreIdentifier op_name = CoreIdentifier::Op;
 };
 
-// Labels the operand `inst_id` with its type, using `label`. An operand whose
-// type is an error is not labeled: the diagnostic is downstream of one already
-// reported, and `<error>` in a label adds nothing.
-inline auto AttachOperandType(Context& context, DiagnosticBuilder& builder,
-                              SemIR::InstId inst_id,
-                              const Diagnostics::LabelBase<TypeOfInstId>& label)
-    -> void {
-  if (inst_id.has_value() &&
-      context.insts().Get(inst_id).type_id() != SemIR::ErrorInst::TypeId) {
-    builder.Attach(inst_id, label, inst_id);
-  }
-}
-
 // Builds the diagnostic for an operator whose operand `operand_id` has a type
 // that doesn't implement the operator's interface `interface_type_id`, located
 // at `loc_id`, such as the operator token. The syntax there shows which

@@ -133,6 +133,9 @@ fn F(x: ()) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   x as I;
+  x unsafe as I;
+  x as type;
+  x unsafe as type;
 }
 
 // --- fail_facet_to_facet.carbon

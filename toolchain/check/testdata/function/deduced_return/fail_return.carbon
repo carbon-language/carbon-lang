@@ -17,6 +17,18 @@ fn F(b: bool) -> auto {
   if (b) {
     return 1 as i32;
   }
+  return true;
+}
+
+// --- fail_mismatch_returned_var.carbon
+
+library "[[@TEST_NAME]]";
+
+fn F(b: bool) -> auto {
+  if (b) {
+    returned var x: i32 = 1;
+    return var;
+  }
   // CHECK:STDERR:        ╭─┤ fail_mismatch.carbon:[[@LINE+13]]:10
   // CHECK:STDERR:        │     return 1 as i32;
   // CHECK:STDERR:        ·            ────┬───

@@ -602,11 +602,9 @@ fn F[W: A, X: I(W)](x: X) {
   x.TakesT(v);
 }
 
-// --- fail_wrong_scope_code_block.carbon
+// --- fail_todo_code_block.carbon
 library "[[@TEST_NAME]]";
 
-// A code block's scope has no instruction, so no label is attached to an
-// enclosing declaration.
 fn F[T: type, U: type]() {
   if (true) {
     // CHECK:STDERR:        ╭─┤ fail_wrong_scope_code_block.carbon:[[@LINE+7]]:5

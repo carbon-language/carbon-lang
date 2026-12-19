@@ -154,6 +154,14 @@ class ScopeStack {
     return Peek(1).scope_inst_id;
   }
 
+  // Returns the instruction associated with the innermost scope that has one,
+  // or `None` if no scope does. Scopes from `PushForDeclName` and
+  // `PushForSameRegion` have no instruction, so outside a qualified declaration
+  // name this is the entity the current code is written in, such as the
+  // function enclosing a block. Within one, it is the last qualifier, such as
+  // `C` while checking `C.N`.
+  auto PeekInnermostInstId() const -> SemIR::InstId;
+
   // Returns the specific associated with the innermost enclosing scope that is
   // associated with a specific. This will generally be the self specific of the
   // innermost enclosing generic, as there is no way to enter any other specific

@@ -10,6 +10,7 @@
 #include "toolchain/check/inst.h"
 #include "toolchain/check/modifiers.h"
 #include "toolchain/check/name_lookup.h"
+#include "toolchain/check/name_scope.h"
 #include "toolchain/check/period_self.h"
 #include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
@@ -46,14 +47,7 @@ auto HandleParseNode(Context& context, Parse::RequireIntroducerId node_id)
         RequireInWrongScope, Error,
         "`require` can only be used in an `interface` or `constraint`");
     auto diag = context.emitter().Build(node_id, RequireInWrongScope);
-    // Only attach a label when the enclosing scope has an explicit definition.
-    // The file scope's package namespace has no location.
-    if (context.insts().GetCanonicalLocId(scope_inst_id).has_value()) {
-      CARBON_DIAGNOSTIC_LABEL(RequireEnclosingScope,
-                              "appears in this definition");
-      diag.Attach(LocIdForDiagnostics::DeclaredName(scope_inst_id),
-                  RequireEnclosingScope);
-    }
+    AttachEnclosingScopeLabel(context, diag);
     diag.Emit();
     scope_inst_id = SemIR::ErrorInst::InstId;
   }
@@ -107,8 +101,8 @@ auto HandleParseNode(Context& context, Parse::RequireTypeImplsId node_id)
       auto builder = context.emitter().Build(
           self_node_id, RequireImplsExtendWithExplicitSelf);
       if (introducer.modifier_node_id(ModifierOrder::Extend).has_value()) {
-        CARBON_DIAGNOSTIC_LABEL(RequireImplsExtendHere,
-                                "`extend` supplies the type here");
+        // The message names `extend`, so its label has no text.
+        CARBON_DIAGNOSTIC_LABEL(RequireImplsExtendHere, "");
         builder.Attach(introducer.modifier_node_id(ModifierOrder::Extend),
                        RequireImplsExtendHere);
       }

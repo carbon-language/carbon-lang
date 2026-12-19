@@ -28,6 +28,7 @@ interface J {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F() -> U;
+  fn G(x: U);
 }
 
 // --- alias_to_different_interface_with_requires.carbon

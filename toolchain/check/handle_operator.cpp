@@ -22,8 +22,8 @@ namespace Carbon::Check {
 static auto HandleUnaryOperator(Context& context, Parse::AnyExprId expr_node_id,
                                 CoreIdentifier interface_name) -> bool {
   auto operand_id = context.node_stack().PopExpr();
-  // The parse node is the operator token, so `TokenOnly` locates the message at
-  // the operator alone.
+  // The parse node's token is the operator, so `TokenOnly` locates the message
+  // at the operator alone.
   auto diagnose_missing_impl = [&](SemIR::TypeId interface_type_id) {
     return StartDiagnoseMissingImplForType(
         context, LocIdForDiagnostics::TokenOnly(expr_node_id),
@@ -49,9 +49,9 @@ static auto HandleBinaryOperator(Context& context,
   // this function for it.
   SemIR::InstId args[] = {
       context.types().GetTypeInstId(context.insts().Get(rhs_id).type_id())};
-  // The parse node is the operator token, so `TokenOnly` locates the message at
-  // the operator alone. The labels on the operands say which operand has which
-  // of the types the message names.
+  // The parse node's token is the operator, so `TokenOnly` locates the message
+  // at the operator alone. The labels on the operands say which operand has
+  // which of the types the message names.
   auto diagnose_missing_impl = [&](SemIR::TypeId interface_type_id) {
     CARBON_DIAGNOSTIC_LABEL(BinaryOperatorLhsType, "left operand has type {0}",
                             TypeOfInstId);
@@ -60,8 +60,8 @@ static auto HandleBinaryOperator(Context& context,
     auto builder = StartDiagnoseMissingImplForType(
         context, LocIdForDiagnostics::TokenOnly(expr_node_id),
         interface_type_id, lhs_id);
-    AttachOperandType(context, builder, lhs_id, BinaryOperatorLhsType);
-    AttachOperandType(context, builder, rhs_id, BinaryOperatorRhsType);
+    builder.Attach(lhs_id, BinaryOperatorLhsType, lhs_id);
+    builder.Attach(rhs_id, BinaryOperatorRhsType, rhs_id);
     return builder;
   };
   auto result_id = BuildBinaryOperator(context, expr_node_id,

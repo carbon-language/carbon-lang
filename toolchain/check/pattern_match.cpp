@@ -837,9 +837,8 @@ auto MatchContext::DoPreWork(State state, SemIR::TuplePattern tuple_pattern,
         context_.inst_blocks().Get(scrutinee_literal->elements_id);
     if (subscrutinee_ids.size() != subpattern_ids.size()) {
       CARBON_DIAGNOSTIC(TuplePatternSizeDoesntMatchLiteral, Error,
-                        "tuple pattern expects {0} element{0:s}, but tuple "
-                        "literal has {1}",
-                        Diagnostics::IntAsSelect, Diagnostics::IntAsSelect);
+                        "tuple pattern expects {0} element{0:s}",
+                        Diagnostics::IntAsSelect);
       // The message is located at the pattern, so attach a label to the literal
       // with its element count.
       CARBON_DIAGNOSTIC_LABEL(TupleLiteralElementCount,
@@ -847,7 +846,7 @@ auto MatchContext::DoPreWork(State state, SemIR::TuplePattern tuple_pattern,
                               Diagnostics::IntAsSelect);
       context_.emitter()
           .Build(entry.pattern_id, TuplePatternSizeDoesntMatchLiteral,
-                 subpattern_ids.size(), subscrutinee_ids.size())
+                 subpattern_ids.size())
           .Attach(scrutinee_id, TupleLiteralElementCount,
                   subscrutinee_ids.size())
           .Emit();

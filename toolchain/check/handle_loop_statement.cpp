@@ -184,8 +184,6 @@ auto HandleParseNode(Context& context, Parse::ForHeaderId node_id) -> bool {
   // extended to cover the loop body.
   range_id = ConvertToValueOrRefExpr(context, range_id);
 
-  // Locate the message at the range, which is what has to be iterable.
-  //
   // TODO: Locate the message at the `for` keyword, which is what requires
   // `Core.Iterate`, and attach a label with its type to the range, as the
   // binary operators do. That needs the location of the `for` token, which no

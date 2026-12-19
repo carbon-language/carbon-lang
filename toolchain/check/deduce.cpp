@@ -541,11 +541,11 @@ auto DeductionContext::CheckDeductionIsComplete() -> bool {
         CARBON_DIAGNOSTIC(DeductionIncomplete, Error,
                           "cannot deduce value for generic parameter `{0}`",
                           SemIR::NameId);
-        CARBON_DIAGNOSTIC_LABEL(DeductionIncompleteParam,
-                                "no value was deduced for this parameter");
+        CARBON_DIAGNOSTIC_LABEL(DeductionIncompleteParam, "declared here");
         auto diag =
             context().emitter().Build(loc_id_, DeductionIncomplete, name_id);
-        diag.Attach(SemIR::LocId(binding_id), DeductionIncompleteParam);
+        diag.Attach(LocIdForDiagnostics::DeclaredName(binding_id),
+                    DeductionIncompleteParam);
         NoteGenericHere(context(), generic_id_, diag);
         diag.Emit();
       }

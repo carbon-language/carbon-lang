@@ -10,6 +10,7 @@
 #include "toolchain/check/modifiers.h"
 #include "toolchain/check/name_component.h"
 #include "toolchain/check/name_lookup.h"
+#include "toolchain/check/name_scope.h"
 #include "toolchain/check/type.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
@@ -103,15 +104,12 @@ auto HandleParseNode(Context& context, Parse::NamespaceId node_id) -> bool {
                         "`namespace` declaration not at top level");
       auto builder =
           context.emitter().Build(node_id, NamespaceDeclNotAtTopLevel);
-      if (name_context.parent_scope_id.has_value()) {
-        auto scope_inst_id =
-            context.name_scopes().Get(name_context.parent_scope_id).inst_id();
-        if (scope_inst_id.has_value()) {
-          CARBON_DIAGNOSTIC_LABEL(NamespaceEnclosingScope,
-                                  "appears in this definition");
-          builder.Attach(LocIdForDiagnostics::DeclaredName(scope_inst_id),
-                         NamespaceEnclosingScope);
-        }
+      // TODO: Attach a label to the definition that a qualified name such as
+      // `C.N` is written in. The qualifier pushes its own scope, `C`, so that
+      // needs the innermost scope with an instruction at or below the name's
+      // `initial_scope_index`.
+      if (!name_context.has_qualifiers) {
+        AttachEnclosingScopeLabel(context, builder);
       }
       builder.Emit();
     }

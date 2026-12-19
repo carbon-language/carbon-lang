@@ -89,8 +89,9 @@ class Emitter {
     // literal that is missing its terminator. See `Message::ranges`.
     auto ExtraRange(LocT loc) -> Builder&;
 
-    // Returns whether the message is located at `loc`, so that a scope can
-    // avoid attaching a label to the message's own location.
+    // Returns whether the message is located exactly at `loc`. A context scope
+    // uses this to decide whether its label applies, such as skipping a label
+    // at the message's own location.
     auto IsLocatedAt(LocT loc) -> bool;
 
     // Emits the built diagnostic and its attached labels.

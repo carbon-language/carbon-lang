@@ -464,12 +464,13 @@ static auto LookupMemberNameInScope(Context& context, SemIR::LocId loc_id,
   return member_id;
 }
 
-// Returns where to label the member name of the member access at `loc_id`, to
-// say why `builder`, a diagnostic emitted while converting the access's base
-// `base_id`, converted it; or `None` when no label applies. Only a diagnostic
-// located at the base is about that conversion. The base of `p->m` is the
-// implicit dereference, located at the whole access, which already covers the
-// member name. An access that an operator desugars to has no member name.
+// Returns the location of the member name of the member access at `loc_id`, for
+// a label on `builder` saying why the access converted its base `base_id`, or
+// `None` when no label applies. `builder` is a diagnostic emitted during that
+// conversion, and only one located at the base is about it. The base of `p->m`
+// is the implicit dereference, located at the whole access, which already
+// covers the member name. An access that an operator desugars to has no member
+// name.
 static auto GetMemberNameLabelLoc(Context& context, DiagnosticBuilder& builder,
                                   SemIR::LocId loc_id, SemIR::InstId base_id)
     -> SemIR::LocId {
@@ -532,8 +533,10 @@ static auto PerformInstanceBinding(Context& context, SemIR::LocId loc_id,
     auto element_class_type_id =
         GetQualifiedType(context, class_type_id, qualifiers);
     {
-      // TODO: When the member is found through `extend adapt`, consider
-      // attaching a label to that declaration.
+      // TODO: When the member is found through `extend adapt`, also attach a
+      // label to that declaration, which is why the member's class differs
+      // from the base's type. That needs `LookupResult` to record the `extend`
+      // declaration that lookup went through.
       auto label_member = [&](DiagnosticBuilder& builder) {
         CARBON_DIAGNOSTIC_LABEL(AccessingMemberOfType,
                                 "in order to access a member of type {0}",
@@ -1025,6 +1028,10 @@ auto PerformCompoundMemberAccess(Context& context, SemIR::LocId loc_id,
       splice_inst_id.has_value()) {
     // TODO: CHECK-fail if diagnose is false. The caller shouldn't be asking us
     // to check whether a template-dependent compound member access is valid.
+    // TODO: The action doesn't keep `missing_impl_diagnostic`, so a missing
+    // impl for a template-dependent operator is diagnosed at instantiation as
+    // a failed member access. Keep the diagnoser's location and labels once an
+    // action can carry them.
     return splice_inst_id;
   }
   return PerformCompoundMemberAccessAction(context, loc_id, base_id,

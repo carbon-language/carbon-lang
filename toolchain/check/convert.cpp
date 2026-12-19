@@ -800,12 +800,13 @@ static auto ConvertPartialInitializerToNonPartial(
 }
 
 // Returns the location of the name of field `index` of the struct literal at
-// `literal_loc_id`, or `None` when that isn't a struct literal in this file.
-// SemIR doesn't record where a field's name was written, so this reads the
-// parse tree.
+// `literal_loc_id`, or `None` when that isn't a struct literal in this file
+// whose field `index` is named `name_id`. SemIR doesn't record where a field's
+// name was written, so this reads the parse tree.
 static auto GetStructLiteralFieldNameLoc(Context& context,
                                          SemIR::LocId literal_loc_id,
-                                         size_t index) -> SemIR::LocId {
+                                         size_t index, SemIR::NameId name_id)
+    -> SemIR::LocId {
   if (literal_loc_id.kind() != SemIR::LocId::Kind::NodeId) {
     return SemIR::LocId::None;
   }
@@ -820,6 +821,16 @@ static auto GetStructLiteralFieldNameLoc(Context& context,
   }
   auto designator = tree.Extract(field->designator);
   if (!designator) {
+    return SemIR::LocId::None;
+  }
+  // A field's name is an identifier or `base`.
+  auto written_name_id = SemIR::NameId::Base;
+  if (auto identifier = tree.ExtractAs<Parse::IdentifierNameNotBeforeSignature>(
+          designator->name)) {
+    written_name_id = SemIR::NameId::ForIdentifier(
+        context.tokens().GetIdentifier(identifier->token));
+  }
+  if (written_name_id != name_id) {
     return SemIR::LocId::None;
   }
   return SemIR::LocId(designator->name);
@@ -881,8 +892,8 @@ static auto ConvertStructToStructOrClass(
                             TypeOfInstId, SemIR::TypeId, SemIR::NameId);
           auto builder = [&] {
             if (literal.elems_id.has_value()) {
-              auto field_loc_id =
-                  GetStructLiteralFieldNameLoc(context, value_loc_id, i);
+              auto field_loc_id = GetStructLiteralFieldNameLoc(
+                  context, value_loc_id, i, field.name_id);
               if (!field_loc_id.has_value()) {
                 field_loc_id = GetInstLocationOrFallback(
                     context, context.inst_blocks().Get(literal.elems_id)[i],
@@ -1019,10 +1030,10 @@ static auto ConvertStructToStructOrClass(
               dest_field.name_id);
           if (auto field_decl_id = get_field_decl(dest_field.name_id);
               field_decl_id.has_value()) {
-            CARBON_DIAGNOSTIC_LABEL(StructFieldDeclaredHere,
-                                    "field `{0}` declared here", SemIR::NameId);
+            CARBON_DIAGNOSTIC_LABEL(StructInitFieldDeclaredHere,
+                                    "declared here");
             builder.Attach(LocIdForDiagnostics::DeclaredName(field_decl_id),
-                           StructFieldDeclaredHere, dest_field.name_id);
+                           StructInitFieldDeclaredHere);
           }
           builder.Emit();
         } else {
@@ -1113,8 +1124,10 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
       dest_class_info.inheritance_kind == SemIR::Class::Abstract) {
     CARBON_DIAGNOSTIC(AbstractTypeInInit, Error,
                       "initialization of abstract class {0}", SemIR::TypeId);
+    // TODO: Attach the label to the `abstract` modifier, which needs the class
+    // to record where its modifiers were written.
     CARBON_DIAGNOSTIC_LABEL(ClassDeclaredAbstractHere,
-                            "class was declared abstract here");
+                            "declared `abstract` here");
     context.emitter()
         .Build(value_loc_id, AbstractTypeInInit, target.type_id)
         .Attach(
@@ -1176,8 +1189,8 @@ static auto ConvertStructToClass(Context& context, SemIR::LocId loc_id,
         value_loc_id, {.type_id = target.type_id});
   }
 
-  // Returns the `FieldDecl` for a field of the destination class, or `None` if
-  // the class has no such field.
+  // Returns the declaration of the destination class's member named `name_id`,
+  // which may be imported, or `None` if the class has no such member.
   auto get_field_decl = [&](SemIR::NameId name_id) {
     auto entry_id = dest_class_scope.Lookup(name_id);
     if (!entry_id.has_value()) {
@@ -1491,7 +1504,9 @@ static auto AttachAsOperandTypeLabel(DiagnosticBuilder& builder,
 // Diagnoses a failure to convert `expr_id`, a type, to `target`, a facet type.
 // The failure of an explicit `as` conversion at `loc_id` is located at the
 // operator and its target type, as for other operators, and a label on the
-// operand gives its type unless that is `type`.
+// operand gives its type when that is a facet type with constraints. Any other
+// failure is located at `expr_id`, or at `loc_id` when `expr_id` has no
+// location.
 static auto DiagnoseConversionFailureToConstraintValue(
     Context& context, SemIR::LocId loc_id, SemIR::InstId expr_id,
     const ConversionTarget& target) -> void {
@@ -1525,6 +1540,7 @@ static auto DiagnoseConversionFailureToConstraintValue(
   auto const_expr_id = GetCanonicalFacet(context.sem_ir(), expr_id);
   auto const_expr_type_id = context.insts().Get(const_expr_id).type_id();
 
+  auto failure_loc_id = GetInstLocationOrFallback(context, expr_id, loc_id);
   // TODO: Also attach a label to where the target type was written. That needs
   // the conversion target to record its location.
   if (context.types().IsConstrainedFacetType(const_expr_type_id)) {
@@ -1532,11 +1548,11 @@ static auto DiagnoseConversionFailureToConstraintValue(
                       "cannot convert type {0} that implements {1} into type "
                       "implementing {2}",
                       InstIdAsType, SemIR::TypeId, SemIR::TypeId);
-    context.emitter().Emit(loc_id, ConversionFailureFacetToFacet, expr_id,
-                           const_expr_type_id, target.type_id);
+    context.emitter().Emit(failure_loc_id, ConversionFailureFacetToFacet,
+                           expr_id, const_expr_type_id, target.type_id);
   } else {
-    context.emitter().Emit(loc_id, ConversionFailureTypeToFacet, expr_id,
-                           target.type_id);
+    context.emitter().Emit(failure_loc_id, ConversionFailureTypeToFacet,
+                           expr_id, target.type_id);
   }
 }
 
@@ -2066,12 +2082,12 @@ static auto BuildExplicitAsConversionFailure(Context& context,
                                              const ConversionTarget& target)
     -> DiagnosticBuilder {
   CARBON_DIAGNOSTIC(ConversionFailureWithAs, Error,
-                    "cannot convert expression to {0} with "
+                    "cannot convert expression to type {0} with "
                     "{1:`unsafe as`|`as`}",
                     SemIR::TypeId, Diagnostics::BoolAsSelect);
   CARBON_DIAGNOSTIC(ConversionFailureNonTypeToFacetWithAs, Error,
                     "cannot convert non-type value "
-                    "{0:to|into type implementing} {1} with "
+                    "{0:to type|into type implementing} {1} with "
                     "{2:`unsafe as`|`as`}",
                     Diagnostics::BoolAsSelect, SemIR::TypeId,
                     Diagnostics::BoolAsSelect);

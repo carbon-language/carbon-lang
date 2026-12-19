@@ -384,15 +384,22 @@ auto BuildReturnWithExpr(Context& context, SemIR::LocId loc_id,
     NoteReturnedVar(diag, returned_var_id);
     diag.Emit();
   } else {
-    // A failed conversion of an expression is about the declared return type,
-    // so attach a label to it on every diagnostic from the conversion. The
-    // diagnostic names the conversion's target type, so the label only locates
-    // it. Using something that isn't an expression fails regardless of the
-    // return type.
+    // A failed conversion of an expression is about the return type, so attach
+    // a label to it on every diagnostic from the conversion. The diagnostic
+    // names the conversion's target type, so the label only locates it. A
+    // return type that is already deduced here was deduced from a `returned
+    // var`, so the label is on its type. Using something that isn't an
+    // expression fails regardless of the return type.
     auto note_return_type = [&](DiagnosticBuilder& diag) {
-      CARBON_DIAGNOSTIC_LABEL(ReturnTypeDeclaredHere,
-                              "return type declared here");
-      diag.Attach(function.return_type_inst_id, ReturnTypeDeclaredHere);
+      if (function.has_deduced_return_type()) {
+        CARBON_DIAGNOSTIC_LABEL(ReturnTypeDeducedHere,
+                                "return type deduced here");
+        diag.Attach(function.return_type_inst_id, ReturnTypeDeducedHere);
+      } else {
+        CARBON_DIAGNOSTIC_LABEL(ReturnTypeDeclaredHere,
+                                "return type declared here");
+        diag.Attach(function.return_type_inst_id, ReturnTypeDeclaredHere);
+      }
     };
     std::optional<DiagnosticContextScope> diagnostic_context;
     if (SemIR::GetExprCategory(context.sem_ir(), expr_id) !=
@@ -414,15 +421,7 @@ auto BuildReturnVar(Context& context, Parse::ReturnStatementId node_id)
   if (!returned_var_id.has_value()) {
     CARBON_DIAGNOSTIC(ReturnVarWithNoReturnedVar, Error,
                       "`return var;` with no `returned var` in scope");
-    auto diag = context.emitter().Build(node_id, ReturnVarWithNoReturnedVar);
-    if (function.has_pending_deduced_return_type()) {
-      NoteReturnTypeIsDeduced(diag, function);
-    } else if (function.return_type_inst_id.has_value()) {
-      NoteReturnType(diag, function);
-    } else {
-      NoteNoReturnTypeProvided(diag, function);
-    }
-    diag.Emit();
+    context.emitter().Emit(node_id, ReturnVarWithNoReturnedVar);
     returned_var_id = SemIR::ErrorInst::InstId;
   }
 

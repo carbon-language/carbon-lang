@@ -47,6 +47,18 @@ fn F() {
   G();
 }
 
+// --- fail_impl_as_code_block_scope.carbon
+
+library "[[@TEST_NAME]]";
+
+interface J {}
+
+fn F() {
+  if (true) {
+    impl as J {}
+  }
+}
+
 // --- fail_impl_as_self_interface.carbon
 library "[[@TEST_NAME]]";
 

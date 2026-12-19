@@ -170,8 +170,8 @@ auto DeclNameStack::AddName(NameContext name_context, SemIR::InstId target_id,
                                     SemIR::NameId);
             context_->emitter()
                 .Build(name_context.loc_id, QualifiedDeclOutsideScopeEntity)
-                .Attach(name_scope.inst_id(), QualifiedDeclScopeEntity,
-                        name_context.name_id)
+                .Attach(LocIdForDiagnostics::DeclaredName(name_scope.inst_id()),
+                        QualifiedDeclScopeEntity, name_context.name_id)
                 .Emit();
           }
         }

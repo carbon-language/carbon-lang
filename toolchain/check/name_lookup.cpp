@@ -14,6 +14,7 @@
 #include "toolchain/check/import_ref.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/member_access.h"
+#include "toolchain/check/name_scope.h"
 #include "toolchain/check/subst.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
@@ -578,12 +579,10 @@ static auto DiagnoseMemberNameNotFound(
                                .inst_id();
       auto diag = context.emitter().Build(
           loc_id, MemberNameNotFoundInSpecificScope, name_id, specific_id);
-      if (context.insts().GetCanonicalLocId(scope_inst_id).has_value()) {
-        CARBON_DIAGNOSTIC_LABEL(MemberNameNotFoundSpecificScope,
-                                "{0} defined here", SemIR::SpecificId);
-        diag.Attach(LocIdForDiagnostics::DeclaredName(scope_inst_id),
-                    MemberNameNotFoundSpecificScope, specific_id);
-      }
+      CARBON_DIAGNOSTIC_LABEL(MemberNameNotFoundSpecificScope,
+                              "{0} defined here", SemIR::SpecificId);
+      AttachScopeLabel(context, diag, scope_inst_id,
+                       MemberNameNotFoundSpecificScope, specific_id);
       diag.Emit();
     } else {
       auto scope_inst_id = context.name_scopes()
@@ -594,15 +593,13 @@ static auto DiagnoseMemberNameNotFound(
                         InstIdAsType);
       auto diag = context.emitter().Build(loc_id, MemberNameNotFoundInInstScope,
                                           name_id, scope_inst_id);
-      // Only attach a label when the scope has a definition to reference. A
-      // namespace's members aren't declared with any one declaration of the
-      // namespace.
-      if (!context.insts().Is<SemIR::Namespace>(scope_inst_id) &&
-          context.insts().GetCanonicalLocId(scope_inst_id).has_value()) {
+      // A namespace's members aren't declared with any one declaration of the
+      // namespace, so it gets no label.
+      if (!context.insts().Is<SemIR::Namespace>(scope_inst_id)) {
         CARBON_DIAGNOSTIC_LABEL(MemberNameNotFoundScope, "{0} defined here",
                                 InstIdAsType);
-        diag.Attach(LocIdForDiagnostics::DeclaredName(scope_inst_id),
-                    MemberNameNotFoundScope, scope_inst_id);
+        AttachScopeLabel(context, diag, scope_inst_id, MemberNameNotFoundScope,
+                         scope_inst_id);
       }
       diag.Emit();
     }
@@ -707,14 +704,19 @@ auto LookupQualifiedName(Context& context, SemIR::LocId loc_id,
           "ambiguous use of name `{0}` found in multiple extended scopes",
           SemIR::NameId);
       CARBON_DIAGNOSTIC_LABEL(NameAmbiguousCandidate,
-                              "candidate `{0}` declared here", SemIR::NameId);
-      context.emitter()
-          .Build(loc_id, NameAmbiguousDueToExtend, name_id)
-          .Attach(result.scope_result.target_inst_id(), NameAmbiguousCandidate,
-                  name_id)
-          .Attach(scope_result.target_inst_id(), NameAmbiguousCandidate,
-                  name_id)
-          .Emit();
+                              "candidate declared here");
+      auto first_id = result.scope_result.target_inst_id();
+      auto second_id = scope_result.target_inst_id();
+      auto builder =
+          context.emitter().Build(loc_id, NameAmbiguousDueToExtend, name_id);
+      builder.Attach(LocIdForDiagnostics::DeclaredName(first_id),
+                     NameAmbiguousCandidate);
+      // The same declaration can be found through two extended scopes.
+      if (second_id != first_id) {
+        builder.Attach(LocIdForDiagnostics::DeclaredName(second_id),
+                       NameAmbiguousCandidate);
+      }
+      builder.Emit();
       return {.specific_id = SemIR::SpecificId::None,
               .scope_result = SemIR::ScopeLookupResult::MakeError()};
     }

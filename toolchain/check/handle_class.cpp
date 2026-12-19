@@ -22,6 +22,7 @@
 #include "toolchain/check/modifiers.h"
 #include "toolchain/check/name_component.h"
 #include "toolchain/check/name_lookup.h"
+#include "toolchain/check/name_scope.h"
 #include "toolchain/check/type.h"
 #include "toolchain/check/type_completion.h"
 #include "toolchain/diagnostics/emitter.h"
@@ -190,17 +191,7 @@ static auto DiagnoseClassSpecificDeclOutsideClass(Context& context,
                     "`{0}` declaration outside class", Lex::TokenKind);
   auto builder =
       context.emitter().Build(loc_id, ClassSpecificDeclOutsideClass, tok);
-  // Only attach a label when the enclosing scope has an explicit definition.
-  // A code block has no scope instruction, and the file scope's package
-  // namespace has no location.
-  if (auto scope_inst_id = context.scope_stack().PeekInstId();
-      scope_inst_id.has_value() &&
-      context.insts().GetCanonicalLocId(scope_inst_id).has_value()) {
-    CARBON_DIAGNOSTIC_LABEL(ClassSpecificDeclEnclosingScope,
-                            "appears in this definition");
-    builder.Attach(LocIdForDiagnostics::DeclaredName(scope_inst_id),
-                   ClassSpecificDeclEnclosingScope);
-  }
+  AttachEnclosingScopeLabel(context, builder);
   builder.Emit();
 }
 
@@ -384,8 +375,9 @@ static auto CheckBaseType(Context& context, Parse::NodeId node_id,
   const auto& base_class_info = context.classes().Get(class_type->class_id);
 
   if (base_class_info.inheritance_kind == SemIR::Class::Final) {
-    // A C++ class is final for reasons other than the modifiers on its
-    // declaration, such as being a union, so it gets no label saying so.
+    // A C++ class is final for C++ reasons, such as being a union or declared
+    // `final`, so it gets no label saying it was declared without `abstract`
+    // or `base`.
     bool is_cpp_class =
         base_class_info.scope_id.has_value() &&
         context.name_scopes().Get(base_class_info.scope_id).is_cpp_scope();
@@ -438,7 +430,8 @@ auto HandleParseNode(Context& context, Parse::BaseDeclId node_id) -> bool {
                             "first field declared here");
     context.emitter()
         .Build(node_id, BaseDeclAfterFieldDecl)
-        .Attach(field_decls.front(), BaseDeclAfterThisField)
+        .Attach(LocIdForDiagnostics::DeclaredName(field_decls.front()),
+                BaseDeclAfterThisField)
         .Emit();
     return true;
   }
@@ -495,17 +488,7 @@ auto HandleParseNode(Context& context, Parse::FriendDeclId node_id) -> bool {
     CARBON_DIAGNOSTIC(FriendNotAllowedInScope, Error,
                       "`friend` declaration in non-class scope");
     auto builder = context.emitter().Build(node_id, FriendNotAllowedInScope);
-    // Only attach a label when the enclosing scope has an explicit definition.
-    // A code block has no scope instruction, and the file scope's package
-    // namespace has no location.
-    auto access_scope_inst_id = context.scope_stack().PeekInstId();
-    if (access_scope_inst_id.has_value() &&
-        context.insts().GetCanonicalLocId(access_scope_inst_id).has_value()) {
-      CARBON_DIAGNOSTIC_LABEL(FriendEnclosingScope,
-                              "appears in this definition");
-      builder.Attach(LocIdForDiagnostics::DeclaredName(access_scope_inst_id),
-                     FriendEnclosingScope);
-    }
+    AttachEnclosingScopeLabel(context, builder);
     builder.Emit();
     return false;
   }

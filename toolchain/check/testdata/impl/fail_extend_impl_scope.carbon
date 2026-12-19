@@ -42,6 +42,12 @@ fn F() {
   extend impl {} as J {}
 }
 
+fn G() {
+  if (true) {
+    extend impl () as J {}
+  }
+}
+
 // --- fail_extend_impl_self_interface.carbon
 library "[[@TEST_NAME]]";
 

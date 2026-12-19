@@ -229,10 +229,11 @@ enum class LocExtent : int8_t {
   // its subtree.
   DeclaredName,
   // For an infix operator, its left operand. An `unsafe` modifier is part of
-  // the operator, not the operand.
+  // the operator, not the operand. A node with no children covers its subtree.
   Lhs,
   // For an infix operator, the operator and its right operand: every token of
   // the subtree after `Lhs`, starting at an `unsafe` modifier if there is one.
+  // A node with no children covers its subtree.
   OperatorAndRhs,
 };
 

@@ -56,6 +56,18 @@ interface I {
   fn N.I() {}
 }
 
+fn G() {
+  if (true) {
+    namespace N;
+  }
+}
+
+class D {}
+
+// The declaration is written at file scope, so the `namespace` diagnostic gets
+// no enclosing-scope label.
+namespace D.N;
+
 // CHECK:STDOUT: --- fail_not_top_level.carbon = $fail_not_top_level
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {

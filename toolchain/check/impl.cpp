@@ -8,6 +8,7 @@
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
 #include "toolchain/check/deduce.h"
+#include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/function.h"
@@ -264,9 +265,9 @@ static auto ApplyExtendImplAs(Context& context, SemIR::LocId loc_id,
       CARBON_DIAGNOSTIC(
           ExtendImplOutsideClass, Error,
           "`extend impl` can only be used in an interface or class");
-      // No label is needed for the enclosing scope: every scope that reaches
-      // here is the package namespace, which is implicit.
-      context.emitter().Emit(loc_id, ExtendImplOutsideClass);
+      auto builder = context.emitter().Build(loc_id, ExtendImplOutsideClass);
+      AttachEnclosingScopeLabel(context, builder);
+      builder.Emit();
     }
     return false;
   }
