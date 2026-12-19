@@ -417,7 +417,7 @@ class SubstWithImplWitness : public SubstIdentifiedWitnessesCallbacks {
     // The impl `self_id` can be a FacetAccessType in generic impls. We need the
     // canonical facet to compare with a witness.
     auto impl_self = context().constant_values().Get(
-        GetCanonicalFacet(context(), impl_->self_id));
+        GetCanonicalFacet(context().sem_ir(), impl_->self_id));
     auto witness_self =
         context().constant_values().Get(witness.query_self_inst_id);
     if (impl_self != witness_self) {
@@ -436,7 +436,7 @@ class SubstWithImplWitness : public SubstIdentifiedWitnessesCallbacks {
     // The impl `self_id` can be a FacetAccessType in generic impls. We need the
     // canonical facet to compare with a witness.
     auto impl_self = context().constant_values().Get(
-        GetCanonicalFacet(context(), impl_->self_id));
+        GetCanonicalFacet(context().sem_ir(), impl_->self_id));
     auto witness_self = context().constant_values().Get(witness.period_self);
     auto witness_interface =
         context().specific_interfaces().Get(witness.specific_interface_id);
@@ -621,11 +621,11 @@ auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId impl_loc_id,
   // in the IdentifiedFacetType only contains rewrites into extended interfaces.
   // So we don't need to filter them any further here.
   for (auto rewrite : identified.rewrites()) {
-    // We use the rewrite LHS without replacing the witness so that the
-    // ImplWitnessAccess has no chance to be evaluated away.
-    auto access = context.constant_values().GetInstAs<SemIR::ImplWitnessAccess>(
+    // We use the rewrite LHS without replacing and evaluating the RewriteTarget
+    // away.
+    auto target = context.constant_values().GetInstAs<SemIR::RewriteTarget>(
         rewrite.lhs.RawValue());
-    auto& table_entry = table[access.index.index];
+    auto& table_entry = table[target.index.index];
     if (table_entry == SemIR::ErrorInst::InstId) {
       // Don't overwrite an error value. This prioritizes not generating
       // multiple errors for one associated constant over picking a value
@@ -648,7 +648,7 @@ auto AddImplWitnessForDeclaration(Context& context, SemIR::LocId impl_loc_id,
     // which happens before we know the full interface specific in order to
     // convert.
     SetTableEntry(context, constraint_loc_id, impl, interface, table,
-                  access.index, context.constant_values().GetInstId(rhs),
+                  target.index, context.constant_values().GetInstId(rhs),
                   /*convert_symbolic_only=*/true);
   }
   return witness_inst_id;
@@ -868,8 +868,8 @@ auto CheckImplRequirementsAtEndOfDefinition(
 
   // The IdentifiedFacetType canonicalizes the self facets, so we do the same
   // for comparing with it.
-  auto self_const_id =
-      GetCanonicalFacet(context, context.constant_values().Get(impl.self_id));
+  auto self_const_id = GetCanonicalFacet(
+      context.sem_ir(), context.constant_values().Get(impl.self_id));
 
   const auto& identified = context.identified_facet_types().Get(identified_id);
   for (auto req : identified.required_impls()) {

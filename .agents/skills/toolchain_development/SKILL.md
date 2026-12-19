@@ -178,3 +178,7 @@ operations, inspect target LLVM ADT class APIs:
     falls back to a default command and reports nonsense, such as missing
     standard headers or "no member named `None`". Regenerate it with
     `./scripts/create_compdb.py`, which only takes a few seconds.
+10. **Mixing unrelated cleanups into exploratory refactors**: When refactoring
+    to compare one design against another, leave out unrelated cleanups, fixes,
+    and helper extractions. Including improvements that could have been made
+    independently obscures which difference actually came from the new design.

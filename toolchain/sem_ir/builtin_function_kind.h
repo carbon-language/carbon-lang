@@ -39,9 +39,10 @@ class BuiltinFunctionKind : public CARBON_ENUM_BASE(BuiltinFunctionKind) {
   auto IsValidType(const File& sem_ir, llvm::ArrayRef<InstId> call_params,
                    TypeId return_type) const -> bool;
 
-  // Returns whether this is a compile-time-only function.
-  auto IsCompTimeOnly(const File& sem_ir, llvm::ArrayRef<InstId> arg_ids,
-                      TypeId return_type_id) const -> bool;
+  // Returns whether `call_id` (which must be a `Call` inst) is a
+  // compile-time-only call in the given specific.
+  auto IsCompTimeOnlyCall(const File& specific_ir, SpecificId specific_id,
+                          const File& call_ir, InstId call_id) const -> bool;
 };
 
 #define CARBON_SEM_IR_BUILTIN_FUNCTION_KIND(Name) \

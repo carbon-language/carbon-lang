@@ -97,7 +97,7 @@ fn G() {
 // CHECK:STDOUT:   %DefaultOrUnformed.facet.65e: %DefaultOrUnformed.type = facet_value %S, (%DefaultOrUnformed.impl_witness.144) [concrete]
 // CHECK:STDOUT:   %DefaultOrUnformed.WithSelf.Op.type.db0: type = fn_type @DefaultOrUnformed.WithSelf.Op, @DefaultOrUnformed.WithSelf(%DefaultOrUnformed.facet.65e) [concrete]
 // CHECK:STDOUT:   %DefaultOrUnformed.assoc_type: type = assoc_entity_type @DefaultOrUnformed [concrete]
-// CHECK:STDOUT:   %assoc0.bf8: %DefaultOrUnformed.assoc_type = assoc_entity element0, imports.%Core.import_ref.e09 [concrete]
+// CHECK:STDOUT:   %assoc0.5f2: %DefaultOrUnformed.assoc_type = assoc_entity element0, imports.%Core.Op.a28 [concrete]
 // CHECK:STDOUT:   %.f24: type = fn_type_with_self_type %DefaultOrUnformed.WithSelf.Op.type.db0, %DefaultOrUnformed.facet.65e [concrete]
 // CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.type.93a: type = fn_type @T.as_type.as.DefaultOrUnformed.impl.Op, @T.as_type.as.DefaultOrUnformed.impl(%Default.facet.fc5) [concrete]
 // CHECK:STDOUT:   %T.as_type.as.DefaultOrUnformed.impl.Op.43f: %T.as_type.as.DefaultOrUnformed.impl.Op.type.93a = struct_value () [concrete]
@@ -105,7 +105,7 @@ fn G() {
 // CHECK:STDOUT:     %.516: %.f24 = splice_block %impl.elem0.c9e [concrete = %T.as_type.as.DefaultOrUnformed.impl.Op.43f] {
 // CHECK:STDOUT:       %as_type: type = facet_access_type %DefaultOrUnformed.facet.65e [concrete = %S]
 // CHECK:STDOUT:       %.813: type = converted %DefaultOrUnformed.facet.65e, %as_type [concrete = %S]
-// CHECK:STDOUT:       %Op.ref: %DefaultOrUnformed.assoc_type = name_ref Op, imports.%Core.import_ref.f0d [concrete = %assoc0.bf8]
+// CHECK:STDOUT:       %Op.ref: %DefaultOrUnformed.assoc_type = name_ref Op, imports.%Core.import_ref.f0d [concrete = %assoc0.5f2]
 // CHECK:STDOUT:       %impl.elem0.c9e: %.f24 = impl_witness_access %DefaultOrUnformed.impl_witness.144, element0 [concrete = %T.as_type.as.DefaultOrUnformed.impl.Op.43f]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
@@ -129,12 +129,12 @@ fn G() {
 // CHECK:STDOUT:     import Cpp//...
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %S.template: %S.type = struct_value () [concrete = constants.%S.template]
-// CHECK:STDOUT:   %Core.import_ref.f0d: %DefaultOrUnformed.assoc_type = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.bf8]
+// CHECK:STDOUT:   %Core.import_ref.f0d: %DefaultOrUnformed.assoc_type = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [concrete = constants.%assoc0.5f2]
+// CHECK:STDOUT:   %Core.Op.a28: @DefaultOrUnformed.WithSelf.%DefaultOrUnformed.WithSelf.Op.type (%DefaultOrUnformed.WithSelf.Op.type.47f) = import_ref Core//prelude/parts/default, Op, loaded [symbolic = @DefaultOrUnformed.WithSelf.%DefaultOrUnformed.WithSelf.Op (constants.%DefaultOrUnformed.WithSelf.Op.3e9)]
 // CHECK:STDOUT:   %Core.import_ref.32d: @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op.type (%T.as_type.as.DefaultOrUnformed.impl.Op.type.885) = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [symbolic = @T.as_type.as.DefaultOrUnformed.impl.%T.as_type.as.DefaultOrUnformed.impl.Op (constants.%T.as_type.as.DefaultOrUnformed.impl.Op.74e)]
 // CHECK:STDOUT:   %DefaultOrUnformed.impl_witness_table.242 = impl_witness_table (%Core.import_ref.32d), @T.as_type.as.DefaultOrUnformed.impl [concrete]
 // CHECK:STDOUT:   %X.decl: type = class_decl @X [concrete = constants.%X] {} {}
 // CHECK:STDOUT:   %S.decl: type = class_decl @S [concrete = constants.%S] {} {}
-// CHECK:STDOUT:   %Core.import_ref.e09: @DefaultOrUnformed.WithSelf.%DefaultOrUnformed.WithSelf.Op.type (%DefaultOrUnformed.WithSelf.Op.type.47f) = import_ref Core//prelude/parts/default, loc{{\d+_\d+}}, loaded [symbolic = @DefaultOrUnformed.WithSelf.%DefaultOrUnformed.WithSelf.Op (constants.%DefaultOrUnformed.WithSelf.Op.3e9)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {

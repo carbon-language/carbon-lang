@@ -491,30 +491,23 @@ auto HandleParseNode(Context& context, Parse::FriendDeclId node_id) -> bool {
   auto [scope_node_id, scope_inst_id] =
       context.node_stack().PopWithNodeId<Parse::NodeKind::IdentifierNameExpr>();
 
-  auto access_scope_inst_id = context.scope_stack().PeekInstId();
-  auto access_scope_inst = context.constant_values().GetInst(
-      context.constant_values().Get(access_scope_inst_id));
-  CARBON_KIND_SWITCH(access_scope_inst) {
-    case SemIR::ClassType::Kind:
-    case SemIR::ParameterizedClassType::Kind:
-      break;
-    default: {
-      CARBON_DIAGNOSTIC(FriendNotAllowedInScope, Error,
-                        "`friend` declaration in non-class scope");
-      auto builder = context.emitter().Build(node_id, FriendNotAllowedInScope);
-      // Only attach a label when the enclosing scope has an explicit
-      // definition. A code block has no scope instruction, and the file
-      // scope's package namespace has no location.
-      if (access_scope_inst_id.has_value() &&
-          context.insts().GetCanonicalLocId(access_scope_inst_id).has_value()) {
-        CARBON_DIAGNOSTIC_LABEL(FriendEnclosingScope,
-                                "appears in this definition");
-        builder.Attach(LocIdForDiagnostics::DeclaredName(access_scope_inst_id),
-                       FriendEnclosingScope);
-      }
-      builder.Emit();
-      return false;
+  if (!context.scope_stack().TryGetCurrentScopeAs<SemIR::ClassDecl>()) {
+    CARBON_DIAGNOSTIC(FriendNotAllowedInScope, Error,
+                      "`friend` declaration in non-class scope");
+    auto builder = context.emitter().Build(node_id, FriendNotAllowedInScope);
+    // Only attach a label when the enclosing scope has an explicit definition.
+    // A code block has no scope instruction, and the file scope's package
+    // namespace has no location.
+    auto access_scope_inst_id = context.scope_stack().PeekInstId();
+    if (access_scope_inst_id.has_value() &&
+        context.insts().GetCanonicalLocId(access_scope_inst_id).has_value()) {
+      CARBON_DIAGNOSTIC_LABEL(FriendEnclosingScope,
+                              "appears in this definition");
+      builder.Attach(LocIdForDiagnostics::DeclaredName(access_scope_inst_id),
+                     FriendEnclosingScope);
     }
+    builder.Emit();
+    return false;
   }
 
   auto scope_const_id = context.constant_values().Get(scope_inst_id);

@@ -51,18 +51,18 @@ struct GetAsResult {
   bool is_frozen;
 };
 
-static auto TryGetAsPeriodSelf(Context& context, SemIR::InstId inst_id,
+static auto TryGetAsPeriodSelf(const SemIR::File& sem_ir, SemIR::InstId inst_id,
                                bool canonicalize)
     -> std::optional<GetAsResult> {
-  auto const_inst_id = context.constant_values().GetConstantInstId(inst_id);
+  auto const_inst_id = sem_ir.constant_values().GetConstantInstId(inst_id);
   if (!const_inst_id.has_value()) {
     return std::nullopt;
   }
   auto query_inst_id =
-      canonicalize ? GetCanonicalFacet(context, const_inst_id) : inst_id;
+      canonicalize ? GetCanonicalFacet(sem_ir, const_inst_id) : inst_id;
   if (auto bind =
-          context.insts().TryGetAs<SemIR::SymbolicBinding>(query_inst_id)) {
-    const auto& entity_name = context.entity_names().Get(bind->entity_name_id);
+          sem_ir.insts().TryGetAs<SemIR::SymbolicBinding>(query_inst_id)) {
+    const auto& entity_name = sem_ir.entity_names().Get(bind->entity_name_id);
     if (entity_name.name_id == SemIR::NameId::PeriodSelf) {
       return {{*bind, static_cast<bool>(entity_name.is_frozen_period_self)}};
     }
@@ -110,7 +110,7 @@ static auto ShouldRecurseForTopLevelPeriodSelf(Context& context,
   // type, but that would not be a top-level `.Self` for the facet type. So we
   // should not recurse into these instructions to look for `.Self` values.
   if (context.insts().Is<SemIR::SymbolicBinding>(inst_id) &&
-      !IsPeriodSelf(context, inst_id,
+      !IsPeriodSelf(context.sem_ir(), inst_id,
                     /*canonicalize=*/false)) {
     return false;
   }
@@ -167,7 +167,7 @@ class SubstPeriodSelfCallbacks : public SubstInstCallbacks {
     // Canonicalization not necessary; we are working with the constant
     // value already, and the query self in a witness is already
     // canonicalized.
-    if (auto period_self = TryGetAsPeriodSelf(context(), inst_id,
+    if (auto period_self = TryGetAsPeriodSelf(context().sem_ir(), inst_id,
                                               /*canonicalize=*/false)) {
       if (!period_self->is_frozen) {
         inst_id = GetReplacement(inst_id);
@@ -434,9 +434,9 @@ auto SubstPeriodSelfInFacetType(Context& context, SemIR::LocId loc_id,
            context.declared_facet_types().Add(declared_facet_type)});
 }
 
-auto IsPeriodSelf(Context& context, SemIR::InstId inst_id, bool canonicalize)
-    -> bool {
-  return TryGetAsPeriodSelf(context, inst_id, canonicalize).has_value();
+auto IsPeriodSelf(const SemIR::File& sem_ir, SemIR::InstId inst_id,
+                  bool canonicalize) -> bool {
+  return TryGetAsPeriodSelf(sem_ir, inst_id, canonicalize).has_value();
 }
 
 class FreezeAndThawCallbacks : public SubstInstCallbacks {
@@ -467,8 +467,8 @@ class FreezeAndThawCallbacks : public SubstInstCallbacks {
 
     // No need to canonicalize, Subst will recurse to find it and we want to
     // preserve structure.
-    if (auto period_self =
-            TryGetAsPeriodSelf(context(), inst_id, /*canonicalize=*/false)) {
+    if (auto period_self = TryGetAsPeriodSelf(context().sem_ir(), inst_id,
+                                              /*canonicalize=*/false)) {
       auto entity_name =
           context().entity_names().Get(period_self->bind.entity_name_id);
       if (!!entity_name.is_frozen_period_self == match_frozen_) {
@@ -546,6 +546,15 @@ auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
   return context.constant_values().Get(inst_id);
 }
 
+auto GetWhereStackRewriteTarget(Context& context, SemIR::RewriteTarget rewrite)
+    -> Context::WhereStackEntry::Target {
+  auto args = context.bundles().Get(rewrite.args_id);
+  return Context::WhereStackEntry::Target{
+      .period_self = context.constant_values().Get(args.query_self_inst_id),
+      .interface = args.query_specific_interface_id,
+      .index = rewrite.index};
+}
+
 auto TryGetWhereStackRewriteTarget(Context& context,
                                    SemIR::ImplWitnessAccess access)
     -> std::optional<Context::WhereStackEntry::Target> {
@@ -559,6 +568,11 @@ auto TryGetWhereStackRewriteTarget(Context& context,
       break;
     }
     case CARBON_KIND(SemIR::LookupImplWitness witness): {
+      self = witness.query_self_inst_id;
+      interface = witness.query_specific_interface_id;
+      break;
+    }
+    case CARBON_KIND(SemIR::IdentifiedWitness witness): {
       self = witness.query_self_inst_id;
       interface = witness.query_specific_interface_id;
       break;

@@ -12,6 +12,7 @@ namespace Carbon {
 
 template class CanonicalValueStore<FloatId, llvm::APFloat>;
 template class CanonicalValueStore<IdentifierId, llvm::StringRef>;
+template class CanonicalValueStore<RealId, Real>;
 template class CanonicalValueStore<StringLiteralValueId, llvm::StringRef>;
 template class ValueStore<FloatId, llvm::APFloat>;
 template class ValueStore<IdentifierId, llvm::StringRef>;

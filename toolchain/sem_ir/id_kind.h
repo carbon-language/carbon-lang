@@ -38,6 +38,7 @@ using IdKind = TypeEnum<
     BundleId<CallerPatternMatchAction::Args>,
     BundleId<ConvertAction::Target>,
     BundleId<InitializeAction::Target>,
+    BundleId<RewriteTarget::Args>,
     CallParamIndex,
     CharId,
     ClangDeclId,

@@ -93,11 +93,12 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %AddWith.type.648: type = facet_type <@AddWith, @AddWith(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.2b6: %AddWith.type.648 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %AddWith.assoc_type.1d5: type = assoc_entity_type @AddWith, @AddWith(%Other) [symbolic]
+// CHECK:STDOUT:   %assoc1.dd7: %AddWith.assoc_type.1d5 = assoc_entity element1, imports.%Core.Op.57e [symbolic]
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.type.38f: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%Other, %Self.2b6) [symbolic]
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.af1: %AddWith.WithSelf.Op.type.38f = struct_value () [symbolic]
 // CHECK:STDOUT:   %AddWith.type.54b: type = facet_type <@AddWith, @AddWith(%C)> [concrete]
 // CHECK:STDOUT:   %AddWith.assoc_type.d7a: type = assoc_entity_type @AddWith, @AddWith(%C) [concrete]
-// CHECK:STDOUT:   %assoc1.d9b: %AddWith.assoc_type.d7a = assoc_entity element1, imports.%Core.import_ref.8f9 [concrete]
+// CHECK:STDOUT:   %assoc1.4ca: %AddWith.assoc_type.d7a = assoc_entity element1, imports.%Core.Op.57e [concrete]
 // CHECK:STDOUT:   %AddWith.impl_witness.b0e: <witness> = impl_witness @C.as.AddWith.impl.%AddWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.4a7: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.79c: Core.Form = init_form %C [concrete]
@@ -110,12 +111,13 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %AddAssignWith.type.0d7: type = facet_type <@AddAssignWith, @AddAssignWith(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.301: %AddAssignWith.type.0d7 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.assoc_type.084: type = assoc_entity_type @AddAssignWith, @AddAssignWith(%Other) [symbolic]
+// CHECK:STDOUT:   %assoc0.5b6: %AddAssignWith.assoc_type.084 = assoc_entity element0, imports.%Core.Op.e0c [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.4dd: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%Other, %Self.301) [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.def: %AddAssignWith.WithSelf.Op.type.4dd = struct_value () [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.type.efd: type = facet_type <@AddAssignWith, @AddAssignWith(%C)> [concrete]
 // CHECK:STDOUT:   %AddAssignWith.impl_witness.a04: <witness> = impl_witness @C.as.AddAssignWith.impl.%AddAssignWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %AddAssignWith.assoc_type.a0e: type = assoc_entity_type @AddAssignWith, @AddAssignWith(%C) [concrete]
-// CHECK:STDOUT:   %assoc0.a3b: %AddAssignWith.assoc_type.a0e = assoc_entity element0, imports.%Core.import_ref.631 [concrete]
+// CHECK:STDOUT:   %assoc0.158: %AddAssignWith.assoc_type.a0e = assoc_entity element0, imports.%Core.Op.e0c [concrete]
 // CHECK:STDOUT:   %C.as.AddAssignWith.impl.Op.type: type = fn_type @C.as.AddAssignWith.impl.Op [concrete]
 // CHECK:STDOUT:   %C.as.AddAssignWith.impl.Op: %C.as.AddAssignWith.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %AddAssignWith.facet.456: %AddAssignWith.type.efd = facet_value %C, (%AddAssignWith.impl_witness.a04) [concrete]
@@ -124,13 +126,11 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %a.patt.a30: %pattern_type.4a7 = wrapper_binding_pattern a, %a.param_patt.2a5 [concrete]
 // CHECK:STDOUT:   %b.param_patt.45f: %pattern_type.4a7 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %b.patt.562: %pattern_type.4a7 = wrapper_binding_pattern b, %b.param_patt.45f [concrete]
-// CHECK:STDOUT:   %assoc1.1b2: %AddWith.assoc_type.1d5 = assoc_entity element1, imports.%Core.import_ref.1f2 [symbolic]
 // CHECK:STDOUT:   %.2da: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.d53, %AddWith.facet.da5 [concrete]
 // CHECK:STDOUT:   %ptr.00e: type = ptr_type %C [concrete]
 // CHECK:STDOUT:   %pattern_type.842: type = pattern_type %ptr.00e [concrete]
 // CHECK:STDOUT:   %a.param_patt.4fa: %pattern_type.842 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %a.patt.eba: %pattern_type.842 = wrapper_binding_pattern a, %a.param_patt.4fa [concrete]
-// CHECK:STDOUT:   %assoc0.27b: %AddAssignWith.assoc_type.084 = assoc_entity element0, imports.%Core.import_ref.784 [symbolic]
 // CHECK:STDOUT:   %.d1a: type = fn_type_with_self_type %AddAssignWith.WithSelf.Op.type.d32, %AddAssignWith.facet.456 [concrete]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
 // CHECK:STDOUT:   %Add.type: type = facet_type <@Add> [concrete]
@@ -145,7 +145,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %AddWith.facet.bc4: %AddWith.type.ceb = facet_value %D, (%AddWith.impl_witness.d49) [concrete]
 // CHECK:STDOUT:   %AddWith.assoc_type.805: type = assoc_entity_type @AddWith, @AddWith(%D) [concrete]
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.type.208: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%D, %AddWith.facet.bc4) [concrete]
-// CHECK:STDOUT:   %assoc1.95b: %AddWith.assoc_type.805 = assoc_entity element1, imports.%Core.import_ref.8f9 [concrete]
+// CHECK:STDOUT:   %assoc1.cdd: %AddWith.assoc_type.805 = assoc_entity element1, imports.%Core.Op.57e [concrete]
 // CHECK:STDOUT:   %AddAssign.type: type = facet_type <@AddAssign> [concrete]
 // CHECK:STDOUT:   %AddAssignWith.impl_witness.068: <witness> = impl_witness @D.as.AddAssignWith.impl.%AddAssignWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %D.as.AddAssignWith.impl.Op.type: type = fn_type @D.as.AddAssignWith.impl.Op [concrete]
@@ -154,7 +154,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %AddAssignWith.facet.119: %AddAssignWith.type.4ae = facet_value %D, (%AddAssignWith.impl_witness.068) [concrete]
 // CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.867: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%D, %AddAssignWith.facet.119) [concrete]
 // CHECK:STDOUT:   %AddAssignWith.assoc_type.fe5: type = assoc_entity_type @AddAssignWith, @AddAssignWith(%D) [concrete]
-// CHECK:STDOUT:   %assoc0.c2b: %AddAssignWith.assoc_type.fe5 = assoc_entity element0, imports.%Core.import_ref.631 [concrete]
+// CHECK:STDOUT:   %assoc0.2e6: %AddAssignWith.assoc_type.fe5 = assoc_entity element0, imports.%Core.Op.e0c [concrete]
 // CHECK:STDOUT:   %a.param_patt.d0e: %pattern_type.331 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %a.patt.ec5: %pattern_type.331 = wrapper_binding_pattern a, %a.param_patt.d0e [concrete]
 // CHECK:STDOUT:   %b.param_patt.110: %pattern_type.331 = value_param_pattern [concrete]
@@ -179,13 +179,13 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %return.patt.cf8: %pattern_type.5aa = return_slot_pattern %return.param_patt.eb9, %T.as_type.64b [symbolic]
 // CHECK:STDOUT:   %AddWith.type.fc1552.2: type = facet_type <@AddWith, @AddWith(%T.as_type.64b)> [symbolic]
 // CHECK:STDOUT:   %AddWith.assoc_type.4e0c31.2: type = assoc_entity_type @AddWith, @AddWith(%T.as_type.64b) [symbolic]
-// CHECK:STDOUT:   %assoc1.9b3313.2: %AddWith.assoc_type.4e0c31.2 = assoc_entity element1, imports.%Core.import_ref.8f9 [symbolic]
+// CHECK:STDOUT:   %assoc1.8e4b09.2: %AddWith.assoc_type.4e0c31.2 = assoc_entity element1, imports.%Core.Op.57e [symbolic]
 // CHECK:STDOUT:   %require_complete.1892: <witness> = require_complete_type %AddWith.type.fc1552.2 [symbolic]
-// CHECK:STDOUT:   %AddWith.lookup_impl_witness.57ab05.2: <witness> = lookup_impl_witness %T.34f, @AddWith, @AddWith(%T.as_type.64b) [symbolic]
-// CHECK:STDOUT:   %AddWith.facet.ad3: %AddWith.type.fc1552.2 = facet_value %T.as_type.64b, (%AddWith.lookup_impl_witness.57ab05.2) [symbolic]
+// CHECK:STDOUT:   %AddWith.lookup_impl_witness.57a: <witness> = lookup_impl_witness %T.34f, @AddWith, @AddWith(%T.as_type.64b) [symbolic]
+// CHECK:STDOUT:   %AddWith.facet.ad3: %AddWith.type.fc1552.2 = facet_value %T.as_type.64b, (%AddWith.lookup_impl_witness.57a) [symbolic]
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.type.7a9: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%T.as_type.64b, %AddWith.facet.ad3) [symbolic]
 // CHECK:STDOUT:   %.b15: type = fn_type_with_self_type %AddWith.WithSelf.Op.type.7a9, %AddWith.facet.ad3 [symbolic]
-// CHECK:STDOUT:   %impl.elem1.a8d: %.b15 = impl_witness_access %AddWith.lookup_impl_witness.57ab05.2, element1 [symbolic]
+// CHECK:STDOUT:   %impl.elem1.a8d: %.b15 = impl_witness_access %AddWith.lookup_impl_witness.57a, element1 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn.744: <specific function> = specific_impl_function %impl.elem1.a8d, @AddWith.WithSelf.Op(%T.as_type.64b, %AddWith.facet.ad3) [symbolic]
 // CHECK:STDOUT:   %pattern_type.a37: type = pattern_type %AddAssign.type [concrete]
 // CHECK:STDOUT:   %T.patt.e23: %pattern_type.a37 = symbolic_binding_pattern T, 0 [symbolic]
@@ -200,7 +200,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %b.patt.45b: %pattern_type.278 = wrapper_binding_pattern b, %b.param_patt.982 [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.type.8a3739.2: type = facet_type <@AddAssignWith, @AddAssignWith(%T.as_type.68a)> [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.assoc_type.d425a5.2: type = assoc_entity_type @AddAssignWith, @AddAssignWith(%T.as_type.68a) [symbolic]
-// CHECK:STDOUT:   %assoc0.1db4df.2: %AddAssignWith.assoc_type.d425a5.2 = assoc_entity element0, imports.%Core.import_ref.631 [symbolic]
+// CHECK:STDOUT:   %assoc0.25a677.2: %AddAssignWith.assoc_type.d425a5.2 = assoc_entity element0, imports.%Core.Op.e0c [symbolic]
 // CHECK:STDOUT:   %require_complete.4205c0.2: <witness> = require_complete_type %AddAssignWith.type.8a3739.2 [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.657, @AddAssignWith, @AddAssignWith(%T.as_type.68a) [symbolic]
 // CHECK:STDOUT:   %AddAssignWith.facet.d99: %AddAssignWith.type.8a3739.2 = facet_value %T.as_type.68a, (%AddAssignWith.lookup_impl_witness) [symbolic]
@@ -228,7 +228,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %AddWith.type.5d6: type = facet_type <@AddWith, @AddWith(%i32)> [concrete]
 // CHECK:STDOUT:   %AddWith.impl_witness.3ca: <witness> = impl_witness imports.%AddWith.impl_witness_table.6b9, @Int.as.AddWith.impl.3ed(%int_32) [concrete]
 // CHECK:STDOUT:   %AddWith.assoc_type.ddd: type = assoc_entity_type @AddWith, @AddWith(%i32) [concrete]
-// CHECK:STDOUT:   %assoc1.f58: %AddWith.assoc_type.ddd = assoc_entity element1, imports.%Core.import_ref.8f9 [concrete]
+// CHECK:STDOUT:   %assoc1.c91: %AddWith.assoc_type.ddd = assoc_entity element1, imports.%Core.Op.57e [concrete]
 // CHECK:STDOUT:   %complete_type.931: <witness> = complete_type_witness %AddWith.type.5d6 [concrete]
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.type.73f: type = fn_type @Int.as.AddWith.impl.Op.1, @Int.as.AddWith.impl.3ed(%int_32) [concrete]
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.2f9: %Int.as.AddWith.impl.Op.type.73f = struct_value () [concrete]
@@ -274,7 +274,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.specific_fn.1d6: <specific function> = specific_function %Int.as.AddWith.impl.Op.2f9, @Int.as.AddWith.impl.Op.1(%int_32) [concrete]
 // CHECK:STDOUT:   %complete_type.1b1: <witness> = complete_type_witness %ptr.a17 [concrete]
 // CHECK:STDOUT:   %AddAssignWith.assoc_type.144: type = assoc_entity_type @AddAssignWith, @AddAssignWith(%i32) [concrete]
-// CHECK:STDOUT:   %assoc0.fa2: %AddAssignWith.assoc_type.144 = assoc_entity element0, imports.%Core.import_ref.631 [concrete]
+// CHECK:STDOUT:   %assoc0.40c: %AddAssignWith.assoc_type.144 = assoc_entity element0, imports.%Core.Op.e0c [concrete]
 // CHECK:STDOUT:   %complete_type.526: <witness> = complete_type_witness %AddAssignWith.type.243 [concrete]
 // CHECK:STDOUT:   %AddAssignWith.facet.4f2: %AddAssignWith.type.243 = facet_value %i32, (%AddAssignWith.impl_witness.308) [concrete]
 // CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type.1bd: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%i32, %AddAssignWith.facet.4f2) [concrete]
@@ -285,12 +285,10 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.3b7: @AddWith.WithSelf.%AddWith.assoc_type (%AddWith.assoc_type.1d5) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.WithSelf.%assoc1 (constants.%assoc1.1b2)]
-// CHECK:STDOUT:   %Core.import_ref.8f9: @AddWith.WithSelf.%AddWith.WithSelf.Op.type (%AddWith.WithSelf.Op.type.38f) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.WithSelf.%AddWith.WithSelf.Op (constants.%AddWith.WithSelf.Op.af1)]
-// CHECK:STDOUT:   %Core.import_ref.d6a: @AddAssignWith.WithSelf.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.084) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @AddAssignWith.WithSelf.%assoc0 (constants.%assoc0.27b)]
-// CHECK:STDOUT:   %Core.import_ref.631: @AddAssignWith.WithSelf.%AddAssignWith.WithSelf.Op.type (%AddAssignWith.WithSelf.Op.type.4dd) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @AddAssignWith.WithSelf.%AddAssignWith.WithSelf.Op (constants.%AddAssignWith.WithSelf.Op.def)]
-// CHECK:STDOUT:   %Core.import_ref.1f2 = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.784 = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.3b7: @AddWith.WithSelf.%AddWith.assoc_type (%AddWith.assoc_type.1d5) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @AddWith.WithSelf.%assoc1 (constants.%assoc1.dd7)]
+// CHECK:STDOUT:   %Core.Op.57e: @AddWith.WithSelf.%AddWith.WithSelf.Op.type (%AddWith.WithSelf.Op.type.38f) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @AddWith.WithSelf.%AddWith.WithSelf.Op (constants.%AddWith.WithSelf.Op.af1)]
+// CHECK:STDOUT:   %Core.import_ref.d6a: @AddAssignWith.WithSelf.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.084) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @AddAssignWith.WithSelf.%assoc0 (constants.%assoc0.5b6)]
+// CHECK:STDOUT:   %Core.Op.e0c: @AddAssignWith.WithSelf.%AddAssignWith.WithSelf.Op.type (%AddAssignWith.WithSelf.Op.type.4dd) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @AddAssignWith.WithSelf.%AddAssignWith.WithSelf.Op (constants.%AddAssignWith.WithSelf.Op.def)]
 // CHECK:STDOUT:   %Core.import_ref.ebd: type = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.3ed.%Int (constants.%Int.d4bbe0.1)]
 // CHECK:STDOUT:   %Core.import_ref.efa: @Int.as.AddWith.impl.3ed.%Int.as.AddWith.impl.Op.type (%Int.as.AddWith.impl.Op.type.7bd) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.AddWith.impl.3ed.%Int.as.AddWith.impl.Op (constants.%Int.as.AddWith.impl.Op.651)]
 // CHECK:STDOUT:   %AddWith.impl_witness_table.6b9 = impl_witness_table (%Core.import_ref.ebd, %Core.import_ref.efa), @Int.as.AddWith.impl.3ed [concrete]
@@ -355,8 +353,8 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %AddWith.type.loc65_12.2: type = facet_type <@AddWith, @AddWith(%T.as_type.loc63_34.1)> [symbolic = %AddWith.type.loc65_12.2 (constants.%AddWith.type.fc1552.2)]
 // CHECK:STDOUT:   %require_complete.loc65: <witness> = require_complete_type %AddWith.type.loc65_12.2 [symbolic = %require_complete.loc65 (constants.%require_complete.1892)]
 // CHECK:STDOUT:   %AddWith.assoc_type: type = assoc_entity_type @AddWith, @AddWith(%T.as_type.loc63_34.1) [symbolic = %AddWith.assoc_type (constants.%AddWith.assoc_type.4e0c31.2)]
-// CHECK:STDOUT:   %assoc1: @TestGenericOp.%AddWith.assoc_type (%AddWith.assoc_type.4e0c31.2) = assoc_entity element1, imports.%Core.import_ref.8f9 [symbolic = %assoc1 (constants.%assoc1.9b3313.2)]
-// CHECK:STDOUT:   %AddWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc63_19.1, @AddWith, @AddWith(%T.as_type.loc63_34.1) [symbolic = %AddWith.lookup_impl_witness (constants.%AddWith.lookup_impl_witness.57ab05.2)]
+// CHECK:STDOUT:   %assoc1: @TestGenericOp.%AddWith.assoc_type (%AddWith.assoc_type.4e0c31.2) = assoc_entity element1, imports.%Core.Op.57e [symbolic = %assoc1 (constants.%assoc1.8e4b09.2)]
+// CHECK:STDOUT:   %AddWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc63_19.1, @AddWith, @AddWith(%T.as_type.loc63_34.1) [symbolic = %AddWith.lookup_impl_witness (constants.%AddWith.lookup_impl_witness.57a)]
 // CHECK:STDOUT:   %AddWith.facet: @TestGenericOp.%AddWith.type.loc65_12.2 (%AddWith.type.fc1552.2) = facet_value %T.as_type.loc63_34.1, (%AddWith.lookup_impl_witness) [symbolic = %AddWith.facet (constants.%AddWith.facet.ad3)]
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.type: type = fn_type @AddWith.WithSelf.Op, @AddWith.WithSelf(%T.as_type.loc63_34.1, %AddWith.facet) [symbolic = %AddWith.WithSelf.Op.type (constants.%AddWith.WithSelf.Op.type.7a9)]
 // CHECK:STDOUT:   %.loc65_12.2: type = fn_type_with_self_type %AddWith.WithSelf.Op.type, %AddWith.facet [symbolic = %.loc65_12.2 (constants.%.b15)]
@@ -368,9 +366,9 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:     %a.ref: @TestGenericOp.%T.as_type.loc63_34.1 (%T.as_type.64b) = name_ref a, %a
 // CHECK:STDOUT:     %b.ref: @TestGenericOp.%T.as_type.loc63_34.1 (%T.as_type.64b) = name_ref b, %b
 // CHECK:STDOUT:     %AddWith.type.loc65_12.1: type = facet_type <@AddWith, @AddWith(constants.%T.as_type.64b)> [symbolic = %AddWith.type.loc65_12.2 (constants.%AddWith.type.fc1552.2)]
-// CHECK:STDOUT:     %.loc65_12.1: @TestGenericOp.%AddWith.assoc_type (%AddWith.assoc_type.4e0c31.2) = specific_constant imports.%Core.import_ref.3b7, @AddWith.WithSelf(constants.%T.as_type.64b, constants.%Self.2b6) [symbolic = %assoc1 (constants.%assoc1.9b3313.2)]
-// CHECK:STDOUT:     %Op.ref: @TestGenericOp.%AddWith.assoc_type (%AddWith.assoc_type.4e0c31.2) = name_ref Op, %.loc65_12.1 [symbolic = %assoc1 (constants.%assoc1.9b3313.2)]
-// CHECK:STDOUT:     %impl.elem1.loc65_12.1: @TestGenericOp.%.loc65_12.2 (%.b15) = impl_witness_access constants.%AddWith.lookup_impl_witness.57ab05.2, element1 [symbolic = %impl.elem1.loc65_12.2 (constants.%impl.elem1.a8d)]
+// CHECK:STDOUT:     %.loc65_12.1: @TestGenericOp.%AddWith.assoc_type (%AddWith.assoc_type.4e0c31.2) = specific_constant imports.%Core.import_ref.3b7, @AddWith.WithSelf(constants.%T.as_type.64b, constants.%Self.2b6) [symbolic = %assoc1 (constants.%assoc1.8e4b09.2)]
+// CHECK:STDOUT:     %Op.ref: @TestGenericOp.%AddWith.assoc_type (%AddWith.assoc_type.4e0c31.2) = name_ref Op, %.loc65_12.1 [symbolic = %assoc1 (constants.%assoc1.8e4b09.2)]
+// CHECK:STDOUT:     %impl.elem1.loc65_12.1: @TestGenericOp.%.loc65_12.2 (%.b15) = impl_witness_access constants.%AddWith.lookup_impl_witness.57a, element1 [symbolic = %impl.elem1.loc65_12.2 (constants.%impl.elem1.a8d)]
 // CHECK:STDOUT:     %bound_method.loc65_12.1: <bound method> = bound_method %a.ref, %impl.elem1.loc65_12.1
 // CHECK:STDOUT:     %specific_impl_fn.loc65_12.1: <specific function> = specific_impl_function %impl.elem1.loc65_12.1, @AddWith.WithSelf.Op(constants.%T.as_type.64b, constants.%AddWith.facet.ad3) [symbolic = %specific_impl_fn.loc65_12.2 (constants.%specific_impl_fn.744)]
 // CHECK:STDOUT:     %bound_method.loc65_12.2: <bound method> = bound_method %a.ref, %specific_impl_fn.loc65_12.1
@@ -388,7 +386,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %AddAssignWith.type.loc71_6.2: type = facet_type <@AddAssignWith, @AddAssignWith(%T.as_type.loc69_45.1)> [symbolic = %AddAssignWith.type.loc71_6.2 (constants.%AddAssignWith.type.8a3739.2)]
 // CHECK:STDOUT:   %require_complete.loc71: <witness> = require_complete_type %AddAssignWith.type.loc71_6.2 [symbolic = %require_complete.loc71 (constants.%require_complete.4205c0.2)]
 // CHECK:STDOUT:   %AddAssignWith.assoc_type: type = assoc_entity_type @AddAssignWith, @AddAssignWith(%T.as_type.loc69_45.1) [symbolic = %AddAssignWith.assoc_type (constants.%AddAssignWith.assoc_type.d425a5.2)]
-// CHECK:STDOUT:   %assoc0: @TestGenericAssign.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.d425a5.2) = assoc_entity element0, imports.%Core.import_ref.631 [symbolic = %assoc0 (constants.%assoc0.1db4df.2)]
+// CHECK:STDOUT:   %assoc0: @TestGenericAssign.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.d425a5.2) = assoc_entity element0, imports.%Core.Op.e0c [symbolic = %assoc0 (constants.%assoc0.25a677.2)]
 // CHECK:STDOUT:   %AddAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc69_23.1, @AddAssignWith, @AddAssignWith(%T.as_type.loc69_45.1) [symbolic = %AddAssignWith.lookup_impl_witness (constants.%AddAssignWith.lookup_impl_witness)]
 // CHECK:STDOUT:   %AddAssignWith.facet: @TestGenericAssign.%AddAssignWith.type.loc71_6.2 (%AddAssignWith.type.8a3739.2) = facet_value %T.as_type.loc69_45.1, (%AddAssignWith.lookup_impl_witness) [symbolic = %AddAssignWith.facet (constants.%AddAssignWith.facet.d99)]
 // CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type: type = fn_type @AddAssignWith.WithSelf.Op, @AddAssignWith.WithSelf(%T.as_type.loc69_45.1, %AddAssignWith.facet) [symbolic = %AddAssignWith.WithSelf.Op.type (constants.%AddAssignWith.WithSelf.Op.type.1a4)]
@@ -402,8 +400,8 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:     %.loc71_3: ref @TestGenericAssign.%T.as_type.loc69_45.1 (%T.as_type.68a) = deref %a.ref
 // CHECK:STDOUT:     %b.ref: @TestGenericAssign.%T.as_type.loc69_45.1 (%T.as_type.68a) = name_ref b, %b
 // CHECK:STDOUT:     %AddAssignWith.type.loc71_6.1: type = facet_type <@AddAssignWith, @AddAssignWith(constants.%T.as_type.68a)> [symbolic = %AddAssignWith.type.loc71_6.2 (constants.%AddAssignWith.type.8a3739.2)]
-// CHECK:STDOUT:     %.loc71_6.1: @TestGenericAssign.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.d425a5.2) = specific_constant imports.%Core.import_ref.d6a, @AddAssignWith.WithSelf(constants.%T.as_type.68a, constants.%Self.301) [symbolic = %assoc0 (constants.%assoc0.1db4df.2)]
-// CHECK:STDOUT:     %Op.ref: @TestGenericAssign.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.d425a5.2) = name_ref Op, %.loc71_6.1 [symbolic = %assoc0 (constants.%assoc0.1db4df.2)]
+// CHECK:STDOUT:     %.loc71_6.1: @TestGenericAssign.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.d425a5.2) = specific_constant imports.%Core.import_ref.d6a, @AddAssignWith.WithSelf(constants.%T.as_type.68a, constants.%Self.301) [symbolic = %assoc0 (constants.%assoc0.25a677.2)]
+// CHECK:STDOUT:     %Op.ref: @TestGenericAssign.%AddAssignWith.assoc_type (%AddAssignWith.assoc_type.d425a5.2) = name_ref Op, %.loc71_6.1 [symbolic = %assoc0 (constants.%assoc0.25a677.2)]
 // CHECK:STDOUT:     %impl.elem0.loc71_6.1: @TestGenericAssign.%.loc71_6.2 (%.9cf) = impl_witness_access constants.%AddAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc71_6.2 (constants.%impl.elem0.4af)]
 // CHECK:STDOUT:     %bound_method.loc71_6.1: <bound method> = bound_method %.loc71_3, %impl.elem0.loc71_6.1
 // CHECK:STDOUT:     %specific_impl_fn.loc71_6.1: <specific function> = specific_impl_function %impl.elem0.loc71_6.1, @AddAssignWith.WithSelf.Op(constants.%T.as_type.68a, constants.%AddAssignWith.facet.d99) [symbolic = %specific_impl_fn.loc71_6.2 (constants.%specific_impl_fn.2ab)]
@@ -458,7 +456,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %AddWith.type.loc65_12.2 => constants.%AddWith.type.54b
 // CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.150
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.d7a
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.d9b
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.4ca
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%AddWith.impl_witness.b0e
 // CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.da5
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.d53
@@ -485,7 +483,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %AddAssignWith.type.loc71_6.2 => constants.%AddAssignWith.type.efd
 // CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.559
 // CHECK:STDOUT:   %AddAssignWith.assoc_type => constants.%AddAssignWith.assoc_type.a0e
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a3b
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.158
 // CHECK:STDOUT:   %AddAssignWith.lookup_impl_witness => constants.%AddAssignWith.impl_witness.a04
 // CHECK:STDOUT:   %AddAssignWith.facet => constants.%AddAssignWith.facet.456
 // CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type => constants.%AddAssignWith.WithSelf.Op.type.d32
@@ -512,7 +510,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %AddWith.type.loc65_12.2 => constants.%AddWith.type.ceb
 // CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.770
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.805
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.95b
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.cdd
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%AddWith.impl_witness.d49
 // CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.bc4
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.208
@@ -539,7 +537,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %AddAssignWith.type.loc71_6.2 => constants.%AddAssignWith.type.4ae
 // CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.a17
 // CHECK:STDOUT:   %AddAssignWith.assoc_type => constants.%AddAssignWith.assoc_type.fe5
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.c2b
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.2e6
 // CHECK:STDOUT:   %AddAssignWith.lookup_impl_witness => constants.%AddAssignWith.impl_witness.068
 // CHECK:STDOUT:   %AddAssignWith.facet => constants.%AddAssignWith.facet.119
 // CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type => constants.%AddAssignWith.WithSelf.Op.type.867
@@ -566,7 +564,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %AddWith.type.loc65_12.2 => constants.%AddWith.type.5d6
 // CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.931
 // CHECK:STDOUT:   %AddWith.assoc_type => constants.%AddWith.assoc_type.ddd
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.f58
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.c91
 // CHECK:STDOUT:   %AddWith.lookup_impl_witness => constants.%AddWith.impl_witness.3ca
 // CHECK:STDOUT:   %AddWith.facet => constants.%AddWith.facet.c3c
 // CHECK:STDOUT:   %AddWith.WithSelf.Op.type => constants.%AddWith.WithSelf.Op.type.80c
@@ -593,7 +591,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %AddAssignWith.type.loc71_6.2 => constants.%AddAssignWith.type.243
 // CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.526
 // CHECK:STDOUT:   %AddAssignWith.assoc_type => constants.%AddAssignWith.assoc_type.144
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.fa2
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.40c
 // CHECK:STDOUT:   %AddAssignWith.lookup_impl_witness => constants.%AddAssignWith.impl_witness.308
 // CHECK:STDOUT:   %AddAssignWith.facet => constants.%AddAssignWith.facet.4f2
 // CHECK:STDOUT:   %AddAssignWith.WithSelf.Op.type => constants.%AddAssignWith.WithSelf.Op.type.1bd

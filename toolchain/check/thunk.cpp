@@ -124,10 +124,11 @@ static auto CloneBindingPattern(Context& context, SemIR::InstId pattern_id,
         CloneInstId(context, specific_id, pattern.subpattern_id);
   }
   // Rebuild the binding pattern.
-  return AddBindingPattern(
-             context, SemIR::LocId(pattern_id), SemIR::ExprRegionId::None,
-             SemIR::ExtractScrutineeType(context.sem_ir(), new_pattern_type_id),
-             pattern)
+  return AddBindingPattern(context, SemIR::LocId(pattern_id),
+                           SemIR::ExprRegionId::None,
+                           SemIR::ExtractExpectedScrutineeType(
+                               context.sem_ir(), new_pattern_type_id),
+                           pattern)
       .pattern_id;
 }
 
@@ -214,8 +215,7 @@ static auto CloneFunctionDecl(Context& context, SemIR::LocId loc_id,
                                              signature.return_type_inst_id);
   auto return_form_inst_id = CloneInstId(context, signature_specific_id,
                                          signature.return_form_inst_id);
-  auto self_param_id =
-      FindSelfPattern(context, implicit_param_patterns_id, param_patterns_id);
+  auto self_param_id = FindSelfPattern(context, param_patterns_id);
 
   // Perform callee-side pattern matching to rebuild the parameter list.
   context.inst_block_stack().Push();

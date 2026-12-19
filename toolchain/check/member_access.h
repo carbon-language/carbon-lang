@@ -25,6 +25,13 @@ auto PerformMemberAccess(Context& context, SemIR::LocId loc_id,
                          SemIR::InstId base_id, SemIR::NameId name_id,
                          bool required = true) -> SemIR::InstId;
 
+// Performs member access for the LHS of a rewrite constraint. Makes assumptions
+// this is an access into `.Self`. Returns a RewriteTarget inst instead of an
+// ImplWitnessAccess.
+auto BuildRewriteTarget(Context& context, SemIR::LocId loc_id,
+                        SemIR::InstId period_self_id, SemIR::NameId name_id)
+    -> SemIR::InstId;
+
 // A diagnoser for an `impl` lookup that finds no `impl` of the interface
 // `interface_type_id`. See `Diagnoser`.
 using MissingImplDiagnoser = llvm::function_ref<
