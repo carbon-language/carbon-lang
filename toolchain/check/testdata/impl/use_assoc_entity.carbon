@@ -519,9 +519,9 @@ fn F() {
 // CHECK:STDOUT:   %empty_tuple.type: type = tuple_type () [concrete]
 // CHECK:STDOUT:   %J.WithSelf.F.dec: %J.WithSelf.F.type.e7d = struct_value () [symbolic]
 // CHECK:STDOUT:   %assoc1.8e6: %J.assoc_type = assoc_entity element1, @J.WithSelf.%J.WithSelf.F.decl [concrete]
-// CHECK:STDOUT:   %.Self.frozen: %J.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %J.WithSelf.F.type.c6c: type = fn_type @J.WithSelf.F, @J.WithSelf(%.Self.frozen) [symbolic_self]
-// CHECK:STDOUT:   %J.WithSelf.F.762: %J.WithSelf.F.type.c6c = struct_value () [symbolic_self]
+// CHECK:STDOUT:   %.Self.frozen.impl_decl: %J.type = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %J.WithSelf.F.type.b6b: type = fn_type @J.WithSelf.F, @J.WithSelf(%.Self.frozen.impl_decl) [symbolic_self]
+// CHECK:STDOUT:   %J.WithSelf.F.98d: %J.WithSelf.F.type.b6b = struct_value () [symbolic_self]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
 // CHECK:STDOUT:   %N: Core.IntLiteral = symbolic_binding N, 0 [symbolic]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
@@ -776,11 +776,11 @@ fn F() {
 // CHECK:STDOUT:   %return.patt.loc6_20.2 => constants.%return.patt.668
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @J.WithSelf(constants.%.Self.frozen) {
+// CHECK:STDOUT: specific @J.WithSelf(constants.%.Self.frozen.impl_decl) {
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %Self => constants.%.Self.frozen
-// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.c6c
-// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.762
+// CHECK:STDOUT:   %Self => constants.%.Self.frozen.impl_decl
+// CHECK:STDOUT:   %J.WithSelf.F.type => constants.%J.WithSelf.F.type.b6b
+// CHECK:STDOUT:   %J.WithSelf.F => constants.%J.WithSelf.F.98d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @J.WithSelf(constants.%J.facet.088) {

@@ -661,7 +661,8 @@ auto HandleParseNode(Context& context,
   // compile time binding. This is popped when handling the
   // CompileTimeBindingPatternId.
   context.scope_stack().PushForSameRegion();
-  MakePeriodSelfFacetValue(context, node_id, SemIR::TypeType::TypeId);
+  MakePeriodSelfFacetValue(context, node_id, SemIR::TypeType::TypeId,
+                           /*inside_impl_decl=*/false);
   context.node_stack().Push(
       node_id, SemIR::ElementIndex(context.binding_type_where_count()));
   return true;

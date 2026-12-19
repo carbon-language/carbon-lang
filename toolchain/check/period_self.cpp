@@ -24,12 +24,14 @@
 namespace Carbon::Check {
 
 auto MakePeriodSelfFacetValue(Context& context, SemIR::LocId loc_id,
-                              SemIR::TypeId self_type_id) -> SemIR::InstId {
+                              SemIR::TypeId self_type_id, bool inside_impl_decl)
+    -> SemIR::InstId {
   CARBON_CHECK(context.types().IsFacetTypeOrError(self_type_id));
   auto entity_name_id = context.entity_names().AddCanonical(
       {.name_id = SemIR::NameId::PeriodSelf,
        .parent_scope_id = context.scope_stack().PeekNameScopeId(),
-       .is_frozen_period_self = true});
+       .is_frozen_period_self = true,
+       .inside_impl_decl = inside_impl_decl});
   auto inst_id = AddInst<SemIR::SymbolicBinding>(
       context, loc_id,
       {
@@ -442,11 +444,14 @@ auto IsPeriodSelf(const SemIR::File& sem_ir, SemIR::InstId inst_id,
 class FreezeAndThawCallbacks : public SubstInstCallbacks {
  public:
   explicit FreezeAndThawCallbacks(Context* context, SemIR::LocId loc_id,
-                                  bool match_frozen, bool is_initial_subst_inst)
+                                  bool match_frozen, bool is_initial_subst_inst,
+                                  llvm::ArrayRef<SemIR::InstId> filter)
       : SubstInstCallbacks(context),
         loc_id_(loc_id),
         match_frozen_(match_frozen),
-        is_initial_subst_inst_(is_initial_subst_inst) {}
+        is_initial_subst_inst_(is_initial_subst_inst),
+        filter_(filter) {}
+
   auto Subst(SemIR::InstId& inst_id) -> SubstResult override {
     bool is_initial_subst_inst = std::exchange(is_initial_subst_inst_, false);
 
@@ -467,28 +472,48 @@ class FreezeAndThawCallbacks : public SubstInstCallbacks {
 
     // No need to canonicalize, Subst will recurse to find it and we want to
     // preserve structure.
-    if (auto period_self = TryGetAsPeriodSelf(context().sem_ir(), inst_id,
-                                              /*canonicalize=*/false)) {
-      auto entity_name =
-          context().entity_names().Get(period_self->bind.entity_name_id);
-      if (!!entity_name.is_frozen_period_self == match_frozen_) {
-        entity_name.is_frozen_period_self = !entity_name.is_frozen_period_self;
-        auto bind = period_self->bind;
-        bind.entity_name_id =
-            context().entity_names().AddCanonical(entity_name);
-        auto subst_id = Rebuild(inst_id, bind);
-        cache_.Insert(inst_id, subst_id);
-        inst_id = subst_id;
-        // The type of `.Self` may contain another `.Self` as in `Z(.Self) where
-        // .Self ...` so we would need to SubstOperands still to get to them.
-        // But we just leave them as frozen. When identifying a facet type and
-        // substituting in, we will replace the `.Self` value here, which means
-        // its frozen type is never used.
-        return FullySubstituted;
+    auto period_self =
+        TryGetAsPeriodSelf(context().sem_ir(), inst_id, /*canonicalize=*/false);
+    if (!period_self) {
+      return SubstOperands;
+    }
+
+    if (!filter_.empty()) {
+      bool matches_filter = false;
+      for (auto filter_id : filter_) {
+        if (context().constant_values().Get(filter_id) ==
+            context().constant_values().Get(inst_id)) {
+          matches_filter = true;
+        }
+      }
+      if (!matches_filter) {
+        return SubstOperands;
       }
     }
 
-    return SubstOperands;
+    auto entity_name =
+        context().entity_names().Get(period_self->bind.entity_name_id);
+    if (!!entity_name.is_frozen_period_self != match_frozen_) {
+      return SubstOperands;
+    }
+
+    entity_name.is_frozen_period_self = !entity_name.is_frozen_period_self;
+    if (match_frozen_) {
+      // When thawing `.Self` we always drop the `inside_impl_decl` flag, as we
+      // only use that flag inside the facet type.
+      entity_name.inside_impl_decl = false;
+    }
+    auto bind = period_self->bind;
+    bind.entity_name_id = context().entity_names().AddCanonical(entity_name);
+    auto subst_id = Rebuild(inst_id, bind);
+    cache_.Insert(inst_id, subst_id);
+    inst_id = subst_id;
+    // The type of `.Self` may contain another `.Self` as in
+    // `Z(.Self) where .Self ...` so we would need to SubstOperands still to get
+    // to them, but we just leave them as frozen. When identifying a facet type
+    // and substituting in, we will replace the `.Self` value here, which means
+    // its frozen type is never used.
+    return FullySubstituted;
   }
 
   auto ReuseUnchanged(SemIR::InstId orig_inst_id) -> SemIR::InstId override {
@@ -521,6 +546,8 @@ class FreezeAndThawCallbacks : public SubstInstCallbacks {
   bool match_frozen_;
   // Whether the next Subst call will be for the initial inst being substituted.
   bool is_initial_subst_inst_;
+  // An optional filter of `.Self` values which should be substituted.
+  llvm::ArrayRef<SemIR::InstId> filter_;
 
   // Track replacements that have been done, so that we avoid re-evaluating
   // the same instructions repeatedly. Without this, a facet type can create a
@@ -530,17 +557,18 @@ class FreezeAndThawCallbacks : public SubstInstCallbacks {
 };
 
 auto ThawPeriodSelf(Context& context, SemIR::LocId loc_id,
-                    SemIR::InstId inst_id, bool substing_full_facet_type)
-    -> SemIR::InstId {
+                    SemIR::InstId inst_id, bool substing_full_facet_type,
+                    llvm::ArrayRef<SemIR::InstId> filter) -> SemIR::InstId {
   FreezeAndThawCallbacks callbacks(&context, loc_id, /*match_frozen=*/true,
-                                   substing_full_facet_type);
+                                   substing_full_facet_type, filter);
   return SubstInst(context, inst_id, callbacks);
 }
 
 auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
                       SemIR::ConstantId const_id) -> SemIR::ConstantId {
   FreezeAndThawCallbacks callbacks(&context, loc_id, /*match_frozen=*/false,
-                                   /*is_initial_subst_inst=*/true);
+                                   /*is_initial_subst_inst=*/true,
+                                   /*filter=*/{});
   auto inst_id = SubstInst(
       context, context.constant_values().GetInstId(const_id), callbacks);
   return context.constant_values().Get(inst_id);
