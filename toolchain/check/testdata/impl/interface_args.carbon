@@ -389,6 +389,7 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %Self.85f: %Action.type.755 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %Action.assoc_type.1e1: type = assoc_entity_type @Action, @Action(%T) [symbolic]
+// CHECK:STDOUT:   %assoc0.22e: %Action.assoc_type.1e1 = assoc_entity element0, imports.%Main.Op [symbolic]
 // CHECK:STDOUT:   %Action.WithSelf.Op.type.46d: type = fn_type @Action.WithSelf.Op, @Action.WithSelf(%T, %Self.85f) [symbolic]
 // CHECK:STDOUT:   %Action.WithSelf.Op.8a0: %Action.WithSelf.Op.type.46d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.85f [symbolic]
@@ -406,8 +407,7 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Action.WithSelf.Op.type.45d: type = fn_type @Action.WithSelf.Op, @Action.WithSelf(%B, %Self.85f) [symbolic]
 // CHECK:STDOUT:   %Action.WithSelf.Op.459: %Action.WithSelf.Op.type.45d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Action.assoc_type.2b4: type = assoc_entity_type @Action, @Action(%B) [concrete]
-// CHECK:STDOUT:   %assoc0.854: %Action.assoc_type.2b4 = assoc_entity element0, imports.%Main.import_ref.f03 [concrete]
-// CHECK:STDOUT:   %assoc0.170: %Action.assoc_type.1e1 = assoc_entity element0, imports.%Main.import_ref.93f [symbolic]
+// CHECK:STDOUT:   %assoc0.42a: %Action.assoc_type.2b4 = assoc_entity element0, imports.%Main.Op [concrete]
 // CHECK:STDOUT:   %Action.impl_witness: <witness> = impl_witness imports.%Action.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Action.facet: %Action.type.000 = facet_value %A, (%Action.impl_witness) [concrete]
 // CHECK:STDOUT:   %Action.WithSelf.Op.type.1c2: type = fn_type @Action.WithSelf.Op, @Action.WithSelf(%B, %Action.facet) [concrete]
@@ -429,9 +429,8 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Main.import_ref.8f24d3.1: <witness> = import_ref Main//action, loc9_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.7b8 = import_ref Main//action, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %Main.import_ref.e8c: @Action.WithSelf.%Action.assoc_type (%Action.assoc_type.1e1) = import_ref Main//action, loc5_14, loaded [symbolic = @Action.WithSelf.%assoc0 (constants.%assoc0.170)]
-// CHECK:STDOUT:   %Main.Op = import_ref Main//action, Op, unloaded
-// CHECK:STDOUT:   %Main.import_ref.f03: @Action.WithSelf.%Action.WithSelf.Op.type (%Action.WithSelf.Op.type.46d) = import_ref Main//action, loc5_14, loaded [symbolic = @Action.WithSelf.%Action.WithSelf.Op (constants.%Action.WithSelf.Op.8a0)]
+// CHECK:STDOUT:   %Main.import_ref.e8c: @Action.WithSelf.%Action.assoc_type (%Action.assoc_type.1e1) = import_ref Main//action, loc5_14, loaded [symbolic = @Action.WithSelf.%assoc0 (constants.%assoc0.22e)]
+// CHECK:STDOUT:   %Main.Op: @Action.WithSelf.%Action.WithSelf.Op.type (%Action.WithSelf.Op.type.46d) = import_ref Main//action, Op, loaded [symbolic = @Action.WithSelf.%Action.WithSelf.Op (constants.%Action.WithSelf.Op.8a0)]
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.2: type = import_ref Main//action, loc4_19, loaded [symbolic = @Action.%T (constants.%T)]
 // CHECK:STDOUT:   %Main.import_ref.1d5885.2: @Action.%Action.type (%Action.type.755) = import_ref Main//action, loc4_27, loaded [symbolic = @Action.%Self (constants.%Self.85f)]
 // CHECK:STDOUT:   %Main.import_ref.7df = import_ref Main//action, loc4_27, unloaded
@@ -441,10 +440,8 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Main.import_ref.0ee = import_ref Main//action, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %Main.import_ref.239: type = import_ref Main//action, loc12_6, loaded [concrete = constants.%A]
 // CHECK:STDOUT:   %Main.import_ref.79a: type = import_ref Main//action, loc12_19, loaded [concrete = constants.%Action.type.000]
-// CHECK:STDOUT:   %Main.import_ref.294 = import_ref Main//action, loc13_22, unloaded
-// CHECK:STDOUT:   %Main.import_ref.58b = import_ref Main//action, loc12_19, unloaded
-// CHECK:STDOUT:   %Main.import_ref.93f = import_ref Main//action, loc5_14, unloaded
 // CHECK:STDOUT:   %Main.import_ref.b97: %A.as.Action.impl.Op.type = import_ref Main//action, loc13_22, loaded [concrete = constants.%A.as.Action.impl.Op]
+// CHECK:STDOUT:   %Main.import_ref.58b = import_ref Main//action, loc12_19, unloaded
 // CHECK:STDOUT:   %Action.impl_witness_table = impl_witness_table (%Main.import_ref.b97), @A.as.Action.impl [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -491,7 +488,7 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:
 // CHECK:STDOUT: impl @A.as.Action.impl: imports.%Main.import_ref.239 as imports.%Main.import_ref.79a [from "action.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Op = imports.%Main.import_ref.294
+// CHECK:STDOUT:   .Op = imports.%Main.import_ref.b97
 // CHECK:STDOUT:   extend imports.%Main.import_ref.58b
 // CHECK:STDOUT:   witness = imports.%Main.import_ref.d8f
 // CHECK:STDOUT: }
@@ -528,8 +525,8 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Action.ref: %Action.type.538 = name_ref Action, imports.%Main.Action [concrete = constants.%Action.generic]
 // CHECK:STDOUT:   %B.ref: type = name_ref B, imports.%Main.B [concrete = constants.%B]
 // CHECK:STDOUT:   %Action.type: type = facet_type <@Action, @Action(constants.%B)> [concrete = constants.%Action.type.000]
-// CHECK:STDOUT:   %.loc4: %Action.assoc_type.2b4 = specific_constant imports.%Main.import_ref.e8c, @Action.WithSelf(constants.%B, constants.%Self.85f) [concrete = constants.%assoc0.854]
-// CHECK:STDOUT:   %Op.ref: %Action.assoc_type.2b4 = name_ref Op, %.loc4 [concrete = constants.%assoc0.854]
+// CHECK:STDOUT:   %.loc4: %Action.assoc_type.2b4 = specific_constant imports.%Main.import_ref.e8c, @Action.WithSelf(constants.%B, constants.%Self.85f) [concrete = constants.%assoc0.42a]
+// CHECK:STDOUT:   %Op.ref: %Action.assoc_type.2b4 = name_ref Op, %.loc4 [concrete = constants.%assoc0.42a]
 // CHECK:STDOUT:   %impl.elem0: %.bd5 = impl_witness_access constants.%Action.impl_witness, element0 [concrete = constants.%A.as.Action.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem0
 // CHECK:STDOUT:   %A.as.Action.impl.Op.call: init %empty_tuple.type = call %bound_method(%a.ref)
@@ -572,7 +569,7 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Action.WithSelf.Op.type => constants.%Action.WithSelf.Op.type.45d
 // CHECK:STDOUT:   %Action.WithSelf.Op => constants.%Action.WithSelf.Op.459
 // CHECK:STDOUT:   %Action.assoc_type => constants.%Action.assoc_type.2b4
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.854
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.42a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Action.WithSelf(constants.%B, constants.%Action.facet) {
@@ -583,7 +580,7 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Action.WithSelf.Op.type => constants.%Action.WithSelf.Op.type.1c2
 // CHECK:STDOUT:   %Action.WithSelf.Op => constants.%Action.WithSelf.Op.1c9
 // CHECK:STDOUT:   %Action.assoc_type => constants.%Action.assoc_type.2b4
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.854
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.42a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_action.impl.carbon = $fail_action.impl
@@ -601,6 +598,7 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %Self.85f: %Action.type.755 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %Action.assoc_type.1e1: type = assoc_entity_type @Action, @Action(%T) [symbolic]
+// CHECK:STDOUT:   %assoc0.22e: %Action.assoc_type.1e1 = assoc_entity element0, imports.%Main.Op [symbolic]
 // CHECK:STDOUT:   %Action.WithSelf.Op.type.46d: type = fn_type @Action.WithSelf.Op, @Action.WithSelf(%T, %Self.85f) [symbolic]
 // CHECK:STDOUT:   %Action.WithSelf.Op.8a0: %Action.WithSelf.Op.type.46d = struct_value () [symbolic]
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.85f [symbolic]
@@ -621,8 +619,7 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Action.WithSelf.Op.type.e2c: type = fn_type @Action.WithSelf.Op, @Action.WithSelf(%C, %Self.85f) [symbolic]
 // CHECK:STDOUT:   %Action.WithSelf.Op.100: %Action.WithSelf.Op.type.e2c = struct_value () [symbolic]
 // CHECK:STDOUT:   %Action.assoc_type.1ac: type = assoc_entity_type @Action, @Action(%C) [concrete]
-// CHECK:STDOUT:   %assoc0.436: %Action.assoc_type.1ac = assoc_entity element0, imports.%Main.import_ref.f03 [concrete]
-// CHECK:STDOUT:   %assoc0.170: %Action.assoc_type.1e1 = assoc_entity element0, imports.%Main.import_ref.93f [symbolic]
+// CHECK:STDOUT:   %assoc0.32d: %Action.assoc_type.1ac = assoc_entity element0, imports.%Main.Op [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -637,9 +634,8 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Main.import_ref.8f24d3.1: <witness> = import_ref Main//action, loc9_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.7b8 = import_ref Main//action, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %Main.import_ref.e8c: @Action.WithSelf.%Action.assoc_type (%Action.assoc_type.1e1) = import_ref Main//action, loc5_14, loaded [symbolic = @Action.WithSelf.%assoc0 (constants.%assoc0.170)]
-// CHECK:STDOUT:   %Main.Op = import_ref Main//action, Op, unloaded
-// CHECK:STDOUT:   %Main.import_ref.f03: @Action.WithSelf.%Action.WithSelf.Op.type (%Action.WithSelf.Op.type.46d) = import_ref Main//action, loc5_14, loaded [symbolic = @Action.WithSelf.%Action.WithSelf.Op (constants.%Action.WithSelf.Op.8a0)]
+// CHECK:STDOUT:   %Main.import_ref.e8c: @Action.WithSelf.%Action.assoc_type (%Action.assoc_type.1e1) = import_ref Main//action, loc5_14, loaded [symbolic = @Action.WithSelf.%assoc0 (constants.%assoc0.22e)]
+// CHECK:STDOUT:   %Main.Op: @Action.WithSelf.%Action.WithSelf.Op.type (%Action.WithSelf.Op.type.46d) = import_ref Main//action, Op, loaded [symbolic = @Action.WithSelf.%Action.WithSelf.Op (constants.%Action.WithSelf.Op.8a0)]
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.2: type = import_ref Main//action, loc4_19, loaded [symbolic = @Action.%T (constants.%T)]
 // CHECK:STDOUT:   %Main.import_ref.1d5885.2: @Action.%Action.type (%Action.type.755) = import_ref Main//action, loc4_27, loaded [symbolic = @Action.%Self (constants.%Self.85f)]
 // CHECK:STDOUT:   %Main.import_ref.7df = import_ref Main//action, loc4_27, unloaded
@@ -653,7 +649,6 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Main.import_ref.58b = import_ref Main//action, loc12_19, unloaded
 // CHECK:STDOUT:   %Main.import_ref.8f24d3.3: <witness> = import_ref Main//action, loc10_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.e47 = import_ref Main//action, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %Main.import_ref.93f = import_ref Main//action, loc5_14, unloaded
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -743,8 +738,8 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Action.ref: %Action.type.538 = name_ref Action, imports.%Main.Action [concrete = constants.%Action.generic]
 // CHECK:STDOUT:   %C.ref: type = name_ref C, imports.%Main.C [concrete = constants.%C]
 // CHECK:STDOUT:   %Action.type: type = facet_type <@Action, @Action(constants.%C)> [concrete = constants.%Action.type.8c1]
-// CHECK:STDOUT:   %.loc12: %Action.assoc_type.1ac = specific_constant imports.%Main.import_ref.e8c, @Action.WithSelf(constants.%C, constants.%Self.85f) [concrete = constants.%assoc0.436]
-// CHECK:STDOUT:   %Op.ref: %Action.assoc_type.1ac = name_ref Op, %.loc12 [concrete = constants.%assoc0.436]
+// CHECK:STDOUT:   %.loc12: %Action.assoc_type.1ac = specific_constant imports.%Main.import_ref.e8c, @Action.WithSelf(constants.%C, constants.%Self.85f) [concrete = constants.%assoc0.32d]
+// CHECK:STDOUT:   %Op.ref: %Action.assoc_type.1ac = name_ref Op, %.loc12 [concrete = constants.%assoc0.32d]
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -791,7 +786,7 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Action.WithSelf.Op.type => constants.%Action.WithSelf.Op.type.e2c
 // CHECK:STDOUT:   %Action.WithSelf.Op => constants.%Action.WithSelf.Op.100
 // CHECK:STDOUT:   %Action.assoc_type => constants.%Action.assoc_type.1ac
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.436
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.32d
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- factory.carbon = $factory
@@ -1132,6 +1127,7 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %Self.1d8: %Factory.type.817 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %Factory.assoc_type.0a9: type = assoc_entity_type @Factory, @Factory(%T) [symbolic]
+// CHECK:STDOUT:   %assoc1.c7f: %Factory.assoc_type.0a9 = assoc_entity element1, imports.%Main.Method [symbolic]
 // CHECK:STDOUT:   %Factory.WithSelf.Method.type.5e6: type = fn_type @Factory.WithSelf.Method, @Factory.WithSelf(%T, %Self.1d8) [symbolic]
 // CHECK:STDOUT:   %Factory.WithSelf.Method.64f: %Factory.WithSelf.Method.type.5e6 = struct_value () [symbolic]
 // CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T [symbolic]
@@ -1142,6 +1138,7 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %self.param_patt.985: %pattern_type.d3a = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %self.patt.348: %pattern_type.d3a = wrapper_binding_pattern self, %self.param_patt.985 [symbolic]
 // CHECK:STDOUT:   %.184: Core.Form = init_form %T [symbolic]
+// CHECK:STDOUT:   %assoc0.cfa: %Factory.assoc_type.0a9 = assoc_entity element0, imports.%Main.Make [symbolic]
 // CHECK:STDOUT:   %Factory.WithSelf.Make.type.57c: type = fn_type @Factory.WithSelf.Make, @Factory.WithSelf(%T, %Self.1d8) [symbolic]
 // CHECK:STDOUT:   %Factory.WithSelf.Make.793: %Factory.WithSelf.Make.type.57c = struct_value () [symbolic]
 // CHECK:STDOUT:   %A: type = class_type @A [concrete]
@@ -1156,11 +1153,10 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Factory.WithSelf.Make.type.b41: type = fn_type @Factory.WithSelf.Make, @Factory.WithSelf(%B, %Self.1d8) [symbolic]
 // CHECK:STDOUT:   %Factory.WithSelf.Make.593: %Factory.WithSelf.Make.type.b41 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Factory.assoc_type.ee0: type = assoc_entity_type @Factory, @Factory(%B) [concrete]
-// CHECK:STDOUT:   %assoc0.f29: %Factory.assoc_type.ee0 = assoc_entity element0, imports.%Main.import_ref.195 [concrete]
+// CHECK:STDOUT:   %assoc0.a95: %Factory.assoc_type.ee0 = assoc_entity element0, imports.%Main.Make [concrete]
 // CHECK:STDOUT:   %Factory.WithSelf.Method.type.816: type = fn_type @Factory.WithSelf.Method, @Factory.WithSelf(%B, %Self.1d8) [symbolic]
 // CHECK:STDOUT:   %Factory.WithSelf.Method.d36: %Factory.WithSelf.Method.type.816 = struct_value () [symbolic]
-// CHECK:STDOUT:   %assoc1.a29: %Factory.assoc_type.ee0 = assoc_entity element1, imports.%Main.import_ref.680 [concrete]
-// CHECK:STDOUT:   %assoc0.8ef: %Factory.assoc_type.0a9 = assoc_entity element0, imports.%Main.import_ref.53d [symbolic]
+// CHECK:STDOUT:   %assoc1.3b9: %Factory.assoc_type.ee0 = assoc_entity element1, imports.%Main.Method [concrete]
 // CHECK:STDOUT:   %Factory.impl_witness: <witness> = impl_witness imports.%Factory.impl_witness_table [concrete]
 // CHECK:STDOUT:   %Factory.facet: %Factory.type.255 = facet_value %A, (%Factory.impl_witness) [concrete]
 // CHECK:STDOUT:   %Factory.WithSelf.Make.type.da9: type = fn_type @Factory.WithSelf.Make, @Factory.WithSelf(%B, %Factory.facet) [concrete]
@@ -1175,7 +1171,6 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %a.patt: %pattern_type.9ef = wrapper_binding_pattern a, %a.param_patt [concrete]
 // CHECK:STDOUT:   %InstanceB.type: type = fn_type @InstanceB [concrete]
 // CHECK:STDOUT:   %InstanceB: %InstanceB.type = struct_value () [concrete]
-// CHECK:STDOUT:   %assoc1.671: %Factory.assoc_type.0a9 = assoc_entity element1, imports.%Main.import_ref.493 [symbolic]
 // CHECK:STDOUT:   %.e6e: type = fn_type_with_self_type %Factory.WithSelf.Method.type.984, %Factory.facet [concrete]
 // CHECK:STDOUT:   %A.as.Factory.impl.Method.type: type = fn_type @A.as.Factory.impl.Method [concrete]
 // CHECK:STDOUT:   %A.as.Factory.impl.Method: %A.as.Factory.impl.Method.type = struct_value () [concrete]
@@ -1191,14 +1186,12 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Main.import_ref.8f24d3.1: <witness> = import_ref Main//factory, loc12_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.7b8 = import_ref Main//factory, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %Main.import_ref.275: @Factory.WithSelf.%Factory.assoc_type (%Factory.assoc_type.0a9) = import_ref Main//factory, loc6_17, loaded [symbolic = @Factory.WithSelf.%assoc0 (constants.%assoc0.8ef)]
-// CHECK:STDOUT:   %Main.import_ref.4b5: @Factory.WithSelf.%Factory.assoc_type (%Factory.assoc_type.0a9) = import_ref Main//factory, loc8_23, loaded [symbolic = @Factory.WithSelf.%assoc1 (constants.%assoc1.671)]
-// CHECK:STDOUT:   %Main.Make = import_ref Main//factory, Make, unloaded
-// CHECK:STDOUT:   %Main.Method = import_ref Main//factory, Method, unloaded
-// CHECK:STDOUT:   %Main.import_ref.680: @Factory.WithSelf.%Factory.WithSelf.Method.type (%Factory.WithSelf.Method.type.5e6) = import_ref Main//factory, loc8_23, loaded [symbolic = @Factory.WithSelf.%Factory.WithSelf.Method (constants.%Factory.WithSelf.Method.64f)]
+// CHECK:STDOUT:   %Main.import_ref.275: @Factory.WithSelf.%Factory.assoc_type (%Factory.assoc_type.0a9) = import_ref Main//factory, loc6_17, loaded [symbolic = @Factory.WithSelf.%assoc0 (constants.%assoc0.cfa)]
+// CHECK:STDOUT:   %Main.import_ref.4b5: @Factory.WithSelf.%Factory.assoc_type (%Factory.assoc_type.0a9) = import_ref Main//factory, loc8_23, loaded [symbolic = @Factory.WithSelf.%assoc1 (constants.%assoc1.c7f)]
+// CHECK:STDOUT:   %Main.Make: @Factory.WithSelf.%Factory.WithSelf.Make.type (%Factory.WithSelf.Make.type.57c) = import_ref Main//factory, Make, loaded [symbolic = @Factory.WithSelf.%Factory.WithSelf.Make (constants.%Factory.WithSelf.Make.793)]
+// CHECK:STDOUT:   %Main.Method: @Factory.WithSelf.%Factory.WithSelf.Method.type (%Factory.WithSelf.Method.type.5e6) = import_ref Main//factory, Method, loaded [symbolic = @Factory.WithSelf.%Factory.WithSelf.Method (constants.%Factory.WithSelf.Method.64f)]
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.2: type = import_ref Main//factory, loc4_20, loaded [symbolic = @Factory.%T (constants.%T)]
 // CHECK:STDOUT:   %Main.import_ref.860250.2: @Factory.%Factory.type (%Factory.type.817) = import_ref Main//factory, loc4_28, loaded [symbolic = @Factory.%Self (constants.%Self.1d8)]
-// CHECK:STDOUT:   %Main.import_ref.195: @Factory.WithSelf.%Factory.WithSelf.Make.type (%Factory.WithSelf.Make.type.57c) = import_ref Main//factory, loc6_17, loaded [symbolic = @Factory.WithSelf.%Factory.WithSelf.Make (constants.%Factory.WithSelf.Make.793)]
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.3: type = import_ref Main//factory, loc4_20, loaded [symbolic = @Factory.%T (constants.%T)]
 // CHECK:STDOUT:   %Main.import_ref.860250.3: @Factory.%Factory.type (%Factory.type.817) = import_ref Main//factory, loc4_28, loaded [symbolic = @Factory.%Self (constants.%Self.1d8)]
 // CHECK:STDOUT:   %Main.import_ref.0a4 = import_ref Main//factory, loc4_28, unloaded
@@ -1208,14 +1201,10 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Main.import_ref.0ee = import_ref Main//factory, inst{{[0-9A-F]+}} [no loc], unloaded
 // CHECK:STDOUT:   %Main.import_ref.239: type = import_ref Main//factory, loc14_6, loaded [concrete = constants.%A]
 // CHECK:STDOUT:   %Main.import_ref.068: type = import_ref Main//factory, loc14_20, loaded [concrete = constants.%Factory.type.255]
-// CHECK:STDOUT:   %Main.import_ref.213 = import_ref Main//factory, loc15_17, unloaded
-// CHECK:STDOUT:   %Main.import_ref.1ee = import_ref Main//factory, loc16_23, unloaded
-// CHECK:STDOUT:   %Main.import_ref.a40 = import_ref Main//factory, loc14_20, unloaded
-// CHECK:STDOUT:   %Main.import_ref.53d = import_ref Main//factory, loc6_17, unloaded
 // CHECK:STDOUT:   %Main.import_ref.127: %A.as.Factory.impl.Make.type = import_ref Main//factory, loc15_17, loaded [concrete = constants.%A.as.Factory.impl.Make]
 // CHECK:STDOUT:   %Main.import_ref.84c: %A.as.Factory.impl.Method.type = import_ref Main//factory, loc16_23, loaded [concrete = constants.%A.as.Factory.impl.Method]
+// CHECK:STDOUT:   %Main.import_ref.a40 = import_ref Main//factory, loc14_20, unloaded
 // CHECK:STDOUT:   %Factory.impl_witness_table = impl_witness_table (%Main.import_ref.127, %Main.import_ref.84c), @A.as.Factory.impl [concrete]
-// CHECK:STDOUT:   %Main.import_ref.493 = import_ref Main//factory, loc8_23, unloaded
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1276,8 +1265,8 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:
 // CHECK:STDOUT: impl @A.as.Factory.impl: imports.%Main.import_ref.239 as imports.%Main.import_ref.068 [from "factory.carbon"] {
 // CHECK:STDOUT: !members:
-// CHECK:STDOUT:   .Make = imports.%Main.import_ref.213
-// CHECK:STDOUT:   .Method = imports.%Main.import_ref.1ee
+// CHECK:STDOUT:   .Make = imports.%Main.import_ref.127
+// CHECK:STDOUT:   .Method = imports.%Main.import_ref.84c
 // CHECK:STDOUT:   extend imports.%Main.import_ref.a40
 // CHECK:STDOUT:   witness = imports.%Main.import_ref.297
 // CHECK:STDOUT: }
@@ -1328,8 +1317,8 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Factory.ref: %Factory.type.9da = name_ref Factory, imports.%Main.Factory [concrete = constants.%Factory.generic]
 // CHECK:STDOUT:   %B.ref.loc5: type = name_ref B, imports.%Main.B [concrete = constants.%B]
 // CHECK:STDOUT:   %Factory.type: type = facet_type <@Factory, @Factory(constants.%B)> [concrete = constants.%Factory.type.255]
-// CHECK:STDOUT:   %.loc5_23: %Factory.assoc_type.ee0 = specific_constant imports.%Main.import_ref.275, @Factory.WithSelf(constants.%B, constants.%Self.1d8) [concrete = constants.%assoc0.f29]
-// CHECK:STDOUT:   %Make.ref: %Factory.assoc_type.ee0 = name_ref Make, %.loc5_23 [concrete = constants.%assoc0.f29]
+// CHECK:STDOUT:   %.loc5_23: %Factory.assoc_type.ee0 = specific_constant imports.%Main.import_ref.275, @Factory.WithSelf(constants.%B, constants.%Self.1d8) [concrete = constants.%assoc0.a95]
+// CHECK:STDOUT:   %Make.ref: %Factory.assoc_type.ee0 = name_ref Make, %.loc5_23 [concrete = constants.%assoc0.a95]
 // CHECK:STDOUT:   %Factory.facet: %Factory.type.255 = facet_value %A.ref, (constants.%Factory.impl_witness) [concrete = constants.%Factory.facet]
 // CHECK:STDOUT:   %.loc5_11: %Factory.type.255 = converted %A.ref, %Factory.facet [concrete = constants.%Factory.facet]
 // CHECK:STDOUT:   %impl.elem0: %.202 = impl_witness_access constants.%Factory.impl_witness, element0 [concrete = constants.%A.as.Factory.impl.Make]
@@ -1346,8 +1335,8 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Factory.ref: %Factory.type.9da = name_ref Factory, imports.%Main.Factory [concrete = constants.%Factory.generic]
 // CHECK:STDOUT:   %B.ref.loc8: type = name_ref B, imports.%Main.B [concrete = constants.%B]
 // CHECK:STDOUT:   %Factory.type: type = facet_type <@Factory, @Factory(constants.%B)> [concrete = constants.%Factory.type.255]
-// CHECK:STDOUT:   %.loc8: %Factory.assoc_type.ee0 = specific_constant imports.%Main.import_ref.4b5, @Factory.WithSelf(constants.%B, constants.%Self.1d8) [concrete = constants.%assoc1.a29]
-// CHECK:STDOUT:   %Method.ref: %Factory.assoc_type.ee0 = name_ref Method, %.loc8 [concrete = constants.%assoc1.a29]
+// CHECK:STDOUT:   %.loc8: %Factory.assoc_type.ee0 = specific_constant imports.%Main.import_ref.4b5, @Factory.WithSelf(constants.%B, constants.%Self.1d8) [concrete = constants.%assoc1.3b9]
+// CHECK:STDOUT:   %Method.ref: %Factory.assoc_type.ee0 = name_ref Method, %.loc8 [concrete = constants.%assoc1.3b9]
 // CHECK:STDOUT:   %impl.elem1: %.e6e = impl_witness_access constants.%Factory.impl_witness, element1 [concrete = constants.%A.as.Factory.impl.Method]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem1
 // CHECK:STDOUT:   %.loc7_23.1: ref %B = splice_block %return.param {}
@@ -1403,10 +1392,10 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Factory.WithSelf.Make.type => constants.%Factory.WithSelf.Make.type.b41
 // CHECK:STDOUT:   %Factory.WithSelf.Make => constants.%Factory.WithSelf.Make.593
 // CHECK:STDOUT:   %Factory.assoc_type => constants.%Factory.assoc_type.ee0
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.f29
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a95
 // CHECK:STDOUT:   %Factory.WithSelf.Method.type => constants.%Factory.WithSelf.Method.type.816
 // CHECK:STDOUT:   %Factory.WithSelf.Method => constants.%Factory.WithSelf.Method.d36
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.a29
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.3b9
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Factory.WithSelf(constants.%B, constants.%Factory.facet) {
@@ -1417,10 +1406,10 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Factory.WithSelf.Make.type => constants.%Factory.WithSelf.Make.type.da9
 // CHECK:STDOUT:   %Factory.WithSelf.Make => constants.%Factory.WithSelf.Make.fbb
 // CHECK:STDOUT:   %Factory.assoc_type => constants.%Factory.assoc_type.ee0
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.f29
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a95
 // CHECK:STDOUT:   %Factory.WithSelf.Method.type => constants.%Factory.WithSelf.Method.type.984
 // CHECK:STDOUT:   %Factory.WithSelf.Method => constants.%Factory.WithSelf.Method.a54
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.a29
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.3b9
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_factory.impl.carbon = $fail_factory.impl
@@ -1438,6 +1427,7 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %T.patt: %pattern_type.e48 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %Self.1d8: %Factory.type.817 = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %Factory.assoc_type.0a9: type = assoc_entity_type @Factory, @Factory(%T) [symbolic]
+// CHECK:STDOUT:   %assoc1.c7f: %Factory.assoc_type.0a9 = assoc_entity element1, imports.%Main.Method [symbolic]
 // CHECK:STDOUT:   %Factory.WithSelf.Method.type.5e6: type = fn_type @Factory.WithSelf.Method, @Factory.WithSelf(%T, %Self.1d8) [symbolic]
 // CHECK:STDOUT:   %Factory.WithSelf.Method.64f: %Factory.WithSelf.Method.type.5e6 = struct_value () [symbolic]
 // CHECK:STDOUT:   %pattern_type.51d: type = pattern_type %T [symbolic]
@@ -1448,6 +1438,7 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %self.param_patt: %pattern_type.d3a = value_param_pattern [symbolic]
 // CHECK:STDOUT:   %self.patt: %pattern_type.d3a = wrapper_binding_pattern self, %self.param_patt [symbolic]
 // CHECK:STDOUT:   %.184: Core.Form = init_form %T [symbolic]
+// CHECK:STDOUT:   %assoc0.cfa: %Factory.assoc_type.0a9 = assoc_entity element0, imports.%Main.Make [symbolic]
 // CHECK:STDOUT:   %Factory.WithSelf.Make.type.57c: type = fn_type @Factory.WithSelf.Make, @Factory.WithSelf(%T, %Self.1d8) [symbolic]
 // CHECK:STDOUT:   %Factory.WithSelf.Make.793: %Factory.WithSelf.Make.type.57c = struct_value () [symbolic]
 // CHECK:STDOUT:   %A: type = class_type @A [concrete]
@@ -1465,17 +1456,15 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Factory.WithSelf.Make.type.a26: type = fn_type @Factory.WithSelf.Make, @Factory.WithSelf(%C, %Self.1d8) [symbolic]
 // CHECK:STDOUT:   %Factory.WithSelf.Make.3fb: %Factory.WithSelf.Make.type.a26 = struct_value () [symbolic]
 // CHECK:STDOUT:   %Factory.assoc_type.b33: type = assoc_entity_type @Factory, @Factory(%C) [concrete]
-// CHECK:STDOUT:   %assoc0.b9e: %Factory.assoc_type.b33 = assoc_entity element0, imports.%Main.import_ref.195 [concrete]
+// CHECK:STDOUT:   %assoc0.832: %Factory.assoc_type.b33 = assoc_entity element0, imports.%Main.Make [concrete]
 // CHECK:STDOUT:   %Factory.WithSelf.Method.type.f92: type = fn_type @Factory.WithSelf.Method, @Factory.WithSelf(%C, %Self.1d8) [symbolic]
 // CHECK:STDOUT:   %Factory.WithSelf.Method.8c3: %Factory.WithSelf.Method.type.f92 = struct_value () [symbolic]
-// CHECK:STDOUT:   %assoc1.138: %Factory.assoc_type.b33 = assoc_entity element1, imports.%Main.import_ref.680 [concrete]
-// CHECK:STDOUT:   %assoc0.8ef: %Factory.assoc_type.0a9 = assoc_entity element0, imports.%Main.import_ref.53d [symbolic]
+// CHECK:STDOUT:   %assoc1.6c6: %Factory.assoc_type.b33 = assoc_entity element1, imports.%Main.Method [concrete]
 // CHECK:STDOUT:   %pattern_type.9ef: type = pattern_type %A [concrete]
 // CHECK:STDOUT:   %a.param_patt: %pattern_type.9ef = value_param_pattern [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type.9ef = wrapper_binding_pattern a, %a.param_patt [concrete]
 // CHECK:STDOUT:   %InstanceC.type: type = fn_type @InstanceC [concrete]
 // CHECK:STDOUT:   %InstanceC: %InstanceC.type = struct_value () [concrete]
-// CHECK:STDOUT:   %assoc1.671: %Factory.assoc_type.0a9 = assoc_entity element1, imports.%Main.import_ref.493 [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
@@ -1488,14 +1477,12 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Main.import_ref.8f24d3.1: <witness> = import_ref Main//factory, loc12_10, loaded [concrete = constants.%complete_type]
 // CHECK:STDOUT:   %Main.import_ref.7b8 = import_ref Main//factory, inst{{[0-9A-F]+}} [no loc], unloaded
-// CHECK:STDOUT:   %Main.import_ref.275: @Factory.WithSelf.%Factory.assoc_type (%Factory.assoc_type.0a9) = import_ref Main//factory, loc6_17, loaded [symbolic = @Factory.WithSelf.%assoc0 (constants.%assoc0.8ef)]
-// CHECK:STDOUT:   %Main.import_ref.4b5: @Factory.WithSelf.%Factory.assoc_type (%Factory.assoc_type.0a9) = import_ref Main//factory, loc8_23, loaded [symbolic = @Factory.WithSelf.%assoc1 (constants.%assoc1.671)]
-// CHECK:STDOUT:   %Main.Make = import_ref Main//factory, Make, unloaded
-// CHECK:STDOUT:   %Main.Method = import_ref Main//factory, Method, unloaded
-// CHECK:STDOUT:   %Main.import_ref.680: @Factory.WithSelf.%Factory.WithSelf.Method.type (%Factory.WithSelf.Method.type.5e6) = import_ref Main//factory, loc8_23, loaded [symbolic = @Factory.WithSelf.%Factory.WithSelf.Method (constants.%Factory.WithSelf.Method.64f)]
+// CHECK:STDOUT:   %Main.import_ref.275: @Factory.WithSelf.%Factory.assoc_type (%Factory.assoc_type.0a9) = import_ref Main//factory, loc6_17, loaded [symbolic = @Factory.WithSelf.%assoc0 (constants.%assoc0.cfa)]
+// CHECK:STDOUT:   %Main.import_ref.4b5: @Factory.WithSelf.%Factory.assoc_type (%Factory.assoc_type.0a9) = import_ref Main//factory, loc8_23, loaded [symbolic = @Factory.WithSelf.%assoc1 (constants.%assoc1.c7f)]
+// CHECK:STDOUT:   %Main.Make: @Factory.WithSelf.%Factory.WithSelf.Make.type (%Factory.WithSelf.Make.type.57c) = import_ref Main//factory, Make, loaded [symbolic = @Factory.WithSelf.%Factory.WithSelf.Make (constants.%Factory.WithSelf.Make.793)]
+// CHECK:STDOUT:   %Main.Method: @Factory.WithSelf.%Factory.WithSelf.Method.type (%Factory.WithSelf.Method.type.5e6) = import_ref Main//factory, Method, loaded [symbolic = @Factory.WithSelf.%Factory.WithSelf.Method (constants.%Factory.WithSelf.Method.64f)]
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.2: type = import_ref Main//factory, loc4_20, loaded [symbolic = @Factory.%T (constants.%T)]
 // CHECK:STDOUT:   %Main.import_ref.860250.2: @Factory.%Factory.type (%Factory.type.817) = import_ref Main//factory, loc4_28, loaded [symbolic = @Factory.%Self (constants.%Self.1d8)]
-// CHECK:STDOUT:   %Main.import_ref.195: @Factory.WithSelf.%Factory.WithSelf.Make.type (%Factory.WithSelf.Make.type.57c) = import_ref Main//factory, loc6_17, loaded [symbolic = @Factory.WithSelf.%Factory.WithSelf.Make (constants.%Factory.WithSelf.Make.793)]
 // CHECK:STDOUT:   %Main.import_ref.b3bc94.3: type = import_ref Main//factory, loc4_20, loaded [symbolic = @Factory.%T (constants.%T)]
 // CHECK:STDOUT:   %Main.import_ref.860250.3: @Factory.%Factory.type (%Factory.type.817) = import_ref Main//factory, loc4_28, loaded [symbolic = @Factory.%Self (constants.%Self.1d8)]
 // CHECK:STDOUT:   %Main.import_ref.0a4 = import_ref Main//factory, loc4_28, unloaded
@@ -1508,8 +1495,6 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Main.import_ref.213 = import_ref Main//factory, loc15_17, unloaded
 // CHECK:STDOUT:   %Main.import_ref.1ee = import_ref Main//factory, loc16_23, unloaded
 // CHECK:STDOUT:   %Main.import_ref.a40 = import_ref Main//factory, loc14_20, unloaded
-// CHECK:STDOUT:   %Main.import_ref.53d = import_ref Main//factory, loc6_17, unloaded
-// CHECK:STDOUT:   %Main.import_ref.493 = import_ref Main//factory, loc8_23, unloaded
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1632,8 +1617,8 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Factory.ref: %Factory.type.9da = name_ref Factory, imports.%Main.Factory [concrete = constants.%Factory.generic]
 // CHECK:STDOUT:   %C.ref.loc14: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %Factory.type: type = facet_type <@Factory, @Factory(constants.%C)> [concrete = constants.%Factory.type.4a8]
-// CHECK:STDOUT:   %.loc14: %Factory.assoc_type.b33 = specific_constant imports.%Main.import_ref.275, @Factory.WithSelf(constants.%C, constants.%Self.1d8) [concrete = constants.%assoc0.b9e]
-// CHECK:STDOUT:   %Make.ref: %Factory.assoc_type.b33 = name_ref Make, %.loc14 [concrete = constants.%assoc0.b9e]
+// CHECK:STDOUT:   %.loc14: %Factory.assoc_type.b33 = specific_constant imports.%Main.import_ref.275, @Factory.WithSelf(constants.%C, constants.%Self.1d8) [concrete = constants.%assoc0.832]
+// CHECK:STDOUT:   %Make.ref: %Factory.assoc_type.b33 = name_ref Make, %.loc14 [concrete = constants.%assoc0.832]
 // CHECK:STDOUT:   return <error> to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1643,8 +1628,8 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Factory.ref: %Factory.type.9da = name_ref Factory, imports.%Main.Factory [concrete = constants.%Factory.generic]
 // CHECK:STDOUT:   %C.ref.loc26: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %Factory.type: type = facet_type <@Factory, @Factory(constants.%C)> [concrete = constants.%Factory.type.4a8]
-// CHECK:STDOUT:   %.loc26: %Factory.assoc_type.b33 = specific_constant imports.%Main.import_ref.4b5, @Factory.WithSelf(constants.%C, constants.%Self.1d8) [concrete = constants.%assoc1.138]
-// CHECK:STDOUT:   %Method.ref: %Factory.assoc_type.b33 = name_ref Method, %.loc26 [concrete = constants.%assoc1.138]
+// CHECK:STDOUT:   %.loc26: %Factory.assoc_type.b33 = specific_constant imports.%Main.import_ref.4b5, @Factory.WithSelf(constants.%C, constants.%Self.1d8) [concrete = constants.%assoc1.6c6]
+// CHECK:STDOUT:   %Method.ref: %Factory.assoc_type.b33 = name_ref Method, %.loc26 [concrete = constants.%assoc1.6c6]
 // CHECK:STDOUT:   return <error> to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1703,9 +1688,9 @@ fn InstanceC(a: A) -> C {
 // CHECK:STDOUT:   %Factory.WithSelf.Make.type => constants.%Factory.WithSelf.Make.type.a26
 // CHECK:STDOUT:   %Factory.WithSelf.Make => constants.%Factory.WithSelf.Make.3fb
 // CHECK:STDOUT:   %Factory.assoc_type => constants.%Factory.assoc_type.b33
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.b9e
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.832
 // CHECK:STDOUT:   %Factory.WithSelf.Method.type => constants.%Factory.WithSelf.Method.type.f92
 // CHECK:STDOUT:   %Factory.WithSelf.Method => constants.%Factory.WithSelf.Method.8c3
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.138
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.6c6
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

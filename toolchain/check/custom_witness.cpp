@@ -507,7 +507,7 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
                              SemIR::ConstantId query_self_const_id)
     -> std::optional<DestroyFormat> {
   auto inst_id = context.constant_values().GetInstId(
-      GetCanonicalFacet(context, query_self_const_id));
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
 
   auto inst = context.insts().Get(inst_id);
   if (context.types().IsConstrainedFacetType(inst.type_id())) {

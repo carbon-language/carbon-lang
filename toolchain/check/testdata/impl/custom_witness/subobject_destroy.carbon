@@ -171,7 +171,7 @@ alias GenericInterfaceType = typeof(GenericInterface);
 // CHECK:STDERR:        ·                                  ┃        [CopyOfUncopyableType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-var _: GenericInterfaceType = {};
+var _: GenericInterfaceType = GenericInterface;
 
 // --- fail_namespace_not_subobject_destroy.carbon
 library "[[@TEST_NAME]]";
