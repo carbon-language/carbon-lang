@@ -678,11 +678,10 @@ are available for representing strings with `\`s and `"`s.
 
 Carbon has both abstract _values_ and concrete _objects_. Carbon _values_ are
 things like `42`, `true`, and `i32` (a type value). Carbon _objects_ have
-_storage_ where values can be read and written. Carbon _objects_ have _storage_
-where values can be read and written, and a _lifetime_ that determines how long
-they can be used. Storage also allows taking the address of an object in memory
-in Carbon. Objects are [destroyed](values.md#object-destruction) at the end of
-their lifetime.
+_storage_ where values can be read and written, and a _lifetime_ that determines
+how long they can be used. Storage also allows taking the address of an object
+in memory in Carbon. Objects are [destroyed](values.md#object-destruction) at
+the end of their lifetime.
 
 > References:
 >
