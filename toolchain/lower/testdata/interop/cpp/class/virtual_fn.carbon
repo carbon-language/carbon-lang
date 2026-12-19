@@ -217,7 +217,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: define weak_odr void @"_COp.e9cc9e95545cc62f:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !43 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc12_13.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !45
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.644591d9c591bb2d(ptr %.loc12_13.1.base), !dbg !45
+// CHECK:STDOUT:   call void @_CStaticDestroy.Core.644591d9c591bb2d(ptr %.loc12_13.1.base), !dbg !45
 // CHECK:STDOUT:   ret void, !dbg !45
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -225,7 +225,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: define weak_odr void @"_COp.28387b086eba9957:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !47 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc12_13.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !49
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.644591d9c591bb2d(ptr %.loc12_13.1.base), !dbg !49
+// CHECK:STDOUT:   call void @_CStaticDestroy.Core.644591d9c591bb2d(ptr %.loc12_13.1.base), !dbg !49
 // CHECK:STDOUT:   ret void, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -255,7 +255,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: define weak_odr void @"_COp.294df737cd074d60:core.SubobjectDestroy.Core"(ptr %self) #8 !dbg !64 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %.loc17_17.1.base = getelementptr inbounds nuw i8, ptr %self, i64 0, !dbg !66
-// CHECK:STDOUT:   call void @_CSelfDestruct.Core.644591d9c591bb2d(ptr %.loc17_17.1.base), !dbg !66
+// CHECK:STDOUT:   call void @_CStaticDestroy.Core.644591d9c591bb2d(ptr %.loc17_17.1.base), !dbg !66
 // CHECK:STDOUT:   ret void, !dbg !66
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -267,7 +267,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CSelfDestruct.Core.644591d9c591bb2d(ptr %t) #8 !dbg !72 {
+// CHECK:STDOUT: define linkonce_odr void @_CStaticDestroy.Core.644591d9c591bb2d(ptr %t) #8 !dbg !72 {
 // CHECK:STDOUT:   %vtable = load ptr, ptr %t, align 8, !dbg !76
 // CHECK:STDOUT:   %1 = call ptr @llvm.load.relative.i32(ptr %vtable, i32 0), !dbg !76
 // CHECK:STDOUT:   call void %1(ptr %t), !dbg !76
@@ -350,7 +350,7 @@ void delete_new_Base() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_ZN6Carbon4Main5FinalD2Ev, { 2, 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @_CSelfDestruct.Core.644591d9c591bb2d, { 2, 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @_CStaticDestroy.Core.644591d9c591bb2d, { 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @__cxa_pure_virtual, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_ZN6Carbon4Main4BaseD2Ev, { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_ZN1AC2Ev, { 1, 0 }
@@ -427,7 +427,7 @@ void delete_new_Base() {
 // CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !31)
 // CHECK:STDOUT: !70 = !DILocation(line: 19, column: 3, scope: !68)
 // CHECK:STDOUT: !71 = !{!69}
-// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.644591d9c591bb2d", scope: null, file: !21, line: 28, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !78)
+// CHECK:STDOUT: !72 = distinct !DISubprogram(name: "StaticDestroy", linkageName: "_CStaticDestroy.Core.644591d9c591bb2d", scope: null, file: !21, line: 28, type: !33, spFlags: DISPFlagDefinition, unit: !30, retainedNodes: !78)
 // CHECK:STDOUT: !73 = !DILocalVariable(arg: 1, scope: !72, type: !31)
 // CHECK:STDOUT: !76 = !DILocation(line: 30, column: 5, scope: !72)
 // CHECK:STDOUT: !77 = !DILocation(line: 28, column: 1, scope: !72)

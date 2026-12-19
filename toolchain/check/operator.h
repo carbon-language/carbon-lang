@@ -51,9 +51,10 @@ auto BuildBinaryOperator(Context& context, SemIR::LocId loc_id, Operator op,
                          Diagnoser missing_impl_diagnostic = nullptr)
     -> SemIR::InstId;
 
-// Builds `<object>.(Destroy.SelfDestruct)()`, converting adapters to their
-// underlying types in the process.
-auto BuildSelfDestructCall(Context& context, SemIR::InstId object_id)
+// Builds `Core.StaticDestroy(ref x)` for objects with non-trivial destruction
+// and returns the call's `InstId`. Builds nothing and returns `InstId::None` if
+// the object has trivial destruction.
+auto BuildStaticDestroyCall(Context& context, SemIR::InstId object_id)
     -> SemIR::InstId;
 
 }  // namespace Carbon::Check

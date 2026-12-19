@@ -29,7 +29,7 @@ constraint Destroy {
   extend require impls SubobjectDestroy & DestroyImpl;
 }
 
-fn SelfDestruct[T: Destroy](ref t: T) {
+fn StaticDestroy[T: Destroy](ref t: T) {
     t.(DestroyImpl.Op)();
     t.(SubobjectDestroy.Op)();
 }
@@ -57,7 +57,7 @@ final match_first {
   // Blanket impl for all `const`-qualified types without trivial destruction so
   // `const T` is destroyed using identical logic as `T`.
   //
-  // The toolchain automatically calls `Core.SelfDestruct[const T]` for constant
+  // The toolchain automatically calls `Core.StaticDestroy[const T]` for constant
   // objects with non-trivial destruction. Its call to `t.(Core.Destroy.Op)()`
   // matches against `const T as Destroy`. This blanket impl provides users with
   // an automatic passthrough from `const T` to `T`. Removing it causes all

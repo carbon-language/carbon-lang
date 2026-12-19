@@ -32,7 +32,7 @@ constraint Destroy {
 //   alias Op = T.Op;
 // }
 
-fn SelfDestruct[T: Destroy](ref t: T) {
+fn StaticDestroy[T: Destroy](ref t: T) {
     t.(DestroyImpl.Op)();
     t.(SubobjectDestroy.Op)();
 }

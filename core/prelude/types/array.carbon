@@ -35,7 +35,7 @@ match_first {
       var i: i32 = N;
       while (i > 0) {
         i -= 1;
-        SelfDestruct(ref self[i]);
+        StaticDestroy(ref self[i]);
       }
     }
   }
