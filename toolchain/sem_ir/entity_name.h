@@ -24,6 +24,7 @@ struct EntityName : public Printable<EntityName> {
         << ", is_unused: " << is_unused;
     if (name_id == SemIR::NameId::PeriodSelf) {
       out << ", is_frozen_period_self: " << is_frozen_period_self;
+      out << ", inside_impl_decl: " << inside_impl_decl;
     }
     out << ", form: " << form_id << ", type: " << type_inst_id << "}";
   }
@@ -41,7 +42,7 @@ struct EntityName : public Printable<EntityName> {
       -> bool {
     // This requires that there are no padding bits in the type. This is upheld
     // since it holds values all of the same size: each is 32 bits, with one
-    // split into 29, 1, 1, and 1 bits.
+    // split into an integer and a number of bit-fields.
     EntityName lhs_key = lhs.IdentityKey();
     EntityName rhs_key = rhs.IdentityKey();
     return std::memcmp(&lhs_key, &rhs_key, sizeof(EntityName)) == 0;
@@ -66,15 +67,15 @@ struct EntityName : public Printable<EntityName> {
   // The parent scope.
   NameScopeId parent_scope_id;
 
-  // TODO: The following two fields are only meaningful for a symbolic binding.
-  // Consider splitting them off into a separate type so that we don't store
-  // them for other kinds of `EntityName`.
+  // TODO: Some of the following fields are only meaningful for a symbolic
+  // binding. Consider splitting them off into a separate type so that we don't
+  // store them for other kinds of `EntityName`.
 
   // The bind_index() value, unwrapped so it can be stored in a bit-field.
   // The flag bit-fields below use `uint32_t` (matching this 32-bit storage
-  // unit) so MSVC ABI packs all four fields into one 32-bit word with no
+  // unit) so MSVC ABI packs all the bit-fields into one 32-bit word with no
   // padding bits.
-  int32_t bind_index_value : 29 = CompileTimeBindIndex::None.index;
+  int32_t bind_index_value : 28 = CompileTimeBindIndex::None.index;
   // Whether this binding is a template parameter.
   LLVM_PREFERRED_TYPE(bool)
   uint32_t is_template : 1 = false;
@@ -86,6 +87,11 @@ struct EntityName : public Printable<EntityName> {
   // replaced during identify.
   LLVM_PREFERRED_TYPE(bool)
   uint32_t is_frozen_period_self : 1 = false;
+  // Marks a (frozen) `.Self` symbolic binding when it is inside an `impl as`
+  // declaration and refers symbolically to the impl being declared. Lookups
+  // through such a `.Self` should be directed to the impl.
+  LLVM_PREFERRED_TYPE(bool)
+  uint32_t inside_impl_decl : 1 = false;
 
   // The declared form of the binding. This is guaranteed to be set for
   // `:?` bindings, and may be set for other binding kinds as well.
@@ -103,6 +109,7 @@ struct EntityName : public Printable<EntityName> {
   TypeInstId type_inst_id = TypeInstId::None;
 };
 
+// Catch mistakes with bitfield members.
 static_assert(sizeof(EntityName) == 20, "Unexpected EntityName size");
 static_assert(std::has_unique_object_representations_v<EntityName>,
               "EntityName must not have padding bits");
@@ -117,14 +124,15 @@ struct EntityNameStore
   // Adds an entity name for a symbolic binding.
   auto AddSymbolicBindingName(NameId name_id, NameScopeId parent_scope_id,
                               CompileTimeBindIndex bind_index, bool is_template,
-                              bool is_unused, bool is_frozen_period_self)
-      -> EntityNameId {
+                              bool is_unused, bool is_frozen_period_self,
+                              bool inside_impl_decl) -> EntityNameId {
     EntityName name = {.name_id = name_id,
                        .parent_scope_id = parent_scope_id,
                        .bind_index_value = bind_index.index,
                        .is_template = is_template,
                        .is_unused = is_unused,
-                       .is_frozen_period_self = is_frozen_period_self};
+                       .is_frozen_period_self = is_frozen_period_self,
+                       .inside_impl_decl = inside_impl_decl};
     CARBON_CHECK(name.bind_index_value == bind_index.index,
                  "Bind index out of range for bit-field: {0}",
                  bind_index.index);
