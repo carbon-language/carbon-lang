@@ -79,8 +79,8 @@ fn F(input: Cpp.void*) {
   // CHECK:STDERR:        ╭─┤ fail_explicit_as_from_void_pointer_to_cpp_class_pointer.carbon:[[@LINE+10]]:32
   // CHECK:STDERR: ->     │   let unused p: Cpp.S* = input as Cpp.S*;
   // CHECK:STDERR:        ·                          ──┬── ┳━━━━━━━━
-  // CHECK:STDERR:        ·                            │   ┗━━┫ error: cannot convert expression to `Cpp.S*`
-  // CHECK:STDERR:        ·                            │      ┃        with `as`
+  // CHECK:STDERR:        ·                            │   ┗━━┫ error: cannot convert expression to type
+  // CHECK:STDERR:        ·                            │      ┃        `Cpp.S*` with `as`
   // CHECK:STDERR:        ·                            │      ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·                            ╰────────┤ expression has type `void*`
   // CHECK:STDERR:        ·                                     │ [AsOperandType]
@@ -103,8 +103,8 @@ fn F(input: Cpp.void*) {
   // CHECK:STDERR:        ╭─┤ fail_explicit_as_from_void_pointer_to_carbon_class_pointer.carbon:[[@LINE+9]]:28
   // CHECK:STDERR: ->     │   let unused p: C* = input as C*;
   // CHECK:STDERR:        ·                      ──┬── ┳━━━━
-  // CHECK:STDERR:        ·                        │   ┗━━┫ error: cannot convert expression to `C*` with
-  // CHECK:STDERR:        ·                        │      ┃        `as`
+  // CHECK:STDERR:        ·                        │   ┗━━┫ error: cannot convert expression to type `C*`
+  // CHECK:STDERR:        ·                        │      ┃        with `as`
   // CHECK:STDERR:        ·                        │      ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·                        ╰────────┤ expression has type `void*` [AsOperandType]
   // CHECK:STDERR:        ╰────

@@ -24,8 +24,8 @@ class D {
 
 // CHECK:STDERR:        ╭─┤ fail_base_method_define.carbon:[[@LINE+11]]:6
 // CHECK:STDERR:        │ class D {
-// CHECK:STDERR:        · ────┬────
-// CHECK:STDERR:        ·     ╰──┤ no declaration of `F` in this scope [QualifiedDeclScopeEntity]
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ no declaration of `F` in this scope [QualifiedDeclScopeEntity]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn D.F() {}
 // CHECK:STDERR:        ·      ┳

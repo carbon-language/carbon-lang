@@ -64,12 +64,12 @@ class D {
 fn B(d: D) {
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_impls.carbon:[[@LINE+15]]:3
   // CHECK:STDERR:        │   fn A();
-  // CHECK:STDERR:        ·   ───┬───
-  // CHECK:STDERR:        ·      ╰──┤ candidate `A` declared here [NameAmbiguousCandidate]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate declared here [NameAmbiguousCandidate]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   fn A();
-  // CHECK:STDERR:        ·   ───┬───
-  // CHECK:STDERR:        ·      ╰──┤ candidate `A` declared here [NameAmbiguousCandidate]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate declared here [NameAmbiguousCandidate]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   D.A();
   // CHECK:STDERR:        ·   ━┳━
@@ -80,12 +80,12 @@ fn B(d: D) {
   D.A();
   // CHECK:STDERR:        ╭─┤ fail_ambiguous_impls.carbon:[[@LINE+15]]:3
   // CHECK:STDERR:        │   fn A();
-  // CHECK:STDERR:        ·   ───┬───
-  // CHECK:STDERR:        ·      ╰──┤ candidate `A` declared here [NameAmbiguousCandidate]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate declared here [NameAmbiguousCandidate]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   fn A();
-  // CHECK:STDERR:        ·   ───┬───
-  // CHECK:STDERR:        ·      ╰──┤ candidate `A` declared here [NameAmbiguousCandidate]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate declared here [NameAmbiguousCandidate]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   d.A();
   // CHECK:STDERR:        ·   ━┳━
@@ -144,12 +144,12 @@ class L {
 fn M(l: L) {
    // CHECK:STDERR:        ╭─┤ fail_ambiguous_impl_and_base.carbon:[[@LINE+15]]:4
    // CHECK:STDERR:        │   fn K() {}
-   // CHECK:STDERR:        ·   ────┬───
-   // CHECK:STDERR:        ·       ╰──┤ candidate `K` declared here [NameAmbiguousCandidate]
+   // CHECK:STDERR:        ·      ┬
+   // CHECK:STDERR:        ·      ╰──┤ candidate declared here [NameAmbiguousCandidate]
    // CHECK:STDERR:        ┆
    // CHECK:STDERR:        │   fn K();
-   // CHECK:STDERR:        ·   ───┬───
-   // CHECK:STDERR:        ·      ╰──┤ candidate `K` declared here [NameAmbiguousCandidate]
+   // CHECK:STDERR:        ·      ┬
+   // CHECK:STDERR:        ·      ╰──┤ candidate declared here [NameAmbiguousCandidate]
    // CHECK:STDERR:        ┆
    // CHECK:STDERR: ->     │    L.K();
    // CHECK:STDERR:        ·    ━┳━
@@ -160,12 +160,12 @@ fn M(l: L) {
    L.K();
    // CHECK:STDERR:        ╭─┤ fail_ambiguous_impl_and_base.carbon:[[@LINE+15]]:4
    // CHECK:STDERR:        │   fn K() {}
-   // CHECK:STDERR:        ·   ────┬───
-   // CHECK:STDERR:        ·       ╰──┤ candidate `K` declared here [NameAmbiguousCandidate]
+   // CHECK:STDERR:        ·      ┬
+   // CHECK:STDERR:        ·      ╰──┤ candidate declared here [NameAmbiguousCandidate]
    // CHECK:STDERR:        ┆
    // CHECK:STDERR:        │   fn K();
-   // CHECK:STDERR:        ·   ───┬───
-   // CHECK:STDERR:        ·      ╰──┤ candidate `K` declared here [NameAmbiguousCandidate]
+   // CHECK:STDERR:        ·      ┬
+   // CHECK:STDERR:        ·      ╰──┤ candidate declared here [NameAmbiguousCandidate]
    // CHECK:STDERR:        ┆
    // CHECK:STDERR: ->     │    l.K();
    // CHECK:STDERR:        ·    ━┳━

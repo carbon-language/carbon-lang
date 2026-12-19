@@ -20,7 +20,7 @@ fn Run() {
   // CHECK:STDERR:        ╭─┤ fail_init_missing_base.carbon:[[@LINE+12]]:14
   // CHECK:STDERR:        │   extend base: X;
   // CHECK:STDERR:        ·   ───────┬───────
-  // CHECK:STDERR:        ·          ╰──┤ field `base` declared here [StructFieldDeclaredHere]
+  // CHECK:STDERR:        ·          ╰──┤ declared here [StructInitFieldDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   var _: Z = {};
   // CHECK:STDERR:        ·   ────┬───   ┳━

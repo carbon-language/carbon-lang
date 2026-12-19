@@ -409,8 +409,8 @@ fn F(generic V: Z(.Self)) {
   // CHECK:STDERR:        ╭─┤ fail_todo_find_access_value_in_second_nested_access.carbon:[[@LINE+9]]:6
   // CHECK:STDERR: ->     │   {} as V.(Z(V).Z1).(Y(V).Y1).(X.X1);
   // CHECK:STDERR:        ·   ─┬ ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·    │ ┗━━┫ error: cannot convert expression to `V.(Z(V).Z1).(Y(V).Y1).(X.X1)`
-  // CHECK:STDERR:        ·    │    ┃        with `as`
+  // CHECK:STDERR:        ·    │ ┗━━┫ error: cannot convert expression to type
+  // CHECK:STDERR:        ·    │    ┃        `V.(Z(V).Z1).(Y(V).Y1).(X.X1)` with `as`
   // CHECK:STDERR:        ·    │    ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·    ╰──────┤ expression has type `{}` [AsOperandType]
   // CHECK:STDERR:        ╰────
@@ -451,12 +451,15 @@ fn F(generic V: Z(.Self) where .Z0 impls NY(())
   //
   // TODO: The identified facet type `NX` includes `X` and should provide a
   // same-type constraint `X.X1 == V` which would allow this conversion.
-  // CHECK:STDERR:        ╭─┤ fail_todo_find_access_value_in_third_nested_access.carbon:[[@LINE+8]]:9
+  // CHECK:STDERR:        ╭─┤ fail_todo_find_access_value_in_third_nested_access.carbon:[[@LINE+11]]:9
   // CHECK:STDERR: ->     │   {} as V.(Z(V).Z1).(Y.Y1).(X.X1);
-  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `V.(Z(V).Z1).(Y.Y1)` into type
-  // CHECK:STDERR:        ·            ┃        implementing `X`
-  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ━━━━━━━━━┳━━━━━━━━ ┬─────
+  // CHECK:STDERR:        ·                  ┗━━━━━━━━━━━━┫ error: cannot convert type `V.(Z(V).Z1).(Y.Y1)`
+  // CHECK:STDERR:        ·                            │  ┃        into type implementing `X`
+  // CHECK:STDERR:        ·                            │  ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                            ╰────┤ in order to access the member of its impl of
+  // CHECK:STDERR:        ·                                 │ `X`
+  // CHECK:STDERR:        ·                                 │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   {} as V.(Z(V).Z1).(Y.Y1).(X.X1);

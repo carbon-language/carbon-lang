@@ -161,10 +161,10 @@ class B {
 
 // CHECK:STDERR:        ╭─┤ fail_adapt_init_from_struct.carbon:[[@LINE+8]]:22
 // CHECK:STDERR: ->     │ var b: B = {.x = ()} as B;
-// CHECK:STDERR:        ·            ────┬──── ━━┳━
-// CHECK:STDERR:        ·                │       ┗━━┫ error: cannot convert expression to `B` with `as`
-// CHECK:STDERR:        ·                │          ┃        [ConversionFailureWithAs]
-// CHECK:STDERR:        ·                ╰────────────┤ expression has type `{.x: ()}` [AsOperandType]
+// CHECK:STDERR:        ·            ────┬──── ┳━━━
+// CHECK:STDERR:        ·                │     ┗━━┫ error: cannot convert expression to type `B` with `as`
+// CHECK:STDERR:        ·                │        ┃        [ConversionFailureWithAs]
+// CHECK:STDERR:        ·                ╰──────────┤ expression has type `{.x: ()}` [AsOperandType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var b: B = {.x = ()} as B;

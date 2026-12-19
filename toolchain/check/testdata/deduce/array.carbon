@@ -121,13 +121,12 @@ fn G() -> i32 {
   // which we can't deduce through. We should decide if we want to support
   // deductions of that form. If not, it'd be nice to diagnose this situation
   // better.
-  // CHECK:STDERR:        ╭─┤ fail_bound_type_mismatch.carbon:[[@LINE+14]]:10
+  // CHECK:STDERR:        ╭─┤ fail_bound_type_mismatch.carbon:[[@LINE+13]]:10
   // CHECK:STDERR:        │ fn F[N: i32](unused a: array(C, N)) -> i32 { return N; }
-  // CHECK:STDERR:        ·    ┬ ───┬──
-  // CHECK:STDERR:        ·    ╰───────┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·         │  │ [DeductionGenericHere]
-  // CHECK:STDERR:        ·         ╰────┤ no value was deduced for this parameter
-  // CHECK:STDERR:        ·              │ [DeductionIncompleteParam]
+  // CHECK:STDERR:        ·    ┬ ┬
+  // CHECK:STDERR:        ·    ╰────┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·      │  │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·      ╰────┤ declared here [DeductionIncompleteParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return F(a);
   // CHECK:STDERR:        ·          ━━┳━
@@ -148,13 +147,12 @@ fn F[N: i32](unused a: array(C, N)) {}
 fn G() {
   // TODO: Deduce N as 3 from the tuple's size.
   //
-  // CHECK:STDERR:        ╭─┤ fail_todo_array_length_from_tuple.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_array_length_from_tuple.carbon:[[@LINE+13]]:3
   // CHECK:STDERR:        │ fn F[N: i32](unused a: array(C, N)) {}
-  // CHECK:STDERR:        ·    ┬ ───┬──
-  // CHECK:STDERR:        ·    ╰───────┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·         │  │ [DeductionGenericHere]
-  // CHECK:STDERR:        ·         ╰────┤ no value was deduced for this parameter
-  // CHECK:STDERR:        ·              │ [DeductionIncompleteParam]
+  // CHECK:STDERR:        ·    ┬ ┬
+  // CHECK:STDERR:        ·    ╰────┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·      │  │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·      ╰────┤ declared here [DeductionIncompleteParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   F(({}, {}, {}));
   // CHECK:STDERR:        ·   ━━━━━━━┳━━━━━━━
@@ -1706,10 +1704,10 @@ fn G() {
 // CHECK:STDOUT: fn @G() {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %F.ref: %F.type = name_ref F, file.%F.decl [concrete = constants.%F]
-// CHECK:STDOUT:   %.loc24_7: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc24_11: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc24_15: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %.loc24_16: %tuple.type = tuple_literal (%.loc24_7, %.loc24_11, %.loc24_15) [concrete = constants.%tuple]
+// CHECK:STDOUT:   %.loc23_7: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc23_11: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc23_15: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %.loc23_16: %tuple.type = tuple_literal (%.loc23_7, %.loc23_11, %.loc23_15) [concrete = constants.%tuple]
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -44,8 +44,8 @@ class Derived {
 
   // CHECK:STDERR:        ╭─┤ fail_base_after_field.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │   var d: i32;
-  // CHECK:STDERR:        ·       ───┬──
-  // CHECK:STDERR:        ·          ╰──┤ first field declared here [BaseDeclAfterThisField]
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ first field declared here [BaseDeclAfterThisField]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   extend base: Base;
   // CHECK:STDERR:        ·   ━━━━━━━━━┳━━━━━━━━

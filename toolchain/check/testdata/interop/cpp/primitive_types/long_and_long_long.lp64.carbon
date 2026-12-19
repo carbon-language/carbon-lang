@@ -186,7 +186,7 @@ fn ComparisonsHeterogeneousLongLongAndI32() {
   // CHECK:STDERR:        ╭─┤ fail_todo_comparisons_heterogeneous_long_long_and_i32.carbon:[[@LINE+10]]:5
   // CHECK:STDERR: ->     │   a == b;
   // CHECK:STDERR:        ·   ┬ ━┳ ┬
-  // CHECK:STDERR:        ·   │  ┗━━━━┫ error: type `Cpp.long_long` does not implement interface
+  // CHECK:STDERR:        ·   │  ┗━━━━┫ error: type `long_long` does not implement interface
   // CHECK:STDERR:        ·   │    │  ┃        `Core.EqWith(i32)`
   // CHECK:STDERR:        ·   │    │  ┃        [MissingImplForType]
   // CHECK:STDERR:        ·   ╰─────────┤ left operand has type `long_long` [BinaryOperatorLhsType]
@@ -232,7 +232,7 @@ fn ComparisonsHeterogeneousLongLongAndI256() {
   // CHECK:STDERR:        ╭─┤ fail_todo_comparisons_heterogeneous_long_long_and_i256.carbon:[[@LINE+10]]:5
   // CHECK:STDERR: ->     │   a == b;
   // CHECK:STDERR:        ·   ┬ ━┳ ┬
-  // CHECK:STDERR:        ·   │  ┗━━━━┫ error: type `Cpp.long_long` does not implement interface
+  // CHECK:STDERR:        ·   │  ┗━━━━┫ error: type `long_long` does not implement interface
   // CHECK:STDERR:        ·   │    │  ┃        `Core.EqWith(i256)`
   // CHECK:STDERR:        ·   │    │  ┃        [MissingImplForType]
   // CHECK:STDERR:        ·   ╰─────────┤ left operand has type `long_long` [BinaryOperatorLhsType]
@@ -336,8 +336,8 @@ fn ArithmeticHeterogeneousLongLongAndI32() {
   // CHECK:STDERR:        ╭─┤ fail_todo_arithmetic_heterogeneous_long_long_and_i32.carbon:[[@LINE+12]]:20
   // CHECK:STDERR: ->     │   AssertSameType(x + y, x);
   // CHECK:STDERR:        ·                  ┬ ┳ ┬
-  // CHECK:STDERR:        ·                  │ ┗━━━━┫ error: type `Cpp.long_long` does not implement
-  // CHECK:STDERR:        ·                  │   │  ┃        interface `Core.AddWith(i32)`
+  // CHECK:STDERR:        ·                  │ ┗━━━━┫ error: type `long_long` does not implement interface
+  // CHECK:STDERR:        ·                  │   │  ┃        `Core.AddWith(i32)`
   // CHECK:STDERR:        ·                  │   │  ┃        [MissingImplForType]
   // CHECK:STDERR:        ·                  ╰────────┤ left operand has type `long_long`
   // CHECK:STDERR:        ·                      │    │ [BinaryOperatorLhsType]
@@ -461,8 +461,8 @@ fn BitWiseHeterogeneousLongLongAndI32() {
   // CHECK:STDERR:        ╭─┤ fail_todo_bitwise_heterogeneous_long_long_and_i32.carbon:[[@LINE+12]]:20
   // CHECK:STDERR: ->     │   AssertSameType(a & b, a);
   // CHECK:STDERR:        ·                  ┬ ┳ ┬
-  // CHECK:STDERR:        ·                  │ ┗━━━━┫ error: type `Cpp.long_long` does not implement
-  // CHECK:STDERR:        ·                  │   │  ┃        interface `Core.BitAndWith(i32)`
+  // CHECK:STDERR:        ·                  │ ┗━━━━┫ error: type `long_long` does not implement interface
+  // CHECK:STDERR:        ·                  │   │  ┃        `Core.BitAndWith(i32)`
   // CHECK:STDERR:        ·                  │   │  ┃        [MissingImplForType]
   // CHECK:STDERR:        ·                  ╰────────┤ left operand has type `long_long`
   // CHECK:STDERR:        ·                      │    │ [BinaryOperatorLhsType]
@@ -588,7 +588,7 @@ fn CompoundAssignmentHeterogeneousLongLongAndI32() {
   // CHECK:STDERR:        ╭─┤ fail_todo_compound_assignment_heterogeneous_long_long_and_i32.carbon:[[@LINE+10]]:5
   // CHECK:STDERR: ->     │   a += (1 as i32);
   // CHECK:STDERR:        ·   ┬ ━┳  ┬───────
-  // CHECK:STDERR:        ·   │  ┗━━━━━┫ error: type `Cpp.long_long` does not implement interface
+  // CHECK:STDERR:        ·   │  ┗━━━━━┫ error: type `long_long` does not implement interface
   // CHECK:STDERR:        ·   │     │  ┃        `Core.AddAssignWith(i32)`
   // CHECK:STDERR:        ·   │     │  ┃        [MissingImplForType]
   // CHECK:STDERR:        ·   ╰──────────┤ left operand has type `long_long` [BinaryOperatorLhsType]
@@ -609,7 +609,7 @@ fn CompoundAssignmentHeterogeneousLongLongAndI128() {
   // CHECK:STDERR:        ╭─┤ fail_compound_assignment_heterogeneous_long_long_and_i128.carbon:[[@LINE+10]]:5
   // CHECK:STDERR: ->     │   a += (1 as i128);
   // CHECK:STDERR:        ·   ┬ ━┳  ┬────────
-  // CHECK:STDERR:        ·   │  ┗━━━━━┫ error: type `Cpp.long_long` does not implement interface
+  // CHECK:STDERR:        ·   │  ┗━━━━━┫ error: type `long_long` does not implement interface
   // CHECK:STDERR:        ·   │     │  ┃        `Core.AddAssignWith(i128)`
   // CHECK:STDERR:        ·   │     │  ┃        [MissingImplForType]
   // CHECK:STDERR:        ·   ╰──────────┤ left operand has type `long_long` [BinaryOperatorLhsType]

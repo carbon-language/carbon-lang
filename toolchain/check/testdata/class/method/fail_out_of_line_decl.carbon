@@ -14,8 +14,8 @@ class C {}
 
 // CHECK:STDERR:        ╭─┤ fail_out_of_line_decl.carbon:[[@LINE+11]]:6
 // CHECK:STDERR:        │ class C {}
-// CHECK:STDERR:        · ────┬────
-// CHECK:STDERR:        ·     ╰──┤ no declaration of `F` in this scope [QualifiedDeclScopeEntity]
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ no declaration of `F` in this scope [QualifiedDeclScopeEntity]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn C.F() {}
 // CHECK:STDERR:        ·      ┳

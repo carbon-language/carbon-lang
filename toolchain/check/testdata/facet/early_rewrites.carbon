@@ -29,18 +29,18 @@ class C(T: Z where .Z1 = ()) {}
 
 interface J {
   // Implied: .Z1 == ()
-  // CHECK:STDERR:        ╭─┤ fail_todo_implied_constraint_on_self.carbon:[[@LINE+14]]:25
+  // CHECK:STDERR:        ╭─┤ fail_todo_implied_constraint_on_self.carbon:[[@LINE+14]]:27
   // CHECK:STDERR:        │ class C(T: Z where .Z1 = ()) {}
   // CHECK:STDERR:        ·         ─────────┬─────────
   // CHECK:STDERR:        ·                  ╰──┤ initializing generic parameter `T` declared here
   // CHECK:STDERR:        ·                     │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   let J1: Z where .Z2 = C(.Self);
-  // CHECK:STDERR:        ·                         ┳━━━━━━━
-  // CHECK:STDERR:        ·                         ┗━━┫ error: cannot convert type `.Self` that implements
-  // CHECK:STDERR:        ·                            ┃        `Z` into type implementing
-  // CHECK:STDERR:        ·                            ┃        `Z where .(Z.Z1) = ()`
-  // CHECK:STDERR:        ·                            ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·                           ┳━━━━
+  // CHECK:STDERR:        ·                           ┗━━┫ error: cannot convert type `.Self` that
+  // CHECK:STDERR:        ·                              ┃        implements `Z` into type implementing
+  // CHECK:STDERR:        ·                              ┃        `Z where .(Z.Z1) = ()`
+  // CHECK:STDERR:        ·                              ┃        [ConversionFailureFacetToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let J1: Z where .Z2 = C(.Self);
@@ -70,17 +70,17 @@ class C(T: Tuple) {}
 
 interface J {
   // Implied: .Z1 impls Tuple
-  // CHECK:STDERR:        ╭─┤ fail_todo_implied_constraint_on_associated_constant.carbon:[[@LINE+13]]:25
+  // CHECK:STDERR:        ╭─┤ fail_todo_implied_constraint_on_associated_constant.carbon:[[@LINE+13]]:27
   // CHECK:STDERR:        │ class C(T: Tuple) {}
   // CHECK:STDERR:        ·         ────┬───
   // CHECK:STDERR:        ·             ╰──┤ initializing generic parameter `T` declared here
   // CHECK:STDERR:        ·                │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   let J1: Z where .Z2 = C(.Z1);
-  // CHECK:STDERR:        ·                         ┳━━━━━
-  // CHECK:STDERR:        ·                         ┗━━┫ error: cannot convert type `.(Z.Z1)` into type
-  // CHECK:STDERR:        ·                            ┃        implementing `Tuple`
-  // CHECK:STDERR:        ·                            ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                           ┳━━
+  // CHECK:STDERR:        ·                           ┗━━┫ error: cannot convert type `.(Z.Z1)` into type
+  // CHECK:STDERR:        ·                              ┃        implementing `Tuple`
+  // CHECK:STDERR:        ·                              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let J1: Z where .Z2 = C(.Z1);
@@ -189,18 +189,18 @@ class C(T: Z where .Z1 = ()) {}
 
 interface J {
   // Implied: .Z1 == (), but this is also explicitly required for J1.
-  // CHECK:STDERR:        ╭─┤ fail_todo_outer_nested_constraint_visible_in_type_parameter.carbon:[[@LINE+14]]:26
+  // CHECK:STDERR:        ╭─┤ fail_todo_outer_nested_constraint_visible_in_type_parameter.carbon:[[@LINE+14]]:28
   // CHECK:STDERR:        │ class C(T: Z where .Z1 = ()) {}
   // CHECK:STDERR:        ·         ─────────┬─────────
   // CHECK:STDERR:        ·                  ╰──┤ initializing generic parameter `T` declared here
   // CHECK:STDERR:        ·                     │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   let J1: (Z where .Z2 = C(.Self)) where .Z1 = ();
-  // CHECK:STDERR:        ·                          ┳━━━━━━━
-  // CHECK:STDERR:        ·                          ┗━━┫ error: cannot convert type `.Self` that implements
-  // CHECK:STDERR:        ·                             ┃        `Z` into type implementing
-  // CHECK:STDERR:        ·                             ┃        `Z where .(Z.Z1) = ()`
-  // CHECK:STDERR:        ·                             ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·                            ┳━━━━
+  // CHECK:STDERR:        ·                            ┗━━┫ error: cannot convert type `.Self` that
+  // CHECK:STDERR:        ·                               ┃        implements `Z` into type implementing
+  // CHECK:STDERR:        ·                               ┃        `Z where .(Z.Z1) = ()`
+  // CHECK:STDERR:        ·                               ┃        [ConversionFailureFacetToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let J1: (Z where .Z2 = C(.Self)) where .Z1 = ();
@@ -251,18 +251,18 @@ class C(T: Z where .Z1 = ()) {}
 
 interface J {
   // Implied: .Z1 == (), but this is also explicitly required for J1.
-  // CHECK:STDERR:        ╭─┤ fail_todo_later_constraint_visible_in_type_parameter.carbon:[[@LINE+14]]:25
+  // CHECK:STDERR:        ╭─┤ fail_todo_later_constraint_visible_in_type_parameter.carbon:[[@LINE+14]]:27
   // CHECK:STDERR:        │ class C(T: Z where .Z1 = ()) {}
   // CHECK:STDERR:        ·         ─────────┬─────────
   // CHECK:STDERR:        ·                  ╰──┤ initializing generic parameter `T` declared here
   // CHECK:STDERR:        ·                     │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   let J1: Z where .Z2 = C(.Self) and .Z1 = ();
-  // CHECK:STDERR:        ·                         ┳━━━━━━━
-  // CHECK:STDERR:        ·                         ┗━━┫ error: cannot convert type `.Self` that implements
-  // CHECK:STDERR:        ·                            ┃        `Z` into type implementing
-  // CHECK:STDERR:        ·                            ┃        `Z where .(Z.Z1) = ()`
-  // CHECK:STDERR:        ·                            ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·                           ┳━━━━
+  // CHECK:STDERR:        ·                           ┗━━┫ error: cannot convert type `.Self` that
+  // CHECK:STDERR:        ·                              ┃        implements `Z` into type implementing
+  // CHECK:STDERR:        ·                              ┃        `Z where .(Z.Z1) = ()`
+  // CHECK:STDERR:        ·                              ┃        [ConversionFailureFacetToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let J1: Z where .Z2 = C(.Self) and .Z1 = ();
@@ -462,15 +462,15 @@ constraint NY(V: type) {
   extend require impls Y where .Y1 = V;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_from_previous_impls_constraint.carbon:[[@LINE+13]]:59
+// CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_from_previous_impls_constraint.carbon:[[@LINE+13]]:61
 // CHECK:STDERR:        │ class C(U: Tuple);
 // CHECK:STDERR:        ·         ────┬───
 // CHECK:STDERR:        ·             ╰──┤ initializing generic parameter `U` declared here
 // CHECK:STDERR:        ·                │ [InitializingGenericParam]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn F(unused generic T: Z where .Z1 impls NY(()) and .Z2 = C(.Z1.(Y.Y1))) {}
-// CHECK:STDERR:        ·                                                           ━━━━━━┳━━━━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        ·                                                             ━━━━━┳━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot convert type `.(Z.Z1).(Y.Y1)` into type implementing `Tuple`
 // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
 // CHECK:STDERR:        ╰────
@@ -499,15 +499,15 @@ constraint NY(V: type) {
 // This should fail: `T.(Y.Y1)` is rewritten to be `()` but `T.(Z.Z1).(Y.Y1)`
 // is used in the argument to `C`.
 //
-// CHECK:STDERR:        ╭─┤ fail_early_rewrite_correct_interface_wrong_self_access_rewrite_in_period_self.carbon:[[@LINE+13]]:77
+// CHECK:STDERR:        ╭─┤ fail_early_rewrite_correct_interface_wrong_self_access_rewrite_in_period_self.carbon:[[@LINE+13]]:79
 // CHECK:STDERR:        │ class C(U: Tuple);
 // CHECK:STDERR:        ·         ────┬───
 // CHECK:STDERR:        ·             ╰──┤ initializing generic parameter `U` declared here
 // CHECK:STDERR:        ·                │ [InitializingGenericParam]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ ... T: Z where .Self impls NY(()) and .Z1 impls Y and .Z2 = C(.Z1.(Y.Y1))) {}
-// CHECK:STDERR:        ·                                                             ━━━━━━┳━━━━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        ·                                                               ━━━━━┳━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot convert type `.(Z.Z1).(Y.Y1)` into type implementing `Tuple`
 // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
 // CHECK:STDERR:        ╰────
@@ -536,15 +536,15 @@ constraint NY(V: type) {
 // This should fail: `T.(Z.Z1).(Y.Y1)` is rewritten to be `()` but `T.(Y.Y1)` is used
 // in the argument to `C`.
 //
-// CHECK:STDERR:        ╭─┤ fail_early_rewrite_correct_interface_wrong_self_access_rewrite_in_associated_constant.carbon:[[@LINE+13]]:77
+// CHECK:STDERR:        ╭─┤ fail_early_rewrite_correct_interface_wrong_self_access_rewrite_in_associated_constant.carbon:[[@LINE+13]]:79
 // CHECK:STDERR:        │ class C(U: Tuple);
 // CHECK:STDERR:        ·         ────┬───
 // CHECK:STDERR:        ·             ╰──┤ initializing generic parameter `U` declared here
 // CHECK:STDERR:        ·                │ [InitializingGenericParam]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ ...: Z where .Z1 impls NY(()) and .Self impls Y and .Z2 = C(.Self.(Y.Y1))) {}
-// CHECK:STDERR:        ·                                                           ━━━━━━━┳━━━━━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        ·                                                             ━━━━━━┳━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot convert type `.(Y.Y1)` into type implementing `Tuple`
 // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
 // CHECK:STDERR:        ╰────
@@ -580,14 +580,14 @@ class C(T: Tuple) {}
 //   even though `.Z1` could be replaced by `()`.
 // - The `C(.Z1)` verifies that we can see the value of .Z1 even though it
 //   comes through a chain of rewrites.
-// CHECK:STDERR:        ╭─┤ fail_todo_chain_of_two.carbon:[[@LINE+13]]:72
+// CHECK:STDERR:        ╭─┤ fail_todo_chain_of_two.carbon:[[@LINE+13]]:74
 // CHECK:STDERR:        │ class C(T: Tuple) {}
 // CHECK:STDERR:        ·         ────┬───
 // CHECK:STDERR:        ·             ╰──┤ initializing generic parameter `T` declared here
 // CHECK:STDERR:        ·                │ [InitializingGenericParam]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn F(generic _: Z where .Z1 = .Z2 and .Z2 = () and () == .Z1 and .Z3 = C(.Z1));
-// CHECK:STDERR:        ·                                                                        ━━━┳━━
+// CHECK:STDERR:        ·                                                                          ━┳━
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot convert type `.(Z.Z1)` into type implementing `Tuple`
 // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
@@ -608,14 +608,14 @@ class C(T: Tuple) {}
 //   even though `.Z1` could be replaced by `()`.
 // - The `C(.Z1)` verifies that we can see the value of .Z1 even though it
 //   comes through a chain of rewrites.
-// CHECK:STDERR:        ╭─┤ fail_todo_chain_of_three.carbon:[[@LINE+13]]:86
+// CHECK:STDERR:        ╭─┤ fail_todo_chain_of_three.carbon:[[@LINE+13]]:88
 // CHECK:STDERR:        │ class C(T: Tuple) {}
 // CHECK:STDERR:        ·         ────┬───
 // CHECK:STDERR:        ·             ╰──┤ initializing generic parameter `T` declared here
 // CHECK:STDERR:        ·                │ [InitializingGenericParam]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ ...here .Z1 = .Z2 and .Z2 = .Z3 and .Z3 = () and () == .Z1 and .Z4 = C(.Z1));
-// CHECK:STDERR:        ·                                                                      ━━━┳━━
+// CHECK:STDERR:        ·                                                                        ━┳━
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot convert type `.(Z.Z1)` into type implementing `Tuple`
 // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]

@@ -28,6 +28,14 @@ interface J {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   fn F() -> U;
+  // CHECK:STDERR:        ╭─┤ fail_alias_to_different_interface.carbon:[[@LINE+8]]:11
+  // CHECK:STDERR: ->     │   fn G(x: U);
+  // CHECK:STDERR:        ·           ┳
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `Self` that implements `J` into type
+  // CHECK:STDERR:        ·              ┃        implementing `I`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   fn G(x: U);
 }
 

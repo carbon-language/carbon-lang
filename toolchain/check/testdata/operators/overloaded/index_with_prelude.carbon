@@ -62,14 +62,13 @@ impl C as Core.IndexWith(SubscriptType) where .ElementType = ElementType {
 }
 
 let c: C = {};
-// CHECK:STDERR:        ╭─┤ fail_invalid_subscript_type.carbon:[[@LINE+10]]:24
+// CHECK:STDERR:        ╭─┤ fail_invalid_subscript_type.carbon:[[@LINE+9]]:24
 // CHECK:STDERR: ->     │ let x: ElementType = c[0];
 // CHECK:STDERR:        ·                      ┬ ┳
 // CHECK:STDERR:        ·                      │ ┗━━┫ error: type `C` does not implement interface
 // CHECK:STDERR:        ·                      │    ┃        `Core.IndexWith(Core.IntLiteral)`
 // CHECK:STDERR:        ·                      │    ┃        [MissingImplForType]
-// CHECK:STDERR:        ·                      ╰──────┤ indexing an object with type `C`
-// CHECK:STDERR:        ·                             │ [IndexedObjectType]
+// CHECK:STDERR:        ·                      ╰──────┤ indexing an object of type `C` [IndexedObjectType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let x: ElementType = c[0];
@@ -87,7 +86,7 @@ let c: C = {};
 // CHECK:STDERR:        ·              │ ┗━━┫ error: type `C` does not implement interface
 // CHECK:STDERR:        ·              │    ┃        `Core.IndexWith(Core.IntLiteral)`
 // CHECK:STDERR:        ·              │    ┃        [MissingImplForType]
-// CHECK:STDERR:        ·              ╰──────┤ indexing an object with type `C` [IndexedObjectType]
+// CHECK:STDERR:        ·              ╰──────┤ indexing an object of type `C` [IndexedObjectType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let x: i32 = c[0];

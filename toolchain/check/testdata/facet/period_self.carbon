@@ -266,18 +266,18 @@ interface I(T: Core.Destroy) {}
 // TODO: Implied constraints that `.Self` impls `Core.Destroy` are satisfied by
 // the `&` expression.
 //
-// CHECK:STDERR:        ╭─┤ fail_todo_period_self_parameter_constraint_satisfied_with_type_and.carbon:[[@LINE+14]]:39
+// CHECK:STDERR:        ╭─┤ fail_todo_period_self_parameter_constraint_satisfied_with_type_and.carbon:[[@LINE+14]]:41
 // CHECK:STDERR:        │ interface I(T: Core.Destroy) {}
 // CHECK:STDERR:        ·             ───────┬───────
 // CHECK:STDERR:        ·                    ╰──┤ initializing generic parameter `T` declared here
 // CHECK:STDERR:        ·                       │ [InitializingGenericParam]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn F(unused generic U: Core.Destroy & I(.Self)) {}
-// CHECK:STDERR:        ·                                       ┳━━━━━━━
-// CHECK:STDERR:        ·                                       ┗━━┫ error: cannot convert type `.Self`
-// CHECK:STDERR:        ·                                          ┃        into type implementing
-// CHECK:STDERR:        ·                                          ┃        `Core.Destroy`
-// CHECK:STDERR:        ·                                          ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                                         ┳━━━━
+// CHECK:STDERR:        ·                                         ┗━━┫ error: cannot convert type `.Self`
+// CHECK:STDERR:        ·                                            ┃        into type implementing
+// CHECK:STDERR:        ·                                            ┃        `Core.Destroy`
+// CHECK:STDERR:        ·                                            ┃        [ConversionFailureTypeToFacet]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(unused generic U: Core.Destroy & I(.Self)) {}
@@ -725,14 +725,20 @@ class C(C1: type);
 //
 // TODO: We have a witness for `L(.Self: type)` but we need a witness for
 // `L(.Self: (L(.Self: type) & M(.Self: type)))`, so this fails to convert.
-// CHECK:STDERR:        ╭─┤ fail_todo_concrete_access_witness_generic_m_in_extend_constraint_compound_access.carbon:[[@LINE+10]]:47
+// CHECK:STDERR:        ╭─┤ fail_todo_concrete_access_witness_generic_m_in_extend_constraint_compound_access.carbon:[[@LINE+16]]:47
 // CHECK:STDERR: ->     │ ...ric T: (L(.Self) & M(.Self)) where C(.Self.(L(.Self).W)) impls Z(.Self)) {
-// CHECK:STDERR:        ·                                         ┳━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·                                         ┗━━┫ error: cannot convert type `.Self`
-// CHECK:STDERR:        ·                                            ┃        that implements
-// CHECK:STDERR:        ·                                            ┃        `L(.Self) & M(.Self)` into
-// CHECK:STDERR:        ·                                            ┃        type implementing `L(.Self)`
-// CHECK:STDERR:        ·                                            ┃        [ConversionFailureFacetToFacet]
+// CHECK:STDERR:        ·                                         ━━┳━━ ┬───────────
+// CHECK:STDERR:        ·                                           ┗━━━━━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                               │  ┃        `.Self` that
+// CHECK:STDERR:        ·                                               │  ┃        implements
+// CHECK:STDERR:        ·                                               │  ┃        `L(.Self) & M(.Self)`
+// CHECK:STDERR:        ·                                               │  ┃        into type implementing
+// CHECK:STDERR:        ·                                               │  ┃        `L(.Self)`
+// CHECK:STDERR:        ·                                               │  ┃        [ConversionFailureFacetToFacet]
+// CHECK:STDERR:        ·                                               ╰────┤ in order to access the
+// CHECK:STDERR:        ·                                                    │ member of its impl of
+// CHECK:STDERR:        ·                                                    │ `L(.Self)`
+// CHECK:STDERR:        ·                                                    │ [AccessingMemberOfImpl]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn H(generic T: (L(.Self) & M(.Self)) where C(.Self.(L(.Self).W)) impls Z(.Self)) {
@@ -1389,38 +1395,40 @@ class NeedY(T: Y(())) {}
 // naive implementation may cache the lookup result for `.Self as Y(())`
 // allowing future queries of the same shape to pass when they should not.
 // TODO: This part should pass.
-// CHECK:STDERR:        ╭─┤ fail_todo_should_not_cache_early_rewrites_in_impl_lookup.carbon:[[@LINE+15]]:44
+// CHECK:STDERR:        ╭─┤ fail_todo_should_not_cache_early_rewrites_in_impl_lookup.carbon:[[@LINE+16]]:50
 // CHECK:STDERR:        │ class NeedY(T: Y(())) {}
 // CHECK:STDERR:        ·             ────┬───
 // CHECK:STDERR:        ·                 ╰──┤ initializing generic parameter `T` declared here
 // CHECK:STDERR:        ·                    │ [InitializingGenericParam]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn F(generic _: Z where .Z1 = () and .Z2 = NeedY(.Self)) {}
-// CHECK:STDERR:        ·                                            ┳━━━━━━━━━━━
-// CHECK:STDERR:        ·                                            ┗━━┫ error: cannot convert type
-// CHECK:STDERR:        ·                                               ┃        `.Self` that implements
-// CHECK:STDERR:        ·                                               ┃        `Z` into type
-// CHECK:STDERR:        ·                                               ┃        implementing `Y(())`
-// CHECK:STDERR:        ·                                               ┃        [ConversionFailureFacetToFacet]
+// CHECK:STDERR:        ·                                                  ┳━━━━
+// CHECK:STDERR:        ·                                                  ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                     ┃        `.Self` that
+// CHECK:STDERR:        ·                                                     ┃        implements `Z` into
+// CHECK:STDERR:        ·                                                     ┃        type implementing
+// CHECK:STDERR:        ·                                                     ┃        `Y(())`
+// CHECK:STDERR:        ·                                                     ┃        [ConversionFailureFacetToFacet]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(generic _: Z where .Z1 = () and .Z2 = NeedY(.Self)) {}
 
 // Here `.Z1` is `{}` instead of `()` so the `final impl` provides
 // `.Self as Y({})`. So the lookup for `.Self as Y(())` should fail.
-// CHECK:STDERR:        ╭─┤ fail_todo_should_not_cache_early_rewrites_in_impl_lookup.carbon:[[@LINE+15]]:44
+// CHECK:STDERR:        ╭─┤ fail_todo_should_not_cache_early_rewrites_in_impl_lookup.carbon:[[@LINE+16]]:50
 // CHECK:STDERR:        │ class NeedY(T: Y(())) {}
 // CHECK:STDERR:        ·             ────┬───
 // CHECK:STDERR:        ·                 ╰──┤ initializing generic parameter `T` declared here
 // CHECK:STDERR:        ·                    │ [InitializingGenericParam]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn G(generic _: Z where .Z1 = {} and .Z2 = NeedY(.Self)) {}
-// CHECK:STDERR:        ·                                            ┳━━━━━━━━━━━
-// CHECK:STDERR:        ·                                            ┗━━┫ error: cannot convert type
-// CHECK:STDERR:        ·                                               ┃        `.Self` that implements
-// CHECK:STDERR:        ·                                               ┃        `Z` into type
-// CHECK:STDERR:        ·                                               ┃        implementing `Y(())`
-// CHECK:STDERR:        ·                                               ┃        [ConversionFailureFacetToFacet]
+// CHECK:STDERR:        ·                                                  ┳━━━━
+// CHECK:STDERR:        ·                                                  ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                     ┃        `.Self` that
+// CHECK:STDERR:        ·                                                     ┃        implements `Z` into
+// CHECK:STDERR:        ·                                                     ┃        type implementing
+// CHECK:STDERR:        ·                                                     ┃        `Y(())`
+// CHECK:STDERR:        ·                                                     ┃        [ConversionFailureFacetToFacet]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn G(generic _: Z where .Z1 = {} and .Z2 = NeedY(.Self)) {}

@@ -42,7 +42,7 @@ fn F() {
   // CHECK:STDERR:        ╭─┤ fail_wrong_type.carbon:[[@LINE+8]]:14
   // CHECK:STDERR: ->     │   Cpp.Enum.a as i8;
   // CHECK:STDERR:        ·   ─────┬──── ━━┳━━
-  // CHECK:STDERR:        ·        │       ┗━━┫ error: cannot convert expression to `i8` with `as`
+  // CHECK:STDERR:        ·        │       ┗━━┫ error: cannot convert expression to type `i8` with `as`
   // CHECK:STDERR:        ·        │          ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·        ╰────────────┤ expression has type `Cpp.Enum` [AsOperandType]
   // CHECK:STDERR:        ╰────
@@ -52,7 +52,7 @@ fn F() {
   // CHECK:STDERR:        ╭─┤ fail_wrong_type.carbon:[[@LINE+8]]:14
   // CHECK:STDERR: ->     │   Cpp.Enum.a as i32;
   // CHECK:STDERR:        ·   ─────┬──── ━━━┳━━
-  // CHECK:STDERR:        ·        │        ┗━━┫ error: cannot convert expression to `i32` with `as`
+  // CHECK:STDERR:        ·        │        ┗━━┫ error: cannot convert expression to type `i32` with `as`
   // CHECK:STDERR:        ·        │           ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·        ╰─────────────┤ expression has type `Cpp.Enum` [AsOperandType]
   // CHECK:STDERR:        ╰────
@@ -61,30 +61,31 @@ fn F() {
 
   // CHECK:STDERR:        ╭─┤ fail_wrong_type.carbon:[[@LINE+8]]:14
   // CHECK:STDERR: ->     │   (42 as i8) as Cpp.Enum;
-  // CHECK:STDERR:        ·   ─────┬──── ━━━━━┳━━━━━
-  // CHECK:STDERR:        ·        │          ┗━━┫ error: cannot convert expression to `Cpp.Enum` with `as`
-  // CHECK:STDERR:        ·        │             ┃        [ConversionFailureWithAs]
-  // CHECK:STDERR:        ·        ╰───────────────┤ expression has type `i8` [AsOperandType]
+  // CHECK:STDERR:        ·   ─────┬──── ━┳━━━━━━━━━
+  // CHECK:STDERR:        ·        │      ┗━━┫ error: cannot convert expression to type `Cpp.Enum` with `as`
+  // CHECK:STDERR:        ·        │         ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·        ╰───────────┤ expression has type `i8` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   (42 as i8) as Cpp.Enum;
 
   // CHECK:STDERR:        ╭─┤ fail_wrong_type.carbon:[[@LINE+8]]:15
   // CHECK:STDERR: ->     │   (42 as i32) as Cpp.Enum;
-  // CHECK:STDERR:        ·   ─────┬───── ━━━━━┳━━━━━
-  // CHECK:STDERR:        ·        │           ┗━━┫ error: cannot convert expression to `Cpp.Enum` with `as`
-  // CHECK:STDERR:        ·        │              ┃        [ConversionFailureWithAs]
-  // CHECK:STDERR:        ·        ╰────────────────┤ expression has type `i32` [AsOperandType]
+  // CHECK:STDERR:        ·   ─────┬───── ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·        │      ┗━━┫ error: cannot convert expression to type `Cpp.Enum` with `as`
+  // CHECK:STDERR:        ·        │         ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·        ╰───────────┤ expression has type `i32` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   (42 as i32) as Cpp.Enum;
 
-  // CHECK:STDERR:        ╭─┤ fail_wrong_type.carbon:[[@LINE+8]]:9
+  // CHECK:STDERR:        ╭─┤ fail_wrong_type.carbon:[[@LINE+9]]:9
   // CHECK:STDERR: ->     │   Cpp.a as Cpp.DifferentSize;
-  // CHECK:STDERR:        ·   ──┬── ━━┳━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·     │     ┗━━┫ error: cannot convert expression to `Cpp.DifferentSize` with `as`
-  // CHECK:STDERR:        ·     │        ┃        [ConversionFailureWithAs]
-  // CHECK:STDERR:        ·     ╰──────────┤ expression has type `Cpp.Enum` [AsOperandType]
+  // CHECK:STDERR:        ·   ──┬── ┳━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·     │   ┗━━┫ error: cannot convert expression to type `Cpp.DifferentSize` with
+  // CHECK:STDERR:        ·     │      ┃        `as`
+  // CHECK:STDERR:        ·     │      ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·     ╰────────┤ expression has type `Cpp.Enum` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Cpp.a as Cpp.DifferentSize;

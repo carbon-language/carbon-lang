@@ -57,10 +57,10 @@ fn F[T: Transitive](t: T) {
 
   // CHECK:STDERR:        ╭─┤ fail_todo_equivalent.carbon:[[@LINE+8]]:6
   // CHECK:STDERR: ->     │   (a as T.C).InR();
-  // CHECK:STDERR:        ·    ┬ ━━━┳━━
-  // CHECK:STDERR:        ·    │    ┗━━┫ error: cannot convert expression to `T.(Transitive.C)` with `as`
-  // CHECK:STDERR:        ·    │       ┃        [ConversionFailureWithAs]
-  // CHECK:STDERR:        ·    ╰─────────┤ expression has type `T.(Transitive.A)` [AsOperandType]
+  // CHECK:STDERR:        ·    ┬ ━┳━━━━
+  // CHECK:STDERR:        ·    │  ┗━━┫ error: cannot convert expression to type `T.(Transitive.C)` with `as`
+  // CHECK:STDERR:        ·    │     ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·    ╰───────┤ expression has type `T.(Transitive.A)` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   (a as T.C).InR();
@@ -512,7 +512,7 @@ class C(T: type, U: type) {
   // CHECK:STDERR:        ╭─┤ fail_wrong_scope_class.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │ class C(T: type, U: type) {
   // CHECK:STDERR:        ·       ┬
-  // CHECK:STDERR:        ·       ╰──┤ appears in this definition [ObserveEnclosingScope]
+  // CHECK:STDERR:        ·       ╰──┤ appears in this definition [EnclosingScope]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   observe T == U;
   // CHECK:STDERR:        ·   ━━━┳━━━
@@ -530,7 +530,7 @@ constraint C(T: type, U: type) {
   // CHECK:STDERR:        ╭─┤ fail_wrong_scope_named_constraint.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │ constraint C(T: type, U: type) {
   // CHECK:STDERR:        ·            ┬
-  // CHECK:STDERR:        ·            ╰──┤ appears in this definition [ObserveEnclosingScope]
+  // CHECK:STDERR:        ·            ╰──┤ appears in this definition [EnclosingScope]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   observe T == U;
   // CHECK:STDERR:        ·   ━━━┳━━━
@@ -607,11 +607,10 @@ library "[[@TEST_NAME]]";
 
 fn F[T: type, U: type]() {
   if (true) {
-    // CHECK:STDERR:        ╭─┤ fail_wrong_scope_code_block.carbon:[[@LINE+7]]:5
+    // CHECK:STDERR:        ╭─┤ fail_todo_code_block.carbon:[[@LINE+6]]:5
     // CHECK:STDERR: ->     │     observe T == U;
     // CHECK:STDERR:        ·     ━━━┳━━━
-    // CHECK:STDERR:        ·        ┗━━┫ error: `observe` can only be used in an `interface` or `function`
-    // CHECK:STDERR:        ·           ┃        [ObserveInWrongScope]
+    // CHECK:STDERR:        ·        ┗━━┫ error: semantics TODO: `observe in a code block` [SemanticsTodo]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     observe T == U;

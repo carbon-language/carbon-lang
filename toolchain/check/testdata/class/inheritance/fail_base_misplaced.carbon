@@ -25,7 +25,7 @@ fn F() {
   // CHECK:STDERR:        ╭─┤ fail_base_misplaced.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │ fn F() {
   // CHECK:STDERR:        ·    ┬
-  // CHECK:STDERR:        ·    ╰──┤ appears in this definition [ClassSpecificDeclEnclosingScope]
+  // CHECK:STDERR:        ·    ╰──┤ appears in this definition [EnclosingScope]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   extend base: B;
   // CHECK:STDERR:        ·   ━━━━━━━┳━━━━━━━
@@ -41,7 +41,7 @@ class C {
     // CHECK:STDERR:        ╭─┤ fail_base_misplaced.carbon:[[@LINE+11]]:5
     // CHECK:STDERR:        │   fn F() {
     // CHECK:STDERR:        ·      ┬
-    // CHECK:STDERR:        ·      ╰──┤ appears in this definition [ClassSpecificDeclEnclosingScope]
+    // CHECK:STDERR:        ·      ╰──┤ appears in this definition [EnclosingScope]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     extend base: B;
     // CHECK:STDERR:        ·     ━━━━━━━┳━━━━━━━
@@ -55,6 +55,17 @@ class C {
 
 fn G() {
   if (true) {
+    // CHECK:STDERR:        ╭─┤ fail_base_misplaced.carbon:[[@LINE+11]]:5
+    // CHECK:STDERR:        │ fn G() {
+    // CHECK:STDERR:        ·    ┬
+    // CHECK:STDERR:        ·    ╰──┤ appears in this definition [EnclosingScope]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     extend base: B;
+    // CHECK:STDERR:        ·     ━━━━━━━┳━━━━━━━
+    // CHECK:STDERR:        ·            ┗━━┫ error: `base` declaration outside class
+    // CHECK:STDERR:        ·               ┃        [ClassSpecificDeclOutsideClass]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
     extend base: B;
   }
 }

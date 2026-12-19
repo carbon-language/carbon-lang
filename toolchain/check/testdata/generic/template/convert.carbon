@@ -183,7 +183,7 @@ fn AsI32[template T: type](x: T) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_cannot_as.carbon:[[@LINE+13]]:12
   // CHECK:STDERR: ->     │   return x as i32;
   // CHECK:STDERR:        ·          ┬ ━━━┳━━
-  // CHECK:STDERR:        ·          │    ┗━━┫ error: cannot convert expression to `i32` with `as`
+  // CHECK:STDERR:        ·          │    ┗━━┫ error: cannot convert expression to type `i32` with `as`
   // CHECK:STDERR:        ·          │       ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·          ╰─────────┤ expression has type `D` [AsOperandType]
   // CHECK:STDERR:        ┆
@@ -235,7 +235,7 @@ fn AsType[template T: type](x: T, template U: type) {
   // CHECK:STDERR:        ╭─┤ fail_cannot_as_type.carbon:[[@LINE+12]]:16
   // CHECK:STDERR: ->     │   let _: U = x as U;
   // CHECK:STDERR:        ·              ┬ ━━┳━
-  // CHECK:STDERR:        ·              │   ┗━━┫ error: cannot convert expression to `i32` with `as`
+  // CHECK:STDERR:        ·              │   ┗━━┫ error: cannot convert expression to type `i32` with `as`
   // CHECK:STDERR:        ·              │      ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·              ╰────────┤ expression has type `D` [AsOperandType]
   // CHECK:STDERR:        ┆

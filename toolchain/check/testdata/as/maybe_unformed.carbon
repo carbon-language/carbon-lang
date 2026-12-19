@@ -43,7 +43,7 @@ fn Use() {
   // CHECK:STDERR: ->     │   var unused i: Core.MaybeUnformed(X) = Init() as Core.MaybeUnformed(X);
   // CHECK:STDERR:        ·                                         ───┬── ━━━━━┳━━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: cannot convert expression to `Core.MaybeUnformed(X)` with `as`
+  // CHECK:STDERR:        · ┃ error: cannot convert expression to type `Core.MaybeUnformed(X)` with `as`
   // CHECK:STDERR:        · ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·                                            ╰───────────┤ expression has type `X`
   // CHECK:STDERR:        ·                                                        │ [AsOperandType]
@@ -54,7 +54,7 @@ fn Use() {
   // CHECK:STDERR: ->     │   let unused v: Core.MaybeUnformed(X) = value as Core.MaybeUnformed(X);
   // CHECK:STDERR:        ·                                         ──┬── ━━━━━━┳━━━━━━━━━━━━━━━━━
   // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
-  // CHECK:STDERR:        · ┃ error: cannot convert expression to `Core.MaybeUnformed(X)` with `as`
+  // CHECK:STDERR:        · ┃ error: cannot convert expression to type `Core.MaybeUnformed(X)` with `as`
   // CHECK:STDERR:        · ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·                                           ╰────────────┤ expression has type `X`
   // CHECK:STDERR:        ·                                                        │ [AsOperandType]
@@ -79,8 +79,8 @@ fn Use() {
   // CHECK:STDERR:        ╭─┤ fail_cannot_remove_unformed.carbon:[[@LINE+10]]:28
   // CHECK:STDERR: ->     │   var unused i: X = Init() as X;
   // CHECK:STDERR:        ·                     ───┬── ┳━━━
-  // CHECK:STDERR:        ·                        │   ┗━━┫ error: cannot convert expression to `X` with
-  // CHECK:STDERR:        ·                        │      ┃        `as`
+  // CHECK:STDERR:        ·                        │   ┗━━┫ error: cannot convert expression to type `X`
+  // CHECK:STDERR:        ·                        │      ┃        with `as`
   // CHECK:STDERR:        ·                        │      ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·                        ╰────────┤ expression has type `Core.MaybeUnformed(X)`
   // CHECK:STDERR:        ·                                 │ [AsOperandType]
@@ -92,18 +92,19 @@ fn Use() {
   // CHECK:STDERR:        ╭─┤ fail_cannot_remove_unformed.carbon:[[@LINE+10]]:28
   // CHECK:STDERR: ->     │   var unused j: X = Init() unsafe as X;
   // CHECK:STDERR:        ·                     ───┬── ┳━━━━━━━━━━
-  // CHECK:STDERR:        ·                        │   ┗━━┫ error: cannot convert expression to `X` with
-  // CHECK:STDERR:        ·                        │      ┃        `unsafe as`
+  // CHECK:STDERR:        ·                        │   ┗━━┫ error: cannot convert expression to type `X`
+  // CHECK:STDERR:        ·                        │      ┃        with `unsafe as`
   // CHECK:STDERR:        ·                        │      ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·                        ╰────────┤ expression has type `Core.MaybeUnformed(X)`
   // CHECK:STDERR:        ·                                 │ [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused j: X = Init() unsafe as X;
-  // CHECK:STDERR:        ╭─┤ fail_cannot_remove_unformed.carbon:[[@LINE+9]]:27
+  // CHECK:STDERR:        ╭─┤ fail_cannot_remove_unformed.carbon:[[@LINE+10]]:27
   // CHECK:STDERR: ->     │   let unused v: X = value as X;
   // CHECK:STDERR:        ·                     ──┬── ┳━━━
-  // CHECK:STDERR:        ·                       │   ┗━━┫ error: cannot convert expression to `X` with `as`
+  // CHECK:STDERR:        ·                       │   ┗━━┫ error: cannot convert expression to type `X` with
+  // CHECK:STDERR:        ·                       │      ┃        `as`
   // CHECK:STDERR:        ·                       │      ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·                       ╰────────┤ expression has type `Core.MaybeUnformed(X)`
   // CHECK:STDERR:        ·                                │ [AsOperandType]
@@ -113,8 +114,8 @@ fn Use() {
   // CHECK:STDERR:        ╭─┤ fail_cannot_remove_unformed.carbon:[[@LINE+11]]:34
   // CHECK:STDERR: ->     │   let unused a: X* = &(reference as X);
   // CHECK:STDERR:        ·                        ────┬──── ┳━━━
-  // CHECK:STDERR:        ·                            │     ┗━━┫ error: cannot convert expression to `X`
-  // CHECK:STDERR:        ·                            │        ┃        with `as`
+  // CHECK:STDERR:        ·                            │     ┗━━┫ error: cannot convert expression to type
+  // CHECK:STDERR:        ·                            │        ┃        `X` with `as`
   // CHECK:STDERR:        ·                            │        ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·                            ╰──────────┤ expression has type
   // CHECK:STDERR:        ·                                       │ `Core.MaybeUnformed(X)`
@@ -122,10 +123,11 @@ fn Use() {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused a: X* = &(reference as X);
-  // CHECK:STDERR:        ╭─┤ fail_cannot_remove_unformed.carbon:[[@LINE+9]]:26
+  // CHECK:STDERR:        ╭─┤ fail_cannot_remove_unformed.carbon:[[@LINE+10]]:26
   // CHECK:STDERR: ->     │   let unused b: X* = ptr as X*;
   // CHECK:STDERR:        ·                      ─┬─ ┳━━━━
-  // CHECK:STDERR:        ·                       │  ┗━━┫ error: cannot convert expression to `X*` with `as`
+  // CHECK:STDERR:        ·                       │  ┗━━┫ error: cannot convert expression to type `X*` with
+  // CHECK:STDERR:        ·                       │     ┃        `as`
   // CHECK:STDERR:        ·                       │     ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·                       ╰───────┤ expression has type `Core.MaybeUnformed(X)*`
   // CHECK:STDERR:        ·                               │ [AsOperandType]

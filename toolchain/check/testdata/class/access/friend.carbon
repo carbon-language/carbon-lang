@@ -182,7 +182,7 @@ interface I {
   // CHECK:STDERR:        ╭─┤ fail_friend_not_in_class.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │ interface I {
   // CHECK:STDERR:        ·           ┬
-  // CHECK:STDERR:        ·           ╰──┤ appears in this definition [FriendEnclosingScope]
+  // CHECK:STDERR:        ·           ╰──┤ appears in this definition [EnclosingScope]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   friend C;
   // CHECK:STDERR:        ·   ━━━━┳━━━━

@@ -33,7 +33,7 @@ class C {
   // CHECK:STDERR:        ╭─┤ fail_require_in_class.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │ class C {
   // CHECK:STDERR:        ·       ┬
-  // CHECK:STDERR:        ·       ╰──┤ appears in this definition [RequireEnclosingScope]
+  // CHECK:STDERR:        ·       ╰──┤ appears in this definition [EnclosingScope]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   require impls Y;
   // CHECK:STDERR:        ·   ━━━┳━━━
@@ -80,7 +80,7 @@ interface Z {
       // CHECK:STDERR:        ╭─┤ fail_require_in_nested_class.carbon:[[@LINE+11]]:7
       // CHECK:STDERR:        │     class C {
       // CHECK:STDERR:        ·           ┬
-      // CHECK:STDERR:        ·           ╰──┤ appears in this definition [RequireEnclosingScope]
+      // CHECK:STDERR:        ·           ╰──┤ appears in this definition [EnclosingScope]
       // CHECK:STDERR:        ┆
       // CHECK:STDERR: ->     │       require impls Y;
       // CHECK:STDERR:        ·       ━━┳━━━━
@@ -130,7 +130,7 @@ class C {
   // CHECK:STDERR:        ╭─┤ fail_errors_in_require_still_found.carbon:[[@LINE+17]]:3
   // CHECK:STDERR:        │ class C {
   // CHECK:STDERR:        ·       ┬
-  // CHECK:STDERR:        ·       ╰──┤ appears in this definition [RequireEnclosingScope]
+  // CHECK:STDERR:        ·       ╰──┤ appears in this definition [EnclosingScope]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   require impls Y;
   // CHECK:STDERR:        ·   ━━━┳━━━
@@ -153,13 +153,11 @@ library "[[@TEST_NAME]]";
 interface Y {}
 
 interface Z {
-  // CHECK:STDERR:        ╭─┤ fail_extend_require_type.carbon:[[@LINE+9]]:18
+  // CHECK:STDERR:        ╭─┤ fail_extend_require_type.carbon:[[@LINE+7]]:18
   // CHECK:STDERR: ->     │   extend require () impls Y;
-  // CHECK:STDERR:        ·   ───┬──         ━┳
-  // CHECK:STDERR:        ·      │            ┗━━┫ error: `extend require impls` with explicit type
-  // CHECK:STDERR:        ·      │               ┃        [RequireImplsExtendWithExplicitSelf]
-  // CHECK:STDERR:        ·      ╰─────────────────┤ `extend` supplies the type here
-  // CHECK:STDERR:        ·                        │ [RequireImplsExtendHere]
+  // CHECK:STDERR:        ·   ──────         ━┳
+  // CHECK:STDERR:        ·                   ┗━━┫ error: `extend require impls` with explicit type
+  // CHECK:STDERR:        ·                      ┃        [RequireImplsExtendWithExplicitSelf]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   extend require () impls Y;

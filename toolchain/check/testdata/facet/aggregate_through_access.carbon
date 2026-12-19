@@ -64,7 +64,7 @@ interface Z {
 // CHECK:STDERR:        · ┃ error: type `type` does not implement interface
 // CHECK:STDERR:        · ┃        `Core.IndexWith(Core.IntLiteral)`
 // CHECK:STDERR:        · ┃        [MissingImplForType]
-// CHECK:STDERR:        ·                                                ╰─────┤ indexing an object with
+// CHECK:STDERR:        ·                                                ╰─────┤ indexing an object of
 // CHECK:STDERR:        ·                                                      │ type `type`
 // CHECK:STDERR:        ·                                                      │ [IndexedObjectType]
 // CHECK:STDERR:        ╰────

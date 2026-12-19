@@ -18,7 +18,7 @@ fn F(unused x: C = {}, unused y: C = {}, unused z: C = {}) {}
 fn H(unused x: C = {}, (unused y: C = {}, unused z: C = {}) = ({}, {})) {}
 
 fn G() {
-  // CHECK:STDERR:        ╭─┤ fail_caller_too_many_arguments.carbon:[[@LINE+25]]:3
+  // CHECK:STDERR:        ╭─┤ fail_caller_too_many_arguments.carbon:[[@LINE+24]]:3
   // CHECK:STDERR:        │ fn F(unused x: C = {}, unused y: C = {}, unused z: C = {}) {}
   // CHECK:STDERR:        ·    ┬
   // CHECK:STDERR:        ·    ╰──┤ calling function declared here [InCallToEntity]
@@ -31,12 +31,11 @@ fn G() {
   // CHECK:STDERR:
   // CHECK:STDERR:        ╭─┤ fail_caller_too_many_arguments.carbon:[[@LINE-14]]:24
   // CHECK:STDERR: ->     │ fn H(unused x: C = {}, (unused y: C = {}, unused z: C = {}) = ({}, {})) {}
-  // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━───────────
-  // CHECK:STDERR:        ·                        ┗━━┫ error: tuple pattern expects 2 elements, but tuple
-  // CHECK:STDERR:        ·                        │  ┃        literal has 3
-  // CHECK:STDERR:        ·                        │  ┃        [TuplePatternSizeDoesntMatchLiteral]
-  // CHECK:STDERR:        ·                        ╰────┤ initializing function parameter
-  // CHECK:STDERR:        ·                             │ [InCallToFunctionParam]
+  // CHECK:STDERR:        ·                        ━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━───────────
+  // CHECK:STDERR:        ·                                     ┗━━┫ error: tuple pattern expects 2 elements
+  // CHECK:STDERR:        ·                                     │  ┃        [TuplePatternSizeDoesntMatchLiteral]
+  // CHECK:STDERR:        ·                                     ╰────┤ initializing function parameter
+  // CHECK:STDERR:        ·                                          │ [InCallToFunctionParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   H({}, ({}, {}, {}));
   // CHECK:STDERR:        ·         ──────┬─────

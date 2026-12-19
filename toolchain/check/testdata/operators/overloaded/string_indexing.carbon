@@ -51,7 +51,7 @@ fn TestWrongType() {
   // CHECK:STDERR:        ·      │   ┗━━┫ error: type `str` does not implement interface
   // CHECK:STDERR:        ·      │      ┃        `Core.IndexWith(type)`
   // CHECK:STDERR:        ·      │      ┃        [MissingImplForType]
-  // CHECK:STDERR:        ·      ╰────────┤ indexing an object with type `str` [IndexedObjectType]
+  // CHECK:STDERR:        ·      ╰────────┤ indexing an object of type `str` [IndexedObjectType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   "Test"[C];

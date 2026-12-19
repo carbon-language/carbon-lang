@@ -19,7 +19,7 @@ fn Main() {
   // CHECK:STDERR:        ·   │ ┗━━┫ error: type `Core.IntLiteral` does not implement interface
   // CHECK:STDERR:        ·   │    ┃        `Core.IndexWith(Core.IntLiteral)`
   // CHECK:STDERR:        ·   │    ┃        [MissingImplForType]
-  // CHECK:STDERR:        ·   ╰──────┤ indexing an object with type `Core.IntLiteral` [IndexedObjectType]
+  // CHECK:STDERR:        ·   ╰──────┤ indexing an object of type `Core.IntLiteral` [IndexedObjectType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   0[1];

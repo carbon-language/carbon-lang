@@ -33,12 +33,12 @@ fn F() {
 
   // CHECK:STDERR:        ╭─┤ fail_name_collision.carbon:[[@LINE+16]]:14
   // CHECK:STDERR:        │   fn G();
-  // CHECK:STDERR:        ·   ───┬───
-  // CHECK:STDERR:        ·      ╰──┤ candidate `G` declared here [NameAmbiguousCandidate]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate declared here [NameAmbiguousCandidate]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   fn G();
-  // CHECK:STDERR:        ·   ───┬───
-  // CHECK:STDERR:        ·      ╰──┤ candidate `G` declared here [NameAmbiguousCandidate]
+  // CHECK:STDERR:        ·      ┬
+  // CHECK:STDERR:        ·      ╰──┤ candidate declared here [NameAmbiguousCandidate]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   ({} as C).((A & B).G)();
   // CHECK:STDERR:        ·              ┳━━━━━━━━

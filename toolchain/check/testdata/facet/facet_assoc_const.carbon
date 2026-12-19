@@ -52,11 +52,10 @@ constraint N { extend require impls L where .W = {}; }
 
 // TODO: L is named in the facet type and in the named constraint, which
 // makes it incorrectly ambiguous.
-// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_into_interface_named_twice.carbon:[[@LINE+13]]:36
+// CHECK:STDERR:        ╭─┤ fail_todo_rewrite_into_interface_named_twice.carbon:[[@LINE+12]]:36
 // CHECK:STDERR:        │ interface L { let W: type; }
-// CHECK:STDERR:        ·                   ───┬───
-// CHECK:STDERR:        ·                      ╰──┤ candidate `W` declared here [NameAmbiguousCandidate]
-// CHECK:STDERR:        ·                      ╰────┤ candidate `W` declared here [NameAmbiguousCandidate]
+// CHECK:STDERR:        ·                   ┬
+// CHECK:STDERR:        ·                   ╰──┤ candidate declared here [NameAmbiguousCandidate]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn F(unused generic T: L & N where .W = {}) {}
 // CHECK:STDERR:        ·                                    ┳━
@@ -395,18 +394,18 @@ fn F(generic T: M & (L where .W = {}), a: T.W) {
   // likely to show up in diagnostics? Or should we diagnose `T` as being
   // invalid directly, where we can see both `.W` values and print them?
   //
-  // CHECK:STDERR:        ╭─┤ fail_two_different_combined_from_final_impl_and_facet.carbon:[[@LINE+14]]:22
+  // CHECK:STDERR:        ╭─┤ fail_two_different_combined_from_final_impl_and_facet.carbon:[[@LINE+14]]:24
   // CHECK:STDERR:        │ fn H(generic T: L where .W = {}, a: T.W) -> {} { return a; }
   // CHECK:STDERR:        ·              ─────────┬────────
   // CHECK:STDERR:        ·                       ╰──┤ initializing generic parameter `T` declared here
   // CHECK:STDERR:        ·                          │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   let unused c: {} = H(T, a);
-  // CHECK:STDERR:        ·                      ┳━━━━━━
-  // CHECK:STDERR:        ·                      ┗━━┫ error: cannot convert type `T` that implements
-  // CHECK:STDERR:        ·                         ┃        `L & M where .(L.W) = {}` into type
-  // CHECK:STDERR:        ·                         ┃        implementing `L where .(L.W) = {}`
-  // CHECK:STDERR:        ·                         ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·                        ┳
+  // CHECK:STDERR:        ·                        ┗━━┫ error: cannot convert type `T` that implements
+  // CHECK:STDERR:        ·                           ┃        `L & M where .(L.W) = {}` into type
+  // CHECK:STDERR:        ·                           ┃        implementing `L where .(L.W) = {}`
+  // CHECK:STDERR:        ·                           ┃        [ConversionFailureFacetToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused c: {} = H(T, a);

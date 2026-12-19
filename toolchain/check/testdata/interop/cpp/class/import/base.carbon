@@ -487,24 +487,26 @@ fn ConvertDC(p: Cpp.DiamondD*) -> Cpp.DiamondC* {
 }
 
 fn AccessBA(d: Cpp.DiamondD) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:13
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+9]]:13
   // CHECK:STDERR: ->     │   return (d as Cpp.DiamondB).b;
-  // CHECK:STDERR:        ·           ┬ ━━━┳━━━━━━━━━━━
-  // CHECK:STDERR:        ·           │    ┗━━┫ error: cannot convert expression to `Cpp.DiamondB` with `as`
-  // CHECK:STDERR:        ·           │       ┃        [ConversionFailureWithAs]
-  // CHECK:STDERR:        ·           ╰─────────┤ expression has type `Cpp.DiamondD` [AsOperandType]
+  // CHECK:STDERR:        ·           ┬ ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           │ ┗━━┫ error: cannot convert expression to type `Cpp.DiamondB` with
+  // CHECK:STDERR:        ·           │    ┃        `as`
+  // CHECK:STDERR:        ·           │    ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·           ╰──────┤ expression has type `Cpp.DiamondD` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return (d as Cpp.DiamondB).b;
 }
 
 fn AccessCA(d: Cpp.DiamondD) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+8]]:13
+  // CHECK:STDERR:        ╭─┤ fail_todo_use_diamond.carbon:[[@LINE+9]]:13
   // CHECK:STDERR: ->     │   return (d as Cpp.DiamondC).b;
-  // CHECK:STDERR:        ·           ┬ ━━━┳━━━━━━━━━━━
-  // CHECK:STDERR:        ·           │    ┗━━┫ error: cannot convert expression to `Cpp.DiamondC` with `as`
-  // CHECK:STDERR:        ·           │       ┃        [ConversionFailureWithAs]
-  // CHECK:STDERR:        ·           ╰─────────┤ expression has type `Cpp.DiamondD` [AsOperandType]
+  // CHECK:STDERR:        ·           ┬ ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·           │ ┗━━┫ error: cannot convert expression to type `Cpp.DiamondC` with
+  // CHECK:STDERR:        ·           │    ┃        `as`
+  // CHECK:STDERR:        ·           │    ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·           ╰──────┤ expression has type `Cpp.DiamondD` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return (d as Cpp.DiamondC).b;

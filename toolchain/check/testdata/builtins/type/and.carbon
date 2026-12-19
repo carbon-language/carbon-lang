@@ -50,29 +50,29 @@ class JustJ {
 }
 
 fn Call() {
-  // CHECK:STDERR:        ╭─┤ fail_combine_facets_bad_call.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        ╭─┤ fail_combine_facets_bad_call.carbon:[[@LINE+12]]:10
   // CHECK:STDERR:        │ fn TakeIJ(unused generic T: TypeAnd(I, J)) {}
   // CHECK:STDERR:        ·                          ──┬─────────────
   // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `T` declared here
   // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   TakeIJ(JustI);
-  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━
-  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `JustI` into type implementing `I & J`
-  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ━┳━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `JustI` into type implementing `I & J`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   TakeIJ(JustI);
-  // CHECK:STDERR:        ╭─┤ fail_combine_facets_bad_call.carbon:[[@LINE+12]]:3
+  // CHECK:STDERR:        ╭─┤ fail_combine_facets_bad_call.carbon:[[@LINE+12]]:10
   // CHECK:STDERR:        │ fn TakeIJ(unused generic T: TypeAnd(I, J)) {}
   // CHECK:STDERR:        ·                          ──┬─────────────
   // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `T` declared here
   // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   TakeIJ(JustJ);
-  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━━
-  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `JustJ` into type implementing `I & J`
-  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·          ━┳━━━
+  // CHECK:STDERR:        ·           ┗━━┫ error: cannot convert type `JustJ` into type implementing `I & J`
+  // CHECK:STDERR:        ·              ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   TakeIJ(JustJ);

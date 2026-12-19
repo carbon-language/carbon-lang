@@ -17,6 +17,19 @@ fn F(b: bool) -> auto {
   if (b) {
     return 1 as i32;
   }
+  // CHECK:STDERR:        ╭─┤ fail_mismatch.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR:        │     return 1 as i32;
+  // CHECK:STDERR:        ·            ────┬───
+  // CHECK:STDERR:        ·                ╰──┤ return type previously deduced as `i32` here
+  // CHECK:STDERR:        ·                   │ [DeducedReturnTypeMismatchPrevious]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR: ->     │   return true;
+  // CHECK:STDERR:        ·          ┳━━━
+  // CHECK:STDERR:        ·          ┗━━┫ error: deduced return type `bool` does not match return type
+  // CHECK:STDERR:        ·             ┃        deduced earlier
+  // CHECK:STDERR:        ·             ┃        [DeducedReturnTypeMismatch]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   return true;
 }
 
@@ -29,17 +42,16 @@ fn F(b: bool) -> auto {
     returned var x: i32 = 1;
     return var;
   }
-  // CHECK:STDERR:        ╭─┤ fail_mismatch.carbon:[[@LINE+13]]:10
-  // CHECK:STDERR:        │     return 1 as i32;
-  // CHECK:STDERR:        ·            ────┬───
-  // CHECK:STDERR:        ·                ╰──┤ return type previously deduced as `i32` here
-  // CHECK:STDERR:        ·                   │ [DeducedReturnTypeMismatchPrevious]
+  // CHECK:STDERR:        ╭─┤ fail_mismatch_returned_var.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │     returned var x: i32 = 1;
+  // CHECK:STDERR:        ·                     ─┬─
+  // CHECK:STDERR:        ·                      ╰──┤ return type deduced here [ReturnTypeDeducedHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return true;
   // CHECK:STDERR:        ·          ┳━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: deduced return type `bool` does not match return type
-  // CHECK:STDERR:        ·             ┃        deduced earlier
-  // CHECK:STDERR:        ·             ┃        [DeducedReturnTypeMismatch]
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `bool` to
+  // CHECK:STDERR:        ·             ┃        `i32`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return true;
@@ -163,11 +175,7 @@ fn F() -> auto {}
 library "[[@TEST_NAME]]";
 
 fn F() -> auto {
-  // CHECK:STDERR:        ╭─┤ fail_return_var_no_returned_var.carbon:[[@LINE+11]]:3
-  // CHECK:STDERR:        │ fn F() -> auto {
-  // CHECK:STDERR:        · ────────┬───────
-  // CHECK:STDERR:        ·         ╰──┤ return type of function is deduced [ReturnTypeIsDeducedNote]
-  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ╭─┤ fail_return_var_no_returned_var.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   return var;
   // CHECK:STDERR:        ·   ━━━━━┳━━━━━
   // CHECK:STDERR:        ·        ┗━━┫ error: `return var;` with no `returned var` in scope

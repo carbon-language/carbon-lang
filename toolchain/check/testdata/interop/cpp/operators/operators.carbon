@@ -1156,7 +1156,7 @@ fn F(x: Cpp.FailTemplateX) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_indirect_template_instantiation_error.carbon:[[@LINE+12]]:12
   // CHECK:STDERR: ->     │   return x + x;
   // CHECK:STDERR:        ·          ┬ ┳ ┬
-  // CHECK:STDERR:        ·          │ ┗━━━━┫ error: type `Cpp.FailTemplateB` does not implement interface
+  // CHECK:STDERR:        ·          │ ┗━━━━┫ error: type `FailTemplateX` does not implement interface
   // CHECK:STDERR:        ·          │   │  ┃        `Core.AddWith(Cpp.FailTemplateB)`
   // CHECK:STDERR:        ·          │   │  ┃        [MissingImplForType]
   // CHECK:STDERR:        ·          ╰────────┤ left operand has type `FailTemplateX`

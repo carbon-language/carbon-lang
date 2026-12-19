@@ -65,7 +65,7 @@ fn F() {
   // CHECK:STDERR:        ╭─┤ fail_misplaced.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │ fn F() {
   // CHECK:STDERR:        ·    ┬
-  // CHECK:STDERR:        ·    ╰──┤ appears in this definition [ClassSpecificDeclEnclosingScope]
+  // CHECK:STDERR:        ·    ╰──┤ appears in this definition [EnclosingScope]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   adapt i32;
   // CHECK:STDERR:        ·   ━━━━━┳━━━━
@@ -80,7 +80,7 @@ interface I {
   // CHECK:STDERR:        ╭─┤ fail_misplaced.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │ interface I {
   // CHECK:STDERR:        ·           ┬
-  // CHECK:STDERR:        ·           ╰──┤ appears in this definition [ClassSpecificDeclEnclosingScope]
+  // CHECK:STDERR:        ·           ╰──┤ appears in this definition [EnclosingScope]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   adapt i32;
   // CHECK:STDERR:        ·   ━━━━━┳━━━━

@@ -109,7 +109,7 @@ library "[[@TEST_NAME]]";
 // CHECK:STDERR:        ╭─┤ fail_no_conversion.carbon:[[@LINE+8]]:15
 // CHECK:STDERR: ->     │ let a: {} = 1 as {};
 // CHECK:STDERR:        ·             ┬ ━━┳━━
-// CHECK:STDERR:        ·             │   ┗━━┫ error: cannot convert expression to `{}` with `as`
+// CHECK:STDERR:        ·             │   ┗━━┫ error: cannot convert expression to type `{}` with `as`
 // CHECK:STDERR:        ·             │      ┃        [ConversionFailureWithAs]
 // CHECK:STDERR:        ·             ╰────────┤ expression has type `Core.IntLiteral` [AsOperandType]
 // CHECK:STDERR:        ╰────
@@ -133,8 +133,33 @@ fn F(x: ()) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   x as I;
+  // CHECK:STDERR:        ╭─┤ fail_non_type_to_facet.carbon:[[@LINE+9]]:5
+  // CHECK:STDERR: ->     │   x unsafe as I;
+  // CHECK:STDERR:        ·   ┬ ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   │ ┗━━┫ error: cannot convert non-type value into type implementing `I` with
+  // CHECK:STDERR:        ·   │    ┃        `unsafe as`
+  // CHECK:STDERR:        ·   │    ┃        [ConversionFailureNonTypeToFacetWithAs]
+  // CHECK:STDERR:        ·   ╰──────┤ expression has type `()` [AsOperandType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   x unsafe as I;
+  // CHECK:STDERR:        ╭─┤ fail_non_type_to_facet.carbon:[[@LINE+8]]:5
+  // CHECK:STDERR: ->     │   x as type;
+  // CHECK:STDERR:        ·   ┬ ━━━┳━━━
+  // CHECK:STDERR:        ·   │    ┗━━┫ error: cannot convert non-type value to type `type` with `as`
+  // CHECK:STDERR:        ·   │       ┃        [ConversionFailureNonTypeToFacetWithAs]
+  // CHECK:STDERR:        ·   ╰─────────┤ expression has type `()` [AsOperandType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   x as type;
+  // CHECK:STDERR:        ╭─┤ fail_non_type_to_facet.carbon:[[@LINE+8]]:5
+  // CHECK:STDERR: ->     │   x unsafe as type;
+  // CHECK:STDERR:        ·   ┬ ━━━┳━━━━━━━━━━
+  // CHECK:STDERR:        ·   │    ┗━━┫ error: cannot convert non-type value to type `type` with `unsafe as`
+  // CHECK:STDERR:        ·   │       ┃        [ConversionFailureNonTypeToFacetWithAs]
+  // CHECK:STDERR:        ·   ╰─────────┤ expression has type `()` [AsOperandType]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   x unsafe as type;
 }
 

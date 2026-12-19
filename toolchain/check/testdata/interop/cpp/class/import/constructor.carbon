@@ -80,17 +80,17 @@ fn G(generic T: Core.Default & Core.Destroy) {
 }
 
 fn CallG() {
-  // CHECK:STDERR:        ╭─┤ fail_no_default.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        ╭─┤ fail_no_default.carbon:[[@LINE+13]]:5
   // CHECK:STDERR:        │ fn G(generic T: Core.Default & Core.Destroy) {
   // CHECK:STDERR:        ·              ──────────────┬───────────────
   // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `T` declared here
   // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   G(Cpp.NoDefault);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `Cpp.NoDefault` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.Default & Core.Destroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·     ┳━━━━━━━━━━━━
+  // CHECK:STDERR:        ·     ┗━━┫ error: cannot convert type `Cpp.NoDefault` into type implementing
+  // CHECK:STDERR:        ·        ┃        `Core.Default & Core.Destroy`
+  // CHECK:STDERR:        ·        ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   G(Cpp.NoDefault);

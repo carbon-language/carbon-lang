@@ -109,7 +109,7 @@ interface I {
   // CHECK:STDERR:        ╭─┤ fail_bad_scope.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │ interface I {
   // CHECK:STDERR:        ·           ┬
-  // CHECK:STDERR:        ·           ╰──┤ appears in this definition [ClassSpecificDeclEnclosingScope]
+  // CHECK:STDERR:        ·           ╰──┤ appears in this definition [EnclosingScope]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   adapt {};
   // CHECK:STDERR:        ·   ━━━━┳━━━━
@@ -125,7 +125,7 @@ class C {
     // CHECK:STDERR:        ╭─┤ fail_bad_scope.carbon:[[@LINE+11]]:5
     // CHECK:STDERR:        │   interface I {
     // CHECK:STDERR:        ·             ┬
-    // CHECK:STDERR:        ·             ╰──┤ appears in this definition [ClassSpecificDeclEnclosingScope]
+    // CHECK:STDERR:        ·             ╰──┤ appears in this definition [EnclosingScope]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     adapt {};
     // CHECK:STDERR:        ·     ━━━━┳━━━━

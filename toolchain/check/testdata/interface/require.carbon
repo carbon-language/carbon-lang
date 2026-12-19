@@ -37,12 +37,14 @@ fn F(generic T: Z, generic t: T) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   T.YY();
-  // CHECK:STDERR:        ╭─┤ fail_todo_extend.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_extend.carbon:[[@LINE+10]]:3
   // CHECK:STDERR: ->     │   T.(Y.YY)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `Z` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Y`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·   ┳ ┬─────
+  // CHECK:STDERR:        ·   ┗━━━━┫ error: cannot convert type `T` that implements `Z` into type
+  // CHECK:STDERR:        ·     │  ┃        implementing `Y`
+  // CHECK:STDERR:        ·     │  ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·     ╰────┤ in order to access the member of its impl of `Y`
+  // CHECK:STDERR:        ·          │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   T.(Y.YY)();
@@ -85,12 +87,14 @@ fn F(generic T: Z) {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   T.YY();
-  // CHECK:STDERR:        ╭─┤ fail_todo_extend_with_self.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_extend_with_self.carbon:[[@LINE+10]]:3
   // CHECK:STDERR: ->     │   T.(Y(T).YY)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `Z` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Y(T)`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·   ┳ ┬────────
+  // CHECK:STDERR:        ·   ┗━━━━┫ error: cannot convert type `T` that implements `Z` into type
+  // CHECK:STDERR:        ·     │  ┃        implementing `Y(T)`
+  // CHECK:STDERR:        ·     │  ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·     ╰────┤ in order to access the member of its impl of `Y(T)`
+  // CHECK:STDERR:        ·          │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   T.(Y(T).YY)();
@@ -110,12 +114,14 @@ interface Z {
 //@dump-sem-ir-end
 
 fn F(generic T: Z) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_implicit_self_impls.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_implicit_self_impls.carbon:[[@LINE+10]]:3
   // CHECK:STDERR: ->     │   T.(Y.YY)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `Z` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Y`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·   ┳ ┬─────
+  // CHECK:STDERR:        ·   ┗━━━━┫ error: cannot convert type `T` that implements `Z` into type
+  // CHECK:STDERR:        ·     │  ┃        implementing `Y`
+  // CHECK:STDERR:        ·     │  ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·     ╰────┤ in order to access the member of its impl of `Y`
+  // CHECK:STDERR:        ·          │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   T.(Y.YY)();
@@ -135,12 +141,14 @@ interface Z {
 //@dump-sem-ir-end
 
 fn F(generic T: Z) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_explicit_self_impls.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_explicit_self_impls.carbon:[[@LINE+10]]:3
   // CHECK:STDERR: ->     │   T.(Y.YY)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `Z` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Y`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·   ┳ ┬─────
+  // CHECK:STDERR:        ·   ┗━━━━┫ error: cannot convert type `T` that implements `Z` into type
+  // CHECK:STDERR:        ·     │  ┃        implementing `Y`
+  // CHECK:STDERR:        ·     │  ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·     ╰────┤ in order to access the member of its impl of `Y`
+  // CHECK:STDERR:        ·          │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   T.(Y.YY)();
@@ -231,12 +239,14 @@ interface Z {
 fn F(generic T: Z) {
   // This fails because `T impls Z` implies that `C(T) impls Y`, not that
   // `T impls Y`.
-  // CHECK:STDERR:        ╭─┤ fail_non_self_doesnt_provide_witness_for_self.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_non_self_doesnt_provide_witness_for_self.carbon:[[@LINE+10]]:3
   // CHECK:STDERR: ->     │   T.(Y.YY)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `T` that implements `Z` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Y`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·   ┳ ┬─────
+  // CHECK:STDERR:        ·   ┗━━━━┫ error: cannot convert type `T` that implements `Z` into type
+  // CHECK:STDERR:        ·     │  ┃        implementing `Y`
+  // CHECK:STDERR:        ·     │  ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·     ╰────┤ in order to access the member of its impl of `Y`
+  // CHECK:STDERR:        ·          │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   T.(Y.YY)();
@@ -256,11 +266,13 @@ interface Z {
 }
 
 fn F(generic T: Z) {
-  // CHECK:STDERR:        ╭─┤ fail_todo_non_self_provide_witness_for_non_self.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_non_self_provide_witness_for_non_self.carbon:[[@LINE+9]]:3
   // CHECK:STDERR: ->     │   C(T).(Y.YY)();
-  // CHECK:STDERR:        ·   ━━━━━┳━━━━━
-  // CHECK:STDERR:        ·        ┗━━┫ error: cannot convert type `C(T)` into type implementing `Y`
-  // CHECK:STDERR:        ·           ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·   ━━┳━ ───┬──
+  // CHECK:STDERR:        ·     ┗━━━━━━━━┫ error: cannot convert type `C(T)` into type implementing `Y`
+  // CHECK:STDERR:        ·           │  ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·           ╰────┤ in order to access the member of its impl of `Y`
+  // CHECK:STDERR:        ·                │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   C(T).(Y.YY)();

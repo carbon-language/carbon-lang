@@ -111,23 +111,24 @@ import library "test_helpers";
 
 fn F(f: f32) {
   // Lossy explicit conversion using `as` not permitted.
-  // CHECK:STDERR:        ╭─┤ fail_float_as_int.carbon:[[@LINE+9]]:22
+  // CHECK:STDERR:        ╭─┤ fail_float_as_int.carbon:[[@LINE+10]]:22
   // CHECK:STDERR: ->     │   let _: i32 = 12.34 as i32;
-  // CHECK:STDERR:        ·                ──┬── ━━━┳━━
-  // CHECK:STDERR:        ·                  │      ┗━━┫ error: cannot convert expression to `i32` with `as`
-  // CHECK:STDERR:        ·                  │         ┃        [ConversionFailureWithAs]
-  // CHECK:STDERR:        ·                  ╰───────────┤ expression has type `Core.FloatLiteral`
-  // CHECK:STDERR:        ·                              │ [AsOperandType]
+  // CHECK:STDERR:        ·                ──┬── ┳━━━━━
+  // CHECK:STDERR:        ·                  │   ┗━━┫ error: cannot convert expression to type `i32` with
+  // CHECK:STDERR:        ·                  │      ┃        `as`
+  // CHECK:STDERR:        ·                  │      ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·                  ╰────────┤ expression has type `Core.FloatLiteral`
+  // CHECK:STDERR:        ·                           │ [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let _: i32 = 12.34 as i32;
 
   // CHECK:STDERR:        ╭─┤ fail_float_as_int.carbon:[[@LINE+8]]:18
   // CHECK:STDERR: ->     │   let _: i32 = f as i32;
-  // CHECK:STDERR:        ·                ┬ ━━━┳━━
-  // CHECK:STDERR:        ·                │    ┗━━┫ error: cannot convert expression to `i32` with `as`
-  // CHECK:STDERR:        ·                │       ┃        [ConversionFailureWithAs]
-  // CHECK:STDERR:        ·                ╰─────────┤ expression has type `f32` [AsOperandType]
+  // CHECK:STDERR:        ·                ┬ ━━┳━━━
+  // CHECK:STDERR:        ·                │   ┗━━┫ error: cannot convert expression to type `i32` with `as`
+  // CHECK:STDERR:        ·                │      ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·                ╰────────┤ expression has type `f32` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let _: i32 = f as i32;

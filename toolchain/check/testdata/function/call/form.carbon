@@ -174,13 +174,12 @@ fn F[Fm: Core.Form](v:? Fm);
 
 fn G() {
   var v: i32 = 0;
-  // CHECK:STDERR:        ╭─┤ fail_todo_deduce_generic_form.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_deduce_generic_form.carbon:[[@LINE+13]]:3
   // CHECK:STDERR:        │ fn F[Fm: Core.Form](v:? Fm);
-  // CHECK:STDERR:        ·    ┬ ──────┬──────
-  // CHECK:STDERR:        ·    ╰──────────┤ while deducing parameters of generic declared here
-  // CHECK:STDERR:        ·            │  │ [DeductionGenericHere]
-  // CHECK:STDERR:        ·            ╰────┤ no value was deduced for this parameter
-  // CHECK:STDERR:        ·                 │ [DeductionIncompleteParam]
+  // CHECK:STDERR:        ·    ┬ ─┬
+  // CHECK:STDERR:        ·    ╰─────┤ while deducing parameters of generic declared here
+  // CHECK:STDERR:        ·       │  │ [DeductionGenericHere]
+  // CHECK:STDERR:        ·       ╰────┤ declared here [DeductionIncompleteParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   F(ref v);
   // CHECK:STDERR:        ·   ━━━━┳━━━

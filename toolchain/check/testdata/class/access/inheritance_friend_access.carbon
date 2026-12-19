@@ -307,12 +307,12 @@ class Friend {
   fn G() {
     // CHECK:STDERR:        ╭─┤ fail_friend_of_base_ambiguous_with_extended_impl.carbon:[[@LINE+15]]:5
     // CHECK:STDERR:        │   fn F();
-    // CHECK:STDERR:        ·   ───┬───
-    // CHECK:STDERR:        ·      ╰──┤ candidate `F` declared here [NameAmbiguousCandidate]
+    // CHECK:STDERR:        ·      ┬
+    // CHECK:STDERR:        ·      ╰──┤ candidate declared here [NameAmbiguousCandidate]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR:        │   private fn F() {}
-    // CHECK:STDERR:        ·   ────────┬───────
-    // CHECK:STDERR:        ·           ╰──┤ candidate `F` declared here [NameAmbiguousCandidate]
+    // CHECK:STDERR:        ·              ┬
+    // CHECK:STDERR:        ·              ╰──┤ candidate declared here [NameAmbiguousCandidate]
     // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     Derived.F();
     // CHECK:STDERR:        ·     ━━━━┳━━━━

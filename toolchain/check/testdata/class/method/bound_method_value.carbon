@@ -41,7 +41,7 @@ fn F(c: C) -> i32 {
   // CHECK:STDERR:        ╭─┤ fail_as.carbon:[[@LINE+8]]:16
   // CHECK:STDERR: ->     │   return c.Get as i32;
   // CHECK:STDERR:        ·          ──┬── ━━━┳━━
-  // CHECK:STDERR:        ·            │      ┗━━┫ error: cannot convert expression to `i32` with `as`
+  // CHECK:STDERR:        ·            │      ┗━━┫ error: cannot convert expression to type `i32` with `as`
   // CHECK:STDERR:        ·            │         ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·            ╰───────────┤ expression has type `<bound method>` [AsOperandType]
   // CHECK:STDERR:        ╰────

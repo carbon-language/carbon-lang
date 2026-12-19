@@ -19,7 +19,7 @@ fn F() {
   // CHECK:STDERR:        ╭─┤ fail_init.carbon:[[@LINE+11]]:3
   // CHECK:STDERR:        │   var b: i32;
   // CHECK:STDERR:        ·       ┬
-  // CHECK:STDERR:        ·       ╰──┤ field `b` declared here [StructFieldDeclaredHere]
+  // CHECK:STDERR:        ·       ╰──┤ declared here [StructInitFieldDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   {.a = 1} as Class;
   // CHECK:STDERR:        ·   ━━━━┳━━━

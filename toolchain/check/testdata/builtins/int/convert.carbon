@@ -79,8 +79,8 @@ fn F() {
   // CHECK:STDERR:        ╭─┤ fail_self_test.carbon:[[@LINE+9]]:25
   // CHECK:STDERR: ->     │   Test(Int32ToInt32(0)) as Expect(1 as i32);
   // CHECK:STDERR:        ·   ──────────┬────────── ┳━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·             │           ┗━━┫ error: cannot convert expression to `Expect(1)`
-  // CHECK:STDERR:        ·             │              ┃        with `as`
+  // CHECK:STDERR:        ·             │           ┗━━┫ error: cannot convert expression to type
+  // CHECK:STDERR:        ·             │              ┃        `Expect(1)` with `as`
   // CHECK:STDERR:        ·             │              ┃        [ConversionFailureWithAs]
   // CHECK:STDERR:        ·             ╰────────────────┤ expression has type `Expect(0)` [AsOperandType]
   // CHECK:STDERR:        ╰────

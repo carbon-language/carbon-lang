@@ -20,10 +20,10 @@ class B {};
 fn Convert(a: A) -> B {
   // CHECK:STDERR:        ╭─┤ fail_no_conversion.carbon:[[@LINE+8]]:12
   // CHECK:STDERR: ->     │   return a unsafe as B;
-  // CHECK:STDERR:        ·          ┬ ━━━━━┳━━━━━
-  // CHECK:STDERR:        ·          │      ┗━━┫ error: cannot convert expression to `B` with `unsafe as`
-  // CHECK:STDERR:        ·          │         ┃        [ConversionFailureWithAs]
-  // CHECK:STDERR:        ·          ╰───────────┤ expression has type `A` [AsOperandType]
+  // CHECK:STDERR:        ·          ┬ ━━━┳━━━━━━━
+  // CHECK:STDERR:        ·          │    ┗━━┫ error: cannot convert expression to type `B` with `unsafe as`
+  // CHECK:STDERR:        ·          │       ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·          ╰─────────┤ expression has type `A` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return a unsafe as B;

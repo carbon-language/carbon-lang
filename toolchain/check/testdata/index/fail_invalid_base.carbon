@@ -30,7 +30,7 @@ fn F();
 // CHECK:STDERR:        ·              │ ┗━━┫ error: type `<type of F>` does not implement interface
 // CHECK:STDERR:        ·              │    ┃        `Core.IndexWith(Core.IntLiteral)`
 // CHECK:STDERR:        ·              │    ┃        [MissingImplForType]
-// CHECK:STDERR:        ·              ╰──────┤ indexing an object with type `<type of F>`
+// CHECK:STDERR:        ·              ╰──────┤ indexing an object of type `<type of F>`
 // CHECK:STDERR:        ·                     │ [IndexedObjectType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
@@ -43,7 +43,7 @@ var b: i32 = F[1];
 // CHECK:STDERR:        · ┃ error: type `{.a: Core.IntLiteral, .b: Core.IntLiteral}` does not implement
 // CHECK:STDERR:        · ┃        interface `Core.IndexWith(Core.IntLiteral)`
 // CHECK:STDERR:        · ┃        [MissingImplForType]
-// CHECK:STDERR:        ·                      ╰───────────┤ indexing an object with type
+// CHECK:STDERR:        ·                      ╰───────────┤ indexing an object of type
 // CHECK:STDERR:        ·                                  │ `{.a: Core.IntLiteral, .b: Core.IntLiteral}`
 // CHECK:STDERR:        ·                                  │ [IndexedObjectType]
 // CHECK:STDERR:        ╰────
@@ -57,7 +57,7 @@ var c: i32 = {.a = 1, .b = 2}[0];
 // CHECK:STDERR:        ·                       │            ┃        interface
 // CHECK:STDERR:        ·                       │            ┃        `Core.IndexWith(Core.IntLiteral)`
 // CHECK:STDERR:        ·                       │            ┃        [MissingImplForType]
-// CHECK:STDERR:        ·                       ╰──────────────┤ indexing an object with type `type`
+// CHECK:STDERR:        ·                       ╰──────────────┤ indexing an object of type `type`
 // CHECK:STDERR:        ·                                      │ [IndexedObjectType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:

@@ -130,7 +130,7 @@ fn Tour(count: i32, flag: bool, cell: {.a: i32}, n: i32) -> i32 {
   // CHECK:STDERR:        ·                           │  ┗━━┫ error: type `{.a: i32}` does not implement
   // CHECK:STDERR:        ·                           │     ┃        interface `Core.IndexWith(i32)`
   // CHECK:STDERR:        ·                           │     ┃        [MissingImplForType]
-  // CHECK:STDERR:        ·                           ╰───────┤ indexing an object with type `{.a: i32}`
+  // CHECK:STDERR:        ·                           ╰───────┤ indexing an object of type `{.a: i32}`
   // CHECK:STDERR:        ·                                   │ [IndexedObjectType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
