@@ -21,9 +21,17 @@ namespace Carbon::Check {
 auto HandleParseNode(Context& context, Parse::ObserveIntroducerId node_id)
     -> bool {
   auto scope_inst_id = context.scope_stack().PeekInstId();
-  if (!context.insts()
-           .IsOneOf<SemIR::InterfaceWithSelfDecl, SemIR::FunctionDecl>(
-               scope_inst_id)) {
+  if (!scope_inst_id.has_value()) {
+    // Only a code block has no scope instruction.
+    // TODO: Support `observe` in a code block. `observe_stack` has an entry
+    // only for a function or interface definition, so this needs an entry for
+    // the block, or a rule that the observation lasts until the end of the
+    // function.
+    context.TODO(node_id, "observe in a code block");
+    scope_inst_id = SemIR::ErrorInst::InstId;
+  } else if (!context.insts()
+                  .IsOneOf<SemIR::InterfaceWithSelfDecl, SemIR::FunctionDecl>(
+                      scope_inst_id)) {
     CARBON_DIAGNOSTIC(
         ObserveInWrongScope, Error,
         "`observe` can only be used in an `interface` or `function`");

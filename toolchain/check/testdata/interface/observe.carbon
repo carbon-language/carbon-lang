@@ -590,6 +590,21 @@ fn F[W: A, X: I(W)](x: X) {
   x.TakesT(v);
 }
 
+// --- fail_todo_code_block.carbon
+library "[[@TEST_NAME]]";
+
+fn F[T: type, U: type]() {
+  if (true) {
+    // CHECK:STDERR:        ╭─┤ fail_todo_code_block.carbon:[[@LINE+6]]:5
+    // CHECK:STDERR: ->     │     observe T == U;
+    // CHECK:STDERR:        ·     ━━━┳━━━
+    // CHECK:STDERR:        ·        ┗━━┫ error: semantics TODO: `observe in a code block` [SemanticsTodo]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    observe T == U;
+  }
+}
+
 // CHECK:STDOUT: --- transitive.carbon = $transitive
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
