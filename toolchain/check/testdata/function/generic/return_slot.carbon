@@ -167,7 +167,7 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {
-// CHECK:STDOUT:   %field_decl: %C.elem = field_decl arr, element0, %Array in [concrete] {
+// CHECK:STDOUT:   %field_decl: %C.elem = field_decl arr, element0, %Array [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %int_100: Core.IntLiteral = int_value 100 [concrete = constants.%int_100]
 // CHECK:STDOUT:     %Array: type = class_type @Array, @Array(constants.%i32, constants.%int_100) [concrete = constants.%Array.746]

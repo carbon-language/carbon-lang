@@ -247,7 +247,7 @@ auto Formatter::ShouldFormatInst(InstId inst_id) -> bool {
       Lex::InclusiveTokenRange{.begin = token, .end = token});
 }
 
-auto Formatter::OpenBrace() -> void {
+auto Formatter::OpenBrace(bool in) -> void {
   // Put the constant value of an instruction before any braced block, rather
   // than at the end.
   FormatPendingConstantValue(AddSpace::After);
@@ -255,6 +255,9 @@ auto Formatter::OpenBrace() -> void {
   // Put the imported-from library name before the definition of the entity.
   FormatPendingImportedFrom(AddSpace::After);
 
+  if (in) {
+    out() << "in ";
+  }
   out() << '{';
   indent_ += 2;
   after_open_brace_ = true;
@@ -1717,8 +1720,8 @@ auto Formatter::FormatArg(ExprRegionId id) -> void {
   const auto& region = sem_ir_->expr_regions().Get(id);
 
   FormatArg(region.result_id);
-  out() << " in ";
-  OpenBrace();
+  out() << " ";
+  OpenBrace(/*in=*/true);
   for (auto [i, block_id] : llvm::enumerate(region.block_ids)) {
     if (i != 0) {
       IndentLabel();

@@ -119,7 +119,7 @@ var unused x: C = {};
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {
-// CHECK:STDOUT:   %field_decl: <error> = field_decl c, element0, initializer = inst(ErrorInst), %C.ref in [concrete] {
+// CHECK:STDOUT:   %field_decl: <error> = field_decl c, element0, initializer = inst(ErrorInst), %C.ref [concrete] in {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc18: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]

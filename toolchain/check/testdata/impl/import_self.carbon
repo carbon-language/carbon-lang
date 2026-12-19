@@ -193,7 +193,7 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
 // CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Add.assoc_type: type = assoc_entity_type @Add [concrete]
-// CHECK:STDOUT:   %assoc0: %Add.assoc_type = assoc_entity element0, imports.%Main.import_ref.579 [concrete]
+// CHECK:STDOUT:   %assoc0: %Add.assoc_type = assoc_entity element0, imports.%Main.Op [concrete]
 // CHECK:STDOUT:   %.089: type = fn_type_with_self_type %Add.WithSelf.Op.type.fa5, %Add.facet [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -207,7 +207,6 @@ fn F(x: C, y: C) -> C {
 // CHECK:STDOUT:   %Main.Op: @Add.WithSelf.%Add.WithSelf.Op.type (%Add.WithSelf.Op.type.a6f) = import_ref Main//a, Op, loaded [symbolic = @Add.WithSelf.%Add.WithSelf.Op (constants.%Add.WithSelf.Op.962)]
 // CHECK:STDOUT:   %Main.import_ref.6d0ece.2: %Add.type = import_ref Main//a, loc4_15, loaded [symbolic = constants.%Self]
 // CHECK:STDOUT:   %Main.import_ref.582 = import_ref Main//a, loc4_15, unloaded
-// CHECK:STDOUT:   %Main.import_ref.579: @Add.WithSelf.%Add.WithSelf.Op.type (%Add.WithSelf.Op.type.a6f) = import_ref Main//a, loc5_35, loaded [symbolic = @Add.WithSelf.%Add.WithSelf.Op (constants.%Add.WithSelf.Op.962)]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {

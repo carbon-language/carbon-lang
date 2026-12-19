@@ -293,8 +293,9 @@ class TypeStore : public Yaml::Printable<TypeStore> {
   llvm::SmallVector<TypeId> complete_types_;
 };
 
-// Returns the scrutinee type of `type_id`, which must be a `PatternType`.
-auto ExtractScrutineeType(const File& sem_ir, TypeId type_id) -> TypeId;
+// Returns the expected scrutinee type of `type_id`, which must be a
+// `PatternType`.
+auto ExtractExpectedScrutineeType(const File& sem_ir, TypeId type_id) -> TypeId;
 
 }  // namespace Carbon::SemIR
 

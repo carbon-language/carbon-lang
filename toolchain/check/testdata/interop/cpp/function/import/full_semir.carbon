@@ -343,8 +343,8 @@ fn F() {
 // CHECK:STDOUT:   %return.patt.1d9: %pattern_type.9bc = return_slot_pattern %return.param_patt.fd8, %i16 [concrete]
 // CHECK:STDOUT:   %foo_short.type: type = fn_type @foo_short [concrete]
 // CHECK:STDOUT:   %foo_short: %foo_short.type = struct_value () [concrete]
-// CHECK:STDOUT:   %ptr: type = ptr_type %i16 [concrete]
-// CHECK:STDOUT:   %pattern_type.55f: type = pattern_type %ptr [concrete]
+// CHECK:STDOUT:   %ptr.e14: type = ptr_type %i16 [concrete]
+// CHECK:STDOUT:   %pattern_type.55f: type = pattern_type %ptr.e14 [concrete]
 // CHECK:STDOUT:   %return.param_patt.ed6: %pattern_type.55f = value_param_pattern [concrete]
 // CHECK:STDOUT:   %return.patt.28a: %pattern_type.55f = wrapper_binding_pattern r#return, %return.param_patt.ed6 [concrete]
 // CHECK:STDOUT:   %foo_short__carbon_thunk.type: type = fn_type @foo_short__carbon_thunk [concrete]
@@ -383,13 +383,13 @@ fn F() {
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.55f = value_param_pattern [concrete = constants.%return.param_patt.ed6]
 // CHECK:STDOUT:     %return.patt: %pattern_type.55f = wrapper_binding_pattern r#return, %return.param_patt [concrete = constants.%return.patt.28a]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %return.param: %ptr = value_param call_param0
-// CHECK:STDOUT:     %.1: type = splice_block constants.%ptr [concrete = constants.%ptr] {
+// CHECK:STDOUT:     %return.param: %ptr.e14 = value_param call_param0
+// CHECK:STDOUT:     %.1: type = splice_block constants.%ptr.e14 [concrete = constants.%ptr.e14] {
 // CHECK:STDOUT:       %int_16: Core.IntLiteral = int_value 16 [concrete = constants.%int_16]
 // CHECK:STDOUT:       %i16.1: type = class_type @Int, @Int(constants.%int_16) [concrete = constants.%i16]
 // CHECK:STDOUT:       %i16.2: type = type_literal %i16.1 [concrete = constants.%i16]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %return: %ptr = wrapper_binding r#return, %return.param
+// CHECK:STDOUT:     %return: %ptr.e14 = wrapper_binding r#return, %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Core.TrivialDestroyImpl: type = import_ref Core//prelude/parts/destroy, TrivialDestroyImpl, loaded [concrete = constants.%TrivialDestroyImpl.type]
 // CHECK:STDOUT:   %Core.SubobjectDestroy: type = import_ref Core//prelude/parts/destroy, SubobjectDestroy, loaded [concrete = constants.%SubobjectDestroy.type]
@@ -414,7 +414,7 @@ fn F() {
 // CHECK:STDOUT:   %Cpp.ref: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:   %foo_short.ref: %foo_short.cpp_overload_set.type = name_ref foo_short, imports.%foo_short.cpp_overload_set.value [concrete = constants.%foo_short.cpp_overload_set.value]
 // CHECK:STDOUT:   %.loc7_37.1: ref %i16 = temporary_storage
-// CHECK:STDOUT:   %addr: %ptr = addr_of %.loc7_37.1
+// CHECK:STDOUT:   %addr: %ptr.e14 = addr_of %.loc7_37.1
 // CHECK:STDOUT:   %foo_short__carbon_thunk.call: init %empty_tuple.type = call imports.%foo_short__carbon_thunk.decl(%addr)
 // CHECK:STDOUT:   %.loc7_37.2: init %i16 to %.loc7_37.1 = mark_in_place_init %foo_short__carbon_thunk.call
 // CHECK:STDOUT:   %.loc7_37.3: ref %i16 = temporary %.loc7_37.1, %.loc7_37.2
@@ -429,7 +429,7 @@ fn F() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @foo_short() -> out %return.param: %i16;
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @foo_short__carbon_thunk(%return.param: %ptr) [cpp_thunk imports.%foo_short.decl];
+// CHECK:STDOUT: fn @foo_short__carbon_thunk(%return.param: %ptr.e14) [cpp_thunk imports.%foo_short.decl];
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc7_37.1(%self.param: ref %i16.builtin) = "no_op";
 // CHECK:STDOUT:

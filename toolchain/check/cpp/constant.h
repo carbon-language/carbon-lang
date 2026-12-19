@@ -38,11 +38,24 @@ auto EvalCppCall(Context& context, SemIR::LocId loc_id,
                  const SemIR::ClangDecl& clang_decl, SemIR::InstBlockId args_id)
     -> SemIR::ConstantId;
 
-// If the callee is a C++ thunk, modify `call` to directly call the
-// callee of the C++ thunk. Otherwise, does nothing and leaves `call`
-// unmodified.
-auto MaybeModifyCppThunkCallForConstEval(Context& context, SemIR::Call* call)
-    -> void;
+// The result of UnwrapIfCppThunk.
+struct UnwrapIfCppThunkResult {
+  // The updated callee.
+  SemIR::InstId callee_id;
+
+  // The updated argument list. This may be invalidated when the passed
+  // `arg_storage` is destroyed.
+  llvm::ArrayRef<SemIR::InstId> args;
+};
+
+// Returns a callee ID and argument list that's equivalent to `call`, unwrapping
+// an outer C++ thunk if one is present. `arg_storage` may be used as backing
+// storage for the returned `args`, so it must be initially empty and must
+// outlive `args`. However, it won't necessarily be used, so the caller should
+// ignore it and use the return value instead.
+auto UnwrapIfCppThunk(const SemIR::File& sem_ir, SemIR::Call call,
+                      llvm::SmallVector<SemIR::InstId>* arg_storage)
+    -> UnwrapIfCppThunkResult;
 
 }  // namespace Carbon::Check
 

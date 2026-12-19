@@ -25,6 +25,13 @@ auto PerformMemberAccess(Context& context, SemIR::LocId loc_id,
                          SemIR::InstId base_id, SemIR::NameId name_id,
                          bool required = true) -> SemIR::InstId;
 
+// Performs member access for the LHS of a rewrite constraint. Makes assumptions
+// this is an access into `.Self`. Returns a RewriteTarget inst instead of an
+// ImplWitnessAccess.
+auto BuildRewriteTarget(Context& context, SemIR::LocId loc_id,
+                        SemIR::InstId period_self_id, SemIR::NameId name_id)
+    -> SemIR::InstId;
+
 // Creates SemIR to perform a compound member access with base expression
 // `base_id` and member name expression `member_expr_id`. Returns the result of
 // the access. If specified, `missing_impl_diagnostic()` is emitted in place of

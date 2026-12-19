@@ -187,6 +187,7 @@ auto File::OutputYaml(bool include_singletons) const -> Yaml::OutputMapping {
           map.Add("specific_interfaces", specific_interfaces_.OutputYaml());
           map.Add("struct_type_fields", struct_type_fields_.OutputYaml());
           map.Add("types", types_.OutputYaml());
+          map.Add("expr_regions", expr_regions_.OutputYaml());
           map.Add("declared_facet_types", declared_facet_types_.OutputYaml());
           map.Add("insts",
                   Yaml::OutputMapping([&](Yaml::OutputMapping::Map map) {

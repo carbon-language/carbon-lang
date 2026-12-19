@@ -144,6 +144,34 @@ impl C as Core.As(D) {
 // CHECK:STDERR:
 fn F(a: D = {} as C);
 
+// --- fail_todo_expr_pattern.carbon
+library "[[@TEST_NAME]]";
+
+// CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern.carbon:[[@LINE+6]]:6
+// CHECK:STDERR: ->     │ fn F(1 = 2);
+// CHECK:STDERR:        ·      ┳
+// CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO: `expression pattern` [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(1 = 2);
+
+// --- fail_todo_expr_pattern_name_not_found.carbon
+library "[[@TEST_NAME]]";
+
+// CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_name_not_found.carbon:[[@LINE+12]]:6
+// CHECK:STDERR: ->     │ fn F(x = 1);
+// CHECK:STDERR:        ·      ┳
+// CHECK:STDERR:        ·      ┗━━┫ error: name `x` not found [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_name_not_found.carbon:[[@LINE+6]]:6
+// CHECK:STDERR: ->     │ fn F(x = 1);
+// CHECK:STDERR:        ·      ┳
+// CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO: `expression pattern` [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(x = 1);
+
 // --- implicit.carbon
 library "[[@TEST_NAME]]";
 

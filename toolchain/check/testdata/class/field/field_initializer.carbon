@@ -166,7 +166,7 @@ var C2: Class = {};
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Class {
-// CHECK:STDOUT:   %field_decl: %Class.elem = field_decl field, element0, initializer = inst54000108, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %Class.elem = field_decl field, element0, initializer = inst54000105, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %int_123: Core.IntLiteral = int_value 123 [concrete = constants.%int_123.fff]
@@ -211,7 +211,7 @@ var C2: Class = {};
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Class {
-// CHECK:STDOUT:   %field_decl: %Class.elem = field_decl field, element0, initializer = inst(ErrorInst), %.loc11_15.2 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %Class.elem = field_decl field, element0, initializer = inst(ErrorInst), %.loc11_15.2 [concrete] in {
 // CHECK:STDOUT:     %.loc11_15.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
 // CHECK:STDOUT:     %.loc11_15.2: type = converted %.loc11_15.1, constants.%empty_struct_type [concrete = constants.%empty_struct_type]
 // CHECK:STDOUT:   }
