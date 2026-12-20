@@ -727,22 +727,29 @@ class Widget {
 }
 ```
 
-Implementing an `unsafe interface` requires writing `unsafe impl` (combining
-with other modifiers as `extend unsafe impl`, `final unsafe impl`, or
-`extend final unsafe impl`, and matching across forward declarations and
-redeclarations); conversely, writing `unsafe impl` to implement a safe interface
-is an error, and a safe `interface` cannot `extend impl` an `unsafe interface`
-(since doing so would allow implementing the `unsafe interface` without writing
-`unsafe impl`). Constraining a generic parameter with an `unsafe interface` or
-calling its safe member functions does not require `unsafe`, because the safety
-obligation is discharged at the `unsafe impl`. By contrast, a safe `interface`
-may declare an `unsafe` member function (such as `Core.UnsafeAs.Convert`, which
-cannot be named or called directly outside `unsafe as` and `extend unsafe impl`
-until `unsafe` functions are introduced), in which case implementing the
-interface is safe and calling that member function requires `unsafe` (including
-when [incorporating an existing `impl`](#incorporating-an-existing-impl) with
+Implementing an `unsafe interface` requires writing `unsafe impl` (matching
+across forward declarations and redeclarations). As a declaration modifier,
+`unsafe` is placed last, immediately before the introducer keyword -- after
+access, `extern`, `extend`, declaration-kind, `static`, and evaluation modifiers
+(for example, `extend unsafe impl`, `final unsafe impl`,
+`extend final unsafe impl`, `private extern unsafe interface`, and
+`private unsafe adapt`). Conversely, writing `unsafe impl` to implement a safe
+interface is an error, and a safe `interface` cannot `extend impl` an
+`unsafe interface` (since doing so would allow implementing the
+`unsafe interface` without writing `unsafe impl`). Constraining a generic
+parameter with an `unsafe interface` or calling its safe member functions does
+not require `unsafe`, because the safety obligation is discharged at the
+`unsafe impl`. By contrast, a safe `interface` may declare an `unsafe` member
+function (such as `Core.UnsafeAs.Convert`, which cannot be named or called
+directly outside `unsafe as` and `extend unsafe impl` until `unsafe` functions
+are introduced), in which case implementing the interface is safe and calling
+that member function requires `unsafe` (including when [incorporating an existing `impl`](#incorporating-an-existing-impl) with
 `extend unsafe impl as ...;` inside an `impl` body, as distinct from class-scope
 `extend unsafe impl as UnsafeIface { ... }`).
+
+> **Alternatives considered:**
+>
+> -   [Placing the `unsafe` declaration modifier earlier](/proposals/p007640-reworking-unformed-state.md#placing-the-unsafe-declaration-modifier-earlier)
 
 ## Checked-generic functions
 
@@ -1681,9 +1688,12 @@ generated `extend impl` blanket, preventing self-recursion) rather than
 duplicating them. To integrate cleanly with
 [#5337](/proposals/p005337-interface-extension-and-final-impl-update.md),
 [`unsafe adapt`](/docs/design/classes.md#unsafe-adapters) generates non-`final`
-`Core.UnsafeAs` implementations, and an existing non-`final` `impl` incorporated
-in this way is exempt from `#5337`'s overlap diagnostic against the extending
-interface's `final` blanket (since that blanket forwards identically to it).
+`Core.UnsafeAs` implementations when the adapted type implements `Core.Copy`
+(while built-in category-preserving `unsafe as` remains available for all
+adapted types; see [unsafe adapters](/docs/design/classes.md#unsafe-adapters)),
+and an existing non-`final` `impl` incorporated in this way is exempt from
+`#5337`'s overlap diagnostic against the extending interface's `final` blanket
+(since that blanket forwards identically to it).
 
 When incorporating an existing `impl` inside an `impl` body exposes an unsafe
 conversion or function from a (possibly safe) extended interface as safe on the
@@ -1699,10 +1709,15 @@ of an extended `unsafe interface` whose methods are already safe uses
 `extend impl as ...;`.)
 
 ```carbon
-class A {}
+class A {
+  impl as Core.Copy {
+    fn Op(self) -> Self { return {}; }
+  }
+}
 class B {
   // Provides non-`final` definitions of `B as Core.UnsafeAs(A)` and
-  // `A as Core.UnsafeAs(B)`.
+  // `A as Core.UnsafeAs(B)` because `A` implements `Core.Copy` (built-in
+  // category-preserving `unsafe as` works for all adapted types).
   unsafe adapt A;
 }
 

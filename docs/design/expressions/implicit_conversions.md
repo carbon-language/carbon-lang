@@ -211,8 +211,9 @@ See [here](/docs/design/values.md#type-conversions).
 
 When `T` implements `Core.UnformedInit`, `T` converts implicitly to
 `Core.MaybeUnformed(T)` by way of a built-in category-preserving qualifier
-conversion (for initializing expressions, `const` references, tracked mutable
-references, and bit-preserving value expressions) and, for `T: Core.Copy`, by
+conversion (for initializing expressions, read-only (`const`) references,
+non-escaping mutable reference function-call arguments referring to tracked
+places, and bit-preserving value expressions) and, for `T: Core.Copy`, by
 way of `Core.ImplicitAs(Core.MaybeUnformed(T))`; see
 [Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed).
 

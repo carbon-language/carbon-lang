@@ -1883,7 +1883,13 @@ two types connected by an adapter chain that crosses at least one `unsafe adapt`
 declaration are _unsafe-compatible_ rather than _compatible_, and any built-in
 conversion between them is only available with
 [`unsafe as`](/docs/design/expressions/as_expressions.md#unsafe-as-expressions).
-An unsafe adapter can then explicitly implement `As` or `ImplicitAs` by
+Built-in category-preserving `unsafe as` conversions apply to all adapted types
+`A` (including non-`Copy` types), while `unsafe adapt A;` synthesizes
+non-`final` `Core.UnsafeAs` implementations only when `A: Core.Copy` (because
+`Core.UnsafeAs.Convert` takes a non-consuming `self` and returns a new `Dest`,
+so synthesizing it for non-`Copy` types would duplicate owning values). When
+`A: Core.Copy`, an unsafe adapter can explicitly implement `As` or `ImplicitAs`
+by
 [incorporating its `UnsafeAs` implementation](/docs/design/generics/details.md#incorporating-an-existing-impl)
 with `extend unsafe impl`, marking a conversion safe in one direction or under a
 specific condition. While a normal adapter (`adapt T;` or `extend adapt T;`)
@@ -1892,6 +1898,13 @@ exact [unformed state](/docs/design/values.md#unformed-state) and cannot
 customize it differently from `T`, a safe adapter with a custom `destroy` does
 not inherit `T`'s unformed state, and an unsafe adapter does not automatically
 inherit `T`'s unformed state and may define its own.
+
+> **Future work:** Once pending proposal
+> [#5389: Generic across extended types](https://github.com/carbon-language/carbon-lang/pull/5389)
+> introduces category-preserving primitive conversion interfaces
+> (`Core.AsPrimitive`, `Core.ImplicitAsPrimitive`), generalizing `Core.UnsafeAs`
+> to a category-preserving `Core.UnsafeAsPrimitive` will remove the `Core.Copy`
+> restriction on synthesized `unsafe adapt` conversion implementations.
 
 ### Destructors
 

@@ -1194,9 +1194,13 @@ x = 7;
 ```
 
 A variable declaration may omit its initializer. If the type has a default
-value, the variable is initialized to it; otherwise, if the type has
+value, the variable is initialized to it; otherwise, for a local variable inside
+a function body (including `returned var`), if the type has
 [an unformed state](#unformed-state), the variable is left unformed and needs to
-be assigned or initialized before it is used. See
+be assigned or initialized before it is used. Non-local `var` declarations
+(package-scope globals and `static var` class variables) without an initializer
+require a default value, or must be declared explicitly as
+`Core.MaybeUnformed(T)` when `T` has an unformed state. See
 [declaring a variable with no initializer](values.md#declaring-a-variable-with-no-initializer).
 
 > References:
@@ -2116,23 +2120,34 @@ p->x += 2;
 An object is _unformed_ when it has been given storage but not a value. Types
 indicate that they support this state by
 [implementing particular interfaces](#interfaces-and-implementations), or by
-being composed of members that all have an unformed state. Variables of a type
-with neither a default value nor an unformed state must be explicitly
-initialized when they are declared.
+being composed of members that all have an unformed state. Local variables of a
+type with neither a default value nor an unformed state must be explicitly
+initialized when they are declared, and non-local variables without a default
+value require an explicit initializer or an explicit `Core.MaybeUnformed(T)`
+type.
 
-A type's unformed state is either an invalid value representation that can be
-tested at run time (`Core.IsUnformed`), in which case destruction skips unformed
-objects and assignment initializes their storage directly rather than calling
-`Core.AssignWith` to replace an existing value, or a representation whose
-destructor is a no-op (and therefore optional, `Core.UnformedNoop`), with
-uniform assignment on unformed and formed targets provided through
-`Core.AssignUnformedWith`.
+A type's unformed state falls into one of three categories: an invalid value
+representation that can be tested at run time (`Core.IsUnformed`), where
+destruction skips unformed objects and assignment initializes their storage
+directly rather than calling `Core.AssignWith` to replace an existing value; a
+representation whose destructor is a no-op (and therefore optional,
+`Core.UnformedNoop`), with uniform assignment on unformed and formed targets
+provided through `Core.AssignUnformedWith` (and a destroy-then-initialize
+fallback in `Core.AssignToUnformedWith`); or a member-wise composite without
+whole-object `Core.IsUnformed` (when at least one member has non-trivial
+`Core.IsUnformed`-checked destruction, or is itself such a composite), where
+destruction destroys each member according to its own rule.
 
-Apart from assignment and destruction, the only operations available on an
-object that might be unformed are those provided by the type
-`Core.MaybeUnformed(T)`, unless the type implements `Core.IsUnformed` (in which
-case formed uses of a maybe-unformed object are guarded by an implicit run-time
-check) or the use is explicitly marked with `unsafe as`.
+Apart from assignment and destruction, the only operations available in
+[strict Carbon](safety/README.md#safety-modes) on an object that might be
+unformed are those provided by the type `Core.MaybeUnformed(T)`, unless the use
+is explicitly marked with `unsafe as` (permissive Carbon additionally permits
+direct formed uses of a maybe-unformed -- not definitely unformed -- place whose
+type statically implements `Core.IsUnformed` under an implicit fail-stop
+run-time check, and allows passing unformed or maybe-unformed objects to
+non-`const` C++ `T&` or `T*` parameters without `unsafe as` or a prior check,
+relaxing subsequent formed-use diagnostics for types without `Core.IsUnformed`;
+other formed uses still require `unsafe as`).
 
 > References:
 >
