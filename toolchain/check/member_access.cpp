@@ -11,6 +11,7 @@
 #include "toolchain/check/action.h"
 #include "toolchain/check/context.h"
 #include "toolchain/check/convert.h"
+#include "toolchain/check/diagnostic_helpers.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/generic.h"
@@ -331,13 +332,11 @@ auto GetAssociatedFunction(Context& context, SemIR::LocId loc_id,
 
 // Performs impl lookup for a member name expression. This finds the relevant
 // impl witness and extracts the corresponding impl member.
-static auto PerformImplAccess(Context& context, SemIR::LocId loc_id,
-                              SemIR::ConstantId type_const_id,
-                              SemIR::AssociatedEntityType assoc_type,
-                              SemIR::InstId member_id, bool rewrite_target,
-                              bool diagnose = true,
-                              Diagnoser missing_impl_diagnostic = nullptr)
-    -> SemIR::InstId {
+static auto PerformImplAccess(
+    Context& context, SemIR::LocId loc_id, SemIR::ConstantId type_const_id,
+    SemIR::AssociatedEntityType assoc_type, SemIR::InstId member_id,
+    bool rewrite_target, bool diagnose = true,
+    MissingImplDiagnoser missing_impl_diagnostic = nullptr) -> SemIR::InstId {
   auto self_type_id = context.types().GetTypeIdForTypeConstantId(type_const_id);
   auto specific_interface = assoc_type.GetSpecificInterface();
 
@@ -349,7 +348,7 @@ static auto PerformImplAccess(Context& context, SemIR::LocId loc_id,
           GetInterfaceType(context, specific_interface.interface_id,
                            specific_interface.specific_id);
       if (missing_impl_diagnostic) {
-        auto diag = missing_impl_diagnostic();
+        auto diag = missing_impl_diagnostic(interface_type_id);
         diag.Emit();
       } else {
         // TODO: Pass in the expression whose type we are printing.
@@ -465,6 +464,39 @@ static auto LookupMemberNameInScope(Context& context, SemIR::LocId loc_id,
   return member_id;
 }
 
+// Returns the location of the member name of the member access at `loc_id`, for
+// a label on `builder` saying why the access converted its base `base_id`, or
+// `None` when no label applies. `builder` is a diagnostic emitted during that
+// conversion, and only one located at the base is about it. The base of `p->m`
+// is the implicit dereference, located at the whole access, which already
+// covers the member name. An access that an operator desugars to has no member
+// name.
+static auto GetMemberNameLabelLoc(Context& context, DiagnosticBuilder& builder,
+                                  SemIR::LocId loc_id, SemIR::InstId base_id)
+    -> SemIR::LocId {
+  auto base_loc_id = context.insts().GetCanonicalLocId(base_id);
+  if (!base_loc_id.has_value() || !builder.IsLocatedAt(base_loc_id) ||
+      builder.IsLocatedAt(loc_id)) {
+    return SemIR::LocId::None;
+  }
+  // In a template instantiation, `loc_id` is an instruction located at the
+  // member access.
+  auto access_loc_id = context.insts().GetCanonicalLocId(loc_id);
+  if (access_loc_id.kind() != SemIR::LocId::Kind::NodeId) {
+    return SemIR::LocId::None;
+  }
+  const auto& tree = context.parse_tree_and_subtrees();
+  if (auto access =
+          tree.ExtractAs<Parse::MemberAccessExpr>(access_loc_id.node_id())) {
+    return SemIR::LocId(access->rhs);
+  }
+  if (auto access = tree.ExtractAs<Parse::PointerMemberAccessExpr>(
+          access_loc_id.node_id())) {
+    return SemIR::LocId(access->rhs);
+  }
+  return SemIR::LocId::None;
+}
+
 // Performs the instance binding step in member access. If the found member is a
 // field, forms a class member access. If the found member is an instance
 // method, forms a bound method. Otherwise, the member is returned unchanged.
@@ -496,13 +528,29 @@ static auto PerformInstanceBinding(Context& context, SemIR::LocId loc_id,
         context.types().GetUnqualifiedTypeAndQualifiers(base_type_id);
 
     // Convert the base to the type of the element if necessary.
+    auto class_type_id = context.types().GetTypeIdForTypeInstId(
+        unbound_element_type->class_type_inst_id);
     auto element_class_type_id =
-        GetQualifiedType(context,
-                         context.types().GetTypeIdForTypeInstId(
-                             unbound_element_type->class_type_inst_id),
-                         qualifiers);
-    base_id = ConvertToValueOrRefOfType(context, loc_id, base_id,
-                                        element_class_type_id);
+        GetQualifiedType(context, class_type_id, qualifiers);
+    {
+      // TODO: When the member is found through `extend adapt`, also attach a
+      // label to that declaration, which is why the member's class differs
+      // from the base's type. That needs `LookupResult` to record the `extend`
+      // declaration that lookup went through.
+      auto label_member = [&](DiagnosticBuilder& builder) {
+        CARBON_DIAGNOSTIC_LABEL(AccessingMemberOfType,
+                                "in order to access a member of type {0}",
+                                SemIR::TypeId);
+        auto name_loc_id =
+            GetMemberNameLabelLoc(context, builder, loc_id, base_id);
+        if (name_loc_id.has_value()) {
+          builder.Attach(name_loc_id, AccessingMemberOfType, class_type_id);
+        }
+      };
+      DiagnosticContextScope member_scope(&context.emitter(), label_member);
+      base_id = ConvertToValueOrRefOfType(context, loc_id, base_id,
+                                          element_class_type_id);
+    }
 
     // Find the specified element, which could be either a field or a base
     // class, and build an element access expression.
@@ -810,8 +858,22 @@ static auto GetAssociatedValueImpl(Context& context, SemIR::LocId loc_id,
   // value.
   auto interface_type_id = GetInterfaceType(
       context, specific_interface.interface_id, specific_interface.specific_id);
-  auto self_facet_inst_id =
-      ConvertToValueOfType(context, loc_id, base_id, interface_type_id);
+  auto self_facet_inst_id = SemIR::InstId::None;
+  {
+    auto label_member = [&](DiagnosticBuilder& builder) {
+      CARBON_DIAGNOSTIC_LABEL(
+          AccessingMemberOfImpl,
+          "in order to access the member of its impl of {0}", SemIR::TypeId);
+      auto name_loc_id =
+          GetMemberNameLabelLoc(context, builder, loc_id, base_id);
+      if (name_loc_id.has_value()) {
+        builder.Attach(name_loc_id, AccessingMemberOfImpl, interface_type_id);
+      }
+    };
+    DiagnosticContextScope member_scope(&context.emitter(), label_member);
+    self_facet_inst_id =
+        ConvertToValueOfType(context, loc_id, base_id, interface_type_id);
+  }
   if (self_facet_inst_id == SemIR::ErrorInst::InstId) {
     return SemIR::ErrorInst::InstId;
   }
@@ -882,7 +944,7 @@ auto GetAssociatedValue(Context& context, SemIR::LocId loc_id,
 static auto PerformCompoundMemberAccessAction(
     Context& context, SemIR::LocId loc_id, SemIR::InstId base_id,
     SemIR::InstId member_expr_id, bool diagnose = true,
-    Diagnoser missing_impl_diagnostic = nullptr) -> SemIR::InstId {
+    MissingImplDiagnoser missing_impl_diagnostic = nullptr) -> SemIR::InstId {
   auto base_type_id = context.insts().Get(base_id).type_id();
   auto base_type_const_id = context.types().GetConstantId(base_type_id);
 
@@ -956,7 +1018,7 @@ static auto PerformCompoundMemberAccessAction(
 auto PerformCompoundMemberAccess(Context& context, SemIR::LocId loc_id,
                                  SemIR::InstId base_id,
                                  SemIR::InstId member_expr_id, bool diagnose,
-                                 Diagnoser missing_impl_diagnostic)
+                                 MissingImplDiagnoser missing_impl_diagnostic)
     -> SemIR::InstId {
   if (auto splice_inst_id = AddActionSpliceIfDependent(
           context, loc_id, SemIR::TypeInstId::None,
@@ -966,6 +1028,10 @@ auto PerformCompoundMemberAccess(Context& context, SemIR::LocId loc_id,
       splice_inst_id.has_value()) {
     // TODO: CHECK-fail if diagnose is false. The caller shouldn't be asking us
     // to check whether a template-dependent compound member access is valid.
+    // TODO: The action doesn't keep `missing_impl_diagnostic`, so a missing
+    // impl for a template-dependent operator is diagnosed at instantiation as
+    // a failed member access. Keep the diagnoser's location and labels once an
+    // action can carry them.
     return splice_inst_id;
   }
   return PerformCompoundMemberAccessAction(context, loc_id, base_id,

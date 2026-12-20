@@ -76,12 +76,13 @@ import library "int_ops";
 
 fn F() {
   // Ensure our testing machinery works.
-  // CHECK:STDERR:        ╭─┤ fail_self_test.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_self_test.carbon:[[@LINE+9]]:25
   // CHECK:STDERR: ->     │   Test(Int32ToInt32(0)) as Expect(1 as i32);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert expression of type `Expect(0)` to `Expect(1)` with
-  // CHECK:STDERR:        ·      ┃        `as`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ──────────┬────────── ┳━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·             │           ┗━━┫ error: cannot convert expression to type
+  // CHECK:STDERR:        ·             │              ┃        `Expect(1)` with `as`
+  // CHECK:STDERR:        ·             │              ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·             ╰────────────────┤ expression has type `Expect(0)` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Test(Int32ToInt32(0)) as Expect(1 as i32);

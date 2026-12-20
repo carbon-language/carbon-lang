@@ -55,12 +55,14 @@ fn Test(a: C, b: D, z: bool) -> C {
   if (z) {
     return a + a;
   } else {
-    // CHECK:STDERR:        ╭─┤ fail_add_with.carbon:[[@LINE+8]]:12
+    // CHECK:STDERR:        ╭─┤ fail_add_with.carbon:[[@LINE+10]]:14
     // CHECK:STDERR: ->     │     return a + b;
-    // CHECK:STDERR:        ·            ┳━━━━
-    // CHECK:STDERR:        ·            ┗━━┫ error: cannot access member of interface `Core.AddWith(D)` in
-    // CHECK:STDERR:        ·               ┃        type `C` that does not implement that interface
-    // CHECK:STDERR:        ·               ┃        [MissingImplInMemberAccess]
+    // CHECK:STDERR:        ·            ┬ ┳ ┬
+    // CHECK:STDERR:        ·            │ ┗━━━━┫ error: type `C` does not implement interface
+    // CHECK:STDERR:        ·            │   │  ┃        `Core.AddWith(D)`
+    // CHECK:STDERR:        ·            │   │  ┃        [MissingImplForType]
+    // CHECK:STDERR:        ·            ╰────────┤ left operand has type `C` [BinaryOperatorLhsType]
+    // CHECK:STDERR:        ·                ╰──────┤ right operand has type `D` [BinaryOperatorRhsType]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     return a + b;
@@ -75,12 +77,13 @@ import library "common";
 fn TestAssign(b: D) {
   var a: C = {};
   a += a;
-  // CHECK:STDERR:        ╭─┤ fail_add_assign_with.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_add_assign_with.carbon:[[@LINE+9]]:5
   // CHECK:STDERR: ->     │   a += b;
-  // CHECK:STDERR:        ·   ┳━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Core.AddAssignWith(D)` in type
-  // CHECK:STDERR:        ·      ┃        `C` that does not implement that interface
-  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ·   ┬ ━┳ ┬
+  // CHECK:STDERR:        ·   │  ┗━━━━┫ error: type `C` does not implement interface `Core.AddAssignWith(D)`
+  // CHECK:STDERR:        ·   │    │  ┃        [MissingImplForType]
+  // CHECK:STDERR:        ·   ╰─────────┤ left operand has type `C` [BinaryOperatorLhsType]
+  // CHECK:STDERR:        ·        ╰──────┤ right operand has type `D` [BinaryOperatorRhsType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   a += b;
@@ -114,12 +117,14 @@ fn TestNamedConstraint(a: C2, b: D, z: bool) -> C2 {
   if (z) {
     return a + a;
   } else {
-    // CHECK:STDERR:        ╭─┤ fail_add_named_constraint.carbon:[[@LINE+8]]:12
+    // CHECK:STDERR:        ╭─┤ fail_add_named_constraint.carbon:[[@LINE+10]]:14
     // CHECK:STDERR: ->     │     return a + b;
-    // CHECK:STDERR:        ·            ┳━━━━
-    // CHECK:STDERR:        ·            ┗━━┫ error: cannot access member of interface `Core.AddWith(D)` in
-    // CHECK:STDERR:        ·               ┃        type `C2` that does not implement that interface
-    // CHECK:STDERR:        ·               ┃        [MissingImplInMemberAccess]
+    // CHECK:STDERR:        ·            ┬ ┳ ┬
+    // CHECK:STDERR:        ·            │ ┗━━━━┫ error: type `C2` does not implement interface
+    // CHECK:STDERR:        ·            │   │  ┃        `Core.AddWith(D)`
+    // CHECK:STDERR:        ·            │   │  ┃        [MissingImplForType]
+    // CHECK:STDERR:        ·            ╰────────┤ left operand has type `C2` [BinaryOperatorLhsType]
+    // CHECK:STDERR:        ·                ╰──────┤ right operand has type `D` [BinaryOperatorRhsType]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     return a + b;
@@ -134,12 +139,14 @@ import library "common";
 fn TestNamedConstraintAssign(b: D) {
   var a: C2 = {};
   a += a;
-  // CHECK:STDERR:        ╭─┤ fail_add_assign_named_constraint.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_add_assign_named_constraint.carbon:[[@LINE+10]]:5
   // CHECK:STDERR: ->     │   a += b;
-  // CHECK:STDERR:        ·   ┳━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot access member of interface `Core.AddAssignWith(D)` in type
-  // CHECK:STDERR:        ·      ┃        `C2` that does not implement that interface
-  // CHECK:STDERR:        ·      ┃        [MissingImplInMemberAccess]
+  // CHECK:STDERR:        ·   ┬ ━┳ ┬
+  // CHECK:STDERR:        ·   │  ┗━━━━┫ error: type `C2` does not implement interface
+  // CHECK:STDERR:        ·   │    │  ┃        `Core.AddAssignWith(D)`
+  // CHECK:STDERR:        ·   │    │  ┃        [MissingImplForType]
+  // CHECK:STDERR:        ·   ╰─────────┤ left operand has type `C2` [BinaryOperatorLhsType]
+  // CHECK:STDERR:        ·        ╰──────┤ right operand has type `D` [BinaryOperatorRhsType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   a += b;

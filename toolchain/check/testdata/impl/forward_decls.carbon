@@ -132,7 +132,11 @@ impl D as I where .T = C;
 
 interface I {}
 class C {}
-// CHECK:STDERR:        ╭─┤ fail_associated_const_before_interface_definition.carbon:[[@LINE+7]]:19
+// CHECK:STDERR:        ╭─┤ fail_associated_const_before_interface_definition.carbon:[[@LINE+11]]:19
+// CHECK:STDERR:        │ interface I {}
+// CHECK:STDERR:        ·           ┬
+// CHECK:STDERR:        ·           ╰──┤ `I` defined here [MemberNameNotFoundSpecificScope]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ impl D as I where .T = C {}
 // CHECK:STDERR:        ·                   ━┳
 // CHECK:STDERR:        ·                    ┗━━┫ error: member name `T` not found in `I`
@@ -1110,19 +1114,19 @@ impl C as Y {}
 // CHECK:STDOUT:   %I.decl.loc20: type = interface_decl @I [concrete = constants.%I.type] {} {}
 // CHECK:STDOUT:   %C.decl.loc21: type = class_decl @C [concrete = constants.%C] {} {}
 // CHECK:STDOUT:   impl_decl @D.as.<error>.impl [concrete] {} {
-// CHECK:STDOUT:     %D.ref.loc29: type = name_ref D, file.%D.decl [concrete = constants.%D]
-// CHECK:STDOUT:     %I.ref.loc29: type = name_ref I, file.%I.decl.loc3 [concrete = constants.%I.type]
-// CHECK:STDOUT:     %.Self.frozen.loc29: %I.type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
-// CHECK:STDOUT:     %base_facet_type.loc29 = requirement_base_facet_type %I.ref.loc29 [concrete]
-// CHECK:STDOUT:     %.Self.ref.loc29: %I.type = name_ref .Self, %.Self.frozen.loc29 [symbolic_self = constants.%.Self.frozen]
-// CHECK:STDOUT:     %.Self.as_type: type = facet_access_type %.Self.ref.loc29 [symbolic_self = constants.%.Self.frozen.as_type]
-// CHECK:STDOUT:     %.loc29_19: type = converted %.Self.ref.loc29, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type]
+// CHECK:STDOUT:     %D.ref.loc33: type = name_ref D, file.%D.decl [concrete = constants.%D]
+// CHECK:STDOUT:     %I.ref.loc33: type = name_ref I, file.%I.decl.loc3 [concrete = constants.%I.type]
+// CHECK:STDOUT:     %.Self.frozen.loc33: %I.type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
+// CHECK:STDOUT:     %base_facet_type.loc33 = requirement_base_facet_type %I.ref.loc33 [concrete]
+// CHECK:STDOUT:     %.Self.ref.loc33: %I.type = name_ref .Self, %.Self.frozen.loc33 [symbolic_self = constants.%.Self.frozen]
+// CHECK:STDOUT:     %.Self.as_type: type = facet_access_type %.Self.ref.loc33 [symbolic_self = constants.%.Self.frozen.as_type]
+// CHECK:STDOUT:     %.loc33_19: type = converted %.Self.ref.loc33, %.Self.as_type [symbolic_self = constants.%.Self.frozen.as_type]
 // CHECK:STDOUT:     %T.ref: <error> = name_ref T, <error> [concrete = <error>]
-// CHECK:STDOUT:     %C.ref.loc29: type = name_ref C, file.%C.decl.loc4 [concrete = constants.%C]
-// CHECK:STDOUT:     %rewrite.loc29 = requirement_rewrite %T.ref, <error> [concrete]
-// CHECK:STDOUT:     %.loc29_13: type = where_expr [concrete = <error>] {
-// CHECK:STDOUT:       %base_facet_type.loc29 = requirement_base_facet_type %I.ref.loc29 [concrete]
-// CHECK:STDOUT:       %rewrite.loc29 = requirement_rewrite %T.ref, <error> [concrete]
+// CHECK:STDOUT:     %C.ref.loc33: type = name_ref C, file.%C.decl.loc4 [concrete = constants.%C]
+// CHECK:STDOUT:     %rewrite.loc33 = requirement_rewrite %T.ref, <error> [concrete]
+// CHECK:STDOUT:     %.loc33_13: type = where_expr [concrete = <error>] {
+// CHECK:STDOUT:       %base_facet_type.loc33 = requirement_base_facet_type %I.ref.loc33 [concrete]
+// CHECK:STDOUT:       %rewrite.loc33 = requirement_rewrite %T.ref, <error> [concrete]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }

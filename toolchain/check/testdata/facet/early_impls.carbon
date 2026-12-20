@@ -195,10 +195,10 @@ constraint N(V: type) {
 
 // `C impls N(.Z1)` gives `.Z1 impls Y(C)`.
 //
-// CHECK:STDERR:        ╭─┤ fail_early_impl_named_constraint_gives_wrong_witness_for_different_self.carbon:[[@LINE+8]]:58
+// CHECK:STDERR:        ╭─┤ fail_early_impl_named_constraint_gives_wrong_witness_for_different_self.carbon:[[@LINE+8]]:62
 // CHECK:STDERR: ->     │ fn F(generic _: Z(.Self) where C impls N(.Z1) and .Z2 = (.Z1 as Y(.Self))) {}
-// CHECK:STDERR:        ·                                                          ━━━━━━━┳━━━━━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        ·                                                              ━━━━━┳━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot convert type `.(Z(.Self).Z1)` into type implementing `Y(.Self)`
 // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
 // CHECK:STDERR:        ╰────

@@ -17,12 +17,13 @@ interface SubobjectDestroy {
   fn Op(ref self);
 }
 
-// CHECK:STDERR:        ╭─┤ fail_missing_destroy_impl.carbon:[[@LINE+8]]:27
+// CHECK:STDERR:        ╭─┤ fail_missing_destroy_impl.carbon:[[@LINE+9]]:27
 // CHECK:STDERR: ->     │ let X: SubobjectDestroy = {};
-// CHECK:STDERR:        ·                           ┳━
-// CHECK:STDERR:        ·                           ┗━━┫ error: name `Core.DestroyImpl` implicitly
-// CHECK:STDERR:        ·                              ┃        referenced here, but not found
-// CHECK:STDERR:        ·                              ┃        [CoreNameNotFound]
+// CHECK:STDERR:        ·     ─────────┬─────────   ┳━
+// CHECK:STDERR:        ·              │            ┗━━┫ error: name `Core.DestroyImpl` implicitly
+// CHECK:STDERR:        ·              │               ┃        referenced here, but not found
+// CHECK:STDERR:        ·              │               ┃        [CoreNameNotFound]
+// CHECK:STDERR:        ·              ╰─────────────────┤ initializing this binding [InPatternInit]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let X: SubobjectDestroy = {};

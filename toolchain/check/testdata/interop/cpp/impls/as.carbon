@@ -112,14 +112,16 @@ import Cpp library "conversions.h";
 
 fn ConstructorExplicit(s: Cpp.Source) {
   //@dump-sem-ir-begin
-  // CHECK:STDERR:        ╭─┤ fail_conditionally_explicit_implicit.carbon:[[@LINE+10]]:42
+  // CHECK:STDERR:        ╭─┤ fail_conditionally_explicit_implicit.carbon:[[@LINE+12]]:42
   // CHECK:STDERR: ->     │   let _: Cpp.ConditionallyExplicitTrue = s;
-  // CHECK:STDERR:        ·                                          ┳
-  // CHECK:STDERR:        ·                                          ┗━━┫ error: cannot implicitly convert
-  // CHECK:STDERR:        ·                                             ┃        expression of type
-  // CHECK:STDERR:        ·                                             ┃        `Cpp.Source` to
-  // CHECK:STDERR:        ·                                             ┃        `Cpp.ConditionallyExplicit`
-  // CHECK:STDERR:        ·                                             ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·       ────────────────┬───────────────   ┳
+  // CHECK:STDERR:        ·                       │                  ┗━━┫ error: cannot implicitly convert
+  // CHECK:STDERR:        ·                       │                     ┃        expression of type
+  // CHECK:STDERR:        ·                       │                     ┃        `Cpp.Source` to
+  // CHECK:STDERR:        ·                       │                     ┃        `Cpp.ConditionallyExplicit`
+  // CHECK:STDERR:        ·                       │                     ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                       ╰───────────────────────┤ initializing this binding
+  // CHECK:STDERR:        ·                                               │ [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let _: Cpp.ConditionallyExplicitTrue = s;
@@ -567,9 +569,9 @@ fn ConversionExplicit(s: Cpp.ConditionallyExplicitFalse) {
 // CHECK:STDOUT: fn @ConstructorExplicit(%s.param: %Source) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %s.ref: %Source = name_ref s, %s
-// CHECK:STDOUT:   %.loc18_42: %ConditionallyExplicit.9d4 = converted %s.ref, <error> [concrete = <error>]
-// CHECK:STDOUT:   %.loc18_13: type = splice_block %ConditionallyExplicitTrue.ref [concrete = constants.%ConditionallyExplicit.9d4] {
-// CHECK:STDOUT:     %Cpp.ref.loc18: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %.loc20_42: %ConditionallyExplicit.9d4 = converted %s.ref, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc20_13: type = splice_block %ConditionallyExplicitTrue.ref [concrete = constants.%ConditionallyExplicit.9d4] {
+// CHECK:STDOUT:     %Cpp.ref.loc20: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:     %ConditionallyExplicitTrue.ref: type = name_ref ConditionallyExplicitTrue, imports.%ConditionallyExplicit.decl.6ab [concrete = constants.%ConditionallyExplicit.9d4]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %_: %ConditionallyExplicit.9d4 = wrapper_binding _, <error> [concrete = <error>]
@@ -582,27 +584,27 @@ fn ConversionExplicit(s: Cpp.ConditionallyExplicitFalse) {
 // CHECK:STDOUT: fn @ConversionExplicit(%s.param: %ConditionallyExplicit.3cd) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %s.ref: %ConditionallyExplicit.3cd = name_ref s, %s
-// CHECK:STDOUT:   %.loc24_21.1: ref %Dest.980 = temporary_storage
-// CHECK:STDOUT:   %addr: %ptr.ca8 = addr_of %.loc24_21.1
+// CHECK:STDOUT:   %.loc26_21.1: ref %Dest.980 = temporary_storage
+// CHECK:STDOUT:   %addr: %ptr.ca8 = addr_of %.loc26_21.1
 // CHECK:STDOUT:   %Dest__carbon_thunk.call: init %empty_tuple.type = call imports.%Dest__carbon_thunk.decl(%s.ref, %addr)
-// CHECK:STDOUT:   %.loc24_21.2: init %Dest.980 to %.loc24_21.1 = mark_in_place_init %Dest__carbon_thunk.call
-// CHECK:STDOUT:   %.loc24_21.3: init %Dest.980 = converted %s.ref, %.loc24_21.2
-// CHECK:STDOUT:   %.loc24_21.4: ref %Dest.980 = temporary %.loc24_21.1, %.loc24_21.3
-// CHECK:STDOUT:   %.loc24_21.5: %Dest.980 = acquire_value %.loc24_21.4
-// CHECK:STDOUT:   %.loc24_13: type = splice_block %Dest.ref [concrete = constants.%Dest.980] {
-// CHECK:STDOUT:     %Cpp.ref.loc24: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
+// CHECK:STDOUT:   %.loc26_21.2: init %Dest.980 to %.loc26_21.1 = mark_in_place_init %Dest__carbon_thunk.call
+// CHECK:STDOUT:   %.loc26_21.3: init %Dest.980 = converted %s.ref, %.loc26_21.2
+// CHECK:STDOUT:   %.loc26_21.4: ref %Dest.980 = temporary %.loc26_21.1, %.loc26_21.3
+// CHECK:STDOUT:   %.loc26_21.5: %Dest.980 = acquire_value %.loc26_21.4
+// CHECK:STDOUT:   %.loc26_13: type = splice_block %Dest.ref [concrete = constants.%Dest.980] {
+// CHECK:STDOUT:     %Cpp.ref.loc26: <namespace> = name_ref Cpp, imports.%Cpp [concrete = imports.%Cpp]
 // CHECK:STDOUT:     %Dest.ref: type = name_ref Dest, imports.%Dest.decl [concrete = constants.%Dest.980]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %_: %Dest.980 = wrapper_binding _, %.loc24_21.5
+// CHECK:STDOUT:   %_: %Dest.980 = wrapper_binding _, %.loc26_21.5
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %_.patt: %pattern_type.b72 = value_binding_pattern _ [concrete = constants.%_.patt.664]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Destroy.facet.loc24_21.1: %Destroy.type = facet_value constants.%Dest.980, (constants.%custom_witness.576, constants.%DestroyImpl.impl_witness.9b0) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc24_21.6: %Destroy.type = converted constants.%Dest.980, %Destroy.facet.loc24_21.1 [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %Destroy.facet.loc24_21.2: %Destroy.type = facet_value constants.%Dest.980, (constants.%custom_witness.576, constants.%DestroyImpl.impl_witness.9b0) [concrete = constants.%Destroy.facet]
-// CHECK:STDOUT:   %.loc24_21.7: %Destroy.type = converted constants.%Dest.980, %Destroy.facet.loc24_21.2 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc26_21.1: %Destroy.type = facet_value constants.%Dest.980, (constants.%custom_witness.576, constants.%DestroyImpl.impl_witness.9b0) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc26_21.6: %Destroy.type = converted constants.%Dest.980, %Destroy.facet.loc26_21.1 [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %Destroy.facet.loc26_21.2: %Destroy.type = facet_value constants.%Dest.980, (constants.%custom_witness.576, constants.%DestroyImpl.impl_witness.9b0) [concrete = constants.%Destroy.facet]
+// CHECK:STDOUT:   %.loc26_21.7: %Destroy.type = converted constants.%Dest.980, %Destroy.facet.loc26_21.2 [concrete = constants.%Destroy.facet]
 // CHECK:STDOUT:   <elided>
-// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc24_21.4)
+// CHECK:STDOUT:   %SelfDestruct.call: init %empty_tuple.type = call %SelfDestruct.specific_fn(%.loc26_21.4)
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

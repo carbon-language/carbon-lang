@@ -29,11 +29,13 @@ library "[[@TEST_NAME]]";
 import Cpp library "non_aggregate.h";
 
 fn Make() {
-  // CHECK:STDERR:        ╭─┤ fail_non_aggregate_init.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_non_aggregate_init.carbon:[[@LINE+9]]:18
   // CHECK:STDERR: ->     │   var _: Cpp.X = {};
-  // CHECK:STDERR:        ·   ━━━━━━┳━━━━━
-  // CHECK:STDERR:        ·         ┗━━┫ error: cannot implicitly convert expression of type `{}` to `Cpp.X`
-  // CHECK:STDERR:        ·            ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ──────┬─────   ┳━
+  // CHECK:STDERR:        ·         │        ┗━━┫ error: cannot implicitly convert expression of type `{}`
+  // CHECK:STDERR:        ·         │           ┃        to `Cpp.X`
+  // CHECK:STDERR:        ·         │           ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·         ╰─────────────┤ initializing this variable [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var _: Cpp.X = {};

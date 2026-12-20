@@ -336,6 +336,30 @@ auto TreeAndSubtrees::NodeToDiagnosticLoc(NodeId node_id,
     }
   }
 
+  if (extent == LocExtent::Lhs || extent == LocExtent::OperatorAndRhs) {
+    // `children` visits the last child first, so this finds the first.
+    NodeId lhs_id = NodeId::None;
+    for (NodeId child : children(node_id)) {
+      lhs_id = child;
+    }
+    // The tree models an `unsafe` modifier as a postfix operator applied to the
+    // left operand.
+    Lex::TokenIndex operator_token = tree_->node_token(node_id);
+    if (lhs_id.has_value() &&
+        tree_->node_kind(lhs_id) == NodeKind::UnsafeModifier) {
+      operator_token = tree_->node_token(lhs_id);
+      lhs_id = *children(lhs_id).begin();
+    }
+    if (lhs_id.has_value()) {
+      if (extent == LocExtent::Lhs) {
+        return tree_->tokens().TokenRangeToDiagnosticLoc(
+            GetSubtreeTokenRange(lhs_id));
+      }
+      return tree_->tokens().TokenRangeToDiagnosticLoc(
+          {.begin = operator_token, .end = GetSubtreeTokenRange(node_id).end});
+    }
+  }
+
   // Construct a location that encompasses all tokens that descend from this
   // node (including the root).
   return tree_->tokens().TokenRangeToDiagnosticLoc(

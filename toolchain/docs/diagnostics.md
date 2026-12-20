@@ -20,7 +20,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Context scopes](#context-scopes)
 -   [Diagnostic registry](#diagnostic-registry)
 -   [CARBON_DIAGNOSTIC placement](#carbon_diagnostic-placement)
--   [Choosing what a label marks](#choosing-what-a-label-marks)
+-   [Choosing locations and labels](#choosing-locations-and-labels)
 -   [Locating lexer and parser diagnostics](#locating-lexer-and-parser-diagnostics)
 -   [Diagnostic parameter types](#diagnostic-parameter-types)
 -   [Diagnostic message style guide](#diagnostic-message-style-guide)
@@ -145,20 +145,17 @@ CARBON_DIAGNOSTIC(CallArgCountMismatch, Error,
                   "{0} argument{0:s} passed to function expecting "
                   "{1} argument{1:s}",
                   IntAsSelect, IntAsSelect);
-CARBON_DIAGNOSTIC_LABEL(ArgsPassedHere, "{0} argument{0:s} passed here",
-                        IntAsSelect);
 CARBON_DIAGNOSTIC_LABEL(InCallToFunction, "calling function declared here");
 context.emitter()
     .Build(call_parse_node, CallArgCountMismatch,
            arg_refs.size(), param_refs.size())
-    .Attach(args_parse_node, ArgsPassedHere, arg_refs.size())
     .Attach(param_parse_node, InCallToFunction)
     .Emit();
 ```
 
 A label has a format and arguments of its own, validated the way a message's
-are, so it says only what it needs to about the place it marks. It has no level,
-because it belongs to the message it is attached to. A label explains the
+are, so it says only what it needs to about the source it is attached to. It has
+no level, because the message it is attached to has one. A label explains the
 problem; code that is part of the problem is one of the message's ranges.
 
 In the framed form, the message's text is placed under the range at its
@@ -256,14 +253,15 @@ In the list below, `label` means either:
     these, but not about one declared in a header.
 -   Every label is exercised by a `file_test`, which is what `coverage_test`
     does for kinds. `UNCOVERED_LABELS` is the exemption list, and an entry that
-    gains a test has to come back out of it.
+    gains a test has to come back out of it. A label with no text is never
+    named in output, so it goes on that list too.
 -   Every name a test matches on is a kind or a label that exists, so renaming
     one doesn't leave a test matching nothing.
 
 Being attached does not imply being covered, which is why both are checked. A
 label attached only on a branch no test takes is referenced by the code and
-drawn by nothing, and the kind of the diagnostic it hangs off can be covered
-while the branch never runs.
+reached by no test, and the kind of the diagnostic it is attached to can be
+covered while the branch never runs.
 
 ## CARBON_DIAGNOSTIC placement
 
@@ -274,7 +272,7 @@ that multiple `Emit` calls can reference them. When in a function,
 `CARBON_DIAGNOSTIC` should be placed as close as possible to the usage so that
 it's easier to see the associated output.
 
-## Choosing what a label marks
+## Choosing locations and labels
 
 A message's location is underlined across the range it covers, so a diagnostic
 with no label still shows the reader something. What it shows is whatever
@@ -282,22 +280,25 @@ location the code emitting it happened to have, which is usually the whole
 construct the diagnostic was raised on -- and the part that is actually wrong is
 often narrower.
 
-So the question for each diagnostic is not whether it marks anything but whether
-it marks the right thing:
+So for each diagnostic, choose where its message is located and what labels it
+attaches:
 
 -   Where the message's own location is what the reader should look at, leave it
     alone. An extra range equal to it adds nothing.
 
--   Where something narrower is what went wrong, add it as an extra range: the
-    operand rather than the operator, the one argument rather than the call.
+-   Put an extra range on the message's own line, where it shows what else the
+    problem covers: the operand of an `&` that has no address to take.
 
--   Give the label words when they point at where a part of the message became
-    relevant, and leave it wordless otherwise. A message that says two things
-    about two different places should say each of them where it happened:
-    `CallArgCountMismatch` marks the call with `1 argument passed here` and the
-    declaration with the arity it was declared with. Repeating the message that
-    way is worth it, because the reader is being shown where each half of the
-    sentence came from.
+-   Where something narrower is what went wrong, narrow the message's location
+    to it, such as one argument instead of the whole call. An extra range
+    inside the message's own range adds nothing.
+
+-   Give a label text when it shows where part of the message came from,
+    somewhere other than the message's location, and leave it without text
+    otherwise. `CallArgCountMismatch` states both counts in the message, which
+    is located at the call, and the declaration's label is only
+    `calling function declared here`, which shows where the other count came
+    from.
 
 -   A label that only locates a declaration is attached to its name. `previously
     declared here` on `class Shape {}` is attached to `Shape`; the rest of the
@@ -305,42 +306,48 @@ it marks the right thing:
     declares, in that declaration's own file, and falls back to the whole
     location where nothing is declared: an `impl`, a pattern. A label whose text
     is about some other part of the declaration is attached to that part: the
-    parameter list for `previously declared with parameter count of 2`, and
-    the modifiers for ``previously declared with `extern library` here``.
+    parameter list for `previously declared with parameter count of 2`, the
+    modifiers for ``previously declared with `extern library` here``, and the
+    pattern for `initializing this variable`, since the declared type that the
+    failure is usually about is written there.
 
 -   Where the right range isn't reachable, attach the closest one that is and
     leave a TODO saying which range it should be and what would make it
-    available. A diagnostic marking its whole call because nothing names its
-    argument list is better than one marking nothing, but the gap is worth
+    available. A diagnostic located at its whole call because nothing names its
+    argument list is better than one with no location, but the gap is worth
     recording where the next person will find it.
 
--   A message that names two types is the clearest case for two labels. An
-    operation whose operands don't match reports the interface it looked up not
-    being implemented, which names both types and points at neither, so each
-    operand is marked with the type it contributed. `BuildBinaryOperator` takes
-    a `MissingImplDiagnostic` for this, and installs it as a `ContextScope`,
-    because the diagnostic is emitted further down where only one operand is
-    still in hand.
+-   A label that only restates the message is redundant; a label that locates
+    a specific fact of it is not, and the test is whether the labeled source
+    could show the fact itself. A type can't be seen in the source, so an
+    operation whose operands don't match labels each operand with the type it
+    contributed: the message names both types, and the labels say which side
+    was which. The caller passes `BuildBinaryOperator` a `MissingImplDiagnoser`
+    that builds the message with those labels, because the diagnostic is
+    emitted deeper in the call stack, where only one operand is still available.
 
-    The words belong to the syntax, not to the helper the syntax shares.
-    `a * b` has a left and a right operand, `a[i]` has an object and an index,
-    and `for (x in r)` has only a range, so each names its own labels rather
-    than everything that reaches `BuildBinaryOperator` saying "left" and
-    "right".
+    Word the labels for each syntax, not for the helper they share. `a * b` has
+    a left and a right operand, `a[i]` has an object and an index, and
+    `for (x in r)` has only a range, so each names its own labels rather than
+    everything that reaches `BuildBinaryOperator` saying "left" and "right". A
+    range the message is located at gets no label: the `for` loop's one range
+    and `a[i]`'s index.
 
     With the operands labeled, the message is located at what remains of the
     expression. For an infix operator that is the operator itself, which
-    `LocIdForDiagnostics::TokenOnly` names since the parse node is the operator
-    token. For `a[i]` the parse node names the closing bracket, so the message
-    is located at the index, the operand the object failed to accept, and only
-    the object gets a label.
+    `LocIdForDiagnostics::TokenOnly` names since the parse node's token is the
+    operator. For `a[i]` the parse node's token is the closing bracket, so the
+    message is located at the index, the operand the object failed to accept,
+    and only the object gets a label. For `x as T` it is located at the
+    operator and the type, `LocIdForDiagnostics::OperatorAndRhs`, and `x` gets
+    a label with its type. When `x` is a type converted to a facet type, the
+    message names `x` itself, so the label is attached only when `x` is a facet
+    with constraints.
 
--   Mark the syntax that required an `impl`, and name the interface in the same
-    breath. Which interface a piece of syntax needs is a language rule the
-    reader may not know, and the message reports only that one is missing, so
-    `AttachOperatorSyntax` marks the operator with `` `*` requires an impl of
-    `Core.MulWith` `` and lets the two be read together. That also gives the
-    message somewhere to point that is neither operand.
+-   Locate the message at the syntax that required the `impl`. Which interface
+    a piece of syntax needs is a language rule the reader may not know, and the
+    message names the interface, so locating it at the operator connects the
+    two.
 
     A message reporting the same missing `impl` twice for one construct is
     worse than either half of it. A `for` loop looks up `Iterate` to make its
@@ -350,19 +357,21 @@ it marks the right thing:
 -   Say what the developer wrote, not what it desugared to. Impl lookup for
     `a * b` runs through member access, and reporting that a member of
     `Core.MulWith` can't be accessed describes code nobody typed. Where a
-    caller passes the syntax down -- `desugared_loc_id` in
-    `PerformCompoundMemberAccess` -- the message drops to the part the syntax
+    caller passes a `MissingImplDiagnoser` down to
+    `PerformCompoundMemberAccess`, the message drops to the part the syntax
     can't say: which type failed to implement the interface.
 
--   Don't narrate the code the label sits under. `` `var` nested within another
-    `var` `` marks the keyword, and a label reading ``the invalid `var`
-    keyword`` repeats both the source and the message while saying nothing
-    about where anything came from. Most parse diagnostics are like this: the
-    message already names the token, so the range marks it and says nothing.
+-   Don't write a label that restates the code it is attached to. `` `var`
+    nested within another `var` `` is located at the keyword, and a label
+    reading ``the invalid `var` keyword`` repeats both the source and the
+    message while saying nothing about where anything came from. Most parse
+    diagnostics are like this: the message already names the token, so its
+    location needs no label.
 
 Some ranges cannot be attached at all, and the reason is worth knowing before
-trying. A diagnostic can only mark source that something in hand still names,
-and several layers discard that on the way:
+trying. A label can only be attached to source that exists and that the code
+emitting the diagnostic can still locate, and several layers discard that
+location before then:
 
 -   **Desugaring drops where each operand was written.** An operator becomes a
     call whose arguments are conversion insts created at the operator's
@@ -374,16 +383,17 @@ and several layers discard that on the way:
     `ConversionFailure` by holding the expression it was given. Closing it
     properly means the desugaring recording where each operand was written.
 
--   **Some scopes have no declaration.** `extend impl` and `impl as` outside a
-    class are only ever reached from a namespace -- the file or package -- or
-    from a scope with no instruction, so there is nothing to mark as the scope
-    they ended up in.
+-   **Some scopes have no declaration.** The file scope's package namespace is
+    implicit, so a declaration at file scope has no enclosing declaration to
+    attach a label to. A code block has no scope instruction, but a declaration
+    in one is still written in its function, which
+    `ScopeStack::PeekInnermostInstId` finds.
 
-Where that is the case, attach nothing and leave a TODO saying which range it
-should be and what would make it available. A label whose location names a file
-but no line draws no anchor and reads as pointing at nothing, which is worse
-than the message alone. `check-toolchain-diagnostics` fails a label no testdata
-reaches, which is how to find one whose location never resolves.
+Where a range exists but can't be reached, attach no label and leave a TODO
+saying which range it should be and what would make it available. A label whose
+location names a file but no line refers to no source, which is worse than the
+message alone. `check-toolchain-diagnostics` fails a label no testdata reaches,
+which is how to find one whose location never resolves.
 
 The obvious source being a dead end is not the same as no source existing, and
 it is worth one more look before writing the TODO. Deduction's inputs are

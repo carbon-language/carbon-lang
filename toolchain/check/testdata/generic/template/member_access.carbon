@@ -38,11 +38,15 @@ fn Test2(x: {.m: i32, .n: i32}) {
 library "[[@TEST_NAME]]";
 
 fn F[template T: type](x: T) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_no_such_member.carbon:[[@LINE+11]]:16
+  // CHECK:STDERR:        ╭─┤ fail_no_such_member.carbon:[[@LINE+15]]:16
   // CHECK:STDERR: ->     │   let n: i32 = x.n;
   // CHECK:STDERR:        ·                ━┳━
   // CHECK:STDERR:        ·                 ┗━━┫ error: member name `n` not found in `D`
   // CHECK:STDERR:        ·                    ┃        [MemberNameNotFoundInInstScope]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │ class D {
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ `D` defined here [MemberNameNotFoundScope]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        │   F(d);
   // CHECK:STDERR:        ·   ┬
@@ -111,6 +115,37 @@ class D {
 
 fn G(d: D) -> i32 {
     return F(d);
+}
+
+// --- fail_compound_member_access_wrong_class.carbon
+
+library "[[@TEST_NAME]]";
+
+class C {
+  var n: i32;
+}
+
+fn F[template T: type](x: T) -> i32 {
+  // CHECK:STDERR:        ╭─┤ fail_compound_member_access_wrong_class.carbon:[[@LINE+13]]:10
+  // CHECK:STDERR: ->     │   return x.(C.n);
+  // CHECK:STDERR:        ·          ┳ ──┬──
+  // CHECK:STDERR:        ·          ┗━━━━━━┫ error: cannot implicitly convert expression of type `D` to `C`
+  // CHECK:STDERR:        ·              │  ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·              ╰────┤ in order to access a member of type `C`
+  // CHECK:STDERR:        ·                   │ [AccessingMemberOfType]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        │   return F(d);
+  // CHECK:STDERR:        ·          ┬
+  // CHECK:STDERR:        ·          ╰──┤ in monomorphization of `F(D)` here [ResolvingSpecificHere]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
+  return x.(C.n);
+}
+
+class D {}
+
+fn G(d: D) -> i32 {
+  return F(d);
 }
 
 // --- protected_member_access.carbon

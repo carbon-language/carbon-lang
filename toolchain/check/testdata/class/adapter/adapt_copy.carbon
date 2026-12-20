@@ -24,15 +24,21 @@ class AdaptCopyable {
 }
 
 fn F(c: AdaptCopyable) -> AdaptCopyable {
-  // CHECK:STDERR:        ╭─┤ fail_adapt_copyable.carbon:[[@LINE+7]]:26
+  // CHECK:STDERR:        ╭─┤ fail_adapt_copyable.carbon:[[@LINE+8]]:26
   // CHECK:STDERR: ->     │   var d: AdaptCopyable = c;
-  // CHECK:STDERR:        ·                          ┳
-  // CHECK:STDERR:        ·                          ┗━━┫ error: cannot copy value of type `AdaptCopyable`
-  // CHECK:STDERR:        ·                             ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·   ──────────┬─────────   ┳
+  // CHECK:STDERR:        ·             │            ┗━━┫ error: cannot copy value of type `AdaptCopyable`
+  // CHECK:STDERR:        ·             │               ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·             ╰─────────────────┤ initializing this variable [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var d: AdaptCopyable = c;
-  // CHECK:STDERR:        ╭─┤ fail_adapt_copyable.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR:        ╭─┤ fail_adapt_copyable.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │ fn F(c: AdaptCopyable) -> AdaptCopyable {
+  // CHECK:STDERR:        ·                           ──────┬──────
+  // CHECK:STDERR:        ·                                 ╰──┤ return type declared here
+  // CHECK:STDERR:        ·                                    │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return d;
   // CHECK:STDERR:        ·          ┳
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `AdaptCopyable`
@@ -43,16 +49,23 @@ fn F(c: AdaptCopyable) -> AdaptCopyable {
 }
 
 fn InTuple(c: (AdaptCopyable, u32)) -> (AdaptCopyable, u32) {
-  // CHECK:STDERR:        ╭─┤ fail_adapt_copyable.carbon:[[@LINE+8]]:33
+  // CHECK:STDERR:        ╭─┤ fail_adapt_copyable.carbon:[[@LINE+10]]:33
   // CHECK:STDERR: ->     │   var d: (AdaptCopyable, u32) = c;
-  // CHECK:STDERR:        ·                                 ┳
-  // CHECK:STDERR:        ·                                 ┗━━┫ error: cannot copy value of type
-  // CHECK:STDERR:        ·                                    ┃        `AdaptCopyable`
-  // CHECK:STDERR:        ·                                    ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·   ─────────────┬─────────────   ┳
+  // CHECK:STDERR:        ·                │                ┗━━┫ error: cannot copy value of type
+  // CHECK:STDERR:        ·                │                   ┃        `AdaptCopyable`
+  // CHECK:STDERR:        ·                │                   ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·                ╰─────────────────────┤ initializing this variable
+  // CHECK:STDERR:        ·                                      │ [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var d: (AdaptCopyable, u32) = c;
-  // CHECK:STDERR:        ╭─┤ fail_adapt_copyable.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR:        ╭─┤ fail_adapt_copyable.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │ fn InTuple(c: (AdaptCopyable, u32)) -> (AdaptCopyable, u32) {
+  // CHECK:STDERR:        ·                                        ──────────┬─────────
+  // CHECK:STDERR:        ·                                                  ╰──┤ return type declared here
+  // CHECK:STDERR:        ·                                                     │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return d;
   // CHECK:STDERR:        ·          ┳
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `AdaptCopyable`
@@ -93,16 +106,22 @@ class AdaptNoncopyable {
 }
 
 fn G(a: AdaptNoncopyable) -> AdaptNoncopyable {
-  // CHECK:STDERR:        ╭─┤ fail_adapt_not_copyable.carbon:[[@LINE+8]]:29
+  // CHECK:STDERR:        ╭─┤ fail_adapt_not_copyable.carbon:[[@LINE+9]]:29
   // CHECK:STDERR: ->     │   var b: AdaptNoncopyable = a;
-  // CHECK:STDERR:        ·                             ┳
-  // CHECK:STDERR:        ·                             ┗━━┫ error: cannot copy value of type
-  // CHECK:STDERR:        ·                                ┃        `AdaptNoncopyable`
-  // CHECK:STDERR:        ·                                ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·   ───────────┬───────────   ┳
+  // CHECK:STDERR:        ·              │              ┗━━┫ error: cannot copy value of type
+  // CHECK:STDERR:        ·              │                 ┃        `AdaptNoncopyable`
+  // CHECK:STDERR:        ·              │                 ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·              ╰───────────────────┤ initializing this variable [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var b: AdaptNoncopyable = a;
-  // CHECK:STDERR:        ╭─┤ fail_adapt_not_copyable.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR:        ╭─┤ fail_adapt_not_copyable.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │ fn G(a: AdaptNoncopyable) -> AdaptNoncopyable {
+  // CHECK:STDERR:        ·                              ────────┬───────
+  // CHECK:STDERR:        ·                                      ╰──┤ return type declared here
+  // CHECK:STDERR:        ·                                         │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return b;
   // CHECK:STDERR:        ·          ┳
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `AdaptNoncopyable`
@@ -136,7 +155,12 @@ fn H(a: AdaptNoncopyableIndirect) -> AdaptNoncopyableIndirect {
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var b: AdaptNoncopyableIndirect = a;
-  // CHECK:STDERR:        ╭─┤ fail_adapt_not_copyable_indirect.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_adapt_not_copyable_indirect.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        │ fn H(a: AdaptNoncopyableIndirect) -> AdaptNoncopyableIndirect {
+  // CHECK:STDERR:        ·                                      ────────────┬───────────
+  // CHECK:STDERR:        ·                                                  ╰──┤ return type declared here
+  // CHECK:STDERR:        ·                                                     │ [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return b;
   // CHECK:STDERR:        ·   ━━━━┳━━┯━
   // CHECK:STDERR:        ·       ┗━━━━━┫ error: cannot copy value of type `Noncopyable`
@@ -255,19 +279,19 @@ fn InTuple(c: (AdaptStruct, u32)) -> (AdaptStruct, u32) {
 // CHECK:STDOUT:     %c.param_patt: %pattern_type.848 = value_param_pattern [concrete = constants.%c.param_patt.47e]
 // CHECK:STDOUT:     %c.patt: %pattern_type.848 = wrapper_binding_pattern c, %c.param_patt [concrete = constants.%c.patt.fe5]
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.848 = out_param_pattern [concrete = constants.%return.param_patt.117]
-// CHECK:STDOUT:     %return.patt: %pattern_type.848 = return_slot_pattern %return.param_patt, %.loc27_59.2 [concrete = constants.%return.patt.77a]
+// CHECK:STDOUT:     %return.patt: %pattern_type.848 = return_slot_pattern %return.param_patt, %.loc33_59.2 [concrete = constants.%return.patt.77a]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %AdaptCopyable.ref.loc27_41: type = name_ref AdaptCopyable, file.%AdaptCopyable.decl [concrete = constants.%AdaptCopyable]
-// CHECK:STDOUT:     %u32.loc27_56: type = type_literal constants.%u32 [concrete = constants.%u32]
-// CHECK:STDOUT:     %.loc27_59.1: %tuple.type.315 = tuple_literal (%AdaptCopyable.ref.loc27_41, %u32.loc27_56) [concrete = constants.%tuple.606]
-// CHECK:STDOUT:     %.loc27_59.2: type = converted %.loc27_59.1, constants.%tuple.type.c35 [concrete = constants.%tuple.type.c35]
-// CHECK:STDOUT:     %.loc27_59.3: Core.Form = init_form %.loc27_59.2 [concrete = constants.%.70b]
+// CHECK:STDOUT:     %AdaptCopyable.ref.loc33_41: type = name_ref AdaptCopyable, file.%AdaptCopyable.decl [concrete = constants.%AdaptCopyable]
+// CHECK:STDOUT:     %u32.loc33_56: type = type_literal constants.%u32 [concrete = constants.%u32]
+// CHECK:STDOUT:     %.loc33_59.1: %tuple.type.315 = tuple_literal (%AdaptCopyable.ref.loc33_41, %u32.loc33_56) [concrete = constants.%tuple.606]
+// CHECK:STDOUT:     %.loc33_59.2: type = converted %.loc33_59.1, constants.%tuple.type.c35 [concrete = constants.%tuple.type.c35]
+// CHECK:STDOUT:     %.loc33_59.3: Core.Form = init_form %.loc33_59.2 [concrete = constants.%.70b]
 // CHECK:STDOUT:     %c.param: %tuple.type.c35 = value_param call_param0
-// CHECK:STDOUT:     %.loc27_34.1: type = splice_block %.loc27_34.3 [concrete = constants.%tuple.type.c35] {
-// CHECK:STDOUT:       %AdaptCopyable.ref.loc27_16: type = name_ref AdaptCopyable, file.%AdaptCopyable.decl [concrete = constants.%AdaptCopyable]
-// CHECK:STDOUT:       %u32.loc27_31: type = type_literal constants.%u32 [concrete = constants.%u32]
-// CHECK:STDOUT:       %.loc27_34.2: %tuple.type.315 = tuple_literal (%AdaptCopyable.ref.loc27_16, %u32.loc27_31) [concrete = constants.%tuple.606]
-// CHECK:STDOUT:       %.loc27_34.3: type = converted %.loc27_34.2, constants.%tuple.type.c35 [concrete = constants.%tuple.type.c35]
+// CHECK:STDOUT:     %.loc33_34.1: type = splice_block %.loc33_34.3 [concrete = constants.%tuple.type.c35] {
+// CHECK:STDOUT:       %AdaptCopyable.ref.loc33_16: type = name_ref AdaptCopyable, file.%AdaptCopyable.decl [concrete = constants.%AdaptCopyable]
+// CHECK:STDOUT:       %u32.loc33_31: type = type_literal constants.%u32 [concrete = constants.%u32]
+// CHECK:STDOUT:       %.loc33_34.2: %tuple.type.315 = tuple_literal (%AdaptCopyable.ref.loc33_16, %u32.loc33_31) [concrete = constants.%tuple.606]
+// CHECK:STDOUT:       %.loc33_34.3: type = converted %.loc33_34.2, constants.%tuple.type.c35 [concrete = constants.%tuple.type.c35]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %c: %tuple.type.c35 = wrapper_binding c, %c.param
 // CHECK:STDOUT:     %return.param: ref %tuple.type.c35 = out_param call_param1
@@ -290,34 +314,34 @@ fn InTuple(c: (AdaptStruct, u32)) -> (AdaptStruct, u32) {
 // CHECK:STDOUT:   %d.var: ref %AdaptCopyable = var_storage %d.var_patt
 // CHECK:STDOUT:   %c.ref: %AdaptCopyable = name_ref c, %c
 // CHECK:STDOUT:   assign %d.var, <error>
-// CHECK:STDOUT:   %AdaptCopyable.ref.loc16: type = name_ref AdaptCopyable, file.%AdaptCopyable.decl [concrete = constants.%AdaptCopyable]
+// CHECK:STDOUT:   %AdaptCopyable.ref.loc17: type = name_ref AdaptCopyable, file.%AdaptCopyable.decl [concrete = constants.%AdaptCopyable]
 // CHECK:STDOUT:   %d: ref %AdaptCopyable = wrapper_binding d, %d.var
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %d.patt: %pattern_type.3b9 = ref_binding_pattern d [concrete = constants.%d.patt.467]
 // CHECK:STDOUT:     %d.var_patt: %pattern_type.3b9 = var_pattern %d.patt [concrete = constants.%d.var_patt.b13]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %d.ref: ref %AdaptCopyable = name_ref d, %d
-// CHECK:STDOUT:   %.loc24: %AdaptCopyable = acquire_value %d.ref
+// CHECK:STDOUT:   %.loc30: %AdaptCopyable = acquire_value %d.ref
 // CHECK:STDOUT:   return <error>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_3.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_3.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_3.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_3.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc16_3.3(%self.param: ref %AdaptCopyable) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc17_3.3(%self.param: ref %AdaptCopyable) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @InTuple(%c.param: %tuple.type.c35) -> out %return.param: %tuple.type.c35 {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %d.var: ref %tuple.type.c35 = var_storage %d.var_patt
 // CHECK:STDOUT:   %c.ref: %tuple.type.c35 = name_ref c, %c
-// CHECK:STDOUT:   %tuple.elem0.loc36: %AdaptCopyable = tuple_access %c.ref, element0
+// CHECK:STDOUT:   %tuple.elem0.loc44: %AdaptCopyable = tuple_access %c.ref, element0
 // CHECK:STDOUT:   assign %d.var, <error>
-// CHECK:STDOUT:   %.loc36_29.1: type = splice_block %.loc36_29.3 [concrete = constants.%tuple.type.c35] {
-// CHECK:STDOUT:     %AdaptCopyable.ref.loc36: type = name_ref AdaptCopyable, file.%AdaptCopyable.decl [concrete = constants.%AdaptCopyable]
-// CHECK:STDOUT:     %u32.loc36: type = type_literal constants.%u32 [concrete = constants.%u32]
-// CHECK:STDOUT:     %.loc36_29.2: %tuple.type.315 = tuple_literal (%AdaptCopyable.ref.loc36, %u32.loc36) [concrete = constants.%tuple.606]
-// CHECK:STDOUT:     %.loc36_29.3: type = converted %.loc36_29.2, constants.%tuple.type.c35 [concrete = constants.%tuple.type.c35]
+// CHECK:STDOUT:   %.loc44_29.1: type = splice_block %.loc44_29.3 [concrete = constants.%tuple.type.c35] {
+// CHECK:STDOUT:     %AdaptCopyable.ref.loc44: type = name_ref AdaptCopyable, file.%AdaptCopyable.decl [concrete = constants.%AdaptCopyable]
+// CHECK:STDOUT:     %u32.loc44: type = type_literal constants.%u32 [concrete = constants.%u32]
+// CHECK:STDOUT:     %.loc44_29.2: %tuple.type.315 = tuple_literal (%AdaptCopyable.ref.loc44, %u32.loc44) [concrete = constants.%tuple.606]
+// CHECK:STDOUT:     %.loc44_29.3: type = converted %.loc44_29.2, constants.%tuple.type.c35 [concrete = constants.%tuple.type.c35]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %d: ref %tuple.type.c35 = wrapper_binding d, %d.var
 // CHECK:STDOUT:   name_binding_decl {
@@ -325,16 +349,16 @@ fn InTuple(c: (AdaptStruct, u32)) -> (AdaptStruct, u32) {
 // CHECK:STDOUT:     %d.var_patt: %pattern_type.848 = var_pattern %d.patt [concrete = constants.%d.var_patt.66d]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %d.ref: ref %tuple.type.c35 = name_ref d, %d
-// CHECK:STDOUT:   %tuple.elem0.loc44: ref %AdaptCopyable = tuple_access %d.ref, element0
-// CHECK:STDOUT:   %.loc44: %AdaptCopyable = acquire_value %tuple.elem0.loc44
+// CHECK:STDOUT:   %tuple.elem0.loc57: ref %AdaptCopyable = tuple_access %d.ref, element0
+// CHECK:STDOUT:   %.loc57: %AdaptCopyable = acquire_value %tuple.elem0.loc57
 // CHECK:STDOUT:   return <error> to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc36_3.1(%self.param: ref %u32.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc44_3.1(%self.param: ref %u32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc36_3.2(%self.param: ref %u32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc44_3.2(%self.param: ref %u32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc36_3.3(%self.param: ref %tuple.type.c35) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc44_3.3(%self.param: ref %tuple.type.c35) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- adapt_copyable_tuple.carbon = $adapt_copyable_tuple
 // CHECK:STDOUT:
@@ -735,22 +759,22 @@ fn InTuple(c: (AdaptStruct, u32)) -> (AdaptStruct, u32) {
 // CHECK:STDOUT:   %b.var: ref %AdaptNoncopyable = var_storage %b.var_patt
 // CHECK:STDOUT:   %a.ref: %AdaptNoncopyable = name_ref a, %a
 // CHECK:STDOUT:   assign %b.var, <error>
-// CHECK:STDOUT:   %AdaptNoncopyable.ref.loc21: type = name_ref AdaptNoncopyable, file.%AdaptNoncopyable.decl [concrete = constants.%AdaptNoncopyable]
+// CHECK:STDOUT:   %AdaptNoncopyable.ref.loc22: type = name_ref AdaptNoncopyable, file.%AdaptNoncopyable.decl [concrete = constants.%AdaptNoncopyable]
 // CHECK:STDOUT:   %b: ref %AdaptNoncopyable = wrapper_binding b, %b.var
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %b.patt: %pattern_type.d14 = ref_binding_pattern b [concrete = constants.%b.patt]
 // CHECK:STDOUT:     %b.var_patt: %pattern_type.d14 = var_pattern %b.patt [concrete = constants.%b.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %b.ref: ref %AdaptNoncopyable = name_ref b, %b
-// CHECK:STDOUT:   %.loc29: %AdaptNoncopyable = acquire_value %b.ref
+// CHECK:STDOUT:   %.loc35: %AdaptNoncopyable = acquire_value %b.ref
 // CHECK:STDOUT:   return <error> to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_3.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_3.1(%self.param: ref %empty_struct_type) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_3.2(%self.param: ref %Noncopyable) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_3.2(%self.param: ref %Noncopyable) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc21_3.3(%self.param: ref %AdaptNoncopyable) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc22_3.3(%self.param: ref %AdaptNoncopyable) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: --- fail_adapt_not_copyable_indirect.carbon = $fail_adapt_not_copyable_indirect
 // CHECK:STDOUT:
@@ -886,19 +910,19 @@ fn InTuple(c: (AdaptStruct, u32)) -> (AdaptStruct, u32) {
 // CHECK:STDOUT:     %b.var_patt: %pattern_type.be3 = var_pattern %b.patt [concrete = constants.%b.var_patt]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %b.ref: ref %AdaptNoncopyableIndirect = name_ref b, %b
-// CHECK:STDOUT:   %.loc32_11.1: ref %tuple.type.71d = as_compatible %b.ref
-// CHECK:STDOUT:   %tuple.elem0.loc32_11.1: ref %i32 = tuple_access %.loc32_11.1, element0
-// CHECK:STDOUT:   %.loc32_11.2: %i32 = acquire_value %tuple.elem0.loc32_11.1
-// CHECK:STDOUT:   %impl.elem0.loc32: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
-// CHECK:STDOUT:   %bound_method.loc32_11.1: <bound method> = bound_method %.loc32_11.2, %impl.elem0.loc32
-// CHECK:STDOUT:   %specific_fn.loc32: <specific function> = specific_function %impl.elem0.loc32, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc32_11.2: <bound method> = bound_method %.loc32_11.2, %specific_fn.loc32
-// CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc32: init %i32 = call %bound_method.loc32_11.2(%.loc32_11.2)
-// CHECK:STDOUT:   %.loc32_11.3: ref %tuple.type.71d = as_compatible %return.param
-// CHECK:STDOUT:   %tuple.elem0.loc32_11.2: ref %i32 = tuple_access %.loc32_11.3, element0
-// CHECK:STDOUT:   %.loc32_11.4: init %i32 to %tuple.elem0.loc32_11.2 = in_place_init %Int.as.Copy.impl.Op.call.loc32
-// CHECK:STDOUT:   %tuple.elem1.loc32: ref %Noncopyable = tuple_access %.loc32_11.1, element1
-// CHECK:STDOUT:   %.loc32_11.5: %Noncopyable = acquire_value %tuple.elem1.loc32
+// CHECK:STDOUT:   %.loc37_11.1: ref %tuple.type.71d = as_compatible %b.ref
+// CHECK:STDOUT:   %tuple.elem0.loc37_11.1: ref %i32 = tuple_access %.loc37_11.1, element0
+// CHECK:STDOUT:   %.loc37_11.2: %i32 = acquire_value %tuple.elem0.loc37_11.1
+// CHECK:STDOUT:   %impl.elem0.loc37: %.0fb = impl_witness_access constants.%Copy.impl_witness.a09, element0 [concrete = constants.%Int.as.Copy.impl.Op.ec0]
+// CHECK:STDOUT:   %bound_method.loc37_11.1: <bound method> = bound_method %.loc37_11.2, %impl.elem0.loc37
+// CHECK:STDOUT:   %specific_fn.loc37: <specific function> = specific_function %impl.elem0.loc37, @Int.as.Copy.impl.Op(constants.%int_32) [concrete = constants.%Int.as.Copy.impl.Op.specific_fn]
+// CHECK:STDOUT:   %bound_method.loc37_11.2: <bound method> = bound_method %.loc37_11.2, %specific_fn.loc37
+// CHECK:STDOUT:   %Int.as.Copy.impl.Op.call.loc37: init %i32 = call %bound_method.loc37_11.2(%.loc37_11.2)
+// CHECK:STDOUT:   %.loc37_11.3: ref %tuple.type.71d = as_compatible %return.param
+// CHECK:STDOUT:   %tuple.elem0.loc37_11.2: ref %i32 = tuple_access %.loc37_11.3, element0
+// CHECK:STDOUT:   %.loc37_11.4: init %i32 to %tuple.elem0.loc37_11.2 = in_place_init %Int.as.Copy.impl.Op.call.loc37
+// CHECK:STDOUT:   %tuple.elem1.loc37: ref %Noncopyable = tuple_access %.loc37_11.1, element1
+// CHECK:STDOUT:   %.loc37_11.5: %Noncopyable = acquire_value %tuple.elem1.loc37
 // CHECK:STDOUT:   return <error> to %return.param
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

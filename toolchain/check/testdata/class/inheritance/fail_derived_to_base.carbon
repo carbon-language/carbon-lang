@@ -23,27 +23,35 @@ class B2 {
   var b: i32;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_derived_to_base.carbon:[[@LINE+9]]:38
+// CHECK:STDERR:        ╭─┤ fail_derived_to_base.carbon:[[@LINE+11]]:45
 // CHECK:STDERR: ->     │ fn ConvertUnrelated(p: B2*) -> A1* { return p; }
-// CHECK:STDERR:        ·                                      ┳━━━━━━━━
-// CHECK:STDERR:        ·                                      ┗━━┫ error: cannot implicitly convert
-// CHECK:STDERR:        ·                                         ┃        expression of type `B2*` to
-// CHECK:STDERR:        ·                                         ┃        `A1*`
-// CHECK:STDERR:        ·                                         ┃        [ConversionFailure]
+// CHECK:STDERR:        ·                                ─┬─          ┳
+// CHECK:STDERR:        ·                                 │           ┗━━┫ error: cannot implicitly
+// CHECK:STDERR:        ·                                 │              ┃        convert expression of
+// CHECK:STDERR:        ·                                 │              ┃        type `B2*` to `A1*`
+// CHECK:STDERR:        ·                                 │              ┃        [ConversionFailure]
+// CHECK:STDERR:        ·                                 ╰────────────────┤ return type declared here
+// CHECK:STDERR:        ·                                                  │ [ReturnTypeDeclaredHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn ConvertUnrelated(p: B2*) -> A1* { return p; }
 
 class Incomplete;
 
-// CHECK:STDERR:        ╭─┤ fail_derived_to_base.carbon:[[@LINE+10]]:47
+// CHECK:STDERR:        ╭─┤ fail_derived_to_base.carbon:[[@LINE+16]]:54
 // CHECK:STDERR: ->     │ fn ConvertIncomplete(p: Incomplete*) -> A2* { return p; }
-// CHECK:STDERR:        ·                                               ┳━━━━━━━━
-// CHECK:STDERR:        ·                                               ┗━━┫ error: cannot implicitly
-// CHECK:STDERR:        ·                                                  ┃        convert expression of
-// CHECK:STDERR:        ·                                                  ┃        type `Incomplete*` to
-// CHECK:STDERR:        ·                                                  ┃        `A2*`
-// CHECK:STDERR:        ·                                                  ┃        [ConversionFailure]
+// CHECK:STDERR:        ·                                         ─┬─          ┳
+// CHECK:STDERR:        ·                                          │           ┗━━┫ error: cannot
+// CHECK:STDERR:        ·                                          │              ┃        implicitly
+// CHECK:STDERR:        ·                                          │              ┃        convert
+// CHECK:STDERR:        ·                                          │              ┃        expression of
+// CHECK:STDERR:        ·                                          │              ┃        type
+// CHECK:STDERR:        ·                                          │              ┃        `Incomplete*`
+// CHECK:STDERR:        ·                                          │              ┃        to `A2*`
+// CHECK:STDERR:        ·                                          │              ┃        [ConversionFailure]
+// CHECK:STDERR:        ·                                          ╰────────────────┤ return type declared
+// CHECK:STDERR:        ·                                                           │ here
+// CHECK:STDERR:        ·                                                           │ [ReturnTypeDeclaredHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn ConvertIncomplete(p: Incomplete*) -> A2* { return p; }

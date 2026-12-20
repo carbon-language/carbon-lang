@@ -37,6 +37,23 @@ class LocIdForDiagnostics {
                                Parse::LocExtent::DeclaredName);
   }
 
+  // Constructs a location for the left operand of the infix operator at
+  // `loc_id`.
+  template <typename LocT>
+    requires std::constructible_from<SemIR::LocId, LocT>
+  static auto Lhs(LocT loc_id) -> LocIdForDiagnostics {
+    return LocIdForDiagnostics(SemIR::LocId(loc_id), Parse::LocExtent::Lhs);
+  }
+
+  // Constructs a location for the infix operator at `loc_id` and its right
+  // operand, including any `unsafe` modifier.
+  template <typename LocT>
+    requires std::constructible_from<SemIR::LocId, LocT>
+  static auto OperatorAndRhs(LocT loc_id) -> LocIdForDiagnostics {
+    return LocIdForDiagnostics(SemIR::LocId(loc_id),
+                               Parse::LocExtent::OperatorAndRhs);
+  }
+
   template <typename LocT>
     requires std::constructible_from<SemIR::LocId, LocT>
   explicit(false) LocIdForDiagnostics(LocT loc_id)

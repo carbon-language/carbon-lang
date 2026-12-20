@@ -37,7 +37,11 @@ interface J {}
 fn G() {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_impl_as_function_scope.carbon:[[@LINE+6]]:8
+  // CHECK:STDERR:        ╭─┤ fail_impl_as_function_scope.carbon:[[@LINE+10]]:8
+  // CHECK:STDERR:        │ fn F() {
+  // CHECK:STDERR:        ·    ┬
+  // CHECK:STDERR:        ·    ╰──┤ appears in this definition [EnclosingScope]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   impl as J {}
   // CHECK:STDERR:        ·        ━┳
   // CHECK:STDERR:        ·         ┗━━┫ error: `impl as` can only be used in a class [ImplAsOutsideClass]
@@ -47,6 +51,28 @@ fn F() {
   G();
 }
 
+// --- fail_impl_as_code_block_scope.carbon
+
+library "[[@TEST_NAME]]";
+
+interface J {}
+
+fn F() {
+  if (true) {
+    // CHECK:STDERR:        ╭─┤ fail_impl_as_code_block_scope.carbon:[[@LINE+10]]:10
+    // CHECK:STDERR:        │ fn F() {
+    // CHECK:STDERR:        ·    ┬
+    // CHECK:STDERR:        ·    ╰──┤ appears in this definition [EnclosingScope]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR: ->     │     impl as J {}
+    // CHECK:STDERR:        ·          ━┳
+    // CHECK:STDERR:        ·           ┗━━┫ error: `impl as` can only be used in a class [ImplAsOutsideClass]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    impl as J {}
+  }
+}
+
 // --- fail_impl_as_self_interface.carbon
 library "[[@TEST_NAME]]";
 
@@ -54,7 +80,11 @@ interface Z {
   fn Zero();
   fn Method(self);
 
-   // CHECK:STDERR:        ╭─┤ fail_impl_as_self_interface.carbon:[[@LINE+6]]:9
+   // CHECK:STDERR:        ╭─┤ fail_impl_as_self_interface.carbon:[[@LINE+10]]:9
+   // CHECK:STDERR:        │ interface Z {
+   // CHECK:STDERR:        ·           ┬
+   // CHECK:STDERR:        ·           ╰──┤ appears in this definition [EnclosingScope]
+   // CHECK:STDERR:        ┆
    // CHECK:STDERR: ->     │    impl as Z {
    // CHECK:STDERR:        ·         ━┳
    // CHECK:STDERR:        ·          ┗━━┫ error: `impl as` can only be used in a class [ImplAsOutsideClass]
@@ -94,7 +124,11 @@ fn G() {}
 
 class X {
   impl as A {
-    // CHECK:STDERR:        ╭─┤ fail_impl_as_other_interface.carbon:[[@LINE+6]]:10
+    // CHECK:STDERR:        ╭─┤ fail_impl_as_other_interface.carbon:[[@LINE+10]]:10
+    // CHECK:STDERR:        │   impl as A {
+    // CHECK:STDERR:        ·   ─────┬─────
+    // CHECK:STDERR:        ·        ╰──┤ appears in this definition [EnclosingScope]
+    // CHECK:STDERR:        ┆
     // CHECK:STDERR: ->     │     impl as C {}
     // CHECK:STDERR:        ·          ━┳
     // CHECK:STDERR:        ·           ┗━━┫ error: `impl as` can only be used in a class [ImplAsOutsideClass]
@@ -236,9 +270,73 @@ class X {
 // CHECK:STDOUT:   impl_decl @<error>.as.J.impl [concrete] {} {
 // CHECK:STDOUT:     %J.ref: type = name_ref J, file.%J.decl [concrete = constants.%J.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc14: <witness> = impl_self_witness <error>, @J [concrete = <error>]
+// CHECK:STDOUT:   %.loc18: <witness> = impl_self_witness <error>, @J [concrete = <error>]
 // CHECK:STDOUT:   %G.ref: %G.type = name_ref G, file.%G.decl [concrete = constants.%G]
 // CHECK:STDOUT:   %G.call: init %empty_tuple.type = call %G.ref()
+// CHECK:STDOUT:   return
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: specific @J.WithSelf(constants.%Self) {}
+// CHECK:STDOUT:
+// CHECK:STDOUT: --- fail_impl_as_code_block_scope.carbon = $fail_impl_as_code_block_scope
+// CHECK:STDOUT:
+// CHECK:STDOUT: constants {
+// CHECK:STDOUT:   type: type = facet_type <type> [concrete]
+// CHECK:STDOUT:   %J.type: type = facet_type <@J> [concrete]
+// CHECK:STDOUT:   %Self: %J.type = symbolic_binding Self, 0 [symbolic]
+// CHECK:STDOUT:   %F.type: type = fn_type @F [concrete]
+// CHECK:STDOUT:   %F: %F.type = struct_value () [concrete]
+// CHECK:STDOUT:   %true: bool = bool_literal true [concrete]
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: imports {
+// CHECK:STDOUT:   %Core: <namespace> = namespace file.%Core.import, [concrete] {
+// CHECK:STDOUT:     import Core//prelude
+// CHECK:STDOUT:     import Core//prelude/...
+// CHECK:STDOUT:   }
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: file {
+// CHECK:STDOUT:   package: <namespace> = namespace [concrete] {
+// CHECK:STDOUT:     .Core = imports.%Core
+// CHECK:STDOUT:     .J = %J.decl
+// CHECK:STDOUT:     .F = %F.decl
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %Core.import = import Core
+// CHECK:STDOUT:   %J.decl: type = interface_decl @J [concrete = constants.%J.type] {} {}
+// CHECK:STDOUT:   %F.decl: %F.type = fn_decl @F [concrete = constants.%F] {} {}
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: interface @J {
+// CHECK:STDOUT:   %Self: %J.type = symbolic_binding Self, 0 [symbolic = constants.%Self]
+// CHECK:STDOUT:   %J.WithSelf.decl = interface_with_self_decl @J [concrete]
+// CHECK:STDOUT:
+// CHECK:STDOUT: !members:
+// CHECK:STDOUT:   .Self = %Self
+// CHECK:STDOUT:   witness = ()
+// CHECK:STDOUT:
+// CHECK:STDOUT: !requires:
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: impl @<error>.as.J.impl: <error> as %J.ref {
+// CHECK:STDOUT: !members:
+// CHECK:STDOUT:   extend %J.ref
+// CHECK:STDOUT:   witness = <error>
+// CHECK:STDOUT: }
+// CHECK:STDOUT:
+// CHECK:STDOUT: fn @F() {
+// CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   %true: bool = bool_literal true [concrete = constants.%true]
+// CHECK:STDOUT:   if %true br !if.then else br !if.else
+// CHECK:STDOUT:
+// CHECK:STDOUT: !if.then:
+// CHECK:STDOUT:   impl_decl @<error>.as.J.impl [concrete] {} {
+// CHECK:STDOUT:     %J.ref: type = name_ref J, file.%J.decl [concrete = constants.%J.type]
+// CHECK:STDOUT:   }
+// CHECK:STDOUT:   %.loc18: <witness> = impl_self_witness <error>, @J [concrete = <error>]
+// CHECK:STDOUT:   br !if.else
+// CHECK:STDOUT:
+// CHECK:STDOUT: !if.else:
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -346,7 +444,7 @@ class X {
 // CHECK:STDOUT:   impl_decl @<error>.as.Z.impl [concrete] {} {
 // CHECK:STDOUT:     %Z.ref: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc13: <witness> = impl_self_witness <error>, @Z [concrete = <error>]
+// CHECK:STDOUT:   %.loc17: <witness> = impl_self_witness <error>, @Z [concrete = <error>]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
 // CHECK:STDOUT:   .Self = %Self
@@ -370,16 +468,16 @@ class X {
 // CHECK:STDOUT:   impl: <error> as %Z.ref {
 // CHECK:STDOUT:     %<error>.as.Z.impl.Zero.decl: @<error>.as.Z.impl.%<error>.as.Z.impl.Zero.type (%<error>.as.Z.impl.Zero.type) = fn_decl @<error>.as.Z.impl.Zero [symbolic = @<error>.as.Z.impl.%<error>.as.Z.impl.Zero (constants.%<error>.as.Z.impl.Zero)] {} {}
 // CHECK:STDOUT:     %<error>.as.Z.impl.Method.decl: @<error>.as.Z.impl.%<error>.as.Z.impl.Method.type (%<error>.as.Z.impl.Method.type) = fn_decl @<error>.as.Z.impl.Method [symbolic = @<error>.as.Z.impl.%<error>.as.Z.impl.Method (constants.%<error>.as.Z.impl.Method)] {
-// CHECK:STDOUT:       %self.param_patt.loc15_22.1: @<error>.as.Z.impl.Method.%pattern_type (%pattern_type.90b) = value_param_pattern [symbolic = %self.param_patt.loc15_22.2 (constants.%self.param_patt.5c1)]
-// CHECK:STDOUT:       %self.patt.loc15_22.1: @<error>.as.Z.impl.Method.%pattern_type (%pattern_type.90b) = wrapper_binding_pattern self, %self.param_patt.loc15_22.1 [symbolic = %self.patt.loc15_22.2 (constants.%self.patt.056)]
+// CHECK:STDOUT:       %self.param_patt.loc19_22.1: @<error>.as.Z.impl.Method.%pattern_type (%pattern_type.90b) = value_param_pattern [symbolic = %self.param_patt.loc19_22.2 (constants.%self.param_patt.5c1)]
+// CHECK:STDOUT:       %self.patt.loc19_22.1: @<error>.as.Z.impl.Method.%pattern_type (%pattern_type.90b) = wrapper_binding_pattern self, %self.param_patt.loc19_22.1 [symbolic = %self.patt.loc19_22.2 (constants.%self.patt.056)]
 // CHECK:STDOUT:     } {
-// CHECK:STDOUT:       %self.param: @<error>.as.Z.impl.Method.%Self.as_type.loc15_22.1 (%Self.as_type.9dd) = value_param call_param0
-// CHECK:STDOUT:       %.loc15_22.1: type = splice_block %.loc15_22.2 [symbolic = %Self.as_type.loc15_22.1 (constants.%Self.as_type.9dd)] {
+// CHECK:STDOUT:       %self.param: @<error>.as.Z.impl.Method.%Self.as_type.loc19_22.1 (%Self.as_type.9dd) = value_param call_param0
+// CHECK:STDOUT:       %.loc19_22.1: type = splice_block %.loc19_22.2 [symbolic = %Self.as_type.loc19_22.1 (constants.%Self.as_type.9dd)] {
 // CHECK:STDOUT:         %Self.ref: %Z.type = name_ref Self, @Z.%Self [symbolic = %Self (constants.%Self.8e3)]
-// CHECK:STDOUT:         %Self.as_type.loc15_22.2: type = facet_access_type %Self.ref [symbolic = %Self.as_type.loc15_22.1 (constants.%Self.as_type.9dd)]
-// CHECK:STDOUT:         %.loc15_22.2: type = converted %Self.ref, %Self.as_type.loc15_22.2 [symbolic = %Self.as_type.loc15_22.1 (constants.%Self.as_type.9dd)]
+// CHECK:STDOUT:         %Self.as_type.loc19_22.2: type = facet_access_type %Self.ref [symbolic = %Self.as_type.loc19_22.1 (constants.%Self.as_type.9dd)]
+// CHECK:STDOUT:         %.loc19_22.2: type = converted %Self.ref, %Self.as_type.loc19_22.2 [symbolic = %Self.as_type.loc19_22.1 (constants.%Self.as_type.9dd)]
 // CHECK:STDOUT:       }
-// CHECK:STDOUT:       %self: @<error>.as.Z.impl.Method.%Self.as_type.loc15_22.1 (%Self.as_type.9dd) = wrapper_binding self, %self.param
+// CHECK:STDOUT:       %self: @<error>.as.Z.impl.Method.%Self.as_type.loc19_22.1 (%Self.as_type.9dd) = wrapper_binding self, %self.param
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
@@ -415,7 +513,7 @@ class X {
 // CHECK:STDOUT:     %Self.ref: type = name_ref Self, constants.%Point [concrete = constants.%Point]
 // CHECK:STDOUT:     %Z.ref: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc20: <witness> = impl_self_witness @Point.as.Z.impl.%Self.ref, @Z [symbolic_self = constants.%.354]
+// CHECK:STDOUT:   %.loc24: <witness> = impl_self_witness @Point.as.Z.impl.%Self.ref, @Z [symbolic_self = constants.%.354]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%empty_struct_type [concrete = constants.%complete_type]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
@@ -449,15 +547,15 @@ class X {
 // CHECK:STDOUT:
 // CHECK:STDOUT: generic fn @<error>.as.Z.impl.Method(@Z.%Self: %Z.type) {
 // CHECK:STDOUT:   %Self: %Z.type = symbolic_binding Self, 0 [symbolic = %Self (constants.%Self.8e3)]
-// CHECK:STDOUT:   %Self.as_type.loc15_22.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc15_22.1 (constants.%Self.as_type.9dd)]
-// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc15_22.1 [symbolic = %pattern_type (constants.%pattern_type.90b)]
-// CHECK:STDOUT:   %self.param_patt.loc15_22.2: @<error>.as.Z.impl.Method.%pattern_type (%pattern_type.90b) = value_param_pattern [symbolic = %self.param_patt.loc15_22.2 (constants.%self.param_patt.5c1)]
-// CHECK:STDOUT:   %self.patt.loc15_22.2: @<error>.as.Z.impl.Method.%pattern_type (%pattern_type.90b) = wrapper_binding_pattern self, %self.param_patt.loc15_22.2 [symbolic = %self.patt.loc15_22.2 (constants.%self.patt.056)]
+// CHECK:STDOUT:   %Self.as_type.loc19_22.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc19_22.1 (constants.%Self.as_type.9dd)]
+// CHECK:STDOUT:   %pattern_type: type = pattern_type %Self.as_type.loc19_22.1 [symbolic = %pattern_type (constants.%pattern_type.90b)]
+// CHECK:STDOUT:   %self.param_patt.loc19_22.2: @<error>.as.Z.impl.Method.%pattern_type (%pattern_type.90b) = value_param_pattern [symbolic = %self.param_patt.loc19_22.2 (constants.%self.param_patt.5c1)]
+// CHECK:STDOUT:   %self.patt.loc19_22.2: @<error>.as.Z.impl.Method.%pattern_type (%pattern_type.90b) = wrapper_binding_pattern self, %self.param_patt.loc19_22.2 [symbolic = %self.patt.loc19_22.2 (constants.%self.patt.056)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
-// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Self.as_type.loc15_22.1 [symbolic = %require_complete (constants.%require_complete.97b)]
+// CHECK:STDOUT:   %require_complete: <witness> = require_complete_type %Self.as_type.loc19_22.1 [symbolic = %require_complete (constants.%require_complete.97b)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn(%self.param: @<error>.as.Z.impl.Method.%Self.as_type.loc15_22.1 (%Self.as_type.9dd)) {
+// CHECK:STDOUT:   fn(%self.param: @<error>.as.Z.impl.Method.%Self.as_type.loc19_22.1 (%Self.as_type.9dd)) {
 // CHECK:STDOUT:   !entry:
 // CHECK:STDOUT:     return
 // CHECK:STDOUT:   }
@@ -475,31 +573,31 @@ class X {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() {
 // CHECK:STDOUT: !entry:
-// CHECK:STDOUT:   %Point.ref.loc30: type = name_ref Point, file.%Point.decl [concrete = constants.%Point]
-// CHECK:STDOUT:   %Z.ref.loc30: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
+// CHECK:STDOUT:   %Point.ref.loc34: type = name_ref Point, file.%Point.decl [concrete = constants.%Point]
+// CHECK:STDOUT:   %Z.ref.loc34: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
 // CHECK:STDOUT:   %Zero.ref: %Z.assoc_type = name_ref Zero, @Z.WithSelf.%assoc0 [concrete = constants.%assoc0.ad3]
-// CHECK:STDOUT:   %Z.facet: %Z.type = facet_value %Point.ref.loc30, (constants.%Z.impl_witness) [concrete = constants.%Z.facet]
-// CHECK:STDOUT:   %.loc30: %Z.type = converted %Point.ref.loc30, %Z.facet [concrete = constants.%Z.facet]
+// CHECK:STDOUT:   %Z.facet: %Z.type = facet_value %Point.ref.loc34, (constants.%Z.impl_witness) [concrete = constants.%Z.facet]
+// CHECK:STDOUT:   %.loc34: %Z.type = converted %Point.ref.loc34, %Z.facet [concrete = constants.%Z.facet]
 // CHECK:STDOUT:   %impl.elem0: %.54c = impl_witness_access constants.%Z.impl_witness, element0 [concrete = constants.%Point.as.Z.impl.Zero]
 // CHECK:STDOUT:   %Point.as.Z.impl.Zero.call: init %empty_tuple.type = call %impl.elem0()
-// CHECK:STDOUT:   %.loc31_5.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
-// CHECK:STDOUT:   %Point.ref.loc31: type = name_ref Point, file.%Point.decl [concrete = constants.%Point]
-// CHECK:STDOUT:   %.loc31_5.2: ref %Point = temporary_storage
-// CHECK:STDOUT:   %.loc31_5.3: init %Point to %.loc31_5.2 = class_init () [concrete = constants.%Point.val]
-// CHECK:STDOUT:   %.loc31_7.1: init %Point = converted %.loc31_5.1, %.loc31_5.3 [concrete = constants.%Point.val]
-// CHECK:STDOUT:   %Z.ref.loc31: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
+// CHECK:STDOUT:   %.loc35_5.1: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]
+// CHECK:STDOUT:   %Point.ref.loc35: type = name_ref Point, file.%Point.decl [concrete = constants.%Point]
+// CHECK:STDOUT:   %.loc35_5.2: ref %Point = temporary_storage
+// CHECK:STDOUT:   %.loc35_5.3: init %Point to %.loc35_5.2 = class_init () [concrete = constants.%Point.val]
+// CHECK:STDOUT:   %.loc35_7.1: init %Point = converted %.loc35_5.1, %.loc35_5.3 [concrete = constants.%Point.val]
+// CHECK:STDOUT:   %Z.ref.loc35: type = name_ref Z, file.%Z.decl [concrete = constants.%Z.type]
 // CHECK:STDOUT:   %Method.ref: %Z.assoc_type = name_ref Method, @Z.WithSelf.%assoc1 [concrete = constants.%assoc1]
 // CHECK:STDOUT:   %impl.elem1: %.937 = impl_witness_access constants.%Z.impl_witness, element1 [concrete = constants.%Point.as.Z.impl.Method]
-// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc31_7.1, %impl.elem1 [concrete = constants.%Point.as.Z.impl.Method.bound]
-// CHECK:STDOUT:   %.loc31_7.2: ref %Point = temporary %.loc31_5.2, %.loc31_7.1 [concrete = constants.%.e6b]
-// CHECK:STDOUT:   %.loc31_7.3: %Point = acquire_value %.loc31_7.2 [concrete = constants.%Point.val]
-// CHECK:STDOUT:   %Point.as.Z.impl.Method.call: init %empty_tuple.type = call %bound_method(%.loc31_7.3)
+// CHECK:STDOUT:   %bound_method: <bound method> = bound_method %.loc35_7.1, %impl.elem1 [concrete = constants.%Point.as.Z.impl.Method.bound]
+// CHECK:STDOUT:   %.loc35_7.2: ref %Point = temporary %.loc35_5.2, %.loc35_7.1 [concrete = constants.%.e6b]
+// CHECK:STDOUT:   %.loc35_7.3: %Point = acquire_value %.loc35_7.2 [concrete = constants.%Point.val]
+// CHECK:STDOUT:   %Point.as.Z.impl.Method.call: init %empty_tuple.type = call %bound_method(%.loc35_7.3)
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_7.1(%self.param: ref %empty_struct_type) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc35_7.1(%self.param: ref %empty_struct_type) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc31_7.2(%self.param: ref %Point) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc35_7.2(%self.param: ref %Point) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Z.WithSelf(constants.%Self.8e3) {
 // CHECK:STDOUT: !definition:
@@ -533,10 +631,10 @@ class X {
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @<error>.as.Z.impl.Method(constants.%Self.8e3) {
 // CHECK:STDOUT:   %Self => constants.%Self.8e3
-// CHECK:STDOUT:   %Self.as_type.loc15_22.1 => constants.%Self.as_type.9dd
+// CHECK:STDOUT:   %Self.as_type.loc19_22.1 => constants.%Self.as_type.9dd
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.90b
-// CHECK:STDOUT:   %self.param_patt.loc15_22.2 => constants.%self.param_patt.5c1
-// CHECK:STDOUT:   %self.patt.loc15_22.2 => constants.%self.patt.056
+// CHECK:STDOUT:   %self.param_patt.loc19_22.2 => constants.%self.param_patt.5c1
+// CHECK:STDOUT:   %self.patt.loc19_22.2 => constants.%self.patt.056
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @Z.WithSelf(constants.%Z.facet) {
@@ -640,7 +738,7 @@ class X {
 // CHECK:STDOUT:   impl_decl @<error>.as.C.impl [concrete] {} {
 // CHECK:STDOUT:     %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C.type]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %.loc19: <witness> = impl_self_witness <error>, @C [concrete = <error>]
+// CHECK:STDOUT:   %.loc23: <witness> = impl_self_witness <error>, @C [concrete = <error>]
 // CHECK:STDOUT:   %X.as.A.impl.B.decl: %X.as.A.impl.B.type = fn_decl @X.as.A.impl.B [concrete = constants.%X.as.A.impl.B] {} {}
 // CHECK:STDOUT:   %A.impl_witness_table = impl_witness_table (%X.as.A.impl.B.decl), @X.as.A.impl [concrete]
 // CHECK:STDOUT:   %A.impl_witness: <witness> = impl_witness %A.impl_witness_table [concrete = constants.%A.impl_witness]

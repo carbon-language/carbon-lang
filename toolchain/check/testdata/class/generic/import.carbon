@@ -58,12 +58,16 @@ library "[[@TEST_NAME]]";
 import library "foo";
 
 fn Use() {
-  // CHECK:STDERR:        ╭─┤ fail_generic_arg_mismatch.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_generic_arg_mismatch.carbon:[[@LINE+12]]:39
   // CHECK:STDERR: ->     │   var unused v: CompleteClass(i32*) = F();
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert expression of type `CompleteClass(i32)`
-  // CHECK:STDERR:        ·      ┃        to `CompleteClass(i32*)`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·   ────────────────┬────────────────   ┳━━
+  // CHECK:STDERR:        ·                   │                   ┗━━┫ error: cannot implicitly convert
+  // CHECK:STDERR:        ·                   │                      ┃        expression of type
+  // CHECK:STDERR:        ·                   │                      ┃        `CompleteClass(i32)` to
+  // CHECK:STDERR:        ·                   │                      ┃        `CompleteClass(i32*)`
+  // CHECK:STDERR:        ·                   │                      ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                   ╰────────────────────────┤ initializing this variable
+  // CHECK:STDERR:        ·                                            │ [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused v: CompleteClass(i32*) = F();
@@ -829,11 +833,11 @@ class Class(U: type) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %v.var: ref %CompleteClass.860 = var_storage %v.var_patt
 // CHECK:STDOUT:   %F.ref: %F.type = name_ref F, imports.%Main.F [concrete = constants.%F]
-// CHECK:STDOUT:   %.loc14_41: ref %CompleteClass.09c = temporary_storage
-// CHECK:STDOUT:   %F.call: init %CompleteClass.09c to %.loc14_41 = call %F.ref()
-// CHECK:STDOUT:   %.loc14_3: %CompleteClass.860 = converted %F.call, <error> [concrete = <error>]
+// CHECK:STDOUT:   %.loc18_41: ref %CompleteClass.09c = temporary_storage
+// CHECK:STDOUT:   %F.call: init %CompleteClass.09c to %.loc18_41 = call %F.ref()
+// CHECK:STDOUT:   %.loc18_3: %CompleteClass.860 = converted %F.call, <error> [concrete = <error>]
 // CHECK:STDOUT:   assign %v.var, <error>
-// CHECK:STDOUT:   %.loc14_35: type = splice_block %CompleteClass [concrete = constants.%CompleteClass.860] {
+// CHECK:STDOUT:   %.loc18_35: type = splice_block %CompleteClass [concrete = constants.%CompleteClass.860] {
 // CHECK:STDOUT:     %CompleteClass.ref: %CompleteClass.type = name_ref CompleteClass, imports.%Main.CompleteClass [concrete = constants.%CompleteClass.generic]
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:     %ptr: type = ptr_type %i32 [concrete = constants.%ptr.a17]
@@ -855,13 +859,13 @@ class Class(U: type) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F [from "foo.carbon"];
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.1(%self.param: ref %i32.builtin) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_3.1(%self.param: ref %i32.builtin) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.2(%self.param: ref %i32) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_3.2(%self.param: ref %i32) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.3(%self.param: ref %struct_type.n) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_3.3(%self.param: ref %struct_type.n) = "no_op";
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc14_3.4(%self.param: ref %CompleteClass.860) = "no_op";
+// CHECK:STDOUT: fn @SubobjectDestroy.WithSelf.Op.loc18_3.4(%self.param: ref %CompleteClass.860) = "no_op";
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @CompleteClass(constants.%T.67d) {
 // CHECK:STDOUT:   %T.patt => constants.%T.patt.a4c

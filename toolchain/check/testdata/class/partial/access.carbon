@@ -36,12 +36,13 @@ library "[[@TEST_NAME]]";
 import Common;
 
 fn F(ref pb: partial Common.B) {
-    // CHECK:STDERR:        ╭─┤ fail_invalid_partial_member_access.carbon:[[@LINE+8]]:27
+    // CHECK:STDERR:        ╭─┤ fail_invalid_partial_member_access.carbon:[[@LINE+9]]:27
     // CHECK:STDERR: ->     │     let ref _: Common.A = pb.base;
-    // CHECK:STDERR:        ·                           ┳━━━━━━
-    // CHECK:STDERR:        ·                           ┗━━┫ error: cannot implicitly convert expression of
-    // CHECK:STDERR:        ·                              ┃        type `partial Common.A` to `Common.A`
-    // CHECK:STDERR:        ·                              ┃        [ConversionFailure]
+    // CHECK:STDERR:        ·         ───────┬───────   ┳━━━━━━
+    // CHECK:STDERR:        ·                │          ┗━━┫ error: cannot implicitly convert expression of
+    // CHECK:STDERR:        ·                │             ┃        type `partial Common.A` to `Common.A`
+    // CHECK:STDERR:        ·                │             ┃        [ConversionFailure]
+    // CHECK:STDERR:        ·                ╰───────────────┤ initializing this binding [InPatternInit]
     // CHECK:STDERR:        ╰────
     // CHECK:STDERR:
     let ref _: Common.A = pb.base;

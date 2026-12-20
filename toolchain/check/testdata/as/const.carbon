@@ -58,21 +58,24 @@ var reference: const X;
 let ptr: const X* = &reference;
 
 fn Use() {
-  // CHECK:STDERR:        ╭─┤ fail_cannot_remove_const.carbon:[[@LINE+8]]:24
+  // CHECK:STDERR:        ╭─┤ fail_cannot_remove_const.carbon:[[@LINE+10]]:34
   // CHECK:STDERR: ->     │   let unused a: X* = &(reference as X);
-  // CHECK:STDERR:        ·                        ┳━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·                        ┗━━┫ error: cannot convert expression of type `const X`
-  // CHECK:STDERR:        ·                           ┃        to `X` with `as`
-  // CHECK:STDERR:        ·                           ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                        ────┬──── ┳━━━
+  // CHECK:STDERR:        ·                            │     ┗━━┫ error: cannot convert expression to type
+  // CHECK:STDERR:        ·                            │        ┃        `X` with `as`
+  // CHECK:STDERR:        ·                            │        ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·                            ╰──────────┤ expression has type `const X`
+  // CHECK:STDERR:        ·                                       │ [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused a: X* = &(reference as X);
-  // CHECK:STDERR:        ╭─┤ fail_cannot_remove_const.carbon:[[@LINE+8]]:22
+  // CHECK:STDERR:        ╭─┤ fail_cannot_remove_const.carbon:[[@LINE+9]]:26
   // CHECK:STDERR: ->     │   let unused b: X* = ptr as X*;
-  // CHECK:STDERR:        ·                      ┳━━━━━━━━
-  // CHECK:STDERR:        ·                      ┗━━┫ error: cannot convert expression of type `const X*` to
-  // CHECK:STDERR:        ·                         ┃        `X*` with `as`
-  // CHECK:STDERR:        ·                         ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·                      ─┬─ ┳━━━━
+  // CHECK:STDERR:        ·                       │  ┗━━┫ error: cannot convert expression to type `X*` with
+  // CHECK:STDERR:        ·                       │     ┃        `as`
+  // CHECK:STDERR:        ·                       │     ┃        [ConversionFailureWithAs]
+  // CHECK:STDERR:        ·                       ╰───────┤ expression has type `const X*` [AsOperandType]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let unused b: X* = ptr as X*;

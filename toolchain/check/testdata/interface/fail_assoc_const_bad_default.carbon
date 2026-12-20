@@ -13,12 +13,12 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/interface/fail_assoc_const_bad_default.carbon
 
 interface I {
-  // CHECK:STDERR:        ╭─┤ fail_assoc_const_bad_default.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_assoc_const_bad_default.carbon:[[@LINE+8]]:17
   // CHECK:STDERR: ->     │   let T: type = 42;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert non-type value of type `Core.IntLiteral`
-  // CHECK:STDERR:        ·      ┃        to `type`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·                 ┳━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: cannot implicitly convert non-type value of type
+  // CHECK:STDERR:        ·                    ┃        `Core.IntLiteral` to `type`
+  // CHECK:STDERR:        ·                    ┃        [ConversionFailureNonTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   let T: type = 42;

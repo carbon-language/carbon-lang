@@ -315,6 +315,15 @@ auto ScopeStack::LookupInLexicalScopes(SemIR::NameId name_id,
       llvm::ArrayRef(first_non_lexical_scope, non_lexical_scope_stack_.end())};
 }
 
+auto ScopeStack::PeekInnermostInstId() const -> SemIR::InstId {
+  for (const auto& entry : llvm::reverse(scope_stack_)) {
+    if (entry.scope_inst_id.has_value()) {
+      return entry.scope_inst_id;
+    }
+  }
+  return SemIR::InstId::None;
+}
+
 auto ScopeStack::GetNonConstantAccess(ScopeIndex target_scope_index) const
     -> NonConstantAccess {
   for (const auto& entry : llvm::reverse(scope_stack_)) {

@@ -83,7 +83,7 @@ interface O {
 fn WithInteger(unused generic Q: O where .P = i32) {}
 
 fn WithBool(generic R: O where .P = bool) {
-  // CHECK:STDERR:        ╭─┤ fail_rewrites_mismatch_right.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        ╭─┤ fail_rewrites_mismatch_right.carbon:[[@LINE+15]]:15
   // CHECK:STDERR:        │ fn WithInteger(unused generic Q: O where .P = i32) {}
   // CHECK:STDERR:        ·                               ┬──────────────────
   // CHECK:STDERR:        ·                               ╰──┤ initializing generic parameter `Q` declared
@@ -91,10 +91,11 @@ fn WithBool(generic R: O where .P = bool) {
   // CHECK:STDERR:        ·                                  │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   WithInteger(R);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `R` that implements `O where .(O.P) = bool`
-  // CHECK:STDERR:        ·      ┃        into type implementing `O where .(O.P) = i32`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·               ┳
+  // CHECK:STDERR:        ·               ┗━━┫ error: cannot convert type `R` that implements
+  // CHECK:STDERR:        ·                  ┃        `O where .(O.P) = bool` into type implementing
+  // CHECK:STDERR:        ·                  ┃        `O where .(O.P) = i32`
+  // CHECK:STDERR:        ·                  ┃        [ConversionFailureFacetToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   WithInteger(R);
@@ -112,17 +113,18 @@ interface S {
 fn WithT(unused generic V: S where .T = ()) {}
 
 fn WithU(generic W: S where .U = ()) {
-  // CHECK:STDERR:        ╭─┤ fail_rewrites_mismatch_left.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        ╭─┤ fail_rewrites_mismatch_left.carbon:[[@LINE+14]]:9
   // CHECK:STDERR:        │ fn WithT(unused generic V: S where .T = ()) {}
   // CHECK:STDERR:        ·                         ───┬──────────────
   // CHECK:STDERR:        ·                            ╰──┤ initializing generic parameter `V` declared here
   // CHECK:STDERR:        ·                               │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   WithT(W);
-  // CHECK:STDERR:        ·   ┳━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `W` that implements `S where .(S.U) = ()` into
-  // CHECK:STDERR:        ·      ┃        type implementing `S where .(S.T) = ()`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureFacetToFacet]
+  // CHECK:STDERR:        ·         ┳
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `W` that implements
+  // CHECK:STDERR:        ·            ┃        `S where .(S.U) = ()` into type implementing
+  // CHECK:STDERR:        ·            ┃        `S where .(S.T) = ()`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureFacetToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   WithT(W);
@@ -136,12 +138,12 @@ import library "equal_constraint";
 import library "nested_rewrites";
 
 fn Calls() {
-  // CHECK:STDERR:        ╭─┤ fail_import_rewrites.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        ╭─┤ fail_import_rewrites.carbon:[[@LINE+14]]:9
   // CHECK:STDERR: ->     │   Equal(bool);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `bool` into type implementing
-  // CHECK:STDERR:        ·      ┃        `N where .(N.P) = {}`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `bool` into type implementing
+  // CHECK:STDERR:        ·            ┃        `N where .(N.P) = {}`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ equal_constraint.carbon
   // CHECK:STDERR:        │ fn Equal(generic T: N where .P = {});
@@ -152,12 +154,12 @@ fn Calls() {
   // CHECK:STDERR:
   Equal(bool);
 
-  // CHECK:STDERR:        ╭─┤ fail_import_rewrites.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        ╭─┤ fail_import_rewrites.carbon:[[@LINE+14]]:17
   // CHECK:STDERR: ->     │   NestedRewrite(i32);
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `i32` into type implementing
-  // CHECK:STDERR:        ·      ┃        `A where .(A.C) = () and .(A.B) = bool`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·                 ┳━━
+  // CHECK:STDERR:        ·                 ┗━━┫ error: cannot convert type `i32` into type implementing
+  // CHECK:STDERR:        ·                    ┃        `A where .(A.C) = () and .(A.B) = bool`
+  // CHECK:STDERR:        ·                    ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ nested_rewrites.carbon
   // CHECK:STDERR:        │ fn NestedRewrite(generic D: (A where .B = bool) where .C = ());
@@ -240,35 +242,40 @@ interface E {
 // Testing how these types get stringified in error messages.
 
 // TODO: This should be a compile-time binding, once that is supported.
-// CHECK:STDERR:        ╭─┤ fail_type_does_not_implement_where.carbon:[[@LINE+9]]:42
+// CHECK:STDERR:        ╭─┤ fail_type_does_not_implement_where.carbon:[[@LINE+11]]:42
 // CHECK:STDERR: ->     │ let H: (E where .F = bool and .G = ()) = f64;
-// CHECK:STDERR:        ·                                          ━┳━
+// CHECK:STDERR:        ·     ─────────────────┬────────────────   ━┳━
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot convert type `f64` into type implementing
 // CHECK:STDERR:        · ┃        `E where .(E.F) = bool and .(E.G) = ()`
 // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                      ╰───────────────────────┤ initializing this binding
+// CHECK:STDERR:        ·                                              │ [InPatternInit]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let H: (E where .F = bool and .G = ()) = f64;
 
-// CHECK:STDERR:        ╭─┤ fail_type_does_not_implement_where.carbon:[[@LINE+9]]:45
+// CHECK:STDERR:        ╭─┤ fail_type_does_not_implement_where.carbon:[[@LINE+11]]:45
 // CHECK:STDERR: ->     │ let J: ((E where .F = {}) where .G = i32) = bool;
-// CHECK:STDERR:        ·                                             ━━┳━
+// CHECK:STDERR:        ·     ──────────────────┬──────────────────   ━━┳━
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot convert type `bool` into type implementing
 // CHECK:STDERR:        · ┃        `E where .(E.F) = {} and .(E.G) = i32`
 // CHECK:STDERR:        · ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                       ╰──────────────────────────┤ initializing this binding
+// CHECK:STDERR:        ·                                                  │ [InPatternInit]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let J: ((E where .F = {}) where .G = i32) = bool;
 
-// CHECK:STDERR:        ╭─┤ fail_type_does_not_implement_where.carbon:[[@LINE+9]]:33
+// CHECK:STDERR:        ╭─┤ fail_type_does_not_implement_where.carbon:[[@LINE+10]]:33
 // CHECK:STDERR: ->     │ let K: (E where .F = .Self.G) = bool;
-// CHECK:STDERR:        ·                                 ┳━━━
-// CHECK:STDERR:        ·                                 ┗━━┫ error: cannot convert type `bool` into type
-// CHECK:STDERR:        ·                                    ┃        implementing
-// CHECK:STDERR:        ·                                    ┃        `E where .(E.F) = .(E.G)`
-// CHECK:STDERR:        ·                                    ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·     ────────────┬────────────   ┳━━━
+// CHECK:STDERR:        ·                 │               ┗━━┫ error: cannot convert type `bool` into type
+// CHECK:STDERR:        ·                 │                  ┃        implementing
+// CHECK:STDERR:        ·                 │                  ┃        `E where .(E.F) = .(E.G)`
+// CHECK:STDERR:        ·                 │                  ┃        [ConversionFailureTypeToFacet]
+// CHECK:STDERR:        ·                 ╰────────────────────┤ initializing this binding [InPatternInit]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let K: (E where .F = .Self.G) = bool;

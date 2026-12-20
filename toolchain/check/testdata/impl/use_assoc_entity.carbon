@@ -398,7 +398,7 @@ interface K {
 }
 
 impl () as K where .V = {.a: ()} {
-  // CHECK:STDERR:        ╭─┤ fail_associated_type_in_signature_mismatch.carbon:[[@LINE+28]]:3
+  // CHECK:STDERR:        ╭─┤ fail_associated_type_in_signature_mismatch.carbon:[[@LINE+30]]:3
   // CHECK:STDERR:        │   fn F(self, v: V) -> V;
   // CHECK:STDERR:        ·   ───────────┬──────────
   // CHECK:STDERR:        ·              ╰──┤ while building thunk to match the signature of this function
@@ -413,11 +413,13 @@ impl () as K where .V = {.a: ()} {
   // CHECK:STDERR:        ·                          │ [InCallToFunctionParam]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_associated_type_in_signature_mismatch.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        ╭─┤ fail_associated_type_in_signature_mismatch.carbon:[[@LINE+15]]:3
   // CHECK:STDERR:        │   fn F(self, v: V) -> V;
-  // CHECK:STDERR:        ·   ───────────┬──────────
-  // CHECK:STDERR:        ·              ╰──┤ while building thunk to match the signature of this function
-  // CHECK:STDERR:        ·                 │ [ThunkSignature]
+  // CHECK:STDERR:        ·   ───────────┬────────┬─
+  // CHECK:STDERR:        ·              ╰───────────┤ while building thunk to match the signature of this
+  // CHECK:STDERR:        ·                       │  │ function
+  // CHECK:STDERR:        ·                       │  │ [ThunkSignature]
+  // CHECK:STDERR:        ·                       ╰────┤ return type declared here [ReturnTypeDeclaredHere]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   fn F(unused self, v: {.x: ()}) -> {.x: ()} { return v; }
   // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -1072,15 +1074,15 @@ fn F() {
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.d94 = out_param_pattern [concrete = constants.%return.param_patt.299]
 // CHECK:STDOUT:     %return.patt: %pattern_type.d94 = return_slot_pattern %return.param_patt, %U.ref.loc11_19 [concrete = constants.%return.patt.6fa]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %J.facet.loc11_19: %J.type = facet_value @E.as.J.impl.%Self.ref, (constants.%J.impl_witness) [concrete = constants.%J.facet.b28]
-// CHECK:STDOUT:     %.loc11_19.1: %J.type = converted @E.as.J.impl.%Self.ref, %J.facet.loc11_19 [concrete = constants.%J.facet.b28]
+// CHECK:STDOUT:     %J.facet.loc11_19: %J.type = facet_value constants.%E, (constants.%J.impl_witness) [concrete = constants.%J.facet.b28]
+// CHECK:STDOUT:     %.loc11_19.1: %J.type = converted constants.%E, %J.facet.loc11_19 [concrete = constants.%J.facet.b28]
 // CHECK:STDOUT:     %impl.elem0.loc11_19: type = impl_witness_access constants.%J.impl_witness, element0 [concrete = constants.%i32]
 // CHECK:STDOUT:     %U.ref.loc11_19: type = name_ref U, %impl.elem0.loc11_19 [concrete = constants.%i32]
 // CHECK:STDOUT:     %.loc11_19.2: Core.Form = init_form %U.ref.loc11_19 [concrete = constants.%.0b3]
 // CHECK:STDOUT:     %u.param: %i32 = value_param call_param0
 // CHECK:STDOUT:     %.loc11_13.1: type = splice_block %U.ref.loc11_13 [concrete = constants.%i32] {
-// CHECK:STDOUT:       %J.facet.loc11_13: %J.type = facet_value @E.as.J.impl.%Self.ref, (constants.%J.impl_witness) [concrete = constants.%J.facet.b28]
-// CHECK:STDOUT:       %.loc11_13.2: %J.type = converted @E.as.J.impl.%Self.ref, %J.facet.loc11_13 [concrete = constants.%J.facet.b28]
+// CHECK:STDOUT:       %J.facet.loc11_13: %J.type = facet_value constants.%E, (constants.%J.impl_witness) [concrete = constants.%J.facet.b28]
+// CHECK:STDOUT:       %.loc11_13.2: %J.type = converted constants.%E, %J.facet.loc11_13 [concrete = constants.%J.facet.b28]
 // CHECK:STDOUT:       %impl.elem0.loc11_13: type = impl_witness_access constants.%J.impl_witness, element0 [concrete = constants.%i32]
 // CHECK:STDOUT:       %U.ref.loc11_13: type = name_ref U, %impl.elem0.loc11_13 [concrete = constants.%i32]
 // CHECK:STDOUT:     }

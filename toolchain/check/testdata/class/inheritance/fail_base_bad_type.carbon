@@ -50,12 +50,17 @@ fn AccessMemberWithInvalidBasNonType(p: DeriveFromNonType*) -> i32 { return (*p)
 library "[[@TEST_NAME]]";
 
 class DeriveFromi32 {
-  // CHECK:STDERR:        ╭─┤ fail_derive_from_i32.carbon:[[@LINE+8]]:16
+  // CHECK:STDERR:        ╭─┤ fail_derive_from_i32.carbon:[[@LINE+13]]:16
   // CHECK:STDERR: ->     │   extend base: i32;
   // CHECK:STDERR:        ·                ┳━━
   // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `i32`; base type must be an
   // CHECK:STDERR:        ·                   ┃        `abstract` or `base` class
   // CHECK:STDERR:        ·                   ┃        [BaseIsFinal]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ min_prelude/parts/int.carbon
+  // CHECK:STDERR:        │ class Int(N: IntLiteral) {
+  // CHECK:STDERR:        ·       ─┬─
+  // CHECK:STDERR:        ·        ╰──┤ declared without `abstract` or `base` here [BaseClassNotInheritable]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   extend base: i32;
@@ -63,22 +68,24 @@ class DeriveFromi32 {
 
 // It's not really important whether this conversion produces an error or not,
 // but it shouldn't crash.
-// CHECK:STDERR:        ╭─┤ fail_derive_from_i32.carbon:[[@LINE+13]]:53
+// CHECK:STDERR:        ╭─┤ fail_derive_from_i32.carbon:[[@LINE+11]]:60
 // CHECK:STDERR: ->     │ fn ConvertToBadBasei32(p: DeriveFromi32*) -> i32* { return p; }
-// CHECK:STDERR:        ·                                                     ┳━━━━━━━━
-// CHECK:STDERR:        ·                                                     ┗━━┫ error: cannot
-// CHECK:STDERR:        ·                                                        ┃        implicitly
-// CHECK:STDERR:        ·                                                        ┃        convert
-// CHECK:STDERR:        ·                                                        ┃        expression of
-// CHECK:STDERR:        ·                                                        ┃        type
-// CHECK:STDERR:        ·                                                        ┃        `DeriveFromi32*`
-// CHECK:STDERR:        ·                                                        ┃        to `i32*`
-// CHECK:STDERR:        ·                                                        ┃        [ConversionFailure]
+// CHECK:STDERR:        ·                                              ──┬─          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: cannot implicitly convert expression of type `DeriveFromi32*` to `i32*`
+// CHECK:STDERR:        · ┃        [ConversionFailure]
+// CHECK:STDERR:        ·                                                ╰──────────────┤ return type
+// CHECK:STDERR:        ·                                                               │ declared here
+// CHECK:STDERR:        ·                                                               │ [ReturnTypeDeclaredHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn ConvertToBadBasei32(p: DeriveFromi32*) -> i32* { return p; }
 
-// CHECK:STDERR:        ╭─┤ fail_derive_from_i32.carbon:[[@LINE+8]]:70
+// CHECK:STDERR:        ╭─┤ fail_derive_from_i32.carbon:[[@LINE+12]]:70
+// CHECK:STDERR:        │ class DeriveFromi32 {
+// CHECK:STDERR:        ·       ──────┬──────
+// CHECK:STDERR:        ·             ╰──┤ `DeriveFromi32` defined here [MemberNameNotFoundScope]
+// CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn AccessMemberWithInvalidBasei32(p: DeriveFromi32*) -> i32 { return (*p).n; }
 // CHECK:STDERR:        ·                                                                      ━━━┳━━
 // CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
@@ -106,13 +113,18 @@ class DeriveFromTuple {
   extend base: (Base,);
 }
 
-// CHECK:STDERR:        ╭─┤ fail_derive_from_tuple.carbon:[[@LINE+9]]:61
+// CHECK:STDERR:        ╭─┤ fail_derive_from_tuple.carbon:[[@LINE+14]]:68
 // CHECK:STDERR: ->     │ fn ConvertToBadBaseTuple(p: DeriveFromTuple*) -> (Base,)* { return p; }
-// CHECK:STDERR:        ·                                                             ━━━━┳━━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        ·                                                  ────┬───          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot implicitly convert expression of type `DeriveFromTuple*` to
 // CHECK:STDERR:        · ┃        `(Base,)*`
 // CHECK:STDERR:        · ┃        [ConversionFailure]
+// CHECK:STDERR:        ·                                                      ╰────────────────┤ return
+// CHECK:STDERR:        ·                                                                       │ type
+// CHECK:STDERR:        ·                                                                       │ declared
+// CHECK:STDERR:        ·                                                                       │ here
+// CHECK:STDERR:        ·                                                                       │ [ReturnTypeDeclaredHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn ConvertToBadBaseTuple(p: DeriveFromTuple*) -> (Base,)* { return p; }
@@ -137,13 +149,15 @@ class DeriveFromStruct {
   extend base: {.a: i32, .b: i32};
 }
 
-// CHECK:STDERR:        ╭─┤ fail_derive_from_struct.carbon:[[@LINE+9]]:74
+// CHECK:STDERR:        ╭─┤ fail_derive_from_struct.carbon:[[@LINE+11]]:81
 // CHECK:STDERR: ->     │ ...ToBadBaseStruct(p: DeriveFromStruct*) -> {.a: i32, .b: i32}* { return p; }
-// CHECK:STDERR:        ·                                                                   ━━━━┳━━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        ·                                             ─────────┬─────────          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot implicitly convert expression of type `DeriveFromStruct*` to
 // CHECK:STDERR:        · ┃        `{.a: i32, .b: i32}*`
 // CHECK:STDERR:        · ┃        [ConversionFailure]
+// CHECK:STDERR:        · ╭────────────────────────────────────────────────────╯
+// CHECK:STDERR:        · │ return type declared here [ReturnTypeDeclaredHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn ConvertToBadBaseStruct(p: DeriveFromStruct*) -> {.a: i32, .b: i32}* { return p; }
@@ -179,13 +193,15 @@ class DeriveFromIncomplete {
   extend base: Incomplete;
 }
 
-// CHECK:STDERR:        ╭─┤ fail_derive_from_incomplete.carbon:[[@LINE+9]]:74
+// CHECK:STDERR:        ╭─┤ fail_derive_from_incomplete.carbon:[[@LINE+11]]:81
 // CHECK:STDERR: ->     │ ...ToBadBaseIncomplete(p: DeriveFromIncomplete*) -> Incomplete* { return p; }
-// CHECK:STDERR:        ·                                                                   ━━━━┳━━━━
-// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        ·                                                     ─────┬─────          ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
 // CHECK:STDERR:        · ┃ error: cannot implicitly convert expression of type `DeriveFromIncomplete*` to
 // CHECK:STDERR:        · ┃        `Incomplete*`
 // CHECK:STDERR:        · ┃        [ConversionFailure]
+// CHECK:STDERR:        · ╭────────────────────────────────────────────────────────╯
+// CHECK:STDERR:        · │ return type declared here [ReturnTypeDeclaredHere]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn ConvertToBadBaseIncomplete(p: DeriveFromIncomplete*) -> Incomplete* { return p; }
@@ -201,7 +217,12 @@ class Final {
 }
 
 class DeriveFromFinal {
-  // CHECK:STDERR:        ╭─┤ fail_derive_from_final.carbon:[[@LINE+8]]:16
+  // CHECK:STDERR:        ╭─┤ fail_derive_from_final.carbon:[[@LINE+13]]:16
+  // CHECK:STDERR:        │ class Final {
+  // CHECK:STDERR:        ·       ──┬──
+  // CHECK:STDERR:        ·         ╰──┤ declared without `abstract` or `base` here
+  // CHECK:STDERR:        ·            │ [BaseClassNotInheritable]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   extend base: Final;
   // CHECK:STDERR:        ·                ┳━━━━
   // CHECK:STDERR:        ·                ┗━━┫ error: deriving from final type `Final`; base type must be
@@ -222,7 +243,11 @@ fn AccessMemberWithInvalidBaseFinal_WithMember(p: DeriveFromFinal*) -> i32 {
 }
 
 fn AccessMemberWithInvalidBaseFinal_NoMember(p: DeriveFromFinal*) -> i32 {
-  // CHECK:STDERR:        ╭─┤ fail_derive_from_final.carbon:[[@LINE+7]]:10
+  // CHECK:STDERR:        ╭─┤ fail_derive_from_final.carbon:[[@LINE+11]]:10
+  // CHECK:STDERR:        │ class DeriveFromFinal {
+  // CHECK:STDERR:        ·       ───────┬───────
+  // CHECK:STDERR:        ·              ╰──┤ `DeriveFromFinal` defined here [MemberNameNotFoundScope]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return (*p).b;
   // CHECK:STDERR:        ·          ━━━┳━━
   // CHECK:STDERR:        ·             ┗━━┫ error: member name `b` not found in `DeriveFromFinal`

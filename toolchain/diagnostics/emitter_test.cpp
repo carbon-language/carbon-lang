@@ -127,6 +127,28 @@ TEST_F(EmitterTest, ContextScopesAttachLabelsInnermostFirst) {
   emitter_.Emit(1, TestDiagnostic);
 }
 
+TEST_F(EmitterTest, ScopeLeavesOutLabelAtDiagnosticLocation) {
+  CARBON_DIAGNOSTIC(TestDiagnostic, Error, "simple error");
+  CARBON_DIAGNOSTIC_LABEL(TestInfo, "note");
+  Diagnostics::ContextScope scope(&emitter_, [&](auto& builder) {
+    if (!builder.IsLocatedAt(2)) {
+      builder.Attach(2, TestInfo);
+    }
+  });
+  EXPECT_CALL(
+      consumer_,
+      HandleDiagnostic(IsDiagnostic(
+          Diagnostics::Level::Error,
+          IsDiagnosticMessage(Diagnostics::Kind::TestDiagnostic,
+                              Diagnostics::Level::Error, 1, 1, "simple error"),
+          ElementsAre(IsDiagnosticLabel(1, 2, "note")))));
+  EXPECT_CALL(consumer_, HandleDiagnostic(IsSingleDiagnostic(
+                             Diagnostics::Kind::TestDiagnostic,
+                             Diagnostics::Level::Error, 1, 2, "simple error")));
+  emitter_.Emit(1, TestDiagnostic);
+  emitter_.Emit(2, TestDiagnostic);
+}
+
 TEST_F(EmitterTest, Flush) {
   bool flushed = false;
   auto flush_fn = [&]() { flushed = true; };

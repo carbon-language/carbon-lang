@@ -141,7 +141,9 @@ auto HandleParseNode(Context& context, Parse::ImplDefaultSelfAsId node_id)
   } else {
     CARBON_DIAGNOSTIC(ImplAsOutsideClass, Error,
                       "`impl as` can only be used in a class");
-    context.emitter().Emit(node_id, ImplAsOutsideClass);
+    auto builder = context.emitter().Build(node_id, ImplAsOutsideClass);
+    AttachEnclosingScopeLabel(context, builder);
+    builder.Emit();
     self_inst_id = SemIR::ErrorInst::TypeInstId;
   }
 

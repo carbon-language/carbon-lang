@@ -71,11 +71,12 @@ class C(T: type);
 
 fn F() {
   // This looks for a Destroy witness for an incomplete class type.
-  // CHECK:STDERR:        ╭─┤ fail_destroy_incomplete_class.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_destroy_incomplete_class.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   C({}) as Core.Destroy;
-  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·    ┗━━┫ error: cannot convert type `C({})` into type implementing `Core.Destroy`
-  // CHECK:STDERR:        ·       ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `C({})` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   C({}) as Core.Destroy;
@@ -173,12 +174,12 @@ fn F() {
   // CHECK:STDERR:        ·                ┃        [ImplAccessMemberBeforeSet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_tuple_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_tuple_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Tuple as Core.Destroy;
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `(Element,)` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Core.Destroy`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `(Element,)` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Tuple as Core.Destroy;
@@ -202,18 +203,19 @@ class Class {
 fn F() {
   // TODO: remove ConversionFailureTypeToFacet error, or make it a note.
   // the error, so `D`'s fields aren't checked again.
-  // CHECK:STDERR:        ╭─┤ fail_class_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        ╭─┤ fail_class_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+15]]:3
   // CHECK:STDERR: ->     │   Class as Core.Destroy;
   // CHECK:STDERR:        ·   ━━━━━━━━━━┳━━━━━━━━━━
   // CHECK:STDERR:        ·             ┗━━┫ error: accessing member from impl before it has a defined value
   // CHECK:STDERR:        ·                ┃        [ImplAccessMemberBeforeSet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR:        ╭─┤ fail_class_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_class_destroy_used_before_element_destroy_impl_defined.carbon:[[@LINE+8]]:9
   // CHECK:STDERR: ->     │   Class as Core.Destroy;
-  // CHECK:STDERR:        ·   ━┳━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·    ┗━━┫ error: cannot convert type `Class` into type implementing `Core.Destroy`
-  // CHECK:STDERR:        ·       ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `Class` into type implementing
+  // CHECK:STDERR:        ·            ┃        `Core.Destroy`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   Class as Core.Destroy;

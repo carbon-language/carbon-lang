@@ -62,13 +62,13 @@ impl C as Core.IndexWith(SubscriptType) where .ElementType = ElementType {
 }
 
 let c: C = {};
-// CHECK:STDERR:        ╭─┤ fail_invalid_subscript_type.carbon:[[@LINE+9]]:22
+// CHECK:STDERR:        ╭─┤ fail_invalid_subscript_type.carbon:[[@LINE+9]]:24
 // CHECK:STDERR: ->     │ let x: ElementType = c[0];
-// CHECK:STDERR:        ·                      ┳━━━
-// CHECK:STDERR:        ·                      ┗━━┫ error: cannot access member of interface
-// CHECK:STDERR:        ·                         ┃        `Core.IndexWith(Core.IntLiteral)` in type `C`
-// CHECK:STDERR:        ·                         ┃        that does not implement that interface
-// CHECK:STDERR:        ·                         ┃        [MissingImplInMemberAccess]
+// CHECK:STDERR:        ·                      ┬ ┳
+// CHECK:STDERR:        ·                      │ ┗━━┫ error: type `C` does not implement interface
+// CHECK:STDERR:        ·                      │    ┃        `Core.IndexWith(Core.IntLiteral)`
+// CHECK:STDERR:        ·                      │    ┃        [MissingImplForType]
+// CHECK:STDERR:        ·                      ╰──────┤ indexing an object of type `C` [IndexedObjectType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let x: ElementType = c[0];
@@ -80,13 +80,13 @@ library "[[@TEST_NAME]]";
 class C { }
 
 let c: C = {};
-// CHECK:STDERR:        ╭─┤ fail_index_with_not_implemented.carbon:[[@LINE+9]]:14
+// CHECK:STDERR:        ╭─┤ fail_index_with_not_implemented.carbon:[[@LINE+9]]:16
 // CHECK:STDERR: ->     │ let x: i32 = c[0];
-// CHECK:STDERR:        ·              ┳━━━
-// CHECK:STDERR:        ·              ┗━━┫ error: cannot access member of interface
-// CHECK:STDERR:        ·                 ┃        `Core.IndexWith(Core.IntLiteral)` in type `C` that does
-// CHECK:STDERR:        ·                 ┃        not implement that interface
-// CHECK:STDERR:        ·                 ┃        [MissingImplInMemberAccess]
+// CHECK:STDERR:        ·              ┬ ┳
+// CHECK:STDERR:        ·              │ ┗━━┫ error: type `C` does not implement interface
+// CHECK:STDERR:        ·              │    ┃        `Core.IndexWith(Core.IntLiteral)`
+// CHECK:STDERR:        ·              │    ┃        [MissingImplForType]
+// CHECK:STDERR:        ·              ╰──────┤ indexing an object of type `C` [IndexedObjectType]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let x: i32 = c[0];
@@ -223,8 +223,8 @@ let x: i32 = c[0];
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.67c = out_param_pattern [concrete = constants.%return.param_patt.41c]
 // CHECK:STDOUT:     %return.patt: %pattern_type.67c = return_slot_pattern %return.param_patt, %ElementType.ref [concrete = constants.%return.patt.66a]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %IndexWith.facet: %IndexWith.type.1a7 = facet_value @C.as.IndexWith.impl.%C.ref, (constants.%IndexWith.impl_witness.391) [concrete = constants.%IndexWith.facet.ee4]
-// CHECK:STDOUT:     %.loc9_58.1: %IndexWith.type.1a7 = converted @C.as.IndexWith.impl.%C.ref, %IndexWith.facet [concrete = constants.%IndexWith.facet.ee4]
+// CHECK:STDOUT:     %IndexWith.facet: %IndexWith.type.1a7 = facet_value constants.%C, (constants.%IndexWith.impl_witness.391) [concrete = constants.%IndexWith.facet.ee4]
+// CHECK:STDOUT:     %.loc9_58.1: %IndexWith.type.1a7 = converted constants.%C, %IndexWith.facet [concrete = constants.%IndexWith.facet.ee4]
 // CHECK:STDOUT:     %impl.elem0: type = impl_witness_access constants.%IndexWith.impl_witness.391, element0 [concrete = constants.%ElementType]
 // CHECK:STDOUT:     %ElementType.ref: type = name_ref ElementType, %impl.elem0 [concrete = constants.%ElementType]
 // CHECK:STDOUT:     %.loc9_58.2: Core.Form = init_form %ElementType.ref [concrete = constants.%.4d0]
@@ -638,8 +638,8 @@ let x: i32 = c[0];
 // CHECK:STDOUT:     %return.param_patt: %pattern_type.67c = out_param_pattern [concrete = constants.%return.param_patt.41c]
 // CHECK:STDOUT:     %return.patt: %pattern_type.67c = return_slot_pattern %return.param_patt, %ElementType.ref [concrete = constants.%return.patt.66a]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %IndexWith.facet: %IndexWith.type.1a7 = facet_value @C.as.IndexWith.impl.%C.ref, (constants.%IndexWith.impl_witness.391) [concrete = constants.%IndexWith.facet.ee4]
-// CHECK:STDOUT:     %.loc9_58.1: %IndexWith.type.1a7 = converted @C.as.IndexWith.impl.%C.ref, %IndexWith.facet [concrete = constants.%IndexWith.facet.ee4]
+// CHECK:STDOUT:     %IndexWith.facet: %IndexWith.type.1a7 = facet_value constants.%C, (constants.%IndexWith.impl_witness.391) [concrete = constants.%IndexWith.facet.ee4]
+// CHECK:STDOUT:     %.loc9_58.1: %IndexWith.type.1a7 = converted constants.%C, %IndexWith.facet [concrete = constants.%IndexWith.facet.ee4]
 // CHECK:STDOUT:     %impl.elem0: type = impl_witness_access constants.%IndexWith.impl_witness.391, element0 [concrete = constants.%ElementType]
 // CHECK:STDOUT:     %ElementType.ref: type = name_ref ElementType, %impl.elem0 [concrete = constants.%ElementType]
 // CHECK:STDOUT:     %.loc9_58.2: Core.Form = init_form %ElementType.ref [concrete = constants.%.4d0]

@@ -143,11 +143,16 @@ library "[[@TEST_NAME]]";
 base class C { }
 
 fn G(p: partial C*) -> C* {
-  // CHECK:STDERR:        ╭─┤ fail_convert_to_nonpartial.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR:        ╭─┤ fail_convert_to_nonpartial.carbon:[[@LINE+12]]:10
+  // CHECK:STDERR:        │ fn G(p: partial C*) -> C* {
+  // CHECK:STDERR:        ·                        ─┬
+  // CHECK:STDERR:        ·                         ╰──┤ return type declared here [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return p;
-  // CHECK:STDERR:        ·   ━┳━━━━━━━
-  // CHECK:STDERR:        ·    ┗━━┫ error: cannot implicitly convert expression of type `partial C*` to `C*`
-  // CHECK:STDERR:        ·       ┃        [ConversionFailure]
+  // CHECK:STDERR:        ·          ┳
+  // CHECK:STDERR:        ·          ┗━━┫ error: cannot implicitly convert expression of type `partial C*`
+  // CHECK:STDERR:        ·             ┃        to `C*`
+  // CHECK:STDERR:        ·             ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;

@@ -117,18 +117,18 @@ class C(T: Y(B({}))) {}
 // (through a symbolic witness on `.Self`) doesn't look on the
 // `where_stack` for rewrites into `.Self`.
 //
-// CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_interface_specific.carbon:[[@LINE+14]]:39
+// CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_interface_specific.carbon:[[@LINE+14]]:41
 // CHECK:STDERR:        │ class C(T: Y(B({}))) {}
 // CHECK:STDERR:        ·         ─────┬─────
 // CHECK:STDERR:        ·              ╰──┤ initializing generic parameter `T` declared here
 // CHECK:STDERR:        ·                 │ [InitializingGenericParam]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ impl () as Z where .Z1 = {} and .Z2 = C(.Self) {}
-// CHECK:STDERR:        ·                                       ┳━━━━━━━
-// CHECK:STDERR:        ·                                       ┗━━┫ error: cannot convert type `.Self`
-// CHECK:STDERR:        ·                                          ┃        that implements `Z` into type
-// CHECK:STDERR:        ·                                          ┃        implementing `Y(B({}))`
-// CHECK:STDERR:        ·                                          ┃        [ConversionFailureFacetToFacet]
+// CHECK:STDERR:        ·                                         ┳━━━━
+// CHECK:STDERR:        ·                                         ┗━━┫ error: cannot convert type `.Self`
+// CHECK:STDERR:        ·                                            ┃        that implements `Z` into
+// CHECK:STDERR:        ·                                            ┃        type implementing `Y(B({}))`
+// CHECK:STDERR:        ·                                            ┃        [ConversionFailureFacetToFacet]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl () as Z where .Z1 = {} and .Z2 = C(.Self) {}
@@ -191,17 +191,18 @@ class C(T: Y(B({}))) {}
 // We form the RHS of Z1 before we see the value for Z2. That means that
 // `C` requires `.Z2 == {}` before we know a value for Z2.
 //
-// CHECK:STDERR:        ╭─┤ fail_early_rewrite_query_indirectly_in_interface_specific_out_of_order.carbon:[[@LINE+13]]:26
+// CHECK:STDERR:        ╭─┤ fail_early_rewrite_query_indirectly_in_interface_specific_out_of_order.carbon:[[@LINE+14]]:28
 // CHECK:STDERR:        │ class C(T: Y(B({}))) {}
 // CHECK:STDERR:        ·         ─────┬─────
 // CHECK:STDERR:        ·              ╰──┤ initializing generic parameter `T` declared here
 // CHECK:STDERR:        ·                 │ [InitializingGenericParam]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ impl () as Z where .Z1 = C(.Self) and .Z2 = {} {}
-// CHECK:STDERR:        ·                          ┳━━━━━━━
-// CHECK:STDERR:        ·                          ┗━━┫ error: cannot convert type `.Self` that implements
-// CHECK:STDERR:        ·                             ┃        `Z` into type implementing `Y(B({}))`
-// CHECK:STDERR:        ·                             ┃        [ConversionFailureFacetToFacet]
+// CHECK:STDERR:        ·                            ┳━━━━
+// CHECK:STDERR:        ·                            ┗━━┫ error: cannot convert type `.Self` that
+// CHECK:STDERR:        ·                               ┃        implements `Z` into type implementing
+// CHECK:STDERR:        ·                               ┃        `Y(B({}))`
+// CHECK:STDERR:        ·                               ┃        [ConversionFailureFacetToFacet]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl () as Z where .Z1 = C(.Self) and .Z2 = {} {}
@@ -221,12 +222,12 @@ impl () as Z where .Z1 = {} and .Z2 = .Self.(Y.Y1) {}
 fn F() {
   // TODO: This requires the impl to have determined that .Z2 = {}.
   //
-  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_where.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_where.carbon:[[@LINE+8]]:6
   // CHECK:STDERR: ->     │   () as (Z where .Z1 = {} and .Z2 = {});
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `()` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = {}`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `()` into type implementing
+  // CHECK:STDERR:        ·         ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = {}`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as (Z where .Z1 = {} and .Z2 = {});
@@ -255,12 +256,12 @@ impl {} as Z where .Z2 = () and .Z1 = () {}
 impl () as Z where .Z1 = {} and .Z2 = .Self.(Y.Y1) {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_where_with_constant_id_ordering.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_where_with_constant_id_ordering.carbon:[[@LINE+8]]:6
   // CHECK:STDERR: ->     │   () as (Z where .Z1 = {} and .Z2 = {});
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `()` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Z where .(Z.Z2) = {} and .(Z.Z1) = {}`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `()` into type implementing
+  // CHECK:STDERR:        ·         ┃        `Z where .(Z.Z2) = {} and .(Z.Z1) = {}`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as (Z where .Z1 = {} and .Z2 = {});
@@ -282,12 +283,12 @@ impl forall [T: Z] T as Y where .Y1 = T.Z2 {}
 impl () as Z where .Z1 = .Self.(Y.Y1) and .Z2 = {} {}
 
 fn F() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_where_out_of_order.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_indirectly_in_where_out_of_order.carbon:[[@LINE+8]]:6
   // CHECK:STDERR: ->     │   () as (Z where .Z1 = {} and .Z2 = {});
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `()` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = {}`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `()` into type implementing
+  // CHECK:STDERR:        ·         ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = {}`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as (Z where .Z1 = {} and .Z2 = {});
@@ -312,12 +313,12 @@ fn F() {
   // when `.Self` is being converted to `Y`. We end up with a symbolic
   // witness for `() as Y` in the witness table for `.Z2` but a  final
   // witness from the `T as Y` impl above in the facet type here.
-  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_in_deduce.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_early_rewrite_query_in_deduce.carbon:[[@LINE+8]]:6
   // CHECK:STDERR: ->     │   () as (Z where .Z1 = {} and .Z2 = C(.Self));
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `()` into type implementing
-  // CHECK:STDERR:        ·      ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = C(.Self as Y)`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·      ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+  // CHECK:STDERR:        ·      ┗━━┫ error: cannot convert type `()` into type implementing
+  // CHECK:STDERR:        ·         ┃        `Z where .(Z.Z1) = {} and .(Z.Z2) = C(.Self as Y)`
+  // CHECK:STDERR:        ·         ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   () as (Z where .Z1 = {} and .Z2 = C(.Self));
@@ -458,19 +459,19 @@ impl forall [U: X] (U,) as X {}
 // implies that `.Self impls X` and we don't need to check for the
 // constraints until the end of the impl definition, when we can replace
 // `.Self` with `(U,)` and thus find the impls we need.
-// CHECK:STDERR:        ╭─┤ fail_todo_period_self_loses_interior_type_u_impls_x.carbon:[[@LINE+15]]:46
+// CHECK:STDERR:        ╭─┤ fail_todo_period_self_loses_interior_type_u_impls_x.carbon:[[@LINE+15]]:48
 // CHECK:STDERR:        │ interface Y(T: X) {}
 // CHECK:STDERR:        ·             ──┬─
 // CHECK:STDERR:        ·               ╰──┤ initializing generic parameter `T` declared here
 // CHECK:STDERR:        ·                  │ [InitializingGenericParam]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ impl forall [U: X] (U,) as Z where .Z1 impls Y(.Self) {}
-// CHECK:STDERR:        ·                                              ┳━━━━━━━
-// CHECK:STDERR:        ·                                              ┗━━┫ error: cannot convert type
-// CHECK:STDERR:        ·                                                 ┃        `.Self` that implements
-// CHECK:STDERR:        ·                                                 ┃        `Z` into type
-// CHECK:STDERR:        ·                                                 ┃        implementing `X`
-// CHECK:STDERR:        ·                                                 ┃        [ConversionFailureFacetToFacet]
+// CHECK:STDERR:        ·                                                ┳━━━━
+// CHECK:STDERR:        ·                                                ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                   ┃        `.Self` that
+// CHECK:STDERR:        ·                                                   ┃        implements `Z` into
+// CHECK:STDERR:        ·                                                   ┃        type implementing `X`
+// CHECK:STDERR:        ·                                                   ┃        [ConversionFailureFacetToFacet]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 impl forall [U: X] (U,) as Z where .Z1 impls Y(.Self) {}

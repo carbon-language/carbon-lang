@@ -158,12 +158,12 @@ class C {}
 impl C as J {}
 
 fn DoesNotImplI() {
-  // CHECK:STDERR:        ╭─┤ fail_enforce_impls_constraint.carbon:[[@LINE+14]]:3
+  // CHECK:STDERR:        ╭─┤ fail_enforce_impls_constraint.carbon:[[@LINE+14]]:9
   // CHECK:STDERR: ->     │   Impls(C);
-  // CHECK:STDERR:        ·   ┳━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot convert type `C` into type implementing
-  // CHECK:STDERR:        ·      ┃        `J where .Self impls I`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·         ┳
+  // CHECK:STDERR:        ·         ┗━━┫ error: cannot convert type `C` into type implementing
+  // CHECK:STDERR:        ·            ┃        `J where .Self impls I`
+  // CHECK:STDERR:        ·            ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR:        ├─┤ state_constraints.carbon
   // CHECK:STDERR:        │ fn Impls(generic V: J where .Self impls I);
@@ -190,7 +190,7 @@ fn EmptyStruct(unused generic Y: J where .Self == {}) {}
 // now there is no support for `==` constraints so it rejects it as an
 // "other currently unsupported constraint."
 fn NotEmptyStruct() {
-  // CHECK:STDERR:        ╭─┤ fail_todo_enforce_equality_constraint.carbon:[[@LINE+13]]:3
+  // CHECK:STDERR:        ╭─┤ fail_todo_enforce_equality_constraint.carbon:[[@LINE+14]]:15
   // CHECK:STDERR:        │ fn EmptyStruct(unused generic Y: J where .Self == {}) {}
   // CHECK:STDERR:        ·                               ┬─────────────────────
   // CHECK:STDERR:        ·                               ╰──┤ initializing generic parameter `Y` declared
@@ -198,9 +198,10 @@ fn NotEmptyStruct() {
   // CHECK:STDERR:        ·                                  │ [InitializingGenericParam]
   // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   EmptyStruct(C);
-  // CHECK:STDERR:        ·   ━━━━━━━┳━━━━━━
-  // CHECK:STDERR:        ·          ┗━━┫ error: cannot convert type `C` into type implementing `J where...`
-  // CHECK:STDERR:        ·             ┃        [ConversionFailureTypeToFacet]
+  // CHECK:STDERR:        ·               ┳
+  // CHECK:STDERR:        ·               ┗━━┫ error: cannot convert type `C` into type implementing
+  // CHECK:STDERR:        ·                  ┃        `J where...`
+  // CHECK:STDERR:        ·                  ┃        [ConversionFailureTypeToFacet]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   EmptyStruct(C);

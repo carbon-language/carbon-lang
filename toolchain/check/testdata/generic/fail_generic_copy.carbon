@@ -15,7 +15,11 @@
 library "[[@TEST_NAME]]";
 
 fn F[T: type](x: T) -> T {
-  // CHECK:STDERR:        ╭─┤ fail_return.carbon:[[@LINE+6]]:10
+  // CHECK:STDERR:        ╭─┤ fail_return.carbon:[[@LINE+10]]:10
+  // CHECK:STDERR:        │ fn F[T: type](x: T) -> T {
+  // CHECK:STDERR:        ·                        ┬
+  // CHECK:STDERR:        ·                        ╰──┤ return type declared here [ReturnTypeDeclaredHere]
+  // CHECK:STDERR:        ┆
   // CHECK:STDERR: ->     │   return x;
   // CHECK:STDERR:        ·          ┳
   // CHECK:STDERR:        ·          ┗━━┫ error: cannot copy value of type `T` [CopyOfUncopyableType]
@@ -29,11 +33,12 @@ fn F[T: type](x: T) -> T {
 library "[[@TEST_NAME]]";
 
 fn F[T: Core.Destroy](x: T) {
-  // CHECK:STDERR:        ╭─┤ fail_var.carbon:[[@LINE+7]]:21
+  // CHECK:STDERR:        ╭─┤ fail_var.carbon:[[@LINE+8]]:21
   // CHECK:STDERR: ->     │   var unused y: T = x;
-  // CHECK:STDERR:        ·                     ┳
-  // CHECK:STDERR:        ·                     ┗━━┫ error: cannot copy value of type `T`
-  // CHECK:STDERR:        ·                        ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·   ───────┬───────   ┳
+  // CHECK:STDERR:        ·          │          ┗━━┫ error: cannot copy value of type `T`
+  // CHECK:STDERR:        ·          │             ┃        [CopyOfUncopyableType]
+  // CHECK:STDERR:        ·          ╰───────────────┤ initializing this variable [InPatternInit]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused y: T = x;

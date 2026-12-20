@@ -37,12 +37,14 @@ impl {.b: ()} as NonInstance2 {
 }
 
 fn NonInstanceCall2(n: {.b: ()}) {
-  // CHECK:STDERR:        ╭─┤ fail_non-instance.carbon:[[@LINE+8]]:3
+  // CHECK:STDERR:        ╭─┤ fail_non-instance.carbon:[[@LINE+10]]:3
   // CHECK:STDERR: ->     │   n.(NonInstance2.F2)();
-  // CHECK:STDERR:        ·   ┳━━━━━━━━━━━━━━━━━━
-  // CHECK:STDERR:        ·   ┗━━┫ error: cannot implicitly convert non-type value of type `{.b: ()}` into
-  // CHECK:STDERR:        ·      ┃        type implementing `NonInstance2`
-  // CHECK:STDERR:        ·      ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·   ┳ ┬────────────────
+  // CHECK:STDERR:        ·   ┗━━━━┫ error: cannot implicitly convert non-type value of type `{.b: ()}` into
+  // CHECK:STDERR:        ·     │  ┃        type implementing `NonInstance2`
+  // CHECK:STDERR:        ·     │  ┃        [ConversionFailureNonTypeToFacet]
+  // CHECK:STDERR:        ·     ╰────┤ in order to access the member of its impl of `NonInstance2`
+  // CHECK:STDERR:        ·          │ [AccessingMemberOfImpl]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   n.(NonInstance2.F2)();

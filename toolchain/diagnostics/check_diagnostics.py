@@ -25,7 +25,7 @@ what the registry does for kinds. `label` below stands for either:
 
 Being attached does not imply being covered, which is why both are checked: a
 label attached only on a branch no test takes is referenced by the code and
-drawn by nothing.
+reached by no test.
 """
 
 __copyright__ = """
@@ -52,15 +52,17 @@ IGNORED = set(["TestDiagnostic"])
 # output and testdata can match on, so both are checked here.
 LABEL_DECL_RE = r"CARBON_DIAGNOSTIC_(?:LABEL|LOCATION_INFO)\(\s*(\w+),"
 
-# Labels that no file_test exercises. This is `coverage_test`'s UntestedKinds
-# for labels, and entries are checked for being genuinely uncovered so that one
-# that gains a test has to be removed from here.
+# Labels that no file_test output shows. This is `coverage_test`'s
+# UntestedKinds for labels, and entries are checked for being genuinely
+# uncovered so that one that gains a test has to be removed from here.
 UNCOVERED_LABELS = {
     # These exist only for unit tests, which write no testdata.
     "TestInfo",
     "TestLabel",
-    # A label with no text, so no row of output names it.
+    # Labels with no text. Tests reach them, but no row of output names them,
+    # so their coverage can't be checked.
     "CppInteropNoteRange",
+    "RequireImplsExtendHere",
     # TODO: This is currently hard to test because it requires building and
     # importing a module, which attempts to create additional files with
     # unpredictable names in the module cache, which bazel doesn't permit.

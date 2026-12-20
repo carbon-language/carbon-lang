@@ -26,16 +26,17 @@ library "[[@TEST_NAME]]";
 import Cpp library "header.h";
 
 fn TemplateType[T: type]() -> ();
-// CHECK:STDERR:        ╭─┤ fail_stringify.carbon:[[@LINE+12]]:1
+// CHECK:STDERR:        ╭─┤ fail_stringify.carbon:[[@LINE+13]]:31
 // CHECK:STDERR:        │ fn TemplateType[T: type]() -> ();
-// CHECK:STDERR:        · ────────────────┬────────────────
-// CHECK:STDERR:        ·                 ╰──┤ previously declared with return type `()`
-// CHECK:STDERR:        ·                    │ [FunctionRedeclReturnTypePrevious]
+// CHECK:STDERR:        ·                               ─┬
+// CHECK:STDERR:        ·                                ╰──┤ previously declared with return type `()`
+// CHECK:STDERR:        ·                                   │ [FunctionRedeclReturnTypePrevious]
 // CHECK:STDERR:        ┆
 // CHECK:STDERR: ->     │ fn TemplateType[T: type]() -> Cpp.S(T);
-// CHECK:STDERR:        · ━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-// CHECK:STDERR:        ·     ┗━━┫ error: function redeclaration differs because return type is `Cpp.S(T)`
-// CHECK:STDERR:        ·        ┃        [FunctionRedeclReturnTypeDiffers]
+// CHECK:STDERR:        ·                               ┳━━━━━━━
+// CHECK:STDERR:        ·                               ┗━━┫ error: function redeclaration differs because
+// CHECK:STDERR:        ·                                  ┃        return type is `Cpp.S(T)`
+// CHECK:STDERR:        ·                                  ┃        [FunctionRedeclReturnTypeDiffers]
 // CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn TemplateType[T: type]() -> Cpp.S(T);
