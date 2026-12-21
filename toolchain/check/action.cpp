@@ -18,7 +18,7 @@
 
 namespace Carbon::Check {
 
-static auto OperandDependenceInSpecific(Context& context,
+static auto OperandDependenceInSpecific(const SemIR::File& sem_ir,
                                         SemIR::SpecificId /*specific_id*/,
                                         SemIR::ConstantId const_id)
     -> SemIR::ConstantDependence {
@@ -27,139 +27,131 @@ static auto OperandDependenceInSpecific(Context& context,
   if (!const_id.is_symbolic()) {
     return SemIR::ConstantDependence::None;
   }
-  return context.constant_values().GetSymbolicConstant(const_id).dependence;
+  return sem_ir.constant_values().GetSymbolicConstant(const_id).dependence;
 }
 
-static auto OperandDependenceInSpecific(Context& context,
+static auto OperandDependenceInSpecific(const SemIR::File& sem_ir,
                                         SemIR::SpecificId specific_id,
                                         SemIR::TypeId type_id)
     -> SemIR::ConstantDependence {
   // A type operand makes the instruction dependent if it is a
   // template-dependent type.
-  return OperandDependenceInSpecific(context, specific_id,
-                                     context.types().GetConstantId(type_id));
+  return OperandDependenceInSpecific(sem_ir, specific_id,
+                                     sem_ir.types().GetConstantId(type_id));
 }
 
-auto OperandDependence(Context& context, SemIR::TypeId type_id)
+auto OperandDependence(const SemIR::File& sem_ir, SemIR::TypeId type_id)
     -> SemIR::ConstantDependence {
-  return OperandDependenceInSpecific(context, SemIR::SpecificId::None, type_id);
+  return OperandDependenceInSpecific(sem_ir, SemIR::SpecificId::None, type_id);
 }
 
-static auto OperandDependenceInSpecific(Context& context,
+static auto OperandDependenceInSpecific(const SemIR::File& sem_ir,
                                         SemIR::SpecificId specific_id,
                                         SemIR::InstId inst_id)
     -> SemIR::ConstantDependence {
   // An instruction operand makes the instruction dependent if its type or
   // constant value is dependent.
   return std::max(
-      OperandDependenceInSpecific(context, specific_id,
-                                  context.insts().Get(inst_id).type_id()),
-      OperandDependenceInSpecific(context, specific_id,
-                                  context.constant_values().Get(inst_id)));
+      OperandDependenceInSpecific(sem_ir, specific_id,
+                                  sem_ir.insts().Get(inst_id).type_id()),
+      OperandDependenceInSpecific(sem_ir, specific_id,
+                                  sem_ir.constant_values().Get(inst_id)));
 }
 
-auto OperandDependence(Context& context, SemIR::InstId inst_id)
+auto OperandDependence(const SemIR::File& sem_ir, SemIR::InstId inst_id)
     -> SemIR::ConstantDependence {
-  return OperandDependenceInSpecific(context, SemIR::SpecificId::None, inst_id);
+  return OperandDependenceInSpecific(sem_ir, SemIR::SpecificId::None, inst_id);
 }
 
-static auto OperandDependenceInSpecific(Context& context,
+static auto OperandDependenceInSpecific(const SemIR::File& sem_ir,
                                         SemIR::SpecificId specific_id,
                                         SemIR::MetaInstId inst_id)
     -> SemIR::ConstantDependence {
+  if (!inst_id.has_value()) {
+    return SemIR::ConstantDependence::None;
+  }
+
   // A meta-instruction operand makes the instruction dependent if its type or
   // constant value is dependent in this specific.
   return std::max(
       OperandDependenceInSpecific(
-          context, specific_id,
-          GetTypeOfInstInSpecific(context.sem_ir(), specific_id, inst_id)),
-      OperandDependenceInSpecific(context, specific_id,
-                                  SemIR::GetConstantValueInSpecific(
-                                      context.sem_ir(), specific_id, inst_id)));
+          sem_ir, specific_id,
+          GetTypeOfInstInSpecific(sem_ir, specific_id, inst_id)),
+      OperandDependenceInSpecific(
+          sem_ir, specific_id,
+          SemIR::GetConstantValueInSpecific(sem_ir, specific_id, inst_id)));
 }
 
-auto OperandDependence(Context& context, SemIR::MetaInstId inst_id)
+auto OperandDependence(const SemIR::File& sem_ir, SemIR::MetaInstId inst_id)
     -> SemIR::ConstantDependence {
-  return OperandDependenceInSpecific(context, SemIR::SpecificId::None, inst_id);
+  return OperandDependenceInSpecific(sem_ir, SemIR::SpecificId::None, inst_id);
 }
 
-static auto OperandDependenceInSpecific(Context& context,
+static auto OperandDependenceInSpecific(const SemIR::File& sem_ir,
                                         SemIR::SpecificId specific_id,
                                         SemIR::TypeInstId inst_id)
     -> SemIR::ConstantDependence {
   // An instruction operand makes the instruction dependent if its type or
   // constant value is dependent. TypeInstId has type `TypeType` which is
   // concrete, so we only need to look at the constant value.
-  return OperandDependenceInSpecific(context, specific_id,
-                                     context.constant_values().Get(inst_id));
+  return OperandDependenceInSpecific(sem_ir, specific_id,
+                                     sem_ir.constant_values().Get(inst_id));
 }
 
-auto OperandDependence(Context& context, SemIR::TypeInstId inst_id)
+auto OperandDependence(const SemIR::File& sem_ir, SemIR::TypeInstId inst_id)
     -> SemIR::ConstantDependence {
-  return OperandDependenceInSpecific(context, SemIR::SpecificId::None, inst_id);
+  return OperandDependenceInSpecific(sem_ir, SemIR::SpecificId::None, inst_id);
 }
 
 template <typename IdT>
   requires SemIR::Internal::IsIdKindType<IdT> &&
            SameAsOneOf<IdT, SemIR::IdAndKind::NoneType, SemIR::AbsoluteInstId,
                        SemIR::BoolValue, SemIR::CallParamIndex,
-                       SemIR::ClangDeclId, SemIR::ElementIndex, SemIR::NameId>
-static auto OperandDependenceInSpecific(Context& /*context*/,
+                       SemIR::ClangDeclId, SemIR::ConversionTargetKind,
+                       SemIR::ElementIndex, SemIR::NameId>
+static auto OperandDependenceInSpecific(const SemIR::File& /*sem_ir*/,
                                         SemIR::SpecificId /*specific_id*/,
                                         IdT /*id*/)
     -> SemIR::ConstantDependence {
   return SemIR::ConstantDependence::None;
 }
 
-template <typename BundleT>
-static auto OperandDependenceInSpecific(Context& context,
-                                        SemIR::SpecificId specific_id,
-                                        SemIR::BundleId<BundleT> bundle_id)
-    -> SemIR::ConstantDependence {
-  return std::apply(
-      [&](auto... ids) {
-        return std::max(
-            {OperandDependenceInSpecific(context, specific_id, ids)...});
-      },
-      context.bundles().GetAsTuple(bundle_id));
-}
-
-static auto OperandDependenceInSpecific(Context& context,
+static auto OperandDependenceInSpecific(const SemIR::File& sem_ir,
                                         SemIR::SpecificId specific_id,
                                         SemIR::InstBlockId inst_block_id)
     -> SemIR::ConstantDependence {
   auto result = SemIR::ConstantDependence::None;
-  for (auto arg_id : context.inst_blocks().Get(inst_block_id)) {
-    result = std::max(
-        result, OperandDependenceInSpecific(context, specific_id, arg_id));
+  for (auto arg_id : sem_ir.inst_blocks().Get(inst_block_id)) {
+    result = std::max(result,
+                      OperandDependenceInSpecific(sem_ir, specific_id, arg_id));
   }
   return result;
 }
 
-static auto OperandDependenceInSpecific(Context& context,
+static auto OperandDependenceInSpecific(const SemIR::File& sem_ir,
                                         SemIR::SpecificId specific_id,
                                         SemIR::MetaInstBlockId inst_block_id)
     -> SemIR::ConstantDependence {
   auto result = SemIR::ConstantDependence::None;
-  for (auto arg_id : context.inst_blocks().Get(inst_block_id)) {
+  for (auto arg_id : sem_ir.inst_blocks().Get(inst_block_id)) {
     result =
         std::max(result, OperandDependenceInSpecific(
-                             context, specific_id, SemIR::MetaInstId(arg_id)));
+                             sem_ir, specific_id, SemIR::MetaInstId(arg_id)));
   }
   return result;
 }
 
-static auto OperandDependenceInSpecific(Context& context,
+static auto OperandDependenceInSpecific(const SemIR::File& sem_ir,
                                         SemIR::SpecificId specific_id,
                                         SemIR::SpecificId inner_specific_id)
     -> SemIR::ConstantDependence {
-  auto specific = context.specifics().Get(inner_specific_id);
-  return OperandDependenceInSpecific(context, specific_id, specific.args_id);
+  auto specific = sem_ir.specifics().Get(inner_specific_id);
+  return OperandDependenceInSpecific(sem_ir, specific_id, specific.args_id);
 }
 
 template <typename IdT>
   requires SemIR::Internal::IsIdKindType<IdT>
-static auto OperandDependenceInSpecific(Context& /*context*/,
+static auto OperandDependenceInSpecific(const SemIR::File& /*sem_ir*/,
                                         SemIR::SpecificId /*specific_id*/,
                                         IdT /*id*/)
     -> SemIR::ConstantDependence {
@@ -167,12 +159,25 @@ static auto OperandDependenceInSpecific(Context& /*context*/,
   CARBON_FATAL("Unexpected argument kind for action: {}", IdT::Label);
 }
 
-static auto OperandDependenceInSpecific(Context& context,
+template <typename BundleT>
+static auto OperandDependenceInSpecific(const SemIR::File& sem_ir,
+                                        SemIR::SpecificId specific_id,
+                                        SemIR::BundleId<BundleT> bundle_id)
+    -> SemIR::ConstantDependence {
+  return std::apply(
+      [&](auto... ids) {
+        return std::max(
+            {OperandDependenceInSpecific(sem_ir, specific_id, ids)...});
+      },
+      sem_ir.bundles().GetAsTuple(bundle_id));
+}
+
+static auto OperandDependenceInSpecific(const SemIR::File& sem_ir,
                                         SemIR::SpecificId specific_id,
                                         SemIR::IdAndKind arg)
     -> SemIR::ConstantDependence {
   return arg.Dispatch<SemIR::ConstantDependence>([&](auto id) {
-    return OperandDependenceInSpecific(context, specific_id, id);
+    return OperandDependenceInSpecific(sem_ir, specific_id, id);
   });
 }
 
@@ -203,13 +208,13 @@ auto ActionIsPerformable(Context& context, SemIR::Inst action_inst,
     }
   }
 
-  return OperandDependenceInSpecific(context, specific_id,
+  return OperandDependenceInSpecific(context.sem_ir(), specific_id,
                                      action_inst.type_id()) <
              SemIR::ConstantDependence::Template &&
-         OperandDependenceInSpecific(context, specific_id,
+         OperandDependenceInSpecific(context.sem_ir(), specific_id,
                                      action_inst.arg0_and_kind()) <
              SemIR::ConstantDependence::Template &&
-         OperandDependenceInSpecific(context, specific_id,
+         OperandDependenceInSpecific(context.sem_ir(), specific_id,
                                      action_inst.arg1_and_kind()) <
              SemIR::ConstantDependence::Template;
 }
@@ -242,6 +247,10 @@ static auto RefineTypedOperand(Context& /*context*/, SemIR::LocId /*loc_id*/,
 
 static auto RefineTypedOperand(Context& context, SemIR::LocId /*loc_id*/,
                                SemIR::MetaInstId inst_id) -> SemIR::MetaInstId {
+  if (!inst_id.has_value()) {
+    return SemIR::InstId::None;
+  }
+
   // TODO: Can we delete this check?
   if (context.insts().Is<SemIR::SpliceInst>(inst_id)) {
     // The argument will evaluate to the spliced instruction, which is already
@@ -474,6 +483,12 @@ auto Internal::BeginPerformDelayedAction(Context& context) -> void {
   // this changes, we should push a region too.
   context.inst_block_stack().Push();
   context.pattern_block_stack().Push();
+
+  // The action is being performed within a specific, so the instructions it
+  // creates belong to that specific, not to whatever generic we might be in the
+  // middle of checking. Track them in a separate generic region, which
+  // `EndPerformDelayedAction` discards, leaving them unattached.
+  StartGenericDecl(context);
 }
 
 auto Internal::EndPerformDelayedAction(Context& context,
@@ -487,27 +502,32 @@ auto Internal::EndPerformDelayedAction(Context& context,
       (pattern_contents == llvm::ArrayRef(result_id) && contents.empty())) {
     context.inst_block_stack().PopAndDiscard();
     context.pattern_block_stack().PopAndDiscard();
-    return result_id;
+  } else {
+    // Otherwise, create a splice_block to represent the sequence of
+    // instructions created by the action.
+    auto block_id = SemIR::InstBlockId::None;
+    if (pattern_contents.empty()) {
+      block_id = context.inst_block_stack().Pop();
+      context.pattern_block_stack().PopAndDiscard();
+    } else {
+      // TODO: pattern insts can depend on non-pattern insts, so we'll probably
+      // eventually need to support actions that produce both.
+      CARBON_CHECK(contents.empty());
+      block_id = context.pattern_block_stack().Pop();
+      context.inst_block_stack().PopAndDiscard();
+    }
+    auto result = context.insts().GetWithLocId(result_id);
+    result_id =
+        AddInstInNoBlock(context, result.loc_id,
+                         SemIR::SpliceBlock{.type_id = result.inst.type_id(),
+                                            .block_id = block_id,
+                                            .result_id = result_id});
   }
 
-  // Otherwise, create a splice_block to represent the sequence of instructions
-  // created by the action.
-  auto block_id = SemIR::InstBlockId::None;
-  if (pattern_contents.empty()) {
-    block_id = context.inst_block_stack().Pop();
-    context.pattern_block_stack().PopAndDiscard();
-  } else {
-    // TODO: pattern insts can depend on non-pattern insts, so we'll probably
-    // eventually need to support actions that produce both.
-    CARBON_CHECK(contents.empty());
-    block_id = context.pattern_block_stack().Pop();
-    context.inst_block_stack().PopAndDiscard();
-  }
-  auto result = context.insts().GetWithLocId(result_id);
-  return AddInstInNoBlock(context, result.loc_id,
-                          SemIR::SpliceBlock{.type_id = result.inst.type_id(),
-                                             .block_id = block_id,
-                                             .result_id = result_id});
+  // Discard the generic region pushed by `BeginPerformDelayedAction`. This is
+  // done last so that the `splice_block` above is also left unattached.
+  DiscardGenericDecl(context);
+  return result_id;
 }
 
 }  // namespace Carbon::Check

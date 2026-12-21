@@ -76,11 +76,13 @@ void f2() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
+// CHECK:STDOUT: %struct.S = type { i32 }
+// CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN2t24funcEv = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: $_ZN2t3IiE1iE = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: @a = external global [10 x i8], align 1
+// CHECK:STDOUT: @a = external global [10 x %struct.S], align 1
 // CHECK:STDOUT: @b = dso_local global ptr @a, align 8
 // CHECK:STDOUT: @_ZN2t3IiE1iE = linkonce_odr dso_local global i32 0, comdat, align 4
 // CHECK:STDOUT: @_ZTV2t1 = dso_local constant { [3 x ptr] } { [3 x ptr] [ptr null, ptr @_ZTI2t1, ptr @_ZN2t12f1Ev] }, align 8
@@ -105,8 +107,8 @@ void f2() {
 // CHECK:STDOUT:   ret i32 %0
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
-// CHECK:STDOUT: define linkonce_odr dso_local void @_ZN2t24funcEv(ptr noundef nonnull align 1 dereferenceable(1) %this) #0 comdat align 2 {
+// CHECK:STDOUT: ; Function Attrs: likely_module_local mustprogress nounwind uwtable
+// CHECK:STDOUT: define linkonce_odr dso_local void @_ZN2t24funcEv(ptr noundef nonnull align 1 dereferenceable(1) %this) #1 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !9
@@ -125,10 +127,11 @@ void f2() {
 // CHECK:STDOUT: uselistorder ptr @a, { 1, 0 }
 // CHECK:STDOUT:
 // CHECK:STDOUT: attributes #0 = { mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #1 = { likely_module_local mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!16}
-// CHECK:STDOUT: !llvm.module.flags = !{!17, !18, !19, !13, !14}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!21}
+// CHECK:STDOUT: !llvm.module.flags = !{!17, !18, !19, !20, !13, !14}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!22}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !0 = !{!"Simple C++ TBAA"}
 // CHECK:STDOUT: !1 = !{!"omnipotent char", !0, i64 0}
@@ -145,9 +148,10 @@ void f2() {
 // CHECK:STDOUT: !14 = !{i32 2, !"Debug Info Version", i32 3}
 // CHECK:STDOUT: !15 = !DIFile(filename: "clang_code_generator_callbacks.carbon", directory: "")
 // CHECK:STDOUT: !16 = distinct !DICompileUnit(language: DW_LANG_C_plus_plus, file: !15, producer: "carbon", isOptimized: false, runtimeVersion: 0, emissionKind: FullDebug)
-// CHECK:STDOUT: !17 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !18 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !19 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !20 = !{!"__libc_errno", !5, i64 0}
-// CHECK:STDOUT: !21 = !{!20, !5, i64 0}
+// CHECK:STDOUT: !17 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !18 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !19 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !20 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !21 = !{!"__libc_errno", !5, i64 0}
+// CHECK:STDOUT: !22 = !{!21, !5, i64 0}
 // CHECK:STDOUT:

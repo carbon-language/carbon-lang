@@ -154,7 +154,9 @@ Any operation on an unformed object _other_ than destruction or assignment to a
 fully formed value is an **error**, including:
 
 -   Comparisons with other objects.
+
 -   Passing an unformed object to a function or returning it.
+
 -   Initializing or assigning _with_ an unformed object, including all forms of
     self assignment or self swap:
 
@@ -813,6 +815,7 @@ Advantages of allowing this:
     -   Only some surprise is avoided given that we still can't assign unformed
         objects to fully-formed objects -- doing so would open up the
         possibility of unformed subobjects.
+
 -   Makes some idiomatic patterns in C++ either invalid or inefficient. Consider
     the typical C++ implementation of a `swap` function:
 

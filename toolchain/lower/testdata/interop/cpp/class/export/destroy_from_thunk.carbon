@@ -33,51 +33,38 @@ fn Run() {
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %"class.Carbon::C" = type {}
+// CHECK:STDOUT: %"class.Carbon::Main::C" = type {}
 // CHECK:STDOUT:
-// CHECK:STDOUT: $_Z11make_uniqueIN6Carbon1CEEvv = comdat any
+// CHECK:STDOUT: $_Z11make_uniqueIN6Carbon4Main1CEEvv = comdat any
 // CHECK:STDOUT:
-// CHECK:STDOUT: $_ZN6Carbon1CD2Ev = comdat any
+// CHECK:STDOUT: $_ZN6Carbon4Main1CD2Ev = comdat any
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !14 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_Z11make_uniqueIN6Carbon1CEEvv(), !dbg !15
+// CHECK:STDOUT:   call void @_Z11make_uniqueIN6Carbon4Main1CEEvv(), !dbg !15
 // CHECK:STDOUT:   ret i32 0, !dbg !16
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
-// CHECK:STDOUT: define linkonce_odr dso_local void @_Z11make_uniqueIN6Carbon1CEEvv() #1 comdat {
+// CHECK:STDOUT: define linkonce_odr dso_local void @_Z11make_uniqueIN6Carbon4Main1CEEvv() #1 comdat {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %agg.tmp.ensured = alloca %"class.Carbon::C", align 1
-// CHECK:STDOUT:   call void @_ZN6Carbon1CD2Ev(ptr noundef nonnull align 1 %agg.tmp.ensured) #0
+// CHECK:STDOUT:   %agg.tmp.ensured = alloca %"class.Carbon::Main::C", align 1
+// CHECK:STDOUT:   call void @_ZN6Carbon4Main1CD2Ev(ptr noundef nonnull align 1 %agg.tmp.ensured) #0
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: alwaysinline nounwind
 // CHECK:STDOUT: define weak_odr void @"_C__destroy_thunk:thunk.C.Main"(ptr %self) #2 !dbg !17 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @"_CSelfDestruct.08d9e38b928ba575:core.Destroy.Core"(ptr %self), !dbg !19
 // CHECK:STDOUT:   ret void, !dbg !19
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_CSelfDestruct.cb8adced19392b99:core.Destroy.Core"(ptr %self) #0 !dbg !21 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !23
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define weak_odr void @"_CSelfDestruct.08d9e38b928ba575:core.Destroy.Core"(ptr %self) #0 !dbg !25 {
-// CHECK:STDOUT: entry:
-// CHECK:STDOUT:   ret void, !dbg !27
-// CHECK:STDOUT: }
-// CHECK:STDOUT:
-// CHECK:STDOUT: ; Function Attrs: inlinehint mustprogress nounwind uwtable
-// CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon1CD2Ev(ptr noundef nonnull align 1 %this) unnamed_addr #3 comdat align 2 {
+// CHECK:STDOUT: ; Function Attrs: inlinehint likely_module_local mustprogress nounwind uwtable
+// CHECK:STDOUT: define linkonce_odr dso_local void @_ZN6Carbon4Main1CD2Ev(ptr noundef nonnull align 1 %this) unnamed_addr #3 comdat align 2 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %this.addr = alloca ptr, align 8
-// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !33
+// CHECK:STDOUT:   store ptr %this, ptr %this.addr, align 8, !tbaa !25
 // CHECK:STDOUT:   %this1 = load ptr, ptr %this.addr, align 8
 // CHECK:STDOUT:   call void @"_C__destroy_thunk:thunk.C.Main"(ptr noundef nonnull align 1 %this1)
 // CHECK:STDOUT:   ret void
@@ -86,11 +73,11 @@ fn Run() {
 // CHECK:STDOUT: attributes #0 = { nounwind }
 // CHECK:STDOUT: attributes #1 = { mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT: attributes #2 = { alwaysinline nounwind }
-// CHECK:STDOUT: attributes #3 = { inlinehint mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
+// CHECK:STDOUT: attributes #3 = { inlinehint likely_module_local mustprogress nounwind uwtable "min-legal-vector-width"="0" "no-trapping-math"="true" "stack-protector-buffer-size"="8" "target-cpu"="x86-64" "target-features"="+cmov,+cx8,+fxsr,+mmx,+sse,+sse2,+x87" "tune-cpu"="generic" }
 // CHECK:STDOUT:
 // CHECK:STDOUT: !llvm.dbg.cu = !{!5}
-// CHECK:STDOUT: !llvm.module.flags = !{!35, !36, !37, !2, !3}
-// CHECK:STDOUT: !llvm.errno.tbaa = !{!40}
+// CHECK:STDOUT: !llvm.module.flags = !{!27, !28, !29, !30, !2, !3}
+// CHECK:STDOUT: !llvm.errno.tbaa = !{!33}
 // CHECK:STDOUT:
 // CHECK:STDOUT: !2 = !{i32 7, !"Dwarf Version", i32 5}
 // CHECK:STDOUT: !3 = !{i32 2, !"Debug Info Version", i32 3}
@@ -109,23 +96,16 @@ fn Run() {
 // CHECK:STDOUT: !18 = !DILocalVariable(arg: 1, scope: !17, type: !11)
 // CHECK:STDOUT: !19 = !DILocation(line: 4, column: 1, scope: !17)
 // CHECK:STDOUT: !20 = !{!18}
-// CHECK:STDOUT: !21 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.cb8adced19392b99:core.Destroy.Core", scope: null, file: !4, line: 4, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !24)
-// CHECK:STDOUT: !22 = !DILocalVariable(arg: 1, scope: !21, type: !11)
-// CHECK:STDOUT: !23 = !DILocation(line: 4, column: 1, scope: !21)
-// CHECK:STDOUT: !24 = !{!22}
-// CHECK:STDOUT: !25 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.08d9e38b928ba575:core.Destroy.Core", scope: null, file: !4, line: 4, type: !13, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !28)
-// CHECK:STDOUT: !26 = !DILocalVariable(arg: 1, scope: !25, type: !11)
-// CHECK:STDOUT: !27 = !DILocation(line: 4, column: 1, scope: !25)
-// CHECK:STDOUT: !28 = !{!26}
-// CHECK:STDOUT: !29 = !{!"Simple C++ TBAA"}
-// CHECK:STDOUT: !30 = !{!"omnipotent char", !29, i64 0}
-// CHECK:STDOUT: !31 = !{!"any pointer", !30, i64 0}
-// CHECK:STDOUT: !32 = !{!"p1 _ZTSN6Carbon1CE", !31, i64 0}
-// CHECK:STDOUT: !33 = !{!32, !32, i64 0}
-// CHECK:STDOUT: !35 = !{i32 8, !"PIC Level", i32 2}
-// CHECK:STDOUT: !36 = !{i32 7, !"PIE Level", i32 2}
-// CHECK:STDOUT: !37 = !{i32 7, !"uwtable", i32 2}
-// CHECK:STDOUT: !38 = !{!"int", !30, i64 0}
-// CHECK:STDOUT: !39 = !{!"__libc_errno", !38, i64 0}
-// CHECK:STDOUT: !40 = !{!39, !38, i64 0}
+// CHECK:STDOUT: !21 = !{!"Simple C++ TBAA"}
+// CHECK:STDOUT: !22 = !{!"omnipotent char", !21, i64 0}
+// CHECK:STDOUT: !23 = !{!"any pointer", !22, i64 0}
+// CHECK:STDOUT: !24 = !{!"p1 _ZTSN6Carbon4Main1CE", !23, i64 0}
+// CHECK:STDOUT: !25 = !{!24, !24, i64 0}
+// CHECK:STDOUT: !27 = !{i32 2, !"debugger-tuning", !"gdb"}
+// CHECK:STDOUT: !28 = !{i32 8, !"PIC Level", i32 2}
+// CHECK:STDOUT: !29 = !{i32 7, !"PIE Level", i32 2}
+// CHECK:STDOUT: !30 = !{i32 7, !"uwtable", i32 2}
+// CHECK:STDOUT: !31 = !{!"int", !22, i64 0}
+// CHECK:STDOUT: !32 = !{!"__libc_errno", !31, i64 0}
+// CHECK:STDOUT: !33 = !{!32, !31, i64 0}
 // CHECK:STDOUT:

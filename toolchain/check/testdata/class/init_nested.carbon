@@ -28,18 +28,18 @@ fn MakeOuter() -> Outer {
   return {.c = MakeInner(), .d = MakeInner()};
 }
 
-// CHECK:STDOUT: --- init_nested.carbon
+// CHECK:STDOUT: --- init_nested.carbon = $init_nested
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %Inner: type = class_type @Inner [concrete]
 // CHECK:STDOUT:   %int_32: Core.IntLiteral = int_value 32 [concrete]
-// CHECK:STDOUT:   %Int.type: type = generic_class_type @Int [concrete]
+// CHECK:STDOUT:   %Int.type: type = parameterized_class_name_type @Int [concrete]
 // CHECK:STDOUT:   %Int.generic: %Int.type = struct_value () [concrete]
 // CHECK:STDOUT:   %i32: type = class_type @Int, @Int(%int_32) [concrete]
 // CHECK:STDOUT:   %Inner.elem: type = unbound_element_type %Inner, %i32 [concrete]
 // CHECK:STDOUT:   %struct_type.a.b: type = struct_type {.a: %i32, .b: %i32} [concrete]
-// CHECK:STDOUT:   %complete_type.7b9: <witness> = complete_type_witness %struct_type.a.b [concrete]
+// CHECK:STDOUT:   %complete_type.eb8: <witness> = complete_type_witness %struct_type.a.b [concrete]
 // CHECK:STDOUT:   %.ffb: Core.Form = init_form %Inner [concrete]
 // CHECK:STDOUT:   %pattern_type.dfc: type = pattern_type %Inner [concrete]
 // CHECK:STDOUT:   %return.param_patt.4dd: %pattern_type.dfc = out_param_pattern [concrete]
@@ -99,13 +99,13 @@ fn MakeOuter() -> Outer {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Inner {
-// CHECK:STDOUT:   %field_decl.loc16: %Inner.elem = field_decl a, element0, %i32.loc16 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc16: %Inner.elem = field_decl a, element0, %i32.loc16 [concrete] in {
 // CHECK:STDOUT:     %i32.loc16: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc17: %Inner.elem = field_decl b, element1, %i32.loc17 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc17: %Inner.elem = field_decl b, element1, %i32.loc17 [concrete] in {
 // CHECK:STDOUT:     %i32.loc17: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.a.b [concrete = constants.%complete_type.7b9]
+// CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.a.b [concrete = constants.%complete_type.eb8]
 // CHECK:STDOUT:   complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: !members:
@@ -115,10 +115,10 @@ fn MakeOuter() -> Outer {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Outer {
-// CHECK:STDOUT:   %field_decl.loc23: %Outer.elem = field_decl c, element0, %Inner.ref.loc23 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc23: %Outer.elem = field_decl c, element0, %Inner.ref.loc23 [concrete] in {
 // CHECK:STDOUT:     %Inner.ref.loc23: type = name_ref Inner, file.%Inner.decl [concrete = constants.%Inner]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc24: %Outer.elem = field_decl d, element1, %Inner.ref.loc24 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc24: %Outer.elem = field_decl d, element1, %Inner.ref.loc24 [concrete] in {
 // CHECK:STDOUT:     %Inner.ref.loc24: type = name_ref Inner, file.%Inner.decl [concrete = constants.%Inner]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.c.d.899 [concrete = constants.%complete_type.890]

@@ -146,12 +146,12 @@ static auto BuildCopyWitness(Context& context, SemIR::LocId loc_id,
   if (auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl)) {
     auto class_type_id = SemIR::TypeId::ForTypeConstant(query_self_const_id);
     if (!Check::RequireCompleteType(
-            context, class_type_id, SemIR::LocId::None, [&](auto& builder) {
-              CARBON_DIAGNOSTIC(IncompleteTypeInCopyWitness, Context,
+            context, class_type_id, SemIR::LocId::None, [&] {
+              CARBON_DIAGNOSTIC(IncompleteTypeInCopyWitness, Error,
                                 "argument to C++ call has incomplete type {0}",
                                 SemIR::TypeId);
-              builder.Context(loc_id, IncompleteTypeInCopyWitness,
-                              class_type_id);
+              return context.emitter().Build(
+                  loc_id, IncompleteTypeInCopyWitness, class_type_id);
             })) {
       return SemIR::ErrorInst::InstId;
     }
@@ -247,7 +247,7 @@ static auto BuildDefaultWitness(
                             query_specific_interface, {fn_id});
 }
 
-static auto BuildCppDestroyWitness(
+static auto BuildCppSubobjectDestroyWitness(
     Context& context, SemIR::LocId loc_id,
     SemIR::ConstantId query_self_const_id,
     SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
@@ -257,10 +257,12 @@ static auto BuildCppDestroyWitness(
   if (!tag_decl) {
     return SemIR::InstId::None;
   }
+
+  // TODO: handle class types that are trivially destructible.
   auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl);
   if (!class_decl) {
-    return BuildTrivialDestroyWitness(context, loc_id, query_self_const_id,
-                                      query_specific_interface);
+    return BuildTrivialSubobjectDestroyWitness(
+        context, loc_id, query_self_const_id, query_specific_interface);
   }
   SemIR::ClangDeclSignatureId signature_id = MakeSignature(context, {});
 
@@ -270,11 +272,30 @@ static auto BuildCppDestroyWitness(
   if (fn_id == SemIR::ErrorInst::InstId || fn_id == SemIR::InstId::None) {
     return fn_id;
   }
-  return BuildDestroyWitness(
-      context, loc_id,
-      GetFacetAccessType(
-          context, context.constant_values().GetInstId(query_self_const_id)),
-      query_self_const_id, query_specific_interface, {fn_id});
+  return BuildCustomWitness(context, loc_id, query_self_const_id,
+                            query_specific_interface, {fn_id});
+}
+
+// Attempts to build a witness a trivially destructible C++ type. Returns
+// `SemIR::InstId::None` if the type isn't trivially destructible.
+static auto BuildCppTrivialDestroyWitness(
+    Context& context, SemIR::LocId loc_id,
+    SemIR::ConstantId query_self_const_id,
+    SemIR::SpecificInterface query_specific_interface) -> SemIR::InstId {
+  auto* tag_decl = TypeAsTagDecl(context, query_self_const_id);
+  if (!tag_decl) {
+    return SemIR::InstId::None;
+  }
+
+  const auto* class_decl = dyn_cast<clang::CXXRecordDecl>(tag_decl);
+  // All non-class types have trivial destruction.
+  if (!class_decl) {
+    return BuildCustomWitness(context, loc_id, query_self_const_id,
+                              query_specific_interface, {});
+  }
+
+  // TODO: handle class types that are trivially destructible.
+  return SemIR::InstId::None;
 }
 
 // Attempts to build a witness table entry for a C++ unary operator.
@@ -618,9 +639,13 @@ auto LookupCppImpl(Context& context, SemIR::LocId loc_id,
     case SemIR::CoreInterface::Default:
       return BuildDefaultWitness(context, loc_id, query_self_const_id,
                                  query_specific_interface);
-    case SemIR::CoreInterface::Destroy:
-      return BuildCppDestroyWitness(context, loc_id, query_self_const_id,
-                                    query_specific_interface);
+    case SemIR::CoreInterface::SubobjectDestroy:
+      return BuildCppSubobjectDestroyWitness(
+          context, loc_id, query_self_const_id, query_specific_interface);
+
+    case SemIR::CoreInterface::TrivialDestroyImpl:
+      return BuildCppTrivialDestroyWitness(context, loc_id, query_self_const_id,
+                                           query_specific_interface);
 
     case SemIR::CoreInterface::CppRangeForIterate:
       return BuildCppRangeForIterateWitness(

@@ -23,7 +23,11 @@ auto HandleParseNode(Context& context, Parse::AliasIntroducerId /*node_id*/)
   StartGenericDecl(context);
   // Optional modifiers and the name follow.
   context.decl_introducer_state_stack().Push<Lex::TokenKind::Alias>();
-  context.decl_name_stack().PushScopeAndStartName();
+  // Aliases can't have non-constant targets, but we diagnose that later. Don't
+  // diagnose references to enclosing non-constant state in name lookup since
+  // that would produce a less useful error message.
+  context.decl_name_stack().PushScopeAndStartName(
+      ScopeStack::NonConstantAccess::Permitted);
   return true;
 }
 
@@ -81,6 +85,9 @@ auto HandleParseNode(Context& context, Parse::AliasId /*node_id*/) -> bool {
     CARBON_DIAGNOSTIC(AliasRequiresConstantValue, Error,
                       "alias refers to a runtime value");
     context.emitter().Emit(expr_node, AliasRequiresConstantValue);
+    // Uses of the alias assume it has a constant value, so replace the
+    // runtime value with an error.
+    expr_id = SemIR::ErrorInst::InstId;
   }
   auto alias_id = AddInst<SemIR::AliasBinding>(
       context, name_context.loc_id,

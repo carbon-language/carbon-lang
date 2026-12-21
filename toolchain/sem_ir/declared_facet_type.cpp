@@ -268,7 +268,7 @@ auto DeclaredFacetType::Print(llvm::raw_ostream& out) const -> void {
   }
 
   if (!type_impls_named_constraints.empty()) {
-    out << outer_sep << "type impls interface: [";
+    out << outer_sep << "type impls constraint: [";
     llvm::ListSeparator sep;
     for (const auto& type_impls : type_impls_named_constraints) {
       out << sep << type_impls.self_type;
@@ -303,11 +303,6 @@ namespace Carbon {
 template class CanonicalValueStore<SemIR::DeclaredFacetTypeId,
                                    SemIR::DeclaredFacetType,
                                    Tag<SemIR::CheckIRId>>;
-template class CanonicalValueStore<
-    SemIR::IdentifiedFacetTypeId, SemIR::IdentifiedFacetTypeKey,
-    Tag<SemIR::CheckIRId>, SemIR::IdentifiedFacetType>;
 template class ValueStore<SemIR::DeclaredFacetTypeId, SemIR::DeclaredFacetType,
                           Tag<SemIR::CheckIRId>>;
-template class ValueStore<SemIR::IdentifiedFacetTypeId,
-                          SemIR::IdentifiedFacetType, Tag<SemIR::CheckIRId>>;
 }  // namespace Carbon

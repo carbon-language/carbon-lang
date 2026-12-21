@@ -298,16 +298,20 @@ Con:
     and do the conversion only when necessary. However, if non-canonical source
     is formally valid, there are more stringent performance constraints on such
     conversion than if it is only done for error recovery.
+
 -   Tools such as `grep` do not perform normalization themselves, and so would
     be unreliable when applied to a codebase with inconsistent normalization.
+
 -   GCC already diagnoses identifiers that are not in NFC, and WG21 is in the
     process of adopting an
     [NFC requirement for C++ identifiers](http://wg21.link/P1949R6), so
     development environments should be expected to increasingly accommodate
     production of text in NFC.
+
 -   The byte representation of a source file may be unstable if different
     editing environments make different normalization choices, creating problems
     for revision control systems, patch files, and the like.
+
 -   Normalizing the contents of string literals, rather than using their
     contents unaltered, will introduce a risk of user surprise.
 

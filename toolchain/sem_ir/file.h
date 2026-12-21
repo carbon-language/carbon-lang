@@ -29,7 +29,6 @@
 #include "toolchain/sem_ir/field.h"
 #include "toolchain/sem_ir/function.h"
 #include "toolchain/sem_ir/generic.h"
-#include "toolchain/sem_ir/identified_facet_type.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/impl.h"
 #include "toolchain/sem_ir/import_cpp.h"
@@ -67,7 +66,16 @@ namespace Carbon::SemIR {
 // should be used via a `SpliceBlock` inst. Otherwise, the region should be used
 // by branching to the entry block, and the last inst in the exit block will
 // likewise be a branch.
-struct ExprRegion {
+struct ExprRegion : public Printable<ExprRegion> {
+  auto Print(llvm::raw_ostream& out) const -> void {
+    out << "{ result_id: " << result_id << ", block_ids: {";
+    llvm::ListSeparator sep;
+    for (auto block_id : block_ids) {
+      out << sep << block_id;
+    }
+    out << "}}";
+  }
+
   llvm::SmallVector<InstBlockId> block_ids;
   InstId result_id;
 };
@@ -241,12 +249,6 @@ class File : public Printable<File> {
   auto AppendCppMangledTypeName(ClassId class_id, llvm::raw_ostream& out) const
       -> bool;
 
-  auto identified_facet_types() -> IdentifiedFacetTypeStore& {
-    return identified_facet_types_;
-  }
-  auto identified_facet_types() const -> const IdentifiedFacetTypeStore& {
-    return identified_facet_types_;
-  }
   auto impls() -> ImplStore& { return impls_; }
   auto impls() const -> const ImplStore& { return impls_; }
   auto specific_interfaces() -> SpecificInterfaceStore& {
@@ -265,6 +267,8 @@ class File : public Printable<File> {
   auto import_ir_insts() const -> const ImportIRInstStore& {
     return import_ir_insts_;
   }
+  auto import_refs() -> ImportRefStore& { return import_refs_; }
+  auto import_refs() const -> const ImportRefStore& { return import_refs_; }
   auto cpp_file() -> SemIR::CppFile* { return cpp_file_.get(); }
   auto cpp_file() const -> const SemIR::CppFile* { return cpp_file_.get(); }
   // TODO: We should be able to create the initial C++ AST before creating the
@@ -312,8 +316,11 @@ class File : public Printable<File> {
   auto expr_regions() -> ExprRegionStore& { return expr_regions_; }
   auto expr_regions() const -> const ExprRegionStore& { return expr_regions_; }
 
+  // A C++ location is a range, the way a parse node is a subtree: the extent is
+  // what a diagnostic underlines. Most of them are a single position, stored as
+  // a range that begins and ends there.
   using ClangSourceLocStore =
-      ValueStore<ClangSourceLocId, clang::SourceLocation, Tag<CheckIRId>>;
+      ValueStore<ClangSourceLocId, clang::SourceRange, Tag<CheckIRId>>;
   auto clang_source_locs() -> ClangSourceLocStore& {
     return clang_source_locs_;
   }
@@ -336,6 +343,12 @@ class File : public Printable<File> {
   auto set_top_inst_block_id(InstBlockId block_id) -> void {
     top_inst_block_id_ = block_id;
   }
+  auto default_value_globals_exported_to_cpp() const -> InstBlockId {
+    return default_value_globals_exported_to_cpp_;
+  }
+  auto set_default_value_globals_exports_to_cpp(InstBlockId block_id) -> void {
+    default_value_globals_exported_to_cpp_ = block_id;
+  }
   auto global_ctor_id() const -> FunctionId { return global_ctor_id_; }
   auto set_global_ctor_id(FunctionId function_id) -> void {
     global_ctor_id_ = function_id;
@@ -344,6 +357,9 @@ class File : public Printable<File> {
   // Returns true if there were errors creating the semantics IR.
   auto has_errors() const -> bool { return has_errors_; }
   auto set_has_errors(bool has_errors) -> void { has_errors_ = has_errors; }
+
+  auto is_complete() const -> bool { return is_complete_; }
+  auto set_complete() -> void { is_complete_ = true; }
 
   auto filename() const -> llvm::StringRef { return filename_; }
 
@@ -354,6 +370,9 @@ class File : public Printable<File> {
 
   // True if parts of the IR may be invalid.
   bool has_errors_ = false;
+
+  // True if this file is complete, i.e. no further mutations are expected.
+  bool is_complete_ = false;
 
   // The file's ID.
   CheckIRId check_ir_id_;
@@ -420,9 +439,6 @@ class File : public Printable<File> {
   // Storage for declared facet types.
   DeclaredFacetTypeStore declared_facet_types_;
 
-  // Storage for identified facet types.
-  IdentifiedFacetTypeStore identified_facet_types_;
-
   // Storage for impls.
   ImplStore impls_;
 
@@ -442,6 +458,9 @@ class File : public Printable<File> {
   // Related IR instructions. These are created for LocIds for instructions
   // that are import-related.
   ImportIRInstStore import_ir_insts_;
+
+  // `ImportRef` instructions, keyed by the `ImportIRInstId` they import.
+  ImportRefStore import_refs_;
 
   // The C++ file to use when looking up `Cpp` names. Null if there are no `Cpp`
   // imports.
@@ -473,6 +492,10 @@ class File : public Printable<File> {
 
   // The top instruction block ID.
   InstBlockId top_inst_block_id_ = InstBlockId::None;
+
+  // An instruction block for storing any global variables used for exporting
+  // default values for function parameters to C++.
+  InstBlockId default_value_globals_exported_to_cpp_ = InstBlockId::None;
 
   // The global constructor function id.
   FunctionId global_ctor_id_ = FunctionId::None;
@@ -509,7 +532,7 @@ class File : public Printable<File> {
 namespace Carbon {
 extern template class ValueStore<SemIR::ExprRegionId, SemIR::ExprRegion,
                                  Tag<SemIR::CheckIRId>>;
-extern template class ValueStore<SemIR::ClangSourceLocId, clang::SourceLocation,
+extern template class ValueStore<SemIR::ClangSourceLocId, clang::SourceRange,
                                  Tag<SemIR::CheckIRId>>;
 extern template class ValueStore<SemIR::CustomLayoutId,
                                  llvm::MutableArrayRef<SemIR::ObjectSize>,

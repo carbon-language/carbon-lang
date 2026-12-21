@@ -121,7 +121,6 @@ auto Mangler::MangleInverseQualifiedNameScope(llvm::raw_ostream& os,
           case SemIR::FloatLiteralType::Kind:
           case SemIR::IntLiteralType::Kind:
           case SemIR::NamespaceType::Kind:
-          case SemIR::RequireSpecificDefinitionType::Kind:
           case SemIR::SpecificFunctionType::Kind:
           case SemIR::VtableType::Kind:
           case SemIR::WitnessType::Kind: {
@@ -211,14 +210,25 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
 
   os << "_C";
 
-  MangleNameId(os, function.name_id);
+  if (function.name_id.has_value()) {
+    MangleNameId(os, function.name_id);
+  } else {
+    os << "fn";
+  }
   char separator = '.';
 
   // For a special function, add a marker to disambiguate.
   switch (function.special_function_kind) {
     case SemIR::Function::SpecialFunctionKind::None:
-    case SemIR::Function::SpecialFunctionKind::CppThunk:
       break;
+
+    case SemIR::Function::SpecialFunctionKind::CppThunk: {
+      os << ":cpp_thunk";
+      CARBON_CHECK(!specific_id.has_value(),
+                   "C++ thunk should not itself be generic");
+      specific_id = sem_ir().thunks().Get(function.cpp_thunk_id()).specific_id;
+      break;
+    }
 
     case SemIR::Function::SpecialFunctionKind::Generated: {
       os << ".";
@@ -275,7 +285,8 @@ auto Mangler::MangleImpl(SemIR::FunctionId function_id,
   MangleInverseQualifiedNameScope(os, function.parent_scope_id,
                                   SemIR::SpecificId::None, separator);
 
-  if (sem_ir().name_scopes().IsPrivateToLibrary(function.name_id,
+  if (!function.name_id.has_value() ||
+      sem_ir().name_scopes().IsPrivateToLibrary(function.name_id,
                                                 function.parent_scope_id)) {
     os << ".";
     MangleFingerprint(os, &sem_ir(), function.first_decl_id());
@@ -324,28 +335,40 @@ auto Mangler::MangleSpecificId(llvm::raw_ostream& os,
 }
 
 auto Mangler::MangleGlobalVariable(SemIR::InstId pattern_id) -> std::string {
+  if (const auto* clang_decl = sem_ir().clang_decls().Lookup(pattern_id)) {
+    CARBON_CHECK(!clang_decl->is_imported, "Mangling a C++ variable");
+  }
+
   // Use the name of the first binding in the variable as its mangled name.
   auto var_name_id =
       SemIR::GetFirstBindingNameFromPatternId(sem_ir(), pattern_id);
-  if (!var_name_id.has_value()) {
+  return MangleGlobalBinding(var_name_id, pattern_id);
+}
+
+auto Mangler::MangleGlobalBinding(SemIR::EntityNameId entity_name_id,
+                                  SemIR::InstId fingerprint_inst_id)
+    -> std::string {
+  if (!entity_name_id.has_value()) {
     return std::string();
   }
 
-  if (const auto* clang_decl = sem_ir().clang_decls().Lookup(pattern_id)) {
-    CARBON_CHECK(!clang_decl->is_imported, "Mangling a C++ variable");
+  const auto& entity_name = sem_ir().entity_names().Get(entity_name_id);
+  if (!entity_name.name_id.has_value() ||
+      entity_name.name_id == SemIR::NameId::Underscore ||
+      !entity_name.parent_scope_id.has_value()) {
+    return std::string();
   }
 
   RawStringOstream os;
   os << "_C";
 
-  auto var_name = sem_ir().entity_names().Get(var_name_id);
-  MangleNameId(os, var_name.name_id);
-  MangleInverseQualifiedNameScope(os, var_name.parent_scope_id);
+  MangleNameId(os, entity_name.name_id);
+  MangleInverseQualifiedNameScope(os, entity_name.parent_scope_id);
 
-  if (sem_ir().name_scopes().IsPrivateToLibrary(var_name.name_id,
-                                                var_name.parent_scope_id)) {
+  if (sem_ir().name_scopes().IsPrivateToLibrary(entity_name.name_id,
+                                                entity_name.parent_scope_id)) {
     os << ".";
-    MangleFingerprint(os, &sem_ir(), pattern_id);
+    MangleFingerprint(os, &sem_ir(), fingerprint_inst_id);
   }
   return os.TakeStr();
 }
@@ -368,12 +391,6 @@ auto Mangler::MangleVTable(const SemIR::Class& class_info,
 
   MangleSpecificId(os, specific_id);
 
-  return os.TakeStr();
-}
-
-auto Mangler::MangleSpecificId(SemIR::SpecificId specific_id) -> std::string {
-  RawStringOstream os;
-  MangleSpecificId(os, specific_id);
   return os.TakeStr();
 }
 

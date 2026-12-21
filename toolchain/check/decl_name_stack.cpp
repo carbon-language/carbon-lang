@@ -61,11 +61,12 @@ auto DeclNameStack::MakeUnqualifiedName(SemIR::LocId loc_id,
   return context;
 }
 
-auto DeclNameStack::PushScopeAndStartName() -> void {
+auto DeclNameStack::PushScopeAndStartName(
+    ScopeStack::NonConstantAccess non_constant_access) -> void {
   decl_name_stack_.push_back(MakeEmptyNameContext());
 
   // Create a scope for any parameters introduced in this name.
-  context_->scope_stack().PushForDeclName();
+  context_->scope_stack().PushForDeclName(non_constant_access);
 
   UpdateAccessContext();
 }
@@ -321,6 +322,7 @@ auto DeclNameStack::ApplyNameQualifier(const NameComponent& name) -> void {
     name_context.parent_scope_id = PushNameQualifierScope(
         *context_, name_context.loc_id, scope_id, generic_id,
         context_->name_scopes().Get(scope_id).has_error());
+    UpdateAccessContext();
   } else {
     name_context.state = NameContext::State::Error;
   }
@@ -390,15 +392,14 @@ static auto DiagnoseQualifiedDeclInIncompleteClassScope(Context& context,
                                                         SemIR::LocId loc_id,
                                                         SemIR::ClassId class_id)
     -> void {
-  Diagnostics::ContextScope diagnostic_context(
-      &context.emitter(), [&](auto& builder) {
-        CARBON_DIAGNOSTIC(QualifiedDeclInIncompleteClassScope, Context,
-                          "cannot declare a member of incomplete class {0}",
-                          SemIR::TypeId);
-        builder.Context(loc_id, QualifiedDeclInIncompleteClassScope,
-                        context.classes().Get(class_id).self_type_id);
-      });
-  DiagnoseIncompleteClass(context, class_id);
+  DiagnoseIncompleteClass(context, class_id, [&] {
+    CARBON_DIAGNOSTIC(QualifiedDeclInIncompleteClassScope, Error,
+                      "cannot declare a member of incomplete class {0}",
+                      SemIR::TypeId);
+    return context.emitter().Build(
+        loc_id, QualifiedDeclInIncompleteClassScope,
+        context.classes().Get(class_id).self_type_id);
+  });
 }
 
 // Diagnose that a qualified declaration name specifies an undefined interface
@@ -406,15 +407,13 @@ static auto DiagnoseQualifiedDeclInIncompleteClassScope(Context& context,
 static auto DiagnoseQualifiedDeclInUndefinedInterfaceScope(
     Context& context, SemIR::LocId loc_id, SemIR::InterfaceId interface_id,
     SemIR::InstId interface_inst_id) -> void {
-  Diagnostics::ContextScope diagnostic_context(
-      &context.emitter(), [&](auto& builder) {
-        CARBON_DIAGNOSTIC(QualifiedDeclInUndefinedInterfaceScope, Context,
-                          "cannot declare a member of undefined interface {0}",
-                          InstIdAsType);
-        builder.Context(loc_id, QualifiedDeclInUndefinedInterfaceScope,
-                        interface_inst_id);
-      });
-  DiagnoseIncompleteInterface(context, interface_id);
+  DiagnoseIncompleteInterface(context, interface_id, [&] {
+    CARBON_DIAGNOSTIC(QualifiedDeclInUndefinedInterfaceScope, Error,
+                      "cannot declare a member of undefined interface {0}",
+                      InstIdAsType);
+    return context.emitter().Build(
+        loc_id, QualifiedDeclInUndefinedInterfaceScope, interface_inst_id);
+  });
 }
 
 // Diagnose that a qualified declaration name specifies a different package as
@@ -425,11 +424,11 @@ static auto DiagnoseQualifiedDeclInImportedPackage(Context& context,
     -> void {
   CARBON_DIAGNOSTIC(QualifiedDeclOutsidePackage, Error,
                     "imported packages cannot be used for declarations");
-  CARBON_DIAGNOSTIC(QualifiedDeclOutsidePackageSource, Note,
-                    "package imported here");
+  CARBON_DIAGNOSTIC_LABEL(QualifiedDeclOutsidePackageSource,
+                          "package imported here");
   context.emitter()
       .Build(use_loc_id, QualifiedDeclOutsidePackage)
-      .Note(import_loc_id, QualifiedDeclOutsidePackageSource)
+      .Attach(import_loc_id, QualifiedDeclOutsidePackageSource)
       .Emit();
 }
 
@@ -441,11 +440,11 @@ static auto DiagnoseQualifiedDeclInNonScope(
   CARBON_DIAGNOSTIC(QualifiedNameInNonScope, Error,
                     "name qualifiers are only allowed for entities that "
                     "provide a scope");
-  CARBON_DIAGNOSTIC(QualifiedNameNonScopeEntity, Note,
-                    "referenced non-scope entity declared here");
+  CARBON_DIAGNOSTIC_LABEL(QualifiedNameNonScopeEntity,
+                          "referenced non-scope entity declared here");
   context.emitter()
       .Build(use_loc_id, QualifiedNameInNonScope)
-      .Note(non_scope_entity_loc_id, QualifiedNameNonScopeEntity)
+      .Attach(non_scope_entity_loc_id, QualifiedNameNonScopeEntity)
       .Emit();
 }
 

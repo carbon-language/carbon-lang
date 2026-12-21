@@ -4,6 +4,7 @@
 
 #include "toolchain/driver/build_runtimes_subcommand.h"
 
+#include "common/string_helpers.h"
 #include "llvm/TargetParser/Triple.h"
 #include "toolchain/driver/carbon_runtimes.h"
 #include "toolchain/driver/clang_runner.h"
@@ -73,7 +74,7 @@ auto BuildRuntimesSubcommand::Run(DriverEnv& driver_env) -> DriverResult {
     return {.success = false};
   }
 
-  llvm::outs() << "Built runtimes: " << *run_result << "\n";
+  llvm::outs() << "Built runtimes: " << PathToString(*run_result) << "\n";
   return {.success = true};
 }
 
@@ -82,8 +83,9 @@ auto BuildRuntimesSubcommand::RunInternal(DriverEnv& driver_env)
   ClangRunner runner(driver_env.installation, driver_env.fs,
                      driver_env.vlog_stream);
 
-  Runtimes::Cache::Features features = {
-      .target = options_.codegen_options.target.str()};
+  CARBON_ASSIGN_OR_RETURN(Runtimes::Cache::Features features,
+                          runner.ComputeRuntimesFeatures(
+                              options_.codegen_options, *driver_env.consumer));
 
   bool is_cache = options_.directory.empty();
   std::filesystem::path output_path = options_.directory.str();
@@ -102,14 +104,11 @@ auto BuildRuntimesSubcommand::RunInternal(DriverEnv& driver_env)
   }
 
   ClangResourceDirBuilder resource_dir_builder(&runner, driver_env.thread_pool,
-                                               llvm::Triple(features.target),
-                                               &runtimes);
+                                               &runtimes, features);
   ClangArchiveRuntimesBuilder<Runtimes::LibUnwind> lib_unwind_builder(
-      &runner, driver_env.thread_pool, llvm::Triple(features.target),
-      &runtimes);
+      &runner, driver_env.thread_pool, &runtimes, features);
   ClangArchiveRuntimesBuilder<Runtimes::Libcxx> libcxx_builder(
-      &runner, driver_env.thread_pool, llvm::Triple(features.target),
-      &runtimes);
+      &runner, driver_env.thread_pool, &runtimes, features);
   CarbonPreludeBuilder prelude_builder(&driver_env, &runtimes,
                                        &options_.codegen_options);
 

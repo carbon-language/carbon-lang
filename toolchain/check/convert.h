@@ -14,51 +14,8 @@ namespace Carbon::Check {
 
 // Description of the target of a conversion.
 struct ConversionTarget {
-  enum Kind : int8_t {
-    // Perform no conversion. The source expression must already have type
-    // `type_id`.
-    NoOp,
-    // Convert to a value of type `type_id`.
-    Value,
-    // Convert to either a value or a reference of type `type_id`.
-    ValueOrRef,
-    // Convert to a durable reference of type `type_id`.
-    DurableRef,
-    // Convert to a reference, suitable for binding to a reference parameter.
-    // This allows both durable and ephemeral references. The restriction that
-    // only a `ref self` parameter can bind to an ephemeral reference is
-    // enforced separately when handling `ref` tags on call arguments.
-    RefParam,
-    // Equivalent to RefParam, except that the source expression is not required
-    // to be marked with a `ref` tag, such as an argument to a `ref self`
-    // parameter or an operator operand.
-    UnmarkedRefParam,
-    // Convert to a reference of type `type_id`, for use as the argument to a
-    // C++ thunk.
-    CppThunkRef,
-    // Convert for an explicit `as` cast. This allows any expression category
-    // as the result, and uses the `As` interface instead of the `ImplicitAs`
-    // interface.
-    ExplicitAs,
-    // Convert for an explicit `unsafe as` cast. This allows any expression
-    // category as the result, and uses the `UnsafeAs` interface instead of the
-    // `As` or `ImplicitAs` interface.
-    ExplicitUnsafeAs,
-    // The result of the conversion is discarded. It can't be an initializing
-    // expression, but can be anything else.
-    Discarded,
-    // Convert to an initializing expression that uses `type_id`'s initializing
-    // representation. The resulting expression will usually be a
-    // repr-initializing expression, but may be an in-place initializing
-    // expression if the source expression was. If `storage_id` is present, it
-    // is used as the storage argument for the converted expression, and it must
-    // be present if the initializing representation might be in-place.
-    Initializing,
-    // Convert to an in-place initializing expression whose storage is
-    // designated by `storage_id` (which must not be `None`).
-    InPlaceInitializing,
-    Last = InPlaceInitializing
-  };
+  using Kind = SemIR::ConversionTargetKind;
+
   // The kind of the target for this conversion.
   Kind kind;
   // The target type for the conversion.
@@ -84,11 +41,11 @@ struct ConversionTarget {
 
   // Are we converting this value into an initializer for an object?
   auto is_initializer() const -> bool {
-    return kind == Initializing || kind == InPlaceInitializing;
+    return kind == Kind::Initializing || kind == Kind::InPlaceInitializing;
   }
   // Is this some kind of explicit `as` conversion?
   auto is_explicit_as() const -> bool {
-    return kind == ExplicitAs || kind == ExplicitUnsafeAs;
+    return kind == Kind::ExplicitAs || kind == Kind::ExplicitUnsafeAs;
   }
 };
 
@@ -209,7 +166,8 @@ auto ConvertForExplicitAs(Context& context, Parse::NodeId as_node,
 // argument values for runtime parameters. `is_desugared` indicates that this
 // call was produced by desugaring, not written as a function call in user code,
 // so arguments to `ref` parameters aren't required to have `ref` tags.
-auto ConvertCallArgs(Context& context, SemIR::InstId self_id,
+auto ConvertCallArgs(Context& context, SemIR::LocId loc_id,
+                     SemIR::InstId self_id,
                      llvm::ArrayRef<SemIR::InstId> arg_refs,
                      SemIR::InstId return_arg_id, const SemIR::Function& callee,
                      SemIR::SpecificId callee_specific_id, bool is_desugared)
@@ -227,6 +185,11 @@ struct TypeExpr {
   SemIR::TypeInstId inst_id;
   // The corresponding type, or `ErrorInst::TypeId`.
   SemIR::TypeId type_id;
+
+  auto SetError() {
+    inst_id = SemIR::ErrorInst::TypeInstId;
+    type_id = SemIR::ErrorInst::TypeId;
+  }
 };
 
 inline constexpr TypeExpr TypeExpr::None = {.inst_id = SemIR::TypeInstId::None,
@@ -247,17 +210,21 @@ auto ExprAsType(Context& context, SemIR::LocId loc_id, SemIR::InstId value_id,
 
 // Converts an expression in a form position for use as a form.
 //
-// Note that the right-hand side of a `->` return type declaration is not
-// a form position for this purpose, because it uses a special syntax to specify
-// forms. `ReturnExprAsForm` should be used instead in that case.
+// Form positions include return-forms (following `->?`) and form binding
+// patterns.
+//
+// Note that the right-hand side of a `->` return type declaration is normally
+// a type expression, not a form, and should be handled by `ReturnExprAsForm`.
+// It's only a form if it begins with a primitive form keyword: `val`, `ref`,
+// or `var`.
 //
 // `diagnose` has the same effect as in `ExprAsType`.
 auto FormExprAsForm(Context& context, SemIR::LocId loc_id,
                     SemIR::InstId value_id) -> Context::FormExpr;
 
-// Evaluates an expression in the return-type position (following `->`, not
-// `->?`) for use as a form, following the special-case language rules for
-// evaluating an expression in that position.
+// Evaluates a type expression in the return-type position (following `->`, not
+// `->?`, and not beginning with a primitive form keyword such as `ref`) for use
+// as a form. The result is an initializing form of that type.
 auto ReturnExprAsForm(Context& context, SemIR::LocId loc_id,
                       SemIR::InstId value_id) -> Context::FormExpr;
 

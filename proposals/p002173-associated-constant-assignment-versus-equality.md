@@ -213,6 +213,7 @@ constraints and restrict the syntax of `where A = B` as follows:
     named as a member of a type declared with this constraint, it is rewritten
     to `T`. This means that the interface of the type changes, and the behavior
     is in all respects as if `T` had been specified directly.
+
 -   `where X == Y` specifies a _same-type_ constraint. This is treated much like
     `where X is SameAs(Y)`. Here, `SameAs` is a hypothetical constraint that is
     reflexive (`T is SameAs(T)` for all `T`), commutative (`T is SameAs(U)` if

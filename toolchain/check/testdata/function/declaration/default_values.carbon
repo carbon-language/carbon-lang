@@ -15,9 +15,12 @@ library "[[@TEST_NAME]]";
 
 class C {}
 
-// CHECK:STDERR: fail_value_not_constant.carbon:[[@LINE+4]]:19: error: default value is not a constant [PatternDefaultValueNotConstant]
-// CHECK:STDERR: fn H(x: C, y: C = x);
-// CHECK:STDERR:                   ^
+// CHECK:STDERR:        ╭─┤ fail_value_not_constant.carbon:[[@LINE+7]]:19
+// CHECK:STDERR: ->     │ fn H(x: C, y: C = x);
+// CHECK:STDERR:        ·                   ┳
+// CHECK:STDERR:        ·                   ┗━━┫ error: default value is not a constant
+// CHECK:STDERR:        ·                      ┃        [PatternDefaultValueNotConstant]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn H(x: C, y: C = x);
 
@@ -27,12 +30,12 @@ library "[[@TEST_NAME]]";
 class C {}
 class D {}
 
-// CHECK:STDERR: fail_type_mismatch.carbon:[[@LINE+7]]:13: error: cannot implicitly convert expression of type `D` to `C` [ConversionFailure]
-// CHECK:STDERR: fn K(x: C = {} as D);
-// CHECK:STDERR:             ^~~~~~~
-// CHECK:STDERR: fail_type_mismatch.carbon:[[@LINE+4]]:13: note: type `D` does not implement interface `Core.ImplicitAs(C)` [MissingImplInMemberAccessInContext]
-// CHECK:STDERR: fn K(x: C = {} as D);
-// CHECK:STDERR:             ^~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_type_mismatch.carbon:[[@LINE+7]]:13
+// CHECK:STDERR: ->     │ fn K(x: C = {} as D);
+// CHECK:STDERR:        ·             ━┳━━━━━
+// CHECK:STDERR:        ·              ┗━━┫ error: cannot implicitly convert expression of type `D` to `C`
+// CHECK:STDERR:        ·                 ┃        [ConversionFailure]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn K(x: C = {} as D);
 
@@ -41,9 +44,13 @@ library "[[@TEST_NAME]]";
 
 class C {}
 
-// CHECK:STDERR: fail_pattern_defaults_not_in_parameter_list.carbon:[[@LINE+4]]:19: error: default values are only supported in parameter lists [PatternDefaultValueNotInParameterList]
-// CHECK:STDERR: let (y: C, x: C = {}) = ({}, {});
-// CHECK:STDERR:                   ^~
+// CHECK:STDERR:        ╭─┤ fail_pattern_defaults_not_in_parameter_list.carbon:[[@LINE+8]]:19
+// CHECK:STDERR: ->     │ let (y: C, x: C = {}) = ({}, {});
+// CHECK:STDERR:        ·                   ┳━
+// CHECK:STDERR:        ·                   ┗━━┫ error: default values are only supported in parameter
+// CHECK:STDERR:        ·                      ┃        lists
+// CHECK:STDERR:        ·                      ┃        [PatternDefaultValueNotInParameterList]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 let (y: C, x: C = {}) = ({}, {});
 
@@ -52,22 +59,39 @@ library "[[@TEST_NAME]]";
 
 class C {}
 
-// CHECK:STDERR: fail_required_default_values_missing.carbon:[[@LINE+17]]:35: error: this pattern is missing a required default value. [RequiredPatternDefaultValueMissing]
-// CHECK:STDERR: fn Z(v: C, x: C = {}, (y: C = {}, z: C), w: C = {}, k: C);
-// CHECK:STDERR:                                   ^~~~
-// CHECK:STDERR: fail_required_default_values_missing.carbon:[[@LINE+14]]:24: note: all patterns to the right of this first pattern with a default value must also specify a default value. [RequiredPatternDefaultValueFirstDefault]
-// CHECK:STDERR: fn Z(v: C, x: C = {}, (y: C = {}, z: C), w: C = {}, k: C);
-// CHECK:STDERR:                        ^~~~
+// CHECK:STDERR:        ╭─┤ fail_required_default_values_missing.carbon:[[@LINE+34]]:35
+// CHECK:STDERR: ->     │ fn Z(v: C, x: C = {}, (y: C = {}, z: C), w: C = {}, k: C);
+// CHECK:STDERR:        ·                        ──┬─       ┳━━━
+// CHECK:STDERR:        ·                          │        ┗━━┫ error: this pattern is missing a required
+// CHECK:STDERR:        ·                          │           ┃        default value
+// CHECK:STDERR:        ·                          │           ┃        [RequiredPatternDefaultValueMissing]
+// CHECK:STDERR:        ·                          ╰─────────────┤ all patterns to the right of this first
+// CHECK:STDERR:        ·                                        │ pattern with a default value must also
+// CHECK:STDERR:        ·                                        │ specify a default value
+// CHECK:STDERR:        ·                                        │ [RequiredPatternDefaultValueFirstDefault]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR: fail_required_default_values_missing.carbon:[[@LINE+10]]:23: error: this pattern is missing a required default value. [RequiredPatternDefaultValueMissing]
-// CHECK:STDERR: fn Z(v: C, x: C = {}, (y: C = {}, z: C), w: C = {}, k: C);
-// CHECK:STDERR:                       ^~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_required_default_values_missing.carbon:[[@LINE+7]]:53: note: this pattern is also missing a required default value. [RequiredPatternDefaultValueMissingAdditional]
-// CHECK:STDERR: fn Z(v: C, x: C = {}, (y: C = {}, z: C), w: C = {}, k: C);
-// CHECK:STDERR:                                                     ^~~~
-// CHECK:STDERR: fail_required_default_values_missing.carbon:[[@LINE+4]]:12: note: all patterns to the right of this first pattern with a default value must also specify a default value. [RequiredPatternDefaultValueFirstDefault]
-// CHECK:STDERR: fn Z(v: C, x: C = {}, (y: C = {}, z: C), w: C = {}, k: C);
-// CHECK:STDERR:            ^~~~
+// CHECK:STDERR:        ╭─┤ fail_required_default_values_missing.carbon:[[@LINE+22]]:23
+// CHECK:STDERR: ->     │ fn Z(v: C, x: C = {}, (y: C = {}, z: C), w: C = {}, k: C);
+// CHECK:STDERR:        ·            ──┬─       ━━━━━━━━┳━━━━━━━━             ┬───
+// CHECK:STDERR:        ·              │                ┗━━━━━━━━━━━━━━━━━━━━━━━━┫ error: this pattern is
+// CHECK:STDERR:        ·              │                                      │  ┃        missing a
+// CHECK:STDERR:        ·              │                                      │  ┃        required default
+// CHECK:STDERR:        ·              │                                      │  ┃        value
+// CHECK:STDERR:        ·              │                                      │  ┃        [RequiredPatternDefaultValueMissing]
+// CHECK:STDERR:        ·              ╰───────────────────────────────────────────┤ all patterns to the
+// CHECK:STDERR:        ·                                                     │    │ right of this first
+// CHECK:STDERR:        ·                                                     │    │ pattern with a
+// CHECK:STDERR:        ·                                                     │    │ default value must
+// CHECK:STDERR:        ·                                                     │    │ also specify a
+// CHECK:STDERR:        ·                                                     │    │ default value
+// CHECK:STDERR:        ·                                                     │    │ [RequiredPatternDefaultValueFirstDefault]
+// CHECK:STDERR:        ·                                                     ╰──────┤ this pattern is
+// CHECK:STDERR:        ·                                                            │ also missing a
+// CHECK:STDERR:        ·                                                            │ required default
+// CHECK:STDERR:        ·                                                            │ value
+// CHECK:STDERR:        ·                                                            │ [RequiredPatternDefaultValueMissingAdditional]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Z(v: C, x: C = {}, (y: C = {}, z: C), w: C = {}, k: C);
 
@@ -76,19 +100,29 @@ library "[[@TEST_NAME]]";
 
 class C {}
 
-// CHECK:STDERR: fail_nesting_required_default_values_missing.carbon:[[@LINE+14]]:36: error: this pattern is missing a required default value. [RequiredPatternDefaultValueMissing]
-// CHECK:STDERR: fn F(a: C, (b: C = {}, (c: C = {}, (d: C, e: C))));
-// CHECK:STDERR:                                    ^~~~~~~~~~~~
-// CHECK:STDERR: fail_nesting_required_default_values_missing.carbon:[[@LINE+11]]:25: note: all patterns to the right of this first pattern with a default value must also specify a default value. [RequiredPatternDefaultValueFirstDefault]
-// CHECK:STDERR: fn F(a: C, (b: C = {}, (c: C = {}, (d: C, e: C))));
-// CHECK:STDERR:                         ^~~~
+// CHECK:STDERR:        ╭─┤ fail_nesting_required_default_values_missing.carbon:[[@LINE+24]]:36
+// CHECK:STDERR: ->     │ fn F(a: C, (b: C = {}, (c: C = {}, (d: C, e: C))));
+// CHECK:STDERR:        ·                         ──┬─       ┳━━━━━━━━━━━
+// CHECK:STDERR:        ·                           │        ┗━━┫ error: this pattern is missing a
+// CHECK:STDERR:        ·                           │           ┃        required default value
+// CHECK:STDERR:        ·                           │           ┃        [RequiredPatternDefaultValueMissing]
+// CHECK:STDERR:        ·                           ╰─────────────┤ all patterns to the right of this
+// CHECK:STDERR:        ·                                         │ first pattern with a default value
+// CHECK:STDERR:        ·                                         │ must also specify a default value
+// CHECK:STDERR:        ·                                         │ [RequiredPatternDefaultValueFirstDefault]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR: fail_nesting_required_default_values_missing.carbon:[[@LINE+7]]:24: error: this pattern is missing a required default value. [RequiredPatternDefaultValueMissing]
-// CHECK:STDERR: fn F(a: C, (b: C = {}, (c: C = {}, (d: C, e: C))));
-// CHECK:STDERR:                        ^~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_nesting_required_default_values_missing.carbon:[[@LINE+4]]:13: note: all patterns to the right of this first pattern with a default value must also specify a default value. [RequiredPatternDefaultValueFirstDefault]
-// CHECK:STDERR: fn F(a: C, (b: C = {}, (c: C = {}, (d: C, e: C))));
-// CHECK:STDERR:             ^~~~
+// CHECK:STDERR:        ╭─┤ fail_nesting_required_default_values_missing.carbon:[[@LINE+12]]:24
+// CHECK:STDERR: ->     │ fn F(a: C, (b: C = {}, (c: C = {}, (d: C, e: C))));
+// CHECK:STDERR:        ·             ──┬─       ┳━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·               │        ┗━━┫ error: this pattern is missing a required default
+// CHECK:STDERR:        ·               │           ┃        value
+// CHECK:STDERR:        ·               │           ┃        [RequiredPatternDefaultValueMissing]
+// CHECK:STDERR:        ·               ╰─────────────┤ all patterns to the right of this first pattern
+// CHECK:STDERR:        ·                             │ with a default value must also specify a default
+// CHECK:STDERR:        ·                             │ value
+// CHECK:STDERR:        ·                             │ [RequiredPatternDefaultValueFirstDefault]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(a: C, (b: C = {}, (c: C = {}, (d: C, e: C))));
 
@@ -101,14 +135,42 @@ impl C as Core.As(D) {
   fn Convert(unused self: C) -> D { return {} as D; }
 }
 
-// CHECK:STDERR: fail_explicit_conversion_not_supported.carbon:[[@LINE+7]]:13: error: cannot implicitly convert expression of type `C` to `D` [ConversionFailure]
-// CHECK:STDERR: fn F(a: D = {} as C);
-// CHECK:STDERR:             ^~~~~~~
-// CHECK:STDERR: fail_explicit_conversion_not_supported.carbon:[[@LINE+4]]:13: note: type `C` does not implement interface `Core.ImplicitAs(D)` [MissingImplInMemberAccessInContext]
-// CHECK:STDERR: fn F(a: D = {} as C);
-// CHECK:STDERR:             ^~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_explicit_conversion_not_supported.carbon:[[@LINE+7]]:13
+// CHECK:STDERR: ->     │ fn F(a: D = {} as C);
+// CHECK:STDERR:        ·             ━┳━━━━━
+// CHECK:STDERR:        ·              ┗━━┫ error: cannot implicitly convert expression of type `C` to `D`
+// CHECK:STDERR:        ·                 ┃        [ConversionFailure]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn F(a: D = {} as C);
+
+// --- fail_todo_expr_pattern.carbon
+library "[[@TEST_NAME]]";
+
+// CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern.carbon:[[@LINE+6]]:6
+// CHECK:STDERR: ->     │ fn F(1 = 2);
+// CHECK:STDERR:        ·      ┳
+// CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO: `expression pattern` [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(1 = 2);
+
+// --- fail_todo_expr_pattern_name_not_found.carbon
+library "[[@TEST_NAME]]";
+
+// CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_name_not_found.carbon:[[@LINE+12]]:6
+// CHECK:STDERR: ->     │ fn F(x = 1);
+// CHECK:STDERR:        ·      ┳
+// CHECK:STDERR:        ·      ┗━━┫ error: name `x` not found [NameNotFound]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_expr_pattern_name_not_found.carbon:[[@LINE+6]]:6
+// CHECK:STDERR: ->     │ fn F(x = 1);
+// CHECK:STDERR:        ·      ┳
+// CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO: `expression pattern` [SemanticsTodo]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+fn F(x = 1);
 
 // --- implicit.carbon
 library "[[@TEST_NAME]]";
@@ -141,21 +203,21 @@ class C {}
 fn F(x: C = {});
 //@dump-sem-ir-end
 
-// CHECK:STDOUT: --- implicit.carbon
+// CHECK:STDOUT: --- implicit.carbon = $implicit
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
-// CHECK:STDOUT:   %ImplicitAs.type.2be: type = facet_type <@ImplicitAs, @ImplicitAs(%D)> [concrete]
+// CHECK:STDOUT:   %ImplicitAs.type.345: type = facet_type <@ImplicitAs, @ImplicitAs(%D)> [concrete]
 // CHECK:STDOUT:   %ImplicitAs.impl_witness: <witness> = impl_witness @C.as.ImplicitAs.impl.%ImplicitAs.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.d8d: type = pattern_type %D [concrete]
 // CHECK:STDOUT:   %C.as.ImplicitAs.impl.Convert.type: type = fn_type @C.as.ImplicitAs.impl.Convert [concrete]
 // CHECK:STDOUT:   %C.as.ImplicitAs.impl.Convert: %C.as.ImplicitAs.impl.Convert.type = struct_value () [concrete]
-// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.2be = facet_value %C, (%ImplicitAs.impl_witness) [concrete]
-// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.6cd: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%D, %ImplicitAs.facet) [concrete]
-// CHECK:STDOUT:   %.ee7: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.6cd, %ImplicitAs.facet [concrete]
+// CHECK:STDOUT:   %ImplicitAs.facet: %ImplicitAs.type.345 = facet_value %C, (%ImplicitAs.impl_witness) [concrete]
+// CHECK:STDOUT:   %ImplicitAs.WithSelf.Convert.type.71a: type = fn_type @ImplicitAs.WithSelf.Convert, @ImplicitAs.WithSelf(%D, %ImplicitAs.facet) [concrete]
+// CHECK:STDOUT:   %.66a: type = fn_type_with_self_type %ImplicitAs.WithSelf.Convert.type.71a, %ImplicitAs.facet [concrete]
 // CHECK:STDOUT:   %a.param_patt: %pattern_type.d8d = value_param_pattern [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type.d8d = wrapper_binding_pattern a, %a.param_patt [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
@@ -177,7 +239,7 @@ fn F(x: C = {});
 // CHECK:STDOUT:     %.loc10_14.2: ref %C = temporary_storage
 // CHECK:STDOUT:     %.loc10_14.3: init %C to %.loc10_14.2 = class_init () [concrete = constants.%C.val]
 // CHECK:STDOUT:     %.loc10_16.1: init %C = converted %.loc10_14.1, %.loc10_14.3 [concrete = constants.%C.val]
-// CHECK:STDOUT:     %impl.elem0: %.ee7 = impl_witness_access constants.%ImplicitAs.impl_witness, element0 [concrete = constants.%C.as.ImplicitAs.impl.Convert]
+// CHECK:STDOUT:     %impl.elem0: %.66a = impl_witness_access constants.%ImplicitAs.impl_witness, element0 [concrete = constants.%C.as.ImplicitAs.impl.Convert]
 // CHECK:STDOUT:     %bound_method: <bound method> = bound_method %.loc10_16.1, %impl.elem0 [concrete = constants.%C.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:     %.loc10_16.2: ref %D = temporary_storage
 // CHECK:STDOUT:     %.loc10_16.3: ref %C = temporary %.loc10_14.2, %.loc10_16.1 [concrete = constants.%.115]
@@ -194,7 +256,7 @@ fn F(x: C = {});
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%a.param: %D);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- nested.carbon
+// CHECK:STDOUT: --- nested.carbon = $nested
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -307,7 +369,7 @@ fn F(x: C = {});
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F(%a.param: %C, %b.param: %C, %c.param: %C, %d.param: %C, %e.param: %C);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- basic.carbon
+// CHECK:STDOUT: --- basic.carbon = $basic
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

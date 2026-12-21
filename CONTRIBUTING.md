@@ -47,7 +47,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 Thank you for your interest in contributing to Carbon! There are many ways to
 contribute, and we appreciate all of them. If you have questions, please feel
-free to ask on [Discord](https://discord.gg/ZjVdShJDAs) `#contributing-help`
+free to ask on [Discord](https://discord.gg/y56KzHQPhW) `#contributing-help`
 channel or [GitHub](https://github.com/carbon-language/carbon-lang/discussions).
 
 Everyone who contributes to Carbon is expected to:
@@ -72,7 +72,7 @@ If you're looking for a quick way to contribute, commenting on proposals is a
 way to provide proposal authors with a breadth of feedback. The
 ["leads questions" label](https://github.com/carbon-language/carbon-lang/issues?q=is%3Aissue+is%3Aopen+label%3A%22leads+question%22)
 has questions the community is looking for a decision on. The
-[list of open proposals](https://github.com/carbon-language/carbon-lang/pulls?q=is%3Apr+is%3Aopen+label%3A%22proposal+rfc%22)
+[list of open proposals](https://github.com/carbon-language/carbon-lang/pulls?q=is%3Apr+is%3Aopen+draft%3Afalse+label%3Aproposal)
 will have more mature proposals that are nearing a decision. For more about the
 difference, see the [evolution process](docs/project/evolution.md).
 
@@ -173,7 +173,7 @@ the Code of Conduct.
 
 -   [The GitHub carbon-language organization](https://github.com/carbon-language)
     is used for our repositories.
--   [Discord](https://discord.gg/ZjVdShJDAs) is used for chat.
+-   [Discord](https://discord.gg/y56KzHQPhW) is used for chat.
 -   [A shared Google Drive](https://drive.google.com/drive/folders/1aC5JJ5EcI8B7cgVDrLvO7WNw97F0LpS2)
     is used for all of our Google Docs, particularly proposal drafts.
 -   [Google Calendar](https://calendar.google.com/calendar/embed?src=c_07td7k4qjq0ssb4gdl6bmbnkik%40group.calendar.google.com)

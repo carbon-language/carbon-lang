@@ -49,12 +49,16 @@ class A {
 
     impl B as I {
         fn Get(self: B) -> i32 {
-            // CHECK:STDERR: fail_impl_in_other_class1.carbon:[[@LINE+7]]:20: error: cannot access private member `m` of type `B` [ClassInvalidMemberAccess]
-            // CHECK:STDERR:             return self.m;
-            // CHECK:STDERR:                    ^~~~~~
-            // CHECK:STDERR: fail_impl_in_other_class1.carbon:[[@LINE-11]]:17: note: declared here [ClassMemberDeclaration]
-            // CHECK:STDERR:     private var m: i32;
-            // CHECK:STDERR:                 ^~~~~~
+            // CHECK:STDERR:        ╭─┤ fail_impl_in_other_class1.carbon:[[@LINE+11]]:20
+            // CHECK:STDERR:        │     private var m: i32;
+            // CHECK:STDERR:        ·                 ┬
+            // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+            // CHECK:STDERR:        ┆
+            // CHECK:STDERR: ->     │             return self.m;
+            // CHECK:STDERR:        ·                    ━━━┳━━
+            // CHECK:STDERR:        ·                       ┗━━┫ error: cannot access private member `m` of type `B`
+            // CHECK:STDERR:        ·                          ┃        [ClassInvalidMemberAccess]
+            // CHECK:STDERR:        ╰────
             // CHECK:STDERR:
             return self.m;
         }
@@ -74,12 +78,16 @@ class A {
 
     impl as K(B) {
         fn Get(t: B) -> i32 {
-            // CHECK:STDERR: fail_impl_in_other_class2.carbon:[[@LINE+7]]:20: error: cannot access private member `m` of type `B` [ClassInvalidMemberAccess]
-            // CHECK:STDERR:             return t.m;
-            // CHECK:STDERR:                    ^~~
-            // CHECK:STDERR: fail_impl_in_other_class2.carbon:[[@LINE-11]]:17: note: declared here [ClassMemberDeclaration]
-            // CHECK:STDERR:     private var m: i32;
-            // CHECK:STDERR:                 ^~~~~~
+            // CHECK:STDERR:        ╭─┤ fail_impl_in_other_class2.carbon:[[@LINE+11]]:20
+            // CHECK:STDERR:        │     private var m: i32;
+            // CHECK:STDERR:        ·                 ┬
+            // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+            // CHECK:STDERR:        ┆
+            // CHECK:STDERR: ->     │             return t.m;
+            // CHECK:STDERR:        ·                    ━┳━
+            // CHECK:STDERR:        ·                     ┗━━┫ error: cannot access private member `m` of type `B`
+            // CHECK:STDERR:        ·                        ┃        [ClassInvalidMemberAccess]
+            // CHECK:STDERR:        ╰────
             // CHECK:STDERR:
             return t.m;
         }
@@ -96,12 +104,16 @@ class A {
 
 impl A as J {
     fn Get(self: Self) -> i32 {
-        // CHECK:STDERR: fail_impl_outside_class1.carbon:[[@LINE+7]]:16: error: cannot access private member `n` of type `A` [ClassInvalidMemberAccess]
-        // CHECK:STDERR:         return self.n;
-        // CHECK:STDERR:                ^~~~~~
-        // CHECK:STDERR: fail_impl_outside_class1.carbon:[[@LINE-8]]:17: note: declared here [ClassMemberDeclaration]
-        // CHECK:STDERR:     private var n: i32;
-        // CHECK:STDERR:                 ^~~~~~
+        // CHECK:STDERR:        ╭─┤ fail_impl_outside_class1.carbon:[[@LINE+11]]:16
+        // CHECK:STDERR:        │     private var n: i32;
+        // CHECK:STDERR:        ·                 ┬
+        // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+        // CHECK:STDERR:        ┆
+        // CHECK:STDERR: ->     │         return self.n;
+        // CHECK:STDERR:        ·                ━━━┳━━
+        // CHECK:STDERR:        ·                   ┗━━┫ error: cannot access private member `n` of type `A`
+        // CHECK:STDERR:        ·                      ┃        [ClassInvalidMemberAccess]
+        // CHECK:STDERR:        ╰────
         // CHECK:STDERR:
         return self.n;
     }
@@ -117,12 +129,16 @@ class B {
 
 impl B as J {
     fn Get(self: B) -> i32 {
-        // CHECK:STDERR: fail_impl_outside_class2.carbon:[[@LINE+7]]:16: error: cannot access private member `m` of type `B` [ClassInvalidMemberAccess]
-        // CHECK:STDERR:         return self.m;
-        // CHECK:STDERR:                ^~~~~~
-        // CHECK:STDERR: fail_impl_outside_class2.carbon:[[@LINE-8]]:17: note: declared here [ClassMemberDeclaration]
-        // CHECK:STDERR:     private var m: i32;
-        // CHECK:STDERR:                 ^~~~~~
+        // CHECK:STDERR:        ╭─┤ fail_impl_outside_class2.carbon:[[@LINE+11]]:16
+        // CHECK:STDERR:        │     private var m: i32;
+        // CHECK:STDERR:        ·                 ┬
+        // CHECK:STDERR:        ·                 ╰──┤ declared here [ClassMemberDeclaration]
+        // CHECK:STDERR:        ┆
+        // CHECK:STDERR: ->     │         return self.m;
+        // CHECK:STDERR:        ·                ━━━┳━━
+        // CHECK:STDERR:        ·                   ┗━━┫ error: cannot access private member `m` of type `B`
+        // CHECK:STDERR:        ·                      ┃        [ClassInvalidMemberAccess]
+        // CHECK:STDERR:        ╰────
         // CHECK:STDERR:
         return self.m;
     }

@@ -70,11 +70,24 @@ struct VBase {
 };
 ''';
 
-// CHECK:STDERR: fail_todo_generic.carbon:[[@LINE+4]]:1: error: semantics TODO: `generic class deriving from C++ virtual class` [SemanticsTodo]
-// CHECK:STDERR: class GenericZ(T: type) {
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~
+class A {}
+
+// CHECK:STDERR:        ╭─┤ fail_todo_generic.carbon:[[@LINE+8]]:1
+// CHECK:STDERR: ->     │ class GenericZ(T: type) {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: semantics TODO:
+// CHECK:STDERR:        ·    ┃        `generic class overriding methods from a C++ virtual class`
+// CHECK:STDERR:        ·    ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 class GenericZ(T: type) {
   extend base: Cpp.VBase;
   override fn f(unused self) {}
+}
+
+fn G() {
+  var z: GenericZ(A) = {
+   .base = Cpp.VBase.VBase(),
+  };
+  z.f();
 }

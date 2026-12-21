@@ -5,6 +5,8 @@
 #ifndef CARBON_TOOLCHAIN_SEM_IR_FUNCTION_H_
 #define CARBON_TOOLCHAIN_SEM_IR_FUNCTION_H_
 
+#include <variant>
+
 #include "toolchain/base/canonical_value_store.h"
 #include "toolchain/base/value_store.h"
 #include "toolchain/sem_ir/builtin_function_kind.h"
@@ -43,10 +45,12 @@ struct FunctionFields {
     // can be used to find the corresponding C++ function, which will have the
     // same mangled name.
     //
-    // `special_function_kind_data` is the `InstId` of the wrapped function. If
-    // the wrapped function is in Carbon, the Carbon version of the thunk will
-    // be a definition. If the wrapped function is in C++, the C++ version of
-    // the thunk will be a definition.
+    // `special_function_kind_data` is the corresponding `ThunkId`, whose
+    // `callee_id` is the `InstId` of the wrapped function and whose
+    // `specific_id` is the specific of the wrapped function if it is generic.
+    // If the wrapped function is in Carbon, the Carbon version of the thunk
+    // will be a definition. If the wrapped function is in C++, the C++ version
+    // of the thunk will be a definition.
     CppThunk,
     // A function that was imported from C++, for which we generated a
     // `CppThunk`. `special_function_kind_data` is the `InstId` of that thunk.
@@ -66,8 +70,25 @@ struct FunctionFields {
   // TODO: turn into a CARBON_ENUM for more convenient checks.
   enum class InterfaceModifier : uint8_t { None, Default, Final };
 
+  // Kinds of deduced return. For a function whose return type is deduced from
+  // its body, this is the category of the return form, which is specified
+  // explicitly, as in `-> ref auto`.
+  enum class DeducedReturnKind : uint8_t {
+    // The return type is not deduced.
+    None,
+    // `-> auto` or `-> var auto`.
+    Init,
+    // `-> ref auto`.
+    Ref,
+    // `-> val auto`.
+    Value,
+  };
+
   // The following members always have values, and do not change throughout the
-  // lifetime of the function.
+  // lifetime of the function. The exception is a function with a deduced return
+  // type: its `Call` parameters, parameter pattern block and return
+  // information are extended once, when the return type is deduced. See
+  // `has_pending_deduced_return_type`.
 
   // This block consists of references to the `*ParamPattern` insts that
   // represent the function's `Call` parameters. The "`Call` parameters" are the
@@ -149,8 +170,8 @@ struct FunctionFields {
   InstId return_form_inst_id;
 
   // The parameter pattern inst that is declared by the function's return
-  // declaration. This will be a ReturnSlotPattern, or None if the function
-  // doesn't have a return declaration. It may or may not be used, depending on
+  // specifier. This will be a ReturnSlotPattern, or None if the function
+  // doesn't have a return specifier. It may or may not be used, depending on
   // whether the type has an in-place initializing representation.
   //
   // TODO: Extend this to support composite return forms.
@@ -180,13 +201,18 @@ struct FunctionFields {
   // Which, if any, interface modifier is applied to this function.
   InterfaceModifier interface_modifier = InterfaceModifier::None;
 
+  // Whether, and how, the function's return type is deduced from its body, as
+  // in `-> auto`. Until the return type is deduced, the function has no return
+  // information; see `has_pending_deduced_return_type`.
+  DeducedReturnKind deduced_return_kind = DeducedReturnKind::None;
+
   // The `self` parameter pattern, if any. This is the first pattern in
   // `param_patterns_id` (from EntityWithParamsBase).
   InstId self_param_id = InstId::None;
 
   // Data that is specific to the special function kind. Use
   // `non_generated_builtin_function_kind()`, `generated_function_id()`,
-  // `thunk_decl_id()` or `cpp_thunk_decl_id()` to access this.
+  // `thunk_id()`, `cpp_thunk_id()`, or `cpp_thunk_decl_id()` to access this.
   AnyRawId special_function_kind_data = AnyRawId(AnyRawId::NoneIndex);
 
   // The following members are accumulated throughout the function definition.
@@ -209,6 +235,23 @@ struct FunctionFields {
     }
 
     CARBON_FATAL("unhandled `ImplModifier` during printing");
+  }
+
+  friend auto operator<<(llvm::raw_ostream& out, DeducedReturnKind kind)
+      -> llvm::raw_ostream& {
+    using enum DeducedReturnKind;
+    switch (kind) {
+      case None:
+        return out << "none";
+      case Init:
+        return out << "init";
+      case Ref:
+        return out << "ref";
+      case Value:
+        return out << "value";
+    }
+
+    CARBON_FATAL("unhandled `DeducedReturnKind` during printing");
   }
 };
 
@@ -257,12 +300,14 @@ struct Function : public EntityWithParamsBase,
         cpp_thunk_decl_id_val.has_value()) {
       out << ", cpp_thunk_decl: " << cpp_thunk_decl_id_val;
     }
-    if (auto cpp_thunk_callee_val = cpp_thunk_callee();
-        cpp_thunk_callee_val.has_value()) {
-      out << ", cpp_thunk_callee: " << cpp_thunk_callee_val;
+    if (auto cpp_thunk_id_val = cpp_thunk_id(); cpp_thunk_id_val.has_value()) {
+      out << ", cpp_thunk: " << cpp_thunk_id_val;
     }
     if (interface_modifier != InterfaceModifier::None) {
       out << ", interface_modifier: " << interface_modifier;
+    }
+    if (deduced_return_kind != DeducedReturnKind::None) {
+      out << ", deduced_return_kind: " << deduced_return_kind;
     }
     if (!body_block_ids.empty()) {
       out << llvm::formatv(
@@ -308,21 +353,37 @@ struct Function : public EntityWithParamsBase,
                : InstId::None;
   }
 
-  // Gets the `InstId` of the C++ function called by this thunk.
-  auto cpp_thunk_callee() const -> InstId {
+  // Returns the ThunkId for this C++ thunk function, or None if it's not a
+  // C++ thunk.
+  auto cpp_thunk_id() const -> ThunkId {
     return special_function_kind == SpecialFunctionKind::CppThunk
-               ? InstId(special_function_kind_data.index)
-               : InstId::None;
+               ? ThunkId(special_function_kind_data.index)
+               : ThunkId::None;
   }
 
   // Gets the BuiltinFunctionKind for the function, if it has one. This applies
   // to both Builtin and Generated special functions.
   auto GetBuiltinFunctionKind(const File& file) const -> BuiltinFunctionKind;
 
+  // Returns whether this function's return type is to be deduced from its
+  // body, but has not been deduced yet. This is the case only between the
+  // function's declaration and the end of its body, or its first `returned
+  // var`. In this state, the function has no return information, and
+  // querying its return type or form is an error.
+  auto has_pending_deduced_return_type() const -> bool {
+    return has_deduced_return_type() && !return_form_inst_id.has_value();
+  }
+
+  // Returns whether this function's return type is deduced from its body.
+  auto has_deduced_return_type() const -> bool {
+    return deduced_return_kind != DeducedReturnKind::None;
+  }
+
   // Gets the declared return type for a specific version of this function, or
   // the canonical return type for the original declaration no specific is
   // specified.  Returns `None` if no return type was specified, in which
-  // case the effective return type is an empty tuple.
+  // case the effective return type is an empty tuple. The function must not
+  // have an undeduced return type.
   auto GetDeclaredReturnType(const File& file,
                              SpecificId specific_id = SpecificId::None) const
       -> TypeId;
@@ -331,6 +392,7 @@ struct Function : public EntityWithParamsBase,
   // function, or for the original declaration if no specific is specified.
   // Returns `None` if the function was declared without a return form, in which
   // case the effective return form is an empty tuple initializing expression.
+  // The function must not have an undeduced return type.
   auto GetDeclaredReturnForm(const File& file,
                              SpecificId specific_id = SpecificId::None) const
       -> InstId;
@@ -371,11 +433,12 @@ struct Function : public EntityWithParamsBase,
     special_function_kind_data = AnyRawId(thunk_id.index);
   }
 
-  // Sets that this function is a thunk for a C++ function.
-  auto SetCppThunk(InstId decl_id) -> void {
+  // Sets that this function is a C++ interop thunk.
+  auto SetCppThunk(ThunkId thunk_id) -> void {
     CARBON_CHECK(special_function_kind == SpecialFunctionKind::None);
+    CARBON_CHECK(thunk_id.has_value());
     special_function_kind = SpecialFunctionKind::CppThunk;
-    special_function_kind_data = AnyRawId(decl_id.index);
+    special_function_kind_data = AnyRawId(thunk_id.index);
   }
 
   // Sets that this function is a thunk for a C++ function pointer.
@@ -446,12 +509,26 @@ auto TryGetCalleeAsBoundMethod(const File& sem_ir, InstId callee_id,
 auto GetCallee(const File& sem_ir, InstId callee_id,
                SpecificId caller_specific_id = SpecificId::None) -> Callee;
 
+// Returns information for the function corresponding to callee_id in
+// caller_specific_id, where the callee instruction and the caller specific may
+// be in different files. Returns the file in which the callee entity was found
+// and the callee information in that file.
+auto GetCallee(const File& callee_ir, InstId callee_id,
+               const File& caller_specific_ir, SpecificId caller_specific_id)
+    -> std::pair<const File*, Callee>;
+
 // Like `GetCallee`, but restricts to the `Function` callee kind.
 //
 // It is invalid to call this with a callee that has an error inside it.
 auto GetCalleeAsFunction(const File& sem_ir, InstId callee_id,
                          SpecificId caller_specific_id = SpecificId::None)
     -> CalleeFunction;
+
+// Cross-file version of `GetCalleeAsFunction`.
+auto GetCalleeAsFunction(const File& callee_ir, InstId callee_id,
+                         const File& caller_specific_ir,
+                         SpecificId caller_specific_id)
+    -> std::pair<const File*, CalleeFunction>;
 
 struct DecomposedVirtualFunction {
   // The canonical instruction from the `fn_decl_const_id`.

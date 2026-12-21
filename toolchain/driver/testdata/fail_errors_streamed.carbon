@@ -13,15 +13,21 @@
 fn run(String program) {
   return True;
 
-// CHECK:STDERR: fail_errors_streamed.carbon:[[@LINE+11]]:10: error: invalid digit 'a' in decimal numeric literal
-// CHECK:STDERR: var x = 3a;
-// CHECK:STDERR:          ^
+// CHECK:STDERR:        ╭─┤ fail_errors_streamed.carbon:[[@LINE+17]]:10
+// CHECK:STDERR: ->     │ var x = 3a;
+// CHECK:STDERR:        ·          ┳
+// CHECK:STDERR:        ·          ┗━━┫ error: invalid digit 'a' in decimal numeric literal
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR: fail_errors_streamed.carbon:[[@LINE-7]]:24: error: opening symbol without a corresponding closing symbol
-// CHECK:STDERR: fn run(String program) {
-// CHECK:STDERR:                        ^
-// CHECK:STDERR: fail_errors_streamed.carbon:[[@LINE-8]]:1: note: possibly missing `}` here
-// CHECK:STDERR:
-// CHECK:STDERR: ^
+// CHECK:STDERR:        ╭─┤ fail_errors_streamed.carbon:[[@LINE-9]]:24
+// CHECK:STDERR: ->     │ fn run(String program) {
+// CHECK:STDERR:        ·                        ┳
+// CHECK:STDERR:        ·                        ┗━━┫ error: opening symbol without a corresponding
+// CHECK:STDERR:        ·                           ┃        closing symbol
+// CHECK:STDERR:        │   return True;
+// CHECK:STDERR:        │
+// CHECK:STDERR:        · ┬
+// CHECK:STDERR:        · ╰──┤ possibly missing `}` here
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 var x = 3a;

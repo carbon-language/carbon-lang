@@ -131,19 +131,23 @@ var o1: Other.O1 = {};
 
 library "[[@TEST_NAME]]";
 
+// CHECK:STDERR:        ╷ ╭── imported from: fail_import_conflict.impl.carbon [InImport]
+// CHECK:STDERR:        ├─┤ import_conflict.carbon:[[@LINE+12]]:1
+// CHECK:STDERR: ->     │ import Other library "o1";
+// CHECK:STDERR:        · ━━━━━━━━━━━━━┳━━━━━━━━━━━━
+// CHECK:STDERR:        ·              ┗━━┫ error: duplicate name `Other` being declared in the same scope
+// CHECK:STDERR:        ·                 ┃        [NameDeclDuplicate]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ local_other.carbon
+// CHECK:STDERR:        │ class Other {}
+// CHECK:STDERR:        ·       ──┬──
+// CHECK:STDERR:        ·         ╰──┤ name is previously declared here [NameDeclPrevious]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 import Other library "o1";
 
 // --- fail_import_conflict.impl.carbon
 
-// CHECK:STDERR: fail_import_conflict.impl.carbon:[[@LINE+9]]:1: in import [InImport]
-// CHECK:STDERR: import_conflict.carbon:4:1: error: duplicate name `Other` being declared in the same scope [NameDeclDuplicate]
-// CHECK:STDERR: import Other library "o1";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_import_conflict.impl.carbon:[[@LINE+5]]:1: in import [InImport]
-// CHECK:STDERR: local_other.carbon:4:1: note: name is previously declared here [NameDeclPrevious]
-// CHECK:STDERR: class Other {}
-// CHECK:STDERR: ^~~~~~~~~~~~~
-// CHECK:STDERR:
 impl library "[[@TEST_NAME]]";
 
 import library "local_other";
@@ -158,18 +162,21 @@ import library "local_other";
 
 impl library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_import_conflict_reverse.impl.carbon:[[@LINE+9]]:1: error: duplicate name `Other` being declared in the same scope [NameDeclDuplicate]
-// CHECK:STDERR: import Other library "o1";
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_import_conflict_reverse.impl.carbon:[[@LINE-5]]:1: in import [InImport]
-// CHECK:STDERR: import_conflict_reverse.carbon:4:1: in import [InImport]
-// CHECK:STDERR: local_other.carbon:4:1: note: name is previously declared here [NameDeclPrevious]
-// CHECK:STDERR: class Other {}
-// CHECK:STDERR: ^~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_import_conflict_reverse.impl.carbon:[[@LINE+12]]:1
+// CHECK:STDERR: ->     │ import Other library "o1";
+// CHECK:STDERR:        · ━━━━━━━━━━━━━┳━━━━━━━━━━━━
+// CHECK:STDERR:        ·              ┗━━┫ error: duplicate name `Other` being declared in the same scope
+// CHECK:STDERR:        ·                 ┃        [NameDeclDuplicate]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ local_other.carbon
+// CHECK:STDERR:        │ class Other {}
+// CHECK:STDERR:        ·       ──┬──
+// CHECK:STDERR:        ·         ╰──┤ name is previously declared here [NameDeclPrevious]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 import Other library "o1";
 
-// CHECK:STDOUT: --- c1.carbon
+// CHECK:STDOUT: --- c1.carbon = $c1
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -193,7 +200,7 @@ import Other library "o1";
 // CHECK:STDOUT:   .Self = constants.%C1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- c2.carbon
+// CHECK:STDOUT: --- c2.carbon = $c2
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -217,7 +224,7 @@ import Other library "o1";
 // CHECK:STDOUT:   .Self = constants.%C2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- ns.carbon
+// CHECK:STDOUT: --- ns.carbon = $ns
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -244,7 +251,7 @@ import Other library "o1";
 // CHECK:STDOUT:   .Self = constants.%C
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- o1.carbon
+// CHECK:STDOUT: --- o1.carbon = $o1
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -268,7 +275,7 @@ import Other library "o1";
 // CHECK:STDOUT:   .Self = constants.%O1
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- o2.carbon
+// CHECK:STDOUT: --- o2.carbon = $o2
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -292,7 +299,7 @@ import Other library "o1";
 // CHECK:STDOUT:   .Self = constants.%O2
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- local_other.carbon
+// CHECK:STDOUT: --- local_other.carbon = $local_other
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -316,7 +323,7 @@ import Other library "o1";
 // CHECK:STDOUT:   .Self = constants.%Other
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- mix_current_package.carbon
+// CHECK:STDOUT: --- mix_current_package.carbon = $mix_current_package
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.C1 = import_ref Main//c1, C1, unloaded
@@ -329,7 +336,7 @@ import Other library "o1";
 // CHECK:STDOUT:   %default.import = import <none>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- mix_current_package.impl.carbon
+// CHECK:STDOUT: --- mix_current_package.impl.carbon = $mix_current_package.impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -409,7 +416,7 @@ import Other library "o1";
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- dup_c1.carbon
+// CHECK:STDOUT: --- dup_c1.carbon = $dup_c1
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.C1 = import_ref Main//c1, C1, unloaded
@@ -422,7 +429,7 @@ import Other library "o1";
 // CHECK:STDOUT:   %default.import = import <none>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- dup_c1.impl.carbon
+// CHECK:STDOUT: --- dup_c1.impl.carbon = $dup_c1.impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -474,7 +481,7 @@ import Other library "o1";
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- use_ns.carbon
+// CHECK:STDOUT: --- use_ns.carbon = $use_ns
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.NS: <namespace> = import_ref Main//ns, NS, loaded
@@ -491,7 +498,7 @@ import Other library "o1";
 // CHECK:STDOUT:   %default.import = import <none>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- use_ns.impl.carbon
+// CHECK:STDOUT: --- use_ns.impl.carbon = $use_ns.impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -550,7 +557,7 @@ import Other library "o1";
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- mix_other.carbon
+// CHECK:STDOUT: --- mix_other.carbon = $mix_other
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Other: <namespace> = namespace file.%Other.import, [concrete] {
@@ -565,7 +572,7 @@ import Other library "o1";
 // CHECK:STDOUT:   %Other.import = import Other
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- mix_other.impl.carbon
+// CHECK:STDOUT: --- mix_other.impl.carbon = $mix_other.impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -657,7 +664,7 @@ import Other library "o1";
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- dup_o1.carbon
+// CHECK:STDOUT: --- dup_o1.carbon = $dup_o1
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Other: <namespace> = namespace file.%Other.import, [concrete] {
@@ -672,7 +679,7 @@ import Other library "o1";
 // CHECK:STDOUT:   %Other.import = import Other
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- dup_o1.impl.carbon
+// CHECK:STDOUT: --- dup_o1.impl.carbon = $dup_o1.impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -732,7 +739,7 @@ import Other library "o1";
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_conflict.carbon
+// CHECK:STDOUT: --- import_conflict.carbon = $import_conflict
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Other: <namespace> = namespace file.%Other.import, [concrete] {
@@ -747,7 +754,7 @@ import Other library "o1";
 // CHECK:STDOUT:   %Other.import = import Other
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_import_conflict.impl.carbon
+// CHECK:STDOUT: --- fail_import_conflict.impl.carbon = $fail_import_conflict.impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Other: <namespace> = namespace file.%Other.import, [concrete] {
@@ -759,12 +766,12 @@ import Other library "o1";
 // CHECK:STDOUT:   package: <namespace> = namespace [concrete] {
 // CHECK:STDOUT:     .Other = imports.%Other
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %default.import.loc11_31.1 = import <none>
-// CHECK:STDOUT:   %default.import.loc11_31.2 = import <none>
+// CHECK:STDOUT:   %default.import.loc2_31.1 = import <none>
+// CHECK:STDOUT:   %default.import.loc2_31.2 = import <none>
 // CHECK:STDOUT:   %Other.import = import Other
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_conflict_reverse.carbon
+// CHECK:STDOUT: --- import_conflict_reverse.carbon = $import_conflict_reverse
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Main.Other = import_ref Main//local_other, Other, unloaded
@@ -777,7 +784,7 @@ import Other library "o1";
 // CHECK:STDOUT:   %default.import = import <none>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_import_conflict_reverse.impl.carbon
+// CHECK:STDOUT: --- fail_import_conflict_reverse.impl.carbon = $fail_import_conflict_reverse.impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
 // CHECK:STDOUT:   %Other: <namespace> = namespace file.%Other.import, [concrete] {

@@ -20,6 +20,7 @@ class TagDecl;
 
 namespace Carbon::SemIR {
 
+struct ClangDecl;
 class File;
 class NameScope;
 
@@ -76,6 +77,10 @@ struct ClassFields {
   // The virtual function table. `None` if the class has no (direct or
   // inherited) virtual functions.
   InstId vtable_decl_id = InstId::None;
+
+  // The scopes that are declared as friends of this class. Each scope is
+  // identified by the constant value of the expression that names it.
+  Set<SemIR::ConstantId> friend_scopes;
 
   auto PrintClassFields(llvm::raw_ostream& out) const -> void {
     out << "self_type_id: " << self_type_id << ", inheritance_kind: ";
@@ -145,12 +150,29 @@ struct Class : public EntityWithParamsBase,
 
 using ClassStore = ValueStore<ClassId, Class, Tag<CheckIRId>>;
 
+// Returns the constant ID of the specialized `ClassType` if `clang_decl` maps
+// to a `ClassDecl` with a `specific_id`, or `None` otherwise. The `ClassType`
+// constant must already exist in `sem_ir.constants()`.
+auto GetClassSpecializationConstantId(const File& sem_ir,
+                                      const ClangDecl& clang_decl)
+    -> ConstantId;
+
 // If this declaration declares a class type that is "owned" by Carbon, and not
 // imported from C++, returns the corresponding type ID and `ClassType`.
 // Otherwise returns `nullopt`.
 auto GetAsCarbonOwnedClass(const File& sem_ir, const clang::TagDecl* tag_decl)
     -> std::optional<std::pair<SemIR::TypeId, SemIR::ClassType>>;
 
+// Given the target instruction of an entry in a class's scope, returns the
+// corresponding `FieldDecl`, or `nullopt` if the entry is not a field. If the
+// class was imported, the entry must already have been loaded.
+auto GetClassFieldFromScopeEntry(const File& sem_ir, InstId entry_inst_id)
+    -> std::optional<InstStore::GetAsWithIdResult<SemIR::FieldDecl>>;
+
+// Returns the `FieldDecl` in the class scope corresponding to the given field
+// of the class's object representation, or `nullopt` if there is none, such as
+// for a base class. If the class was imported, the field must already have
+// been loaded.
 auto LookupClassFieldByStructField(const File& sem_ir,
                                    const NameScope& class_scope,
                                    const StructTypeField& struct_field)

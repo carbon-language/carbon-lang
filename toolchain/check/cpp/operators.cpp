@@ -17,6 +17,8 @@
 #include "toolchain/check/custom_witness.h"
 #include "toolchain/check/function.h"
 #include "toolchain/check/inst.h"
+#include "toolchain/check/interface.h"
+#include "toolchain/check/literal.h"
 #include "toolchain/check/name_lookup.h"
 #include "toolchain/check/pattern.h"
 #include "toolchain/check/type.h"
@@ -38,7 +40,7 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
     -> std::optional<clang::OverloadedOperatorKind> {
   switch (interface_name) {
       // Unary operators.
-    case CoreIdentifier::Destroy:
+    case CoreIdentifier::DestroyImpl:
     case CoreIdentifier::SubobjectDestroy:
     case CoreIdentifier::SelfDestruct:
     case CoreIdentifier::As:
@@ -199,6 +201,12 @@ static auto GetClangOperatorKind(Context& context, SemIR::LocId loc_id,
       return clang::OO_Subscript;
     }
 
+    // C++ `operator[]` is found through `IndexWith`, which subscripting falls
+    // back to.
+    case CoreIdentifier::IndirectIndexWith: {
+      return std::nullopt;
+    }
+
     default: {
       context.TODO(loc_id, llvm::formatv("Unsupported operator interface `{0}`",
                                          interface_name));
@@ -255,15 +263,9 @@ static auto MakeCppStdInitializerListMake(Context& context, SemIR::LocId loc_id,
                                .type_id = GetSingletonType(
                                    context, SemIR::IntLiteralType::TypeInstId),
                                .int_id = context.ints().Add(size)}));
-  auto array_type_inst_id = AddTypeInst(
-      context,
-      SemIR::LocIdAndInst::RuntimeVerified(
-          context.sem_ir(), loc_id,
-          SemIR::ArrayType{.type_id = SemIR::TypeType::TypeId,
-                           .bound_id = bound_id,
-                           .element_type_inst_id = element_type_inst_id}));
   auto array_type_id =
-      context.types().GetTypeIdForTypeInstId(array_type_inst_id);
+      MakeArrayType(context, loc_id, element_type_inst_id, bound_id).type_id;
+  TryToCompleteType(context, array_type_id, loc_id);
 
   // Create a builtin function to perform the conversion from array type to
   // initializer list type. We name the synthesized function as if it were a
@@ -580,31 +582,6 @@ static auto GetBuiltinOperatorInfo(clang::OverloadedOperatorKind kind)
   return OpTable[kind];
 }
 
-static auto GetCoreInterfaceId(Context& context, SemIR::LocId loc_id,
-                               CoreIdentifier interface_name)
-    -> SemIR::InterfaceId {
-  auto inst_id = LookupNameInCore(context, loc_id, interface_name);
-
-  // Non-generic interfaces.
-  if (auto facet_type = context.insts().TryGetAs<SemIR::FacetType>(inst_id)) {
-    const auto& declared =
-        context.declared_facet_types().Get(facet_type->declared_facet_type_id);
-    auto single = declared.TryAsSingleExtend();
-    CARBON_KIND_SWITCH(*single) {
-      case CARBON_KIND(SemIR::SpecificInterface si): {
-        return si.interface_id;
-      }
-      case CARBON_KIND(SemIR::SpecificNamedConstraint _): {
-        CARBON_FATAL("Operators in named constraints are not yet needed");
-      }
-    }
-  }
-
-  auto type_id = context.insts().Get(inst_id).type_id();
-  auto generic = context.types().GetAs<SemIR::GenericInterfaceType>(type_id);
-  return generic.interface_id;
-}
-
 // Builds a Carbon builtin function declaration corresponding to an overload
 // candidate that selected a C++ builtin operator. Returns None if no
 // corresponding builtin function could or should be built.
@@ -677,13 +654,13 @@ struct DiagnoseIncompleteOperandTypeInCppOperatorLookup {
   SemIR::TypeId arg_type_id;
   SemIR::LocId loc_id;
 
-  void operator()(auto& builder) const {
+  auto operator()() const -> DiagnosticBuilder {
     CARBON_DIAGNOSTIC(
-        IncompleteOperandTypeInCppOperatorLookup, Context,
+        IncompleteOperandTypeInCppOperatorLookup, Error,
         "looking up a C++ operator with incomplete operand type {0}",
         SemIR::TypeId);
-    builder.Context(loc_id, IncompleteOperandTypeInCppOperatorLookup,
-                    arg_type_id);
+    return context.emitter().Build(
+        loc_id, IncompleteOperandTypeInCppOperatorLookup, arg_type_id);
   }
 };
 }  // namespace
@@ -696,11 +673,11 @@ static auto FindClangOperator(Context& context, SemIR::LocId loc_id,
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::TypeId> arg_type_ids)
     -> SemIR::InstId {
-  // Register an annotation scope to flush any Clang diagnostics when we return.
+  // Register a context scope to flush any Clang diagnostics when we return.
   // This is important to ensure that Clang diagnostics are properly interleaved
   // with Carbon diagnostics.
-  Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
-                                                    [](auto& /*builder*/) {});
+  Diagnostics::ContextScope diagnostic_context(&context.emitter(),
+                                               [](auto& /*builder*/) {});
 
   if (op.interface_name == CoreIdentifier::ImplicitAs ||
       op.interface_name == CoreIdentifier::As) {
@@ -756,11 +733,11 @@ auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
 
 auto LookupCppOperator(Context& context, SemIR::LocId loc_id, Operator op,
                        llvm::ArrayRef<SemIR::InstId> arg_ids) -> SemIR::InstId {
-  // Register an annotation scope to flush any Clang diagnostics when we return.
+  // Register a context scope to flush any Clang diagnostics when we return.
   // This is important to ensure that Clang diagnostics are properly interleaved
   // with Carbon diagnostics.
-  Diagnostics::AnnotationScope annotate_diagnostics(&context.emitter(),
-                                                    [](auto& /*builder*/) {});
+  Diagnostics::ContextScope diagnostic_context(&context.emitter(),
+                                               [](auto& /*builder*/) {});
 
   // We can only handle concrete types in LookupCppOperator.
   for (auto arg_id : arg_ids) {

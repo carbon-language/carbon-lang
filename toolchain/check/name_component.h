@@ -44,12 +44,20 @@ struct NameComponent {
 
   // The pattern block.
   SemIR::InstBlockId pattern_block_id;
+
+  // Parse tree node for the return specifier, if present. `None` otherwise.
+  Parse::NodeId return_specifier_node_id;
 };
 
 // Pops a name component from the node stack (and pattern block stack, if it has
-// parameters).
-auto PopNameComponent(Context& context,
-                      SemIR::InstId return_pattern_id = SemIR::InstId::None)
+// parameters or a return specifier). `return_pattern_id` is the pattern
+// declared by the return specifier, if any. `return_specifier_node_id` is the
+// parse tree node id of the return specifier, if present in the input source
+// code, or `None`; it can have a value even if there is no return pattern, if
+// the return type is deduced.
+auto PopNameComponent(
+    Context& context, SemIR::InstId return_pattern_id = SemIR::InstId::None,
+    Parse::NodeId return_specifier_node_id = Parse::NodeId::None)
     -> NameComponent;
 
 // Equivalent to PopNameComponent, but also diagnoses if the name component has

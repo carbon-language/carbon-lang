@@ -6,7 +6,6 @@
 #define CARBON_COMMON_RAW_HASHTABLE_BENCHMARK_HELPERS_H_
 
 #include <benchmark/benchmark.h>
-#include <sys/types.h>
 
 #include <array>
 #include <boost/unordered/unordered_flat_map.hpp>
@@ -79,9 +78,8 @@ struct LowZeroBitInt {
   constexpr auto operator<=>(const LowZeroBitInt& rhs) const
       -> std::strong_ordering = default;
 
-  friend auto CarbonHashValue(const LowZeroBitInt& value, uint64_t seed)
-      -> HashCode {
-    return HashValue(value.shifted_value, seed);
+  friend auto CarbonHashValue(const LowZeroBitInt& value) -> HashCode {
+    return HashValue(value.shifted_value);
   }
 
   template <typename H>

@@ -15,6 +15,11 @@ namespace Carbon::Check {
 auto ValidateIntType(Context& context, SemIR::LocId loc_id,
                      SemIR::IntType result) -> bool;
 
+// Enforces that an array type has a valid bound. Diagnostics are emitted at
+// `loc_id`.
+auto ValidateArrayType(Context& context, SemIR::LocId loc_id,
+                       SemIR::ArrayType result) -> bool;
+
 // Enforces that a float type has a valid bit width. If the `float_kind` field
 // is `None`, sets it to a suitable kind for the bit width.
 auto ValidateFloatTypeAndSetKind(Context& context, SemIR::LocId loc_id,
@@ -77,8 +82,8 @@ auto GetFunctionTypeWithSelfType(Context& context,
 // Gets a generic class type, which is the type of a name of a generic class,
 // such as the type of `Vector` given `class Vector(T: type)`. The returned
 // type will be complete.
-auto GetGenericClassType(Context& context, SemIR::ClassId class_id,
-                         SemIR::SpecificId enclosing_specific_id)
+auto GetParameterizedClassType(Context& context, SemIR::ClassId class_id,
+                               SemIR::SpecificId enclosing_specific_id)
     -> SemIR::TypeId;
 
 // Gets a generic interface type, which is the type of a name of a generic
@@ -119,9 +124,11 @@ auto GetFacetAccessType(Context& context, SemIR::InstId facet_value_inst_id)
 auto GetPointerType(Context& context, SemIR::TypeInstId pointee_type_id)
     -> SemIR::TypeId;
 
-// Returns an array type with the given `bound_id` and `element_type_inst_id`.
-auto GetArrayType(Context& context, SemIR::InstId bound_id,
-                  SemIR::TypeInstId element_type_inst_id) -> SemIR::TypeId;
+// If `type_id` is `Core.Array(T, N)` or a primitive array type, returns the
+// primitive array type that it is or adapts. Otherwise, returns `std::nullopt`.
+auto TryGetAsArrayType(Context& context, SemIR::LocId loc_id,
+                       SemIR::TypeId type_id)
+    -> std::optional<SemIR::ArrayType>;
 
 // Returns a struct type with the given fields.
 auto GetStructType(Context& context, SemIR::StructTypeFieldsId fields_id)
@@ -131,8 +138,8 @@ auto GetStructType(Context& context, SemIR::StructTypeFieldsId fields_id)
 auto GetTupleType(Context& context, llvm::ArrayRef<SemIR::InstId> type_inst_ids)
     -> SemIR::TypeId;
 
-// Returns a pattern type with the given scrutinee type.
-auto GetPatternType(Context& context, SemIR::TypeId scrutinee_type_id)
+// Returns a pattern type with the given expected scrutinee type.
+auto GetPatternType(Context& context, SemIR::TypeId expected_type_id)
     -> SemIR::TypeId;
 
 // Returns the type component of the given form value.
@@ -158,9 +165,9 @@ auto GetUnboundElementType(Context& context, SemIR::TypeInstId class_type_id,
 //
 // For all facets other than `<facet> as type`, the canonical inst from the
 // facet's constant value is returned.
-auto GetCanonicalFacet(Context& context, SemIR::InstId inst_id)
+auto GetCanonicalFacet(const SemIR::File& sem_ir, SemIR::InstId inst_id)
     -> SemIR::InstId;
-auto GetCanonicalFacet(Context& context, SemIR::ConstantId const_id)
+auto GetCanonicalFacet(const SemIR::File& sem_ir, SemIR::ConstantId const_id)
     -> SemIR::ConstantId;
 
 // If `inst_id` is a `facet as type`, return that canonical facet inside the
@@ -168,7 +175,7 @@ auto GetCanonicalFacet(Context& context, SemIR::ConstantId const_id)
 //
 // In particular, this returns None for non-canonical instructions if no
 // conversion was unwrapped, to preserve source locations in the caller.
-auto TryGetCanonicalFacet(Context& context, SemIR::InstId inst_id)
+auto TryGetCanonicalFacet(const SemIR::File& sem_ir, SemIR::InstId inst_id)
     -> SemIR::InstId;
 
 }  // namespace Carbon::Check

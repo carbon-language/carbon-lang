@@ -41,7 +41,7 @@ static auto PopExprRegion(Context& context, SemIR::InstId result_id)
 
   // TODO: Is it possible to validate that this region is genuinely
   // single-entry, single-exit?
-  return context.sem_ir().expr_regions().Add(
+  return context.expr_regions().Add(
       {.block_ids = context.region_stack().PopRegion(),
        .result_id = result_id});
 }
@@ -87,7 +87,7 @@ auto EndExprRegionForPattern(Context& context, NodeStack& node_stack) -> void {
 
 auto MakeEmptyRegion(Context& context, SemIR::InstId result_id)
     -> SemIR::ExprRegionId {
-  return context.sem_ir().expr_regions().Add(
+  return context.expr_regions().Add(
       {.block_ids = {SemIR::InstBlockId::Empty}, .result_id = result_id});
 }
 
@@ -145,7 +145,7 @@ auto AddBindingForPattern(Context& context, SemIR::LocId name_loc,
 
 auto AddBindingPattern(Context& context, SemIR::LocId name_loc,
                        SemIR::ExprRegionId type_region_id,
-                       SemIR::TypeId scrutinee_type_id,
+                       SemIR::TypeId expected_type_id,
                        SemIR::AnyBindingPattern pattern) -> BindingPatternInfo {
   // Handle non-static `var` decls in a class by creating a `FieldDecl`.
   if (InNonStaticFieldDecl(context)) {
@@ -155,7 +155,7 @@ auto AddBindingPattern(Context& context, SemIR::LocId name_loc,
     auto& class_info = context.classes().Get(class_decl->class_id);
     auto field_type_id = GetUnboundElementType(
         context, context.types().GetTypeInstId(class_info.self_type_id),
-        context.types().GetTypeInstId(scrutinee_type_id));
+        context.types().GetTypeInstId(expected_type_id));
 
     if (name_id == SemIR::NameId::Underscore) {
       CARBON_DIAGNOSTIC(FieldNamedUnderscore, Error,
@@ -183,7 +183,7 @@ auto AddBindingPattern(Context& context, SemIR::LocId name_loc,
       AddInst(context, SemIR::LocIdAndInst::RuntimeVerified(context.sem_ir(),
                                                             name_loc, pattern));
   auto bind_id =
-      AddBindingForPattern(context, name_loc, pattern, scrutinee_type_id,
+      AddBindingForPattern(context, name_loc, pattern, expected_type_id,
                            /*value_id=*/SemIR::InstId::None);
 
   bool inserted =
@@ -208,8 +208,8 @@ auto GetOrAddVarStorage(Context& context, SemIR::InstId var_pattern_id,
 
   return AddInstWithCleanup(
       context, pattern.loc_id,
-      SemIR::VarStorage{.type_id = ExtractScrutineeType(context.sem_ir(),
-                                                        pattern.inst.type_id()),
+      SemIR::VarStorage{.type_id = ExtractExpectedScrutineeType(
+                            context.sem_ir(), pattern.inst.type_id()),
                         .pattern_id = var_pattern_id});
 }
 
@@ -223,6 +223,9 @@ auto GetParamPatternKind(Context& context, SemIR::InstId param_inst_id)
     case SemIR::VarParamPattern::Kind:
       return ParamPatternKind::Var;
     case SemIR::ValueParamPattern::Kind:
+      return ParamPatternKind::Value;
+    case SemIR::ErrorInst::Kind:
+      // For error recovery, treat errors as values.
       return ParamPatternKind::Value;
     default:
       CARBON_FATAL("Unexpected pattern kind: {0}", param);
@@ -355,6 +358,28 @@ auto PerformAction(Context& context, SemIR::LocId /*loc_id*/,
     default:
       CARBON_FATAL("unexpected inst kind: {0}", form_inst);
   }
+}
+
+auto ExtractParameterDefault(Context& context,
+                             SemIR::InstId param_pattern_inst_id)
+    -> SemIR::ConstantId {
+  auto pattern_id =
+      context.constant_values().GetConstantInstId(param_pattern_inst_id);
+  while (pattern_id.has_value()) {
+    CARBON_KIND_SWITCH(context.insts().Get(pattern_id)) {
+      case CARBON_KIND(SemIR::DefaultValuePattern inst): {
+        return context.constant_values().Get(inst.value_id);
+      }
+      case CARBON_KIND_ANY(SemIR::AnyBindingPattern, inst): {
+        pattern_id = inst.subpattern_id;
+        break;
+      }
+      default: {
+        return SemIR::ConstantId::None;
+      }
+    }
+  }
+  return SemIR::ConstantId::None;
 }
 
 }  // namespace Carbon::Check

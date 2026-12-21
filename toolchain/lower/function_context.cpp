@@ -7,6 +7,7 @@
 #include "common/pretty_stack_trace_function.h"
 #include "common/vlog.h"
 #include "toolchain/base/kind_switch.h"
+#include "toolchain/diagnostics/renderer.h"
 #include "toolchain/sem_ir/diagnostic_loc_converter.h"
 #include "toolchain/sem_ir/expr_info.h"
 #include "toolchain/sem_ir/file.h"
@@ -26,7 +27,7 @@ FunctionContext::FunctionContext(
       specific_file_context_(&specific_file_context),
       specific_sem_ir_function_id_(specific_sem_ir_function_id),
       specific_id_(specific_id),
-      builder_(file_context.llvm_context(), llvm::ConstantFolder(),
+      builder_(file_context.llvm_module(), llvm::ConstantFolder(),
                Inserter(file_context.inst_namer())),
       di_subprogram_(di_subprogram),
       vlog_stream_(vlog_stream),
@@ -68,14 +69,14 @@ auto FunctionContext::LowerBlockContents(SemIR::InstBlockId block_id) -> void {
     SemIR::DiagnosticLocConverter converter(
         &file_context_->context().tree_and_subtrees_getters(), &sem_ir());
     auto converted = converter.Convert(SemIR::LocId(inst_id_for_stack_trace),
-                                       /*token_only=*/false);
-    converted.loc.FormatLocation(output);
+                                       Parse::LocExtent::Subtree);
+    output << Diagnostics::FormatLocation(converted.loc) << ": ";
     // TODO: Format SemIR for the instruction we were lowering?
     output << "Lowering "
            << sem_ir().insts().Get(inst_id_for_stack_trace).kind().ir_name()
            << "\n";
     // Crash output has a tab indent; try to indent slightly past that.
-    converted.loc.FormatSnippet(output, /*indent=*/10);
+    Diagnostics::PrintSnippet(output, converted.loc, /*indent=*/10);
   });
 
   for (auto inst_id : sem_ir().inst_blocks().Get(block_id)) {
@@ -163,7 +164,8 @@ auto FunctionContext::GetBlockArg(SemIR::InstBlockId block_id, TypeInFile type)
 
   // The number of predecessor slots to reserve.
   static constexpr unsigned NumReservedPredecessors = 2;
-  auto* phi = llvm::PHINode::Create(GetType(type), NumReservedPredecessors);
+  auto* phi = llvm::PHINode::Create(GetType(GetValueRepr(type).type()),
+                                    NumReservedPredecessors);
   phi->insertInto(block, block->begin());
   return phi;
 }
@@ -409,16 +411,21 @@ auto FunctionContext::CopyValue(TypeInFile type, SemIR::InstId source_id,
   }
 }
 
-auto FunctionContext::CopyObject(TypeInFile type, SemIR::InstId source_id,
-                                 SemIR::InstId dest_id) -> void {
+auto FunctionContext::CopyObject(TypeInFile type, llvm::Value* source,
+                                 llvm::Value* dest) -> void {
   const auto& layout = llvm_module().getDataLayout();
   auto* llvm_type = GetType(type);
   auto align = GetAlignment(type);
 
   // TODO: Attach !tbaa.struct metadata indicating which portions of the
   // type we actually need to copy and which are padding.
-  builder().CreateMemCpy(GetValue(dest_id), align, GetValue(source_id), align,
+  builder().CreateMemCpy(dest, align, source, align,
                          layout.getTypeAllocSize(llvm_type));
+}
+
+auto FunctionContext::CopyObject(TypeInFile type, SemIR::InstId source_id,
+                                 SemIR::InstId dest_id) -> void {
+  CopyObject(type, GetValue(source_id), GetValue(dest_id));
 }
 
 auto FunctionContext::Inserter::InsertHelper(

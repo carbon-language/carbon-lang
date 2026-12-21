@@ -130,6 +130,9 @@ using Bool = BuiltinType<BoolType::TypeInstId>;
 // Constraint that a type is `Core.CharLiteral`.
 using CharLiteral = BuiltinType<CharLiteralType::TypeInstId>;
 
+// Constraint that a type is `Core.IntLiteral`.
+using IntLiteral = BuiltinType<IntLiteralType::TypeInstId>;
+
 // Constraint that a type is `u8` or an adapted type, including `Core.Char`.
 struct CharCompatible {
   static auto CheckType(const File& sem_ir, ValidateState& /*state*/,
@@ -456,6 +459,10 @@ constexpr BuiltinInfo BoolMakeType = {"bool.make_type",
 // Returns the `MaybeUnformed(T)` type.
 constexpr BuiltinInfo MaybeUnformedMakeType = {
     "maybe_unformed.make_type", ValidateSignature<auto(Type)->Type>};
+
+// Returns the primitive `array(T, N)` type.
+constexpr BuiltinInfo ArrayMakeType = {
+    "array.make_type", ValidateSignature<auto(Type, IntLiteral)->Type>};
 
 // Returns the `Form` type.
 constexpr BuiltinInfo FormMakeType = {"form.make_type",
@@ -903,22 +910,30 @@ static auto IsLiteralType(const File& sem_ir, TypeId type_id) -> bool {
 // TODO: For now, we also treat builtins *returning* `Core.IntLiteral` or
 // `Core.FloatLiteral` as being compile-time-only. This is mostly done for
 // simplicity, but should probably be revisited.
-static auto AnyLiteralTypes(const File& sem_ir, llvm::ArrayRef<InstId> arg_ids,
-                            TypeId return_type_id) -> bool {
-  if (IsLiteralType(sem_ir, return_type_id)) {
+static auto AnyLiteralTypesInCall(const File& specific_ir,
+                                  SpecificId specific_id, const File& call_ir,
+                                  InstId call_id) -> bool {
+  auto [return_type_ir, return_type_id] =
+      GetTypeOfInstInSpecific(specific_ir, specific_id, call_ir, call_id);
+  if (IsLiteralType(*return_type_ir, return_type_id)) {
     return true;
   }
+  auto args_id = call_ir.insts().GetAs<Call>(call_id).args_id;
+  auto arg_ids = call_ir.inst_blocks().Get(args_id);
   for (auto arg_id : arg_ids) {
-    if (IsLiteralType(sem_ir, sem_ir.insts().Get(arg_id).type_id())) {
+    auto [type_ir, type_id] =
+        GetTypeOfInstInSpecific(specific_ir, specific_id, call_ir, arg_id);
+    if (IsLiteralType(*type_ir, type_id)) {
       return true;
     }
   }
   return false;
 }
 
-auto BuiltinFunctionKind::IsCompTimeOnly(const File& sem_ir,
-                                         llvm::ArrayRef<InstId> arg_ids,
-                                         TypeId return_type_id) const -> bool {
+auto BuiltinFunctionKind::IsCompTimeOnlyCall(const File& specific_ir,
+                                             SpecificId specific_id,
+                                             const File& call_ir,
+                                             InstId call_id) const -> bool {
   switch (*this) {
     case FloatConvertChecked:
     case IntConvertChecked:
@@ -973,7 +988,7 @@ auto BuiltinFunctionKind::IsCompTimeOnly(const File& sem_ir,
     case IntGreaterEq:
       // Integer operations are compile-time-only if they involve literal types.
       // See AnyLiteralTypes comment for explanation.
-      return AnyLiteralTypes(sem_ir, arg_ids, return_type_id);
+      return AnyLiteralTypesInCall(specific_ir, specific_id, call_ir, call_id);
 
     case TypeAnd:
       return true;

@@ -127,10 +127,13 @@ class DominanceTestFile {
                                      .bindings_id = InstBlockId::Empty,
                                      .self_specific_id = SpecificId::None});
     auto specific_id =
-        file_.specifics().GetOrAdd(generic_id, InstBlockId::Empty);
+        file_.specifics().GetOrAdd(generic_id, InstBlockId::Empty, false);
     file_.specifics()
         .Get(specific_id)
         .SetValueBlock(GenericInstIndex::Declaration, value_block_id);
+    file_.specifics()
+        .Get(specific_id)
+        .SetValueBlock(GenericInstIndex::Definition, InstBlockId::Empty);
     return generic_id;
   }
 
@@ -149,7 +152,8 @@ class DominanceTestFile {
           .is_extern = false,
           .extern_library_id = LibraryNameId::None,
           .non_owning_decl_id = InstId::None,
-          .first_owning_decl_id = InstId::None},
+          .first_owning_decl_id = InstId::None,
+          .return_specifier_node_id = Parse::NodeId::None},
          {.call_param_patterns_id = InstBlockId::Empty,
           .call_params_id = InstBlockId::Empty,
           .call_param_ranges = Function::CallParamIndexRanges::Empty,

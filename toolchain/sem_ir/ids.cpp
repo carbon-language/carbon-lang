@@ -69,7 +69,9 @@ auto GenericInstIndex::Print(llvm::raw_ostream& out) const -> void {
 }
 
 auto ImportIRId::Print(llvm::raw_ostream& out) const -> void {
-  if (*this == ApiForImpl) {
+  if (*this == Local) {
+    out << Label << "(Local)";
+  } else if (*this == ApiForImpl) {
     out << Label << "(ApiForImpl)";
   } else if (*this == Cpp) {
     out << Label << "(Cpp)";
@@ -142,6 +144,52 @@ static auto FloatKindToStringLiteral(FloatKind kind) -> llvm::StringLiteral {
 
 auto FloatKind::Print(llvm::raw_ostream& out) const -> void {
   out << FloatKindToStringLiteral(*this);
+}
+
+auto ConversionTargetKind::Print(llvm::raw_ostream& out) const -> void {
+  if (!has_value()) {
+    out << "none";
+    return;
+  }
+  switch (*this) {
+    case NoOp:
+      out << "no_op";
+      return;
+    case Value:
+      out << "value";
+      return;
+    case ValueOrRef:
+      out << "value_or_ref";
+      return;
+    case DurableRef:
+      out << "durable_ref";
+      return;
+    case RefParam:
+      out << "ref_param";
+      return;
+    case UnmarkedRefParam:
+      out << "unmarked_ref_param";
+      return;
+    case CppThunkRef:
+      out << "cpp_thunk_ref";
+      return;
+    case ExplicitAs:
+      out << "explicit_as";
+      return;
+    case ExplicitUnsafeAs:
+      out << "explicit_unsafe_as";
+      return;
+    case Discarded:
+      out << "discarded";
+      return;
+    case Initializing:
+      out << "initializing";
+      return;
+    case InPlaceInitializing:
+      out << "in_place_initializing";
+      return;
+  }
+  CARBON_FATAL("Invalid conversion target kind {0}", index);
 }
 
 auto FloatKind::Semantics() const -> const llvm::fltSemantics& {
@@ -225,6 +273,8 @@ auto InstBlockId::Print(llvm::raw_ostream& out) const -> void {
     out << "imports";
   } else if (*this == GlobalInit) {
     out << "global_init";
+  } else if (*this == ExtraGlobalVariables) {
+    out << "extra_global_variables";
   } else {
     IdBase::Print(out);
   }

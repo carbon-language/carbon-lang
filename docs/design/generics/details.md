@@ -79,7 +79,6 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
         -   [Example: Multiple implementations of the same interface](#example-multiple-implementations-of-the-same-interface)
         -   [Example: Creating an impl out of other implementations](#example-creating-an-impl-out-of-other-implementations)
     -   [Sized types and facet types](#sized-types-and-facet-types)
-    -   [Destructor constraints](#destructor-constraints)
 -   [Compile-time `let`](#compile-time-let)
 -   [Parameterized impl declarations](#parameterized-impl-declarations)
     -   [Impl for a parameterized type](#impl-for-a-parameterized-type)
@@ -3077,16 +3076,20 @@ The `.Self` construct follows these rules:
 
     references to `.Self` are resolved to `X`. This allows you to use `.Self` as
     an interface parameter as in `X: I(.Self)`.
+
 -   `A where` introduces a checked generic binding `.Self: A` and a `.Foo`
 
     _designator_ for each
 
     member `Foo` of `A`.
+
 -   It's an error to reference `.Self` if it refers to more than one different
     thing or isn't a facet.
+
 -   You get the innermost, most-specific type for `.Self` if it is introduced
     twice in a scope. By the previous rule, it is only legal if they all refer
     to the same facet binding.
+
 -   `.Self` may not be on the left side of the `=` in a rewrite constraint.
 
 So in `X: A where ...` (where `X` is a checked binding), `.Self` is
@@ -3471,15 +3474,14 @@ the expression `G.E.N.E.N` is one equality away from `G.N.E.N` and so it is
 allowed. This is true even though `G.N.E.N` isn't the type expression
 immediately prior to `G.E.N.E.N`.
 
-An `observe` declaration inside an `interface` definition may only refer to
-names dependent on:
+An `observe` declaration inside an `interface` definition refers to related
+values, which are type expressions dependent on at least one of:
 
--   `.Self`,
--   generic parameters, and
--   associated constants that are part of the enclosing `interface`.
+-   a generic parameter, including `Self`, or
+-   an associated constant that is part of the enclosing `interface`.
 
-Equivalence chains may include at most one unrelated value.
-`observe .. == .. impls` declarations may include unrelated values that
+Inside an `interface`, equivalence chains may include at most one unrelated
+value. `observe .. == .. impls` declarations may include unrelated values that
 immediately satisfy the `impls` constraint.
 
 The `observe` declaration in the example below is allowed because `X.T` and
@@ -4387,39 +4389,6 @@ with the size? So you could say `T.ByteSize` in the above example to get a
 symbolic integer value with the size of `T`. Similarly you might say
 `T.ByteStride` to get the number of bytes used for each element of an array of
 `T`.
-
-### Destructor constraints
-
-There are four facet types related to
-[the destructors of types](/docs/design/classes.md#destructors):
-
--   `Concrete` types may be local or member variables.
--   `Deletable` types may be safely deallocated by pointer using the `Delete`
-    method on the `Allocator` used to allocate it.
--   `Destructible` types have a destructor and may be deallocated by pointer
-    using the `UnsafeDelete` method on the correct `Allocator`, but it may be
-    unsafe. The concerning case is deleting a pointer to a derived class through
-    a pointer to its base class without a virtual destructor.
--   `TrivialDestructor` types have empty destructors. This facet type may be
-    used with [specialization](#lookup-resolution-and-specialization) to unlock
-    specific optimizations.
-
-**Note:** The names `Deletable` and `Destructible` are
-[**placeholders**](/proposals/p001154-destructors.md#type-of-type-naming) since
-they do not conform to the decision on
-[question-for-leads issue #1058: "How should interfaces for core functionality be named?"](https://github.com/carbon-language/carbon-lang/issues/1058).
-
-The facet types `Concrete`, `Deletable`, and `TrivialDestructor` all extend
-`Destructible`. Combinations of them may be formed using
-[the `&` operator](#combining-interfaces-by-anding-facet-types). For example, a
-checked-generic function that both instantiates and deletes values of a type `T`
-would require `T` implement `Concrete & Deletable`.
-
-Types are forbidden from explicitly implementing these facet types directly.
-Instead they use
-[`destructor` declarations in their class definition](/docs/design/classes.md#destructors)
-and the compiler uses them to determine which of these facet types are
-implemented.
 
 ## Compile-time `let`
 

@@ -13,13 +13,16 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/return/fail_missing_return_empty_tuple.carbon
 
 fn F() -> () {
-// CHECK:STDERR: fail_missing_return_empty_tuple.carbon:[[@LINE+4]]:1: error: missing `return` at end of function with declared return type [MissingReturnStatement]
-// CHECK:STDERR: }
-// CHECK:STDERR: ^
+// CHECK:STDERR:        ╭─┤ fail_missing_return_empty_tuple.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ }
+// CHECK:STDERR:        · ┳
+// CHECK:STDERR:        · ┗━━┫ error: missing `return` at end of function with declared return type
+// CHECK:STDERR:        ·    ┃        [MissingReturnStatement]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 }
 
-// CHECK:STDOUT: --- fail_missing_return_empty_tuple.carbon
+// CHECK:STDOUT: --- fail_missing_return_empty_tuple.carbon = $fail_missing_return_empty_tuple
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -51,5 +54,6 @@ fn F() -> () {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @F() -> out %return.param: %empty_tuple.type {
 // CHECK:STDOUT: !entry:
+// CHECK:STDOUT:   return <error>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

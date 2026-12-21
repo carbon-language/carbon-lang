@@ -4,6 +4,9 @@
 
 #include "toolchain/driver/carbon_runtimes.h"
 
+#include <iterator>
+
+#include "common/string_helpers.h"
 #include "toolchain/base/install_paths.h"
 #include "toolchain/base/runtimes_build_info.h"
 
@@ -62,24 +65,27 @@ auto CarbonPreludeBuilder::Build() && -> ErrorOr<std::filesystem::path> {
   // This serves as a backing store for the `llvm::StringRef` inputs required to
   // the `CompileDriver` via `compile_options_`.
   llvm::SmallVector<std::string> prelude_source_files;
+  prelude_source_files.reserve(
+      std::size(RuntimesBuildInfo::CarbonCorePreludeSrcs));
   llvm::for_each(RuntimesBuildInfo::CarbonCorePreludeSrcs,
                  [&](llvm::StringRef src) -> void {
-                   prelude_source_files.emplace_back(
-                       (install_root_ / std::filesystem::path(src.str())));
+                   prelude_source_files.emplace_back(PathToString(
+                       install_root_ / std::filesystem::path(src.str())));
                    compile_options_.input_filenames.emplace_back(
                        llvm::StringRef(prelude_source_files.back()));
                  });
 
-  auto install_root_length = install_root_.string().length();
+  auto install_root_length = PathToString(install_root_).length();
   auto init_result = compile_driver_.Initialize(
       *driver_env_, [&](llvm::StringRef input_filename) -> std::string {
         // Make the input path relative to the input path root, and
         // replace the `.carbon` extension with a `.o`, so we can re-parent
         // this file and any subdirectories into the output path.
         auto relative_output_path =
-            lib_path_ / std::filesystem::path(
-                            input_filename.substr(install_root_length).str())
-                            .replace_extension(".o");
+            lib_path_ /
+            std::filesystem::path(
+                input_filename.substr(install_root_length).ltrim("/\\").str())
+                .replace_extension(".o");
 
         // The output path may contain subdirectories that haven't yet been
         // created, so create if necessary.
@@ -99,14 +105,17 @@ auto CarbonPreludeBuilder::Build() && -> ErrorOr<std::filesystem::path> {
             mkdir_result.ok(),
             "Failed to make output subdirectory {0} while building Carbon "
             "prelude.",
-            absolute_output_path.parent_path());
-        return absolute_output_path.string();
+            PathToString(absolute_output_path.parent_path()));
+        return PathToString(absolute_output_path);
       });
-  CARBON_CHECK(init_result,
-               "Failed to initialize compiler driver for Carbon prelude.");
+  if (!init_result) {
+    return Error("Failed to initialize compiler driver for Carbon prelude.");
+  }
 
   auto compile_result = compile_driver_.Compile(*driver_env_);
-  CARBON_CHECK(compile_result.success, "Failed to compile Carbon prelude.");
+  if (!compile_result.success) {
+    return Error("Failed to compile Carbon prelude.");
+  }
 
   result_ = (*std::move(runtimes_builder_)).Commit();
   return std::move(result_);

@@ -58,7 +58,7 @@ TEST(SemIRTest, Yaml) {
 
   auto file = Yaml::Mapping(ElementsAre(
       Pair("names", Yaml::Mapping(SizeIs(2))),
-      Pair("import_irs", Yaml::Mapping(SizeIs(2))),
+      Pair("import_irs", Yaml::Mapping(SizeIs(3))),
       Pair("import_ir_insts", Yaml::Mapping(SizeIs(0))),
       Pair("clang_decls", Yaml::Mapping(SizeIs(0))),
       Pair("clang_decl_signatures", Yaml::Mapping(SizeIs(0))),
@@ -74,6 +74,7 @@ TEST(SemIRTest, Yaml) {
       Pair("specific_interfaces", Yaml::Mapping(SizeIs(0))),
       Pair("struct_type_fields", Yaml::Mapping(SizeIs(1))),
       Pair("types", Yaml::Mapping(Each(type_builtin))),
+      Pair("expr_regions", Yaml::Mapping(SizeIs(1))),
       Pair("declared_facet_types", Yaml::Mapping(SizeIs(1))),
       Pair("insts",
            Yaml::Mapping(AllOf(
@@ -109,6 +110,7 @@ TEST(SemIRTest, Yaml) {
                Pair("generated", Yaml::Mapping(IsEmpty())),
                Pair("imports", Yaml::Mapping(IsEmpty())),
                Pair("global_init", Yaml::Mapping(IsEmpty())),
+               Pair("extra_global_variables", Yaml::Mapping(IsEmpty())),
                // There are 5 non-reserved inst blocks.
                inst_block, inst_block, inst_block, inst_block, inst_block))),
       Pair("value_stores",

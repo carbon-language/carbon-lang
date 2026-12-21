@@ -61,7 +61,6 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Compatible types](#compatible-types)
         -   [Adapters](#adapters)
             -   [Unsafe adapters](#unsafe-adapters)
-    -   [Destructors](#destructors)
     -   [Access control](#access-control)
         -   [Private access](#private-access)
         -   [Protected access](#protected-access)
@@ -122,8 +121,8 @@ constant value.
 The use cases for classes include both cases motivated by C++ interop, and cases
 that we expect to be included in idiomatic Carbon-only code.
 
-**This design currently only attempts to address the "data classes" and
-"encapsulated types" use cases.** Addressing the "interface as base class",
+**This design currently only attempts to address the "data classes",
+"encapsulated types", and "interface as base class" use cases.** Addressing the
 "interop with C++ multiple inheritance" and "mixin" use cases is future work.
 
 ### Data classes
@@ -1607,7 +1606,8 @@ The partial class type for a base class type like `MyBaseType` is written
     `partial MyBaseClass` as a prefix if `MyDerivedClass` extends `MyBaseClass`.
     The type `partial MyBaseClass` specifically means "exactly this and no
     more." This means we don't need to look at the hidden vptr slot, and we can
-    instantiate it even if it doesn't have a virtual [destructor](#destructors).
+    instantiate it even if it doesn't have a
+    [virtual destructor](/docs/design/values.md#dynamic-destruction).
 -   Per leads issue
     [#6161](https://github.com/carbon-language/carbon-lang/issues/6161),
     `partial C` is also valid when `C` is `final`, so that destructors can take
@@ -1905,178 +1905,6 @@ inherit `T`'s unformed state and may define its own.
 > (`Core.AsPrimitive`, `Core.ImplicitAsPrimitive`), generalizing `Core.UnsafeAs`
 > to a category-preserving `Core.UnsafeAsPrimitive` will remove the `Core.Copy`
 > restriction on synthesized `unsafe adapt` conversion implementations.
-
-### Destructors
-
-Every non-abstract type is _destructible_, meaning has a defined destructor
-method called when the lifetime of a value of that type ends, such as when a
-variable goes out of scope. The destructor for a class may be customized using
-the `destroy` method:
-
-```carbon
-class MyClass {
-  fn destroy(self) { ... }
-}
-```
-
-or:
-
-```carbon
-class MyClass {
-  // Can modify `self` in the body.
-  fn destroy(ref self) { ... }
-}
-```
-
-If a class has no `destroy` method, it gets the default destructor, which is
-equivalent to `fn destroy(self) { }`.
-
-The destructor for a class is run before the destructors of its data members.
-The data members are destroyed in reverse order of declaration. Derived classes
-are destroyed before their base classes, so the order of operations is:
-
--   derived class' destructor runs,
--   the data members of the derived class are destroyed, in reverse order of
-    declaration,
--   the immediate base class' destructor runs,
--   the data members of the immediate base class are destroyed, in reverse order
-    of declaration,
--   and so on.
-
-Destructors may be declared in class scope and then defined out-of-line:
-
-```carbon
-class MyClass {
-  fn destroy(ref self);
-}
-fn MyClass.destroy(ref self) { ... }
-```
-
-It is illegal to delete an instance of a derived class through a pointer to one
-of its base classes unless it has a
-[virtual destructor](https://en.wikipedia.org/wiki/Virtual_function#Virtual_destructors).
-An abstract or base class' destructor may be declared virtual using the
-`virtual` introducer, in which case any derived class destructor declaration
-must be `override`:
-
-```carbon
-base class MyBaseClass {
-  virtual fn destroy(ref self) { ... }
-}
-
-class MyDerivedClass {
-  extend base: MyBaseClass;
-  override fn destroy(ref self) { ... }
-}
-```
-
-The properties of a type, whether type is abstract, base, or final, and whether
-the destructor is virtual or non-virtual, determines which
-[facet types](/docs/design/generics/terminology.md#facet-type) it satisfies.
-
--   Non-abstract classes are `Concrete`. This means you can create local and
-    member variables of this type. `Concrete` types have destructors that are
-    called when the local variable goes out of scope or the containing object of
-    the member variable is destroyed.
--   Final classes and classes with a virtual destructor are `Deletable`. These
-    may be safely deleted through a pointer.
--   Classes that are `Concrete`, `Deletable`, or both are `Destructible`. These
-    are types that may be deleted through a pointer, but it might not be safe.
-    The concerning situation is when you have a pointer to a base class without
-    a virtual destructor. It is unsafe to delete that pointer when it is
-    actually pointing to a derived class.
-
-**Note:** The names `Deletable` and `Destructible` are
-[**placeholders**](/proposals/p001154-destructors.md#type-of-type-naming) since
-they do not conform to the decision on
-[question-for-leads issue #1058: "How should interfaces for core functionality be named?"](https://github.com/carbon-language/carbon-lang/issues/1058).
-
-| Class    | Destructor  | `Concrete` | `Deletable` | `Destructible` |
-| -------- | ----------- | ---------- | ----------- | -------------- |
-| abstract | non-virtual | no         | no          | no             |
-| abstract | virtual     | no         | yes         | yes            |
-| base     | non-virtual | yes        | no          | yes            |
-| base     | virtual     | yes        | yes         | yes            |
-| final    | any         | yes        | yes         | yes            |
-
-The compiler automatically determines which of these
-[facet types](/docs/design/generics/terminology.md#facet-type) a given type
-satisfies. It is illegal to directly implement `Concrete`, `Deletable`, or
-`Destructible`. For more about these constraints, see
-["destructor constraints" in the detailed generics design](/docs/design/generics/details.md#destructor-constraints).
-
-A pointer to `Deletable` types may be passed to the `Delete` method of the
-`Allocator` [interface](/docs/design/generics/terminology.md#interface). To
-deallocate a pointer to a base class without a virtual destructor, which may
-only be done when it is not actually pointing to a value with a derived type,
-call the `UnsafeDelete` method instead. Note that you may not call
-`UnsafeDelete` on abstract types without virtual destructors, it requires
-`Destructible`.
-
-```
-interface Allocator {
-  // ...
-  fn Delete[T: Deletable](ref self, p: T*);
-  fn UnsafeDelete[T: Destructible](ref self, p: T*);
-}
-```
-
-To pass a pointer to a base class without a virtual destructor to a
-checked-generic function expecting a `Deletable` type, use the
-`UnsafeAllowDelete` [type adapter](#adapters).
-
-```
-class UnsafeAllowDelete(T: Concrete) {
-  extend adapt T;
-  impl as Deletable {}
-}
-
-// Example usage:
-fn RequiresDeletable[T: Deletable](p: T*);
-var x: MyExtensible;
-RequiresDeletable(&x as UnsafeAllowDelete(MyExtensible)*);
-```
-
-If a virtual method is transitively called from inside a destructor, the
-implementation from the current class is used, not any overrides from derived
-classes. It will abort the execution of the program if that method is abstract
-and not implemented in the current class.
-
-**Future work:** Allow or require destructors to be declared as taking
-`partial Self` in order to prove no use of virtual methods.
-
-Types satisfy the
-[`TrivialDestructor`](/docs/design/generics/details.md#destructor-constraints)
-facet type if:
-
--   the class declaration does not define a destructor or the class defines the
-    destructor with an empty body `{ }`,
--   all data members implement `TrivialDestructor`, and
--   all base classes implement `TrivialDestructor`.
-
-For example, a [struct type](#struct-types) implements `TrivialDestructor` if
-all its members do.
-
-`TrivialDestructor` implies that their destructor does nothing, which may be
-used to generate optimized specializations.
-
-There is no provision for handling failure in a destructor. All operations that
-could potentially fail must be performed before the destructor is called.
-Unhandled failure during a destructor call will abort the program.
-
-**Future work:** Allow or require destructors to be declared as taking
-`(var self: Self)`.
-
-**Alternatives considered:**
-
--   [Types implement destructor interface](/proposals/p001154-destructors.md#types-implement-destructor-interface)
--   [Prevent virtual function calls in destructors](/proposals/p001154-destructors.md#prevent-virtual-function-calls-in-destructors)
--   [Allow functions to act as destructors](/proposals/p001154-destructors.md#allow-functions-to-act-as-destructors)
--   [Allow private destructors](/proposals/p001154-destructors.md#allow-private-destructors)
--   [Allow multiple conditional destructors](/proposals/p001154-destructors.md#allow-multiple-conditional-destructors)
--   [Don't distinguish safe and unsafe delete operations](/proposals/p001154-destructors.md#dont-distinguish-safe-and-unsafe-delete-operations)
--   [Don't allow unsafe delete](/proposals/p001154-destructors.md#dont-allow-unsafe-delete)
--   [Allow final destructors](/proposals/p001154-destructors.md#allow-final-destructors)
 
 ### Access control
 
@@ -2384,6 +2212,7 @@ C++ constructors to initialize their base class:
 
 -   There could be some way to export a Carbon class that identifies which
     factory functions may be used as constructors.
+
 -   We could explicitly call the Carbon factory function, as in:
 
     ```

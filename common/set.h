@@ -343,9 +343,8 @@ auto SetView<InputKeyT, InputKeyContextT>::entries() const -> Range {
 
 template <typename InputKeyT, typename InputKeyContextT>
 template <typename LookupKeyT>
-auto SetBase<InputKeyT, InputKeyContextT>::Insert(LookupKeyT lookup_key,
-                                                  KeyContextT key_context)
-    -> InsertResult {
+[[clang::always_inline]] auto SetBase<InputKeyT, InputKeyContextT>::Insert(
+    LookupKeyT lookup_key, KeyContextT key_context) -> InsertResult {
   return Insert(
       lookup_key,
       [](LookupKeyT lookup_key, void* key_storage) {
@@ -356,9 +355,8 @@ auto SetBase<InputKeyT, InputKeyContextT>::Insert(LookupKeyT lookup_key,
 
 template <typename InputKeyT, typename InputKeyContextT>
 template <typename LookupKeyT, typename KeyCallbackT>
-auto SetBase<InputKeyT, InputKeyContextT>::Insert(LookupKeyT lookup_key,
-                                                  KeyCallbackT key_cb,
-                                                  KeyContextT key_context)
+[[clang::always_inline]] auto SetBase<InputKeyT, InputKeyContextT>::Insert(
+    LookupKeyT lookup_key, KeyCallbackT key_cb, KeyContextT key_context)
     -> InsertResult
   requires(!std::same_as<KeyT, KeyCallbackT> &&
            std::convertible_to<decltype(std::declval<KeyCallbackT>()()), KeyT>)
@@ -366,16 +364,17 @@ auto SetBase<InputKeyT, InputKeyContextT>::Insert(LookupKeyT lookup_key,
   return Insert(
       lookup_key,
       [&key_cb](LookupKeyT /*lookup_key*/, void* key_storage) {
-        new (key_storage) KeyT(key_cb());
+        // Despite being on the cold path, inlining is essential to keep
+        // fast-path register allocation efficient.
+        [[clang::always_inline]] new (key_storage) KeyT(key_cb());
       },
       key_context);
 }
 
 template <typename InputKeyT, typename InputKeyContextT>
 template <typename LookupKeyT, typename InsertCallbackT>
-auto SetBase<InputKeyT, InputKeyContextT>::Insert(LookupKeyT lookup_key,
-                                                  InsertCallbackT insert_cb,
-                                                  KeyContextT key_context)
+[[clang::always_inline]] auto SetBase<InputKeyT, InputKeyContextT>::Insert(
+    LookupKeyT lookup_key, InsertCallbackT insert_cb, KeyContextT key_context)
     -> InsertResult
   requires std::invocable<InsertCallbackT, LookupKeyT, void*>
 {
@@ -386,7 +385,10 @@ auto SetBase<InputKeyT, InputKeyContextT>::Insert(LookupKeyT lookup_key,
     return InsertResult(false, entry->key());
   }
 
-  insert_cb(lookup_key, static_cast<void*>(&entry->key_storage));
+  // Despite being on the cold path, inlining is essential to keep fast-path
+  // register allocation efficient.
+  [[clang::always_inline]] insert_cb(lookup_key,
+                                     static_cast<void*>(&entry->key_storage));
   return InsertResult(true, entry->key());
 }
 

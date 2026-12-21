@@ -62,12 +62,16 @@ import Cpp;
 class FinalClass {}
 
 inline Cpp '''
-// CHECK:STDERR: fail_derive_from_final.carbon:[[@LINE+7]]:12: error: base 'FinalClass' is marked 'final' [CppInteropParseError]
-// CHECK:STDERR:    15 | struct A : Carbon::FinalClass {};
-// CHECK:STDERR:       |            ^
-// CHECK:STDERR: fail_derive_from_final.carbon:[[@LINE-6]]:18: note: 'FinalClass' declared here [CppInteropParseNote]
-// CHECK:STDERR:     5 | class FinalClass {}
-// CHECK:STDERR:       |                  ^
+// CHECK:STDERR:        ╭─┤ fail_derive_from_final.carbon:[[@LINE+11]]:12
+// CHECK:STDERR:        │ class FinalClass {}
+// CHECK:STDERR:        ·                  ┬
+// CHECK:STDERR:        ·                  ╰──┤ 'FinalClass' declared here [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ struct A : Carbon::FinalClass {};
+// CHECK:STDERR:        ·            ┳
+// CHECK:STDERR:        ·            ┗━━┫ error: base 'FinalClass' is marked 'final'
+// CHECK:STDERR:        ·               ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 struct A : Carbon::FinalClass {};
 ''';
@@ -78,27 +82,42 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 // TODO: Add a way to give a class a virtual destructor without C++ interop.
+// TODO: The error message doesn't indicate the problem is with the base
+// class, it should include that information if possible.
 inline Cpp '''
 struct VirtualDestructor {
   virtual ~VirtualDestructor() {}
 };
 ''';
 
-// CHECK:STDERR: fail_abstract.carbon:[[@LINE+4]]:1: error: cannot access member of interface `Core.Destroy` in type `AbstractWithVdtor` that does not implement that interface [MissingImplInMemberAccess]
-// CHECK:STDERR: abstract class AbstractWithVdtor {
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_abstract.carbon:[[@LINE+8]]:1
+// CHECK:STDERR: ->     │ abstract class AbstractWithVdtor {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: cannot access member of interface `Core.DestroyImpl` in type
+// CHECK:STDERR:        ·    ┃        `AbstractWithVdtor` that does not implement that interface
+// CHECK:STDERR:        ·    ┃        [MissingImplInMemberAccess]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 abstract class AbstractWithVdtor {
   extend base: Cpp.VirtualDestructor;
 }
 
 inline Cpp '''
-// CHECK:STDERR: fail_abstract.carbon:[[@LINE+7]]:27: error: variable type 'Carbon::AbstractWithVdtor' is an abstract class [CppInteropParseError]
-// CHECK:STDERR:    28 | Carbon::AbstractWithVdtor x;
-// CHECK:STDERR:       |                           ^
-// CHECK:STDERR: fail_abstract.carbon:[[@LINE-8]]:34: note: unimplemented pure virtual method '~AbstractWithVdtor' in 'AbstractWithVdtor' [CppInteropParseNote]
-// CHECK:STDERR:    16 | abstract class AbstractWithVdtor {
-// CHECK:STDERR:       |                                  ^
+// CHECK:STDERR:        ╭─┤ fail_abstract.carbon:[[@LINE+16]]:27
+// CHECK:STDERR:        │ abstract class AbstractWithVdtor {
+// CHECK:STDERR:        ·                                  ┬
+// CHECK:STDERR:        ·                                  ╰──┤ unimplemented pure virtual method
+// CHECK:STDERR:        ·                                     │ '~AbstractWithVdtor' in
+// CHECK:STDERR:        ·                                     │ 'AbstractWithVdtor'
+// CHECK:STDERR:        ·                                     │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ Carbon::AbstractWithVdtor x;
+// CHECK:STDERR:        ·                           ┳
+// CHECK:STDERR:        ·                           ┗━━┫ error: variable type 'Carbon::AbstractWithVdtor'
+// CHECK:STDERR:        ·                              ┃        (aka 'Carbon::Main::AbstractWithVdtor') is
+// CHECK:STDERR:        ·                              ┃        an abstract class
+// CHECK:STDERR:        ·                              ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 Carbon::AbstractWithVdtor x;
 ''';
@@ -110,13 +129,22 @@ import Cpp;
 
 // TODO: Find a way to export this to C++ as an abstract class, despite not
 // having a vptr.
-// CHECK:STDERR: fail_todo_abstract_nonvirtual_dtor.carbon:[[@LINE+8]]:1: error: semantics TODO: `exporting abstract class with no abstract methods and non-virtual destructor to C++` [SemanticsTodo]
-// CHECK:STDERR: abstract class AbstractNonvirtualDtor {}
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_abstract_nonvirtual_dtor.carbon:[[@LINE+17]]:1
+// CHECK:STDERR: ->     │ abstract class AbstractNonvirtualDtor {}
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: semantics TODO:
+// CHECK:STDERR:        · ┃        `exporting abstract class with no abstract methods and non-virtual destructor to C++`
+// CHECK:STDERR:        · ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR: fail_todo_abstract_nonvirtual_dtor.carbon:[[@LINE+4]]:1: error: cannot access member of interface `Core.Destroy` in type `AbstractNonvirtualDtor` that does not implement that interface [MissingImplInMemberAccess]
-// CHECK:STDERR: abstract class AbstractNonvirtualDtor {}
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_abstract_nonvirtual_dtor.carbon:[[@LINE+8]]:1
+// CHECK:STDERR: ->     │ abstract class AbstractNonvirtualDtor {}
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: cannot access member of interface `Core.DestroyImpl` in type
+// CHECK:STDERR:        ·    ┃        `AbstractNonvirtualDtor` that does not implement that interface
+// CHECK:STDERR:        ·    ┃        [MissingImplInMemberAccess]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 abstract class AbstractNonvirtualDtor {}
 
@@ -132,9 +160,13 @@ import Cpp;
 // TODO: We should support generating a base subobject destructor for an
 // abstract class, even though we refuse to generate a complete object
 // destructor.
-// CHECK:STDERR: fail_todo_abstract_nonvirtual_dtor_but_virtual_fns.carbon:[[@LINE+4]]:1: error: cannot access member of interface `Core.Destroy` in type `AbstractWithMethodNoVptr` that does not implement that interface [MissingImplInMemberAccess]
-// CHECK:STDERR: abstract class AbstractWithMethodNoVptr {
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_abstract_nonvirtual_dtor_but_virtual_fns.carbon:[[@LINE+8]]:1
+// CHECK:STDERR: ->     │ abstract class AbstractWithMethodNoVptr {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: cannot access member of interface `Core.DestroyImpl` in type
+// CHECK:STDERR:        ·    ┃        `AbstractWithMethodNoVptr` that does not implement that interface
+// CHECK:STDERR:        ·    ┃        [MissingImplInMemberAccess]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 abstract class AbstractWithMethodNoVptr {
   abstract fn F(self);
@@ -153,21 +185,34 @@ import Cpp;
 // TODO: We should support generating a base subobject destructor for an
 // abstract class, even though we refuse to generate a complete object
 // destructor.
-// CHECK:STDERR: fail_variable_with_abstract_method.carbon:[[@LINE+4]]:1: error: cannot access member of interface `Core.Destroy` in type `AbstractWithMethod` that does not implement that interface [MissingImplInMemberAccess]
-// CHECK:STDERR: abstract class AbstractWithMethod {
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_variable_with_abstract_method.carbon:[[@LINE+8]]:1
+// CHECK:STDERR: ->     │ abstract class AbstractWithMethod {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: cannot access member of interface `Core.DestroyImpl` in type
+// CHECK:STDERR:        ·    ┃        `AbstractWithMethod` that does not implement that interface
+// CHECK:STDERR:        ·    ┃        [MissingImplInMemberAccess]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 abstract class AbstractWithMethod {
   abstract fn F(self);
 }
 
 inline Cpp '''
-// CHECK:STDERR: fail_variable_with_abstract_method.carbon:[[@LINE+7]]:28: error: variable type 'Carbon::AbstractWithMethod' is an abstract class [CppInteropParseError]
-// CHECK:STDERR:    24 | Carbon::AbstractWithMethod x_abstract;
-// CHECK:STDERR:       |                            ^
-// CHECK:STDERR: fail_variable_with_abstract_method.carbon:[[@LINE-7]]:22: note: unimplemented pure virtual method 'F' in 'AbstractWithMethod' [CppInteropParseNote]
-// CHECK:STDERR:    13 |   abstract fn F(self);
-// CHECK:STDERR:       |                      ^
+// CHECK:STDERR:        ╭─┤ fail_variable_with_abstract_method.carbon:[[@LINE+16]]:28
+// CHECK:STDERR:        │   abstract fn F(self);
+// CHECK:STDERR:        ·                      ┬
+// CHECK:STDERR:        ·                      ╰──┤ unimplemented pure virtual method 'F' in
+// CHECK:STDERR:        ·                         │ 'AbstractWithMethod'
+// CHECK:STDERR:        ·                         │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ Carbon::AbstractWithMethod x_abstract;
+// CHECK:STDERR:        ·                            ┳
+// CHECK:STDERR:        ·                            ┗━━┫ error: variable type
+// CHECK:STDERR:        ·                               ┃        'Carbon::AbstractWithMethod' (aka
+// CHECK:STDERR:        ·                               ┃        'Carbon::Main::AbstractWithMethod') is an
+// CHECK:STDERR:        ·                               ┃        abstract class
+// CHECK:STDERR:        ·                               ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 Carbon::AbstractWithMethod x_abstract;
 ''';
@@ -180,9 +225,13 @@ import Cpp;
 // TODO: We should support generating a base subobject destructor for an
 // abstract class, even though we refuse to generate a complete object
 // destructor.
-// CHECK:STDERR: fail_todo_abstract_method_overridden_in_cpp.carbon:[[@LINE+4]]:1: error: cannot access member of interface `Core.Destroy` in type `AbstractToOverride` that does not implement that interface [MissingImplInMemberAccess]
-// CHECK:STDERR: abstract class AbstractToOverride {
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_abstract_method_overridden_in_cpp.carbon:[[@LINE+8]]:1
+// CHECK:STDERR: ->     │ abstract class AbstractToOverride {
+// CHECK:STDERR:        · ┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        · ┗━━┫ error: cannot access member of interface `Core.DestroyImpl` in type
+// CHECK:STDERR:        ·    ┃        `AbstractToOverride` that does not implement that interface
+// CHECK:STDERR:        ·    ┃        [MissingImplInMemberAccess]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 abstract class AbstractToOverride {
   abstract fn F(ref self);

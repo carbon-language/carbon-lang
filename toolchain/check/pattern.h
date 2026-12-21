@@ -66,12 +66,12 @@ auto AddBindingEntityName(Context& context, SemIR::NameId name_id,
     -> SemIR::EntityNameId;
 
 // Creates a binding pattern and the associated binding inst, and returns their
-// IDs. `scrutinee_type_id` is the type of the binding, and `type_region_id` is
+// IDs. `expected_type_id` is the type of the binding, and `type_region_id` is
 // the region representing that type expression. The binding is added to
 // `context.bind_name_map()`, with a placeholder value.
 auto AddBindingPattern(Context& context, SemIR::LocId name_loc,
                        SemIR::ExprRegionId type_region_id,
-                       SemIR::TypeId scrutinee_type_id,
+                       SemIR::TypeId expected_type_id,
                        SemIR::AnyBindingPattern pattern) -> BindingPatternInfo;
 
 // Creates a binding inst with the given type and value, to represent the result
@@ -113,6 +113,13 @@ auto AddParamPattern(Context& context, SemIR::LocId loc_id,
                      SemIR::ExprRegionId type_expr_region_id,
                      SemIR::TypeId type_id, ParamPatternKind kind)
     -> SemIR::InstId;
+
+// Given any parameter pattern `InstId`, returns the constant value of the
+// associated default value for that parameter, or `None` if no default value
+// was supplied.
+auto ExtractParameterDefault(Context& context,
+                             SemIR::InstId param_pattern_inst_id)
+    -> SemIR::ConstantId;
 
 }  // namespace Carbon::Check
 

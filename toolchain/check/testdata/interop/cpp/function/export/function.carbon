@@ -89,21 +89,20 @@ void CallUsingF() { UsingF(); }
 // --- other_generic.carbon
 
 package OtherGeneric;
+// CHECK:STDERR:        ╷ ╭── imported from: fail_todo_generic.carbon [InImport]
+// CHECK:STDERR:        ├─┤ other_generic.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ fn HasGenericArg(generic T: type, a: T) { a; }
+// CHECK:STDERR:        · ━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                  ┗━━┫ error: 1 argument passed to function expecting 2 arguments
+// CHECK:STDERR:        ·                     ┃        [CallArgCountMismatch]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 fn HasGenericArg(generic T: type, a: T) { a; }
 
 // --- fail_todo_generic.carbon
 
 library "[[@TEST_NAME]]";
 
-// CHECK:STDERR: fail_todo_generic.carbon:[[@LINE+9]]:1: in import [InImport]
-// CHECK:STDERR: other_generic.carbon:3:1: error: 1 argument passed to function expecting 2 arguments [CallArgCountMismatch]
-// CHECK:STDERR: fn HasGenericArg(generic T: type, a: T) { a; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_todo_generic.carbon:[[@LINE+5]]:1: in import [InImport]
-// CHECK:STDERR: other_generic.carbon:3:1: note: calling function declared here [InCallToEntity]
-// CHECK:STDERR: fn HasGenericArg(generic T: type, a: T) { a; }
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR:
 import OtherGeneric;
 import Cpp inline '''
 void CallHasGenericArg() {

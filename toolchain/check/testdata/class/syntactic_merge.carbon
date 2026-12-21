@@ -41,12 +41,17 @@ library "[[@TEST_NAME]]";
 class C {}
 
 class Foo(a: C);
-// CHECK:STDERR: fail_parens.carbon:[[@LINE+7]]:14: error: redeclaration syntax differs here [RedeclParamSyntaxDiffers]
-// CHECK:STDERR: class Foo(a: (C)) {}
-// CHECK:STDERR:              ^
-// CHECK:STDERR: fail_parens.carbon:[[@LINE-4]]:14: note: comparing with previous declaration here [RedeclParamSyntaxPrevious]
-// CHECK:STDERR: class Foo(a: C);
-// CHECK:STDERR:              ^
+// CHECK:STDERR:        ╭─┤ fail_parens.carbon:[[@LINE+12]]:14
+// CHECK:STDERR:        │ class Foo(a: C);
+// CHECK:STDERR:        ·              ┬
+// CHECK:STDERR:        ·              ╰──┤ comparing with previous declaration here
+// CHECK:STDERR:        ·                 │ [RedeclParamSyntaxPrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class Foo(a: (C)) {}
+// CHECK:STDERR:        ·              ┳
+// CHECK:STDERR:        ·              ┗━━┫ error: redeclaration syntax differs here
+// CHECK:STDERR:        ·                 ┃        [RedeclParamSyntaxDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 class Foo(a: (C)) {}
 
@@ -57,12 +62,17 @@ library "[[@TEST_NAME]]";
 class C {}
 
 class Foo(a: C);
-// CHECK:STDERR: fail_raw_identifier.carbon:[[@LINE+7]]:14: error: redeclaration syntax differs here [RedeclParamSyntaxDiffers]
-// CHECK:STDERR: class Foo(a: r#C) {}
-// CHECK:STDERR:              ^~~
-// CHECK:STDERR: fail_raw_identifier.carbon:[[@LINE-4]]:14: note: comparing with previous declaration here [RedeclParamSyntaxPrevious]
-// CHECK:STDERR: class Foo(a: C);
-// CHECK:STDERR:              ^
+// CHECK:STDERR:        ╭─┤ fail_raw_identifier.carbon:[[@LINE+12]]:14
+// CHECK:STDERR:        │ class Foo(a: C);
+// CHECK:STDERR:        ·              ┬
+// CHECK:STDERR:        ·              ╰──┤ comparing with previous declaration here
+// CHECK:STDERR:        ·                 │ [RedeclParamSyntaxPrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class Foo(a: r#C) {}
+// CHECK:STDERR:        ·              ━┳━
+// CHECK:STDERR:        ·               ┗━━┫ error: redeclaration syntax differs here
+// CHECK:STDERR:        ·                  ┃        [RedeclParamSyntaxDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 class Foo(a: r#C) {}
 
@@ -91,12 +101,17 @@ class C {}
 alias D = C;
 
 class Foo(a: C);
-// CHECK:STDERR: fail_name_mismatch.carbon:[[@LINE+7]]:11: error: redeclaration differs at parameter 1 [RedeclParamDiffers]
-// CHECK:STDERR: class Foo(b: D) {}
-// CHECK:STDERR:           ^~~~
-// CHECK:STDERR: fail_name_mismatch.carbon:[[@LINE-4]]:11: note: previous declaration's corresponding parameter here [RedeclParamPrevious]
-// CHECK:STDERR: class Foo(a: C);
-// CHECK:STDERR:           ^~~~
+// CHECK:STDERR:        ╭─┤ fail_name_mismatch.carbon:[[@LINE+12]]:11
+// CHECK:STDERR:        │ class Foo(a: C);
+// CHECK:STDERR:        ·           ──┬─
+// CHECK:STDERR:        ·             ╰──┤ previous declaration's corresponding parameter here
+// CHECK:STDERR:        ·                │ [RedeclParamPrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class Foo(b: D) {}
+// CHECK:STDERR:        ·           ━━┳━
+// CHECK:STDERR:        ·             ┗━━┫ error: redeclaration differs at parameter 1
+// CHECK:STDERR:        ·                ┃        [RedeclParamDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 class Foo(b: D) {}
 
@@ -108,12 +123,17 @@ class C {}
 alias D = C;
 
 class Foo(a: C);
-// CHECK:STDERR: fail_alias.carbon:[[@LINE+7]]:14: error: redeclaration syntax differs here [RedeclParamSyntaxDiffers]
-// CHECK:STDERR: class Foo(a: D) {}
-// CHECK:STDERR:              ^
-// CHECK:STDERR: fail_alias.carbon:[[@LINE-4]]:14: note: comparing with previous declaration here [RedeclParamSyntaxPrevious]
-// CHECK:STDERR: class Foo(a: C);
-// CHECK:STDERR:              ^
+// CHECK:STDERR:        ╭─┤ fail_alias.carbon:[[@LINE+12]]:14
+// CHECK:STDERR:        │ class Foo(a: C);
+// CHECK:STDERR:        ·              ┬
+// CHECK:STDERR:        ·              ╰──┤ comparing with previous declaration here
+// CHECK:STDERR:        ·                 │ [RedeclParamSyntaxPrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class Foo(a: D) {}
+// CHECK:STDERR:        ·              ┳
+// CHECK:STDERR:        ·              ┗━━┫ error: redeclaration syntax differs here
+// CHECK:STDERR:        ·                 ┃        [RedeclParamSyntaxDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 class Foo(a: D) {}
 
@@ -125,12 +145,17 @@ class C {}
 alias D = C;
 
 class Foo[a: C]();
-// CHECK:STDERR: fail_deduced_alias.carbon:[[@LINE+7]]:14: error: redeclaration syntax differs here [RedeclParamSyntaxDiffers]
-// CHECK:STDERR: class Foo[a: D]() {}
-// CHECK:STDERR:              ^
-// CHECK:STDERR: fail_deduced_alias.carbon:[[@LINE-4]]:14: note: comparing with previous declaration here [RedeclParamSyntaxPrevious]
-// CHECK:STDERR: class Foo[a: C]();
-// CHECK:STDERR:              ^
+// CHECK:STDERR:        ╭─┤ fail_deduced_alias.carbon:[[@LINE+12]]:14
+// CHECK:STDERR:        │ class Foo[a: C]();
+// CHECK:STDERR:        ·              ┬
+// CHECK:STDERR:        ·              ╰──┤ comparing with previous declaration here
+// CHECK:STDERR:        ·                 │ [RedeclParamSyntaxPrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class Foo[a: D]() {}
+// CHECK:STDERR:        ·              ┳
+// CHECK:STDERR:        ·              ┗━━┫ error: redeclaration syntax differs here
+// CHECK:STDERR:        ·                 ┃        [RedeclParamSyntaxDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 class Foo[a: D]() {}
 
@@ -157,16 +182,25 @@ library "[[@TEST_NAME]]";
 class C {}
 
 class Foo(a: const C);
-// CHECK:STDERR: fail_repeat_const.carbon:[[@LINE+11]]:14: warning: `const` applied repeatedly to the same type has no additional effect [RepeatedConst]
-// CHECK:STDERR: class Foo(a: const (const C)) {}
-// CHECK:STDERR:              ^~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_repeat_const.carbon:[[@LINE+20]]:14
+// CHECK:STDERR: ->     │ class Foo(a: const (const C)) {}
+// CHECK:STDERR:        ·              ┳━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·              ┗━━┫ warning: `const` applied repeatedly to the same type has no
+// CHECK:STDERR:        ·                 ┃          additional effect
+// CHECK:STDERR:        ·                 ┃          [RepeatedConst]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR: fail_repeat_const.carbon:[[@LINE+7]]:20: error: redeclaration syntax differs here [RedeclParamSyntaxDiffers]
-// CHECK:STDERR: class Foo(a: const (const C)) {}
-// CHECK:STDERR:                    ^
-// CHECK:STDERR: fail_repeat_const.carbon:[[@LINE-8]]:20: note: comparing with previous declaration here [RedeclParamSyntaxPrevious]
-// CHECK:STDERR: class Foo(a: const C);
-// CHECK:STDERR:                    ^
+// CHECK:STDERR:        ╭─┤ fail_repeat_const.carbon:[[@LINE+12]]:20
+// CHECK:STDERR:        │ class Foo(a: const C);
+// CHECK:STDERR:        ·                    ┬
+// CHECK:STDERR:        ·                    ╰──┤ comparing with previous declaration here
+// CHECK:STDERR:        ·                       │ [RedeclParamSyntaxPrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ class Foo(a: const (const C)) {}
+// CHECK:STDERR:        ·                    ┳
+// CHECK:STDERR:        ·                    ┗━━┫ error: redeclaration syntax differs here
+// CHECK:STDERR:        ·                       ┃        [RedeclParamSyntaxDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 class Foo(a: const (const C)) {}
 
@@ -180,18 +214,23 @@ base class Base {
   fn F(ref self);
 }
 
-// CHECK:STDERR: fail_self_type.carbon:[[@LINE+7]]:19: error: redeclaration syntax differs here [RedeclParamSyntaxDiffers]
-// CHECK:STDERR: fn Base.F(ref self: Base) {
-// CHECK:STDERR:                   ^
-// CHECK:STDERR: fail_self_type.carbon:[[@LINE-6]]:8: note: comparing with previous declaration here [RedeclParamSyntaxPrevious]
-// CHECK:STDERR:   fn F(ref self);
-// CHECK:STDERR:        ^~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_self_type.carbon:[[@LINE+12]]:19
+// CHECK:STDERR:        │   fn F(ref self);
+// CHECK:STDERR:        ·        ────┬───
+// CHECK:STDERR:        ·            ╰──┤ comparing with previous declaration here
+// CHECK:STDERR:        ·               │ [RedeclParamSyntaxPrevious]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn Base.F(ref self: Base) {
+// CHECK:STDERR:        ·                   ┳
+// CHECK:STDERR:        ·                   ┗━━┫ error: redeclaration syntax differs here
+// CHECK:STDERR:        ·                      ┃        [RedeclParamSyntaxDiffers]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn Base.F(ref self: Base) {
   self.a = ();
 }
 
-// CHECK:STDOUT: --- basic.carbon
+// CHECK:STDOUT: --- basic.carbon = $basic
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -202,10 +241,10 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %C = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type: type = generic_class_type @Foo [concrete]
+// CHECK:STDOUT:   %Foo.type: type = parameterized_class_name_type @Foo [concrete]
 // CHECK:STDOUT:   %Foo.generic: %Foo.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Foo: type = class_type @Foo, @Foo(%a) [symbolic]
-// CHECK:STDOUT:   %Bar.type: type = generic_class_type @Bar [concrete]
+// CHECK:STDOUT:   %Bar.type: type = parameterized_class_name_type @Bar [concrete]
 // CHECK:STDOUT:   %Bar.generic: %Bar.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Bar: type = class_type @Bar, @Bar(%a) [symbolic]
 // CHECK:STDOUT: }
@@ -306,7 +345,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %a.loc10_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- spacing.carbon
+// CHECK:STDOUT: --- spacing.carbon = $spacing
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -317,7 +356,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %C = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type: type = generic_class_type @Foo [concrete]
+// CHECK:STDOUT:   %Foo.type: type = parameterized_class_name_type @Foo [concrete]
 // CHECK:STDOUT:   %Foo.generic: %Foo.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Foo: type = class_type @Foo, @Foo(%a) [symbolic]
 // CHECK:STDOUT: }
@@ -376,7 +415,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %a.loc6_19.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_parens.carbon
+// CHECK:STDOUT: --- fail_parens.carbon = $fail_parens
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -387,11 +426,11 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %C = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type.3e04c8.1: type = generic_class_type @Foo.loc6 [concrete]
-// CHECK:STDOUT:   %Foo.generic.04949d.1: %Foo.type.3e04c8.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.type.3e04c8.2: type = generic_class_type @Foo.loc14 [concrete]
-// CHECK:STDOUT:   %Foo.generic.04949d.2: %Foo.type.3e04c8.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.2fb251.2: type = class_type @Foo.loc14, @Foo.loc14(%a) [symbolic]
+// CHECK:STDOUT:   %Foo.type.6e5839.1: type = parameterized_class_name_type @Foo.loc6 [concrete]
+// CHECK:STDOUT:   %Foo.generic.08f655.1: %Foo.type.6e5839.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.type.6e5839.2: type = parameterized_class_name_type @Foo.loc19 [concrete]
+// CHECK:STDOUT:   %Foo.generic.08f655.2: %Foo.type.6e5839.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.755f1e.2: type = class_type @Foo.loc19, @Foo.loc19(%a) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -400,7 +439,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     .Foo = %Foo.decl.loc6
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
-// CHECK:STDOUT:   %Foo.decl.loc6: %Foo.type.3e04c8.1 = class_decl @Foo.loc6 [concrete = constants.%Foo.generic.04949d.1] {
+// CHECK:STDOUT:   %Foo.decl.loc6: %Foo.type.6e5839.1 = class_decl @Foo.loc6 [concrete = constants.%Foo.generic.08f655.1] {
 // CHECK:STDOUT:     %a.patt.loc6_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc6_12.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc6: type = splice_block %C.ref [concrete = constants.%C] {
@@ -409,14 +448,14 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %a.loc6_12.2: %C = symbolic_binding a, 0 [symbolic = %a.loc6_12.1 (constants.%a)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Foo.decl.loc14: %Foo.type.3e04c8.2 = class_decl @Foo.loc14 [concrete = constants.%Foo.generic.04949d.2] {
-// CHECK:STDOUT:     %a.patt.loc14_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc14_12.2 (constants.%a.patt)]
+// CHECK:STDOUT:   %Foo.decl.loc19: %Foo.type.6e5839.2 = class_decl @Foo.loc19 [concrete = constants.%Foo.generic.08f655.2] {
+// CHECK:STDOUT:     %a.patt.loc19_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc19_12.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %.loc14: type = splice_block %C.ref [concrete = constants.%C] {
+// CHECK:STDOUT:     %.loc19: type = splice_block %C.ref [concrete = constants.%C] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a.loc14_12.2: %C = symbolic_binding a, 0 [symbolic = %a.loc14_12.1 (constants.%a)]
+// CHECK:STDOUT:     %a.loc19_12.2: %C = symbolic_binding a, 0 [symbolic = %a.loc19_12.1 (constants.%a)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -435,9 +474,9 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   class;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @Foo.loc14(%a.loc14_12.2: %C) {
-// CHECK:STDOUT:   %a.patt.loc14_12.2: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc14_12.2 (constants.%a.patt)]
-// CHECK:STDOUT:   %a.loc14_12.1: %C = symbolic_binding a, 0 [symbolic = %a.loc14_12.1 (constants.%a)]
+// CHECK:STDOUT: generic class @Foo.loc19(%a.loc19_12.2: %C) {
+// CHECK:STDOUT:   %a.patt.loc19_12.2: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc19_12.2 (constants.%a.patt)]
+// CHECK:STDOUT:   %a.loc19_12.1: %C = symbolic_binding a, 0 [symbolic = %a.loc19_12.1 (constants.%a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -446,7 +485,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Foo.2fb251.2
+// CHECK:STDOUT:     .Self = constants.%Foo.755f1e.2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -455,12 +494,12 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %a.loc6_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Foo.loc14(constants.%a) {
-// CHECK:STDOUT:   %a.patt.loc14_12.2 => constants.%a.patt
-// CHECK:STDOUT:   %a.loc14_12.1 => constants.%a
+// CHECK:STDOUT: specific @Foo.loc19(constants.%a) {
+// CHECK:STDOUT:   %a.patt.loc19_12.2 => constants.%a.patt
+// CHECK:STDOUT:   %a.loc19_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_raw_identifier.carbon
+// CHECK:STDOUT: --- fail_raw_identifier.carbon = $fail_raw_identifier
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -471,11 +510,11 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %C = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type.3e04c8.1: type = generic_class_type @Foo.loc6 [concrete]
-// CHECK:STDOUT:   %Foo.generic.04949d.1: %Foo.type.3e04c8.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.type.3e04c8.2: type = generic_class_type @Foo.loc14 [concrete]
-// CHECK:STDOUT:   %Foo.generic.04949d.2: %Foo.type.3e04c8.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.2fb251.2: type = class_type @Foo.loc14, @Foo.loc14(%a) [symbolic]
+// CHECK:STDOUT:   %Foo.type.6e5839.1: type = parameterized_class_name_type @Foo.loc6 [concrete]
+// CHECK:STDOUT:   %Foo.generic.08f655.1: %Foo.type.6e5839.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.type.6e5839.2: type = parameterized_class_name_type @Foo.loc19 [concrete]
+// CHECK:STDOUT:   %Foo.generic.08f655.2: %Foo.type.6e5839.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.755f1e.2: type = class_type @Foo.loc19, @Foo.loc19(%a) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -484,7 +523,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     .Foo = %Foo.decl.loc6
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
-// CHECK:STDOUT:   %Foo.decl.loc6: %Foo.type.3e04c8.1 = class_decl @Foo.loc6 [concrete = constants.%Foo.generic.04949d.1] {
+// CHECK:STDOUT:   %Foo.decl.loc6: %Foo.type.6e5839.1 = class_decl @Foo.loc6 [concrete = constants.%Foo.generic.08f655.1] {
 // CHECK:STDOUT:     %a.patt.loc6_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc6_12.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc6: type = splice_block %C.ref [concrete = constants.%C] {
@@ -493,14 +532,14 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %a.loc6_12.2: %C = symbolic_binding a, 0 [symbolic = %a.loc6_12.1 (constants.%a)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Foo.decl.loc14: %Foo.type.3e04c8.2 = class_decl @Foo.loc14 [concrete = constants.%Foo.generic.04949d.2] {
-// CHECK:STDOUT:     %a.patt.loc14_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc14_12.2 (constants.%a.patt)]
+// CHECK:STDOUT:   %Foo.decl.loc19: %Foo.type.6e5839.2 = class_decl @Foo.loc19 [concrete = constants.%Foo.generic.08f655.2] {
+// CHECK:STDOUT:     %a.patt.loc19_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc19_12.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %.loc14: type = splice_block %C.ref [concrete = constants.%C] {
+// CHECK:STDOUT:     %.loc19: type = splice_block %C.ref [concrete = constants.%C] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a.loc14_12.2: %C = symbolic_binding a, 0 [symbolic = %a.loc14_12.1 (constants.%a)]
+// CHECK:STDOUT:     %a.loc19_12.2: %C = symbolic_binding a, 0 [symbolic = %a.loc19_12.1 (constants.%a)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -519,9 +558,9 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   class;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @Foo.loc14(%a.loc14_12.2: %C) {
-// CHECK:STDOUT:   %a.patt.loc14_12.2: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc14_12.2 (constants.%a.patt)]
-// CHECK:STDOUT:   %a.loc14_12.1: %C = symbolic_binding a, 0 [symbolic = %a.loc14_12.1 (constants.%a)]
+// CHECK:STDOUT: generic class @Foo.loc19(%a.loc19_12.2: %C) {
+// CHECK:STDOUT:   %a.patt.loc19_12.2: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc19_12.2 (constants.%a.patt)]
+// CHECK:STDOUT:   %a.loc19_12.1: %C = symbolic_binding a, 0 [symbolic = %a.loc19_12.1 (constants.%a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -530,7 +569,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Foo.2fb251.2
+// CHECK:STDOUT:     .Self = constants.%Foo.755f1e.2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -539,12 +578,12 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %a.loc6_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Foo.loc14(constants.%a) {
-// CHECK:STDOUT:   %a.patt.loc14_12.2 => constants.%a.patt
-// CHECK:STDOUT:   %a.loc14_12.1 => constants.%a
+// CHECK:STDOUT: specific @Foo.loc19(constants.%a) {
+// CHECK:STDOUT:   %a.patt.loc19_12.2 => constants.%a.patt
+// CHECK:STDOUT:   %a.loc19_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- two_file.carbon
+// CHECK:STDOUT: --- two_file.carbon = $two_file
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -555,9 +594,9 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %C = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type: type = generic_class_type @Foo [concrete]
+// CHECK:STDOUT:   %Foo.type: type = parameterized_class_name_type @Foo [concrete]
 // CHECK:STDOUT:   %Foo.generic: %Foo.type = struct_value () [concrete]
-// CHECK:STDOUT:   %Bar.type: type = generic_class_type @Bar [concrete]
+// CHECK:STDOUT:   %Bar.type: type = parameterized_class_name_type @Bar [concrete]
 // CHECK:STDOUT:   %Bar.generic: %Bar.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -623,7 +662,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %a.loc8_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- two_file.impl.carbon
+// CHECK:STDOUT: --- two_file.impl.carbon = $two_file.impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -634,10 +673,10 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %C = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type: type = generic_class_type @Foo [concrete]
+// CHECK:STDOUT:   %Foo.type: type = parameterized_class_name_type @Foo [concrete]
 // CHECK:STDOUT:   %Foo.generic: %Foo.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Foo: type = class_type @Foo, @Foo(%a) [symbolic]
-// CHECK:STDOUT:   %Bar.type: type = generic_class_type @Bar [concrete]
+// CHECK:STDOUT:   %Bar.type: type = parameterized_class_name_type @Bar [concrete]
 // CHECK:STDOUT:   %Bar.generic: %Bar.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Bar: type = class_type @Bar, @Bar(%a) [symbolic]
 // CHECK:STDOUT: }
@@ -727,7 +766,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %a.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_name_mismatch.carbon
+// CHECK:STDOUT: --- fail_name_mismatch.carbon = $fail_name_mismatch
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -738,13 +777,13 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %C = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type.3e04c8.1: type = generic_class_type @Foo.loc7 [concrete]
-// CHECK:STDOUT:   %Foo.generic.04949d.1: %Foo.type.3e04c8.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.type.6e5839.1: type = parameterized_class_name_type @Foo.loc7 [concrete]
+// CHECK:STDOUT:   %Foo.generic.08f655.1: %Foo.type.6e5839.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %b.patt: %pattern_type = symbolic_binding_pattern b, 0 [symbolic]
 // CHECK:STDOUT:   %b: %C = symbolic_binding b, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type.3e04c8.2: type = generic_class_type @Foo.loc15 [concrete]
-// CHECK:STDOUT:   %Foo.generic.04949d.2: %Foo.type.3e04c8.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.2fb251.2: type = class_type @Foo.loc15, @Foo.loc15(%b) [symbolic]
+// CHECK:STDOUT:   %Foo.type.6e5839.2: type = parameterized_class_name_type @Foo.loc20 [concrete]
+// CHECK:STDOUT:   %Foo.generic.08f655.2: %Foo.type.6e5839.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.755f1e.2: type = class_type @Foo.loc20, @Foo.loc20(%b) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -756,7 +795,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
 // CHECK:STDOUT:   %C.ref: type = name_ref C, %C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %D: type = alias_binding D, %C.ref [concrete = constants.%C]
-// CHECK:STDOUT:   %Foo.decl.loc7: %Foo.type.3e04c8.1 = class_decl @Foo.loc7 [concrete = constants.%Foo.generic.04949d.1] {
+// CHECK:STDOUT:   %Foo.decl.loc7: %Foo.type.6e5839.1 = class_decl @Foo.loc7 [concrete = constants.%Foo.generic.08f655.1] {
 // CHECK:STDOUT:     %a.patt.loc7_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc7_12.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc7: type = splice_block %C.ref [concrete = constants.%C] {
@@ -765,14 +804,14 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %a.loc7_12.2: %C = symbolic_binding a, 0 [symbolic = %a.loc7_12.1 (constants.%a)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Foo.decl.loc15: %Foo.type.3e04c8.2 = class_decl @Foo.loc15 [concrete = constants.%Foo.generic.04949d.2] {
-// CHECK:STDOUT:     %b.patt.loc15_12.1: %pattern_type = symbolic_binding_pattern b, 0 [symbolic = %b.patt.loc15_12.2 (constants.%b.patt)]
+// CHECK:STDOUT:   %Foo.decl.loc20: %Foo.type.6e5839.2 = class_decl @Foo.loc20 [concrete = constants.%Foo.generic.08f655.2] {
+// CHECK:STDOUT:     %b.patt.loc20_12.1: %pattern_type = symbolic_binding_pattern b, 0 [symbolic = %b.patt.loc20_12.2 (constants.%b.patt)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %.loc15: type = splice_block %D.ref [concrete = constants.%C] {
+// CHECK:STDOUT:     %.loc20: type = splice_block %D.ref [concrete = constants.%C] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %D.ref: type = name_ref D, file.%D [concrete = constants.%C]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %b.loc15_12.2: %C = symbolic_binding b, 0 [symbolic = %b.loc15_12.1 (constants.%b)]
+// CHECK:STDOUT:     %b.loc20_12.2: %C = symbolic_binding b, 0 [symbolic = %b.loc20_12.1 (constants.%b)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -791,9 +830,9 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   class;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @Foo.loc15(%b.loc15_12.2: %C) {
-// CHECK:STDOUT:   %b.patt.loc15_12.2: %pattern_type = symbolic_binding_pattern b, 0 [symbolic = %b.patt.loc15_12.2 (constants.%b.patt)]
-// CHECK:STDOUT:   %b.loc15_12.1: %C = symbolic_binding b, 0 [symbolic = %b.loc15_12.1 (constants.%b)]
+// CHECK:STDOUT: generic class @Foo.loc20(%b.loc20_12.2: %C) {
+// CHECK:STDOUT:   %b.patt.loc20_12.2: %pattern_type = symbolic_binding_pattern b, 0 [symbolic = %b.patt.loc20_12.2 (constants.%b.patt)]
+// CHECK:STDOUT:   %b.loc20_12.1: %C = symbolic_binding b, 0 [symbolic = %b.loc20_12.1 (constants.%b)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -802,7 +841,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Foo.2fb251.2
+// CHECK:STDOUT:     .Self = constants.%Foo.755f1e.2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -811,12 +850,12 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %a.loc7_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Foo.loc15(constants.%b) {
-// CHECK:STDOUT:   %b.patt.loc15_12.2 => constants.%b.patt
-// CHECK:STDOUT:   %b.loc15_12.1 => constants.%b
+// CHECK:STDOUT: specific @Foo.loc20(constants.%b) {
+// CHECK:STDOUT:   %b.patt.loc20_12.2 => constants.%b.patt
+// CHECK:STDOUT:   %b.loc20_12.1 => constants.%b
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_alias.carbon
+// CHECK:STDOUT: --- fail_alias.carbon = $fail_alias
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -827,11 +866,11 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %C = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type.3e04c8.1: type = generic_class_type @Foo.loc7 [concrete]
-// CHECK:STDOUT:   %Foo.generic.04949d.1: %Foo.type.3e04c8.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.type.3e04c8.2: type = generic_class_type @Foo.loc15 [concrete]
-// CHECK:STDOUT:   %Foo.generic.04949d.2: %Foo.type.3e04c8.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.2fb251.2: type = class_type @Foo.loc15, @Foo.loc15(%a) [symbolic]
+// CHECK:STDOUT:   %Foo.type.6e5839.1: type = parameterized_class_name_type @Foo.loc7 [concrete]
+// CHECK:STDOUT:   %Foo.generic.08f655.1: %Foo.type.6e5839.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.type.6e5839.2: type = parameterized_class_name_type @Foo.loc20 [concrete]
+// CHECK:STDOUT:   %Foo.generic.08f655.2: %Foo.type.6e5839.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.755f1e.2: type = class_type @Foo.loc20, @Foo.loc20(%a) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -843,7 +882,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
 // CHECK:STDOUT:   %C.ref: type = name_ref C, %C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %D: type = alias_binding D, %C.ref [concrete = constants.%C]
-// CHECK:STDOUT:   %Foo.decl.loc7: %Foo.type.3e04c8.1 = class_decl @Foo.loc7 [concrete = constants.%Foo.generic.04949d.1] {
+// CHECK:STDOUT:   %Foo.decl.loc7: %Foo.type.6e5839.1 = class_decl @Foo.loc7 [concrete = constants.%Foo.generic.08f655.1] {
 // CHECK:STDOUT:     %a.patt.loc7_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc7_12.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc7: type = splice_block %C.ref [concrete = constants.%C] {
@@ -852,14 +891,14 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %a.loc7_12.2: %C = symbolic_binding a, 0 [symbolic = %a.loc7_12.1 (constants.%a)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Foo.decl.loc15: %Foo.type.3e04c8.2 = class_decl @Foo.loc15 [concrete = constants.%Foo.generic.04949d.2] {
-// CHECK:STDOUT:     %a.patt.loc15_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc15_12.2 (constants.%a.patt)]
+// CHECK:STDOUT:   %Foo.decl.loc20: %Foo.type.6e5839.2 = class_decl @Foo.loc20 [concrete = constants.%Foo.generic.08f655.2] {
+// CHECK:STDOUT:     %a.patt.loc20_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc20_12.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %.loc15: type = splice_block %D.ref [concrete = constants.%C] {
+// CHECK:STDOUT:     %.loc20: type = splice_block %D.ref [concrete = constants.%C] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %D.ref: type = name_ref D, file.%D [concrete = constants.%C]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a.loc15_12.2: %C = symbolic_binding a, 0 [symbolic = %a.loc15_12.1 (constants.%a)]
+// CHECK:STDOUT:     %a.loc20_12.2: %C = symbolic_binding a, 0 [symbolic = %a.loc20_12.1 (constants.%a)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -878,9 +917,9 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   class;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @Foo.loc15(%a.loc15_12.2: %C) {
-// CHECK:STDOUT:   %a.patt.loc15_12.2: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc15_12.2 (constants.%a.patt)]
-// CHECK:STDOUT:   %a.loc15_12.1: %C = symbolic_binding a, 0 [symbolic = %a.loc15_12.1 (constants.%a)]
+// CHECK:STDOUT: generic class @Foo.loc20(%a.loc20_12.2: %C) {
+// CHECK:STDOUT:   %a.patt.loc20_12.2: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc20_12.2 (constants.%a.patt)]
+// CHECK:STDOUT:   %a.loc20_12.1: %C = symbolic_binding a, 0 [symbolic = %a.loc20_12.1 (constants.%a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -889,7 +928,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Foo.2fb251.2
+// CHECK:STDOUT:     .Self = constants.%Foo.755f1e.2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -898,12 +937,12 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %a.loc7_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Foo.loc15(constants.%a) {
-// CHECK:STDOUT:   %a.patt.loc15_12.2 => constants.%a.patt
-// CHECK:STDOUT:   %a.loc15_12.1 => constants.%a
+// CHECK:STDOUT: specific @Foo.loc20(constants.%a) {
+// CHECK:STDOUT:   %a.patt.loc20_12.2 => constants.%a.patt
+// CHECK:STDOUT:   %a.loc20_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_deduced_alias.carbon
+// CHECK:STDOUT: --- fail_deduced_alias.carbon = $fail_deduced_alias
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -914,11 +953,11 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %C = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type.3e04c8.1: type = generic_class_type @Foo.loc7 [concrete]
-// CHECK:STDOUT:   %Foo.generic.04949d.1: %Foo.type.3e04c8.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.type.3e04c8.2: type = generic_class_type @Foo.loc15 [concrete]
-// CHECK:STDOUT:   %Foo.generic.04949d.2: %Foo.type.3e04c8.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.2fb251.2: type = class_type @Foo.loc15, @Foo.loc15(%a) [symbolic]
+// CHECK:STDOUT:   %Foo.type.6e5839.1: type = parameterized_class_name_type @Foo.loc7 [concrete]
+// CHECK:STDOUT:   %Foo.generic.08f655.1: %Foo.type.6e5839.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.type.6e5839.2: type = parameterized_class_name_type @Foo.loc20 [concrete]
+// CHECK:STDOUT:   %Foo.generic.08f655.2: %Foo.type.6e5839.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.755f1e.2: type = class_type @Foo.loc20, @Foo.loc20(%a) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -930,7 +969,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
 // CHECK:STDOUT:   %C.ref: type = name_ref C, %C.decl [concrete = constants.%C]
 // CHECK:STDOUT:   %D: type = alias_binding D, %C.ref [concrete = constants.%C]
-// CHECK:STDOUT:   %Foo.decl.loc7: %Foo.type.3e04c8.1 = class_decl @Foo.loc7 [concrete = constants.%Foo.generic.04949d.1] {
+// CHECK:STDOUT:   %Foo.decl.loc7: %Foo.type.6e5839.1 = class_decl @Foo.loc7 [concrete = constants.%Foo.generic.08f655.1] {
 // CHECK:STDOUT:     %a.patt.loc7_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc7_12.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc7: type = splice_block %C.ref [concrete = constants.%C] {
@@ -939,14 +978,14 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %a.loc7_12.2: %C = symbolic_binding a, 0 [symbolic = %a.loc7_12.1 (constants.%a)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Foo.decl.loc15: %Foo.type.3e04c8.2 = class_decl @Foo.loc15 [concrete = constants.%Foo.generic.04949d.2] {
-// CHECK:STDOUT:     %a.patt.loc15_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc15_12.2 (constants.%a.patt)]
+// CHECK:STDOUT:   %Foo.decl.loc20: %Foo.type.6e5839.2 = class_decl @Foo.loc20 [concrete = constants.%Foo.generic.08f655.2] {
+// CHECK:STDOUT:     %a.patt.loc20_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc20_12.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %.loc15: type = splice_block %D.ref [concrete = constants.%C] {
+// CHECK:STDOUT:     %.loc20: type = splice_block %D.ref [concrete = constants.%C] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %D.ref: type = name_ref D, file.%D [concrete = constants.%C]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a.loc15_12.2: %C = symbolic_binding a, 0 [symbolic = %a.loc15_12.1 (constants.%a)]
+// CHECK:STDOUT:     %a.loc20_12.2: %C = symbolic_binding a, 0 [symbolic = %a.loc20_12.1 (constants.%a)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -965,9 +1004,9 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   class;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @Foo.loc15(%a.loc15_12.2: %C) {
-// CHECK:STDOUT:   %a.patt.loc15_12.2: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc15_12.2 (constants.%a.patt)]
-// CHECK:STDOUT:   %a.loc15_12.1: %C = symbolic_binding a, 0 [symbolic = %a.loc15_12.1 (constants.%a)]
+// CHECK:STDOUT: generic class @Foo.loc20(%a.loc20_12.2: %C) {
+// CHECK:STDOUT:   %a.patt.loc20_12.2: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc20_12.2 (constants.%a.patt)]
+// CHECK:STDOUT:   %a.loc20_12.1: %C = symbolic_binding a, 0 [symbolic = %a.loc20_12.1 (constants.%a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -976,7 +1015,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Foo.2fb251.2
+// CHECK:STDOUT:     .Self = constants.%Foo.755f1e.2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -985,12 +1024,12 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %a.loc7_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Foo.loc15(constants.%a) {
-// CHECK:STDOUT:   %a.patt.loc15_12.2 => constants.%a.patt
-// CHECK:STDOUT:   %a.loc15_12.1 => constants.%a
+// CHECK:STDOUT: specific @Foo.loc20(constants.%a) {
+// CHECK:STDOUT:   %a.patt.loc20_12.2 => constants.%a.patt
+// CHECK:STDOUT:   %a.loc20_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- alias_two_file.carbon
+// CHECK:STDOUT: --- alias_two_file.carbon = $alias_two_file
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -1001,7 +1040,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %C = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type: type = generic_class_type @Foo [concrete]
+// CHECK:STDOUT:   %Foo.type: type = parameterized_class_name_type @Foo [concrete]
 // CHECK:STDOUT:   %Foo.generic: %Foo.type = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1042,7 +1081,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %a.loc6_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- todo_fail_alias_two_file.impl.carbon
+// CHECK:STDOUT: --- todo_fail_alias_two_file.impl.carbon = $todo_fail_alias_two_file.impl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -1053,7 +1092,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %C = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type: type = generic_class_type @Foo [concrete]
+// CHECK:STDOUT:   %Foo.type: type = parameterized_class_name_type @Foo [concrete]
 // CHECK:STDOUT:   %Foo.generic: %Foo.type = struct_value () [concrete]
 // CHECK:STDOUT:   %Foo: type = class_type @Foo, @Foo(%a) [symbolic]
 // CHECK:STDOUT: }
@@ -1113,7 +1152,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %a.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_repeat_const.carbon
+// CHECK:STDOUT: --- fail_repeat_const.carbon = $fail_repeat_const
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -1125,11 +1164,11 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %const [concrete]
 // CHECK:STDOUT:   %a.patt: %pattern_type = symbolic_binding_pattern a, 0 [symbolic]
 // CHECK:STDOUT:   %a: %const = symbolic_binding a, 0 [symbolic]
-// CHECK:STDOUT:   %Foo.type.3e04c8.1: type = generic_class_type @Foo.loc6 [concrete]
-// CHECK:STDOUT:   %Foo.generic.04949d.1: %Foo.type.3e04c8.1 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.type.3e04c8.2: type = generic_class_type @Foo.loc18 [concrete]
-// CHECK:STDOUT:   %Foo.generic.04949d.2: %Foo.type.3e04c8.2 = struct_value () [concrete]
-// CHECK:STDOUT:   %Foo.13c14a.2: type = class_type @Foo.loc18, @Foo.loc18(%a) [symbolic]
+// CHECK:STDOUT:   %Foo.type.6e5839.1: type = parameterized_class_name_type @Foo.loc6 [concrete]
+// CHECK:STDOUT:   %Foo.generic.08f655.1: %Foo.type.6e5839.1 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.type.6e5839.2: type = parameterized_class_name_type @Foo.loc27 [concrete]
+// CHECK:STDOUT:   %Foo.generic.08f655.2: %Foo.type.6e5839.2 = struct_value () [concrete]
+// CHECK:STDOUT:   %Foo.16c1fe.2: type = class_type @Foo.loc27, @Foo.loc27(%a) [symbolic]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
@@ -1138,7 +1177,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     .Foo = %Foo.decl.loc6
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %C.decl: type = class_decl @C [concrete = constants.%C] {} {}
-// CHECK:STDOUT:   %Foo.decl.loc6: %Foo.type.3e04c8.1 = class_decl @Foo.loc6 [concrete = constants.%Foo.generic.04949d.1] {
+// CHECK:STDOUT:   %Foo.decl.loc6: %Foo.type.6e5839.1 = class_decl @Foo.loc6 [concrete = constants.%Foo.generic.08f655.1] {
 // CHECK:STDOUT:     %a.patt.loc6_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc6_12.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc6: type = splice_block %const [concrete = constants.%const] {
@@ -1148,16 +1187,16 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %a.loc6_12.2: %const = symbolic_binding a, 0 [symbolic = %a.loc6_12.1 (constants.%a)]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %Foo.decl.loc18: %Foo.type.3e04c8.2 = class_decl @Foo.loc18 [concrete = constants.%Foo.generic.04949d.2] {
-// CHECK:STDOUT:     %a.patt.loc18_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc18_12.2 (constants.%a.patt)]
+// CHECK:STDOUT:   %Foo.decl.loc27: %Foo.type.6e5839.2 = class_decl @Foo.loc27 [concrete = constants.%Foo.generic.08f655.2] {
+// CHECK:STDOUT:     %a.patt.loc27_12.1: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc27_12.2 (constants.%a.patt)]
 // CHECK:STDOUT:   } {
-// CHECK:STDOUT:     %.loc18: type = splice_block %const.loc18_14 [concrete = constants.%const] {
+// CHECK:STDOUT:     %.loc27: type = splice_block %const.loc27_14 [concrete = constants.%const] {
 // CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen]
 // CHECK:STDOUT:       %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:       %const.loc18_21: type = const_type %C.ref [concrete = constants.%const]
-// CHECK:STDOUT:       %const.loc18_14: type = const_type %const.loc18_21 [concrete = constants.%const]
+// CHECK:STDOUT:       %const.loc27_21: type = const_type %C.ref [concrete = constants.%const]
+// CHECK:STDOUT:       %const.loc27_14: type = const_type %const.loc27_21 [concrete = constants.%const]
 // CHECK:STDOUT:     }
-// CHECK:STDOUT:     %a.loc18_12.2: %const = symbolic_binding a, 0 [symbolic = %a.loc18_12.1 (constants.%a)]
+// CHECK:STDOUT:     %a.loc27_12.2: %const = symbolic_binding a, 0 [symbolic = %a.loc27_12.1 (constants.%a)]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1176,9 +1215,9 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   class;
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: generic class @Foo.loc18(%a.loc18_12.2: %const) {
-// CHECK:STDOUT:   %a.patt.loc18_12.2: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc18_12.2 (constants.%a.patt)]
-// CHECK:STDOUT:   %a.loc18_12.1: %const = symbolic_binding a, 0 [symbolic = %a.loc18_12.1 (constants.%a)]
+// CHECK:STDOUT: generic class @Foo.loc27(%a.loc27_12.2: %const) {
+// CHECK:STDOUT:   %a.patt.loc27_12.2: %pattern_type = symbolic_binding_pattern a, 0 [symbolic = %a.patt.loc27_12.2 (constants.%a.patt)]
+// CHECK:STDOUT:   %a.loc27_12.1: %const = symbolic_binding a, 0 [symbolic = %a.loc27_12.1 (constants.%a)]
 // CHECK:STDOUT:
 // CHECK:STDOUT: !definition:
 // CHECK:STDOUT:
@@ -1187,7 +1226,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     complete_type_witness = %complete_type
 // CHECK:STDOUT:
 // CHECK:STDOUT:   !members:
-// CHECK:STDOUT:     .Self = constants.%Foo.13c14a.2
+// CHECK:STDOUT:     .Self = constants.%Foo.16c1fe.2
 // CHECK:STDOUT:   }
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1196,12 +1235,12 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %a.loc6_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: specific @Foo.loc18(constants.%a) {
-// CHECK:STDOUT:   %a.patt.loc18_12.2 => constants.%a.patt
-// CHECK:STDOUT:   %a.loc18_12.1 => constants.%a
+// CHECK:STDOUT: specific @Foo.loc27(constants.%a) {
+// CHECK:STDOUT:   %a.patt.loc27_12.2 => constants.%a.patt
+// CHECK:STDOUT:   %a.loc27_12.1 => constants.%a
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_self_type.carbon
+// CHECK:STDOUT: --- fail_self_type.carbon = $fail_self_type
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -1216,7 +1255,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:   %Base.F.bd5be1.1: %Base.F.type.48cdab.1 = struct_value () [concrete]
 // CHECK:STDOUT:   %struct_type.a: type = struct_type {.a: %empty_tuple.type} [concrete]
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness %struct_type.a [concrete]
-// CHECK:STDOUT:   %Base.F.type.48cdab.2: type = fn_type @Base.F.loc17 [concrete]
+// CHECK:STDOUT:   %Base.F.type.48cdab.2: type = fn_type @Base.F.loc22 [concrete]
 // CHECK:STDOUT:   %Base.F.bd5be1.2: %Base.F.type.48cdab.2 = struct_value () [concrete]
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -1225,7 +1264,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:     .Base = %Base.decl
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %Base.decl: type = class_decl @Base [concrete = constants.%Base] {} {}
-// CHECK:STDOUT:   %Base.F.decl: %Base.F.type.48cdab.2 = fn_decl @Base.F.loc17 [concrete = constants.%Base.F.bd5be1.2] {
+// CHECK:STDOUT:   %Base.F.decl: %Base.F.type.48cdab.2 = fn_decl @Base.F.loc22 [concrete = constants.%Base.F.bd5be1.2] {
 // CHECK:STDOUT:     %self.param_patt: %pattern_type.912 = ref_param_pattern [concrete = constants.%self.param_patt]
 // CHECK:STDOUT:     %self.patt: %pattern_type.912 = wrapper_binding_pattern self, %self.param_patt [concrete = constants.%self.patt]
 // CHECK:STDOUT:   } {
@@ -1236,7 +1275,7 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Base {
-// CHECK:STDOUT:   %field_decl: %Base.elem = field_decl a, element0, %.loc5_11.2 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %Base.elem = field_decl a, element0, %.loc5_11.2 [concrete] in {
 // CHECK:STDOUT:     %.loc5_11.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc5_11.2: type = converted %.loc5_11.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:   }
@@ -1260,15 +1299,15 @@ fn Base.F(ref self: Base) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @Base.F.loc7(%self.param: ref %Base);
 // CHECK:STDOUT:
-// CHECK:STDOUT: fn @Base.F.loc17(%self.param: ref %Base) {
+// CHECK:STDOUT: fn @Base.F.loc22(%self.param: ref %Base) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %self.ref: ref %Base = name_ref self, %self
 // CHECK:STDOUT:   %a.ref: %Base.elem = name_ref a, @Base.%field_decl [concrete = @Base.%field_decl]
-// CHECK:STDOUT:   %.loc18_7: ref %empty_tuple.type = class_element_access %self.ref, element0
-// CHECK:STDOUT:   %.loc18_13.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc18_13.2: init %empty_tuple.type = tuple_init () [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   %.loc18_10: init %empty_tuple.type = converted %.loc18_13.1, %.loc18_13.2 [concrete = constants.%empty_tuple]
-// CHECK:STDOUT:   assign %.loc18_7, %.loc18_10
+// CHECK:STDOUT:   %.loc23_7: ref %empty_tuple.type = class_element_access %self.ref, element0
+// CHECK:STDOUT:   %.loc23_13.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc23_13.2: init %empty_tuple.type = tuple_init () [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   %.loc23_10: init %empty_tuple.type = converted %.loc23_13.1, %.loc23_13.2 [concrete = constants.%empty_tuple]
+// CHECK:STDOUT:   assign %.loc23_7, %.loc23_10
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

@@ -13,14 +13,17 @@
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/struct/fail_member_of_function.carbon
 
 fn A() {
-  // CHECK:STDERR: fail_member_of_function.carbon:[[@LINE+4]]:3: error: type `<type of A>` does not support qualified expressions [QualifiedExprUnsupported]
-  // CHECK:STDERR:   A.y;
-  // CHECK:STDERR:   ^~~
+  // CHECK:STDERR:        ╭─┤ fail_member_of_function.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   A.y;
+  // CHECK:STDERR:        ·   ━┳━
+  // CHECK:STDERR:        ·    ┗━━┫ error: type `<type of A>` does not support qualified expressions
+  // CHECK:STDERR:        ·       ┃        [QualifiedExprUnsupported]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   A.y;
 }
 
-// CHECK:STDOUT: --- fail_member_of_function.carbon
+// CHECK:STDOUT: --- fail_member_of_function.carbon = $fail_member_of_function
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

@@ -11,6 +11,7 @@
 #include "common/ostream.h"
 #include "llvm/ADT/SmallVector.h"
 #include "toolchain/base/canonical_value_store.h"
+#include "toolchain/base/stable_stack.h"
 #include "toolchain/base/value_store.h"
 #include "toolchain/check/core_identifier.h"
 #include "toolchain/check/cpp/context.h"
@@ -21,6 +22,7 @@
 #include "toolchain/check/full_pattern_stack.h"
 #include "toolchain/check/generic_region_stack.h"
 #include "toolchain/check/global_init.h"
+#include "toolchain/check/identified_facet_type.h"
 #include "toolchain/check/inst_block_stack.h"
 #include "toolchain/check/node_stack.h"
 #include "toolchain/check/param_and_arg_refs_stack.h"
@@ -33,7 +35,6 @@
 #include "toolchain/parse/tree_and_subtrees.h"
 #include "toolchain/sem_ir/declared_facet_type.h"
 #include "toolchain/sem_ir/file.h"
-#include "toolchain/sem_ir/identified_facet_type.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/import_ir.h"
 #include "toolchain/sem_ir/inst.h"
@@ -129,6 +130,10 @@ class Context {
     return field_decls_stack_;
   }
 
+  auto friend_scopes_stack() -> ArrayStack<SemIR::ConstantId>& {
+    return friend_scopes_stack_;
+  }
+
   auto require_impls_stack() -> RequireImplsStack& {
     return require_impls_stack_;
   }
@@ -165,6 +170,10 @@ class Context {
   auto vtable_stack() -> InstBlockStack& { return vtable_stack_; }
 
   auto exports() -> llvm::SmallVector<SemIR::InstId>& { return exports_; }
+
+  auto extra_global_variables() -> llvm::SmallVector<SemIR::InstId>& {
+    return extra_global_variables_;
+  }
 
   using CheckIRToImportIRStore =
       FixedSizeValueStore<SemIR::CheckIRId, SemIR::ImportIRId>;
@@ -284,8 +293,16 @@ class Context {
   struct WhereStackEntry {
     // A map from an ImplWitnessAccess on the LHS of a rewrite constraint to its
     // value on the RHS. Used during checking of a `where` expression to allow
-    // constraints to access values from earlier constraints.
-    Map<SemIR::ConstantId, SemIR::InstId> rewrites;
+    // constraints to access values from earlier constraints. The `Target` is
+    // the contents of an ImplWitnessAccess for a rewrite constraint, without
+    // encoding the specific witness type.
+    struct Target {
+      SemIR::ConstantId period_self;
+      SemIR::SpecificInterfaceId interface;
+      SemIR::ElementIndex index;
+      auto operator==(const Target& /*rhs*/) const -> bool = default;
+    };
+    Map<Target, SemIR::InstId> rewrites;
 
     // A collection of `A impls B` facts known about the current `where`
     // expression being checked. Used to allow constraints to know about `impls`
@@ -299,7 +316,7 @@ class Context {
     SemIR::LocId loc_id;
   };
 
-  auto where_stack() -> llvm::SmallVector<WhereStackEntry>& {
+  auto where_stack() -> StableStack<WhereStackEntry, 4>& {
     return where_stack_;
   }
 
@@ -311,8 +328,12 @@ class Context {
     SemIR::ConstantId self_id;
     SemIR::SpecificInterface specific_interface;
   };
-  auto declaring_impl_decls() -> llvm::SmallVector<DeclaringImplDecl>& {
+  auto declaring_impl_decls() -> StableStack<DeclaringImplDecl, 1>& {
     return declaring_impl_decls_;
+  }
+
+  auto eval_impl_lookup_to_identified_witness() -> int32_t& {
+    return eval_impl_lookup_to_identified_witness_;
   }
 
   // Data about a form expression.
@@ -350,9 +371,28 @@ class Context {
     return *std::exchange(return_form_expr_, std::nullopt);
   }
 
+  struct ImplDefinitionStackEntry {
+    SemIR::ImplId impl_id;
+    SemIR::TypeInstId full_constraint_id;
+    IdentifiedFacetTypeId identified_id;
+  };
+  auto PushImplDefinitionStart(ImplDefinitionStackEntry entry) -> void {
+    impl_definition_stack_.push_back(entry);
+  }
+  auto PopImplDefinitionStart() -> ImplDefinitionStackEntry {
+    return impl_definition_stack_.pop_back_val();
+  }
+
   auto core_identifiers() -> CoreIdentifierCache& { return core_identifiers_; }
 
   auto access_context() -> SemIR::NameScopeId& { return access_context_; }
+
+  auto identified_facet_types() -> IdentifiedFacetTypeStore& {
+    return identified_facet_types_;
+  }
+  auto identified_facet_types() const -> const IdentifiedFacetTypeStore& {
+    return identified_facet_types_;
+  }
 
   // --------------------------------------------------------------------------
   // Directly expose SemIR::File data accessors for brevity in calls.
@@ -401,9 +441,6 @@ class Context {
   auto declared_facet_types() -> SemIR::DeclaredFacetTypeStore& {
     return sem_ir().declared_facet_types();
   }
-  auto identified_facet_types() -> SemIR::IdentifiedFacetTypeStore& {
-    return sem_ir().identified_facet_types();
-  }
   auto impls() -> SemIR::ImplStore& { return sem_ir().impls(); }
   auto specific_interfaces() -> SemIR::SpecificInterfaceStore& {
     return sem_ir().specific_interfaces();
@@ -413,6 +450,9 @@ class Context {
   auto import_irs() -> SemIR::ImportIRStore& { return sem_ir().import_irs(); }
   auto import_ir_insts() -> SemIR::ImportIRInstStore& {
     return sem_ir().import_ir_insts();
+  }
+  auto import_refs() -> SemIR::ImportRefStore& {
+    return sem_ir().import_refs();
   }
   auto ast_context() -> clang::ASTContext& {
     return cpp_context()->ast_context();
@@ -445,6 +485,9 @@ class Context {
     return sem_ir().inst_blocks();
   }
   auto constants() -> SemIR::ConstantStore& { return sem_ir().constants(); }
+  auto expr_regions() -> SemIR::ExprRegionStore& {
+    return sem_ir().expr_regions();
+  }
   auto bundles() -> SemIR::BundleStore& { return sem_ir().bundles(); }
   auto total_ir_count() const -> int { return total_ir_count_; }
   auto mangle_string_fingerprint() const -> bool {
@@ -501,11 +544,16 @@ class Context {
   // - The associated entries witness table, while parsing an interface.
   InstBlockStack args_type_info_stack_;
 
-  // The stack of StructTypeFields for in-progress StructTypeLiterals.
+  // The stack of StructTypeFields for in-progress StructTypeLiterals,
+  // StructLiteral values, and StructPatterns.
   ArrayStack<SemIR::StructTypeField> struct_type_fields_stack_;
 
   // The stack of FieldDecls for in-progress Class definitions.
   ArrayStack<SemIR::InstId> field_decls_stack_;
+
+  // The stack of `friend` decls for in-progress Class definitions, identified
+  // by the constant value of an expression that names them.
+  ArrayStack<SemIR::ConstantId> friend_scopes_stack_;
 
   // The stack of RequireImpls for in-progress Interface and Constraint
   // definitions.
@@ -538,6 +586,10 @@ class Context {
   // Instructions which are operands to an `export` directive. This becomes
   // `InstBlockId::Exports`.
   llvm::SmallVector<SemIR::InstId> exports_;
+
+  // Instructions that will be scanned for export as global variables. This
+  // becomes `InstBlockId::ExtraGlobalVariables`.
+  llvm::SmallVector<SemIR::InstId> extra_global_variables_;
 
   // Maps CheckIRId to ImportIRId.
   CheckIRToImportIRStore check_ir_map_;
@@ -618,7 +670,7 @@ class Context {
 
   // Tracks information about constraints in the current `where` expression
   // being checked so that they can be used by later constraints.
-  llvm::SmallVector<WhereStackEntry> where_stack_;
+  StableStack<WhereStackEntry, 4> where_stack_;
 
   // Counts the number of `where` expressions in the type of the binding
   // currently being checked.
@@ -627,10 +679,20 @@ class Context {
   // Track impl declarations that are underway. If we're declaring an impl for
   // `C as I`, an impl lookup query for `C as I` or `.Self as I` should find
   // that impl being declared (even though it does not yet exist).
-  llvm::SmallVector<DeclaringImplDecl> declaring_impl_decls_;
+  StableStack<DeclaringImplDecl, 1> declaring_impl_decls_;
+
+  // Tracks if we are currently identifying a facet type, which causes
+  // LookupImplWitness instructions to not resolve to final witnesses by
+  // redirecting them to form IdentifiedWitness instructions. The caller to
+  // identify must replace any IdentifiedWitness instructions in the
+  // IdentifiedFacetType before using the values there.
+  int32_t eval_impl_lookup_to_identified_witness_ = 0;
 
   // Declared return form for the in-progress function declaration, if any.
   std::optional<FormExpr> return_form_expr_;
+
+  // A stack of impl definitions that have been started but not finished yet.
+  llvm::SmallVector<ImplDefinitionStackEntry> impl_definition_stack_;
 
   // See `CoreIdentifierCache` for details.
   CoreIdentifierCache core_identifiers_;
@@ -643,6 +705,9 @@ class Context {
   // This is updated by `DeclNameStack`. During monomorphization, it is updated
   // by `TryEvalBlockForSpecific`.
   SemIR::NameScopeId access_context_ = SemIR::NameScopeId::None;
+
+  // Storage for identified facet types.
+  IdentifiedFacetTypeStore identified_facet_types_;
 };
 
 inline constexpr Context::FormExpr Context::FormExpr::Error = {

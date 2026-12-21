@@ -27,6 +27,7 @@
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst_categories.h"
 #include "toolchain/sem_ir/name_scope.h"
+#include "toolchain/sem_ir/thunk.h"
 #include "toolchain/sem_ir/typed_insts.h"
 #include "toolchain/sem_ir/vtable.h"
 
@@ -54,12 +55,14 @@ static auto GetTentativeScopes(const SemIR::File& sem_ir)
 }
 
 Formatter::Formatter(
-    const File* sem_ir, int total_ir_count,
+    const File* sem_ir, const SemIR::ShortFileNameStore* short_file_names,
+    const SemIR::GetInstNamersStore& inst_namers,
     Parse::GetTreeAndSubtreesFn get_tree_and_subtrees,
     const FixedSizeValueStore<CheckIRId, bool>* include_ir_in_dumps,
     bool use_dump_sem_ir_ranges)
     : sem_ir_(sem_ir),
-      inst_namer_(sem_ir_, total_ir_count),
+      short_file_names_(short_file_names),
+      inst_namer_(inst_namers.Get(sem_ir->check_ir_id())()),
       get_tree_and_subtrees_(get_tree_and_subtrees),
       include_ir_in_dumps_(include_ir_in_dumps),
       use_dump_sem_ir_ranges_(use_dump_sem_ir_ranges),
@@ -98,7 +101,8 @@ Formatter::Formatter(
 }
 
 auto Formatter::Format() -> void {
-  out() << "--- " << sem_ir_->filename() << "\n";
+  out() << "--- " << sem_ir_->filename() << " = $"
+        << short_file_names_->Get(sem_ir_->check_ir_id()) << "\n";
 
   for (auto [scope_id, insts] : GetTentativeScopes(*sem_ir_)) {
     FormatTopLevelScope(scope_id, insts);
@@ -169,8 +173,11 @@ static auto IsDefinitionStart(Parse::NodeKind node_kind) -> bool {
     case Parse::NodeKind::ChoiceDefinitionStart:
     case Parse::NodeKind::ClassDefinitionStart:
     case Parse::NodeKind::FunctionDefinitionStart:
+    case Parse::NodeKind::FunctionTerseDefinitionStart:
     case Parse::NodeKind::ImplDefinitionStart:
     case Parse::NodeKind::InterfaceDefinitionStart:
+    case Parse::NodeKind::LambdaDefinitionStart:
+    case Parse::NodeKind::LambdaTerseDefinitionStart:
     case Parse::NodeKind::NamedConstraintDefinitionStart:
       return true;
     default:
@@ -240,7 +247,7 @@ auto Formatter::ShouldFormatInst(InstId inst_id) -> bool {
       Lex::InclusiveTokenRange{.begin = token, .end = token});
 }
 
-auto Formatter::OpenBrace() -> void {
+auto Formatter::OpenBrace(bool in) -> void {
   // Put the constant value of an instruction before any braced block, rather
   // than at the end.
   FormatPendingConstantValue(AddSpace::After);
@@ -248,6 +255,9 @@ auto Formatter::OpenBrace() -> void {
   // Put the imported-from library name before the definition of the entity.
   FormatPendingImportedFrom(AddSpace::After);
 
+  if (in) {
+    out() << "in ";
+  }
   out() << '{';
   indent_ += 2;
   after_open_brace_ = true;
@@ -570,9 +580,15 @@ auto Formatter::FormatFunction(FunctionId id, const Function& fn) -> void {
 
   llvm::SaveAndRestore function_scope(scope_, inst_namer_.GetScopeFor(id));
 
+  // The return type might not have been deduced if checking stopped early.
   FormatFunctionSignature(fn.call_params_id,
                           fn.call_param_ranges.return_begin(),
-                          fn.GetDeclaredReturnForm(*sem_ir_));
+                          fn.has_pending_deduced_return_type()
+                              ? InstId::None
+                              : fn.GetDeclaredReturnForm(*sem_ir_));
+  if (fn.has_deduced_return_type()) {
+    out() << " [deduced]";
+  }
 
   if (auto builtin_kind = fn.GetBuiltinFunctionKind(*sem_ir_);
       builtin_kind != BuiltinFunctionKind::None) {
@@ -594,6 +610,16 @@ auto Formatter::FormatFunction(FunctionId id, const Function& fn) -> void {
         out() << ", ";
         FormatName(thunk_info.specific_id);
       }
+    }
+    out() << "]";
+  }
+  if (fn.cpp_thunk_id().has_value()) {
+    out() << " [cpp_thunk ";
+    const auto& thunk_info = sem_ir_->thunks().Get(fn.cpp_thunk_id());
+    FormatArg(thunk_info.callee_id);
+    if (thunk_info.specific_id.has_value()) {
+      out() << ", ";
+      FormatName(thunk_info.specific_id);
     }
     out() << "]";
   }
@@ -1694,8 +1720,8 @@ auto Formatter::FormatArg(ExprRegionId id) -> void {
   const auto& region = sem_ir_->expr_regions().Get(id);
 
   FormatArg(region.result_id);
-  out() << " in ";
-  OpenBrace();
+  out() << " ";
+  OpenBrace(/*in=*/true);
   for (auto [i, block_id] : llvm::enumerate(region.block_ids)) {
     if (i != 0) {
       IndentLabel();
@@ -1753,6 +1779,9 @@ auto Formatter::FormatName(SpecificId id) -> void {
   const auto& specific = sem_ir_->specifics().Get(id);
   FormatName(specific.generic_id);
   FormatArg(specific.args_id);
+  if (specific.identified) {
+    out() << ":identified";
+  }
 }
 
 auto Formatter::FormatName(SpecificInterfaceId id) -> void {
@@ -1821,6 +1850,8 @@ auto Formatter::FormatTypeOfInst(InstId id) -> void {
   FormatConstant(sem_ir_->types().GetConstantId(type_id));
 }
 
+// TODO: Should this use shorthand file names instead of shorthand library
+// names?
 auto Formatter::GetImportIRLabel(ImportIRId id) -> std::string {
   CARBON_CHECK(id.has_value(),
                "Callers are responsible for checking `id.has_value`");

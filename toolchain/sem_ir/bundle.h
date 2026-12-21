@@ -5,6 +5,7 @@
 #ifndef CARBON_TOOLCHAIN_SEM_IR_BUNDLE_H_
 #define CARBON_TOOLCHAIN_SEM_IR_BUNDLE_H_
 
+#include <array>
 #include <string>
 #include <utility>
 
@@ -76,6 +77,14 @@ class BundleStore {
   // it does not already exist.
   template <typename BundleT>
   auto AddCanonical(const BundleT& bundle) -> BundleId<BundleT> {
+    return BundleId<BundleT>{store_.AddCanonical(BundleToArray(bundle))};
+  }
+
+  // Constructs a bundle from a tuple, and returns the canonical ID of the
+  // bundle, allocating a new one if it does not already exist.
+  template <typename BundleT, typename... Ts>
+  auto AddCanonicalFromTuple(std::tuple<Ts...> tuple) -> BundleId<BundleT> {
+    auto bundle = std::apply([](Ts... ts) { return BundleT{ts...}; }, tuple);
     return BundleId<BundleT>{store_.AddCanonical(BundleToArray(bundle))};
   }
 

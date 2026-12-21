@@ -161,6 +161,7 @@ problems for typing:
 
 -   A similar separate declaration of an `auto` return is
     [disallowed](#proposal).
+
 -   Without a separate declaration, name lookup would fail. That is, the below
     has a name lookup error at `return B();`:
 

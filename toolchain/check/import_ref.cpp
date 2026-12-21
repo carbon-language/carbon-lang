@@ -19,6 +19,7 @@
 #include "toolchain/check/eval.h"
 #include "toolchain/check/facet_type.h"
 #include "toolchain/check/generic.h"
+#include "toolchain/check/identified_facet_type.h"
 #include "toolchain/check/import.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/check/name_lookup.h"
@@ -29,7 +30,6 @@
 #include "toolchain/sem_ir/constant.h"
 #include "toolchain/sem_ir/file.h"
 #include "toolchain/sem_ir/function.h"
-#include "toolchain/sem_ir/identified_facet_type.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/impl.h"
 #include "toolchain/sem_ir/import_ir.h"
@@ -61,7 +61,7 @@ static auto SetSpecialImportIR(Context& context, SemIR::ImportIR import_ir,
     -> void {
   auto ir_id = SemIR::ImportIRId::None;
   if (import_ir.sem_ir != nullptr) {
-    ir_id = AddImportIR(context, import_ir);
+    ir_id = GetOrAddImportIR(context, import_ir);
   } else {
     // We don't have a check_ir_id, so add without touching check_ir_map.
     context.import_ir_constant_values().push_back(
@@ -74,13 +74,18 @@ static auto SetSpecialImportIR(Context& context, SemIR::ImportIR import_ir,
 }
 
 auto SetSpecialImportIRs(Context& context, SemIR::ImportIR import_ir) -> void {
+  SetSpecialImportIR(context,
+                     {.decl_id = SemIR::InstId::None,
+                      .is_export = false,
+                      .sem_ir = &context.sem_ir()},
+                     SemIR::ImportIRId::Local);
   SetSpecialImportIR(context, import_ir, SemIR::ImportIRId::ApiForImpl);
   SetSpecialImportIR(context,
                      {.decl_id = SemIR::InstId::None, .is_export = false},
                      SemIR::ImportIRId::Cpp);
 }
 
-auto AddImportIR(Context& context, SemIR::ImportIR import_ir)
+auto GetOrAddImportIR(Context& context, SemIR::ImportIR import_ir)
     -> SemIR::ImportIRId {
   auto& ir_id = context.check_ir_map().Get(import_ir.sem_ir->check_ir_id());
   if (!ir_id.has_value()) {
@@ -94,16 +99,31 @@ auto AddImportIR(Context& context, SemIR::ImportIR import_ir)
   return ir_id;
 }
 
+// Returns the ID of an `ImportIR` that refers to `ir`, adding one to
+// `context.import_irs()` if necessary. If this adds a new `ImportIR`, `ir`
+// is treated as having been indirectly imported.
+static auto GetOrAddImportIR(Context& context, const SemIR::File* ir)
+    -> SemIR::ImportIRId {
+  return GetOrAddImportIR(
+      context,
+      {.decl_id = SemIR::InstId::None, .is_export = false, .sem_ir = ir});
+}
+
 auto AddImportRef(Context& context, SemIR::ImportIRInst import_ir_inst,
                   SemIR::EntityNameId entity_name_id =
                       SemIR::EntityNameId::None) -> SemIR::InstId {
   auto import_ir_inst_id = context.import_ir_insts().Add(import_ir_inst);
+  if (auto import_ref_id = context.import_refs().Get(import_ir_inst_id);
+      import_ref_id.has_value()) {
+    return import_ref_id;
+  }
   auto import_ref_id = AddPlaceholderImportedInstInNoBlock(
       context,
       SemIR::LocIdAndInst::RuntimeVerified(
           context.sem_ir(), import_ir_inst_id,
           SemIR::ImportRefUnloaded{.import_ir_inst_id = import_ir_inst_id,
                                    .entity_name_id = entity_name_id}));
+  context.import_refs().Set(import_ir_inst_id, import_ref_id);
   return import_ref_id;
 }
 
@@ -113,15 +133,7 @@ static auto GetCanonicalImportIRInst(Context& context,
     -> SemIR::ImportIRInst {
   auto [canonical_ir, canonical_inst_id] =
       GetCanonicalFileAndInstId(target_ir, target_inst_id);
-
-  auto ir_id = SemIR::ImportIRId::None;
-  if (canonical_ir != &context.sem_ir()) {
-    // This uses AddImportIR in case it was indirectly found, which can
-    // happen with two or more steps of exports.
-    ir_id = AddImportIR(context, {.decl_id = SemIR::InstId::None,
-                                  .is_export = false,
-                                  .sem_ir = canonical_ir});
-  }
+  auto ir_id = GetOrAddImportIR(context, canonical_ir);
   return SemIR::ImportIRInst(ir_id, canonical_inst_id);
 }
 
@@ -159,7 +171,10 @@ class ImportContext {
   explicit ImportContext(Context* context, SemIR::ImportIRId import_ir_id)
       : context_(context),
         import_ir_id_(import_ir_id),
-        import_ir_(*context_->import_irs().Get(import_ir_id).sem_ir) {}
+        import_ir_(*context_->import_irs().Get(import_ir_id).sem_ir) {
+    CARBON_CHECK(import_ir_id.has_value());
+    CARBON_CHECK(import_ir_id != SemIR::ImportIRId::Local);
+  }
 
   // Returns the file we are importing from.
   auto import_ir() -> const SemIR::File& { return import_ir_; }
@@ -179,6 +194,9 @@ class ImportContext {
   }
   auto import_constant_values() -> const SemIR::ConstantValueStore& {
     return import_ir().constant_values();
+  }
+  auto import_custom_layouts() -> const SemIR::CustomLayoutStore& {
+    return import_ir().custom_layouts();
   }
   auto import_entity_names() -> const SemIR::EntityNameStore& {
     return import_ir().entity_names();
@@ -267,6 +285,9 @@ class ImportContext {
   auto local_vtables() -> SemIR::VtableStore& { return local_ir().vtables(); }
   auto local_constant_values() -> SemIR::ConstantValueStore& {
     return local_ir().constant_values();
+  }
+  auto local_custom_layouts() -> SemIR::CustomLayoutStore& {
+    return local_ir().custom_layouts();
   }
   auto local_entity_names() -> SemIR::EntityNameStore& {
     return local_ir().entity_names();
@@ -422,11 +443,18 @@ class ImportRefResolver : public ImportContext {
   // for more details.
   auto Resolve(SemIR::InstId inst_id) -> SemIR::ConstantId;
 
-  // Wraps constant evaluation with logic to handle constants.
+  // Wraps import resolution with logic to handle constants.
   auto ResolveConstant(SemIR::ConstantId import_const_id) -> SemIR::ConstantId;
 
-  // Wraps constant evaluation with logic to handle types.
+  // Wraps import resolution with logic to handle types.
   auto ResolveType(SemIR::TypeId import_type_id) -> SemIR::TypeId;
+
+  // Wraps import resolution with logic to handle generics.
+  auto ResolveGeneric(SemIR::GenericId import_generic_id) -> SemIR::GenericId;
+
+  // Wraps import resolution with logic to handle specifics.
+  auto ResolveSpecific(SemIR::SpecificId import_specific_id)
+      -> SemIR::SpecificId;
 
   // Returns true if new unresolved constants were found as part of this
   // `Resolve` step.
@@ -480,6 +508,9 @@ class ImportRefResolver : public ImportContext {
     // when `const_id` has a value.
     llvm::SmallVector<SemIR::ImportIRInst> indirect_insts = {};
   };
+
+  // Processes the work stack until it's empty.
+  auto DoAllWork() -> void;
 
   // Looks to see if an instruction has been resolved. If a constant is only
   // found indirectly, sets the constant for any indirect steps that don't
@@ -882,6 +913,40 @@ static auto GetLocalCanonicalObserveBlockId(
   return context.local_observe_blocks().Add(contents);
 }
 
+// Gets the local type instructions for the fields in an imported
+// `StructTypeFieldsId`. This may add new work to `resolver`.
+static auto GetLocalStructTypeFieldTypeInstIds(
+    ImportRefResolver& resolver, SemIR::StructTypeFieldsId import_fields_id)
+    -> llvm::SmallVector<SemIR::TypeInstId> {
+  auto orig_fields = resolver.import_struct_type_fields().Get(import_fields_id);
+  llvm::SmallVector<SemIR::TypeInstId> field_type_inst_ids;
+  field_type_inst_ids.reserve(orig_fields.size());
+  for (auto field : orig_fields) {
+    field_type_inst_ids.push_back(
+        GetLocalTypeInstId(resolver, field.type_inst_id));
+  }
+  return field_type_inst_ids;
+}
+
+// Gets a local canonical `StructTypeFieldsId` corresponding to an imported one
+// whose field types were already imported by
+// GetLocalStructTypeFieldTypeInstIds.
+static auto GetLocalCanonicalStructTypeFieldsId(
+    ImportContext& context, SemIR::StructTypeFieldsId import_fields_id,
+    llvm::ArrayRef<SemIR::TypeInstId> field_type_inst_ids)
+    -> SemIR::StructTypeFieldsId {
+  auto orig_fields = context.import_struct_type_fields().Get(import_fields_id);
+  llvm::SmallVector<SemIR::StructTypeField> new_fields;
+  new_fields.reserve(orig_fields.size());
+  for (auto [orig_field, field_type_inst_id] :
+       llvm::zip_equal(orig_fields, field_type_inst_ids)) {
+    auto name_id = GetLocalNameId(context, orig_field.name_id);
+    new_fields.push_back(
+        {.name_id = name_id, .type_inst_id = field_type_inst_id});
+  }
+  return context.local_struct_type_fields().AddCanonical(new_fields);
+}
+
 // Gets a local instruction block containing ImportRefs referring to the
 // instructions in the specified imported instruction block.
 static auto GetLocalImportRefInstBlock(ImportContext& context,
@@ -1024,7 +1089,9 @@ static auto GetLocalConstantId(ImportRefResolver& resolver,
       resolver.import_insts().GetWithAttachedType(import_decl_inst_id);
   if (import_decl_inst.IsOneOf<SemIR::ImplDecl, SemIR::InterfaceWithSelfDecl,
                                SemIR::NamedConstraintWithSelfDecl,
-                               SemIR::RequireImplsDecl>()) {
+                               SemIR::RequireImplsDecl>() ||
+      (import_decl_inst.Is<SemIR::ClassDecl>() &&
+       import_decl_inst.type_id() == SemIR::TypeType::TypeId)) {
     // For these decl types, the imported entity can be found via the
     // declaration's operands.
     return GetLocalConstantId(resolver, import_decl_inst_id);
@@ -1049,7 +1116,10 @@ static auto GetLocalGenericId(ImportContext& context,
     case CARBON_KIND(SemIR::FunctionType fn_type): {
       return context.local_functions().Get(fn_type.function_id).generic_id;
     }
-    case CARBON_KIND(SemIR::GenericClassType class_type): {
+    case CARBON_KIND(SemIR::ClassType class_type): {
+      return context.local_classes().Get(class_type.class_id).generic_id;
+    }
+    case CARBON_KIND(SemIR::ParameterizedClassType class_type): {
       return context.local_classes().Get(class_type.class_id).generic_id;
     }
     case CARBON_KIND(SemIR::GenericInterfaceType interface_type): {
@@ -1090,12 +1160,15 @@ static auto GetLocalGenericId(ImportContext& context,
 namespace {
 // Local information associated with an imported specific.
 struct SpecificData {
-  SemIR::ConstantId generic_const_id;
+  SemIR::ConstantId generic_const_id = SemIR::ConstantId::None;
   llvm::SmallVector<SemIR::InstId> args;
 };
 }  // namespace
 
-// Gets local information about an imported specific.
+// Gets local information about an imported specific whose generic is complete
+// or can be completed before the specific. This typically shouldn't be used
+// with self-specifics, because they are imported as part of completing their
+// local generic.
 static auto GetLocalSpecificData(ImportRefResolver& resolver,
                                  SemIR::SpecificId specific_id)
     -> SpecificData {
@@ -1110,6 +1183,25 @@ static auto GetLocalSpecificData(ImportRefResolver& resolver,
   };
 }
 
+// Gets local information about an imported specific whose generic can't be
+// completed before the specific, for example because it's the generic's
+// self-specific. `args` is populated, but `generic_const_id` is not. Instead,
+// when passing the result to `GetOrAddLocalSpecific`, the caller must obtain
+// the local ID of this specific's generic, and pass that as well.
+static auto GetLocalIncompleteSpecificData(ImportRefResolver& resolver,
+                                           SemIR::SpecificId specific_id)
+    -> SpecificData {
+  if (!specific_id.has_value()) {
+    return {.generic_const_id = SemIR::ConstantId::None, .args = {}};
+  }
+
+  const auto& specific = resolver.import_specifics().Get(specific_id);
+  return {
+      .generic_const_id = SemIR::ConstantId::None,
+      .args = GetLocalInstBlockContents(resolver, specific.args_id),
+  };
+}
+
 // True for an already-imported specific.
 static auto IsSpecificImported(const SemIR::Specific& import_specific,
                                const SemIR::Specific& local_specific) -> bool {
@@ -1119,13 +1211,12 @@ static auto IsSpecificImported(const SemIR::Specific& import_specific,
 }
 
 // Gets a local specific whose data was already imported by
-// GetLocalSpecificData. This can add work through `PushSpecific`, but callers
-// shouldn't need to consider that because specifics are processed after the
-// current instruction.
+// `GetLocalSpecificData` or `GetLocalIncompleteSpecificData`. This can add work
+// through `PushSpecific`, but callers shouldn't need to consider that because
+// specifics are processed after the current instruction.
 //
-// `local_generic_id` is provided when this is used for a generic's `self`
-// specific, where `GetLocalGenericId` won't work because `generic_const_id` can
-// be `TypeType`.
+// `local_generic_id` must be provided if `data` was obtained from
+// `GetLocalIncompleteSpecificData`.
 static auto GetOrAddLocalSpecific(
     ImportRefResolver& resolver, SemIR::SpecificId import_specific_id,
     const SpecificData& data,
@@ -1138,15 +1229,19 @@ static auto GetOrAddLocalSpecific(
   // Form a corresponding local specific ID.
   const auto& import_specific =
       resolver.import_specifics().Get(import_specific_id);
-  if (!local_generic_id.has_value()) {
-    local_generic_id = GetLocalGenericId(resolver, data.generic_const_id);
+  if (data.generic_const_id.has_value()) {
+    auto generic_from_const_id =
+        GetLocalGenericId(resolver, data.generic_const_id);
+    CARBON_CHECK(!local_generic_id.has_value() ||
+                 local_generic_id == generic_from_const_id);
+    local_generic_id = generic_from_const_id;
   }
   auto args_id = GetLocalCanonicalInstBlockId(resolver, import_specific.args_id,
                                               data.args);
 
   // Get the specific.
-  auto local_specific_id =
-      resolver.local_specifics().GetOrAdd(local_generic_id, args_id);
+  auto local_specific_id = resolver.local_specifics().GetOrAdd(
+      local_generic_id, args_id, import_specific.identified);
 
   if (!IsSpecificImported(import_specific,
                           resolver.local_specifics().Get(local_specific_id))) {
@@ -1165,7 +1260,7 @@ static auto TryFinishGeneric(ImportRefResolver& resolver,
       resolver.import_generics().Get(import_generic_id);
 
   auto specific_data =
-      GetLocalSpecificData(resolver, import_generic.self_specific_id);
+      GetLocalIncompleteSpecificData(resolver, import_generic.self_specific_id);
   llvm::SmallVector<SemIR::InstId> definition_block;
   if (import_generic.definition_block_id.has_value()) {
     definition_block =
@@ -1389,7 +1484,7 @@ static auto GetLocalNameScopeIdImpl(ImportRefResolver& resolver,
       auto type_inst =
           resolver.local_types().GetAsInst(name_scope_inst.type_id());
       CARBON_KIND_SWITCH(type_inst) {
-        case CARBON_KIND(SemIR::GenericClassType inst): {
+        case CARBON_KIND(SemIR::ParameterizedClassType inst): {
           return resolver.local_classes().Get(inst.class_id).scope_id;
         }
         case CARBON_KIND(SemIR::GenericInterfaceType inst): {
@@ -1490,6 +1585,7 @@ static auto GetIncompleteLocalEntityBase(
       .first_owning_decl_id = import_base.first_owning_decl_id.has_value()
                                   ? decl_id
                                   : SemIR::InstId::None,
+      .return_specifier_node_id = Parse::NodeId::None,
   };
 }
 
@@ -2008,40 +2104,6 @@ static auto AddPlaceholderNameScope(ImportContext& context)
       SemIR::InstId::None, SemIR::NameId::None, SemIR::NameScopeId::None);
 }
 
-// Makes an incomplete class. This is necessary even with classes with a
-// complete declaration, because things such as `Self` may refer back to the
-// type.
-static auto ImportIncompleteClass(ImportContext& context,
-                                  const SemIR::Class& import_class,
-                                  SemIR::SpecificId enclosing_specific_id)
-    -> std::pair<SemIR::ClassId, SemIR::ConstantId> {
-  SemIR::ClassDecl class_decl = {.type_id = SemIR::TypeType::TypeId,
-                                 .class_id = SemIR::ClassId::None,
-                                 .decl_block_id = SemIR::InstBlockId::Empty};
-  auto class_decl_id = AddPlaceholderImportedInst(
-      context, import_class.latest_decl_id(), class_decl);
-  // Regardless of whether ClassDecl is a complete type, we first need an
-  // incomplete type so that any references have something to point at.
-  class_decl.class_id = context.local_classes().Add(
-      {GetIncompleteLocalEntityBase(context, class_decl_id, import_class),
-       {.self_type_id = SemIR::TypeId::None,
-        .inheritance_kind = import_class.inheritance_kind,
-        .is_dynamic = import_class.is_dynamic,
-        .scope_id = import_class.is_complete()
-                        ? AddPlaceholderNameScope(context)
-                        : SemIR::NameScopeId::None}});
-
-  if (import_class.has_parameters()) {
-    class_decl.type_id = GetGenericClassType(
-        context.local_context(), class_decl.class_id, enclosing_specific_id);
-  }
-
-  // Write the class ID into the ClassDecl.
-  auto self_const_id =
-      ReplacePlaceholderImportedInst(context, class_decl_id, class_decl);
-  return {class_decl.class_id, self_const_id};
-}
-
 static auto InitializeNameScopeAndImportRefs(
     ImportContext& context, const SemIR::NameScope& import_scope,
     SemIR::NameScope& new_scope, SemIR::InstId decl_id, SemIR::NameId name_id,
@@ -2095,26 +2157,89 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   const auto& import_class = resolver.import_classes().Get(inst.class_id);
 
   SemIR::ClassId class_id = SemIR::ClassId::None;
+  SpecificData specific_data;
   if (!class_const_id.has_value()) {
     auto import_specific_id = SemIR::SpecificId::None;
-    if (auto import_generic_class_type =
-            resolver.import_types().TryGetAs<SemIR::GenericClassType>(
-                inst.type_id)) {
-      import_specific_id = import_generic_class_type->enclosing_specific_id;
+    if (import_class.has_parameters()) {
+      auto import_generic_class_type =
+          resolver.import_types().GetAs<SemIR::ParameterizedClassType>(
+              inst.type_id);
+      import_specific_id = import_generic_class_type.enclosing_specific_id;
+      specific_data = GetLocalSpecificData(resolver, import_specific_id);
+    } else {
+      auto import_class_type = resolver.import_types().GetAs<SemIR::ClassType>(
+          import_class.self_type_id);
+      import_specific_id = import_class_type.specific_id;
+      // We're importing a non-parameterized class, so if `specific_id` is not
+      // `None`, it's the self-specific of this class's generic (note that a
+      // non-parameterized class can still be generic if it's declared within
+      // the scope of another generic). This class's generic can't be completed
+      // before the `ClassDecl` (because the generic's `decl_id` field refers
+      // to it), so we have to use `GetLocalIncompleteSpecificData` instead of
+      // `GetLocalSpecificData`.
+      specific_data =
+          GetLocalIncompleteSpecificData(resolver, import_specific_id);
     }
-    auto specific_data = GetLocalSpecificData(resolver, import_specific_id);
+
     if (resolver.HasNewWork()) {
       // This is the end of the first phase. Don't make a new class yet if
       // we already have new work.
       return ResolveResult::Retry();
     }
 
-    // On the second phase, create a forward declaration of the class for any
-    // recursive references.
-    auto enclosing_specific_id =
-        GetOrAddLocalSpecific(resolver, import_specific_id, specific_data);
-    std::tie(class_id, class_const_id) =
-        ImportIncompleteClass(resolver, import_class, enclosing_specific_id);
+    SemIR::ClassDecl class_decl = {.type_id = SemIR::TypeType::TypeId,
+                                   .class_id = SemIR::ClassId::None,
+                                   .decl_block_id = SemIR::InstBlockId::Empty};
+    auto class_decl_id = AddPlaceholderImportedInst(
+        resolver, import_class.latest_decl_id(), class_decl);
+    // Regardless of whether ClassDecl is a complete type, we first need an
+    // incomplete type so that any references have something to point at.
+    class_decl.class_id = resolver.local_classes().Add(
+        {GetIncompleteLocalEntityBase(resolver, class_decl_id, import_class),
+         {.self_type_id = SemIR::TypeId::None,
+          .inheritance_kind = import_class.inheritance_kind,
+          .is_dynamic = import_class.is_dynamic,
+          .scope_id = import_class.is_complete()
+                          ? AddPlaceholderNameScope(resolver)
+                          : SemIR::NameScopeId::None}});
+    class_id = class_decl.class_id;
+    const auto& local_class = resolver.local_classes().Get(class_id);
+
+    auto local_specific_id = GetOrAddLocalSpecific(
+        resolver, import_specific_id, specific_data, local_class.generic_id);
+
+    // Finalize class_decl_id's contents and constant value.
+    if (import_class.has_parameters()) {
+      class_decl.type_id = GetParameterizedClassType(
+          resolver.local_context(), class_decl.class_id, local_specific_id);
+      // Write the class ID into the ClassDecl.
+      class_const_id =
+          ReplacePlaceholderImportedInst(resolver, class_decl_id, class_decl);
+    } else {
+      // We can't yet evaluate `class_decl` because its `specific_id` refers to
+      // this class's generic, which can't be completed until after `class_decl`
+      // because its `decl_id` needs to refer to it. Consequently, we need to
+      // set the contents and constant value of `class_decl_id` manually.
+      resolver.local_insts().Set(class_decl_id, class_decl);
+
+      auto dependence = SemIR::ConstantDependence::None;
+      if (auto import_self_type_const_id =
+              resolver.import_types().GetConstantId(import_class.self_type_id);
+          import_self_type_const_id.is_symbolic()) {
+        dependence = resolver.import_constant_values()
+                         .GetSymbolicConstant(import_self_type_const_id)
+                         .dependence;
+      }
+      class_const_id = resolver.local_ir().constants().GetOrAdd(
+          SemIR::ClassType{.type_id = SemIR::TypeType::TypeId,
+                           .class_id = class_decl.class_id,
+                           .specific_id = local_specific_id},
+          dependence);
+
+      CARBON_CHECK(resolver.local_constant_values().Get(class_decl_id) ==
+                   SemIR::ConstantId::None);
+      resolver.local_constant_values().Set(class_decl_id, class_const_id);
+    }
   } else {
     // On the third phase, compute the class ID from the constant
     // value of the declaration.
@@ -2124,7 +2249,7 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       class_id = class_type->class_id;
     } else {
       auto generic_class_type =
-          resolver.local_types().GetAs<SemIR::GenericClassType>(
+          resolver.local_types().GetAs<SemIR::ParameterizedClassType>(
               class_const_inst.type_id());
       class_id = generic_class_type.class_id;
     }
@@ -2208,7 +2333,7 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     return ResolveResult::Done(class_const_id);
   } else {
     auto generic_class_type =
-        resolver.local_types().GetAs<SemIR::GenericClassType>(
+        resolver.local_types().GetAs<SemIR::ParameterizedClassType>(
             class_const_inst.type_id());
     auto specific_id =
         GetOrAddLocalSpecific(resolver, inst.specific_id, specific_data);
@@ -2249,7 +2374,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver, InstT inst)
 }
 
 static auto HandleUnsupportedCppOverloadSet(ImportRefResolver& resolver,
-                                            SemIR::CppOverloadSetId id) {
+                                            SemIR::CppOverloadSetId id)
+    -> ResolveResult {
   // Supporting C++ overload resolution of imported functions is a large task,
   // which might require serializing and deserializing AST for using decl ids,
   // using modules and/or linking ASTs.
@@ -2259,6 +2385,24 @@ static auto HandleUnsupportedCppOverloadSet(ImportRefResolver& resolver,
           "Unsupported: Importing C++ function `{0}` indirectly",
           resolver.import_ir().names().GetAsStringIfIdentifier(
               resolver.import_ir().cpp_overload_sets().Get(id).name_id)));
+  return ResolveResult::Done(SemIR::ErrorInst::ConstantId,
+                             SemIR::ErrorInst::InstId);
+}
+
+static auto HandleUnsupportedCppFunctionPointerType(
+    ImportRefResolver& resolver, SemIR::ClangFunctionPointerTypeId id)
+    -> ResolveResult {
+  // Supporting indirect imports of C++ function pointer types is challenging
+  // because we don't have a good way to map a `clang::Type` between
+  // `CppDomain`s.
+  clang::QualType pointer_type(
+      resolver.import_ir().clang_function_pointer_types().Get(id).clang_type,
+      /*Quals=*/0);
+  resolver.local_context().TODO(
+      SemIR::LocId::None,
+      llvm::formatv(
+          "Unsupported: Importing C++ function pointer type `{0}` indirectly",
+          pointer_type.getAsString()));
   return ResolveResult::Done(SemIR::ErrorInst::ConstantId,
                              SemIR::ErrorInst::InstId);
 }
@@ -2273,6 +2417,26 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::CppOverloadSetValue inst)
     -> ResolveResult {
   return HandleUnsupportedCppOverloadSet(resolver, inst.overload_set_id);
+}
+
+static auto TryResolveTypedInst(ImportRefResolver& resolver,
+                                SemIR::CustomLayoutType inst) -> ResolveResult {
+  CARBON_CHECK(inst.type_id == SemIR::TypeType::TypeId);
+  auto field_type_inst_ids =
+      GetLocalStructTypeFieldTypeInstIds(resolver, inst.fields_id);
+  if (resolver.HasNewWork()) {
+    return ResolveResult::Retry();
+  }
+
+  auto orig_layout = resolver.import_custom_layouts().Get(inst.layout_id);
+  auto new_layout_id =
+      resolver.local_custom_layouts().AddCanonical(orig_layout);
+
+  return ResolveResult::Deduplicated<SemIR::CustomLayoutType>(
+      resolver, {.type_id = SemIR::TypeType::TypeId,
+                 .fields_id = GetLocalCanonicalStructTypeFieldsId(
+                     resolver, inst.fields_id, field_type_inst_ids),
+                 .layout_id = new_layout_id});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -2574,6 +2738,14 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 
   auto call_param_patterns = GetLocalBlockImportRefInfo(
       resolver, import_function.call_param_patterns_id);
+  // `ImportFunctionDecl` creates the `FunctionDecl` with an unattached
+  // `FunctionType` to break cycles. If the imported `FunctionDecl` had a
+  // symbolic type (attached to an enclosing generic), resolve and restore the
+  // attached `FunctionType` once the forward declaration is in place.
+  auto function_type_const_id = SemIR::ConstantId::None;
+  if (resolver.import_types().GetConstantId(inst.type_id).is_symbolic()) {
+    function_type_const_id = GetLocalConstantId(resolver, inst.type_id);
+  }
   auto return_type_const_id = SemIR::ConstantId::None;
   if (import_function.return_type_inst_id.has_value()) {
     return_type_const_id =
@@ -2625,6 +2797,17 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 new_function.first_decl_id());
   }
 
+  if (function_type_const_id.has_value()) {
+    auto local_function_decl =
+        resolver.local_insts().GetAs<SemIR::FunctionDecl>(
+            new_function.first_decl_id());
+    local_function_decl.type_id =
+        resolver.local_types().GetTypeIdForTypeConstantId(
+            function_type_const_id);
+    resolver.local_insts().Set(new_function.first_decl_id(),
+                               local_function_decl);
+  }
+
   // Add the function declaration.
   new_function.call_param_patterns_id =
       AddLoadedImportRefBlock(resolver, call_param_patterns);
@@ -2646,6 +2829,7 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
         return_form_const_id);
   }
   new_function.return_pattern_id = AddLoadedImportRef(resolver, return_pattern);
+  new_function.deduced_return_kind = import_function.deduced_return_kind;
   if (import_function.definition_id.has_value()) {
     new_function.definition_id = new_function.first_owning_decl_id;
   }
@@ -2764,7 +2948,7 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     class_id = class_const_inst.As<SemIR::ClassType>().class_id;
   } else {
     auto generic_class_type =
-        resolver.local_types().GetAs<SemIR::GenericClassType>(
+        resolver.local_types().GetAs<SemIR::ParameterizedClassType>(
             class_const_inst.type_id());
     class_id = generic_class_type.class_id;
   }
@@ -2842,7 +3026,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
-                                SemIR::GenericClassType inst) -> ResolveResult {
+                                SemIR::ParameterizedClassType inst)
+    -> ResolveResult {
   CARBON_CHECK(inst.type_id == SemIR::TypeType::TypeId);
   auto class_val_id = GetLocalConstantInstId(
       resolver,
@@ -2851,8 +3036,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
     return ResolveResult::Retry();
   }
   auto class_val = resolver.local_insts().Get(class_val_id);
-  CARBON_CHECK(
-      resolver.local_types().Is<SemIR::GenericClassType>(class_val.type_id()));
+  CARBON_CHECK(resolver.local_types().Is<SemIR::ParameterizedClassType>(
+      class_val.type_id()));
   return ResolveResult::Done(
       resolver.local_types().GetConstantId(class_val.type_id()));
 }
@@ -3539,6 +3724,28 @@ static auto ImportNamedConstraintDefinition(
   new_named_constraint.self_param_id = self_param_id;
 }
 
+// Extracts the ID of a named constraint from the constant value of its
+// declaration.
+static auto GetNamedConstraintId(ImportRefResolver& resolver,
+                                 SemIR::ConstantId named_constraint_const_id)
+    -> SemIR::NamedConstraintId {
+  auto named_constraint_const_inst = resolver.local_insts().Get(
+      resolver.local_constant_values().GetInstId(named_constraint_const_id));
+  if (auto facet_type = named_constraint_const_inst.TryAs<SemIR::FacetType>()) {
+    const SemIR::DeclaredFacetType& declared_facet_type =
+        resolver.local_facet_types().Get(facet_type->declared_facet_type_id);
+    auto single = declared_facet_type.TryAsSingleExtend();
+    CARBON_CHECK(single);
+    return std::get<SemIR::SpecificNamedConstraint>(*single)
+        .named_constraint_id;
+  } else {
+    auto generic_named_constraint_type =
+        resolver.local_types().GetAs<SemIR::GenericNamedConstraintType>(
+            named_constraint_const_inst.type_id());
+    return generic_named_constraint_type.named_constraint_id;
+  }
+}
+
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::NamedConstraintDecl inst,
                                 SemIR::ConstantId named_constraint_const_id)
@@ -3571,22 +3778,8 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   } else {
     // On the third phase, compute the interface ID from the constant value of
     // the declaration.
-    auto named_constraint_const_inst = resolver.local_insts().Get(
-        resolver.local_constant_values().GetInstId(named_constraint_const_id));
-    if (auto facet_type =
-            named_constraint_const_inst.TryAs<SemIR::FacetType>()) {
-      const SemIR::DeclaredFacetType& declared_facet_type =
-          resolver.local_facet_types().Get(facet_type->declared_facet_type_id);
-      auto single = declared_facet_type.TryAsSingleExtend();
-      CARBON_CHECK(single);
-      named_constraint_id =
-          std::get<SemIR::SpecificNamedConstraint>(*single).named_constraint_id;
-    } else {
-      auto generic_named_constraint_type =
-          resolver.local_types().GetAs<SemIR::GenericNamedConstraintType>(
-              named_constraint_const_inst.type_id());
-      named_constraint_id = generic_named_constraint_type.named_constraint_id;
-    }
+    named_constraint_id =
+        GetNamedConstraintId(resolver, named_constraint_const_id);
   }
 
   auto parent_scope_id =
@@ -3917,7 +4110,7 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   auto witnesses_block_id = SemIR::InstBlockId::None;
   if (inst.witnesses_block_id.has_value()) {
     witnesses_block_id =
-        AddCanonicalWitnessesBlock(resolver.local_ir(), witnesses);
+        AddCanonicalWitnessesBlock(resolver.local_context(), witnesses);
   }
 
   return ResolveResult::Deduplicated<SemIR::FacetValue>(
@@ -3955,6 +4148,35 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                              SemIR::WitnessType::TypeInstId),
                  .query_self_inst_id = query_self_inst_id,
                  .query_specific_interface_id = query_specific_interface_id});
+}
+
+static auto TryResolveTypedInst(ImportRefResolver& resolver,
+                                SemIR::IdentifiedWitness inst)
+    -> ResolveResult {
+  CARBON_CHECK(resolver.import_types().GetTypeInstId(inst.type_id) ==
+               SemIR::WitnessType::TypeInstId);
+
+  auto self_inst_id = GetLocalConstantInstId(resolver, inst.query_self_inst_id);
+
+  auto import_specific_interface = resolver.import_specific_interfaces().Get(
+      inst.query_specific_interface_id);
+  auto specific_interface_data =
+      GetLocalSpecificInterfaceData(resolver, import_specific_interface);
+
+  if (resolver.HasNewWork()) {
+    return ResolveResult::Retry();
+  }
+
+  auto specific_interface = GetLocalSpecificInterface(
+      resolver, import_specific_interface, specific_interface_data);
+  auto specific_interface_id =
+      resolver.local_specific_interfaces().Add(specific_interface);
+
+  return ResolveResult::Deduplicated<SemIR::IdentifiedWitness>(
+      resolver, {.type_id = GetSingletonType(resolver.local_context(),
+                                             SemIR::WitnessType::TypeInstId),
+                 .query_self_inst_id = self_inst_id,
+                 .query_specific_interface_id = specific_interface_id});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -4042,24 +4264,6 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
   return ResolveResult::Unique<SemIR::ImplWitnessTable>(
       resolver, import_inst_id,
       {.elements_id = elements_id, .impl_id = impl_id});
-}
-
-static auto TryResolveTypedInst(ImportRefResolver& resolver,
-                                SemIR::InitForm inst) -> ResolveResult {
-  auto type_const_id = GetLocalConstantId(resolver, inst.type_id);
-  auto type_component_const_id =
-      GetLocalConstantId(resolver, inst.type_component_inst_id);
-  if (resolver.HasNewWork()) {
-    return ResolveResult::Retry();
-  }
-  return ResolveResult::Deduplicated<SemIR::InitForm>(
-      resolver,
-      SemIR::InitForm{
-          .type_id =
-              resolver.local_types().GetTypeIdForTypeConstantId(type_const_id),
-          .type_component_inst_id = resolver.local_types().GetTypeInstId(
-              resolver.local_types().GetTypeIdForTypeConstantId(
-                  type_component_const_id))});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -4164,15 +4368,15 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::PatternType inst) -> ResolveResult {
   CARBON_CHECK(inst.type_id == SemIR::TypeType::TypeId);
-  auto scrutinee_type_inst_id =
-      GetLocalTypeInstId(resolver, inst.scrutinee_type_inst_id);
+  auto expected_type_inst_id =
+      GetLocalTypeInstId(resolver, inst.expected_type_inst_id);
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
 
   return ResolveResult::Deduplicated<SemIR::PatternType>(
       resolver, {.type_id = SemIR::TypeType::TypeId,
-                 .scrutinee_type_inst_id = scrutinee_type_inst_id});
+                 .expected_type_inst_id = expected_type_inst_id});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -4187,19 +4391,21 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
       resolver, {.type_id = SemIR::TypeType::TypeId, .pointee_id = pointee_id});
 }
 
+template <typename PrimitiveFormT>
+  requires SemIR::Internal::HasInstCategory<SemIR::AnyPrimitiveForm,
+                                            PrimitiveFormT>
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
-                                SemIR::RefForm inst) -> ResolveResult {
+                                PrimitiveFormT inst) -> ResolveResult {
+  CARBON_CHECK(inst.type_id == SemIR::FormType::TypeId);
   auto type_component_inst_id =
-      GetLocalConstantId(resolver, inst.type_component_inst_id);
+      GetLocalTypeInstId(resolver, inst.type_component_inst_id);
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
 
-  return ResolveResult::Deduplicated<SemIR::RefForm>(
-      resolver, {.type_id = SemIR::TypeType::TypeId,
-                 .type_component_inst_id = resolver.local_types().GetTypeInstId(
-                     resolver.local_types().GetTypeIdForTypeConstantId(
-                         type_component_inst_id))});
+  return ResolveResult::Deduplicated<PrimitiveFormT>(
+      resolver, {.type_id = SemIR::FormType::TypeId,
+                 .type_component_inst_id = type_component_inst_id});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -4221,28 +4427,6 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
-                                SemIR::RequireSpecificDefinition inst)
-    -> ResolveResult {
-  CARBON_CHECK(resolver.import_types().GetTypeInstId(inst.type_id) ==
-               SemIR::RequireSpecificDefinitionType::TypeInstId);
-
-  auto specific_data = GetLocalSpecificData(resolver, inst.specific_id);
-
-  if (resolver.HasNewWork()) {
-    return ResolveResult::Retry();
-  }
-
-  auto specific_id =
-      GetOrAddLocalSpecific(resolver, inst.specific_id, specific_data);
-
-  return ResolveResult::Deduplicated<SemIR::RequireSpecificDefinition>(
-      resolver, {.type_id = GetSingletonType(
-                     resolver.local_context(),
-                     SemIR::RequireSpecificDefinitionType::TypeInstId),
-                 .specific_id = specific_id});
-}
-
-static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::ReturnSlotPattern inst)
     -> ResolveResult {
   auto type_const_id = GetLocalConstantId(resolver, inst.type_id);
@@ -4256,6 +4440,37 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
                      type_const_id),
                  .subpattern_id = AddLoadedImportRef(resolver, subpattern),
                  .type_inst_id = SemIR::TypeInstId::None});
+}
+
+static auto TryResolveTypedInst(ImportRefResolver& resolver,
+                                SemIR::RewriteTarget inst) -> ResolveResult {
+  auto type_id = GetLocalConstantId(resolver, inst.type_id);
+
+  auto import_args = resolver.import_ir().bundles().Get(inst.args_id);
+  auto query_self_inst_id =
+      GetLocalConstantInstId(resolver, import_args.query_self_inst_id);
+  const auto& import_specific_interface =
+      resolver.import_specific_interfaces().Get(
+          import_args.query_specific_interface_id);
+  auto data =
+      GetLocalSpecificInterfaceData(resolver, import_specific_interface);
+  if (resolver.HasNewWork()) {
+    return ResolveResult::Retry();
+  }
+
+  auto specific_interface =
+      GetLocalSpecificInterface(resolver, import_specific_interface, data);
+  auto query_specific_interface_id =
+      resolver.local_specific_interfaces().Add(specific_interface);
+  auto args_id =
+      resolver.local_ir().bundles().AddCanonical<SemIR::RewriteTarget::Args>(
+          {.query_self_inst_id = query_self_inst_id,
+           .query_specific_interface_id = query_specific_interface_id});
+  return ResolveResult::Deduplicated<SemIR::RewriteTarget>(
+      resolver,
+      {.type_id = resolver.local_types().GetTypeIdForTypeConstantId(type_id),
+       .args_id = args_id,
+       .index = inst.index});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -4317,31 +4532,16 @@ static auto TryResolveTypedInst(ImportRefResolver& resolver,
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
                                 SemIR::StructType inst) -> ResolveResult {
   CARBON_CHECK(inst.type_id == SemIR::TypeType::TypeId);
-  auto orig_fields = resolver.import_struct_type_fields().Get(inst.fields_id);
-  llvm::SmallVector<SemIR::TypeInstId> field_type_inst_ids;
-  field_type_inst_ids.reserve(orig_fields.size());
-  for (auto field : orig_fields) {
-    field_type_inst_ids.push_back(
-        GetLocalTypeInstId(resolver, field.type_inst_id));
-  }
+  auto field_type_inst_ids =
+      GetLocalStructTypeFieldTypeInstIds(resolver, inst.fields_id);
   if (resolver.HasNewWork()) {
     return ResolveResult::Retry();
   }
 
-  // Prepare a vector of fields for GetStructType.
-  llvm::SmallVector<SemIR::StructTypeField> new_fields;
-  new_fields.reserve(orig_fields.size());
-  for (auto [orig_field, field_type_inst_id] :
-       llvm::zip_equal(orig_fields, field_type_inst_ids)) {
-    auto name_id = GetLocalNameId(resolver, orig_field.name_id);
-    new_fields.push_back(
-        {.name_id = name_id, .type_inst_id = field_type_inst_id});
-  }
-
   return ResolveResult::Deduplicated<SemIR::StructType>(
       resolver, {.type_id = SemIR::TypeType::TypeId,
-                 .fields_id = resolver.local_struct_type_fields().AddCanonical(
-                     new_fields)});
+                 .fields_id = GetLocalCanonicalStructTypeFieldsId(
+                     resolver, inst.fields_id, field_type_inst_ids)});
 }
 
 static auto TryResolveTypedInst(ImportRefResolver& resolver,
@@ -4580,6 +4780,9 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
     case CARBON_KIND(SemIR::ArrayType inst): {
       return TryResolveTypedInst(resolver, inst);
     }
+    case CARBON_KIND(SemIR::AssociatedConstantDecl inst): {
+      return TryResolveTypedInst(resolver, inst, const_id);
+    }
     case CARBON_KIND(SemIR::AssociatedEntity inst): {
       return TryResolveTypedInst(resolver, inst);
     }
@@ -4607,6 +4810,9 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
     case CARBON_KIND(SemIR::CharLiteralValue inst): {
       return TryResolveTypedInst(resolver, inst);
     }
+    case CARBON_KIND(SemIR::ClassDecl inst): {
+      return TryResolveTypedInst(resolver, inst, const_id);
+    }
     case CARBON_KIND(SemIR::ClassType inst): {
       return TryResolveTypedInst(resolver, inst);
     }
@@ -4620,6 +4826,9 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::CppOverloadSetValue inst): {
+      return TryResolveTypedInst(resolver, inst);
+    }
+    case CARBON_KIND(SemIR::CustomLayoutType inst): {
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::CustomWitness inst): {
@@ -4652,13 +4861,16 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
     case CARBON_KIND(SemIR::FloatValue inst): {
       return TryResolveTypedInst(resolver, inst);
     }
+    case CARBON_KIND(SemIR::FunctionDecl inst): {
+      return TryResolveTypedInst(resolver, inst, const_id);
+    }
     case CARBON_KIND(SemIR::FunctionType inst): {
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::FunctionTypeWithSelfType inst): {
       return TryResolveTypedInst(resolver, inst);
     }
-    case CARBON_KIND(SemIR::GenericClassType inst): {
+    case CARBON_KIND(SemIR::ParameterizedClassType inst): {
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::GenericInterfaceType inst): {
@@ -4666,6 +4878,12 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
     }
     case CARBON_KIND(SemIR::GenericNamedConstraintType inst): {
       return TryResolveTypedInst(resolver, inst);
+    }
+    case CARBON_KIND(SemIR::IdentifiedWitness inst): {
+      return TryResolveTypedInst(resolver, inst);
+    }
+    case CARBON_KIND(SemIR::ImplDecl inst): {
+      return TryResolveTypedInst(resolver, inst, const_id);
     }
     case CARBON_KIND(SemIR::ImplSelfWitness inst): {
       return TryResolveTypedInst(resolver, inst);
@@ -4685,6 +4903,12 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
     case CARBON_KIND(SemIR::InitForm inst): {
       return TryResolveTypedInst(resolver, inst);
     }
+    case CARBON_KIND(SemIR::InterfaceDecl inst): {
+      return TryResolveTypedInst(resolver, inst, const_id);
+    }
+    case CARBON_KIND(SemIR::InterfaceWithSelfDecl inst): {
+      return TryResolveTypedInst(resolver, inst, const_id);
+    }
     case CARBON_KIND(SemIR::IntValue inst): {
       return TryResolveTypedInst(resolver, inst);
     }
@@ -4699,6 +4923,12 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
     }
     case CARBON_KIND(SemIR::MaybeUnformedType inst): {
       return TryResolveTypedInst(resolver, inst);
+    }
+    case CARBON_KIND(SemIR::NamedConstraintDecl inst): {
+      return TryResolveTypedInst(resolver, inst, const_id);
+    }
+    case CARBON_KIND(SemIR::NamedConstraintWithSelfDecl inst): {
+      return TryResolveTypedInst(resolver, inst, const_id);
     }
     case CARBON_KIND(SemIR::Namespace inst): {
       return TryResolveTypedInst(resolver, inst, constant_inst_id);
@@ -4739,10 +4969,13 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
     case CARBON_KIND(SemIR::RequireCompleteType inst): {
       return TryResolveTypedInst(resolver, inst);
     }
-    case CARBON_KIND(SemIR::RequireSpecificDefinition inst): {
-      return TryResolveTypedInst(resolver, inst);
+    case CARBON_KIND(SemIR::RequireImplsDecl inst): {
+      return TryResolveTypedInst(resolver, inst, const_id);
     }
     case CARBON_KIND(SemIR::ReturnSlotPattern inst): {
+      return TryResolveTypedInst(resolver, inst);
+    }
+    case CARBON_KIND(SemIR::RewriteTarget inst): {
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::SpecificFunction inst): {
@@ -4782,6 +5015,9 @@ static auto TryResolveInstCanonical(ImportRefResolver& resolver,
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::ValueBindingPattern inst): {
+      return TryResolveTypedInst(resolver, inst);
+    }
+    case CARBON_KIND(SemIR::ValueForm inst): {
       return TryResolveTypedInst(resolver, inst);
     }
     case CARBON_KIND(SemIR::ValueParamPattern inst): {
@@ -4882,8 +5118,7 @@ static auto TryResolveInst(ImportRefResolver& resolver, SemIR::InstId inst_id,
   return result;
 }
 
-auto ImportRefResolver::Resolve(SemIR::InstId inst_id) -> SemIR::ConstantId {
-  work_stack_.push_back(InstWork{.inst_id = inst_id});
+auto ImportRefResolver::DoAllWork() -> void {
   while (!work_stack_.empty()) {
     auto work_variant = work_stack_.back();
     CARBON_KIND_SWITCH(work_variant) {
@@ -4949,6 +5184,11 @@ auto ImportRefResolver::Resolve(SemIR::InstId inst_id) -> SemIR::ConstantId {
       }
     }
   }
+}
+
+auto ImportRefResolver::Resolve(SemIR::InstId inst_id) -> SemIR::ConstantId {
+  work_stack_.push_back(InstWork{.inst_id = inst_id});
+  DoAllWork();
   auto constant_id =
       local_constant_values_for_import_insts().GetAttached(inst_id);
   CARBON_CHECK(constant_id.has_value());
@@ -4986,6 +5226,42 @@ auto ImportRefResolver::ResolveType(SemIR::TypeId import_type_id)
       ResolveConstant(import_type_id.AsConstantId()));
 }
 
+auto ImportRefResolver::ResolveGeneric(SemIR::GenericId import_generic_id)
+    -> SemIR::GenericId {
+  auto local_const_id = GetLocalConstantId(*this, import_generic_id);
+  DoAllWork();
+  local_const_id = GetLocalConstantId(*this, import_generic_id);
+  return GetLocalGenericId(*this, local_const_id);
+}
+
+auto ImportRefResolver::ResolveSpecific(SemIR::SpecificId import_specific_id)
+    -> SemIR::SpecificId {
+  auto import_generic_id =
+      import_specifics().Get(import_specific_id).generic_id;
+  auto import_generic = import_generics().Get(import_generic_id);
+  if (import_generic.self_specific_id == import_specific_id) {
+    // If this is the self-specific of a generic, resolve the generic's decl
+    // first in order to break a dependency cycle; this will resolve the
+    // generic and the specific as byproducts.
+    auto local_const_id = Resolve(import_generic.decl_id);
+    return local_generics()
+        .Get(GetLocalGenericId(*this, local_const_id))
+        .self_specific_id;
+  }
+
+  auto specific_data = GetLocalSpecificData(*this, import_specific_id);
+  if (HasNewWork()) {
+    DoAllWork();
+    specific_data = GetLocalSpecificData(*this, import_specific_id);
+    CARBON_CHECK(!HasNewWork());
+  }
+
+  auto local_specific_id =
+      GetOrAddLocalSpecific(*this, import_specific_id, specific_data);
+  DoAllWork();
+  return local_specific_id;
+}
+
 auto ImportRefResolver::HasNewWork() -> bool {
   CARBON_CHECK(initial_work_ <= work_stack_.size(), "Work shouldn't decrease");
   return initial_work_ < work_stack_.size();
@@ -4993,10 +5269,14 @@ auto ImportRefResolver::HasNewWork() -> bool {
 
 auto ImportRefResolver::PushSpecific(SemIR::SpecificId import_id,
                                      SemIR::SpecificId local_id) -> void {
-  // Insert before the current instruction.
-  work_stack_.insert(
-      work_stack_.begin() + initial_work_ - 1,
-      SpecificWork{.import_id = import_id, .local_id = local_id});
+  // Insert before the current instruction, if there is one.
+  // NOLINTNEXTLINE(readability-qualified-auto): Not guaranteed to be a pointer.
+  auto insert_position = work_stack_.begin();
+  if (initial_work_ > 0) {
+    insert_position += initial_work_ - 1;
+  }
+  work_stack_.insert(insert_position, SpecificWork{.import_id = import_id,
+                                                   .local_id = local_id});
   ++initial_work_;
 }
 
@@ -5045,10 +5325,7 @@ auto ImportRefResolver::FindResolvedConstId(SemIR::InstId inst_id)
     auto prev_inst_id = cursor_inst_id;
 
     cursor_ir = cursor_ir->import_irs().Get(ir_inst.ir_id()).sem_ir;
-    auto cursor_ir_id =
-        AddImportIR(local_context(), {.decl_id = SemIR::InstId::None,
-                                      .is_export = false,
-                                      .sem_ir = cursor_ir});
+    auto cursor_ir_id = GetOrAddImportIR(local_context(), cursor_ir);
     cursor_inst_id = ir_inst.inst_id();
 
     CARBON_CHECK(cursor_ir != prev_ir || cursor_inst_id != prev_inst_id, "{0}",
@@ -5085,14 +5362,12 @@ auto ImportRefResolver::SetResolvedConstId(
 // This addresses cases where an ImportRefUnloaded may point at another
 // ImportRefUnloaded. The ImportRefResolver requires a SemIR with a
 // constant-evaluated version of the instruction to work with.
-static auto GetInstForLoad(Context& context,
-                           SemIR::ImportIRInstId import_ir_inst_id)
+static auto GetInstForLoad(Context& context, SemIR::ImportIRInst import_ir_inst)
     -> std::pair<llvm::SmallVector<SemIR::ImportIRInst>, SemIR::TypeId> {
   std::pair<llvm::SmallVector<SemIR::ImportIRInst>, SemIR::TypeId> result = {
       {}, SemIR::TypeId::None};
   auto& [import_ir_insts, type_id] = result;
 
-  auto import_ir_inst = context.import_ir_insts().Get(import_ir_inst_id);
   // The first ImportIRInst is added directly because the IR doesn't need to be
   // localized.
   import_ir_insts.push_back(import_ir_inst);
@@ -5113,21 +5388,19 @@ static auto GetInstForLoad(Context& context,
         cursor_ir->import_ir_insts().Get(import_ref->import_ir_inst_id);
     cursor_ir = cursor_ir->import_irs().Get(import_ir_inst.ir_id()).sem_ir;
     import_ir_insts.push_back(SemIR::ImportIRInst(
-        AddImportIR(context, {.decl_id = SemIR::InstId::None,
-                              .is_export = false,
-                              .sem_ir = cursor_ir}),
-        import_ir_inst.inst_id()));
+        GetOrAddImportIR(context, cursor_ir), import_ir_inst.inst_id()));
   }
 }
 
-auto LoadImportRef(Context& context, SemIR::InstId inst_id) -> void {
-  auto inst = context.insts().TryGetAs<SemIR::ImportRefUnloaded>(inst_id);
-  if (!inst) {
-    return;
+auto LoadImportIRInst(Context& context, SemIR::ImportIRInst import_ir_inst)
+    -> LoadImportIRInstResult {
+  if (import_ir_inst.ir_id() == SemIR::ImportIRId::Local) {
+    return {
+        .type_id = context.insts().Get(import_ir_inst.inst_id()).type_id(),
+        .constant_id = context.constant_values().Get(import_ir_inst.inst_id())};
   }
 
-  auto [indirect_insts, load_type_id] =
-      GetInstForLoad(context, inst->import_ir_inst_id);
+  auto [indirect_insts, load_type_id] = GetInstForLoad(context, import_ir_inst);
 
   // The last indirect instruction is the one to resolve. Pop it here because
   // Resolve will assign the constant.
@@ -5152,6 +5425,19 @@ auto LoadImportRef(Context& context, SemIR::InstId inst_id) -> void {
       context.insts().Get(
           context.inst_block_stack().PeekCurrentBlockContents().front()));
   context.inst_block_stack().PopAndDiscard();
+  SetIndirectConstantValues(context, indirect_insts, constant_id);
+
+  return {.type_id = type_id, .constant_id = constant_id};
+}
+
+auto LoadImportRef(Context& context, SemIR::InstId inst_id) -> void {
+  auto inst = context.insts().TryGetAs<SemIR::ImportRefUnloaded>(inst_id);
+  if (!inst) {
+    return;
+  }
+
+  auto [type_id, constant_id] = LoadImportIRInst(
+      context, context.import_ir_insts().Get(inst->import_ir_inst_id));
 
   // Replace the ImportRefUnloaded instruction with ImportRefLoaded. This
   // doesn't use ReplacePlaceholderImportedInst because it would trigger
@@ -5164,7 +5450,6 @@ auto LoadImportRef(Context& context, SemIR::InstId inst_id) -> void {
 
   // Store the constant for both the ImportRefLoaded and indirect instructions.
   context.constant_values().Set(inst_id, constant_id);
-  SetIndirectConstantValues(context, indirect_insts, constant_id);
 }
 
 auto ImportImplsFromApiFile(Context& context) -> void {
@@ -5176,21 +5461,133 @@ auto ImportImplsFromApiFile(Context& context) -> void {
 
   for (auto [impl_id, _] : import_ir.sem_ir->impls().enumerate()) {
     // Resolve the imported impl to a local impl ID.
-    ImportImpl(context, import_ir_id, impl_id);
+    ImportId(context, import_ir_id, impl_id);
   }
 }
 
-auto ImportImpl(Context& context, SemIR::ImportIRId import_ir_id,
-                SemIR::ImplId impl_id) -> void {
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::AbsoluteInstBlockId id) -> SemIR::AbsoluteInstBlockId {
   ImportRefResolver resolver(&context, import_ir_id);
-  resolver.Resolve(resolver.import_impls().Get(impl_id).first_decl_id());
+  return GetLocalImportRefInstBlock(resolver, id);
 }
 
-auto ImportInterface(Context& context, SemIR::ImportIRId import_ir_id,
-                     SemIR::InterfaceId interface_id) -> SemIR::InterfaceId {
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::AbsoluteInstId id) -> SemIR::AbsoluteInstId {
+  return AddImportRef(context, SemIR::ImportIRInst(import_ir_id, id));
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::AssociatedConstantId id) -> SemIR::AssociatedConstantId {
   ImportRefResolver resolver(&context, import_ir_id);
-  auto local_id = resolver.Resolve(
-      resolver.import_interfaces().Get(interface_id).first_decl_id());
+  auto const_id =
+      resolver.Resolve(resolver.import_associated_constants().Get(id).decl_id);
+  return resolver.local_constant_values()
+      .GetInstAs<SemIR::AssociatedConstantDecl>(const_id)
+      .assoc_const_id;
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::ClangDeclId id) -> SemIR::ClangDeclId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  if (auto key = FindCorrespondingClangDeclKey(resolver.local_context(),
+                                               SemIR::LocId::None,
+                                               resolver.import_ir(), id)) {
+    SemIR::ImportIRInst import_ir_inst(
+        import_ir_id, resolver.import_ir().clang_decls().Get(id).inst_id);
+    return resolver.local_context().clang_decls().Add(
+        {.key = *key,
+         .inst_id = AddImportRef(resolver.local_context(), import_ir_inst),
+         .is_imported = true});
+  } else {
+    return SemIR::ClangDeclId::None;
+  }
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::ClangFunctionPointerTypeId id)
+    -> SemIR::ClangFunctionPointerTypeId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  HandleUnsupportedCppFunctionPointerType(resolver, id);
+  return SemIR::ClangFunctionPointerTypeId::None;
+}
+
+static auto ResolveClassId(ImportRefResolver& resolver,
+                           SemIR::ClassId import_class_id) -> SemIR::ClassId {
+  auto class_const_id = resolver.Resolve(
+      resolver.import_classes().Get(import_class_id).first_decl_id());
+  auto class_const = resolver.local_constant_values().GetInst(class_const_id);
+  CARBON_KIND_SWITCH(class_const) {
+    case CARBON_KIND(SemIR::ClassType class_type): {
+      return class_type.class_id;
+    }
+    case CARBON_KIND(SemIR::StructValue struct_value): {
+      return resolver.local_types()
+          .GetAs<SemIR::ParameterizedClassType>(struct_value.type_id)
+          .class_id;
+    }
+    default:
+      CARBON_FATAL("Unexpected kind for class constant {0}", class_const);
+  }
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::ClassId id) -> SemIR::ClassId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  return ResolveClassId(resolver, id);
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::ConstantId id) -> SemIR::ConstantId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  return resolver.ResolveConstant(id);
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::CppOverloadSetId id) -> SemIR::CppOverloadSetId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  HandleUnsupportedCppOverloadSet(resolver, id);
+  return SemIR::CppOverloadSetId::None;
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::CustomLayoutId id) -> SemIR::CustomLayoutId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  return resolver.local_custom_layouts().AddCanonical(
+      resolver.import_custom_layouts().Get(id));
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id, FloatId id)
+    -> FloatId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  return resolver.local_ir().floats().Add(
+      resolver.import_ir().floats().Get(id));
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::FunctionId id) -> SemIR::FunctionId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  auto function_const_id =
+      resolver.Resolve(resolver.import_functions().Get(id).first_decl_id());
+  auto function_type_id =
+      resolver.local_constant_values().GetInst(function_const_id).type_id();
+  auto function_type_inst_id =
+      resolver.local_types().GetTypeInstId(function_type_id);
+  return resolver.local_insts()
+      .GetAs<SemIR::FunctionType>(function_type_inst_id)
+      .function_id;
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::GenericId id) -> SemIR::GenericId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  return resolver.ResolveGeneric(id);
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::InterfaceId id) -> SemIR::InterfaceId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  auto local_id =
+      resolver.Resolve(resolver.import_interfaces().Get(id).first_decl_id());
   auto local_inst =
       context.insts().Get(context.constant_values().GetInstId(local_id));
 
@@ -5209,6 +5606,129 @@ auto ImportInterface(Context& context, SemIR::ImportIRId import_ir_id,
   auto generic_interface_type =
       context.types().GetAs<SemIR::GenericInterfaceType>(local_inst.type_id());
   return generic_interface_type.interface_id;
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::ImplId id) -> SemIR::ImplId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  auto impl_const_id =
+      resolver.Resolve(resolver.import_impls().Get(id).first_decl_id());
+  return resolver.local_constant_values()
+      .GetInstAs<SemIR::ImplDecl>(impl_const_id)
+      .impl_id;
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::ImportIRInstId id) -> SemIR::ImportIRInstId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  auto import_ir_inst = resolver.import_ir().import_ir_insts().Get(id);
+  if (import_ir_inst.ir_id() == SemIR::ImportIRId::Cpp) {
+    // TODO: figure out how to import clang source locations
+    return context.import_ir_insts().Add(
+        SemIR::ImportIRInst(SemIR::ClangSourceLocId::None));
+  }
+  auto local_ir_id = GetOrAddImportIR(
+      context,
+      resolver.import_ir().import_irs().Get(import_ir_inst.ir_id()).sem_ir);
+  return context.import_ir_insts().Add(
+      SemIR::ImportIRInst(local_ir_id, import_ir_inst.inst_id()));
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::LibraryNameId id) -> SemIR::LibraryNameId {
+  if (id.index >= 0) {
+    return SemIR::LibraryNameId::ForStringLiteralValueId(
+        ImportId(context, import_ir_id, id.AsStringLiteralValueId()));
+  }
+  return id;
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::MetaInstId id) -> SemIR::MetaInstId {
+  auto result_id = AddImportRef(context, SemIR::ImportIRInst(import_ir_id, id));
+  LoadImportRef(context, result_id);
+  return result_id;
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::NamedConstraintId id) -> SemIR::NamedConstraintId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  auto constraint_const_id = resolver.Resolve(
+      resolver.import_named_constraints().Get(id).first_decl_id());
+  return GetNamedConstraintId(resolver, constraint_const_id);
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::NameScopeId id) -> SemIR::NameScopeId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  // TODO: find a way to avoid the code duplication with GetLocalNameScopeId.
+  auto [inst_id, inst] = resolver.import_name_scopes().GetInstIfValid(id);
+  if (!inst) {
+    // Map scopes that aren't associated with an instruction to `None`. For now,
+    // such scopes aren't used, and we don't have a good way to remap them.
+    return SemIR::NameScopeId::None;
+  }
+  auto const_id = resolver.Resolve(inst_id);
+  auto result = GetLocalNameScopeIdImpl(resolver, const_id);
+  CARBON_CHECK(result.has_value());
+  return result;
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::NameId id) -> SemIR::NameId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  return GetLocalNameId(resolver, id);
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::ObserveId id) -> SemIR::ObserveId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  auto const_id = resolver.Resolve(resolver.import_observes().Get(id).decl_id);
+  return resolver.local_constant_values()
+      .GetInstAs<SemIR::ObserveDecl>(const_id)
+      .observe_id;
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id, RealId id)
+    -> RealId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  return context.reals().Add(resolver.import_ir().reals().Get(id));
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::RequireImplsId id) -> SemIR::RequireImplsId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  auto const_id =
+      resolver.Resolve(resolver.import_require_impls().Get(id).decl_id);
+  return resolver.local_constant_values()
+      .GetInstAs<SemIR::RequireImplsDecl>(const_id)
+      .require_impls_id;
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::SpecificId id) -> SemIR::SpecificId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  return resolver.ResolveSpecific(id);
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              StringLiteralValueId id) -> StringLiteralValueId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  return context.string_literal_values().Add(
+      resolver.import_string_literal_values().Get(id));
+}
+
+auto ImportId(Context& context, SemIR::ImportIRId import_ir_id,
+              SemIR::VtableId id) -> SemIR::VtableId {
+  ImportRefResolver resolver(&context, import_ir_id);
+  auto local_class_id =
+      ResolveClassId(resolver, resolver.import_vtables().Get(id).class_id);
+  auto vtable_decl_id = context.classes().Get(local_class_id).vtable_decl_id;
+  LoadImportRef(context, vtable_decl_id);
+  return context.constant_values()
+      .GetInstAs<SemIR::VtableDecl>(
+          context.constant_values().Get(vtable_decl_id))
+      .vtable_id;
 }
 
 }  // namespace Carbon::Check

@@ -35,13 +35,18 @@ library "[[@TEST_NAME]]";
 import Cpp library "declaration.h";
 
 fn MyF() {
-  // CHECK:STDERR: fail_use_declaration_as_definition.carbon:[[@LINE+8]]:19: error: binding pattern has incomplete type `DeclBar` in name binding declaration [IncompleteTypeInBindingDecl]
-  // CHECK:STDERR:   var unused bar: Cpp.DeclBar;
-  // CHECK:STDERR:                   ^~~~~~~~~~~
-  // CHECK:STDERR: fail_use_declaration_as_definition.carbon:[[@LINE-6]]:10: in file included here [InCppInclude]
-  // CHECK:STDERR: ./declaration.h:2:7: note: class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR: class DeclBar;
-  // CHECK:STDERR:       ^
+  // CHECK:STDERR:        ╭─┤ fail_use_declaration_as_definition.carbon:[[@LINE+13]]:19
+  // CHECK:STDERR: ->     │   var unused bar: Cpp.DeclBar;
+  // CHECK:STDERR:        ·                   ┳━━━━━━━━━━
+  // CHECK:STDERR:        ·                   ┗━━┫ error: binding pattern has incomplete type `Cpp.DeclBar`
+  // CHECK:STDERR:        ·                      ┃        in name binding declaration
+  // CHECK:STDERR:        ·                      ┃        [IncompleteTypeInBindingDecl]
+  // CHECK:STDERR:        ┆
+  // CHECK:STDERR:        ├─┤ ./declaration.h
+  // CHECK:STDERR:        │ class DeclBar;
+  // CHECK:STDERR:        ·       ┬
+  // CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+  // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   var unused bar: Cpp.DeclBar;
 }
@@ -235,24 +240,33 @@ class Class1;
 class Generic(x: Core.Copy) {
 }
 
-// CHECK:STDERR: fail_copy_witness_of_incomplete_class.carbon:[[@LINE+14]]:19: error: argument to C++ call has incomplete type `Cpp.Class1` [IncompleteTypeInCopyWitness]
-// CHECK:STDERR: fn GenericUse(p2: Generic(Cpp.Class1)) {
-// CHECK:STDERR:                   ^~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR: fail_copy_witness_of_incomplete_class.carbon:[[@LINE-9]]:7: note: class was forward declared here [ClassForwardDeclaredHere]
-// CHECK:STDERR: class Class1;
-// CHECK:STDERR:       ^
-// CHECK:STDERR: fail_copy_witness_of_incomplete_class.carbon:[[@LINE-9]]:15: note: initializing generic parameter `x` declared here [InitializingGenericParam]
-// CHECK:STDERR: class Generic(x: Core.Copy) {
-// CHECK:STDERR:               ^~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_copy_witness_of_incomplete_class.carbon:[[@LINE+23]]:19
+// CHECK:STDERR:        │ class Class1;
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ class Generic(x: Core.Copy) {
+// CHECK:STDERR:        ·               ──────┬─────
+// CHECK:STDERR:        ·                     ╰──┤ initializing generic parameter `x` declared here
+// CHECK:STDERR:        ·                        │ [InitializingGenericParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ fn GenericUse(p2: Generic(Cpp.Class1)) {
+// CHECK:STDERR:        ·                   ┳━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                   ┗━━┫ error: argument to C++ call has incomplete type
+// CHECK:STDERR:        ·                      ┃        `Cpp.Class1`
+// CHECK:STDERR:        ·                      ┃        [IncompleteTypeInCopyWitness]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR: fail_copy_witness_of_incomplete_class.carbon:[[@LINE+4]]:15: warning: binding `p2` unused [UnusedBinding]
-// CHECK:STDERR: fn GenericUse(p2: Generic(Cpp.Class1)) {
-// CHECK:STDERR:               ^~~~~~~~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_copy_witness_of_incomplete_class.carbon:[[@LINE+6]]:15
+// CHECK:STDERR: ->     │ fn GenericUse(p2: Generic(Cpp.Class1)) {
+// CHECK:STDERR:        ·               ━━━━━━━━━━━┳━━━━━━━━━━━
+// CHECK:STDERR:        ·                          ┗━━┫ warning: binding `p2` unused [UnusedBinding]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 fn GenericUse(p2: Generic(Cpp.Class1)) {
 }
 
-// CHECK:STDOUT: --- import_declaration.carbon
+// CHECK:STDOUT: --- import_declaration.carbon = $import_declaration
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -290,7 +304,7 @@ fn GenericUse(p2: Generic(Cpp.Class1)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MyF(%bar.param: %ptr);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_definition.carbon
+// CHECK:STDOUT: --- import_definition.carbon = $import_definition
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -328,7 +342,7 @@ fn GenericUse(p2: Generic(Cpp.Class1)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MyF(%bar.param: %ptr);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_declaration_and_definition.carbon
+// CHECK:STDOUT: --- import_declaration_and_definition.carbon = $import_declaration_and_definition
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -366,7 +380,7 @@ fn GenericUse(p2: Generic(Cpp.Class1)) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @MyF(%bar.param: %ptr);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_static_member_function.carbon
+// CHECK:STDOUT: --- import_static_member_function.carbon = $import_static_member_function
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -397,7 +411,7 @@ fn GenericUse(p2: Generic(Cpp.Class1)) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_static_data_member.carbon
+// CHECK:STDOUT: --- import_static_data_member.carbon = $import_static_data_member
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -438,7 +452,7 @@ fn GenericUse(p2: Generic(Cpp.Class1)) {
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_data_member.carbon
+// CHECK:STDOUT: --- import_data_member.carbon = $import_data_member
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -495,7 +509,7 @@ fn GenericUse(p2: Generic(Cpp.Class1)) {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- call_dynamic.carbon
+// CHECK:STDOUT: --- call_dynamic.carbon = $call_dynamic
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -558,7 +572,7 @@ fn GenericUse(p2: Generic(Cpp.Class1)) {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_to_inherit_public.carbon
+// CHECK:STDOUT: --- import_to_inherit_public.carbon = $import_to_inherit_public
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -613,7 +627,7 @@ fn GenericUse(p2: Generic(Cpp.Class1)) {
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- import_template.carbon
+// CHECK:STDOUT: --- import_template.carbon = $import_template
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

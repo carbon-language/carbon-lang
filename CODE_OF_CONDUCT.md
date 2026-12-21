@@ -155,7 +155,7 @@ More details about the team, its current members and its management are on the
 If you believe someone is violating the code of conduct, you can report it
 several ways, including:
 
--   On [Discord](https://discord.gg/ZjVdShJDAs), DM ModMail. It may require
+-   On [Discord](https://discord.gg/y56KzHQPhW), DM ModMail. It may require
     confirmation that you want help on the Carbon Language server. An available
     moderator will respond.
     -   Look for ModMail in the user list under "Bots", and click the name to

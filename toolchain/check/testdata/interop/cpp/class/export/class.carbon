@@ -2,7 +2,7 @@
 // Exceptions. See /LICENSE for license information.
 // SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 //
-// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/int.carbon
+// INCLUDE-FILE: toolchain/testing/testdata/min_prelude/primitives.carbon
 //
 // AUTOUPDATE
 // TIP: To test this file alone, run:
@@ -59,19 +59,35 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// CHECK:STDERR: fail_incomplete_concrete.carbon:[[@LINE+4]]:1: error: class was forward declared here [ClassForwardDeclaredHere]
-// CHECK:STDERR: class IncompleteConcreteA;
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~~~~~~~~~~
-// CHECK:STDERR:
 class IncompleteConcreteA;
 
 inline Cpp '''
-// CHECK:STDERR: fail_incomplete_concrete.carbon:[[@LINE+7]]:29: error: variable has incomplete type 'Carbon::IncompleteConcreteA' [CppInteropParseError]
-// CHECK:STDERR:    19 | Carbon::IncompleteConcreteA incomplete_concrete_a;
-// CHECK:STDERR:       |                             ^
-// CHECK:STDERR: fail_incomplete_concrete.carbon:[[@LINE-6]]:26: note: forward declaration of 'Carbon::IncompleteConcreteA' [CppInteropParseNote]
-// CHECK:STDERR:     9 | class IncompleteConcreteA;
-// CHECK:STDERR:       |                          ^
+// CHECK:STDERR:        ╭─┤ fail_incomplete_concrete.carbon:[[@LINE+27]]:50
+// CHECK:STDERR:        │ class IncompleteConcreteA;
+// CHECK:STDERR:        ·       ─────────┬─────────
+// CHECK:STDERR:        ·                ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ Carbon::IncompleteConcreteA incomplete_concrete_a;
+// CHECK:STDERR:        ·                                                  ┳
+// CHECK:STDERR:        · ┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┛
+// CHECK:STDERR:        · ┃ error: use of incomplete Carbon type `IncompleteConcreteA`
+// CHECK:STDERR:        · ┃        [IncompleteTypeInCppUse]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_incomplete_concrete.carbon:[[@LINE+15]]:29
+// CHECK:STDERR:        │ class IncompleteConcreteA;
+// CHECK:STDERR:        ·                          ┬
+// CHECK:STDERR:        ·                          ╰──┤ forward declaration of
+// CHECK:STDERR:        ·                             │ 'Carbon::Main::IncompleteConcreteA'
+// CHECK:STDERR:        ·                             │ [CppInteropParseNote]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ Carbon::IncompleteConcreteA incomplete_concrete_a;
+// CHECK:STDERR:        ·                             ┳
+// CHECK:STDERR:        ·                             ┗━━┫ error: variable has incomplete type
+// CHECK:STDERR:        ·                                ┃        'Carbon::IncompleteConcreteA' (aka
+// CHECK:STDERR:        ·                                ┃        'Carbon::Main::IncompleteConcreteA')
+// CHECK:STDERR:        ·                                ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 Carbon::IncompleteConcreteA incomplete_concrete_a;
 ''';
@@ -81,9 +97,12 @@ library "[[@TEST_NAME]]";
 
 import Cpp;
 
-// CHECK:STDERR: fail_todo_monomorphization_failure.carbon:[[@LINE+4]]:1: error: semantics TODO: `binding maps to a non-type template parameter` [SemanticsTodo]
-// CHECK:STDERR: class B(N: i32) {
-// CHECK:STDERR: ^~~~~~~~~~~~~~~~~
+// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+7]]:1
+// CHECK:STDERR: ->     │ class B(N: i32) {
+// CHECK:STDERR:        · ━━━━━┳━━━━━━━━━━━
+// CHECK:STDERR:        ·      ┗━━┫ error: semantics TODO: `binding maps to a non-type template parameter`
+// CHECK:STDERR:        ·         ┃        [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 class B(N: i32) {
   var a: array(i8, N);
@@ -94,13 +113,18 @@ class B(N: i32) {
 alias T = B(-1);
 
 inline Cpp '''
-// CHECK:STDERR: fail_todo_monomorphization_failure.carbon:[[@LINE+8]]:1: error: semantics TODO: `interop with unsupported type` [SemanticsTodo]
-// CHECK:STDERR: Carbon::T t;
-// CHECK:STDERR: ^
+// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+13]]:1
+// CHECK:STDERR: ->     │ Carbon::T t;
+// CHECK:STDERR:        · ┳
+// CHECK:STDERR:        · ┗━━┫ error: semantics TODO: `interop with unsupported type` [SemanticsTodo]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
-// CHECK:STDERR: fail_todo_monomorphization_failure.carbon:[[@LINE+4]]:9: error: no type named 'T' in namespace 'Carbon' [CppInteropParseError]
-// CHECK:STDERR:    26 | Carbon::T t;
-// CHECK:STDERR:       | ~~~~~~~~^
+// CHECK:STDERR:        ╭─┤ fail_todo_monomorphization_failure.carbon:[[@LINE+7]]:9
+// CHECK:STDERR: ->     │ Carbon::T t;
+// CHECK:STDERR:        · ━━━━━━━╸╻
+// CHECK:STDERR:        ·         ┗━━┫ error: no type named 'T' in namespace 'Carbon'
+// CHECK:STDERR:        ·            ┃        [CppInteropParseError]
+// CHECK:STDERR:        ╰────
 // CHECK:STDERR:
 Carbon::T t;
 ''';

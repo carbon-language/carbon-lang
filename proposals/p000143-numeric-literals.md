@@ -254,6 +254,7 @@ Con:
 
 -   No clear, established rule for how to group binary digits. In some cases, 8
     digit groups may be more conventional.
+
 -   When used to express literals involving bit-fields, arbitrary grouping may
     be desirable. For example:
 
