@@ -491,14 +491,14 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       // not a definition, and can't be used as a decl context.
       CARBON_CHECK(scope_specific_id.has_value());
 
-      const auto& parent_class_info =
+      const auto& class_info =
           context.classes().Get(param_class_type->class_id);
-      auto parent_specific_id = CopySpecificToGeneric(
-          context, loc_id, scope_specific_id, parent_class_info.generic_id);
+      auto class_specific_id = CopySpecificToGeneric(
+          context, loc_id, scope_specific_id, class_info.generic_id);
       SemIR::ClassType class_type{
           .type_id = SemIR::TypeType::TypeId,
           .class_id = param_class_type->class_id,
-          .specific_id = parent_specific_id,
+          .specific_id = class_specific_id,
       };
       if (auto* existing_decl_context =
               GetExistingExportedClassSpecific(context, class_type)) {
