@@ -48,11 +48,12 @@ static auto GetClangDeclContextForScope(Context& context,
   }
   auto& scope = context.name_scopes().Get(scope_id);
   auto clang_decl_context_id = scope.clang_decl_context_id();
-  if (!clang_decl_context_id.has_value()) {
-    return nullptr;
+  if (clang_decl_context_id.has_value()) {
+    auto* decl = context.clang_decls().Get(clang_decl_context_id).decl();
+    return cast<clang::DeclContext>(decl);
   }
-  auto* decl = context.clang_decls().Get(clang_decl_context_id).decl();
-  return cast<clang::DeclContext>(decl);
+
+  return nullptr;
 }
 
 // Exports a Carbon class into C++ as a class in the given `decl_context`.
