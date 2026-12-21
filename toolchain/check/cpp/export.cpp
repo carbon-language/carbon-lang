@@ -53,18 +53,21 @@ static auto GetClangDeclContextForScope(Context& context, SemIR::LocId loc_id,
   }
 
   // Check for a class exported with a specific.
+  if (!scope_specific_id.has_value()) {
+    return nullptr;
+  }
   auto const_inst_id =
       context.constant_values().GetConstantInstId(scope.inst_id());
   if (auto class_type =
           context.insts().TryGetAs<SemIR::ClassType>(const_inst_id)) {
     const auto& class_info = context.classes().Get(class_type->class_id);
-    const auto* existing_decl =
-        class_info.generic_id.has_value()
-            ? context.clang_decls().Lookup(
-                  class_info.first_decl_id(),
-                  CopySpecificToGeneric(context, loc_id, scope_specific_id,
-                                        class_info.generic_id))
-            : nullptr;
+    if (!class_info.generic_id.has_value()) {
+      return nullptr;
+    }
+    const auto* existing_decl = context.clang_decls().Lookup(
+        class_info.first_decl_id(),
+        CopySpecificToGeneric(context, loc_id, scope_specific_id,
+                              class_info.generic_id));
     if (existing_decl) {
       return cast<clang::DeclContext>(existing_decl->decl());
     }
