@@ -39,7 +39,9 @@ namespace Carbon::Check {
 // If the given name scope was produced by importing a C++ declaration or has
 // already been exported to C++, return the corresponding Clang decl context.
 static auto GetClangDeclContextForScope(Context& context,
-                                        SemIR::NameScopeId scope_id)
+                                        SemIR::LocId /*loc_id*/,
+                                        SemIR::NameScopeId scope_id,
+                                        SemIR::SpecificId /*scope_specific_id*/)
     -> clang::DeclContext* {
   if (!scope_id.has_value()) {
     return nullptr;
@@ -137,7 +139,8 @@ auto ExportLookupNamespaceToCpp(Context& context, SemIR::LocId loc_id,
 
     const auto& name_scope = context.name_scopes().Get(name_scope_id);
     if (name_scope.is_cpp_scope()) {
-      decl_context = GetClangDeclContextForScope(context, name_scope_id);
+      decl_context = GetClangDeclContextForScope(context, loc_id, name_scope_id,
+                                                 SemIR::SpecificId::None);
       CARBON_CHECK(decl_context);
       break;
     }
@@ -405,8 +408,8 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   while (true) {
     // If this name scope was produced by importing a C++ declaration or has
     // already been exported to C++, return the corresponding Clang declaration.
-    if (auto* existing_decl_context =
-            GetClangDeclContextForScope(context, name_scope_id)) {
+    if (auto* existing_decl_context = GetClangDeclContextForScope(
+            context, loc_id, name_scope_id, scope_specific_id)) {
       decl_context = existing_decl_context;
       break;
     }
