@@ -113,6 +113,15 @@ under `.agents/skills`.
 -   **Do not distort the data model to improve output.** If printed or golden
     output is undesirable, change the printer, not the data structures that
     feed it.
+-   **Prefer constructing transformed values anew over mutating in place.** When
+    mapping a value into a new one (for example, resolving or substituting its
+    fields), prefer building the result through its constructor, factory, or
+    aggregate initializer rather than copying and assigning individual fields.
+    That makes adding a new field a compile error instead of silently carrying
+    over a stale value. Mutating in place is still appropriate when the
+    mechanics favor it — for example, overwriting pre-copied slots in reverse
+    from a LIFO stack where separate assignments sequence the pops, or patching
+    a single field while leaving untouched fields alone.
 
 ## Style Guides
 

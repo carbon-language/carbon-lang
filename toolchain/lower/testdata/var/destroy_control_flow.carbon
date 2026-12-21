@@ -220,10 +220,10 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: !65 = !DILocation(line: 12, column: 3, scope: !47)
 // CHECK:STDOUT: !66 = !DILocation(line: 5, column: 1, scope: !47)
 // CHECK:STDOUT: !67 = !{!48}
-// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 32, type: !39, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !74)
+// CHECK:STDOUT: !68 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !46, retainedNodes: !74)
 // CHECK:STDOUT: !69 = !DILocalVariable(arg: 1, scope: !68, type: !37)
-// CHECK:STDOUT: !71 = !DILocation(line: 33, column: 5, scope: !68)
-// CHECK:STDOUT: !73 = !DILocation(line: 32, column: 1, scope: !68)
+// CHECK:STDOUT: !71 = !DILocation(line: 29, column: 5, scope: !68)
+// CHECK:STDOUT: !73 = !DILocation(line: 28, column: 1, scope: !68)
 // CHECK:STDOUT: !74 = !{!69}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -312,10 +312,10 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: !100 = !DILocation(line: 15, column: 3, scope: !77)
 // CHECK:STDOUT: !101 = !DILocation(line: 5, column: 1, scope: !77)
 // CHECK:STDOUT: !102 = !{!78}
-// CHECK:STDOUT: !103 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 32, type: !39, spFlags: DISPFlagDefinition, unit: !76, retainedNodes: !109)
+// CHECK:STDOUT: !103 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !76, retainedNodes: !109)
 // CHECK:STDOUT: !104 = !DILocalVariable(arg: 1, scope: !103, type: !37)
-// CHECK:STDOUT: !106 = !DILocation(line: 33, column: 5, scope: !103)
-// CHECK:STDOUT: !108 = !DILocation(line: 32, column: 1, scope: !103)
+// CHECK:STDOUT: !106 = !DILocation(line: 29, column: 5, scope: !103)
+// CHECK:STDOUT: !108 = !DILocation(line: 28, column: 1, scope: !103)
 // CHECK:STDOUT: !109 = !{!104}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -393,10 +393,10 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: !127 = !DILocation(line: 11, column: 5, scope: !112)
 // CHECK:STDOUT: !128 = !DILocation(line: 5, column: 1, scope: !112)
 // CHECK:STDOUT: !129 = !{!113}
-// CHECK:STDOUT: !130 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 32, type: !39, spFlags: DISPFlagDefinition, unit: !111, retainedNodes: !136)
+// CHECK:STDOUT: !130 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !111, retainedNodes: !136)
 // CHECK:STDOUT: !131 = !DILocalVariable(arg: 1, scope: !130, type: !37)
-// CHECK:STDOUT: !133 = !DILocation(line: 33, column: 5, scope: !130)
-// CHECK:STDOUT: !135 = !DILocation(line: 32, column: 1, scope: !130)
+// CHECK:STDOUT: !133 = !DILocation(line: 29, column: 5, scope: !130)
+// CHECK:STDOUT: !135 = !DILocation(line: 28, column: 1, scope: !130)
 // CHECK:STDOUT: !136 = !{!131}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -496,10 +496,10 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: !168 = !DILocation(line: 18, column: 3, scope: !139)
 // CHECK:STDOUT: !169 = !DILocation(line: 5, column: 1, scope: !139)
 // CHECK:STDOUT: !170 = !{!140}
-// CHECK:STDOUT: !171 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 32, type: !39, spFlags: DISPFlagDefinition, unit: !138, retainedNodes: !177)
+// CHECK:STDOUT: !171 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !138, retainedNodes: !177)
 // CHECK:STDOUT: !172 = !DILocalVariable(arg: 1, scope: !171, type: !37)
-// CHECK:STDOUT: !174 = !DILocation(line: 33, column: 5, scope: !171)
-// CHECK:STDOUT: !176 = !DILocation(line: 32, column: 1, scope: !171)
+// CHECK:STDOUT: !174 = !DILocation(line: 29, column: 5, scope: !171)
+// CHECK:STDOUT: !176 = !DILocation(line: 28, column: 1, scope: !171)
 // CHECK:STDOUT: !177 = !{!172}
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; ---
@@ -599,9 +599,9 @@ fn WhileContinue(cond: bool) {
 // CHECK:STDOUT: !209 = !DILocation(line: 18, column: 3, scope: !180)
 // CHECK:STDOUT: !210 = !DILocation(line: 5, column: 1, scope: !180)
 // CHECK:STDOUT: !211 = !{!181}
-// CHECK:STDOUT: !212 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 32, type: !39, spFlags: DISPFlagDefinition, unit: !179, retainedNodes: !218)
+// CHECK:STDOUT: !212 = distinct !DISubprogram(name: "SelfDestruct", linkageName: "_CSelfDestruct.Core.a57bde901ea09783", scope: null, file: !25, line: 28, type: !39, spFlags: DISPFlagDefinition, unit: !179, retainedNodes: !218)
 // CHECK:STDOUT: !213 = !DILocalVariable(arg: 1, scope: !212, type: !37)
-// CHECK:STDOUT: !215 = !DILocation(line: 33, column: 5, scope: !212)
-// CHECK:STDOUT: !217 = !DILocation(line: 32, column: 1, scope: !212)
+// CHECK:STDOUT: !215 = !DILocation(line: 29, column: 5, scope: !212)
+// CHECK:STDOUT: !217 = !DILocation(line: 28, column: 1, scope: !212)
 // CHECK:STDOUT: !218 = !{!213}
 // CHECK:STDOUT:

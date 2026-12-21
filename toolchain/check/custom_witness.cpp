@@ -428,17 +428,8 @@ static auto GetClassDestroyFormat(Context& context, SemIR::LocId loc_id,
   auto object_repr_id =
       class_info.GetObjectRepr(context.sem_ir(), class_type.specific_id);
 
-  auto destroy_format = witness_context.GetDestroyFormatForOneType(
+  return witness_context.GetDestroyFormatForOneType(
       context, loc_id, context.types().GetTypeInstId(object_repr_id));
-  if (destroy_format == DestroyFormat::NoDestroy) {
-    return DestroyFormat::NoDestroy;
-  }
-
-  destroy_format = GetStructDestroyFormat(
-      context, loc_id,
-      class_info.GetStructTypeFields(context.sem_ir(), class_type.specific_id),
-      witness_context);
-  return destroy_format;
 }
 
 // Attempts to determine the type's destroy format using its kind.
@@ -512,7 +503,7 @@ static auto GetDestroyFormat(Context& context, SemIR::LocId loc_id,
                              SemIR::ConstantId query_self_const_id)
     -> std::optional<DestroyFormat> {
   auto inst_id = context.constant_values().GetInstId(
-      GetCanonicalFacet(context, query_self_const_id));
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
 
   auto inst = context.insts().Get(inst_id);
   if (context.types().IsConstrainedFacetType(inst.type_id())) {

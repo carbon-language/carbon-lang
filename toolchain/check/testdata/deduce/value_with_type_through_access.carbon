@@ -713,7 +713,7 @@ fn G() {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Class {
-// CHECK:STDOUT:   %field_decl: %Class.elem = field_decl t, element0, %.loc5 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %Class.elem = field_decl t, element0, %.loc5 [concrete] in {
 // CHECK:STDOUT:     %.loc5: type = type_literal type [concrete = type]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.t [concrete = constants.%complete_type.a8f]

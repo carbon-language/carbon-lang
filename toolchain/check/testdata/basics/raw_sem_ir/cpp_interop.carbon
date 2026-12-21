@@ -184,6 +184,11 @@ fn G(x: Cpp.X) {
 // CHECK:STDOUT:       object_layout:
 // CHECK:STDOUT:         size:            0
 // CHECK:STDOUT:         alignment:       1
+// CHECK:STDOUT:   expr_regions:
+// CHECK:STDOUT:     region50000000:  { result_id: inst50000014, block_ids: {inst_block50000006}}
+// CHECK:STDOUT:     region50000001:  { result_id: inst50000021, block_ids: {inst_block5000000D}}
+// CHECK:STDOUT:     region50000002:  { result_id: inst50000012, block_ids: {inst_block5000000F}}
+// CHECK:STDOUT:     region50000003:  { result_id: inst50000021, block_ids: {inst_block50000015}}
 // CHECK:STDOUT:   declared_facet_types:
 // CHECK:STDOUT:     'declared_facet_type(Empty)': {}
 // CHECK:STDOUT:   insts:

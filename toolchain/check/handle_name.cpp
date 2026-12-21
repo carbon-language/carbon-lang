@@ -12,6 +12,7 @@
 #include "toolchain/check/pointer_dereference.h"
 #include "toolchain/check/type.h"
 #include "toolchain/lex/token_kind.h"
+#include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/typed_insts.h"
 
@@ -233,7 +234,18 @@ auto HandleParseNode(Context& context, Parse::RewriteDesignatorExprId node_id)
   SemIR::InstId period_self_id =
       HandleNameAsExpr(context, node_id, SemIR::NameId::PeriodSelf);
   auto member_id =
-      PerformMemberAccess(context, node_id, period_self_id, name_id);
+      BuildRewriteTarget(context, node_id, period_self_id, name_id);
+
+  auto const_id = context.constant_values().Get(member_id);
+  if (const_id != SemIR::ErrorInst::ConstantId &&
+      !context.constant_values().InstIs<SemIR::RewriteTarget>(const_id)) {
+    CARBON_DIAGNOSTIC(RewriteNotDesignator, Error,
+                      "rewrite target is not a member access designator for an "
+                      "associated constant");
+    context.emitter().Emit(node_id, RewriteNotDesignator);
+    member_id = SemIR::ErrorInst::InstId;
+  }
+
   context.node_stack().Push(node_id, member_id);
   return true;
 }

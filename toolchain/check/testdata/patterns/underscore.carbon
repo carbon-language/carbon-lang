@@ -554,7 +554,7 @@ fn F() -> {} {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {
-// CHECK:STDOUT:   %field_decl: %C.elem = field_decl _, element0, %.loc12_11.2 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %C.elem = field_decl _, element0, %.loc12_11.2 [concrete] in {
 // CHECK:STDOUT:     %.loc12_11.1: %empty_tuple.type = tuple_literal () [concrete = constants.%empty_tuple]
 // CHECK:STDOUT:     %.loc12_11.2: type = converted %.loc12_11.1, constants.%empty_tuple.type [concrete = constants.%empty_tuple.type]
 // CHECK:STDOUT:   }

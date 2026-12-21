@@ -50,15 +50,13 @@ void SetX(Carbon::Other::Point* p, int x) { p->x = x; }
 // CHECK:STDOUT: target datalayout = "e-m:e-p270:32:32-p271:32:32-p272:64:64-i64:64-i128:128-f80:128-n8:16:32:64-S128"
 // CHECK:STDOUT: target triple = "x86_64-unknown-linux-gnu"
 // CHECK:STDOUT:
-// CHECK:STDOUT: %"class.Carbon::Other::Point" = type { i32, i32 }
-// CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: mustprogress nounwind uwtable
 // CHECK:STDOUT: define dso_local noundef i32 @_Z4GetYPN6Carbon5Other5PointE(ptr noundef %p) #0 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   %p.addr = alloca ptr, align 8
 // CHECK:STDOUT:   store ptr %p, ptr %p.addr, align 8, !tbaa !4
 // CHECK:STDOUT:   %0 = load ptr, ptr %p.addr, align 8, !tbaa !4
-// CHECK:STDOUT:   %y = getelementptr inbounds nuw %"class.Carbon::Other::Point", ptr %0, i32 0, i32 1
+// CHECK:STDOUT:   %y = getelementptr inbounds nuw i8, ptr %0, i64 4
 // CHECK:STDOUT:   %1 = load i32, ptr %y, align 4, !tbaa !7
 // CHECK:STDOUT:   ret i32 %1
 // CHECK:STDOUT: }
@@ -72,7 +70,7 @@ void SetX(Carbon::Other::Point* p, int x) { p->x = x; }
 // CHECK:STDOUT:   store i32 %x, ptr %x.addr, align 4, !tbaa !8
 // CHECK:STDOUT:   %0 = load i32, ptr %x.addr, align 4, !tbaa !8
 // CHECK:STDOUT:   %1 = load ptr, ptr %p.addr, align 8, !tbaa !4
-// CHECK:STDOUT:   %x1 = getelementptr inbounds nuw %"class.Carbon::Other::Point", ptr %1, i32 0, i32 0
+// CHECK:STDOUT:   %x1 = getelementptr inbounds nuw i8, ptr %1, i64 0
 // CHECK:STDOUT:   store i32 %0, ptr %x1, align 4, !tbaa !9
 // CHECK:STDOUT:   ret void
 // CHECK:STDOUT: }

@@ -5,6 +5,10 @@
 #include "toolchain/check/subst.h"
 
 #include <cstdint>
+#include <optional>
+#include <tuple>
+#include <type_traits>
+#include <utility>
 
 #include "llvm/Support/Compiler.h"
 #include "toolchain/base/kind_switch.h"
@@ -12,6 +16,7 @@
 #include "toolchain/check/generic.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/sem_ir/copy_on_write_block.h"
+#include "toolchain/sem_ir/id_kind.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/specific_named_constraint.h"
@@ -71,7 +76,7 @@ auto SubstInstCallbacks::GetLocIdForRebuildInst(SemIR::InstId orig_inst_id,
   // If the instruction had a location, preserve it for the new instruction.
   auto canon_loc_id = context().insts().GetCanonicalLocId(orig_inst_id);
   if (canon_loc_id.has_value()) {
-    return canon_loc_id;
+    return SemIR::LocId(orig_inst_id);
   }
 
   // If the new location is a NodeId kind, desugar it, which allows us to attach
@@ -83,7 +88,7 @@ auto SubstInstCallbacks::GetLocIdForRebuildInst(SemIR::InstId orig_inst_id,
 
   // Imported locations cannot be desugared, and we CHECK that we attach
   // imported locations only to the insts that were imported from there. So
-  // we can't provide any location when we're substituting at an import
+  // we can't provide any location when we're running subst at an import
   // location.
   return SemIR::LocId::None;
 }
@@ -148,6 +153,11 @@ class Worklist {
   llvm::SmallVector<WorklistItem, 512> worklist_;
 };
 
+template <typename T>
+constexpr bool IsBundleId = false;
+template <typename T>
+constexpr bool IsBundleId<SemIR::BundleId<T>> = true;
+
 }  // namespace
 
 // Pushes the specified operand onto the worklist.
@@ -165,6 +175,34 @@ static auto PushOperand(Context& context, Worklist& worklist,
       push_block(context.specifics().Get(specific_id).args_id);
     }
   };
+
+  auto push_bundle = [&]<typename T>(SemIR::BundleId<T> bundle_id) {
+    if (!bundle_id.has_value()) {
+      return;
+    }
+
+    auto push_field = [&]<typename IdT>(IdT bundle_field) {
+      SemIR::IdAndKind id_and_kind(SemIR::IdKind::For<IdT>,
+                                   SemIR::ToRaw(bundle_field));
+      // Bundles may not contain BundleIds so this recurses at most once.
+      PushOperand(context, worklist, id_and_kind);
+    };
+    std::apply([&](auto... ids) { (..., push_field(ids)); },
+               context.bundles().GetAsTuple(bundle_id));
+  };
+
+  // TODO: This creates a double dispatch, once here and once in the switch.
+  // Combine them into a single Dispatch and overload set?
+  if (arg.Dispatch<bool>([&]<typename IdT>(IdT id) {
+        if constexpr (IsBundleId<IdT>) {
+          push_bundle(id);
+          return true;
+        } else {
+          return false;
+        }
+      })) {
+    return;
+  }
 
   CARBON_KIND_SWITCH(arg) {
     case CARBON_KIND(SemIR::InstId inst_id): {
@@ -268,6 +306,52 @@ static auto PopOperand(Context& context, Worklist& worklist,
     auto args_id = pop_block_id(specific.args_id);
     return callbacks.RebuildSpecific(specific_id, args_id);
   };
+
+  auto pop_bundle =
+      [&]<typename BundleT>(
+          SemIR::BundleId<BundleT> bundle_id) -> SemIR::BundleId<BundleT> {
+    if (!bundle_id.has_value()) {
+      return bundle_id;
+    }
+
+    // Pass each element in the `tuple` to `update`, in order from the back to
+    // the front of the tuple.
+    auto update_reverse = []<typename... Ts>(std::tuple<Ts...>& tuple,
+                                             auto update) {
+      constexpr auto N = sizeof...(Ts);
+      auto impl = [&]<size_t... Is>(std::index_sequence<Is...> /*seq*/) {
+        (..., update(std::get<N - 1 - Is>(tuple)));
+      };
+      impl(std::make_index_sequence<N>());
+    };
+
+    auto pop_field = [&]<typename IdT>(IdT& bundle_field) {
+      SemIR::IdAndKind id_and_kind(SemIR::IdKind::For<IdT>,
+                                   SemIR::ToRaw(bundle_field));
+      // Bundles may not contain BundleIds so this recurses at most once.
+      return PopOperand(context, worklist, id_and_kind, callbacks);
+    };
+
+    // Pop each field in reverse, updating the `bundle_tuple` in place.
+    auto bundle_tuple = context.bundles().GetAsTuple(bundle_id);
+    update_reverse(bundle_tuple, [&]<typename IdT>(IdT& bundle_field) {
+      bundle_field = SemIR::FromRaw<IdT>(pop_field(bundle_field));
+    });
+    return context.bundles().AddCanonicalFromTuple<BundleT>(bundle_tuple);
+  };
+
+  // TODO: This creates a double dispatch, once here and once in the switch.
+  // Combine them into a single Dispatch and overload set?
+  if (auto index =
+          arg.Dispatch<std::optional<int32_t>>([&]<typename IdT>(IdT id) {
+            if constexpr (IsBundleId<IdT>) {
+              return pop_bundle(id).index;
+            } else {
+              return std::nullopt;
+            }
+          })) {
+    return *index;
+  }
 
   CARBON_KIND_SWITCH(arg) {
     case CARBON_KIND(SemIR::InstId inst_id): {

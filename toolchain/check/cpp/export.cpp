@@ -877,16 +877,15 @@ auto ExportFieldToCpp(Context& context, SemIR::InstId field_inst_id,
 namespace {
 struct FunctionInfo {
   struct Param {
-    // Construct a `Param`. The `type_id` will be set to the type of the
-    // parameter's scrutinee. If `specific_id` is not `None`, the type of the
-    // parameter's scrutinee inside the specific will be used.
-    Param(Context& context, SemIR::InstId param_inst_id,
+    // Construct a `Param`. The `type_id` will be set to the parameter pattern's
+    // expected scrutinee type (in `specific_id`, if it is not `None`).
+    Param(Context& context, SemIR::InstId param_pattern_inst_id,
           SemIR::SpecificId specific_id,
           SemIR::ConstantId default_value_const_id)
-        : pattern_inst_id(param_inst_id),
-          type_id(
-              GetScrutineeTypeInSpecific(context, param_inst_id, specific_id)),
-          kind(GetParamPatternKind(context, param_inst_id)),
+        : pattern_inst_id(param_pattern_inst_id),
+          type_id(GetExpectedScrutineeTypeInSpecific(
+              context, param_pattern_inst_id, specific_id)),
+          kind(GetParamPatternKind(context, param_pattern_inst_id)),
           default_value_const_id(default_value_const_id) {}
 
     // The parameter's pattern type.
@@ -996,7 +995,7 @@ struct FunctionInfo {
   // `CXXRecordDecl`.
   clang::DeclContext* decl_context;
 
-  // For each of the function's explicit parameters, the scrutinee type
+  // For each of the function's explicit parameters, the expected scrutinee type
   // and whether the parameter is a reference.
   llvm::SmallVector<Param> explicit_params;
 
@@ -1065,14 +1064,15 @@ static auto BuildFunctionInfo(Context& context, SemIR::LocId loc_id,
       if (callee.self_param_id != SemIR::InstId::None) {
         return std::nullopt;
       }
-      if (!context.insts().Is<SemIR::InitForm>(
-              callee.GetDeclaredReturnForm(context.sem_ir()))) {
+      if (!context.insts().TryGetAsIfValid<SemIR::InitForm>(
+              callee.GetDeclaredReturnForm(context.sem_ir(),
+                                           callee_specific_id))) {
         return std::nullopt;
       }
       auto class_type_id =
-          GetClassType(context, class_decl->class_id, SemIR::SpecificId::None);
+          GetClassType(context, class_decl->class_id, scope_specific_id);
       auto return_type_id =
-          context.types().GetTypeIdForTypeInstId(callee.return_type_inst_id);
+          callee.GetDeclaredReturnType(context.sem_ir(), callee_specific_id);
       if (class_type_id != return_type_id) {
         return std::nullopt;
       }
@@ -1156,7 +1156,7 @@ static auto BuildDefaultValueExpr(Context& context, SemIR::LocId loc_id,
   auto var_storage_id = AddInstInNoBlock(
       context,
       SemIR::LocIdAndInst(
-          loc_id, SemIR::VarStorage({.type_id = ExtractScrutineeType(
+          loc_id, SemIR::VarStorage({.type_id = ExtractExpectedScrutineeType(
                                          context.sem_ir(), pattern_type_id),
                                      .pattern_id = var_pattern_id})));
   context.extra_global_variables().push_back(var_storage_id);
@@ -1459,17 +1459,6 @@ static auto BuildCppToCarbonThunkFunctionType(Context& context,
       ->getAs<clang::FunctionProtoType>();
 }
 
-// Look up the `SemIR::Class` associated with a `clang::Decl`. The mapping is
-// required to exist.
-static auto GetClassInfoForClangDecl(Context& context, clang::Decl* decl)
-    -> const SemIR::Class& {
-  auto clang_decl_id = context.clang_decls().LookupId(
-      SemIR::ClangDeclKey::ForNonFunctionDecl(decl));
-  const auto& clang_decl = context.clang_decls().Get(clang_decl_id);
-  auto class_decl = context.insts().GetAs<SemIR::ClassDecl>(clang_decl.inst_id);
-  return context.classes().Get(class_decl.class_id);
-}
-
 // Create the declaration of the C++ thunk.
 static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
                                       const FunctionInfo& target,
@@ -1530,8 +1519,14 @@ static auto BuildCppToCarbonThunkDecl(Context& context, SemIR::LocId loc_id,
     }
 
     // Map Carbon access to C++ access.
-    const auto& class_info = GetClassInfoForClangDecl(context, parent_class);
-    const auto& class_scope = context.name_scopes().Get(class_info.scope_id);
+    auto parent_scope_id = target.function.parent_scope_id;
+    // TODO: Support exporting member functions whose parent scope is not a
+    // class, such as a function in an `impl`.
+    CARBON_CHECK(
+        context.name_scopes().InstIs<SemIR::ClassDecl>(parent_scope_id),
+        "Parent scope of member function is non-class {0}",
+        context.name_scopes().GetInstIfValid(parent_scope_id).second);
+    const auto& class_scope = context.name_scopes().Get(parent_scope_id);
     SetCppClassMemberAccess(class_scope, target.function.name_id,
                             thunk_function_decl);
 
@@ -2286,6 +2281,7 @@ auto ExportVarToCpp(Context& context, SemIR::InstId inst_id,
   }
 
   // Look up the entity name and check the scope.
+  LoadImportRef(context, var_storage.pattern_id);
   auto entity_name_id = GetFirstBindingNameFromPatternId(
       context.sem_ir(), var_storage.pattern_id);
   const auto& entity_name = context.entity_names().Get(entity_name_id);

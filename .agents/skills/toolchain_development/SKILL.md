@@ -98,6 +98,17 @@ script:
 -   **`llvm::Expected<T>`**: Similar to `ErrorOr`, used when interfacing with
     LLVM.
 
+### `ErrorInst` guards
+
+-   Return or propagate `SemIR::ErrorInst` only when there is local evidence
+    that an error was already diagnosed: typically an existing
+    `ErrorInst::InstId`, `ErrorInst::TypeId`, or similar value. These values
+    are proof that an error has been emitted. Exception: in `convert.cpp`,
+    `diagnose=false` mode produces them without emitting an error.
+-   For other unexpected states, keep the plain `GetAs` or `CARBON_CHECK` so
+    bugs still crash.
+-   Such guards don't need an explanatory comment.
+
 ### Context-Aware Diagnostics
 
 When declaring and emitting errors, ensure semantic wording matches the exact
@@ -167,3 +178,7 @@ operations, inspect target LLVM ADT class APIs:
     falls back to a default command and reports nonsense, such as missing
     standard headers or "no member named `None`". Regenerate it with
     `./scripts/create_compdb.py`, which only takes a few seconds.
+10. **Mixing unrelated cleanups into exploratory refactors**: When refactoring
+    to compare one design against another, leave out unrelated cleanups, fixes,
+    and helper extractions. Including improvements that could have been made
+    independently obscures which difference actually came from the new design.

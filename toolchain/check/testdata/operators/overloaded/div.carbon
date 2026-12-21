@@ -93,11 +93,12 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivWith.type.8bd: type = facet_type <@DivWith, @DivWith(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.322: %DivWith.type.8bd = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %DivWith.assoc_type.e7d: type = assoc_entity_type @DivWith, @DivWith(%Other) [symbolic]
+// CHECK:STDOUT:   %assoc1.479: %DivWith.assoc_type.e7d = assoc_entity element1, imports.%Core.Op.484 [symbolic]
 // CHECK:STDOUT:   %DivWith.WithSelf.Op.type.981: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%Other, %Self.322) [symbolic]
 // CHECK:STDOUT:   %DivWith.WithSelf.Op.63e: %DivWith.WithSelf.Op.type.981 = struct_value () [symbolic]
 // CHECK:STDOUT:   %DivWith.type.24f: type = facet_type <@DivWith, @DivWith(%C)> [concrete]
 // CHECK:STDOUT:   %DivWith.assoc_type.64f: type = assoc_entity_type @DivWith, @DivWith(%C) [concrete]
-// CHECK:STDOUT:   %assoc1.e83: %DivWith.assoc_type.64f = assoc_entity element1, imports.%Core.import_ref.1e3 [concrete]
+// CHECK:STDOUT:   %assoc1.f78: %DivWith.assoc_type.64f = assoc_entity element1, imports.%Core.Op.484 [concrete]
 // CHECK:STDOUT:   %DivWith.impl_witness.260: <witness> = impl_witness @C.as.DivWith.impl.%DivWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %pattern_type.4a7: type = pattern_type %C [concrete]
 // CHECK:STDOUT:   %.79c: Core.Form = init_form %C [concrete]
@@ -110,12 +111,13 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivAssignWith.type.42d: type = facet_type <@DivAssignWith, @DivAssignWith(%Other)> [symbolic]
 // CHECK:STDOUT:   %Self.205: %DivAssignWith.type.42d = symbolic_binding Self, 1 [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.assoc_type.4e8a: type = assoc_entity_type @DivAssignWith, @DivAssignWith(%Other) [symbolic]
+// CHECK:STDOUT:   %assoc0.0f4: %DivAssignWith.assoc_type.4e8a = assoc_entity element0, imports.%Core.Op.ef8 [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type.607: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%Other, %Self.205) [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.a86: %DivAssignWith.WithSelf.Op.type.607 = struct_value () [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.type.823: type = facet_type <@DivAssignWith, @DivAssignWith(%C)> [concrete]
 // CHECK:STDOUT:   %DivAssignWith.impl_witness.3c9: <witness> = impl_witness @C.as.DivAssignWith.impl.%DivAssignWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %DivAssignWith.assoc_type.3a7: type = assoc_entity_type @DivAssignWith, @DivAssignWith(%C) [concrete]
-// CHECK:STDOUT:   %assoc0.a9c: %DivAssignWith.assoc_type.3a7 = assoc_entity element0, imports.%Core.import_ref.26b [concrete]
+// CHECK:STDOUT:   %assoc0.721: %DivAssignWith.assoc_type.3a7 = assoc_entity element0, imports.%Core.Op.ef8 [concrete]
 // CHECK:STDOUT:   %C.as.DivAssignWith.impl.Op.type: type = fn_type @C.as.DivAssignWith.impl.Op [concrete]
 // CHECK:STDOUT:   %C.as.DivAssignWith.impl.Op: %C.as.DivAssignWith.impl.Op.type = struct_value () [concrete]
 // CHECK:STDOUT:   %DivAssignWith.facet.e56: %DivAssignWith.type.823 = facet_value %C, (%DivAssignWith.impl_witness.3c9) [concrete]
@@ -124,13 +126,11 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %a.patt.a30: %pattern_type.4a7 = wrapper_binding_pattern a, %a.param_patt.2a5 [concrete]
 // CHECK:STDOUT:   %b.param_patt.45f: %pattern_type.4a7 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %b.patt.562: %pattern_type.4a7 = wrapper_binding_pattern b, %b.param_patt.45f [concrete]
-// CHECK:STDOUT:   %assoc1.dda: %DivWith.assoc_type.e7d = assoc_entity element1, imports.%Core.import_ref.0bd [symbolic]
 // CHECK:STDOUT:   %.fc0: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.763, %DivWith.facet.8fa [concrete]
 // CHECK:STDOUT:   %ptr.00e: type = ptr_type %C [concrete]
 // CHECK:STDOUT:   %pattern_type.842: type = pattern_type %ptr.00e [concrete]
 // CHECK:STDOUT:   %a.param_patt.4fa: %pattern_type.842 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %a.patt.eba: %pattern_type.842 = wrapper_binding_pattern a, %a.param_patt.4fa [concrete]
-// CHECK:STDOUT:   %assoc0.bd0: %DivAssignWith.assoc_type.4e8a = assoc_entity element0, imports.%Core.import_ref.49f [symbolic]
 // CHECK:STDOUT:   %.8ad: type = fn_type_with_self_type %DivAssignWith.WithSelf.Op.type.ff9, %DivAssignWith.facet.e56 [concrete]
 // CHECK:STDOUT:   %D: type = class_type @D [concrete]
 // CHECK:STDOUT:   %Div.type: type = facet_type <@Div> [concrete]
@@ -145,7 +145,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivWith.facet.98c: %DivWith.type.1d0 = facet_value %D, (%DivWith.impl_witness.db9) [concrete]
 // CHECK:STDOUT:   %DivWith.assoc_type.3ec: type = assoc_entity_type @DivWith, @DivWith(%D) [concrete]
 // CHECK:STDOUT:   %DivWith.WithSelf.Op.type.d6c: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%D, %DivWith.facet.98c) [concrete]
-// CHECK:STDOUT:   %assoc1.cf7: %DivWith.assoc_type.3ec = assoc_entity element1, imports.%Core.import_ref.1e3 [concrete]
+// CHECK:STDOUT:   %assoc1.4f4: %DivWith.assoc_type.3ec = assoc_entity element1, imports.%Core.Op.484 [concrete]
 // CHECK:STDOUT:   %DivAssign.type: type = facet_type <@DivAssign> [concrete]
 // CHECK:STDOUT:   %DivAssignWith.impl_witness.702: <witness> = impl_witness @D.as.DivAssignWith.impl.%DivAssignWith.impl_witness_table [concrete]
 // CHECK:STDOUT:   %D.as.DivAssignWith.impl.Op.type: type = fn_type @D.as.DivAssignWith.impl.Op [concrete]
@@ -154,7 +154,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivAssignWith.facet.5ef: %DivAssignWith.type.b08 = facet_value %D, (%DivAssignWith.impl_witness.702) [concrete]
 // CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type.e18: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%D, %DivAssignWith.facet.5ef) [concrete]
 // CHECK:STDOUT:   %DivAssignWith.assoc_type.4e8b: type = assoc_entity_type @DivAssignWith, @DivAssignWith(%D) [concrete]
-// CHECK:STDOUT:   %assoc0.f87: %DivAssignWith.assoc_type.4e8b = assoc_entity element0, imports.%Core.import_ref.26b [concrete]
+// CHECK:STDOUT:   %assoc0.604: %DivAssignWith.assoc_type.4e8b = assoc_entity element0, imports.%Core.Op.ef8 [concrete]
 // CHECK:STDOUT:   %a.param_patt.d0e: %pattern_type.331 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %a.patt.ec5: %pattern_type.331 = wrapper_binding_pattern a, %a.param_patt.d0e [concrete]
 // CHECK:STDOUT:   %b.param_patt.110: %pattern_type.331 = value_param_pattern [concrete]
@@ -179,13 +179,13 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %return.patt.f50: %pattern_type.853 = return_slot_pattern %return.param_patt.fbc, %T.as_type.38d [symbolic]
 // CHECK:STDOUT:   %DivWith.type.a6d1a6.2: type = facet_type <@DivWith, @DivWith(%T.as_type.38d)> [symbolic]
 // CHECK:STDOUT:   %DivWith.assoc_type.2f635c.2: type = assoc_entity_type @DivWith, @DivWith(%T.as_type.38d) [symbolic]
-// CHECK:STDOUT:   %assoc1.2b9361.2: %DivWith.assoc_type.2f635c.2 = assoc_entity element1, imports.%Core.import_ref.1e3 [symbolic]
+// CHECK:STDOUT:   %assoc1.2f855c.2: %DivWith.assoc_type.2f635c.2 = assoc_entity element1, imports.%Core.Op.484 [symbolic]
 // CHECK:STDOUT:   %require_complete.58f: <witness> = require_complete_type %DivWith.type.a6d1a6.2 [symbolic]
-// CHECK:STDOUT:   %DivWith.lookup_impl_witness.c58689.2: <witness> = lookup_impl_witness %T.d01, @DivWith, @DivWith(%T.as_type.38d) [symbolic]
-// CHECK:STDOUT:   %DivWith.facet.0ed: %DivWith.type.a6d1a6.2 = facet_value %T.as_type.38d, (%DivWith.lookup_impl_witness.c58689.2) [symbolic]
+// CHECK:STDOUT:   %DivWith.lookup_impl_witness.c58: <witness> = lookup_impl_witness %T.d01, @DivWith, @DivWith(%T.as_type.38d) [symbolic]
+// CHECK:STDOUT:   %DivWith.facet.0ed: %DivWith.type.a6d1a6.2 = facet_value %T.as_type.38d, (%DivWith.lookup_impl_witness.c58) [symbolic]
 // CHECK:STDOUT:   %DivWith.WithSelf.Op.type.b67: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%T.as_type.38d, %DivWith.facet.0ed) [symbolic]
 // CHECK:STDOUT:   %.b17: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.b67, %DivWith.facet.0ed [symbolic]
-// CHECK:STDOUT:   %impl.elem1.52a: %.b17 = impl_witness_access %DivWith.lookup_impl_witness.c58689.2, element1 [symbolic]
+// CHECK:STDOUT:   %impl.elem1.52a: %.b17 = impl_witness_access %DivWith.lookup_impl_witness.c58, element1 [symbolic]
 // CHECK:STDOUT:   %specific_impl_fn.42b: <specific function> = specific_impl_function %impl.elem1.52a, @DivWith.WithSelf.Op(%T.as_type.38d, %DivWith.facet.0ed) [symbolic]
 // CHECK:STDOUT:   %pattern_type.246: type = pattern_type %DivAssign.type [concrete]
 // CHECK:STDOUT:   %T.patt.495: %pattern_type.246 = symbolic_binding_pattern T, 0 [symbolic]
@@ -200,7 +200,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %b.patt.0a4: %pattern_type.333 = wrapper_binding_pattern b, %b.param_patt.030 [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.type.695000.2: type = facet_type <@DivAssignWith, @DivAssignWith(%T.as_type.635)> [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.assoc_type.2526fb.2: type = assoc_entity_type @DivAssignWith, @DivAssignWith(%T.as_type.635) [symbolic]
-// CHECK:STDOUT:   %assoc0.777eb3.2: %DivAssignWith.assoc_type.2526fb.2 = assoc_entity element0, imports.%Core.import_ref.26b [symbolic]
+// CHECK:STDOUT:   %assoc0.1d4fa8.2: %DivAssignWith.assoc_type.2526fb.2 = assoc_entity element0, imports.%Core.Op.ef8 [symbolic]
 // CHECK:STDOUT:   %require_complete.c9dbcb.2: <witness> = require_complete_type %DivAssignWith.type.695000.2 [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.c79, @DivAssignWith, @DivAssignWith(%T.as_type.635) [symbolic]
 // CHECK:STDOUT:   %DivAssignWith.facet.430: %DivAssignWith.type.695000.2 = facet_value %T.as_type.635, (%DivAssignWith.lookup_impl_witness) [symbolic]
@@ -228,7 +228,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivWith.type.6ce: type = facet_type <@DivWith, @DivWith(%i32)> [concrete]
 // CHECK:STDOUT:   %DivWith.impl_witness.b68: <witness> = impl_witness imports.%DivWith.impl_witness_table.05f, @Int.as.DivWith.impl.667(%int_32) [concrete]
 // CHECK:STDOUT:   %DivWith.assoc_type.75d: type = assoc_entity_type @DivWith, @DivWith(%i32) [concrete]
-// CHECK:STDOUT:   %assoc1.dac: %DivWith.assoc_type.75d = assoc_entity element1, imports.%Core.import_ref.1e3 [concrete]
+// CHECK:STDOUT:   %assoc1.49f: %DivWith.assoc_type.75d = assoc_entity element1, imports.%Core.Op.484 [concrete]
 // CHECK:STDOUT:   %complete_type.478: <witness> = complete_type_witness %DivWith.type.6ce [concrete]
 // CHECK:STDOUT:   %Int.as.DivWith.impl.Op.type.5ca: type = fn_type @Int.as.DivWith.impl.Op.1, @Int.as.DivWith.impl.667(%int_32) [concrete]
 // CHECK:STDOUT:   %Int.as.DivWith.impl.Op.676: %Int.as.DivWith.impl.Op.type.5ca = struct_value () [concrete]
@@ -274,7 +274,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %Int.as.DivWith.impl.Op.specific_fn.11d: <specific function> = specific_function %Int.as.DivWith.impl.Op.676, @Int.as.DivWith.impl.Op.1(%int_32) [concrete]
 // CHECK:STDOUT:   %complete_type.1b1: <witness> = complete_type_witness %ptr.a17 [concrete]
 // CHECK:STDOUT:   %DivAssignWith.assoc_type.4b8: type = assoc_entity_type @DivAssignWith, @DivAssignWith(%i32) [concrete]
-// CHECK:STDOUT:   %assoc0.aa3: %DivAssignWith.assoc_type.4b8 = assoc_entity element0, imports.%Core.import_ref.26b [concrete]
+// CHECK:STDOUT:   %assoc0.2b8: %DivAssignWith.assoc_type.4b8 = assoc_entity element0, imports.%Core.Op.ef8 [concrete]
 // CHECK:STDOUT:   %complete_type.892: <witness> = complete_type_witness %DivAssignWith.type.d5c [concrete]
 // CHECK:STDOUT:   %DivAssignWith.facet.49f: %DivAssignWith.type.d5c = facet_value %i32, (%DivAssignWith.impl_witness.2b0) [concrete]
 // CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type.c5b: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%i32, %DivAssignWith.facet.49f) [concrete]
@@ -285,12 +285,10 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: imports {
-// CHECK:STDOUT:   %Core.import_ref.482: @DivWith.WithSelf.%DivWith.assoc_type (%DivWith.assoc_type.e7d) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @DivWith.WithSelf.%assoc1 (constants.%assoc1.dda)]
-// CHECK:STDOUT:   %Core.import_ref.1e3: @DivWith.WithSelf.%DivWith.WithSelf.Op.type (%DivWith.WithSelf.Op.type.981) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @DivWith.WithSelf.%DivWith.WithSelf.Op (constants.%DivWith.WithSelf.Op.63e)]
-// CHECK:STDOUT:   %Core.import_ref.96e: @DivAssignWith.WithSelf.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.4e8a) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @DivAssignWith.WithSelf.%assoc0 (constants.%assoc0.bd0)]
-// CHECK:STDOUT:   %Core.import_ref.26b: @DivAssignWith.WithSelf.%DivAssignWith.WithSelf.Op.type (%DivAssignWith.WithSelf.Op.type.607) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @DivAssignWith.WithSelf.%DivAssignWith.WithSelf.Op (constants.%DivAssignWith.WithSelf.Op.a86)]
-// CHECK:STDOUT:   %Core.import_ref.0bd = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, unloaded
-// CHECK:STDOUT:   %Core.import_ref.49f = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, unloaded
+// CHECK:STDOUT:   %Core.import_ref.482: @DivWith.WithSelf.%DivWith.assoc_type (%DivWith.assoc_type.e7d) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @DivWith.WithSelf.%assoc1 (constants.%assoc1.479)]
+// CHECK:STDOUT:   %Core.Op.484: @DivWith.WithSelf.%DivWith.WithSelf.Op.type (%DivWith.WithSelf.Op.type.981) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @DivWith.WithSelf.%DivWith.WithSelf.Op (constants.%DivWith.WithSelf.Op.63e)]
+// CHECK:STDOUT:   %Core.import_ref.96e: @DivAssignWith.WithSelf.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.4e8a) = import_ref Core//prelude/operators/arithmetic, loc{{\d+_\d+}}, loaded [symbolic = @DivAssignWith.WithSelf.%assoc0 (constants.%assoc0.0f4)]
+// CHECK:STDOUT:   %Core.Op.ef8: @DivAssignWith.WithSelf.%DivAssignWith.WithSelf.Op.type (%DivAssignWith.WithSelf.Op.type.607) = import_ref Core//prelude/operators/arithmetic, Op, loaded [symbolic = @DivAssignWith.WithSelf.%DivAssignWith.WithSelf.Op (constants.%DivAssignWith.WithSelf.Op.a86)]
 // CHECK:STDOUT:   %Core.import_ref.ebd: type = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.DivWith.impl.667.%Int (constants.%Int.d4bbe0.1)]
 // CHECK:STDOUT:   %Core.import_ref.8cb: @Int.as.DivWith.impl.667.%Int.as.DivWith.impl.Op.type (%Int.as.DivWith.impl.Op.type.754) = import_ref Core//prelude/types/int, loc{{\d+_\d+}}, loaded [symbolic = @Int.as.DivWith.impl.667.%Int.as.DivWith.impl.Op (constants.%Int.as.DivWith.impl.Op.e83)]
 // CHECK:STDOUT:   %DivWith.impl_witness_table.05f = impl_witness_table (%Core.import_ref.ebd, %Core.import_ref.8cb), @Int.as.DivWith.impl.667 [concrete]
@@ -355,8 +353,8 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivWith.type.loc65_12.2: type = facet_type <@DivWith, @DivWith(%T.as_type.loc63_34.1)> [symbolic = %DivWith.type.loc65_12.2 (constants.%DivWith.type.a6d1a6.2)]
 // CHECK:STDOUT:   %require_complete.loc65: <witness> = require_complete_type %DivWith.type.loc65_12.2 [symbolic = %require_complete.loc65 (constants.%require_complete.58f)]
 // CHECK:STDOUT:   %DivWith.assoc_type: type = assoc_entity_type @DivWith, @DivWith(%T.as_type.loc63_34.1) [symbolic = %DivWith.assoc_type (constants.%DivWith.assoc_type.2f635c.2)]
-// CHECK:STDOUT:   %assoc1: @TestGenericOp.%DivWith.assoc_type (%DivWith.assoc_type.2f635c.2) = assoc_entity element1, imports.%Core.import_ref.1e3 [symbolic = %assoc1 (constants.%assoc1.2b9361.2)]
-// CHECK:STDOUT:   %DivWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc63_19.1, @DivWith, @DivWith(%T.as_type.loc63_34.1) [symbolic = %DivWith.lookup_impl_witness (constants.%DivWith.lookup_impl_witness.c58689.2)]
+// CHECK:STDOUT:   %assoc1: @TestGenericOp.%DivWith.assoc_type (%DivWith.assoc_type.2f635c.2) = assoc_entity element1, imports.%Core.Op.484 [symbolic = %assoc1 (constants.%assoc1.2f855c.2)]
+// CHECK:STDOUT:   %DivWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc63_19.1, @DivWith, @DivWith(%T.as_type.loc63_34.1) [symbolic = %DivWith.lookup_impl_witness (constants.%DivWith.lookup_impl_witness.c58)]
 // CHECK:STDOUT:   %DivWith.facet: @TestGenericOp.%DivWith.type.loc65_12.2 (%DivWith.type.a6d1a6.2) = facet_value %T.as_type.loc63_34.1, (%DivWith.lookup_impl_witness) [symbolic = %DivWith.facet (constants.%DivWith.facet.0ed)]
 // CHECK:STDOUT:   %DivWith.WithSelf.Op.type: type = fn_type @DivWith.WithSelf.Op, @DivWith.WithSelf(%T.as_type.loc63_34.1, %DivWith.facet) [symbolic = %DivWith.WithSelf.Op.type (constants.%DivWith.WithSelf.Op.type.b67)]
 // CHECK:STDOUT:   %.loc65_12.2: type = fn_type_with_self_type %DivWith.WithSelf.Op.type, %DivWith.facet [symbolic = %.loc65_12.2 (constants.%.b17)]
@@ -368,9 +366,9 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:     %a.ref: @TestGenericOp.%T.as_type.loc63_34.1 (%T.as_type.38d) = name_ref a, %a
 // CHECK:STDOUT:     %b.ref: @TestGenericOp.%T.as_type.loc63_34.1 (%T.as_type.38d) = name_ref b, %b
 // CHECK:STDOUT:     %DivWith.type.loc65_12.1: type = facet_type <@DivWith, @DivWith(constants.%T.as_type.38d)> [symbolic = %DivWith.type.loc65_12.2 (constants.%DivWith.type.a6d1a6.2)]
-// CHECK:STDOUT:     %.loc65_12.1: @TestGenericOp.%DivWith.assoc_type (%DivWith.assoc_type.2f635c.2) = specific_constant imports.%Core.import_ref.482, @DivWith.WithSelf(constants.%T.as_type.38d, constants.%Self.322) [symbolic = %assoc1 (constants.%assoc1.2b9361.2)]
-// CHECK:STDOUT:     %Op.ref: @TestGenericOp.%DivWith.assoc_type (%DivWith.assoc_type.2f635c.2) = name_ref Op, %.loc65_12.1 [symbolic = %assoc1 (constants.%assoc1.2b9361.2)]
-// CHECK:STDOUT:     %impl.elem1.loc65_12.1: @TestGenericOp.%.loc65_12.2 (%.b17) = impl_witness_access constants.%DivWith.lookup_impl_witness.c58689.2, element1 [symbolic = %impl.elem1.loc65_12.2 (constants.%impl.elem1.52a)]
+// CHECK:STDOUT:     %.loc65_12.1: @TestGenericOp.%DivWith.assoc_type (%DivWith.assoc_type.2f635c.2) = specific_constant imports.%Core.import_ref.482, @DivWith.WithSelf(constants.%T.as_type.38d, constants.%Self.322) [symbolic = %assoc1 (constants.%assoc1.2f855c.2)]
+// CHECK:STDOUT:     %Op.ref: @TestGenericOp.%DivWith.assoc_type (%DivWith.assoc_type.2f635c.2) = name_ref Op, %.loc65_12.1 [symbolic = %assoc1 (constants.%assoc1.2f855c.2)]
+// CHECK:STDOUT:     %impl.elem1.loc65_12.1: @TestGenericOp.%.loc65_12.2 (%.b17) = impl_witness_access constants.%DivWith.lookup_impl_witness.c58, element1 [symbolic = %impl.elem1.loc65_12.2 (constants.%impl.elem1.52a)]
 // CHECK:STDOUT:     %bound_method.loc65_12.1: <bound method> = bound_method %a.ref, %impl.elem1.loc65_12.1
 // CHECK:STDOUT:     %specific_impl_fn.loc65_12.1: <specific function> = specific_impl_function %impl.elem1.loc65_12.1, @DivWith.WithSelf.Op(constants.%T.as_type.38d, constants.%DivWith.facet.0ed) [symbolic = %specific_impl_fn.loc65_12.2 (constants.%specific_impl_fn.42b)]
 // CHECK:STDOUT:     %bound_method.loc65_12.2: <bound method> = bound_method %a.ref, %specific_impl_fn.loc65_12.1
@@ -388,7 +386,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivAssignWith.type.loc71_6.2: type = facet_type <@DivAssignWith, @DivAssignWith(%T.as_type.loc69_45.1)> [symbolic = %DivAssignWith.type.loc71_6.2 (constants.%DivAssignWith.type.695000.2)]
 // CHECK:STDOUT:   %require_complete.loc71: <witness> = require_complete_type %DivAssignWith.type.loc71_6.2 [symbolic = %require_complete.loc71 (constants.%require_complete.c9dbcb.2)]
 // CHECK:STDOUT:   %DivAssignWith.assoc_type: type = assoc_entity_type @DivAssignWith, @DivAssignWith(%T.as_type.loc69_45.1) [symbolic = %DivAssignWith.assoc_type (constants.%DivAssignWith.assoc_type.2526fb.2)]
-// CHECK:STDOUT:   %assoc0: @TestGenericAssign.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.2526fb.2) = assoc_entity element0, imports.%Core.import_ref.26b [symbolic = %assoc0 (constants.%assoc0.777eb3.2)]
+// CHECK:STDOUT:   %assoc0: @TestGenericAssign.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.2526fb.2) = assoc_entity element0, imports.%Core.Op.ef8 [symbolic = %assoc0 (constants.%assoc0.1d4fa8.2)]
 // CHECK:STDOUT:   %DivAssignWith.lookup_impl_witness: <witness> = lookup_impl_witness %T.loc69_23.1, @DivAssignWith, @DivAssignWith(%T.as_type.loc69_45.1) [symbolic = %DivAssignWith.lookup_impl_witness (constants.%DivAssignWith.lookup_impl_witness)]
 // CHECK:STDOUT:   %DivAssignWith.facet: @TestGenericAssign.%DivAssignWith.type.loc71_6.2 (%DivAssignWith.type.695000.2) = facet_value %T.as_type.loc69_45.1, (%DivAssignWith.lookup_impl_witness) [symbolic = %DivAssignWith.facet (constants.%DivAssignWith.facet.430)]
 // CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type: type = fn_type @DivAssignWith.WithSelf.Op, @DivAssignWith.WithSelf(%T.as_type.loc69_45.1, %DivAssignWith.facet) [symbolic = %DivAssignWith.WithSelf.Op.type (constants.%DivAssignWith.WithSelf.Op.type.fb4)]
@@ -402,8 +400,8 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:     %.loc71_3: ref @TestGenericAssign.%T.as_type.loc69_45.1 (%T.as_type.635) = deref %a.ref
 // CHECK:STDOUT:     %b.ref: @TestGenericAssign.%T.as_type.loc69_45.1 (%T.as_type.635) = name_ref b, %b
 // CHECK:STDOUT:     %DivAssignWith.type.loc71_6.1: type = facet_type <@DivAssignWith, @DivAssignWith(constants.%T.as_type.635)> [symbolic = %DivAssignWith.type.loc71_6.2 (constants.%DivAssignWith.type.695000.2)]
-// CHECK:STDOUT:     %.loc71_6.1: @TestGenericAssign.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.2526fb.2) = specific_constant imports.%Core.import_ref.96e, @DivAssignWith.WithSelf(constants.%T.as_type.635, constants.%Self.205) [symbolic = %assoc0 (constants.%assoc0.777eb3.2)]
-// CHECK:STDOUT:     %Op.ref: @TestGenericAssign.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.2526fb.2) = name_ref Op, %.loc71_6.1 [symbolic = %assoc0 (constants.%assoc0.777eb3.2)]
+// CHECK:STDOUT:     %.loc71_6.1: @TestGenericAssign.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.2526fb.2) = specific_constant imports.%Core.import_ref.96e, @DivAssignWith.WithSelf(constants.%T.as_type.635, constants.%Self.205) [symbolic = %assoc0 (constants.%assoc0.1d4fa8.2)]
+// CHECK:STDOUT:     %Op.ref: @TestGenericAssign.%DivAssignWith.assoc_type (%DivAssignWith.assoc_type.2526fb.2) = name_ref Op, %.loc71_6.1 [symbolic = %assoc0 (constants.%assoc0.1d4fa8.2)]
 // CHECK:STDOUT:     %impl.elem0.loc71_6.1: @TestGenericAssign.%.loc71_6.2 (%.5fc) = impl_witness_access constants.%DivAssignWith.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc71_6.2 (constants.%impl.elem0.878)]
 // CHECK:STDOUT:     %bound_method.loc71_6.1: <bound method> = bound_method %.loc71_3, %impl.elem0.loc71_6.1
 // CHECK:STDOUT:     %specific_impl_fn.loc71_6.1: <specific function> = specific_impl_function %impl.elem0.loc71_6.1, @DivAssignWith.WithSelf.Op(constants.%T.as_type.635, constants.%DivAssignWith.facet.430) [symbolic = %specific_impl_fn.loc71_6.2 (constants.%specific_impl_fn.0da)]
@@ -458,7 +456,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivWith.type.loc65_12.2 => constants.%DivWith.type.24f
 // CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.33d
 // CHECK:STDOUT:   %DivWith.assoc_type => constants.%DivWith.assoc_type.64f
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.e83
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.f78
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%DivWith.impl_witness.260
 // CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.8fa
 // CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.763
@@ -485,7 +483,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivAssignWith.type.loc71_6.2 => constants.%DivAssignWith.type.823
 // CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.a99
 // CHECK:STDOUT:   %DivAssignWith.assoc_type => constants.%DivAssignWith.assoc_type.3a7
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.a9c
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.721
 // CHECK:STDOUT:   %DivAssignWith.lookup_impl_witness => constants.%DivAssignWith.impl_witness.3c9
 // CHECK:STDOUT:   %DivAssignWith.facet => constants.%DivAssignWith.facet.e56
 // CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type => constants.%DivAssignWith.WithSelf.Op.type.ff9
@@ -512,7 +510,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivWith.type.loc65_12.2 => constants.%DivWith.type.1d0
 // CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.375
 // CHECK:STDOUT:   %DivWith.assoc_type => constants.%DivWith.assoc_type.3ec
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.cf7
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.4f4
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%DivWith.impl_witness.db9
 // CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.98c
 // CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.d6c
@@ -539,7 +537,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivAssignWith.type.loc71_6.2 => constants.%DivAssignWith.type.b08
 // CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.477
 // CHECK:STDOUT:   %DivAssignWith.assoc_type => constants.%DivAssignWith.assoc_type.4e8b
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.f87
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.604
 // CHECK:STDOUT:   %DivAssignWith.lookup_impl_witness => constants.%DivAssignWith.impl_witness.702
 // CHECK:STDOUT:   %DivAssignWith.facet => constants.%DivAssignWith.facet.5ef
 // CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type => constants.%DivAssignWith.WithSelf.Op.type.e18
@@ -566,7 +564,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivWith.type.loc65_12.2 => constants.%DivWith.type.6ce
 // CHECK:STDOUT:   %require_complete.loc65 => constants.%complete_type.478
 // CHECK:STDOUT:   %DivWith.assoc_type => constants.%DivWith.assoc_type.75d
-// CHECK:STDOUT:   %assoc1 => constants.%assoc1.dac
+// CHECK:STDOUT:   %assoc1 => constants.%assoc1.49f
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%DivWith.impl_witness.b68
 // CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.77b
 // CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.011
@@ -593,7 +591,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivAssignWith.type.loc71_6.2 => constants.%DivAssignWith.type.d5c
 // CHECK:STDOUT:   %require_complete.loc71 => constants.%complete_type.892
 // CHECK:STDOUT:   %DivAssignWith.assoc_type => constants.%DivAssignWith.assoc_type.4b8
-// CHECK:STDOUT:   %assoc0 => constants.%assoc0.aa3
+// CHECK:STDOUT:   %assoc0 => constants.%assoc0.2b8
 // CHECK:STDOUT:   %DivAssignWith.lookup_impl_witness => constants.%DivAssignWith.impl_witness.2b0
 // CHECK:STDOUT:   %DivAssignWith.facet => constants.%DivAssignWith.facet.49f
 // CHECK:STDOUT:   %DivAssignWith.WithSelf.Op.type => constants.%DivAssignWith.WithSelf.Op.type.c5b

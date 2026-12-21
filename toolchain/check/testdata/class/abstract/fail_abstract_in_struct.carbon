@@ -174,7 +174,7 @@ var v5: {.m: Abstract};
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @Contains {
-// CHECK:STDOUT:   %field_decl: <error> = field_decl a, element0, %struct_type.m1 in [concrete] {
+// CHECK:STDOUT:   %field_decl: <error> = field_decl a, element0, %struct_type.m1 [concrete] in {
 // CHECK:STDOUT:     %Abstract1.ref: type = name_ref Abstract1, file.%Abstract1.decl [concrete = constants.%Abstract1]
 // CHECK:STDOUT:     %struct_type.m1: type = struct_type {.m1: %Abstract1} [concrete = constants.%struct_type.m1.868]
 // CHECK:STDOUT:   }

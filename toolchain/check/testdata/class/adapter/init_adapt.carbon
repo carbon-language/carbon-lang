@@ -234,10 +234,10 @@ var e: C = MakeAdaptC();
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {
-// CHECK:STDOUT:   %field_decl.loc5: %C.elem = field_decl a, element0, %i32.loc5 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc5: %C.elem = field_decl a, element0, %i32.loc5 [concrete] in {
 // CHECK:STDOUT:     %i32.loc5: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc6: %C.elem = field_decl b, element1, %i32.loc6 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc6: %C.elem = field_decl b, element1, %i32.loc6 [concrete] in {
 // CHECK:STDOUT:     %i32.loc6: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.a.b.250 [concrete = constants.%complete_type.eb8]
@@ -457,10 +457,10 @@ var e: C = MakeAdaptC();
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: class @C {
-// CHECK:STDOUT:   %field_decl.loc5: %C.elem = field_decl a, element0, %i32.loc5 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc5: %C.elem = field_decl a, element0, %i32.loc5 [concrete] in {
 // CHECK:STDOUT:     %i32.loc5: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc6: %C.elem = field_decl b, element1, %i32.loc6 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc6: %C.elem = field_decl b, element1, %i32.loc6 [concrete] in {
 // CHECK:STDOUT:     %i32.loc6: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %complete_type: <witness> = complete_type_witness constants.%struct_type.a.b.250 [concrete = constants.%complete_type.eb8]

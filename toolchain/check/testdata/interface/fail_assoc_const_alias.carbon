@@ -94,11 +94,11 @@ interface C {
 // CHECK:STDOUT:   %Self.as_type: type = facet_access_type %Self.226 [symbolic]
 // CHECK:STDOUT:   %I2.lookup_impl_witness: <witness> = lookup_impl_witness %Self.226, @I2 [symbolic]
 // CHECK:STDOUT:   %I2.facet.7e3: %I2.type = facet_value %Self.as_type, (%I2.lookup_impl_witness) [symbolic]
-// CHECK:STDOUT:   %impl.elem0.a83: type = impl_witness_access %I2.lookup_impl_witness, element0 [symbolic]
-// CHECK:STDOUT:   %.09e: Core.Form = init_form %impl.elem0.a83 [symbolic]
-// CHECK:STDOUT:   %pattern_type.9da: type = pattern_type %impl.elem0.a83 [symbolic]
+// CHECK:STDOUT:   %impl.elem0: type = impl_witness_access %I2.lookup_impl_witness, element0 [symbolic]
+// CHECK:STDOUT:   %.09e: Core.Form = init_form %impl.elem0 [symbolic]
+// CHECK:STDOUT:   %pattern_type.9da: type = pattern_type %impl.elem0 [symbolic]
 // CHECK:STDOUT:   %return.param_patt: %pattern_type.9da = out_param_pattern [symbolic]
-// CHECK:STDOUT:   %return.patt: %pattern_type.9da = return_slot_pattern %return.param_patt, %impl.elem0.a83 [symbolic]
+// CHECK:STDOUT:   %return.patt: %pattern_type.9da = return_slot_pattern %return.param_patt, %impl.elem0 [symbolic]
 // CHECK:STDOUT:   %J2.WithSelf.F2.type: type = fn_type @J2.WithSelf.F2, @J2.WithSelf(%Self.226) [symbolic]
 // CHECK:STDOUT:   %J2.WithSelf.F2: %J2.WithSelf.F2.type = struct_value () [symbolic]
 // CHECK:STDOUT:   %J2.assoc_type: type = assoc_entity_type @J2 [concrete]
@@ -124,11 +124,11 @@ interface C {
 // CHECK:STDOUT:     %Self.as_type.loc14_14.2: type = facet_access_type @J2.%Self [symbolic = %Self.as_type.loc14_14.1 (constants.%Self.as_type)]
 // CHECK:STDOUT:     %I2.facet.loc14_14.2: %I2.type = facet_value %Self.as_type.loc14_14.2, (constants.%I2.lookup_impl_witness) [symbolic = %I2.facet.loc14_14.1 (constants.%I2.facet.7e3)]
 // CHECK:STDOUT:     %.loc14_14.2: %I2.type = converted @J2.%Self, %I2.facet.loc14_14.2 [symbolic = %I2.facet.loc14_14.1 (constants.%I2.facet.7e3)]
-// CHECK:STDOUT:     %impl.elem0.loc14_14.2: type = impl_witness_access constants.%I2.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc14_14.1 (constants.%impl.elem0.a83)]
-// CHECK:STDOUT:     %U2.ref: type = name_ref U2, %impl.elem0.loc14_14.2 [symbolic = %impl.elem0.loc14_14.1 (constants.%impl.elem0.a83)]
+// CHECK:STDOUT:     %impl.elem0.loc14_14.2: type = impl_witness_access constants.%I2.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc14_14.1 (constants.%impl.elem0)]
+// CHECK:STDOUT:     %U2.ref: type = name_ref U2, %impl.elem0.loc14_14.2 [symbolic = %impl.elem0.loc14_14.1 (constants.%impl.elem0)]
 // CHECK:STDOUT:     %.loc14_14.3: Core.Form = init_form %U2.ref [symbolic = %.loc14_14.1 (constants.%.09e)]
-// CHECK:STDOUT:     %return.param: ref @J2.WithSelf.F2.%impl.elem0.loc14_14.1 (%impl.elem0.a83) = out_param call_param0
-// CHECK:STDOUT:     %return: ref @J2.WithSelf.F2.%impl.elem0.loc14_14.1 (%impl.elem0.a83) = return_slot %return.param
+// CHECK:STDOUT:     %return.param: ref @J2.WithSelf.F2.%impl.elem0.loc14_14.1 (%impl.elem0) = out_param call_param0
+// CHECK:STDOUT:     %return: ref @J2.WithSelf.F2.%impl.elem0.loc14_14.1 (%impl.elem0) = return_slot %return.param
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %assoc0: %J2.assoc_type = assoc_entity element0, %J2.WithSelf.F2.decl [concrete = constants.%assoc0.c44]
 // CHECK:STDOUT:
@@ -148,13 +148,13 @@ interface C {
 // CHECK:STDOUT:   %Self.as_type.loc14_14.1: type = facet_access_type %Self [symbolic = %Self.as_type.loc14_14.1 (constants.%Self.as_type)]
 // CHECK:STDOUT:   %I2.lookup_impl_witness: <witness> = lookup_impl_witness %Self, @I2 [symbolic = %I2.lookup_impl_witness (constants.%I2.lookup_impl_witness)]
 // CHECK:STDOUT:   %I2.facet.loc14_14.1: %I2.type = facet_value %Self.as_type.loc14_14.1, (%I2.lookup_impl_witness) [symbolic = %I2.facet.loc14_14.1 (constants.%I2.facet.7e3)]
-// CHECK:STDOUT:   %impl.elem0.loc14_14.1: type = impl_witness_access %I2.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc14_14.1 (constants.%impl.elem0.a83)]
+// CHECK:STDOUT:   %impl.elem0.loc14_14.1: type = impl_witness_access %I2.lookup_impl_witness, element0 [symbolic = %impl.elem0.loc14_14.1 (constants.%impl.elem0)]
 // CHECK:STDOUT:   %.loc14_14.1: Core.Form = init_form %impl.elem0.loc14_14.1 [symbolic = %.loc14_14.1 (constants.%.09e)]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %impl.elem0.loc14_14.1 [symbolic = %pattern_type (constants.%pattern_type.9da)]
 // CHECK:STDOUT:   %return.param_patt.loc14_14.2: @J2.WithSelf.F2.%pattern_type (%pattern_type.9da) = out_param_pattern [symbolic = %return.param_patt.loc14_14.2 (constants.%return.param_patt)]
 // CHECK:STDOUT:   %return.patt.loc14_11.2: @J2.WithSelf.F2.%pattern_type (%pattern_type.9da) = return_slot_pattern %return.param_patt.loc14_14.2, %impl.elem0.loc14_14.1 [symbolic = %return.patt.loc14_11.2 (constants.%return.patt)]
 // CHECK:STDOUT:
-// CHECK:STDOUT:   fn() -> out %return.param: @J2.WithSelf.F2.%impl.elem0.loc14_14.1 (%impl.elem0.a83);
+// CHECK:STDOUT:   fn() -> out %return.param: @J2.WithSelf.F2.%impl.elem0.loc14_14.1 (%impl.elem0);
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: specific @J2.WithSelf(constants.%Self.226) {}
@@ -164,7 +164,7 @@ interface C {
 // CHECK:STDOUT:   %Self.as_type.loc14_14.1 => constants.%Self.as_type
 // CHECK:STDOUT:   %I2.lookup_impl_witness => constants.%I2.lookup_impl_witness
 // CHECK:STDOUT:   %I2.facet.loc14_14.1 => constants.%I2.facet.7e3
-// CHECK:STDOUT:   %impl.elem0.loc14_14.1 => constants.%impl.elem0.a83
+// CHECK:STDOUT:   %impl.elem0.loc14_14.1 => constants.%impl.elem0
 // CHECK:STDOUT:   %.loc14_14.1 => constants.%.09e
 // CHECK:STDOUT:   %pattern_type => constants.%pattern_type.9da
 // CHECK:STDOUT:   %return.param_patt.loc14_14.2 => constants.%return.param_patt

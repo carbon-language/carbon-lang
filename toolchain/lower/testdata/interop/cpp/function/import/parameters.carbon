@@ -351,9 +351,9 @@ fn PassValueExpr(y: Cpp.Y) {
 // CHECK:STDOUT:   %1 = load ptr, ptr %.addr, align 8, !tbaa !124
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp, ptr align 4 %1, i64 12, i1 false), !tbaa.struct !126
 // CHECK:STDOUT:   call void @llvm.memcpy.p0.p0.i64(ptr align 4 %agg.tmp.coerce, ptr align 4 %agg.tmp, i64 12, i1 false)
-// CHECK:STDOUT:   %2 = getelementptr inbounds nuw { i64, i32 }, ptr %agg.tmp.coerce, i32 0, i32 0
+// CHECK:STDOUT:   %2 = getelementptr inbounds nuw i8, ptr %agg.tmp.coerce, i64 0
 // CHECK:STDOUT:   %3 = load i64, ptr %2, align 4
-// CHECK:STDOUT:   %4 = getelementptr inbounds nuw { i64, i32 }, ptr %agg.tmp.coerce, i32 0, i32 1
+// CHECK:STDOUT:   %4 = getelementptr inbounds nuw i8, ptr %agg.tmp.coerce, i64 8
 // CHECK:STDOUT:   %5 = load i32, ptr %4, align 4
 // CHECK:STDOUT:   call void @_Z11pass_struct1X(i64 %3, i32 %5)
 // CHECK:STDOUT:   ret void
