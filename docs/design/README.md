@@ -2105,12 +2105,11 @@ Apart from assignment and destruction, the only operations available in
 [strict Carbon](safety/README.md#safety-modes) on an object that might be
 unformed are those provided by the type `Core.MaybeUnformed(T)`, unless the use
 is explicitly marked with `unsafe as` (permissive Carbon additionally permits
-direct formed uses of a maybe-unformed -- not definitely unformed -- place whose
-type statically implements `Core.IsUnformed` under an implicit fail-stop
-run-time check, and allows passing unformed or maybe-unformed objects to
-non-`const` C++ `T&` or `T*` parameters without `unsafe as` or a prior check,
-relaxing subsequent formed-use diagnostics for types without `Core.IsUnformed`;
-other formed uses still require `unsafe as`).
+direct formed uses of a maybe-unformed -- not definitely unformed -- place
+without `unsafe as` for all types, inserting an implicit local fail-stop check
+when the type statically implements `Core.IsUnformed` and otherwise relying on
+defensive hardening, and allows passing unformed or maybe-unformed objects to
+non-`const` C++ `T&` or `T*` parameters without `unsafe as` or a prior check).
 
 > References:
 >

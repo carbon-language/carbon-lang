@@ -368,12 +368,20 @@ private interface SubobjectDestroy {
 }
 ```
 
-`SubobjectDestroy.Op` behaves uniformly for all types:
+`SubobjectDestroy.Op` behaves uniformly for all types other than
+[`Core.MaybeUnformed(T)`](#using-an-object-that-might-be-unformed):
 
-1.  Remove qualifiers from the `Self` type.
+1.  Remove `const` and `partial` qualifiers from the `Self` type (never
+    `Core.MaybeUnformed`).
 2.  Calls `Core.StaticDestroy` on each subobject of `self`. The toolchain adds
     the `partial` qualifier to `.base` before calling `StaticDestroy`. Fields
     and bases are destroyed in the reverse order of their construction order.
+
+For `Core.MaybeUnformed(T)`, `SubobjectDestroy.Op` is a no-op; its
+`Core.Destroy.Op` performs complete-object destruction according to the
+[_maybe unformed_ destruction rule](#detecting-an-unformed-state) so
+`Core.StaticDestroy` never destroys uninitialized subobjects of an unformed
+object.
 
 > [!NOTE]
 `SubobjectDestroy.Op` destroys subobjects in the same order as C++ destruction
@@ -1205,9 +1213,9 @@ cannot expose an unformed value as formed in safe code.
 For composite types that do not customize `Core.UnformedInit` -- tuples,
 structs, arrays, and `final`, non-vtable
 [nominal data classes](/docs/design/classes.md#nominal-data-classes)
-(`impl as Core.Data {}` with all-public fields and no custom `destroy`) -- an
-unformed state is synthesized member-wise by the compiler when all members
-implement `Core.UnformedInit` without requiring `unsafe impl`:
+(`impl as Core.Data {}` with all-public fields and no custom `Core.Destroy`
+implementation) -- an unformed state is synthesized member-wise by the compiler
+when all members implement `Core.UnformedInit` without requiring `unsafe impl`:
 
 -   Empty structs `{}`, empty tuples `()`, and zero-length arrays `array(T, 0)`
     always synthesize `Core.UnformedNoop` (and `Core.AssignUnformedWith`).
@@ -1233,10 +1241,11 @@ implement `Core.UnformedInit` without requiring `unsafe impl`:
     access to each member.
 
 Safe adapters (`adapt T;` or `extend adapt T;`) that are `final`, have no
-vtable, and declare no custom `destroy` inherit `T`'s exact unformed and
-hardened state automatically and cannot define a conflicting custom unformed
-state; safe adapters with a custom `destroy` do not inherit `T`'s unformed
-state, and customizing unformed state on an adapter requires `unsafe adapt T;`.
+vtable, and declare no custom `Core.Destroy` implementation inherit `T`'s exact
+unformed and hardened state automatically and cannot define a conflicting custom
+unformed state; safe adapters with a custom `Core.Destroy` implementation do not
+inherit `T`'s unformed state, and customizing unformed state on an adapter
+requires `unsafe adapt T;`.
 Custom implementations of the unformed-state interfaces are restricted initially
 to `final` classes without a vtable (`base`, `abstract`, and vtable-bearing
 classes are disallowed).
@@ -1278,8 +1287,9 @@ statically for parameterized types):
     `Core.IsUnformed`, excluding member-wise synthesized composites that contain
     non-trivial `Core.IsUnformed` members), or has a trivial destructor (with
     `StructT = {}` and `Value = {}`, `Self` must have a trivial destructor with
-    no custom `destroy` body, leaving all fields uninitialized). Uniform
-    assignment on unformed and maybe-unformed targets is provided through
+    no custom `Core.Destroy` implementation, leaving all fields uninitialized).
+    Uniform assignment on unformed and maybe-unformed targets is provided
+    through
     [`Core.AssignUnformedWith`](/docs/design/assignment.md#simple-assignment-semantics).
 
 Implementations of all six unformed-state interfaces (`Core.UnformedInit`,
@@ -1559,11 +1569,12 @@ When `T` is a generic parameter, unconstrained `T: type` is rejected, whereas
 `Core.Default`) or only to `Core.DefaultOrUnformed`, static flow checking uses
 the _maybe unformed_ or static-only _uninitialized_ start state -- where _maybe
 unformed_ rejects direct formed uses until initialized (by assignment or an
-initialization effect) in strict Carbon even when `T: Core.IsUnformed`, and in
-permissive Carbon unless `T impls Core.IsUnformed` holds statically (absent
-`unsafe as T` or a permissive C++ migration relaxation), while _uninitialized_
-rejects direct formed uses in both modes (absent `unsafe as T`) until assigned
-and cannot convert to `Core.MaybeUnformed(T)` -- and requires
+initialization effect) in strict Carbon even when `T: Core.IsUnformed` (absent
+`unsafe as T`), while permissive Carbon permits them without `unsafe as T`
+(guarded by an implicit fail-stop check when `T impls Core.IsUnformed` holds
+statically, and otherwise unchecked with defensive hardening), and
+_uninitialized_ rejects direct formed uses in both modes (absent `unsafe as T`)
+until assigned and cannot convert to `Core.MaybeUnformed(T)` -- and requires
 `T impls Core.AssignToUnformedWith(U)` (for `T: Core.UnformedInit`) or
 `T impls Core.AssignDefaultOrUnformedWith(U)` (strictly when `x` is in the
 static-only _uninitialized_ state) for assignment before `x` is known to be
@@ -1665,21 +1676,20 @@ var;` cannot be bypassed directly with `unsafe as T`):
     itself within the current function (including reads such as `Use(self.f)`,
     `ref T` arguments, `&x`, and `return var;`, as opposed to implicitly letting
     a temporarily unformed `T` field become observable on return or through a
-    call with transitive access to its enclosing object) is permitted and
-    guarded by an implicit local fail-stop `Core.IsUnformed` check when
-    `T impls Core.IsUnformed` holds statically (unless bypassed with
-    `unsafe as T` or passed to a non-`const` C++ `T&` or `T*` parameter, which
-    skips the check beforehand). This leaves the place _maybe unformed_ (whether
-    a passing check promotes the flow state is left to the memory safety
-    proposal; optimizers may elide redundant checks when no intervening
-    operation can modify the place, including through an alias). When
-    `T impls Core.IsUnformed` does not hold statically, direct formed uses still
-    require `unsafe as T` except where permissive-mode C++ migration rules relax
-    the diagnostic (such as passing to or using after a permissive non-`const`
-    C++ `T&`/`T*` call, as a diagnostic-only refinement preserved only when
-    every incoming path leaves the place _definitely initialized_ or passes it
-    to such a call with no subsequent non-C++ demotion; broader permissive-mode
-    relaxations are left to future safety proposals).
+    call with transitive access to its enclosing object) is permitted without
+    `unsafe as T` for all types. When `T impls Core.IsUnformed` holds
+    statically, the use is guarded by an implicit local fail-stop
+    `Core.IsUnformed` check (unless that use is bypassed with `unsafe as T` or
+    passed to a non-`const` C++ `T&` or `T*` parameter, which skips the check
+    beforehand). A passing implicit check does not refine or promote the flow
+    state; the place remains _maybe unformed_. Because `Core.IsUnformed` is pure
+    and the check is local to the function, it is kept in permissive Carbon for
+    its optimizability, and optimizers may elide redundant checks when no
+    intervening operation can modify the place (including through an alias).
+    When `T impls Core.IsUnformed` does not hold statically (including
+    member-wise composites without whole-object `Core.IsUnformed`), the use is
+    unchecked and relies on defensive hardening at the unformed initialization
+    sites that can reach it.
 -   While _definitely unformed_ or _maybe unformed_, the place may be assigned
     to (when `T impls Core.AssignToUnformedWith(U)`), destroyed, or converted to
     `Core.MaybeUnformed(T)` by way of the built-in reference conversion (a

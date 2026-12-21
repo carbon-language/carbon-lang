@@ -730,21 +730,21 @@ Implementing an `unsafe interface` requires writing `unsafe impl` (matching
 across forward declarations and redeclarations). As a declaration modifier,
 `unsafe` is placed last, immediately before the introducer keyword -- after
 access, `extern`, `extend`, declaration-kind, `static`, and evaluation modifiers
-(for example, `extend unsafe impl`, `final unsafe impl`,
-`extend final unsafe impl`, `private extern unsafe interface`, and
-`private unsafe adapt`). Conversely, writing `unsafe impl` to implement a safe
-interface is an error, and a safe `interface` cannot `extend impl` an
-`unsafe interface` (since doing so would allow implementing the
-`unsafe interface` without writing `unsafe impl`). Constraining a generic
-parameter with an `unsafe interface` or calling its safe member functions does
-not require `unsafe`, because the safety obligation is discharged at the
-`unsafe impl`. By contrast, a safe `interface` may declare an `unsafe` member
-function (such as `Core.UnsafeAs.Convert`, which cannot be named or called
-directly outside `unsafe as` and `extend unsafe impl` until `unsafe` functions
-are introduced), in which case implementing the interface is safe and calling
-that member function requires `unsafe` (including when [incorporating an existing `impl`](#incorporating-an-existing-impl) with
-`extend unsafe impl as ...;` inside an `impl` body, as distinct from class-scope
-`extend unsafe impl as UnsafeIface { ... }`).
+(for example, `extend unsafe impl`, `final unsafe impl`, `extend final unsafe
+impl`, `private extern unsafe interface`, and `private unsafe adapt`).
+Conversely, writing `unsafe impl` to implement a safe interface is an error, and
+a safe `interface` cannot `extend impl` an `unsafe interface` (since doing so
+would allow implementing the `unsafe interface` without writing `unsafe impl`).
+Constraining a generic parameter with an `unsafe interface` or calling its safe
+member functions does not require `unsafe`, because the safety obligation is
+discharged at the `unsafe impl`. By contrast, a safe `interface` may declare an
+`unsafe` member function (such as `Core.UnsafeAs.Convert`, which cannot be named
+or called directly outside `unsafe as` and `extend unsafe impl` until `unsafe`
+functions are introduced), in which case implementing the interface is safe and
+calling that member function requires `unsafe` (including when
+[incorporating an existing `impl`](#incorporating-an-existing-impl) with `extend
+unsafe impl as ...;` inside an `impl` body, as distinct from class-scope `extend
+unsafe impl as UnsafeIface { ... }`).
 
 > **Alternatives considered:**
 >

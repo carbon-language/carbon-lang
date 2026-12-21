@@ -676,7 +676,7 @@ valid.
 
 A data class has an [unformed state](/docs/design/values.md#unformed-state) if
 all its members do and, for a nominal data class, it is `final`, has no vtable,
-and declares no custom `destroy`.
+and declares no custom `Core.Destroy` implementation.
 
 Destruction is performed field-wise in reverse order.
 
@@ -1893,11 +1893,12 @@ by
 [incorporating its `UnsafeAs` implementation](/docs/design/generics/details.md#incorporating-an-existing-impl)
 with `extend unsafe impl`, marking a conversion safe in one direction or under a
 specific condition. While a normal adapter (`adapt T;` or `extend adapt T;`)
-that is `final`, has no vtable, and declares no custom `destroy` inherits `T`'s
-exact [unformed state](/docs/design/values.md#unformed-state) and cannot
-customize it differently from `T`, a safe adapter with a custom `destroy` does
-not inherit `T`'s unformed state, and an unsafe adapter does not automatically
-inherit `T`'s unformed state and may define its own.
+that is `final`, has no vtable, and declares no custom `Core.Destroy`
+implementation inherits `T`'s exact
+[unformed state](/docs/design/values.md#unformed-state) and cannot customize it
+differently from `T`, a safe adapter with a custom `Core.Destroy` implementation
+does not inherit `T`'s unformed state, and an unsafe adapter does not
+automatically inherit `T`'s unformed state and may define its own.
 
 > **Future work:** Once pending proposal
 > [#5389: Generic across extended types](https://github.com/carbon-language/carbon-lang/pull/5389)

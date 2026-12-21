@@ -119,7 +119,12 @@ _Permissive Carbon_ is a mode optimized for interop with C++ and automated
 migration from C++. In this mode, some unsafe code does not require an `unsafe`
 keyword: specific aspects of C++ interop or pervasive patterns that occur when
 migrating from C++. However, not _all_ unsafe code omits the keyword; the
-permissive mode is designed to be minimal in the unsafe code allowed.
+permissive mode is designed to be minimal in the unsafe code allowed. For C++
+migration, permissive Carbon may also relax a strict-mode compile-time error
+into a memory-safe [fail-stop] run-time check rather than an unchecked omitted
+`unsafe` (for example, guarding direct formed uses of a maybe-unformed place
+whose type statically implements `Core.IsUnformed`; see
+[Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed)).
 
 Modes can be configured on an individual file as part of the package
 declaration, or on a function body as part of the function definition. More
@@ -335,17 +340,18 @@ A binding's type indicates whether it can be in an unformed state, restricting
 potentially unformed objects to operations valid in that state:
 
 -   Local variables have implicit flow-sensitive state tracked by the compiler,
-    marking whether each variable is initialized, uninitialized, or maybe
-    unformed.
+    marking whether each variable is definitely initialized, definitely
+    unformed, or maybe unformed (plus a static-only uninitialized state for
+    `Core.DefaultOrUnformed`-only generics).
 -   Objects of types with no unformed state must always be initialized, though
     they may be default initialized for types that support that.
 -   A function's parameter types indicate which parameters may be unformed;
     other parameters must be initialized by the caller.
 -   Fields of a formed object must never be observed in an unformed state unless
-    declared with a maybe-unformed wrapper type (similar to Rust's
-    `MaybeUninit`), or transitorily in the body of a function whose
-    flow-sensitive tracking knows the field is unformed and restores it before
-    exposing the object.
+    declared with `Core.MaybeUnformed(T)` (constrained to types with an unformed
+    state, unlike Rust's `MaybeUninit`), or transitorily in the body of a
+    function whose flow-sensitive tracking knows the field is unformed and
+    restores it before exposing the object.
 
 Safety effects on function signatures mark functions that definitely initialize
 an object or that may leave an object in an unformed state (such as by moving

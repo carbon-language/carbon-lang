@@ -198,9 +198,9 @@ Carbon rejects a bare `UseSomeValue(x)` and requires an explicit
 `unsafe as SomeType` -- with future work to support a safe, explicit fail-stop
 assertion querying `Core.IsUnformed` that updates `x`'s flow state to
 initialized when `SomeType` has a detectable invalid unformed state -- while
-permissive Carbon guards `Core.IsUnformed` types with an implicit local
-fail-stop check and still requires `unsafe as SomeType` for types without
-`Core.IsUnformed`.
+permissive Carbon allows `UseSomeValue(x)` without `unsafe as`, guarding it with
+an implicit local fail-stop check when `SomeType` statically implements
+`Core.IsUnformed` and otherwise relying on defensive hardening.
 
 The idea is to leverage either of two flexibilities that frequently are
 available in the design of a type, and expose those to the language so that it
@@ -256,11 +256,13 @@ is an owning pointer type similar to C++'s `std::unique_ptr`:
 class Box(T: type) {
   var ptr: T*;
 
-  // Per #6161, user-defined destruction logic runs before member destruction
-  // (spelled `fn destroy` in the design docs and `Core.Destructor` in #7362).
-  fn destroy(ref self) {
-    // Note: we don't want to do this if `self` is unformed.
-    SomeDeallocationFunction(self.ptr);
+  // Per #6161 and #7362, user-defined `Core.Destroy.Op` runs before
+  // `Core.SubobjectDestroy.Op` destroys members.
+  impl as Core.Destroy {
+    fn Op(ref self: partial Self) {
+      // Note: we don't want to do this if `self` is unformed.
+      SomeDeallocationFunction(self.ptr);
+    }
   }
 }
 ```
@@ -309,22 +311,19 @@ formed use in three cases:
 3.  **Permissive Carbon for _maybe unformed_**: In
     [permissive Carbon](/docs/design/safety/README.md#safety-modes), a direct
     formed use of a _maybe unformed_ place itself (as opposed to letting a
-    temporarily unformed `T` field escape) is permitted and guarded by an
-    implicit local fail-stop `Core.IsUnformed` check when
-    `T impls Core.IsUnformed` holds statically (unless bypassed with
-    `unsafe as T` or passed to a non-`const` C++ `T&` or `T*`
-    [parameter](#passing-unformed-objects-into-c-code), which takes the implicit
-    escape without trapping beforehand). Unlike an omitted `unsafe` keyword on
-    an unchecked operation, this relaxes the strict-mode error into a
-    memory-safe fail-stop check for C++ migration (whereas `x unsafe as T` in
-    strict Carbon skips the check; a safe checked equivalent awaits the future
-    explicit assertion).
-    When `T impls Core.IsUnformed` does not hold statically, using it as formed
-    still requires an explicit `unsafe as T` except where permissive-mode
-    migration rules relax the diagnostic (such as passing to or using after
-    [non-`const` C++ `T&`/`T*` calls](#passing-unformed-objects-into-c-code);
-    any broader permissive-mode relaxations are left to Carbon's safety
-    proposals).
+    temporarily unformed `T` field escape) is permitted without `unsafe as T`
+    for all types, avoiding a type-dependent `Core.IsUnformed` cliff during C++
+    migration. When `T impls Core.IsUnformed` holds statically, the use is
+    guarded by an implicit local fail-stop `Core.IsUnformed` check (unless that
+    use is bypassed with `unsafe as T` or passed to a non-`const` C++ `T&` or
+    `T*` [parameter](#passing-unformed-objects-into-c-code), which skips the
+    check beforehand); a passing implicit check does not refine the flow state,
+    and is retained in permissive mode because being pure and local to the
+    function makes it optimizer-friendly and expected to be cheap in practice.
+    When `T impls Core.IsUnformed` does not hold statically, the use is
+    unchecked and relies on defensive hardening below (whereas in strict Carbon,
+    `x unsafe as T` is required and skips any check; a safe checked equivalent
+    awaits the future explicit assertion).
 
 In either safety mode, whenever an unformed, maybe-unformed, or static-only
 _uninitialized_ place can reach an explicit `unsafe as T` or a permissive-mode
@@ -560,10 +559,11 @@ Thus safe adapters are largely syntactic sugar around unsafe adapters (adding
 `CompatibleWith` and unformed-state inheritance). Because a safe adapter
 (`adapt T;` or `extend adapt T;`) shares the exact same valid value set as `T`,
 it inherits `T`'s exact unformed and hardened state automatically **when it
-declares no custom `destroy`** (and is `final` with no vtable), and cannot
-define a conflicting custom unformed state. A safe adapter that declares a
-custom `destroy` does not inherit `T`'s unformed state (since `T`'s no-op
-destruction guarantee does not extend to the new destructor); customizing
+declares no custom `Core.Destroy` implementation** (and is `final` with no
+vtable), and cannot define a conflicting custom unformed state. A safe adapter
+that declares a custom `Core.Destroy` implementation does not inherit `T`'s
+unformed state (since `T`'s no-op destruction guarantee does not extend to the
+new destructor); customizing
 unformed or hardened state differently from `T` requires `unsafe adapt T;`
 (which does not automatically inherit `T`'s unformed state).
 
@@ -923,9 +923,13 @@ Core.Destroy`, `T: Core.UnformedInit & Core.Destroy`, and
     `Core.Default` (so _definitely unformed_ always means genuinely unformed at
     run time, while direct formed uses before initialization -- by assignment
     or, for `T: Core.UnformedInit`, an initialization effect -- remain
-    compile-time errors in strict Carbon even when `T: Core.IsUnformed`, and in
-    permissive Carbon whenever `T impls Core.IsUnformed` does not hold
-    statically). Assigning `x = rhs;` before `x` is known to be formed requires
+    compile-time errors in strict Carbon even when `T: Core.IsUnformed`, and for
+    static-only _uninitialized_ in permissive Carbon as well; in permissive
+    Carbon, a _maybe unformed_ symbolic `T: Core.UnformedInit` local follows the
+    permissive-mode rule below, fail-stopping on non-`Default` instantiations
+    when `T impls Core.IsUnformed` holds statically and otherwise running
+    unchecked with defensive hardening). Assigning `x = rhs;` before `x` is
+    known to be formed requires
     `T impls Core.AssignToUnformedWith(U)` when `T: Core.UnformedInit`, or
     `T impls Core.AssignDefaultOrUnformedWith(U)` strictly when `x` is in the
     static-only _uninitialized_ state (both are compiler-sealed interfaces
@@ -1065,9 +1069,9 @@ no-op destructor for every representation whose `StructT` fields equal `Value`
 uniform assignment on unformed and maybe-unformed targets is provided
 separately and type-safely through `Core.AssignUnformedWith` below rather than
 as an unchecked precondition on formed `Core.AssignWith`. A type may not
-implement both `UnformedNoop` and `IsUnformed`. Because Carbon always runs
-member destructors after a class's `destroy` body, the compiler enforces
-structural destruction checks on these implementations:
+implement both `UnformedNoop` and `IsUnformed`. Because `Core.StaticDestroy`
+always runs `Core.SubobjectDestroy.Op` after a class's `Core.Destroy.Op` body,
+the compiler enforces structural destruction checks on these implementations:
 
 -   For `UnformedNoop` (or direct `UnformedInit` without `IsUnformed`), every
     non-participating field (and any non-polymorphic base subobject, or the
@@ -1082,8 +1086,8 @@ structural destruction checks on these implementations:
     Box(i32);` to `Core.MaybeUnformed(Box(i32))` in `UnformedNoop.StructT` is
     rejected because unconditional member destruction would destroy `self.b` as
     a formed `Box(i32)`. With `StructT = {}` and `Value = {}`, `Self` must have
-    a trivial destructor (no custom `destroy` body), leaving all fields
-    uninitialized (migrating existing `impl as Core.UnformedInit {}`
+    a trivial destructor (no custom `Core.Destroy` implementation), leaving all
+    fields uninitialized (migrating existing `impl as Core.UnformedInit {}`
     declarations where member-wise synthesis does not already replace them; a
     future shorthand or empty-state helper interface could allow omitting `{}`
     if desired).
@@ -1105,11 +1109,11 @@ structural destruction checks on these implementations:
 For composite types that do not customize `UnformedInit` -- tuples, structs,
 arrays, and `final`, non-vtable
 [nominal data classes](/docs/design/classes.md#nominal-data-classes)
-(`impl as Core.Data {}` with all-public fields and no custom `destroy`) -- an
-unformed state is synthesized member-wise (or element-wise) by the compiler when
-all members implement `Core.UnformedInit`, initializing each member in place
-with its own `UnformedInit.Op()` (and member-wise `UnformedHardenInit` when any
-member has hardening):
+(`impl as Core.Data {}` with all-public fields and no custom `Core.Destroy`
+implementation) -- an unformed state is synthesized member-wise (or
+element-wise) by the compiler when all members implement `Core.UnformedInit`,
+initializing each member in place with its own `UnformedInit.Op()` (and
+member-wise `UnformedHardenInit` when any member has hardening):
 
 -   Empty structs `{}`, empty tuples `()`, and zero-length arrays `array(T, 0)`
     always synthesize `UnformedNoop` (and `Core.AssignUnformedWith`).
@@ -1138,10 +1142,11 @@ member has hardening):
 Because this synthesis only combines member implementations that already uphold
 their unformed-state invariants, user composite types do not write
 `unsafe impl`. Safe adapters (`adapt T;` or `extend adapt T;`) that are `final`,
-have no vtable, and declare no custom `destroy` inherit `T`'s exact unformed and
-hardened state automatically and cannot define a conflicting custom unformed
-state; safe adapters with a custom `destroy` do not inherit `T`'s unformed
-state, and customizing unformed state on an adapter requires `unsafe adapt T;`.
+have no vtable, and declare no custom `Core.Destroy` implementation inherit
+`T`'s exact unformed and hardened state automatically and cannot define a
+conflicting custom unformed state; safe adapters with a custom `Core.Destroy`
+implementation do not inherit `T`'s unformed state, and customizing unformed
+state on an adapter requires `unsafe adapt T;`.
 Custom implementations of the unformed-state interfaces are restricted initially
 to `final` classes without a vtable (`base`, `abstract`, and vtable-bearing
 classes are disallowed to prevent leaving a base subobject unformed through a
@@ -1296,11 +1301,11 @@ implementation directly by way of `value.(T.impl(Core.IsUnformed.Op))()`.
 ### Assignment and destruction
 
 Under the destructor design from leads issue
-[#6161](https://github.com/carbon-language/carbon-lang/issues/6161) (and
-[#7362](https://github.com/carbon-language/carbon-lang/pull/7362)), the
-signature of `Destroy.Op` is fixed and complete-object destruction is
-synthesized by the language rather than customized against
-`Core.MaybeUnformed(Self)`. Instead, the language handles destruction of
+[#6161](https://github.com/carbon-language/carbon-lang/issues/6161) and
+[#7362](/proposals/p007362-regularise-carbon-destructors.md), the signature of
+`Core.Destroy.Op` is fixed and complete-object destruction
+(`Core.StaticDestroy`) is synthesized by the language rather than customized
+against `Core.MaybeUnformed(Self)`. Instead, the language handles destruction of
 unformed and maybe-unformed objects based on the object's flow state and the
 type's unformed-state interfaces:
 
@@ -1326,7 +1331,9 @@ type's unformed-state interfaces:
 
 Because `Core.MaybeUnformed(T)` requires `T: Core.UnformedInit`, destroying an
 object of static type `Core.MaybeUnformed(T)` (which is not stripped as a
-qualifier before this check) always follows the _maybe unformed_ rule above, so
+qualifier in `Core.SubobjectDestroy.Op`; instead, `SubobjectDestroy.Op` is a
+no-op for `Core.MaybeUnformed(T)` and its `Core.Destroy.Op` executes the check)
+always follows the _maybe unformed_ rule above, so
 a variable or field of type `Core.MaybeUnformed(T)` is destroyed automatically
 as long as it holds either a formed `T` or a representation in `T`'s unformed
 representation set. `Core.MaybeUnformed(T)` itself implements
@@ -1966,30 +1973,34 @@ and diagnoses invalid uses:
         symbolic `T: Core.IsUnformed` locals (such as `fn F(generic T:
         Core.IsUnformed & Core.Destroy) { var x: T; Use(x); }`).
     -   In [permissive Carbon](/docs/design/safety/README.md#safety-modes),
-        using a _maybe unformed_ place directly as a formed `T` is permitted and
-        guarded by an implicit local fail-stop `Core.IsUnformed` check when
-        `T impls Core.IsUnformed` holds statically (unless bypassed with
-        `unsafe as T`, or passed to a non-`const` C++ `T&` or `T*`
-        [parameter](#passing-unformed-objects-into-c-code), which skips the
-        check beforehand). This applies only to direct formed uses of the place
-        itself within the current function (including reads such as
-        `Use(self.f)`, `ref T` arguments, `&x`, and `return var;`), not to
-        implicitly letting a temporarily unformed `T` field become observable on
-        return or through a call with transitive access to its enclosing object.
-        It leaves the place _maybe unformed_ (because `Core.IsUnformed` is pure,
-        optimizers may still elide redundant checks when no intervening
-        operation can modify the place, including through an alias; whether a
-        passing check promotes the flow state is left to the memory safety
-        proposal). Note that a symbolic or dependent local statically satisfying
-        `Core.IsUnformed` without static `Core.Default` (such as `T` or `T*`)
-        therefore still compiles in permissive Carbon and fail-stops at run time
-        on non-`Default` instantiations if used before initialization. When
-        `T impls Core.IsUnformed` does not hold statically, using a _maybe
-        unformed_ place directly as a formed `T` still requires `unsafe as T`
-        except where permissive-mode migration rules relax the diagnostic (such
-        as passing to or using after a
-        [permissive non-`const` C++ `T&`/`T*` call](#passing-unformed-objects-into-c-code),
-        subject to the diagnostic-only merge rules described there).
+        using a _maybe unformed_ place directly as a formed `T` is permitted
+        without `unsafe as T` for all types. This applies only to direct formed
+        uses of the place itself within the current function (including reads
+        such as `Use(self.f)`, `ref T` arguments, `&x`, and `return var;`), not
+        to implicitly letting a temporarily unformed `T` field become observable
+        on return or through a call with transitive access to its enclosing
+        object. When `T impls Core.IsUnformed` holds statically, the use is
+        guarded by an implicit local fail-stop `Core.IsUnformed` check (unless
+        that use is bypassed with `unsafe as T`, or passed to a non-`const` C++
+        `T&` or `T*` [parameter](#passing-unformed-objects-into-c-code), which
+        skips the check beforehand). A passing implicit check does not refine or
+        promote the flow state; the place remains _maybe unformed_ (so flow
+        state, assignment, and destruction remain unaffected, and moving the
+        code to strict Carbon still requires `unsafe as T` or a future explicit
+        check). This check is kept in permissive Carbon despite being implicit
+        because `Core.IsUnformed` is pure and the check is local to the
+        function, so it is expected to be cheap in practice and optimizers may
+        elide redundant checks when no intervening operation can modify the
+        place (including through an alias). When `T impls Core.IsUnformed` does
+        not hold statically (including member-wise composites without
+        whole-object `Core.IsUnformed`), the use is unchecked and triggers
+        defensive hardening at the unformed initialization sites that can reach
+        it. Note that a symbolic or dependent local statically satisfying
+        `Core.UnformedInit` without static `Core.Default` (such as `T` or `T*`)
+        starts _maybe unformed_ and therefore compiles in permissive Carbon if
+        used before initialization, fail-stopping on non-`Default`
+        instantiations when `T impls Core.IsUnformed` holds statically and
+        otherwise executing unchecked with defensive hardening.
     -   While _definitely unformed_ or _maybe unformed_ without `unsafe as`, the
         place may be assigned to (when `T impls Core.AssignToUnformedWith(U)`,
         making it _definitely initialized_), destroyed, or converted from `T` to
@@ -2079,7 +2090,7 @@ fn Run() {
   // ✅ `^i` is definitely initialized.
   i += 1;
   MoveFrom(ref i);
-  // ❌ Error: `^i` is maybe unformed.
+  // ❌ Error in strict Carbon: `^i` is maybe unformed.
   i += 1;
   i = 0;
   // ✅ Simple assignment also makes `^i` definitely initialized.
@@ -2096,8 +2107,7 @@ either direction (see
 > initialization (for example, a function that initializes an output parameter
 > only when it returns `true`). Until conditional initialization effects are
 > supported, callers of such functions must use `unsafe as` in strict Carbon
-> (and in permissive Carbon when the type does not statically implement
-> `Core.IsUnformed`, outside permissive non-`const` C++ `T&`/`T*` calls).
+> (or to unwrap a place of static type `Core.MaybeUnformed(T)` in either mode).
 >
 > **Future work:** Introduce a safe way to use an explicit assertion to mutate a
 > tracked place's flow state -- for example, asserting that a place is not
@@ -2241,10 +2251,10 @@ class Box(T: type) {
       [[init(^self)]] {
     if (not self.(Self.impl(Core.IsUnformed.Op))()) {
       // This is a fully formed object, so it has to be destroyed before its
-      // storage is reused. Explicit destruction is itself an unsafe operation;
-      // #7630 is deciding its name (currently spelled `SelfDestruct` in the
-      // prelude).
-      (self unsafe as Self).(Core.Destroy.SelfDestruct)();
+      // storage is reused. Manually calling `Core.StaticDestroy` (#7362;
+      // currently spelled `Core.SelfDestruct` in `core/prelude/destroy.carbon`)
+      // is itself an unsafe operation.
+      Core.StaticDestroy(ref (self unsafe as Self));
     }
 
     // Imagined syntax to directly re-initialize storage, not part of this
@@ -2255,8 +2265,10 @@ class Box(T: type) {
 
   // The destructor says nothing about unformed state. The language
   // tests `IsUnformed` before destroying and skips this when it holds.
-  fn destroy(ref self) {
-    SomeDeallocationFunction(self.ptr);
+  impl as Core.Destroy {
+    fn Op(ref self: partial Self) {
+      SomeDeallocationFunction(self.ptr);
+    }
   }
 }
 ```
@@ -2491,32 +2503,26 @@ in-out parameters, an in-out C++ callee that reads `x` before writing is
 likewise unchecked and relies on defensive hardening. Defensive hardening is
 applied at the unformed initialization sites that can reach the call (rather
 than mutating a possibly-formed object at the call site itself). After the call,
-permissive Carbon transitions the object to _maybe unformed_ for **all** types:
+permissive Carbon transitions the object to _maybe unformed_ for **all** types
+(rather than forging a _definitely initialized_ flow state). Because permissive
+Carbon already permits direct formed uses of _maybe unformed_ places without
+`unsafe as T`, no separate post-call diagnostic rule is needed:
 
--   When `T impls Core.IsUnformed` holds statically, the object remains usable
-    without `unsafe` through permissive Carbon's implicit local fail-stop
-    `Core.IsUnformed` checks, while keeping destruction and subsequent
-    assignment safe if a conditional C++ API such as `TryMake(&x)` returns
-    `false` without initializing `x`.
--   When `T impls Core.IsUnformed` does not hold statically, permissive Carbon
-    relaxes the diagnostic on direct formed uses of that _maybe unformed_ place
-    rather than forging a _definitely initialized_ flow state. This relaxation
-    is a diagnostic-only refinement of _maybe unformed_ (and does not allow a
-    temporarily unformed `T` field to escape): it applies only when every
-    incoming control-flow path has either left the place _definitely
-    initialized_ or passed it to a permissive non-`const` C++ `T&`/`T*`
-    parameter with no subsequent non-C++ demotion (such as `[[move_from(...)]]`
-    or a non-`[[init]]` `ref Core.MaybeUnformed(T)` call), so merging with
-    _definitely initialized_ (such as
-    `if (c) { Cpp.Init(&y); } else { y = 0; }`) preserves it, while merging with
-    _definitely unformed_ or an unrelaxed _maybe unformed_ path (such as
-    `if (c) { Cpp.TryMake(&x); }`) or a later non-C++ demotion clears it and
-    still requires `unsafe as T` (finer formalization is left to the memory
-    safety proposal). Keeping the flow state _maybe unformed_ ensures that a
-    subsequent assignment (such as `if (not Cpp.TryMake(&h)) { h = fallback; }`)
-    still dispatches through `Core.AssignToUnformedWith` instead of calling
-    formed `Core.AssignWith` on an unformed object, and keeps destruction
-    treating the object as possibly unformed.
+-   When `T impls Core.IsUnformed` holds statically, subsequent direct formed
+    uses are guarded by permissive Carbon's implicit local fail-stop
+    `Core.IsUnformed` check (without refining the flow state).
+-   When `T impls Core.IsUnformed` does not hold statically, subsequent direct
+    formed uses are permitted without `unsafe as T`, unchecked and backed by
+    defensive hardening (while still disallowing a temporarily unformed `T`
+    field from escaping).
+
+In both cases, keeping the flow state _maybe unformed_ ensures that a subsequent
+assignment (such as `if (not Cpp.TryMake(&h)) { h = fallback; }`) still
+dispatches through `Core.AssignToUnformedWith` instead of calling formed
+`Core.AssignWith` on an unformed object, keeps destruction treating the object
+as possibly unformed if a conditional C++ API returns `false` without
+initializing it, and keeps the use an error without `unsafe as T` when moved to
+strict Carbon.
 
 We expect [strict Carbon](/docs/design/safety/README.md#safety-modes) to reject
 these without an _explicit_ `unsafe` operation, so that unsafe initialization is
@@ -3128,8 +3134,11 @@ Disadvantages:
     `fn F(generic T: Core.IsUnformed & Core.Destroy) { var x: T; Use(x); }`
     would compile in strict Carbon and trap unconditionally on non-`Default`
     instantiations unless an extra flow state were added (note that permissive
-    Carbon, which retains implicit fail-stop checks, still exhibits this
-    fail-stop behavior for symbolic and dependent `Core.IsUnformed` locals).
+    Carbon, which allows _maybe unformed_ direct formed uses without
+    `unsafe as`, still accepts symbolic and dependent `Core.UnformedInit` locals
+    before initialization, fail-stopping on non-`Default` instantiations when
+    `Core.IsUnformed` holds statically and otherwise relying on defensive
+    hardening).
 -   Is asymmetric with static `Core.MaybeUnformed(T)`, where explicit `y as T`
     is a compile-time error unless `y` is _definitely initialized_.
 -   Is a one-way compatibility choice: tightening from implicit checks to a
@@ -3138,8 +3147,13 @@ Disadvantages:
 
 We therefore reject implicit run-time checks on _maybe unformed_ formed uses in
 strict Carbon, keeping `Core.IsUnformed` focused on destruction, assignment,
-niche storage, and explicit queries (while retaining implicit fail-stop checks
-in permissive Carbon for C++ migration). Instead, we plan as future work to
+niche storage, and explicit queries. Permissive Carbon instead allows direct
+formed uses of _maybe unformed_ places without `unsafe as` for all types (so it
+also avoids the type-dependent cliff during C++ migration), while retaining the
+implicit local fail-stop check when `Core.IsUnformed` holds statically because
+its purity and function-local scope make it optimizer-friendly and expected to
+be cheap in practice (without refining the flow state). For strict Carbon, we
+plan as future work to
 support explicit safe fail-stop assertions that test `Core.IsUnformed` and
 mutate the place's flow state to _definitely initialized_ (alongside `if let`),
 keeping run-time checks visible in strict-mode source while preserving the
