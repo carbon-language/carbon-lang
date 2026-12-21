@@ -38,10 +38,9 @@ namespace Carbon::Check {
 
 // If the given name scope was produced by importing a C++ declaration or has
 // already been exported to C++, return the corresponding Clang decl context.
-static auto GetClangDeclContextForScope(Context& context,
-                                        SemIR::LocId /*loc_id*/,
+static auto GetClangDeclContextForScope(Context& context, SemIR::LocId loc_id,
                                         SemIR::NameScopeId scope_id,
-                                        SemIR::SpecificId /*scope_specific_id*/)
+                                        SemIR::SpecificId scope_specific_id)
     -> clang::DeclContext* {
   if (!scope_id.has_value()) {
     return nullptr;
@@ -51,6 +50,24 @@ static auto GetClangDeclContextForScope(Context& context,
   if (clang_decl_context_id.has_value()) {
     auto* decl = context.clang_decls().Get(clang_decl_context_id).decl();
     return cast<clang::DeclContext>(decl);
+  }
+
+  // Check for a class exported with a specific.
+  auto const_inst_id =
+      context.constant_values().GetConstantInstId(scope.inst_id());
+  if (auto class_type =
+          context.insts().TryGetAs<SemIR::ClassType>(const_inst_id)) {
+    const auto& class_info = context.classes().Get(class_type->class_id);
+    const auto* existing_decl =
+        class_info.generic_id.has_value()
+            ? context.clang_decls().Lookup(
+                  class_info.first_decl_id(),
+                  CopySpecificToGeneric(context, loc_id, scope_specific_id,
+                                        class_info.generic_id))
+            : nullptr;
+    if (existing_decl) {
+      return cast<clang::DeclContext>(existing_decl->decl());
+    }
   }
 
   return nullptr;
@@ -458,22 +475,10 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
     } else if (auto class_type =
                    context.insts().TryGetAs<SemIR::ClassType>(const_inst_id)) {
       const auto& class_info = context.classes().Get(class_type->class_id);
-      const auto* existing_decl =
-          class_info.generic_id.has_value()
-              ? context.clang_decls().Lookup(
-                    class_info.first_decl_id(),
-                    CopySpecificToGeneric(context, loc_id, scope_specific_id,
-                                          class_info.generic_id))
-              : nullptr;
-      if (existing_decl) {
-        decl_context = cast<clang::DeclContext>(existing_decl->decl());
-        cache_scope_decl_context = false;
-      } else {
-        decl_context = ExportClassToCppInDeclContext(
-            context, decl_context, class_info, class_type->specific_id);
-        if (!decl_context) {
-          return nullptr;
-        }
+      decl_context = ExportClassToCppInDeclContext(
+          context, decl_context, class_info, class_type->specific_id);
+      if (!decl_context) {
+        return nullptr;
       }
     } else if (auto param_class_type =
                    context.insts().TryGetAs<SemIR::ParameterizedClassType>(
