@@ -319,11 +319,25 @@ library "[[@TEST_NAME]]";
 import Cpp;
 
 class A {
+  // CHECK:STDERR:        ╭─┤ fail_todo_nested_non_generic_parameterized_class.carbon:[[@LINE+7]]:3
+  // CHECK:STDERR: ->     │   class B() {}
+  // CHECK:STDERR:        ·   ━━━━┳━━━━━━
+  // CHECK:STDERR:        ·       ┗━━┫ error: semantics TODO: `interop with non-generic parameterized class`
+  // CHECK:STDERR:        ·          ┃        [SemanticsTodo]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   class B() {}
 }
 
 inline Cpp '''
 void F() {
+  // CHECK:STDERR:        ╭─┤ fail_todo_nested_non_generic_parameterized_class.carbon:[[@LINE+7]]:14
+  // CHECK:STDERR: ->     │   Carbon::A::B b;
+  // CHECK:STDERR:        ·   ━━━━━━━━━━╸╻
+  // CHECK:STDERR:        ·              ┗━━┫ error: no type named 'B' in 'Carbon::Main::A'
+  // CHECK:STDERR:        ·                 ┃        [CppInteropParseError]
+  // CHECK:STDERR:        ╰────
+  // CHECK:STDERR:
   Carbon::A::B b;
 }
 ''';

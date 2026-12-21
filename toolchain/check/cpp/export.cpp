@@ -662,9 +662,14 @@ static auto MakeSpecificForTemplateArgs(
 auto ExportParameterizedClassToCpp(
     Context& context, SemIR::ParameterizedClassType param_class_type)
     -> clang::ClassTemplateDecl* {
-  // Map the parent scope into the C++ AST.
   const auto& class_info = context.classes().Get(param_class_type.class_id);
   SemIR::LocId loc_id(class_info.first_decl_id());
+  if (!class_info.generic_id.has_value()) {
+    context.TODO(loc_id, "interop with non-generic parameterized class");
+    return nullptr;
+  }
+
+  // Map the parent scope into the C++ AST.
   auto* decl_context =
       ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id);
   if (!decl_context) {
