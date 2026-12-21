@@ -313,3 +313,17 @@ void F() {
   (void)b_t;
 }
 ''';
+
+// --- fail_todo_nested_non_generic_parameterized_class.carbon
+library "[[@TEST_NAME]]";
+import Cpp;
+
+class A {
+  class B() {}
+}
+
+inline Cpp '''
+void F() {
+  Carbon::A::B b;
+}
+''';
