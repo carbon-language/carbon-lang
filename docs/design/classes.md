@@ -1608,11 +1608,10 @@ The partial class type for a base class type like `MyBaseType` is written
     more." This means we don't need to look at the hidden vptr slot, and we can
     instantiate it even if it doesn't have a
     [virtual destructor](/docs/design/values.md#dynamic-destruction).
--   Per leads issue
-    [#6161](https://github.com/carbon-language/carbon-lang/issues/6161),
-    `partial C` is also valid when `C` is `final`, so that destructors can take
-    `partial Self` uniformly. It is still a distinct type, but is implicitly
-    convertible to and from `C`.
+-   `partial C` is also valid when `C` is `final`, so that `Core.Destroy.Op` and
+    `Core.SubobjectDestroy.Op` can take `partial Self` uniformly (see leads
+    issue [#6161](https://github.com/carbon-language/carbon-lang/issues/6161)).
+    It is still a distinct type, but is implicitly convertible to and from `C`.
 
 ##### Usage
 
@@ -1779,7 +1778,7 @@ of adapters between two types crosses at least one
 [`unsafe adapt`](#unsafe-adapters) declaration, the types are instead
 _unsafe-compatible_: `as` is not permitted unless explicitly implemented, and
 [`unsafe as`](/docs/design/expressions/as_expressions.md#unsafe-as-expressions)
-is required instead.
+is required.
 
 #### Adapters
 
@@ -1850,10 +1849,10 @@ units associated with a value, such as `Seconds` versus `Milliseconds` or `Feet`
 versus `Meters`.
 
 > **Future work:** We should have some way of restricting the casts between a
-> type and an adapter to the defining library to address validated-invariant and
-> unit use cases. One possibility would be to add the keyword `private` before
-> `adapt`, so you might write `extend private adapt Date;`. When crossing the
-> adapter boundary is a memory- or type-safety invariant rather than an
+> type and an adapter to the defining library to address validation and unit use
+> cases. One possibility would be to add the keyword `private` before `adapt`,
+> so you might write `extend private adapt Date;`. When converting across the
+> adapter can violate a memory- or type-safety invariant rather than an
 > access-control boundary, [unsafe adapters](#unsafe-adapters) restrict the
 > casts to `unsafe as`.
 
@@ -1878,21 +1877,21 @@ class RawStorage(T: type) {
 }
 ```
 
-An unsafe adapter has all the same properties as a normal adapter, except that
-two types connected by an adapter chain that crosses at least one `unsafe adapt`
+An unsafe adapter has all the same properties as a safe adapter, except that two
+types connected by an adapter chain that crosses at least one `unsafe adapt`
 declaration are _unsafe-compatible_ rather than _compatible_, and any built-in
 conversion between them is only available with
 [`unsafe as`](/docs/design/expressions/as_expressions.md#unsafe-as-expressions).
 Built-in category-preserving `unsafe as` conversions apply to all adapted types
-`A` (including non-`Copy` types), while `unsafe adapt A;` synthesizes
-non-`final` `Core.UnsafeAs` implementations only when `A: Core.Copy` (because
-`Core.UnsafeAs.Convert` takes a non-consuming `self` and returns a new `Dest`,
-so synthesizing it for non-`Copy` types would duplicate owning values). When
-`A: Core.Copy`, an unsafe adapter can explicitly implement `As` or `ImplicitAs`
-by
+`A` (including types that do not implement `Core.Copy`), while `unsafe adapt A;`
+synthesizes non-`final` `Core.UnsafeAs` implementations only when `A: Core.Copy`
+(because `Core.UnsafeAs.Convert` takes `self` as a value binding without
+consuming it and returns a new `Dest`, so synthesizing it for non-copyable types
+could duplicate values that own resources). When `A: Core.Copy`, an unsafe
+adapter can explicitly implement `As` or `ImplicitAs` by
 [incorporating its `UnsafeAs` implementation](/docs/design/generics/details.md#incorporating-an-existing-impl)
 with `extend unsafe impl`, marking a conversion safe in one direction or under a
-specific condition. While a normal adapter (`adapt T;` or `extend adapt T;`)
+specific condition. While a safe adapter (`adapt T;` or `extend adapt T;`)
 that is `final`, has no vtable, and declares no custom `Core.Destroy`
 implementation inherits `T`'s exact
 [unformed state](/docs/design/values.md#unformed-state) and cannot customize it

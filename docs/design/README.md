@@ -1201,8 +1201,8 @@ value, the variable is initialized to it; otherwise, for a local variable inside
 a function body (including `returned var`), if the type has
 [an unformed state](#unformed-state), the variable is left unformed and needs to
 be assigned or initialized before it is used. Non-local `var` declarations
-(package-scope globals and `static var` class variables) without an initializer
-require a default value, or must be declared explicitly as
+(package-scope global variables and `static var` member variables) without an
+initializer require a default value, or must be declared explicitly as
 `Core.MaybeUnformed(T)` when `T` has an unformed state. See
 [declaring a variable with no initializer](values.md#declaring-a-variable-with-no-initializer).
 
@@ -2090,10 +2090,10 @@ value require an explicit initializer or an explicit `Core.MaybeUnformed(T)`
 type.
 
 A type's unformed state falls into one of three categories: an invalid value
-representation that can be tested at run time (`Core.IsUnformed`), where
+representation that can be tested at runtime (`Core.IsUnformed`), where
 destruction skips unformed objects and assignment initializes their storage
 directly rather than calling `Core.AssignWith` to replace an existing value; a
-representation whose destructor is a no-op (and therefore optional,
+representation whose destruction is a no-op (and therefore optional,
 `Core.UnformedNoop`), with uniform assignment on unformed and formed targets
 provided through `Core.AssignUnformedWith` (and a destroy-then-initialize
 fallback in `Core.AssignToUnformedWith`); or a member-wise composite without
@@ -2104,12 +2104,13 @@ destruction destroys each member according to its own rule.
 Apart from assignment and destruction, the only operations available in
 [strict Carbon](safety/README.md#safety-modes) on an object that might be
 unformed are those provided by the type `Core.MaybeUnformed(T)`, unless the use
-is explicitly marked with `unsafe as` (permissive Carbon additionally permits
+is explicitly marked with `unsafe as` (permissive Carbon also permits
 direct formed uses of a maybe-unformed -- not definitely unformed -- place
 without `unsafe as` for all types, inserting an implicit local fail-stop check
 when the type statically implements `Core.IsUnformed` and otherwise relying on
-defensive hardening, and allows passing unformed or maybe-unformed objects to
-non-`const` C++ `T&` or `T*` parameters without `unsafe as` or a prior check).
+initialization hardening, and allows passing unformed or maybe-unformed objects
+to non-`const` C++ `T&` or `T*` parameters without `unsafe as` or a prior
+check).
 
 > References:
 >

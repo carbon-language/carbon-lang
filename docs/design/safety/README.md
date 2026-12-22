@@ -94,10 +94,10 @@ type conversion shouldn't also allow unsafe out-of-lifetime access. This is
 separate from the _soundness_ implications of an unsafe operation, which may not
 be as easily narrowed.
 
-In particular, the [`unsafe as` operator][unsafe as] scopes unsafety to a single
-conversion whose semantic capability is fixed by its source and target types:
-`const T* unsafe as T*` only removes `const`, without also permitting pointer
-reinterpretation or out-of-lifetime access.
+In particular, the [`unsafe as` operator][unsafe as] limits the unsafe operation
+to a single conversion whose unsafe capability is fixed by its source and target
+types: `const T* unsafe as T*` only removes `const`, without also permitting
+pointer reinterpretation or out-of-lifetime access.
 
 [unsafe as]:
     /docs/design/expressions/as_expressions.md#unsafe-as-expressions
@@ -120,10 +120,11 @@ migration from C++. In this mode, some unsafe code does not require an `unsafe`
 keyword: specific aspects of C++ interop or pervasive patterns that occur when
 migrating from C++. However, not _all_ unsafe code omits the keyword; the
 permissive mode is designed to be minimal in the unsafe code allowed. For C++
-migration, permissive Carbon may also relax a strict-mode compile-time error
-into a memory-safe [fail-stop] run-time check rather than an unchecked omitted
-`unsafe` (for example, guarding direct formed uses of a maybe-unformed place
-whose type statically implements `Core.IsUnformed`; see
+migration, permissive Carbon may also relax a compile-time error from strict
+Carbon into a memory-safe [fail-stop] runtime check rather than allowing an
+unchecked operation without `unsafe` (for example, guarding direct formed uses
+of a maybe-unformed place whose type statically implements `Core.IsUnformed`;
+see
 [Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed)).
 
 Modes can be configured on an individual file as part of the package
@@ -341,8 +342,8 @@ potentially unformed objects to operations valid in that state:
 
 -   Local variables have implicit flow-sensitive state tracked by the compiler,
     marking whether each variable is definitely initialized, definitely
-    unformed, or maybe unformed (plus a static-only uninitialized state for
-    `Core.DefaultOrUnformed`-only generics).
+    unformed, or maybe unformed (plus an uninitialized state used only when
+    checking generics constrained only to `Core.DefaultOrUnformed`).
 -   Objects of types with no unformed state must always be initialized, though
     they may be default initialized for types that support that.
 -   A function's parameter types indicate which parameters may be unformed;

@@ -176,12 +176,12 @@ var q: i32* = p unsafe as i32*;
 
 An `unsafe as` expression can perform any conversion that `as` can, as well as
 conversions across an [`unsafe adapt`](/docs/design/classes.md#unsafe-adapters),
-pointer reinterpretation (`T* unsafe as U*`), and an identity-type
-`x unsafe as T` that bypasses the
+pointer reinterpretation (`T* unsafe as U*`), and a same-type `x unsafe as T`
+that bypasses the
 [flow-sensitive initialization check](/docs/design/values.md#using-an-object-that-might-be-unformed)
 on a non-`MaybeUnformed` place `x` of static type `T` (preserving its expression
-category and storage without promoting `x` to _definitely initialized_). It can
-also remove the type qualifiers `const`,
+category and storage without changing `x`'s flow state to _definitely
+initialized_). It can also remove the type qualifiers `const`,
 [`partial`](/docs/design/classes.md#partial-class-type), and
 [`MaybeUnformed`](/docs/design/values.md#using-an-object-that-might-be-unformed)
 (treating `const` as a type qualifier in this section is provisional pending the
@@ -189,9 +189,10 @@ memory safety design's place-set mutability rules). Adding `const` or `partial`
 is always a safe conversion, and adding `MaybeUnformed` (when `T` implements
 `Core.UnformedInit`) is safe for initializing expressions, read-only (`const`)
 references and pointers, non-escaping mutable reference function-call arguments
-referring to tracked places (demoting the place to _maybe unformed_ unless the
-callee declares an initialization effect), and value expressions that are
-copyable (`T: Core.Copy`) or have a bit-preserving value representation.
+referring to tracked places (transitioning the place to _maybe unformed_ unless
+the callee declares an initialization safety effect), and value expressions that
+are copyable (`T: Core.Copy`) or whose value representation preserves all bits
+of the object representation.
 Removing a qualifier -- or forming a mutable `Core.MaybeUnformed(T)*` pointer
 from `T` (including `&(x unsafe as Core.MaybeUnformed(T))` and `T*` ->
 `Core.MaybeUnformed(T)*`), binding a local mutable `ref Core.MaybeUnformed(T)`
@@ -207,7 +208,7 @@ unless one of the following exceptions applies:
     when the class is not `final`. It is safe when the class is `final` (per
     leads issue
     [#6161](https://github.com/carbon-language/carbon-lang/issues/6161)) or for
-    an initializing expression of a non-abstract class, because the vtable
+    an initializing expression of a non-abstract class, because the virtual
     pointer is initialized as part of that conversion.
 -   Removing `MaybeUnformed` from an expression of static type
     `Core.MaybeUnformed(T)` is only available for a value or reference
@@ -216,7 +217,7 @@ unless one of the following exceptions applies:
     `Core.As(T)`; built-in `as T` is permitted if and only if the operand is a
     tracked place that flow-sensitive checking proves is _definitely
     initialized_ (compile-time error otherwise, without changing its static
-    type, deduction, or overload selection), and any other conversion to `T`
+    type, deduction, or overload resolution), and any other conversion to `T`
     requires `unsafe as T`; see
     [Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed).
 
@@ -249,9 +250,9 @@ introduced, naming or calling `Core.UnsafeAs(...).Convert` directly outside the
 `As` extends `UnsafeAs`, implementing `As` also makes the conversion available
 with `unsafe as`. Built-in conversions between compatible or unsafe-compatible
 types and qualifier conversions preserve the operand's expression category and
-continue to refer to the same storage; they remain available for all types,
-whereas synthesized `Core.UnsafeAs` implementations for `unsafe adapt` and
-`Core.MaybeUnformed(T)` are gated on `Core.Copy` pending category-preserving
+continue to refer to the same storage; they are available for all types, whereas
+synthesized `Core.UnsafeAs` implementations for `unsafe adapt` and
+`Core.MaybeUnformed(T)` require `Core.Copy` pending category-preserving
 primitive conversion interfaces (such as a future `Core.UnsafeAsPrimitive`
 building on
 [#5389](https://github.com/carbon-language/carbon-lang/pull/5389)).
