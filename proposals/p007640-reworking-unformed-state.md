@@ -330,7 +330,7 @@ _definitely unformed_), and resolves each direct formed use in three cases:
     assertion).
 
 In either safety mode, whenever an unformed, maybe-unformed, or _uninitialized_
-place can reach an explicit `unsafe as T`, or an unchecked escape or unchecked
+place can escape, reach an explicit `unsafe as` cast, or reach an unchecked
 formed use in permissive Carbon, the compiler applies initialization hardening
 at the unformed initialization sites that can reach it (uses in permissive
 Carbon guarded by a fail-stop `Core.IsUnformed` check are checked, not
@@ -407,10 +407,12 @@ reinterpretation (`T* unsafe as U*`), can bypass the
 [flow-sensitive initialization check](#flow-sensitive-restrictions-on-objects-that-might-be-unformed)
 on a non-`MaybeUnformed` place `x` of static type `T` by writing `x unsafe as T`
 (preserving `x`'s expression category and storage without changing `x`'s flow
-state to _definitely initialized_), and can remove type qualifiers that `as`
-cannot (`const`, `partial`, and [`MaybeUnformed`](#coremaybeunformedt); treating
-`const` as a type qualifier here is provisional pending the memory safety
-design's place-set mutability rules). Adding `const` or `partial` is always a
+state to _definitely initialized_), can gain mutable access to a read-only
+`StructT` field on `Core.MaybeUnformed(T)`, and can remove type qualifiers that
+`as` cannot (`const`, `partial`, and [`MaybeUnformed`](#coremaybeunformedt);
+treating `const` as a type qualifier here is provisional pending the memory
+safety design's place-set mutability rules). Adding `const` or `partial` is
+always a
 safe conversion, and adding `MaybeUnformed` (when `T` implements
 `Core.UnformedInit`) is safe for initializing expressions, value expressions
 (when `T`'s value representation preserves all bits of its object representation
@@ -457,7 +459,7 @@ reference conversion from `T` to `U`. Because pointers are untracked, removing
 requires `unsafe as`.
 
 Removing `const` corresponds to C++'s `const_cast`. Requiring `unsafe as` keeps
-each unsafe conversion
+unsafe conversions
 [semantically narrow](/docs/design/safety/README.md#safe-and-unsafe-code).
 
 Leads issue [#6161](https://github.com/carbon-language/carbon-lang/issues/6161)
@@ -485,10 +487,12 @@ We combine unsafe conversions with the concept of
 the `adapt` declaration with the `unsafe` keyword. Two types connected only by
 normal `adapt` declarations are _compatible_ and can be safely cast in either
 direction with `as`. When the chain of adapter declarations between two types
-crosses at least one `unsafe adapt` declaration, the types are instead
-_unsafe-compatible_: they still share the same object representation, do not
-satisfy `CompatibleWith`, and any built-in adapter conversion between them
-requires `unsafe as`. Unsafe adapters can then explicitly implement `As` or
+crosses at least one `unsafe adapt` declaration (or involves
+`Core.MaybeUnformed(T)`, which behaves like an unsafe adapter of `T`), the types
+are instead _unsafe-compatible_: they still share the same object
+representation, do not satisfy `CompatibleWith`, and any built-in adapter
+conversion between them requires `unsafe as`. Unsafe adapters can then
+explicitly implement `As` or
 `ImplicitAs`, potentially doing so _conditionally_ or imposing other
 restrictions such as only allowing conversion in one direction.
 
@@ -570,9 +574,11 @@ declares no custom `Core.Destroy` implementation** (and is `final` with no
 vtable), and cannot define a conflicting custom unformed state. A safe adapter
 that declares a custom `Core.Destroy` implementation does not inherit `T`'s
 unformed state (since `T`'s no-op destruction guarantee does not extend to the
-new destructor); customizing
-unformed or hardened state differently from `T` requires `unsafe adapt T;`
-(which does not automatically inherit `T`'s unformed state).
+new destructor, and converting a reference `b as T` to a mutable
+`ref Core.MaybeUnformed(T)` requires `unsafe as` because `B` does not implement
+`Core.UnformedInit`); customizing unformed or hardened state differently from
+`T` requires `unsafe adapt T;` (or `extend unsafe adapt T;`, neither of which
+automatically inherits `T`'s unformed state).
 
 > **Open question:** How does `extend impl` within an `impl` interact with
 > `final`? Should we require writing `extend final impl` in an `impl` when the
@@ -591,8 +597,8 @@ storage.
 > (`Core.AsPrimitive`, `Core.ImplicitAsPrimitive`), generalizing `Core.UnsafeAs`
 > to a category-preserving `Core.UnsafeAsPrimitive` (with `fwd self` and a `fwd`
 > return) will remove the `Core.Copy` restriction on synthesized `unsafe adapt`
-> and `Core.MaybeUnformed(T)` conversion `impl`s, with `AsPrimitive` and
-> `ImplicitAsPrimitive` incorporating it using `extend unsafe impl`.
+> and `Core.MaybeUnformed(T)` conversion `impl`s, with `impl`s of `AsPrimitive`
+> and `ImplicitAsPrimitive` incorporating it using `extend unsafe impl`.
 
 > **Future work:** Fully define how raw storage is represented for objects and
 > the relevant operations on it.
@@ -798,15 +804,17 @@ an associated `ResultT` type and a `final match_first` block:
 ```carbon
 package Core;
 
-// An `impl` of `Default` whose `Self` is or can be instantiated to
-// `Core.MaybeUnformed(...)` is rejected at its declaration.
+// Produces a formed default value of `Self`. An `impl` of `Default` whose
+// `Self` is or can be instantiated to `MaybeUnformed(...)` is rejected at its
+// declaration.
 interface Default {
   fn Op() -> Self;
 }
 
-// It is an error to implement this interface outside the `final match_first`
-// block below; user-defined types customize uninitialized `var` declarations by
-// implementing `Default` or `UnformedInit`.
+// Selects `Default` if implemented, otherwise `UnformedInit`, for local
+// uninitialized `var` declarations. It is an error to implement this interface
+// outside the `final match_first` block below; user-defined types customize
+// uninitialized `var` declarations by implementing `Default` or `UnformedInit`.
 interface DefaultOrUnformed {
   require impls Destroy;
   let ResultT: Destroy;
@@ -1072,7 +1080,8 @@ treat an unformed value as formed without `unsafe`:
 None of `UnformedInit`, `UnformedInvalid`, or `UnformedNoop` provides default
 member definitions (because `Value` has type `StructT`, a `default let Value:
 StructT = {};` would not type-check in a checked-generic interface where
-`StructT` is an overridable associated type). A type that implements
+`StructT` is an overridable associated type, and a `default fn Op()` returning
+`{}` would only work when `StructT` is `{}`). A type that implements
 `UnformedNoop` (or `UnformedInit` directly without `IsUnformed`) must have a
 no-op destructor for every representation whose `StructT` fields equal `Value`
 (or are produced by `UnformedInit.Op`) and whose remaining bytes are arbitrary;
@@ -1330,9 +1339,9 @@ type's unformed-state interfaces:
     -   If the type implements `IsUnformed` (including every type using
         `UnformedInvalid`), the language tests `IsUnformed` before destroying
         the object and skips destruction when the test succeeds (when the type's
-        destructor is trivial, skipping it has no effect, so both the
-        `IsUnformed` test -- even if non-trivial, such as `b > 1` for `bool` --
-        and the destructor can be elided).
+        destructor is trivial, skipping it has no effect and `IsUnformed.Op` has
+        no side effects, so both the `IsUnformed` test -- even if non-trivial,
+        such as `b > 1` for `bool` -- and the destructor can be elided).
     -   For a composite type whose unformed state is synthesized member-wise
         without whole-object `IsUnformed`, destroying an unformed or
         maybe-unformed object destroys each member according to its own rule.
@@ -1405,8 +1414,7 @@ constraint Assign { extend require impls AssignWith(Self); }
 // not let any mutable `MaybeUnformed(Self)` pointer or reference derived from
 // `self` escape the call (enforced by the memory safety model's non-escaping
 // place-set rules alongside `[[init(^self)]]`). An `impl` whose `Self` is or
-// can be instantiated to `Core.MaybeUnformed(...)` is rejected at its
-// declaration.
+// can be instantiated to `MaybeUnformed(...)` is rejected at its declaration.
 interface AssignUnformedWith(U: type) {
   require impls UnformedInit;
   fn Op(ref self: MaybeUnformed(Self), other: U) [[init(^self)]];
@@ -1439,9 +1447,9 @@ match_first {
 }
 
 // Assigns a `U` to an unformed or maybe-unformed `Self` (or a place of static
-// type `Core.MaybeUnformed(Self)`). It is an error to implement this interface
+// type `MaybeUnformed(Self)`). It is an error to implement this interface
 // outside the `final match_first` block below; user-defined types customize
-// unformed assignment through `Core.AssignUnformedWith`.
+// unformed assignment through `AssignUnformedWith`.
 interface AssignToUnformedWith(U: type) {
   require impls UnformedInit & AssignWith(U);
   fn Op(ref self: MaybeUnformed(Self), other: U) [[init(^self)]];
@@ -1520,9 +1528,9 @@ final impl forall [U: type, T: AssignToUnformedWith(U)]
 }
 
 // Assigns a `U` only to a place in the _uninitialized_ state (under
-// `Core.DefaultOrUnformed`), never to a _definitely unformed_ or _maybe
-// unformed_ (such as moved-from) place. It is an error to implement this
-// interface outside the `final match_first` block below.
+// `DefaultOrUnformed`), never to a _definitely unformed_ or _maybe unformed_
+// (such as moved-from) place. It is an error to implement this interface
+// outside the `final match_first` block below.
 interface AssignDefaultOrUnformedWith(U: type) {
   require impls DefaultOrUnformed & AssignWith(U);
   fn Op(ref self: Self.impl(DefaultOrUnformed.ResultT), other: U)
@@ -1819,15 +1827,16 @@ unformed-state interfaces are restricted to the defining library or `Core`:
     or synthesized `Core.Eq` (no user-defined `Core.Eq` on the field or
     transitively on its members), and has neither `Core.MaybeUnformed(...)` nor
     raw storage as either its `StructT` type or its declared field type on
-    `Self`, and no overlapping `UnformedHardenInit` implementation exists for
-    the type, synthesized `IsUnformed.Op` checks
+    `Self`, and no overlapping hardening implementation exists for the type,
+    synthesized `IsUnformed.Op` checks
     `(self unsafe as UnformedInvalid.StructT) == UnformedInvalid.Value`.
--   If `UnformedInvalid.StructT` meets those requirements and every overlapping
-    hardening implementation is an `UnformedHarden` implementation (matching the
-    same type structure) whose `StructT` fields also all meet those same
-    requirements (including checking both each field's `StructT` type and its
-    declared field type on `Self` against `Core.MaybeUnformed(...)` and raw
-    storage), synthesized `IsUnformed.Op` checks both values
+-   If `UnformedInvalid.StructT` meets those requirements and there is a single
+    overlapping `UnformedHarden` implementation (with the same type structure
+    and equivalent `forall` constraints, and no overlapping direct
+    `UnformedHardenInit` implementation) whose `StructT` fields also all meet
+    those same requirements (including checking both each field's `StructT` type
+    and its declared field type on `Self` against `Core.MaybeUnformed(...)` and
+    raw storage), synthesized `IsUnformed.Op` checks both values
     (`UnformedInvalid.Value` and `UnformedHarden.Value`) using mandatory
     left-to-right short-circuiting `or`, evaluating the `UnformedInvalid` check
     before the `UnformedHarden` check. Within the `UnformedHarden` check, fields
@@ -1873,17 +1882,16 @@ as `0xAAAA_AAAA_AAAA_AAAA` and non-participating field fills are still written
 when a bug reaches that cast in a release build), a non-`const` C++ `T&`/`T*`
 call in permissive Carbon, or another unchecked formed use in permissive Carbon,
 the compiler cannot know at the escape, cast, or unchecked formed-use site
-whether the object is already formed -- and for types without `IsUnformed`, it
-cannot test at run time or mutate a possibly formed object. Instead,
-initialization hardening is applied at the unformed initialization sites (such
-as `var x: T;`) that can reach such an escape, unchecked cast, or unchecked
-formed use, so that if the object is still unformed when accessed, its storage
-holds a deterministic hardened representation.
+whether the object is already formed and cannot mutate a possibly formed object
+there. Instead, initialization hardening is applied at the unformed
+initialization sites (such as `var x: T;`) that can reach such an escape,
+unchecked cast, or unchecked formed use, so that if the object is still unformed
+when accessed, its storage holds a deterministic hardened representation.
 
-> **Future work:** Specify the exact flow-sensitive checking rules determining
-> which unformed initialization sites require initialization hardening once the
-> memory safety model's flow-sensitive checking and safety effects are
-> finalized.
+> **Future work:** Specify how the compiler determines which unformed
+> initialization sites require initialization hardening (both within a function
+> and across call boundaries) once the memory safety model's flow-sensitive
+> checking and safety effects are finalized.
 
 ### Flow-sensitive restrictions on objects that might be unformed
 
@@ -2130,11 +2138,6 @@ fn Run() {
 }
 ```
 
-Passing a `ref` argument to a `T` parameter therefore does not implicitly change
-an object's initialization state; transitions come from declared effects in
-either direction (see
-[alternatives](#requiring-the-first-ref-call-to-initialize)).
-
 > **Future work:** Extend safety effects to support conditional initialization
 > (for example, a function that initializes an output parameter only when it
 > returns `true`). Until conditional initialization effects are supported,
@@ -2312,6 +2315,7 @@ field rather than an adapter to make the struct conversions explicit):
 
 ```carbon
 class Int(N: Core.IntLiteral) {
+  // Prelude-internal integer representation.
   private var value: MakeInt(N);
 
   // The unformed state writes no fields, because our destructor is trivial.
@@ -2379,6 +2383,8 @@ uses compiler builtins to construct and test for a null pointer:
 
 ```carbon
 // Current implementation in `core/prelude/types/optional.carbon`.
+package Core library "prelude/types/optional";
+
 private fn PointerIsNull[T: type](value: MaybeUnformed(T*)) -> bool
     = "pointer.is_null";
 private fn MakeUninitializedOptionalPointer(generic T: type)
@@ -2478,9 +2484,9 @@ value-initialization `{}` for trivially default-constructible C++ types):
 | --- | --- | --- | --- | --- |
 | Trivial | Trivial | Trivial | No (unless value-init) | `UnformedNoop` (`StructT = {}`) |
 | Trivial | Trivial | Non-trivial / deleted | No (unless value-init) | None |
-| Trivial | Non-trivial | Any | No (unless value-init) | None |
+| Trivial | Non-trivial / deleted | Any | No (unless value-init) | None |
 | Non-trivial | Trivial | Any | Yes (default ctor) | `UnformedInit` (`Op` default-constructs) |
-| Non-trivial | Non-trivial | Any | Yes (default ctor) | None |
+| Non-trivial | Non-trivial / deleted | Any | Yes (default ctor) | None |
 | None / deleted | Any | Any | No | None |
 
 In the first row, a trivially default-constructible C++ type whose default
@@ -2488,17 +2494,19 @@ constructor leaves fields uninitialized cannot produce a formed object with
 indeterminate member values in strict Carbon, so `var x: Cpp.SomeType;` uses the
 synthesized `UnformedNoop` and synthesized `Core.AssignUnformedWith(Self)`
 (unless `Core.Default` performs value-initialization). Rows 2 and 3
-conservatively synthesize no unformed state because a non-trivial C++ destructor
-cannot run on uninitialized bytes (row 3), while for row 2 a non-trivial C++
-assignment operator expects an initialized target and may have observable
-behavior that differs from destroy-then-initialize (and a deleted assignment
-operator prevents declaring a variable and assigning to it later). In row 4,
-`Core.Default` takes priority
-for `var x: Cpp.SomeType;`, while the synthesized `UnformedInit` (used directly
-rather than `UnformedNoop` because a non-trivial C++ default constructor is not
-a compile-time constant `Value`, while still having a no-op destructor; also
-synthesizing `Core.AssignUnformedWith(Self)` when the type is assignable) allows
-containing Carbon types to synthesize a member-wise unformed state.
+conservatively synthesize no unformed state because a non-trivial or deleted C++
+destructor cannot run on uninitialized bytes (row 3), while for row 2 a
+non-trivial C++ assignment operator expects an initialized target and may have
+observable behavior that differs from destroy-then-initialize (and a deleted
+assignment operator prevents declaring a variable and assigning to it later). In
+row 4, `Core.Default` takes priority for `var x: Cpp.SomeType;`, while the
+synthesized `UnformedInit` (used directly rather than `UnformedNoop` because a
+non-trivial C++ default constructor is not a compile-time constant `Value`,
+while still having a no-op destructor; also synthesizing
+`Core.AssignUnformedWith(Self)` when the type is assignable) allows containing
+Carbon types to synthesize a member-wise unformed state. Row 5 likewise
+synthesizes no unformed state because its destructor is non-trivial or deleted
+and is not guaranteed to be a no-op.
 
 To preserve the orphan rule and defining-library restriction on the six
 unformed-state interfaces, customizing unformed state for specific C++ types is
@@ -2536,9 +2544,10 @@ unformed_). Skipping the prior check lets fallback initialization such as
 fail-stopping before the fallback runs; because C++ signatures do not
 distinguish output parameters from input/output parameters, a C++ callee taking
 an input/output parameter that reads `x` before writing is likewise unchecked
-and relies on initialization hardening. Initialization hardening is applied at
-the unformed initialization sites that can reach the call (rather than mutating
-a possibly formed object at the call site itself). After the call, permissive
+and relies on initialization hardening.
+[Initialization hardening](#hardening-the-unformed-state) is applied at the
+unformed initialization sites that can reach the call (rather than mutating a
+possibly formed object at the call site itself). After the call, permissive
 Carbon transitions the object to _maybe unformed_ for **all** types (rather than
 marking it _definitely initialized_). Because permissive Carbon already permits
 direct formed uses of _maybe unformed_ places without `unsafe as T`, no separate
@@ -2679,12 +2688,13 @@ They also differ in important ways:
         trivially default-constructible, trivially destructible, trivially
         assignable C++ types (also without transitive `const` or reference
         fields) synthesize `UnformedNoop` for uninitialized local declarations
-        and composite unformed states; and other C++ types can customize
-        unformed state through Carbon adapter classes (`unsafe adapt`) or future
-        `package Cpp` synthesis while participating in Carbon's initialization
-        checking and hardening.
+        and composite unformed states; and other non-polymorphic C++ types can
+        customize unformed state through Carbon adapter classes (`unsafe adapt`)
+        or future `package Cpp` synthesis while participating in Carbon's
+        initialization checking and hardening.
     -   The permissive and strict modes give migrated code a path from calling
-        C++ output parameter APIs freely to marking each such call explicitly.
+        C++ output parameter APIs freely to marking each such call (and
+        subsequent use, pending output-parameter annotations) explicitly.
 
 ## Alternatives considered
 
@@ -2715,10 +2725,17 @@ model.
 ### Requiring the first `ref` call to initialize
 
 An earlier version of this proposal
-([#5913](https://github.com/carbon-language/carbon-lang/pull/5913)) allowed an
-unformed variable of type `T` to be passed as a `ref Core.MaybeUnformed(T)`
-argument and assumed that the first such call initialized the variable, without
-requiring safety effects on function declarations.
+([#5913](https://github.com/carbon-language/carbon-lang/pull/5913), revised in
+response to its
+[review discussion](https://github.com/carbon-language/carbon-lang/pull/5913#discussion_r2442738894))
+allowed an unformed variable of type `T` to be passed as a
+`ref Core.MaybeUnformed(T)` argument and assumed that the first such call
+initialized the variable, without requiring safety effects on function
+declarations. Similarly,
+[#257](/proposals/p000257-initialization-of-memory-and-variables.md#address-of-and-escape)
+allowed passing `&x` as `T*` to initialize or move from `x` without an explicit
+effect, and one could alternatively infer initialization or move-from
+transitions from passing a `ref` argument to a `T` parameter.
 
 Advantages:
 
@@ -2733,7 +2750,11 @@ Disadvantages:
     that leave a `ref` argument unformed or only inspect it.
 
 Whether a function initializes a `ref` parameter or leaves it unformed is part
-of the function's contract and should be declared in its signature.
+of the function's contract and should be declared in its signature; passing a
+`ref` argument to a `T` parameter does not implicitly change initialization
+state without a declared effect, and passing a `ref Core.MaybeUnformed(T)`
+argument without an initialization effect conservatively leaves the place _maybe
+unformed_.
 
 ### Making the unformed state a property of the type
 
@@ -2820,9 +2841,9 @@ allowing untracked address-of or use of unformed variables in strict Carbon.
 Rather than defining separate `UnformedHarden` and `UnformedHardenInit`
 interfaces, `UnformedInvalid` and `UnformedNoop` could each include an optional
 second `StructT` and `Value` pair for the hardened representation (since
-hardening often initializes a strict superset of `UnformedInit.StructT`, as in
-`Int(N)` where `UnformedNoop` initializes `{}` while hardening initializes
-`{.value: MakeInt(N)}` to `0`).
+hardening may initialize a strict superset of `UnformedInit.StructT`, as in the
+`Int(N)` example above where `UnformedNoop` initializes `{}` while hardening
+initializes `{.value: MakeInt(N)}` to `0`).
 
 Advantages:
 
@@ -2948,10 +2969,10 @@ it is non-breaking, whereas adding a constraint later would break existing code.
 
 Advantages:
 
--   Syntactically consistent with `const T` and `partial T`, which are already
-    idempotent built-in type qualifiers.
--   Avoids relying on a special-case idempotence rule for a built-in generic
-    function spelled like a library declaration in `Core`.
+-   Syntactically consistent with `const T` and `partial T`.
+-   Avoids relying on special-case rules (idempotence, argument deduction, and
+    use inside the incomplete `Core.UnformedInit` interface) for a built-in
+    generic function spelled like a library declaration in `Core`.
 -   Shorter to write in parameter and field declarations.
 
 Disadvantages:
@@ -2959,8 +2980,8 @@ Disadvantages:
 -   Adds a new keyword and type-expression grammar form for a construct used far
     less frequently than `const`.
 -   Parameterized type syntax composes uniformly with library types and generic
-    constraints (`T: Core.UnformedInit`) without special-casing a constrained
-    qualifier in the type grammar and constraint checker.
+    constraints (`T: Core.UnformedInit`) in the type grammar and constraint
+    checker.
 
 We keep the `Core.MaybeUnformed(T)` spelling provisionally as a built-in generic
 function in `Core` returning `type`, and plan to revisit both the spelling and

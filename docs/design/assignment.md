@@ -297,8 +297,7 @@ constraint Assign { extend require impls AssignWith(Self); }
 // not let any mutable `MaybeUnformed(Self)` pointer or reference derived from
 // `self` escape the call (enforced by the memory safety model's non-escaping
 // place-set rules alongside `[[init(^self)]]`). An `impl` whose `Self` is or
-// can be instantiated to `Core.MaybeUnformed(...)` is rejected at its
-// declaration.
+// can be instantiated to `MaybeUnformed(...)` is rejected at its declaration.
 interface AssignUnformedWith(U: type) {
   require impls UnformedInit;
   fn Op(ref self: MaybeUnformed(Self), other: U) [[init(^self)]];
@@ -329,7 +328,7 @@ match_first {
 }
 
 // Assigns a `U` to an unformed or maybe-unformed `Self` (or a place of static
-// type `Core.MaybeUnformed(Self)`). It is an error to implement this interface
+// type `MaybeUnformed(Self)`). It is an error to implement this interface
 // outside the `final match_first` block below.
 interface AssignToUnformedWith(U: type) {
   require impls UnformedInit & AssignWith(U);
@@ -393,9 +392,9 @@ final impl forall [U: type, T: AssignToUnformedWith(U)]
 }
 
 // Assigns a `U` only to a place in the _uninitialized_ state in generics
-// constrained only to `Core.DefaultOrUnformed` (never to a _definitely
-// unformed_ or _maybe unformed_ place). It is an error to implement this
-// interface outside the `final match_first` block below.
+// constrained only to `DefaultOrUnformed` (never to a _definitely unformed_ or
+// _maybe unformed_ place). It is an error to implement this interface outside
+// the `final match_first` block below.
 interface AssignDefaultOrUnformedWith(U: type) {
   require impls DefaultOrUnformed & AssignWith(U);
   fn Op(ref self: Self.impl(DefaultOrUnformed.ResultT), other: U)

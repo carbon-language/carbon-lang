@@ -95,9 +95,10 @@ separate from the _soundness_ implications of an unsafe operation, which may not
 be as easily narrowed.
 
 In particular, the [`unsafe as` operator][unsafe as] limits the unsafe operation
-to a single conversion whose unsafe capability is fixed by its source and target
-types: `const T* unsafe as T*` only removes `const`, without also permitting
-pointer reinterpretation or out-of-lifetime access.
+to a single conversion expression rather than an unchecked block: for example,
+`const T* unsafe as T*` removes `const` without also permitting pointer
+reinterpretation (how `unsafe as` interacts with pointer lifetimes is left to
+the memory safety design).
 
 [unsafe as]:
     /docs/design/expressions/as_expressions.md#unsafe-as-expressions

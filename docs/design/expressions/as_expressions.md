@@ -181,7 +181,8 @@ that bypasses the
 [flow-sensitive initialization check](/docs/design/values.md#using-an-object-that-might-be-unformed)
 on a non-`MaybeUnformed` place `x` of static type `T` (preserving its expression
 category and storage without changing `x`'s flow state to _definitely
-initialized_). It can also remove the type qualifiers `const`,
+initialized_). It can also gain mutable access to a read-only `StructT` field on
+`Core.MaybeUnformed(T)` and remove the type qualifiers `const`,
 [`partial`](/docs/design/classes.md#partial-class-type), and
 [`MaybeUnformed`](/docs/design/values.md#using-an-object-that-might-be-unformed)
 (treating `const` as a type qualifier in this section is provisional pending the

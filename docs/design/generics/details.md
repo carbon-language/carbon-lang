@@ -5602,6 +5602,7 @@ used.
 The declaration for an interface or named constraint consists of:
 
 -   an optional access-control keyword like `private`,
+-   an optional `unsafe` modifier (for interfaces),
 -   the keyword introducer `interface`, `constraint`, or `template constraint`,
 -   the name of the interface or constraint, and
 -   the parameter list, if any.
@@ -5618,8 +5619,8 @@ interfaces or constraints used in the expression are incomplete.
 An interface or named constraint may be forward declared subject to these rules:
 
 -   The definition must be in the same file as the declaration.
--   Access modifiers (`private` and `protected`) must match between forward
-    declaration and definition.
+-   Access modifiers (`private` and `protected`) and `unsafe` must match between
+    forward declaration and definition.
 -   An incomplete interface or named constraint may be used as constraints in
     declarations of types, functions, interfaces, or named constraints. This
     includes a `require` declaration inside an interface or named constraint,
@@ -5674,8 +5675,8 @@ An incomplete `C` cannot be used in the following contexts:
 
 The declaration of an interface implementation consists of:
 
--   optional modifier keywords `extend` (inside a class or `impl` body),
-    `final`, and `unsafe` (in that order),
+-   optional modifier keywords `extend` (inside a class, interface, or `impl`
+    body), `final`, and `unsafe` (in that order),
 -   the keyword introducer `impl`,
 -   an optional `forall` followed by a deduced parameter list in square brackets
     `[`...`]`,

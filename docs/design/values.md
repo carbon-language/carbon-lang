@@ -1122,8 +1122,11 @@ unformed state). An unformed state falls into one of three categories:
     before dispatching through `T as Core.AssignToUnformedWith(U)` (calling
     `Core.AssignUnformedWith` uniformly when implemented, or testing
     `Core.IsUnformed` and initializing directly when unformed). When an object
-    is _definitely unformed_, skipping destruction or `Core.IsUnformed` and
-    directly initializing on assignment are permitted elisions.
+    is _definitely unformed_, skipping destruction or `Core.IsUnformed`, or
+    replacing a synthesized (not user-defined) `Core.AssignUnformedWith` call,
+    and directly initializing on
+    [assignment](/docs/design/assignment.md#simple-assignment-semantics) are
+    permitted elisions.
 -   _No-op_ (`Core.UnformedNoop`, or implementing `Core.UnformedInit` directly
     without `Core.IsUnformed` for a non-composite no-op type): every
     representation whose participating fields match the specified unformed value
@@ -1133,9 +1136,12 @@ unformed state). An unformed state falls into one of three categories:
     destruction runs unconditionally. Uniform assignment on unformed and
     maybe-unformed targets is provided through `Core.AssignUnformedWith` (which
     takes `ref self: Core.MaybeUnformed(Self)` and is synthesized for built-in
-    types, composites, and assignable C++ types with a synthesized unformed
-    state), with a destroy-then-initialize fallback in
-    `Core.AssignToUnformedWith` for `Core.UnformedNoop` types.
+    types, eligible composites, and assignable C++ types with a synthesized
+    unformed state), with a destroy-then-initialize fallback in
+    `Core.AssignToUnformedWith` for `Core.UnformedNoop` types; on a _definitely
+    unformed_ target, skipping no-op destruction or replacing a synthesized (not
+    user-defined) `Core.AssignUnformedWith` call to directly initialize is a
+    permitted elision.
 -   _Member-wise composite_ (a composite whose unformed state is synthesized
     member-wise without whole-object `Core.IsUnformed` because at least one
     member has non-trivial `Core.IsUnformed`-checked destruction, or is itself
@@ -1177,6 +1183,8 @@ package Core;
 unsafe interface UnformedInit;
 fn MaybeUnformed(generic T: UnformedInit) -> type;
 
+// Produces an unformed representation of `Self`, initializing the fields in
+// `StructT`.
 unsafe interface UnformedInit {
   private let StructT: type;
   fn Op() -> MaybeUnformed(Self);
@@ -1184,12 +1192,15 @@ unsafe interface UnformedInit {
 
 unsafe interface IsUnformed;
 
+// Specifies a constant unformed representation that is not a valid value of
+// `Self` and can be detected by `IsUnformed`.
 unsafe interface UnformedInvalid {
   require impls IsUnformed;
   private let StructT: type;
   private let Value: StructT;
 }
 
+// Specifies a constant unformed representation that has a no-op destructor.
 unsafe interface UnformedNoop {
   require impls UnformedInit;
   private let StructT: type;
@@ -1217,7 +1228,8 @@ structs, arrays, and `final`
 [nominal data classes](/docs/design/classes.md#nominal-data-classes) with no
 vtable and no custom `Core.Destroy` implementation -- an unformed state is
 synthesized member-wise by the compiler when all members implement
-`Core.UnformedInit`, without requiring `unsafe impl`:
+`Core.UnformedInit` (and member-wise `Core.UnformedHardenInit` when any member
+has hardening), without requiring `unsafe impl`:
 
 -   Empty structs `{}`, empty tuples `()`, and zero-length arrays `array(T, 0)`
     always automatically implement `Core.UnformedNoop` (and
@@ -1271,18 +1283,20 @@ type rather than provided by a `final` blanket `impl` in `Core`, so direct
 `Core.UnformedInit` implementations do not conflict and `StructT` resolves
 statically for parameterized types):
 
--   `Core.UnformedInvalid` (which requires `Core.IsUnformed`) specifies a
-    representation that is not a valid value of the type and can be detected by
-    `Core.IsUnformed`. `StructT` must be non-empty and have non-zero size;
-    every constant non-`MaybeUnformed` participating field in `StructT` (and in
-    `Core.UnformedHarden.StructT` when present) must have trivial destruction;
-    any participating field whose `StructT` type is compatible (rather than only
-    unsafe-compatible) with its declared type on `Self` must be `private`; and
-    an `UnformedInvalid` implementation whose participating fields are all
-    declared with `Core.MaybeUnformed(...)` types on `Self` is rejected unless
-    another non-`MaybeUnformed` field or custom `Core.IsUnformed` distinguishes
-    unformed from formed values.
--   `Core.UnformedNoop` specifies a representation whose destruction is a no-op
+-   `Core.UnformedInvalid` (and direct `Core.UnformedInit` with
+    `Core.IsUnformed`) specifies a representation that is not a valid value of
+    the type and can be detected by `Core.IsUnformed`. `StructT` must be
+    non-empty and have non-zero size; every constant non-`MaybeUnformed`
+    participating field in `StructT` (and in `Core.UnformedHarden.StructT` when
+    present) must have trivial destruction; any participating field whose
+    `StructT` type is compatible (rather than only unsafe-compatible) with its
+    declared type on `Self` must be `private`; and an `UnformedInvalid`
+    implementation whose participating fields are all declared with
+    `Core.MaybeUnformed(...)` types on `Self` is rejected unless another
+    non-`MaybeUnformed` field or custom `Core.IsUnformed` distinguishes unformed
+    from formed values.
+-   `Core.UnformedNoop` (and direct `Core.UnformedInit` without
+    `Core.IsUnformed`) specifies a representation whose destruction is a no-op
     (and may not be combined with `Core.IsUnformed`). The compiler enforces that
     every non-participating field, any non-polymorphic base subobject, and the
     adapted type of an `unsafe adapt T;` declaration has trivial destruction,
@@ -1318,6 +1332,7 @@ A type whose unformed state is an invalid representation implements
 ```carbon
 package Core;
 
+// Tests whether `self` is in an unformed representation of `Self`.
 unsafe interface IsUnformed {
   require impls UnformedInit;
   fn Op(self: MaybeUnformed(Self)) -> bool;
@@ -1345,11 +1360,12 @@ when:
     field or transitively on its members), and has neither
     `Core.MaybeUnformed(...)` nor raw storage as either its `StructT` type or
     its declared field type on `Self`, and
--   either the type has no overlapping hardening implementation or every
-    overlapping hardening implementation for the type is a `Core.UnformedHarden`
-    (matching the same type structure) whose `StructT` fields meet the same
-    requirements (including checking both each field's `StructT` type and its
-    declared field type on `Self`), evaluating the normal check before the
+-   either the type has no overlapping hardening implementation or it has a
+    single overlapping `Core.UnformedHarden` implementation (with the same type
+    structure and equivalent `forall` constraints, and no overlapping direct
+    `Core.UnformedHardenInit` implementation) whose `StructT` fields meet the
+    same requirements (including checking both each field's `StructT` type and
+    its declared field type on `Self`), evaluating the normal check before the
     hardened check with mandatory left-to-right short-circuiting `or`, and
     within the hardened check comparing fields belonging to
     `Core.UnformedInvalid.StructT` before any hardened-only fields with
@@ -1376,7 +1392,7 @@ or deferred definition in the defining library is an error.
 
 In all other cases -- including floats, padded types, `Core.MaybeUnformed` or
 raw-storage fields (whether as the `StructT` type or as the declared field type
-on `Self`), user-defined `Core.Eq`, or any overlapping or conditional
+on `Self`), missing or user-defined `Core.Eq`, or any overlapping or conditional
 `Core.UnformedHarden` or `Core.UnformedHardenInit` that does not meet the
 requirements above -- synthesis is disabled and the type must forward-declare
 and implement `Core.IsUnformed` directly with `unsafe impl`.
@@ -1395,8 +1411,9 @@ When destroying an object that is not statically known to be formed:
 -   When the object is _maybe unformed_:
     -   If the type implements `Core.IsUnformed`, destruction is skipped when
         `Core.IsUnformed` returns `true` (when the type has trivial destruction,
-        skipping it has no effect, so both the `Core.IsUnformed` test -- even if
-        non-trivial -- and destruction can be elided).
+        skipping it has no effect and `Core.IsUnformed.Op` has no side effects,
+        so both the `Core.IsUnformed` test -- even if non-trivial -- and
+        destruction can be elided).
     -   For a composite type whose unformed state is synthesized member-wise
         without whole-object `Core.IsUnformed`, destruction destroys each member
         according to its own rule.
@@ -1437,12 +1454,15 @@ the first declaration of each `Core.UnformedHarden` `impl`, inheriting its
 ```carbon
 package Core;
 
+// Produces a hardened unformed representation of `Self`, initializing the
+// fields in `StructT`.
 unsafe interface UnformedHardenInit {
   require impls UnformedInit;
   private let StructT: type;
   fn Op() -> MaybeUnformed(Self);
 }
 
+// Specifies a constant hardened unformed representation of `Self`.
 unsafe interface UnformedHarden {
   require impls UnformedInit;
   private let StructT: type;
@@ -1476,13 +1496,16 @@ diagnosed on a best-effort basis):
     whose destruction is also a valid no-op (and compatible with any
     `Core.AssignUnformedWith` implementation).
 
-> **Future work:** Specify the exact flow-sensitive checking rules determining
-> which unformed initialization sites require initialization hardening when an
-> unformed, maybe-unformed, or _uninitialized_ place can escape (through a
-> pointer, reference, or `Core.MaybeUnformed(T)` initializer) or reach an
-> unchecked cast (including `unsafe as T` casts on `Core.IsUnformed` types), a
-> non-`const` C++ `T&`/`T*` call in permissive Carbon, or another unchecked
-> formed use in permissive Carbon, once the memory safety model's flow-sensitive
+When an unformed, maybe-unformed, or _uninitialized_ place can escape (through a
+pointer, reference, or escaping `Core.MaybeUnformed(T)` initializer) or reach
+any `unsafe as` cast, a non-`const` C++ `T&`/`T*` call in permissive Carbon, or
+another unchecked formed use in permissive Carbon, initialization hardening is
+applied at the reaching unformed initialization sites rather than mutating a
+possibly formed object at the escape, cast, or use site.
+
+> **Future work:** Specify how the compiler determines which unformed
+> initialization sites require initialization hardening (both within a function
+> and across call boundaries) once the memory safety model's flow-sensitive
 > checking and safety effects are finalized.
 
 ### Declaring a variable with no initializer
@@ -1496,12 +1519,15 @@ to implement `Core.DefaultOrUnformed` outside its `final match_first` block in
 ```carbon
 package Core;
 
-// An `impl` of `Default` whose `Self` is or can be instantiated to
-// `Core.MaybeUnformed(...)` is rejected at its declaration.
+// Produces a formed default value of `Self`. An `impl` of `Default` whose
+// `Self` is or can be instantiated to `MaybeUnformed(...)` is rejected at its
+// declaration.
 interface Default {
   fn Op() -> Self;
 }
 
+// Selects `Default` if implemented, otherwise `UnformedInit`, for local
+// uninitialized `var` declarations.
 interface DefaultOrUnformed {
   require impls Destroy;
   let ResultT: Destroy;
@@ -1598,7 +1624,10 @@ concrete type that implements `Core.Default` initializes `x` with
 `Core.Default.Op()` in the _definitely initialized_ state (running `T`'s
 `AssignWith` and destruction as formed while `x` remains initialized, and
 applying normal _maybe unformed_ rules if `x` later transitions to _maybe
-unformed_).
+unformed_), while instantiating it with a `Core.UnformedInit`-only type
+initializes `x` in the _definitely unformed_ state and executes the unformed
+assignment and destruction paths (with _definitely unformed_ elisions
+permitted).
 
 ### Using an object that might be unformed
 
@@ -1714,7 +1743,9 @@ var;` cannot be bypassed directly with `unsafe as T`):
     member-by-member initialization is permitted only on a _definitely unformed_
     place of a member-wise synthesized composite (tuples, structs, arrays, and
     `final` nominal data classes with no vtable and no custom `Core.Destroy`
-    implementation).
+    implementation), with per-member early-exit destruction and disallowing
+    whole-object `Core.MaybeUnformed(T)` conversion while members have mixed
+    states.
 
 Any operation that creates an untracked mutable alias or performs a partial
 write (such as mutating a place that is not _definitely initialized_ through

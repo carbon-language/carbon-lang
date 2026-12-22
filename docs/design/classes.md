@@ -1775,8 +1775,10 @@ Casting a value between compatible types with `as` is safe without any dynamic
 checks or danger of
 [object slicing](https://en.wikipedia.org/wiki/Object_slicing). When the chain
 of adapters between two types crosses at least one
-[`unsafe adapt`](#unsafe-adapters) declaration, the types are instead
-_unsafe-compatible_: `as` is not permitted unless explicitly implemented, and
+[`unsafe adapt`](#unsafe-adapters) declaration (or involves
+`Core.MaybeUnformed(T)`, which behaves like an unsafe adapter of `T`), the types
+are instead _unsafe-compatible_: `as` is not permitted unless explicitly
+implemented, and
 [`unsafe as`](/docs/design/expressions/as_expressions.md#unsafe-as-expressions)
 is required.
 
@@ -1879,8 +1881,9 @@ class RawStorage(T: type) {
 
 An unsafe adapter has all the same properties as a safe adapter, except that two
 types connected by an adapter chain that crosses at least one `unsafe adapt`
-declaration are _unsafe-compatible_ rather than _compatible_, and any built-in
-conversion between them is only available with
+declaration (or `Core.MaybeUnformed(T)` and `T`) are _unsafe-compatible_ rather
+than _compatible_, and any built-in conversion between them is only available
+with
 [`unsafe as`](/docs/design/expressions/as_expressions.md#unsafe-as-expressions).
 Built-in category-preserving `unsafe as` conversions apply to all adapted types
 `A` (including types that do not implement `Core.Copy`), while `unsafe adapt A;`
@@ -1894,9 +1897,11 @@ with `extend unsafe impl`, marking a conversion safe in one direction or under a
 specific condition. While a safe adapter (`adapt T;` or `extend adapt T;`)
 that is `final`, has no vtable, and declares no custom `Core.Destroy`
 implementation inherits `T`'s exact
-[unformed state](/docs/design/values.md#unformed-state) and cannot customize it
-differently from `T`, a safe adapter with a custom `Core.Destroy` implementation
-does not inherit `T`'s unformed state, and an unsafe adapter does not
+[unformed and hardened state](/docs/design/values.md#unformed-state) and cannot
+customize it differently from `T`, a safe adapter with a custom `Core.Destroy`
+implementation does not inherit `T`'s unformed state (and converting a reference
+`b as T` to a mutable `ref Core.MaybeUnformed(T)` requires `unsafe as`), and an
+unsafe adapter (`unsafe adapt T;` or `extend unsafe adapt T;`) does not
 automatically inherit `T`'s unformed state and may define its own.
 
 > **Future work:** Once pending proposal
