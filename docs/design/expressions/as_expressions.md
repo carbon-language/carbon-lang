@@ -183,29 +183,31 @@ on a non-`MaybeUnformed` place `x` of static type `T` (preserving its expression
 category and storage without changing `x`'s flow state to _definitely
 initialized_). It can also gain mutable access to a read-only `StructT` field on
 `Core.MaybeUnformed(T)` (exact syntax provisional pending place-set mutability)
-and remove the type qualifiers `const`,
+and unwrap `const`,
 [`partial`](/docs/design/classes.md#partial-class-type), and
-[`MaybeUnformed`](/docs/design/values.md#using-an-object-that-might-be-unformed)
+[`Core.MaybeUnformed`](/docs/design/values.md#using-an-object-that-might-be-unformed)
 (treating `const` as a type qualifier in this section is provisional pending the
 memory safety design's place-set mutability rules). Adding `const` or `partial`
-is always a safe conversion, and adding `MaybeUnformed` (when `T` implements
-`Core.UnformedInit`) is safe for initializing expressions, read-only (`const`)
-references and pointers, non-escaping mutable reference function-call arguments
-referring to tracked places whose underlying declared type (resolved through any
-local `let ref` aliases and safe-adapter casts) implements `Core.UnformedInit`
-(transitioning the place to _maybe unformed_ unless the callee declares an
-initialization safety effect), and value expressions that are copyable
+is always a safe conversion, and converting `T` to `Core.MaybeUnformed(T)` (when
+`T` implements `Core.UnformedInit`) is safe for initializing expressions,
+read-only (`const`) references and pointers, non-escaping mutable reference
+function-call arguments referring to tracked places whose underlying declared
+type (resolved through any local `let ref` aliases and safe-adapter casts)
+implements `Core.UnformedInit` (transitioning the place to _maybe unformed_
+unless the callee declares an initialization safety effect for a
+non-`MaybeUnformed` `T`), and value expressions that are copyable
 (`T: Core.Copy`) or whose value representation preserves all bits of the object
-representation. Removing a qualifier -- or forming a mutable
-`Core.MaybeUnformed(T)*` pointer from `T` (including `&(x unsafe as
-Core.MaybeUnformed(T))` and `T*` -> `Core.MaybeUnformed(T)*`), binding a local
-mutable `ref Core.MaybeUnformed(T)` alias to `T`, converting a mutable reference
-whose underlying tracked place's declared type does not implement
-`Core.UnformedInit` (such as a safe adapter with a custom `Core.Destroy`,
-including through local `let ref` aliases or chained safe adapters), or
-converting an untracked mutable reference (such as `*p` or a container element)
-to a mutable `Core.MaybeUnformed(T)` -- requires `unsafe as`
-unless one of the following exceptions applies:
+representation. Removing `const` or `partial`, unwrapping
+`Core.MaybeUnformed(T)` to `T`, forming a mutable `Core.MaybeUnformed(T)*`
+pointer from `T` (including `&(x unsafe as Core.MaybeUnformed(T))` and `T*` ->
+`Core.MaybeUnformed(T)*`), binding a local mutable `ref Core.MaybeUnformed(T)`
+alias to `T`, converting a mutable reference whose underlying tracked place's
+declared type does not implement `Core.UnformedInit` (such as a safe adapter
+with a custom `Core.Destroy`, including through local `let ref` aliases or
+chained safe adapters), or converting an untracked mutable reference (such as
+`*p` or a reference returned by indexing a formed container) to a mutable
+`Core.MaybeUnformed(T)` requires `unsafe as` unless one of the following
+exceptions applies:
 
 -   Removing `const` requires `unsafe as` when the result is still a reference
     expression. When the conversion produces a value or initializing expression,
@@ -217,22 +219,26 @@ unless one of the following exceptions applies:
     [#6161](https://github.com/carbon-language/carbon-lang/issues/6161)) or for
     an initializing expression of a non-abstract class, because the virtual
     pointer is initialized as part of that conversion.
--   Removing `MaybeUnformed` from an expression of static type
-    `Core.MaybeUnformed(T)` is only available for a value or reference
-    expression. `Core.MaybeUnformed(T)` provides built-in `unsafe as T` (and
-    implements `Core.UnsafeAs(T)` for copyable `T`) and does not implement
-    `Core.As(T)`; built-in `as T` is permitted if and only if the operand is a
+-   Unwrapping `Core.MaybeUnformed(T)` to `T` is only available for a value or
+    reference expression. `Core.MaybeUnformed(T)` provides built-in
+    `unsafe as T` (and implements `Core.UnsafeAs(T)` for copyable `T`) and does
+    not implement `Core.As(T)`; built-in `as T` strips only a single outer
+    `Core.MaybeUnformed` layer and is permitted if and only if the operand is a
     tracked place that flow-sensitive checking proves is _definitely
     initialized_ (compile-time error otherwise, without changing its static
-    type, deduction, or overload resolution), and any other conversion to `T`
-    requires `unsafe as T`; see
+    type, deduction, or overload resolution). Because _definitely initialized_
+    proves only a formed value of `T` (one outer `Core.MaybeUnformed` layer),
+    whenever `T` is itself `Core.MaybeUnformed(U)` the resulting
+    `Core.MaybeUnformed(U)` expression starts _maybe unformed_ (never inheriting
+    the outer place's _definitely initialized_ state). Any other conversion to
+    `T` requires `unsafe as T`; see
     [Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed).
 
 The same rule applies through a pointer: converting `T*` to `U*` requires
-`unsafe as` whenever the qualifiers on `T` and `U` do not permit a safe
-reference conversion from `T` to `U`. Because pointers are untracked, removing
-`MaybeUnformed` through a pointer (`Core.MaybeUnformed(T)*` -> `T*`) always
-requires `unsafe as`.
+`unsafe as` whenever the `const`/`partial` qualifiers or `Core.MaybeUnformed`
+wrapping on `T` and `U` do not permit a safe reference conversion from `T` to
+`U`. Because pointers are untracked, unwrapping `Core.MaybeUnformed` through a
+pointer (`Core.MaybeUnformed(T)*` -> `T*`) always requires `unsafe as`.
 
 ## Extensibility
 

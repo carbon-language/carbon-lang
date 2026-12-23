@@ -210,12 +210,14 @@ See [here](/docs/design/values.md#type-conversions).
 ### `Core.MaybeUnformed(T)`
 
 When `T` implements `Core.UnformedInit`, `T` converts implicitly to
-`Core.MaybeUnformed(T)` through a built-in category-preserving qualifier
-conversion (for initializing expressions, read-only (`const`) references,
+`Core.MaybeUnformed(T)` through a built-in category-preserving conversion
+(for initializing expressions, read-only (`const`) references,
 non-escaping mutable reference function-call arguments referring to tracked
-places, and value expressions whose value representation preserves all bits of
-`T`'s object representation) and, for `T: Core.Copy`, through
-`Core.ImplicitAs(Core.MaybeUnformed(T))`; see
+places whose underlying declared type, resolved through any local `let ref`
+aliases and safe-adapter casts, implements `Core.UnformedInit`, and value
+expressions whose value representation preserves all bits of `T`'s object
+representation) and, for `T: Core.Copy`, through `Core`'s `final`
+`Core.ImplicitAs(Core.MaybeUnformed(T))` blanket `impl`; see
 [Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed).
 
 ## Consistency with `as`

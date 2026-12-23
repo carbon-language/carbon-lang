@@ -1775,8 +1775,9 @@ Casting a value between compatible types with `as` is safe without any dynamic
 checks or danger of
 [object slicing](https://en.wikipedia.org/wiki/Object_slicing). When the chain
 of adapters between two types crosses at least one
-[`unsafe adapt`](#unsafe-adapters) declaration (or involves
-`Core.MaybeUnformed(T)`, which behaves like an unsafe adapter of `T`), the types
+[`unsafe adapt`](#unsafe-adapters) declaration (or crosses the boundary between
+`Core.MaybeUnformed(T)` and `T`, since `Core.MaybeUnformed(T)` behaves like an
+unsafe adapter of `T`), the types
 are instead _unsafe-compatible_: `as` is not permitted unless explicitly
 implemented, and
 [`unsafe as`](/docs/design/expressions/as_expressions.md#unsafe-as-expressions)

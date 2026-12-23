@@ -1696,7 +1696,10 @@ non-`final` `Core.UnsafeAs` implementations when the adapted type implements
 adapted types; see [unsafe adapters](/docs/design/classes.md#unsafe-adapters)),
 and an existing non-`final` `impl` incorporated in this way is not rejected by
 the subsumption rule against the extending interface's `final` blanket `impl`
-(since that blanket `impl` forwards identically to it).
+(since that blanket `impl` forwards identically to it; under the
+[`impl` declaration coherence rules](#declaring-implementations), an out-of-line
+extending `impl` must still be forward-declared before any earlier query of the
+extended interface in the same file).
 
 When incorporating an existing `impl` inside an `impl` body exposes an unsafe
 conversion or function from a (possibly safe) extended interface as safe on the

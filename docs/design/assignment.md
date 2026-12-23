@@ -111,18 +111,21 @@ expressed by implementing the safe interface `Core.AssignUnformedWith(U)` (which
 takes `ref self: Core.MaybeUnformed(Self)`, leaves `self` initialized, and must
 not let any mutable `Core.MaybeUnformed(Self)` pointer or reference derived from
 `self` escape the call, enforced by the memory safety model's non-escaping
-place-set rules alongside `[[init(^self)]]`; an `impl` whose `Self` is or can be
-instantiated to `Core.MaybeUnformed(...)` is rejected at its declaration, a
-restriction that may be relaxed once `[[init(^self)]]` semantics and the
-interaction with `Core.MaybeUnformed` idempotence and the `final` forwarding
-`Core.AssignWith` `impl` are specified). Non-`final` blanket `impl`s in a
-`match_first` block in `Core` supply `T as Core.AssignWith(U)` from
-`Core.AssignUnformedWith` (for exact `U` or `U: Core.ImplicitAs(T)`; sound even
-when `self` is an untracked place such as `*p` or a container element because
-`self` starts formed, cannot escape as a mutable `Core.MaybeUnformed(Self)`, and
-is formed on return; any specialized formed `Core.AssignWith(U)` must have
-equivalent observable behavior on formed targets to whichever
-`Core.AssignUnformedWith` `impl` applies). Two interfaces in `Core` --
+place-set rules alongside `[[init(^self)]]`; the evaluated
+[type structure](/docs/design/generics/details.md#type-structure-of-an-impl-declaration)
+of `Self`, after stripping any leading `const`/`partial` qualifiers, must have a
+concrete non-`Core.MaybeUnformed` root type -- rejecting a type parameter `?`,
+associated type, or `Core.MaybeUnformed(...)` at its declaration, a restriction
+that may be relaxed once `[[init(^self)]]` semantics and the interaction with
+the `final` forwarding `Core.AssignWith` `impl` are specified). Non-`final`
+blanket `impl`s in a `match_first` block in `Core` supply `T as
+Core.AssignWith(U)` from `Core.AssignUnformedWith` (for exact `U` or `U:
+Core.ImplicitAs(T)`; sound even when `self` is an untracked place such as `*p`
+or a reference returned by indexing a formed container because `self` starts
+formed, cannot escape as a mutable `Core.MaybeUnformed(Self)`, and is formed on
+return; any specialized formed `Core.AssignWith(U)` must have equivalent
+observable behavior on formed targets to whichever `Core.AssignUnformedWith`
+`impl` applies). Two interfaces in `Core` --
 `Core.AssignToUnformedWith(U)` and `Core.AssignDefaultOrUnformedWith(U)` (any
 `impl` of either outside its `final match_first` block in `Core` is an error) --
 dispatch initializing assignment to unformed, maybe-unformed, or
@@ -138,24 +141,31 @@ rules
 takes priority over overlapping non-`final` blanket `impl`s (without subsuming
 them) and rejects subsumed concrete `impl`s, so generic `=` and concrete
 `m = u;` never both compile and execute different implementations (while
-keeping lookup acyclic because matching `Core.MaybeUnformed(T)` binds `T` to the
-underlying non-`MaybeUnformed` type and `Core.MaybeUnformed(...)` never
-satisfies `Core.AssignToUnformedWith`).
+keeping lookup acyclic and terminating because matching `Core.MaybeUnformed(T)`
+strictly decreases the `Core.MaybeUnformed` base-type count and
+`Core.MaybeUnformed(...)` never satisfies `Core.AssignToUnformedWith`).
 
 Simple assignment `lhs = rhs;` (with `rhs: U`) resolves its witnesses statically
 during type checking (a static `Core.MaybeUnformed(T)` target requires
 `T as Core.AssignToUnformedWith(U)`; an untracked non-`MaybeUnformed` `T` target
-such as `*p = rhs;` or a container element resolves only `T as
-Core.AssignWith(U)`; and a tracked non-`MaybeUnformed` `T` target resolves
-`T as Core.AssignWith(U)` and optionally resolves
-`T as Core.AssignToUnformedWith(U)` or
-`T as Core.AssignDefaultOrUnformedWith(U)` without error when absent), evaluates
-`lhs`'s place and evaluates `rhs` before selecting and executing the assignment,
-and uses two cases in flow-sensitive checking based on `lhs`'s **post-`rhs`**
-flow state:
+such as `*p = rhs;` or a reference returned by indexing a formed container
+resolves only `T as Core.AssignWith(U)`; and a statically tracked
+non-`MaybeUnformed` `T` target resolves `T as Core.AssignWith(U)` and optionally
+resolves `T as Core.AssignToUnformedWith(U)` when `T` statically satisfies
+`Core.UnformedInit`, or `T as Core.AssignDefaultOrUnformedWith(U)` when `T`
+statically satisfies `Core.DefaultOrUnformed` without statically satisfying
+`Core.Default` or `Core.UnformedInit`, without error when absent -- both the
+guard queries (`Core.Default`, `Core.UnformedInit`, `Core.DefaultOrUnformed`)
+and the optional witness lookups poison later `impl`s in the same file on both
+present and absent results under the
+[`impl` declaration coherence rules](/docs/design/generics/details.md#declaring-implementations)),
+evaluates `lhs`'s place and evaluates `rhs` before selecting and executing the
+assignment, and uses two cases in flow-sensitive checking based on `lhs`'s
+**post-`rhs`** flow state:
 
--   When `lhs` has static type `T` and its post-`rhs` flow state is _definitely
-    initialized_: assignment calls `lhs.(T.impl(Core.AssignWith(U).Op))(rhs)`.
+-   When `lhs` has static type `T` and is either untracked (and so always
+    formed) or has post-`rhs` flow state _definitely initialized_: assignment
+    calls `lhs.(T.impl(Core.AssignWith(U).Op))(rhs)`.
 -   Otherwise -- when `lhs` has static type `T` and its post-`rhs` flow state is
     _definitely unformed_, _maybe unformed_, or _uninitialized_, or when `lhs`
     has static type `Core.MaybeUnformed(T)`:
@@ -195,8 +205,11 @@ flow state:
     -   A successful assignment leaves a tracked target place _definitely
         initialized_. On a place whose post-`rhs` flow state is _definitely
         unformed_, skipping `Core.IsUnformed` or no-op destruction, or replacing
-        a synthesized `Core.AssignUnformedWith` call (not a user-defined one),
-        and directly initializing `lhs` from `rhs` (skipping temporary
+        a transitively synthesized `Core.AssignUnformedWith` call that performs
+        only built-in, trivial, or bitwise member initialization (never a
+        user-defined `Core.AssignUnformedWith`, a composite with a custom member
+        `Core.AssignUnformedWith`, or a non-trivial C++ `operator=`), and
+        directly initializing `lhs` from `rhs` (skipping temporary
         copy/destruction) is a permitted elision; it is unspecified whether this
         elision occurs. Constructing a returned object directly in `lhs`'s
         storage is permitted only when `lhs` is _definitely unformed_ and `rhs`
@@ -303,10 +316,10 @@ constraint Assign { extend require impls AssignWith(Self); }
 // definitely initialized (using placeholder safety effect syntax). `Op` must
 // not let any mutable `MaybeUnformed(Self)` pointer or reference derived from
 // `self` escape the call (enforced by the memory safety model's non-escaping
-// place-set rules alongside `[[init(^self)]]`). An `impl` must have a
-// concrete non-`MaybeUnformed` root type on `Self` (a bare type parameter,
-// symbolic/associated type, or `MaybeUnformed(...)` is rejected at its
-// declaration).
+// place-set rules alongside `[[init(^self)]]`). After stripping any leading
+// `const`/`partial` qualifiers, the evaluated type structure of `Self` must
+// have a concrete non-`MaybeUnformed` root type (a type parameter, associated
+// type, or `MaybeUnformed(...)` is rejected at its declaration).
 interface AssignUnformedWith(U: type) {
   require impls UnformedInit;
   fn Op(ref self: MaybeUnformed(Self), other: U) [[init(^self)]];
@@ -318,11 +331,11 @@ constraint AssignUnformed { extend require impls AssignUnformedWith(Self); }
 match_first {
   impl forall [U: type, T: AssignUnformedWith(U)] T as AssignWith(U) {
     fn Op(ref self: Self, other: U) {
-      // `self` may be untracked (such as `*p` or a container element), so the
-      // conversion uses `unsafe as`. Sound because `self` starts formed,
-      // `AssignUnformedWith.Op` cannot let a mutable `MaybeUnformed(Self)`
-      // derived from `self` escape, and `[[init(^self)]]` leaves `self` formed
-      // on return.
+      // `self` may be untracked (such as `*p` or a reference returned by
+      // indexing a formed container), so the conversion uses `unsafe as`. Sound
+      // because `self` starts formed, `AssignUnformedWith.Op` cannot let a
+      // mutable `MaybeUnformed(Self)` derived from `self` escape, and
+      // `[[init(^self)]]` leaves `self` formed on return.
       (self unsafe as MaybeUnformed(Self))
           .(Self.impl(AssignUnformedWith(U).Op))(other);
     }
