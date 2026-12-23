@@ -721,7 +721,11 @@ using CollisionTypes = ::testing::Types<
         FixedHashKeyContext<7, /*FixIndexBits*/ true, /*FixTagBits*/ true, 0>>,
     Map<int, int, 16,
         FixedHashKeyContext<7, /*FixIndexBits*/ true, /*FixTagBits*/ true,
-                            ~static_cast<uint64_t>(0)>>>;
+                            ~static_cast<uint64_t>(0)>>,
+    Map<TestData, int, 16,
+        FixedHashKeyContext<7, /*FixIndexBits*/ true, /*FixTagBits*/ false, 0>>,
+    Map<TestData, int, 16,
+        FixedHashKeyContext<7, /*FixIndexBits*/ true, /*FixTagBits*/ true, 0>>>;
 TYPED_TEST_SUITE(MapCollisionTest, CollisionTypes);
 
 TYPED_TEST(MapCollisionTest, Basic) {
@@ -863,6 +867,166 @@ TEST(MapGrowthTest, MoveOnlyGrowthWithTombstonesAndProbing) {
   CheckMoveOnlyGrowthWithTombstonesAndProbing<~static_cast<uint64_t>(0)>();
 }
 
+TEST(MapSlowPathCollisionTest, NonTrivialLookupKeyCollisions) {
+  Map<TestData, int, 16,
+      FixedHashKeyContext<7, /*FixIndexBits*/ true, /*FixTagBits*/ true, 0>>
+      m;
+
+  // Pass `TestData` directly (not `int`) so `LookupKeyT` is non-trivial across
+  // the `std::move(lookup_key)` handoff into `LookupEntrySlow` and
+  // `InsertImplSlow` (a moved-from `TestData` resets its value to 0).
+  for (int i : llvm::seq(1, 64)) {
+    SCOPED_TRACE(llvm::formatv("Key: {0}", i).str());
+    auto inserted = m.Insert(TestData(i), i * 10);
+    EXPECT_TRUE(inserted.is_inserted());
+    EXPECT_EQ(i, inserted.key().value);
+    EXPECT_EQ(i * 10, inserted.value());
+  }
+  for (int i : llvm::seq(1, 64)) {
+    SCOPED_TRACE(llvm::formatv("Key: {0}", i).str());
+    ASSERT_TRUE(m.Contains(TestData(i)));
+    auto found = m.Lookup(TestData(i));
+    ASSERT_TRUE(found);
+    EXPECT_EQ(i, found.key().value);
+    EXPECT_EQ(i * 10, found.value());
+    EXPECT_FALSE(m.Insert(TestData(i), i * 20).is_inserted());
+    EXPECT_FALSE(m.Update(TestData(i), i * 20).is_inserted());
+    EXPECT_EQ(i * 20, m.Lookup(TestData(i)).value());
+  }
+  EXPECT_FALSE(m.Contains(TestData(999)));
+  for (int i : llvm::seq(1, 32)) {
+    EXPECT_TRUE(m.Erase(TestData(i)));
+    EXPECT_FALSE(m.Contains(TestData(i)));
+  }
+  ExpectMapElementsAre(
+      m, MakeKeyValues([](int k) { return k * 20; }, llvm::seq(32, 64)));
+}
+
+TEST(MapSlowPathCollisionTest, ResumeAcrossGroupsAndEarlierTombstones) {
+  constexpr ssize_t GroupSize = RawHashtable::GroupSize;
+  constexpr ssize_t AllocSize = std::max<ssize_t>(128, GroupSize * 8);
+  // Start probing at the last group so step 1+ wraps around `AllocSize`.
+  constexpr uint64_t StartIndex = static_cast<uint64_t>(AllocSize - GroupSize);
+
+  struct ControlledTagKeyContext : DefaultKeyContext {
+    auto HashKey(int key) const -> HashCode {
+      uint64_t tag = static_cast<uint64_t>(key) & 0x7F;
+      return HashCode((StartIndex << 7) | tag);
+    }
+  };
+
+  ControlledTagKeyContext ctx;
+  auto [check_index, check_tag] = ctx.HashKey(42).ExtractIndexAndTag<7>();
+  ASSERT_EQ(static_cast<ssize_t>(StartIndex), check_index);
+  ASSERT_EQ(42U, check_tag);
+
+  auto make_key = [](int id, int tag) -> int { return (id << 7) | tag; };
+
+  Map<int, int, 0, ControlledTagKeyContext> m;
+  m.GrowToAllocSize(AllocSize);
+
+  // Fill probe step 0 with tag 1, step 1 with tag 2, step 2 with tag 3, and
+  // place keys with tags 2, 3, and 4 at step 3.
+  for (int i = 0; i < GroupSize; ++i) {
+    EXPECT_TRUE(m.Insert(make_key(i, 1), i).is_inserted());
+  }
+  for (int i = 0; i < GroupSize; ++i) {
+    EXPECT_TRUE(m.Insert(make_key(100 + i, 2), 100 + i).is_inserted());
+  }
+  for (int i = 0; i < GroupSize; ++i) {
+    EXPECT_TRUE(m.Insert(make_key(200 + i, 3), 200 + i).is_inserted());
+  }
+  int k3_tag2 = make_key(300, 2);
+  int k3_tag3 = make_key(301, 3);
+  int k3_tag4 = make_key(302, 4);
+  EXPECT_TRUE(m.Insert(k3_tag2, 300).is_inserted());
+  EXPECT_TRUE(m.Insert(k3_tag3, 301).is_inserted());
+  EXPECT_TRUE(m.Insert(k3_tag4, 302).is_inserted());
+
+  // Tag-2 lookups skip step 0, collide in step 1, and either hit later in step
+  // 1, continue quadratically through step 2 to step 3, or miss after step 3.
+  int k1_last_tag2 = make_key(100 + GroupSize - 1, 2);
+  ASSERT_TRUE(m.Contains(k1_last_tag2));
+  EXPECT_EQ(100 + GroupSize - 1, *m[k1_last_tag2]);
+  ASSERT_TRUE(m.Contains(k3_tag2));
+  EXPECT_EQ(300, *m[k3_tag2]);
+  EXPECT_FALSE(m.Contains(make_key(999, 2)));
+
+  // Tag-3 lookups skip steps 0 and 1, enter `LookupEntrySlow` at step 2
+  // (catch-up of 2 steps across wrap-around), and continue quadratically to
+  // step 3 (`k3_tag3`) or miss.
+  ASSERT_TRUE(m.Contains(k3_tag3));
+  EXPECT_EQ(301, *m[k3_tag3]);
+  EXPECT_FALSE(m.Contains(make_key(998, 3)));
+
+  // Inserting an existing key at step 3 after colliding in step 1 or step 2
+  // must find it.
+  auto existing_t2 = m.Insert(k3_tag2, 999);
+  EXPECT_FALSE(existing_t2.is_inserted());
+  EXPECT_EQ(300, existing_t2.value());
+  auto existing_t3 = m.Insert(k3_tag3, 999);
+  EXPECT_FALSE(existing_t3.is_inserted());
+  EXPECT_EQ(301, existing_t3.value());
+
+  // Create tombstones in both step 0 and step 1. Inserting a new tag-2 key
+  // enters `InsertImplSlow` at step 1, records step 1's tombstone in
+  // `deleted_match` during the slow loop, reaches step 3's empty slot, and must
+  // still overwrite `deleted_match` with step 0's earlier tombstone (keeping
+  // `probed_key_count` unchanged).
+  EXPECT_TRUE(m.Erase(make_key(0, 1)));
+  EXPECT_TRUE(m.Erase(make_key(100, 2)));
+  ASSERT_EQ(2, m.ComputeMetrics().deleted_count);
+
+  ssize_t probed_before = m.ComputeMetrics().probed_key_count;
+  int reused_step0_override = make_key(400, 2);
+  auto inserted = m.Insert(reused_step0_override, 400);
+  EXPECT_TRUE(inserted.is_inserted());
+  EXPECT_EQ(400, inserted.value());
+  auto metrics_after_override = m.ComputeMetrics();
+  EXPECT_EQ(1, metrics_after_override.deleted_count);
+  EXPECT_EQ(probed_before, metrics_after_override.probed_key_count);
+  ASSERT_TRUE(m.Contains(reused_step0_override));
+  EXPECT_EQ(400, *m[reused_step0_override]);
+  ASSERT_TRUE(m.Contains(k3_tag2));
+  EXPECT_EQ(300, *m[k3_tag2]);
+
+  // Now step 0 is full (no tombstone), and only step 1 holds a tombstone.
+  // Inserting a new tag-3 key enters `InsertImplSlow` at step 2, reaches step
+  // 3's empty slot, scans steps 0 and 1, and reuses step 1's tombstone.
+  int reused_step1_tag3 = make_key(401, 3);
+  EXPECT_TRUE(m.Insert(reused_step1_tag3, 401).is_inserted());
+  EXPECT_EQ(0, m.ComputeMetrics().deleted_count);
+  ASSERT_TRUE(m.Contains(reused_step1_tag3));
+  EXPECT_EQ(401, *m[reused_step1_tag3]);
+
+  // Create a tombstone only in step 2 (after `start_group_index` = step 1):
+  // inserting a new tag-3 key enters at step 1, records step 2's tombstone in
+  // the slow loop, scans step 0 (no tombstone), and preserves step 2's
+  // tombstone.
+  EXPECT_TRUE(m.Erase(make_key(200, 3)));
+  ASSERT_EQ(1, m.ComputeMetrics().deleted_count);
+  int reused_step2_tag3 = make_key(402, 3);
+  EXPECT_TRUE(m.Insert(reused_step2_tag3, 402).is_inserted());
+  EXPECT_EQ(0, m.ComputeMetrics().deleted_count);
+  ASSERT_TRUE(m.Contains(reused_step2_tag3));
+  EXPECT_EQ(402, *m[reused_step2_tag3]);
+
+  // Replace step 1's sole tag-3 key with a tag-4 key, then create a tombstone
+  // only in step 2 so a new tag-3 insert enters `InsertImplSlow` at step 2
+  // (`start_group_index` itself holds the only tombstone) and reuses it.
+  EXPECT_TRUE(m.Erase(reused_step1_tag3));
+  ASSERT_EQ(1, m.ComputeMetrics().deleted_count);
+  EXPECT_TRUE(m.Insert(make_key(403, 4), 403).is_inserted());
+  ASSERT_EQ(0, m.ComputeMetrics().deleted_count);
+
+  EXPECT_TRUE(m.Erase(make_key(201, 3)));
+  ASSERT_EQ(1, m.ComputeMetrics().deleted_count);
+  int reused_start_group_tag3 = make_key(404, 3);
+  EXPECT_TRUE(m.Insert(reused_start_group_tag3, 404).is_inserted());
+  EXPECT_EQ(0, m.ComputeMetrics().deleted_count);
+  ASSERT_TRUE(m.Contains(reused_start_group_tag3));
+  EXPECT_EQ(404, *m[reused_start_group_tag3]);
+}
 TEST(MapContextTest, Basic) {
   llvm::SmallVector<TestData> keys;
   for (int i : llvm::seq(0, 513)) {

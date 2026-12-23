@@ -179,18 +179,26 @@ class SetBase
     return ViewT(*this);
   }
 
-  // Convenience forwarder to the view type.
+  // Tests whether a key is present in the set. Calls `LookupEntry` directly
+  // instead of `ViewT(*this)` to avoid spilling a temporary view for the
+  // outlined collision slow path.
   template <typename LookupKeyT>
   auto Contains(LookupKeyT lookup_key,
                 KeyContextT key_context = KeyContextT()) const -> bool {
-    return ViewT(*this).Contains(lookup_key, key_context);
+    return this->LookupEntry(lookup_key, key_context) != nullptr;
   }
 
-  // Convenience forwarder to the view type.
+  // Lookup a key in the set. Calls `LookupEntry` directly instead of
+  // `ViewT(*this)` to avoid spilling a temporary view for the outlined
+  // collision slow path.
   template <typename LookupKeyT>
   auto Lookup(LookupKeyT lookup_key,
               KeyContextT key_context = KeyContextT()) const -> LookupResult {
-    return ViewT(*this).Lookup(lookup_key, key_context);
+    auto* entry = this->LookupEntry(lookup_key, key_context);
+    if (!entry) {
+      return LookupResult();
+    }
+    return LookupResult(entry->key());
   }
 
   // Convenience forwarder to the view type.

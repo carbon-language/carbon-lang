@@ -462,6 +462,16 @@ class ViewImpl {
   auto LookupEntryHashed(LookupKeyT lookup_key, KeyContextT key_context,
                          HashCode hash) const -> EntryT*;
 
+  // Out-of-line slow path for `LookupEntryHashed` when the first tag-matching
+  // entry in the probe sequence at `start_group_index` does not compare equal
+  // to `lookup_key`.
+  template <typename LookupKeyT>
+  [[clang::noinline]] auto LookupEntrySlow(LookupKeyT lookup_key,
+                                           KeyContextT key_context,
+                                           HashCode hash,
+                                           ssize_t start_group_index) const
+      -> EntryT*;
+
   // Computes the offset from the metadata array to the entries array for a
   // given size. This is trivial, but we use this routine to enforce invariants
   // on the sizes.
@@ -501,16 +511,23 @@ class ViewImpl {
     }
   }
 
-  // Prefetch an entry. This prefetches for read as it is primarily expected to
-  // be used in the probing path, and writing afterwards isn't especially slowed
-  // down. We don't want to synthesize writes unless we *know* we're going to
-  // write.
-  static auto PrefetchEntryGroup(const EntryT* entry_group) -> void {
+  // Prefetch an entry group and return its pointer. This prefetches for read as
+  // it is primarily expected to be used in the probing path, and writing
+  // afterwards isn't especially slowed down. We don't want to synthesize writes
+  // unless we *know* we're going to write.
+  static auto PrefetchEntryGroup(EntryT* entry_group) -> EntryT* {
     if constexpr (CARBON_ENABLE_PREFETCH_ENTRY_GROUP) {
+#if defined(__aarch64__) && (defined(__clang__) || defined(__GNUC__))
+      // Materialize `entry_group` once before `prfm` so LLVM's addressing-mode
+      // sinking does not duplicate the shift/multiply into both `prfm` (which
+      // only folds `lsl #3`) and the subsequent entry load.
+      __asm__("" : "+r"(entry_group));
+#endif
       // Prefetch with a "low" temporal locality as we're primarily expecting a
       // brief use of the entries and then to return to application code.
       __builtin_prefetch(entry_group, /*read*/ 0, /*low-locality*/ 1);
     }
+    return entry_group;
   }
 
   ssize_t alloc_size_;
@@ -723,6 +740,15 @@ class BaseImpl {
 
   auto view_impl() const -> const ViewImplT& { return view_impl_; }
 
+  // Looks up an entry in the hashtable directly on `view_impl_` so callers
+  // don't materialize a temporary `ViewImplT` on the stack.
+  template <typename LookupKeyT>
+  [[clang::always_inline]] auto LookupEntry(LookupKeyT lookup_key,
+                                            KeyContextT key_context) const
+      -> EntryT* {
+    return view_impl_.LookupEntry(lookup_key, key_context);
+  }
+
   // Destroys all non-trivially destructible entries in the table.
   auto DestroyEntries() -> void;
 
@@ -819,6 +845,25 @@ class BaseImpl {
   auto InsertImplHashed(LookupKeyT lookup_key, KeyContextT key_context,
                         HashCode hash) -> std::pair<EntryT*, bool>;
 
+  // Out-of-line slow path for `InsertImplHashed` when the first tag-matching
+  // entry in the probe sequence at `start_group_index` does not compare equal
+  // to `lookup_key`.
+  template <typename LookupKeyT>
+  [[clang::noinline]] auto InsertImplSlow(LookupKeyT lookup_key,
+                                          KeyContextT key_context,
+                                          HashCode hash,
+                                          ssize_t start_group_index)
+      -> std::pair<EntryT*, bool>;
+
+  // Completes an insertion after probing found no matching key, reusing
+  // `deleted_match` at `deleted_group_index` if present or inserting into
+  // `empty_match` at `empty_group_index` (growing first if needed).
+  [[clang::always_inline]] auto FinishInsert(
+      HashCode hash, uint8_t tag, KeyContextT key_context,
+      uint8_t* local_metadata, EntryT* local_entries, ssize_t empty_group_index,
+      MetadataGroup::MatchIndex empty_match, ssize_t deleted_group_index,
+      MetadataGroup::MatchIndex deleted_match) -> EntryT*;
+
   static auto ComputeNextAllocSize(ssize_t old_alloc_size) -> ssize_t;
   static auto GrowthThresholdForAllocSize(ssize_t alloc_size) -> ssize_t;
 
@@ -914,10 +959,10 @@ inline auto NextRangeEntropy() -> HashCode {
 inline auto ComputeProbeMaskFromSize(ssize_t size) -> size_t {
   CARBON_DCHECK(llvm::isPowerOf2_64(size),
                 "Size must be a power of two for a hashed buffer!");
-  // Since `size` is a power of two, we can make sure the probes are less
-  // than `size` by making the mask `size - 1`. We also mask off the low
-  // bits so the probes are a multiple of the size of the groups of entries.
-  return (size - 1) & ~GroupMask;
+  CARBON_DCHECK(size >= GroupSize);
+  // Since `size` and `GroupSize` are powers of two with `size >= GroupSize`,
+  // `(size - 1) & ~GroupMask` simplifies to `size - GroupSize`.
+  return static_cast<size_t>(size - GroupSize);
 }
 
 // This class handles building a sequence of probe indices from a given
@@ -967,6 +1012,18 @@ class ProbeSequence {
 #endif
   }
 
+  // Advances the probe sequence until `index() == target_group_index`.
+  // Quadratic probing visits every group in a power-of-two table exactly once,
+  // so this terminates for any valid group index.
+  auto AdvanceTo(ssize_t target_group_index) -> void {
+    CARBON_DCHECK(target_group_index >= 0 &&
+                  (target_group_index & GroupMask) == 0 &&
+                  static_cast<size_t>(target_group_index) <= mask_);
+    while (p_ != target_group_index) {
+      Next();
+    }
+  }
+
   auto index() const -> ssize_t { return p_; }
 
  private:
@@ -1014,26 +1071,21 @@ auto ViewImpl<InputKeyT, InputValueT, InputKeyContextT>::LookupEntryHashed(
     // prefetch here helps hide key access latency while we're matching the
     // metadata.
     MetadataGroup g = MetadataGroup::Load(local_metadata, group_index);
-    EntryT* group_entries = &local_entries[group_index];
-    PrefetchEntryGroup(group_entries);
+    EntryT* group_entries = PrefetchEntryGroup(&local_entries[group_index]);
 
     // For each group, match the tag against the metadata to extract the
     // potentially matching entries within the group.
     auto metadata_matched_range = g.Match(tag);
     if (LLVM_LIKELY(metadata_matched_range)) {
-      // If any entries in this group potentially match based on their metadata,
-      // walk each candidate and compare its key to see if we have definitively
-      // found a match.
-      auto byte_it = metadata_matched_range.begin();
-      auto byte_end = metadata_matched_range.end();
-      do {
-        EntryT* entry = byte_it.index_ptr(group_entries);
-        if (LLVM_LIKELY(key_context.KeyEq(lookup_key, entry->key()))) {
-          __builtin_assume(entry != nullptr);
-          return entry;
-        }
-        ++byte_it;
-      } while (LLVM_UNLIKELY(byte_it != byte_end));
+      EntryT* entry = metadata_matched_range.begin().index_ptr(group_entries);
+      if (LLVM_LIKELY(key_context.KeyEq(lookup_key, entry->key()))) {
+        __builtin_assume(entry != nullptr);
+        return entry;
+      }
+      // Delegate rare tag-collision continuations out of line so that probe
+      // state isn't live across `KeyEq` on the fast path.
+      return LookupEntrySlow(std::move(lookup_key), key_context, hash,
+                             group_index);
     }
 
     // We failed to find a matching entry in this bucket, so check if there are
@@ -1051,6 +1103,67 @@ auto ViewImpl<InputKeyT, InputValueT, InputKeyContextT>::LookupEntryHashed(
     // code layout, and in at least some tests this seems to be an effective
     // construct for achieving this.
   } while (LLVM_UNLIKELY(true));
+}
+
+template <typename InputKeyT, typename InputValueT, typename InputKeyContextT>
+template <typename LookupKeyT>
+[[clang::noinline]] auto
+ViewImpl<InputKeyT, InputValueT, InputKeyContextT>::LookupEntrySlow(
+    LookupKeyT lookup_key, KeyContextT key_context, HashCode hash,
+    ssize_t start_group_index) const -> EntryT* {
+  ssize_t local_size = alloc_size_;
+  CARBON_DCHECK(local_size > 0);
+  CARBON_DCHECK(start_group_index >= 0 && start_group_index < local_size &&
+                (start_group_index & GroupMask) == 0);
+
+  uint8_t* local_metadata = metadata();
+  auto [hash_index, tag] = hash.ExtractIndexAndTag<7>();
+  EntryT* local_entries = entries_data();
+
+  // Check any remaining tag matches in `start_group_index`, skipping the first
+  // match that `LookupEntryHashed` already compared and rejected.
+  MetadataGroup start_g =
+      MetadataGroup::Load(local_metadata, start_group_index);
+  auto start_matches = start_g.Match(tag);
+  CARBON_DCHECK(start_matches);
+  EntryT* start_entries = &local_entries[start_group_index];
+  auto start_it = start_matches.begin();
+  auto start_end = start_matches.end();
+  ++start_it;
+  for (; start_it != start_end; ++start_it) {
+    EntryT* entry = start_it.index_ptr(start_entries);
+    if (key_context.KeyEq(lookup_key, entry->key())) {
+      __builtin_assume(entry != nullptr);
+      return entry;
+    }
+  }
+  if (start_g.MatchEmpty()) {
+    return nullptr;
+  }
+
+  // Continue quadratic probing past `start_group_index`.
+  ProbeSequence s(hash_index, local_size);
+  s.AdvanceTo(start_group_index);
+  for (s.Next();; s.Next()) {
+    ssize_t group_index = s.index();
+    MetadataGroup g = MetadataGroup::Load(local_metadata, group_index);
+    EntryT* group_entries = &local_entries[group_index];
+
+    if (auto matched_range = g.Match(tag)) {
+      for (auto byte_it = matched_range.begin(), byte_end = matched_range.end();
+           byte_it != byte_end; ++byte_it) {
+        EntryT* entry = byte_it.index_ptr(group_entries);
+        if (key_context.KeyEq(lookup_key, entry->key())) {
+          __builtin_assume(entry != nullptr);
+          return entry;
+        }
+      }
+    }
+
+    if (g.MatchEmpty()) {
+      return nullptr;
+    }
+  }
 }
 
 template <typename InputKeyT, typename InputValueT, typename InputKeyContextT>
@@ -1278,50 +1391,74 @@ BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::InsertImpl(
 }
 
 template <typename InputKeyT, typename InputValueT, typename InputKeyContextT>
+[[clang::always_inline]] auto
+BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::FinishInsert(
+    HashCode hash, uint8_t tag, KeyContextT key_context,
+    uint8_t* local_metadata, EntryT* local_entries, ssize_t empty_group_index,
+    MetadataGroup::MatchIndex empty_match, ssize_t deleted_group_index,
+    MetadataGroup::MatchIndex deleted_match) -> EntryT* {
+  // Reuse the first deleted slot we encountered along the probe sequence if
+  // any; otherwise insert into the empty slot we just found (growing first if
+  // we've exhausted our growth budget).
+  auto insert_match = empty_match;
+  ssize_t insert_group_index = empty_group_index;
+  if (LLVM_UNLIKELY(deleted_match)) {
+    insert_match = deleted_match;
+    insert_group_index = deleted_group_index;
+  } else {
+    // We're going to need to grow by inserting into an empty slot. Check that
+    // we have the budget for that before we compute the exact index of the
+    // empty slot. Without the growth budget we'll have to completely rehash
+    // and so we can just bail here.
+    if (LLVM_UNLIKELY(growth_budget_ == 0)) {
+      return GrowAndInsert(hash, key_context);
+    }
+
+    --growth_budget_;
+    CARBON_DCHECK(growth_budget() >= 0,
+                  "Growth budget shouldn't have gone negative!");
+  }
+  ssize_t index = insert_group_index + insert_match.index();
+  local_metadata[index] = tag | MetadataGroup::PresentMask;
+  return &local_entries[index];
+}
+
+template <typename InputKeyT, typename InputValueT, typename InputKeyContextT>
 template <typename LookupKeyT>
 auto BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::InsertImplHashed(
     LookupKeyT lookup_key, KeyContextT key_context, HashCode hash)
     -> std::pair<EntryT*, bool> {
+  ssize_t local_size = alloc_size();
+  CARBON_DCHECK(local_size > 0);
   uint8_t* local_metadata = metadata();
   auto [hash_index, tag] = hash.ExtractIndexAndTag<7>();
 
-  // We re-purpose the empty control byte to signal no insert is needed to the
-  // caller. This is guaranteed to not be a control byte we're inserting.
-  // constexpr uint8_t NoInsertNeeded = Group::Empty;
-
-  ssize_t group_with_deleted_index;
+  ssize_t group_with_deleted_index = 0;
   MetadataGroup::MatchIndex deleted_match = {};
 
   EntryT* local_entries = entries_data();
 
-  auto return_insert_at_index = [&](ssize_t index) -> std::pair<EntryT*, bool> {
-    // We'll need to insert at this index so set the control group byte to the
-    // proper value.
-    local_metadata[index] = tag | MetadataGroup::PresentMask;
-    return {&local_entries[index], true};
-  };
-
-  for (ProbeSequence s(hash_index, alloc_size());; s.Next()) {
+  for (ProbeSequence s(hash_index, local_size);; s.Next()) {
     ssize_t group_index = s.index();
 
     // Load the group's metadata and prefetch the entries for this group. The
     // prefetch here helps hide key access latency while we're matching the
     // metadata.
     auto g = MetadataGroup::Load(local_metadata, group_index);
-    EntryT* group_entries = &local_entries[group_index];
-    ViewImplT::PrefetchEntryGroup(group_entries);
+    EntryT* group_entries =
+        ViewImplT::PrefetchEntryGroup(&local_entries[group_index]);
 
     auto control_byte_matched_range = g.Match(tag);
     if (control_byte_matched_range) {
-      auto byte_it = control_byte_matched_range.begin();
-      auto byte_end = control_byte_matched_range.end();
-      do {
-        EntryT* entry = byte_it.index_ptr(group_entries);
-        if (LLVM_LIKELY(key_context.KeyEq(lookup_key, entry->key()))) {
-          return {entry, false};
-        }
-        ++byte_it;
-      } while (LLVM_UNLIKELY(byte_it != byte_end));
+      EntryT* entry =
+          control_byte_matched_range.begin().index_ptr(group_entries);
+      if (LLVM_LIKELY(key_context.KeyEq(lookup_key, entry->key()))) {
+        return {entry, false};
+      }
+      // Delegate rare tag-collision continuations out of line so that probe
+      // and insertion state aren't live across `KeyEq` on the fast path.
+      return InsertImplSlow(std::move(lookup_key), key_context, hash,
+                            group_index);
     }
 
     // We failed to find a matching entry in this bucket, so check if there are
@@ -1342,34 +1479,112 @@ auto BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::InsertImplHashed(
     CARBON_DCHECK(!g.MatchDeleted());
     // Ok, we've finished probing without finding anything and need to insert
     // instead.
-
-    // Reuse the first deleted slot we encountered along the probe sequence if
-    // any; otherwise insert into the empty slot we just found (growing first if
-    // we've exhausted our growth budget).
-    auto insert_match = empty_match;
-    ssize_t insert_group_index = group_index;
-    if (LLVM_UNLIKELY(deleted_match)) {
-      insert_match = deleted_match;
-      insert_group_index = group_with_deleted_index;
-    } else {
-      // We're going to need to grow by inserting into an empty slot. Check that
-      // we have the budget for that before we compute the exact index of the
-      // empty slot. Without the growth budget we'll have to completely rehash
-      // and so we can just bail here.
-      if (LLVM_UNLIKELY(growth_budget_ == 0)) {
-        return {GrowAndInsert(hash, key_context), true};
-      }
-
-      --growth_budget_;
-      CARBON_DCHECK(growth_budget() >= 0,
-                    "Growth budget shouldn't have gone negative!");
-    }
-    return return_insert_at_index(insert_group_index + insert_match.index());
+    return {FinishInsert(hash, tag, key_context, local_metadata, local_entries,
+                         group_index, empty_match, group_with_deleted_index,
+                         deleted_match),
+            true};
   }
 
   CARBON_FATAL(
       "We should never finish probing without finding the entry or an empty "
       "slot.");
+}
+
+template <typename InputKeyT, typename InputValueT, typename InputKeyContextT>
+template <typename LookupKeyT>
+[[clang::noinline]] auto
+BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::InsertImplSlow(
+    LookupKeyT lookup_key, KeyContextT key_context, HashCode hash,
+    ssize_t start_group_index) -> std::pair<EntryT*, bool> {
+  ssize_t local_size = alloc_size();
+  CARBON_DCHECK(local_size > 0);
+  CARBON_DCHECK(start_group_index >= 0 && start_group_index < local_size &&
+                (start_group_index & GroupMask) == 0);
+  uint8_t* local_metadata = metadata();
+  auto [hash_index, tag] = hash.ExtractIndexAndTag<7>();
+  EntryT* local_entries = entries_data();
+
+  // Check any remaining tag matches in `start_group_index`, skipping the first
+  // match that `InsertImplHashed` already compared and rejected.
+  auto start_g = MetadataGroup::Load(local_metadata, start_group_index);
+  auto start_matches = start_g.Match(tag);
+  CARBON_DCHECK(start_matches);
+  EntryT* start_entries = &local_entries[start_group_index];
+  auto start_it = start_matches.begin();
+  auto start_end = start_matches.end();
+  ++start_it;
+  for (; start_it != start_end; ++start_it) {
+    EntryT* entry = start_it.index_ptr(start_entries);
+    if (key_context.KeyEq(lookup_key, entry->key())) {
+      return {entry, false};
+    }
+  }
+
+  ssize_t empty_group_index = start_group_index;
+  auto empty_match = start_g.MatchEmpty();
+  ssize_t group_with_deleted_index = 0;
+  MetadataGroup::MatchIndex deleted_match = {};
+
+  if (!empty_match) {
+    deleted_match = start_g.MatchEmptyOrDeleted();
+    CARBON_DCHECK(deleted_match == start_g.MatchDeleted());
+    group_with_deleted_index = start_group_index;
+
+    // Continue quadratic probing past `start_group_index`.
+    ProbeSequence s(hash_index, local_size);
+    s.AdvanceTo(start_group_index);
+    for (s.Next();; s.Next()) {
+      ssize_t group_index = s.index();
+      auto g = MetadataGroup::Load(local_metadata, group_index);
+      EntryT* group_entries = &local_entries[group_index];
+
+      if (auto matched_range = g.Match(tag)) {
+        for (auto byte_it = matched_range.begin(),
+                  byte_end = matched_range.end();
+             byte_it != byte_end; ++byte_it) {
+          EntryT* entry = byte_it.index_ptr(group_entries);
+          if (key_context.KeyEq(lookup_key, entry->key())) {
+            return {entry, false};
+          }
+        }
+      }
+
+      empty_match = g.MatchEmpty();
+      if (empty_match) {
+        CARBON_DCHECK(!g.MatchDeleted());
+        empty_group_index = group_index;
+        break;
+      }
+      if (!deleted_match) {
+        deleted_match = g.MatchEmptyOrDeleted();
+        CARBON_DCHECK(deleted_match == g.MatchDeleted());
+        group_with_deleted_index = group_index;
+      }
+    }
+  } else {
+    CARBON_DCHECK(!start_g.MatchDeleted());
+  }
+
+  // Earlier groups before `start_group_index` were probed on the fast path
+  // without finding a tag match or an empty slot. Check them for a tombstone so
+  // we still reuse the earliest deleted slot.
+  for (ProbeSequence earlier(hash_index, local_size);
+       earlier.index() != start_group_index; earlier.Next()) {
+    auto earlier_g = MetadataGroup::Load(local_metadata, earlier.index());
+    CARBON_DCHECK(!earlier_g.MatchEmpty());
+    CARBON_DCHECK(!earlier_g.Match(tag));
+    if (auto earlier_deleted = earlier_g.MatchEmptyOrDeleted()) {
+      CARBON_DCHECK(earlier_deleted == earlier_g.MatchDeleted());
+      deleted_match = earlier_deleted;
+      group_with_deleted_index = earlier.index();
+      break;
+    }
+  }
+
+  return {FinishInsert(hash, tag, key_context, local_metadata, local_entries,
+                       empty_group_index, empty_match, group_with_deleted_index,
+                       deleted_match),
+          true};
 }
 
 template <typename InputKeyT, typename InputValueT, typename InputKeyContextT>

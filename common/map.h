@@ -213,26 +213,32 @@ class MapBase : protected RawHashtable::BaseImpl<InputKeyT, InputValueT,
     return ViewT(*this);
   }
 
-  // Convenience forwarder to the view type.
+  // Tests whether a key is present in the map. Calls `LookupEntry` directly
+  // instead of `ViewT(*this)` to avoid spilling a temporary view for the
+  // outlined collision slow path.
   template <typename LookupKeyT>
   auto Contains(LookupKeyT lookup_key,
                 KeyContextT key_context = KeyContextT()) const -> bool {
-    return ViewT(*this).Contains(lookup_key, key_context);
+    return this->LookupEntry(lookup_key, key_context) != nullptr;
   }
 
-  // Convenience forwarder to the view type.
+  // Lookup a key in the map. Calls `LookupEntry` directly instead of
+  // `ViewT(*this)` to avoid spilling a temporary view for the outlined
+  // collision slow path.
   template <typename LookupKeyT>
   auto Lookup(LookupKeyT lookup_key,
               KeyContextT key_context = KeyContextT()) const -> LookupKVResult {
-    return ViewT(*this).Lookup(lookup_key, key_context);
+    return LookupKVResult(this->LookupEntry(lookup_key, key_context));
   }
 
-  // Convenience forwarder to the view type.
+  // Lookup a key in the map and try to return a pointer to its value. Returns
+  // null on a missing key.
   template <typename LookupKeyT>
   auto operator[](LookupKeyT lookup_key) const -> ValueT*
     requires(std::default_initializable<KeyContextT>)
   {
-    return ViewT(*this)[lookup_key];
+    auto result = Lookup(lookup_key, KeyContextT());
+    return result ? &result.value() : nullptr;
   }
 
   // Convenience forwarder to the view type.
