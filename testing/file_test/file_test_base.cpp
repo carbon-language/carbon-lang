@@ -177,9 +177,15 @@ static auto GetFailPrefixProblems(llvm::StringRef test_name,
 
 // Returns the requested bazel command string for the given execution mode.
 auto FileTestBase::GetBazelCommand(BazelMode mode) -> std::string {
+  llvm::StringRef target_name = BuildData::TargetName;
+  // Bazel's Starlark `rules_cc` stringifies main-repository linkstamp labels
+  // with a canonical `@@//` prefix; strip `@@` for the printed command.
+  if (target_name.starts_with("@@//")) {
+    target_name.consume_front("@@");
+  }
   RawStringOstream args;
   args << "bazel " << ((mode == BazelMode::Test) ? "test" : "run") << " "
-       << BuildData::TargetName << " ";
+       << target_name << " ";
 
   switch (mode) {
     case BazelMode::Autoupdate:
