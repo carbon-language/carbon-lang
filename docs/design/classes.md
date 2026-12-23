@@ -1900,7 +1900,8 @@ implementation inherits `T`'s exact
 [unformed and hardened state](/docs/design/values.md#unformed-state) and cannot
 customize it differently from `T`, a safe adapter with a custom `Core.Destroy`
 implementation does not inherit `T`'s unformed state (and converting a reference
-`b as T` to a mutable `ref Core.MaybeUnformed(T)` requires `unsafe as`), and an
+`b as T` -- including through local `let ref` aliases or chained safe adapters
+-- to a mutable `ref Core.MaybeUnformed(T)` requires `unsafe as`), and an
 unsafe adapter (`unsafe adapt T;` or `extend unsafe adapt T;`) does not
 automatically inherit `T`'s unformed state and may define its own.
 

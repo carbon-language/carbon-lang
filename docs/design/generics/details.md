@@ -1695,8 +1695,8 @@ non-`final` `Core.UnsafeAs` implementations when the adapted type implements
 `Core.Copy` (while built-in category-preserving `unsafe as` is available for all
 adapted types; see [unsafe adapters](/docs/design/classes.md#unsafe-adapters)),
 and an existing non-`final` `impl` incorporated in this way is not rejected by
-the overlap rule against the extending interface's `final` blanket `impl` (since
-that blanket `impl` forwards identically to it).
+the subsumption rule against the extending interface's `final` blanket `impl`
+(since that blanket `impl` forwards identically to it).
 
 When incorporating an existing `impl` inside an `impl` body exposes an unsafe
 conversion or function from a (possibly safe) extended interface as safe on the

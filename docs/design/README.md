@@ -2109,8 +2109,8 @@ direct formed uses of a maybe-unformed -- not definitely unformed -- place
 without `unsafe as` for all types, inserting an implicit local fail-stop check
 when the type statically implements `Core.IsUnformed` and otherwise relying on
 initialization hardening, and allows passing unformed or maybe-unformed objects
-to non-`const` C++ `T&` or `T*` parameters without `unsafe as` or a prior
-check).
+to explicit non-`const` C++ `T&` or `T*` parameters (never implicit `self` /
+`this`) without `unsafe as` or a prior check).
 
 > References:
 >

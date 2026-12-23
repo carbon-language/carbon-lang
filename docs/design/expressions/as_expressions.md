@@ -182,7 +182,8 @@ that bypasses the
 on a non-`MaybeUnformed` place `x` of static type `T` (preserving its expression
 category and storage without changing `x`'s flow state to _definitely
 initialized_). It can also gain mutable access to a read-only `StructT` field on
-`Core.MaybeUnformed(T)` and remove the type qualifiers `const`,
+`Core.MaybeUnformed(T)` (exact syntax provisional pending place-set mutability)
+and remove the type qualifiers `const`,
 [`partial`](/docs/design/classes.md#partial-class-type), and
 [`MaybeUnformed`](/docs/design/values.md#using-an-object-that-might-be-unformed)
 (treating `const` as a type qualifier in this section is provisional pending the
@@ -190,15 +191,20 @@ memory safety design's place-set mutability rules). Adding `const` or `partial`
 is always a safe conversion, and adding `MaybeUnformed` (when `T` implements
 `Core.UnformedInit`) is safe for initializing expressions, read-only (`const`)
 references and pointers, non-escaping mutable reference function-call arguments
-referring to tracked places (transitioning the place to _maybe unformed_ unless
-the callee declares an initialization safety effect), and value expressions that
-are copyable (`T: Core.Copy`) or whose value representation preserves all bits
-of the object representation.
-Removing a qualifier -- or forming a mutable `Core.MaybeUnformed(T)*` pointer
-from `T` (including `&(x unsafe as Core.MaybeUnformed(T))` and `T*` ->
-`Core.MaybeUnformed(T)*`), binding a local mutable `ref Core.MaybeUnformed(T)`
-alias to `T`, or converting an untracked mutable reference (such as `*p` or a
-container element) to a mutable `Core.MaybeUnformed(T)` -- requires `unsafe as`
+referring to tracked places whose underlying declared type (resolved through any
+local `let ref` aliases and safe-adapter casts) implements `Core.UnformedInit`
+(transitioning the place to _maybe unformed_ unless the callee declares an
+initialization safety effect), and value expressions that are copyable
+(`T: Core.Copy`) or whose value representation preserves all bits of the object
+representation. Removing a qualifier -- or forming a mutable
+`Core.MaybeUnformed(T)*` pointer from `T` (including `&(x unsafe as
+Core.MaybeUnformed(T))` and `T*` -> `Core.MaybeUnformed(T)*`), binding a local
+mutable `ref Core.MaybeUnformed(T)` alias to `T`, converting a mutable reference
+whose underlying tracked place's declared type does not implement
+`Core.UnformedInit` (such as a safe adapter with a custom `Core.Destroy`,
+including through local `let ref` aliases or chained safe adapters), or
+converting an untracked mutable reference (such as `*p` or a container element)
+to a mutable `Core.MaybeUnformed(T)` -- requires `unsafe as`
 unless one of the following exceptions applies:
 
 -   Removing `const` requires `unsafe as` when the result is still a reference

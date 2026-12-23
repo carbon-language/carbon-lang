@@ -1218,7 +1218,8 @@ built-in `unsafe as` conversion from `StructT` to `Core.MaybeUnformed(Self)`).
 An `unsafe impl` must ensure that every formed or unformed value of a
 participating field is valid at its `StructT` type. Because
 `Core.MaybeUnformed(Self)` exposes participating fields as read-only
-(non-modifiable without `unsafe as`) with their types from `StructT`, and both
+(non-modifiable without `unsafe as`; exact syntax provisional pending place-set
+mutability) with their types from `StructT`, and both
 converting between `StructT` and `Core.MaybeUnformed(Self)` and defining
 `StructT` require `unsafe`, allowing unsafe-compatible field types in `StructT`
 cannot expose an unformed value as formed in safe code.
@@ -1288,13 +1289,13 @@ statically for parameterized types):
     the type and can be detected by `Core.IsUnformed`. `StructT` must be
     non-empty and have non-zero size; every constant non-`MaybeUnformed`
     participating field in `StructT` (and in `Core.UnformedHarden.StructT` when
-    present) must have trivial destruction; any participating field whose
+    present) must have trivial destruction; and any participating field whose
     `StructT` type is compatible (rather than only unsafe-compatible) with its
-    declared type on `Self` must be `private`; and an `UnformedInvalid`
-    implementation whose participating fields are all declared with
-    `Core.MaybeUnformed(...)` types on `Self` is rejected unless another
-    non-`MaybeUnformed` field or custom `Core.IsUnformed` distinguishes unformed
-    from formed values.
+    declared type on `Self` must be `private`. (For example, a wrapper such as
+    `OptionalBox` whose only field is declared `Core.MaybeUnformed(...)` uses
+    `Core.UnformedNoop` rather than `Core.UnformedInvalid` because a formed
+    object can already hold that field unformed, and `Core.MaybeUnformed(...)`
+    fields disable synthesized `Core.IsUnformed` below.)
 -   `Core.UnformedNoop` (and direct `Core.UnformedInit` without
     `Core.IsUnformed`) specifies a representation whose destruction is a no-op
     (and may not be combined with `Core.IsUnformed`). The compiler enforces that
@@ -1377,18 +1378,20 @@ or `Core.UnformedHardenInit` implementation (along with the
 the same file as the type declaration (for any type declared in an API file,
 whether public or `private`, that same API file and never an implementation file
 (`.impl.carbon`), matching
-[`impl` access rules](/docs/design/generics/details.md#access)), after
-`Core.UnformedInvalid`'s first declaration (which provides the synthesized
-`Core.UnformedInit` `impl`), and before `Core.IsUnformed` synthesis completes --
-no later than the end of the class body for a `Core.UnformedInvalid` `impl`
-declared inside the class body, or the earlier of the first point where
-`Core.IsUnformed.Op`'s definition is required (such as compile-time evaluation)
-and the end of the declaring file for an out-of-line `Core.UnformedInvalid`
-`impl`. (Because `Core.IsUnformed` has no associated constants and is already
-forward-declared at `Core.UnformedInvalid`'s first declaration, optional witness
-lookup before flow-sensitive checking does not complete synthesis, keeping this
-point identical in strict and permissive Carbon.) A later hardening declaration
-or deferred definition in the defining library is an error.
+[`impl` access rules](/docs/design/generics/details.md#access)). Its definition
+must appear after `Core.UnformedInvalid`'s first declaration (which provides the
+synthesized `Core.UnformedInit` `impl`; forward-declaring `Core.UnformedHarden`
+or `Core.UnformedHardenInit` earlier in the same file is permitted per
+[#5168](/proposals/p005168-forward-impl-declaration-of-an-incomplete-interface.md)),
+and before `Core.IsUnformed` synthesis completes -- the earlier of the first
+point where `Core.IsUnformed.Op`'s definition is required (such as compile-time
+evaluation) and the end of the declaring file, for both inline and out-of-line
+`Core.UnformedInvalid` `impl`s. (Because `Core.IsUnformed` has no associated
+constants and is already forward-declared at `Core.UnformedInvalid`'s first
+declaration, optional witness lookup before flow-sensitive checking does not
+complete synthesis, keeping this point identical in strict and permissive
+Carbon.) A later hardening declaration or deferred definition in the defining
+library is an error.
 
 In all other cases -- including floats, padded types, `Core.MaybeUnformed` or
 raw-storage fields (whether as the `StructT` type or as the declared field type
@@ -1476,12 +1479,17 @@ destruction requirement on constant non-`MaybeUnformed` participating fields for
 `Core.MaybeUnformed(Self)` as `UnformedInit.StructT`, and must also be a
 superset of `UnformedInit.StructT`'s fields, since hardening
 may initialize additional fields of the object, but can never initialize fewer.
-Any automatic fill performed by the compiler is applied before (or only to bytes
-outside) the `StructT` fields written by `UnformedInit.Op` or
-`UnformedHardenInit.Op`, so that `Core.IsUnformed` continues to recognize the
-object. Hardening applies only when the language leaves an object unformed or
-uninitialized, not to fully formed objects or to explicit calls to
-`Core.UnformedInit.Op`.
+Any automatic fill performed by the compiler must never overwrite any byte
+initialized by `UnformedInit.Op` or `UnformedHardenInit.Op` (for constant
+`UnformedInvalid`, `UnformedNoop`, or `UnformedHarden` values, filling all bytes
+outside `StructT`, including padding; for `Op` functions such as C++ default
+constructors, pre-filling target storage before constructing in place rather
+than post-filling over bytes outside `StructT` that `Op` wrote, with custom
+by-value `Op` functions that leave non-`StructT` bits indeterminate needing
+in-place construction or `Core.UnformedHardenInit`), so that `Core.IsUnformed`
+continues to recognize the object and `Op`'s invariants are preserved. Hardening
+applies only when the language leaves an object unformed or uninitialized, not
+to fully formed objects or to explicit calls to `Core.UnformedInit.Op`.
 
 Maintaining consistency between the hardened value and the type's unformed-state
 category is a safety requirement of the `unsafe impl` (with undefined behavior
@@ -1498,15 +1506,19 @@ diagnosed on a best-effort basis):
 
 When an unformed, maybe-unformed, or _uninitialized_ place can escape (through a
 pointer, reference, or escaping `Core.MaybeUnformed(T)` initializer) or reach
-any `unsafe as` cast, a non-`const` C++ `T&`/`T*` call in permissive Carbon, or
-another unchecked formed use in permissive Carbon, initialization hardening is
-applied at the reaching unformed initialization sites rather than mutating a
-possibly formed object at the escape, cast, or use site.
+any `unsafe as` cast, an explicit non-`const` C++ `T&`/`T*` call in permissive
+Carbon (never implicit `self` / `this`), or another unchecked formed use in
+permissive Carbon, initialization hardening is applied at the reaching unformed
+initialization sites rather than mutating a possibly formed object at the
+escape, cast, or use site.
 
 > **Future work:** Specify how the compiler determines which unformed
 > initialization sites require initialization hardening (both within a function
-> and across call boundaries) once the memory safety model's flow-sensitive
-> checking and safety effects are finalized.
+> and across call boundaries, including whether runtime explicit calls to
+> `T.impl(Core.UnformedInit.Op)()` should participate in flow-sensitive
+> hardening while compile-time `Value` constants remain unhardened) once the
+> memory safety model's flow-sensitive checking and safety effects are
+> finalized.
 
 ### Declaring a variable with no initializer
 
@@ -1519,9 +1531,10 @@ to implement `Core.DefaultOrUnformed` outside its `final match_first` block in
 ```carbon
 package Core;
 
-// Produces a formed default value of `Self`. An `impl` of `Default` whose
-// `Self` is or can be instantiated to `MaybeUnformed(...)` is rejected at its
-// declaration.
+// Produces a formed default value of `Self`. An `impl` of `Default` must have
+// a concrete non-`MaybeUnformed` root type on `Self` (a bare type parameter,
+// symbolic/associated type, or `MaybeUnformed(...)` is rejected at its
+// declaration).
 interface Default {
   fn Op() -> Self;
 }
@@ -1547,11 +1560,13 @@ final match_first {
 }
 ```
 
-Any `impl` of `Core.Default` whose `Self` is or can be instantiated to
-`Core.MaybeUnformed(...)` is rejected at its declaration (because `Core.Default`
-has no extra type parameters, the orphan rule already prohibits blanket `impl`s
-with type structure `impl ? as Core.Default` in other libraries, so this
-rejects no valid blanket `impl`s). Because `Core.DefaultOrUnformed` is used only
+Any `impl` of `Core.Default` must have a concrete non-`Core.MaybeUnformed` root
+type on `Self` (syntactically rejecting a bare type parameter `?`,
+symbolic/associated type, or `Core.MaybeUnformed(...)` as the root of `Self` at
+its declaration; because `Core.Default` has no extra type parameters, the orphan
+rule already prohibits blanket `impl`s with type structure
+`impl ? as Core.Default` in other libraries, so this rejects no valid blanket
+`impl`s). Because `Core.DefaultOrUnformed` is used only
 for local `var x: T;` declarations, it declares `require impls Destroy;` and
 constrains `let ResultT: Destroy;` directly (leaving `Core.Default` and
 `Core.UnformedInit` themselves without a `Core.Destroy` requirement, and relying
@@ -1660,7 +1675,8 @@ cannot implement any of the six unformed-state interfaces for it.
 state (preserving access control, with their types from `StructT` as read-only
 fields, non-modifiable without `unsafe as` rather than `const`-qualified field
 types -- mutating them requires using `unsafe as` to gain mutable access to a
-read-only field -- for both `Core.UnformedInvalid` and `Core.UnformedNoop`
+read-only field, with exact syntax provisional pending place-set mutability --
+for both `Core.UnformedInvalid` and `Core.UnformedNoop`
 types) and member functions that opt in by declaring `self` with type
 `Core.MaybeUnformed(Self)`, matching the opt-in model of the
 [partial class type](/docs/design/classes.md#partial-class-type).
@@ -1668,24 +1684,35 @@ types) and member functions that opt in by declaring `self` with type
 When `T` implements `Core.UnformedInit`, the language provides a built-in
 category-preserving qualifier conversion from `T` to `Core.MaybeUnformed(T)` for
 initializing expressions, read-only (`const`) references, non-escaping mutable
-reference function-call arguments referring to tracked places, and value
-expressions when `T`'s value representation preserves all bits of its object
-representation. Forming a mutable `Core.MaybeUnformed(T)*` pointer from `T`
-(including `&(x unsafe as Core.MaybeUnformed(T))` and `T*` ->
-`Core.MaybeUnformed(T)*`), binding a local mutable `ref Core.MaybeUnformed(T)`
-alias to `T`, or converting an untracked mutable reference (such as `*p` or a
-container element) to a mutable `Core.MaybeUnformed(T)` requires `unsafe as`.
-For copyable types (`T: Core.Copy & Core.UnformedInit`, avoiding duplicating
-non-copyable values and destroying them twice), `Core` also provides
+reference function-call arguments referring to tracked places whose underlying
+declared type (resolved through any local `let ref` aliases and safe-adapter
+casts) implements `Core.UnformedInit`, and value expressions when `T`'s value
+representation preserves all bits of its object representation. Forming a
+mutable `Core.MaybeUnformed(T)*` pointer from `T` (including `&(x unsafe as
+Core.MaybeUnformed(T))` and `T*` -> `Core.MaybeUnformed(T)*`), binding a local
+mutable `ref Core.MaybeUnformed(T)` alias to `T`, converting a mutable reference
+whose underlying tracked place's declared type does not implement
+`Core.UnformedInit` (such as a safe adapter with a custom `Core.Destroy`,
+including through local `let ref` aliases or chained safe adapters), or
+converting an untracked mutable reference (such as `*p` or a container element)
+to a mutable `Core.MaybeUnformed(T)` requires `unsafe as`. For copyable types
+(`T: Core.Copy & Core.UnformedInit`, avoiding duplicating non-copyable values
+and destroying them twice), `Core` also provides
 `T as Core.ImplicitAs(Core.MaybeUnformed(T))` (prioritized behind identity
-`T as Core.ImplicitAs(T)` in a `final match_first` block in `Core`).
+`T as Core.ImplicitAs(T)` in a `final match_first` block in `Core`, making the
+identity `T as Core.ImplicitAs(T)` `impl` `final`).
 
 Static types, overload resolution, argument deduction, and interface witness
 resolution are all performed before any flow-sensitive initialization checking.
-For simple assignment, type checking resolves the assignment witnesses for both
-formed and unformed targets before flow-sensitive checking; likewise, any
-statically available `Core.IsUnformed` witness that may be needed for
-destruction or implicit fail-stop checks in permissive Carbon is resolved
+For simple assignment, type checking resolves the assignment witness for a
+static `Core.MaybeUnformed(T)` target (`T as Core.AssignToUnformedWith(U)`,
+required), resolves only `T as Core.AssignWith(U)` for an untracked non-`MaybeUnformed`
+`T` target (such as `*p = rhs;` or a container element), and for a tracked non-`MaybeUnformed`
+`T` target resolves `T as Core.AssignWith(U)` and optionally resolves `T as
+Core.AssignToUnformedWith(U)` (or `T as Core.AssignDefaultOrUnformedWith(U)`
+when only `T: Core.DefaultOrUnformed` holds) without error when absent;
+likewise, any statically available `Core.IsUnformed` witness that may be needed
+for destruction or implicit fail-stop checks in permissive Carbon is resolved
 optionally (without error when absent, and without completing deferred
 `Core.IsUnformed.Op` synthesis) before flow-sensitive checking, while
 destruction in `T: Core.UnformedInit` or `Core.DefaultOrUnformed` generics
@@ -1708,10 +1735,11 @@ var;` cannot be bypassed directly with `unsafe as T`):
     unless bypassed with
     [`unsafe as T`](/docs/design/expressions/as_expressions.md#unsafe-as-expressions)
     (or, for a _definitely unformed_ place in
-    [permissive Carbon](/docs/design/safety/README.md#safety-modes), passed to a
-    non-`const` C++ `T&` or `T*`
-    [parameter](/proposals/p007640-reworking-unformed-state.md#passing-unformed-objects-into-c-code),
-    treated as a potential output parameter).
+    [permissive Carbon](/docs/design/safety/README.md#safety-modes), passed to
+    an explicit non-`const` C++ `T&` or `T*`
+    [parameter](/proposals/p007640-reworking-unformed-state.md#passing-unformed-objects-into-c-code)
+    -- never implicit `self` / `this` -- treated as a potential output
+    parameter).
 -   When the place is _maybe unformed_, using it directly as a formed `T` is a
     compile-time error in
     [strict Carbon](/docs/design/safety/README.md#safety-modes) for all types --
@@ -1724,8 +1752,9 @@ var;` cannot be bypassed directly with `unsafe as T`):
     `unsafe as T` for all types. When `T impls Core.IsUnformed` holds
     statically, the use is guarded by an implicit local fail-stop
     `Core.IsUnformed` check (unless that use is bypassed with `unsafe as T` or
-    passed to a non-`const` C++ `T&` or `T*` parameter, which skips the check
-    beforehand). A passing implicit check does not change the flow state; the
+    passed to an explicit non-`const` C++ `T&` or `T*` parameter -- never
+    implicit `self` / `this` -- which skips the check beforehand). A passing
+    implicit check does not change the flow state; the
     place remains _maybe unformed_. Permissive Carbon includes this implicit
     check because `Core.IsUnformed` has no side effects and the check is local
     to the function, so it can be optimized locally; optimizers may elide
@@ -1738,8 +1767,10 @@ var;` cannot be bypassed directly with `unsafe as T`):
     to (when `T impls Core.AssignToUnformedWith(U)`), destroyed, or converted to
     `Core.MaybeUnformed(T)` using the built-in reference conversion (a read-only
     reference, including to bind a `Core.MaybeUnformed(T)` value parameter, or a
-    non-escaping mutable `ref` call argument -- never `Core.ImplicitAs` or
-    forming a `T` value expression, which require a formed `T`). Safe
+    non-escaping mutable `ref` call argument whose underlying tracked place's
+    declared type (through any local `let ref` aliases and safe-adapter casts)
+    implements `Core.UnformedInit` -- never `Core.ImplicitAs` or forming a `T`
+    value expression, which require a formed `T`). Safe
     member-by-member initialization is permitted only on a _definitely unformed_
     place of a member-wise synthesized composite (tuples, structs, arrays, and
     `final` nominal data classes with no vtable and no custom `Core.Destroy`

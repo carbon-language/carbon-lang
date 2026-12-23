@@ -90,15 +90,15 @@ narrow and specific unsafe operations and constructs.
 
 Note that when we're talking about the narrow semantics of an unsafe capability,
 these are the semantics of the specific unsafe operation. For example, an unsafe
-type conversion shouldn't also allow unsafe out-of-lifetime access. This is
-separate from the _soundness_ implications of an unsafe operation, which may not
-be as easily narrowed.
+type conversion shouldn't also allow unrelated unsafe operations in surrounding
+code, such as out-of-lifetime access. This is separate from the _soundness_
+implications of an unsafe operation, which may not be as easily narrowed.
 
-In particular, the [`unsafe as` operator][unsafe as] limits the unsafe operation
-to a single conversion expression rather than an unchecked block: for example,
-`const T* unsafe as T*` removes `const` without also permitting pointer
-reinterpretation (how `unsafe as` interacts with pointer lifetimes is left to
-the memory safety design).
+In particular, the [`unsafe as` operator][unsafe as] scopes the unsafe operation
+to a single conversion expression rather than an unchecked block, so surrounding
+subexpressions such as dereferences or calls in the same statement remain
+checked (how `unsafe as` interacts with pointer lifetimes is left to the memory
+safety design).
 
 [unsafe as]:
     /docs/design/expressions/as_expressions.md#unsafe-as-expressions

@@ -143,9 +143,16 @@ underlying non-`MaybeUnformed` type and `Core.MaybeUnformed(...)` never
 satisfies `Core.AssignToUnformedWith`).
 
 Simple assignment `lhs = rhs;` (with `rhs: U`) resolves its witnesses statically
-during type checking, evaluates `lhs`'s place and evaluates `rhs` before
-selecting and executing the assignment, and uses two cases in flow-sensitive
-checking based on `lhs`'s **post-`rhs`** flow state:
+during type checking (a static `Core.MaybeUnformed(T)` target requires
+`T as Core.AssignToUnformedWith(U)`; an untracked non-`MaybeUnformed` `T` target
+such as `*p = rhs;` or a container element resolves only `T as
+Core.AssignWith(U)`; and a tracked non-`MaybeUnformed` `T` target resolves
+`T as Core.AssignWith(U)` and optionally resolves
+`T as Core.AssignToUnformedWith(U)` or
+`T as Core.AssignDefaultOrUnformedWith(U)` without error when absent), evaluates
+`lhs`'s place and evaluates `rhs` before selecting and executing the assignment,
+and uses two cases in flow-sensitive checking based on `lhs`'s **post-`rhs`**
+flow state:
 
 -   When `lhs` has static type `T` and its post-`rhs` flow state is _definitely
     initialized_: assignment calls `lhs.(T.impl(Core.AssignWith(U).Op))(rhs)`.
@@ -296,8 +303,10 @@ constraint Assign { extend require impls AssignWith(Self); }
 // definitely initialized (using placeholder safety effect syntax). `Op` must
 // not let any mutable `MaybeUnformed(Self)` pointer or reference derived from
 // `self` escape the call (enforced by the memory safety model's non-escaping
-// place-set rules alongside `[[init(^self)]]`). An `impl` whose `Self` is or
-// can be instantiated to `MaybeUnformed(...)` is rejected at its declaration.
+// place-set rules alongside `[[init(^self)]]`). An `impl` must have a
+// concrete non-`MaybeUnformed` root type on `Self` (a bare type parameter,
+// symbolic/associated type, or `MaybeUnformed(...)` is rejected at its
+// declaration).
 interface AssignUnformedWith(U: type) {
   require impls UnformedInit;
   fn Op(ref self: MaybeUnformed(Self), other: U) [[init(^self)]];
