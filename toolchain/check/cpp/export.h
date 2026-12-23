@@ -143,11 +143,13 @@ auto ExportFunctionSpecializationToCpp(
     Context& context, clang::FunctionTemplateDecl* function_template_decl,
     llvm::ArrayRef<clang::TemplateArgument> template_args) -> bool;
 
-// Export a Carbon destructor into C++.
+// Export a Carbon destructor into C++. `class_type_id` is the Carbon class
+// type that `record_decl` was exported from; for a generic class, that is a
+// specific of the class.
 //
 // The destructor runs the class's own `Core.DestroyImpl.Op`. As with any C++
 // destructor, C++ then destroys the fields and base of the class.
-auto ExportDestructorToCpp(Context& context, const SemIR::Class& class_info,
+auto ExportDestructorToCpp(Context& context, SemIR::TypeId class_type_id,
                            clang::CXXRecordDecl* record_decl)
     -> clang::CXXDestructorDecl*;
 
