@@ -189,25 +189,19 @@ and unwrap `const`,
 (treating `const` as a type qualifier in this section is provisional pending the
 memory safety design's place-set mutability rules). Adding `const` or `partial`
 is always a safe conversion, and converting `T` to `Core.MaybeUnformed(T)` (when
-`T` implements `Core.UnformedInit`) is safe for initializing expressions,
-read-only (`const`) references and pointers, non-escaping mutable reference
-function-call arguments referring to tracked places whose underlying declared
-type (resolved through any local `let ref` aliases and safe-adapter casts)
-implements `Core.UnformedInit` (transitioning the place to _maybe unformed_
-unless the callee declares an initialization safety effect for a
-non-`MaybeUnformed` `T`), and value expressions that are copyable
-(`T: Core.Copy`) or whose value representation preserves all bits of the object
-representation. Removing `const` or `partial`, unwrapping
-`Core.MaybeUnformed(T)` to `T`, forming a mutable `Core.MaybeUnformed(T)*`
-pointer from `T` (including `&(x unsafe as Core.MaybeUnformed(T))` and `T*` ->
-`Core.MaybeUnformed(T)*`), binding a local mutable `ref Core.MaybeUnformed(T)`
-alias to `T`, converting a mutable reference whose underlying tracked place's
-declared type does not implement `Core.UnformedInit` (such as a safe adapter
-with a custom `Core.Destroy`, including through local `let ref` aliases or
-chained safe adapters), or converting an untracked mutable reference (such as
-`*p` or a reference returned by indexing a formed container) to a mutable
-`Core.MaybeUnformed(T)` requires `unsafe as` unless one of the following
-exceptions applies:
+`T` implements `Core.UnformedInit`) is safe for initializing expressions, value
+expressions when `T: Core.Copy` or `T`'s value representation preserves all bits
+of its object representation, read-only (`const`) references and pointers, and
+non-escaping mutable reference function-call arguments, subject to the
+[exact-unformed-state check](/docs/design/values.md#exact-unformed-state-check)
+and
+[flow-state update rules](/docs/design/values.md#target-formed-type-and-flow-state-updates).
+Removing `const` or `partial`, unwrapping `Core.MaybeUnformed(T)` to `T`,
+forming a mutable `Core.MaybeUnformed(T)*` pointer (including
+`&(x unsafe as Core.MaybeUnformed(T))` and `T*` -> `Core.MaybeUnformed(T)*`) or
+local mutable `ref Core.MaybeUnformed(T)` alias from `T`, or converting any
+untracked or ineligible mutable reference to `Core.MaybeUnformed(T)` requires
+`unsafe as` unless one of the following exceptions applies:
 
 -   Removing `const` requires `unsafe as` when the result is still a reference
     expression. When the conversion produces a value or initializing expression,
@@ -221,18 +215,15 @@ exceptions applies:
     pointer is initialized as part of that conversion.
 -   Unwrapping `Core.MaybeUnformed(T)` to `T` is only available for a value or
     reference expression. `Core.MaybeUnformed(T)` provides built-in
-    `unsafe as T` (and implements `Core.UnsafeAs(T)` for copyable `T`) and does
-    not implement `Core.As(T)`; built-in `as T` strips only a single outer
+    `unsafe as T` (and implements `Core.UnsafeAs(T)` for `T: Core.Copy`) and
+    does not implement `Core.As(T)`; built-in `as T` strips only a single outer
     `Core.MaybeUnformed` layer and is permitted if and only if the operand is a
     tracked place that flow-sensitive checking proves is _definitely
     initialized_ (compile-time error otherwise, without changing its static
-    type, deduction, or overload resolution). Because _definitely initialized_
-    proves only a formed value of `T` (one outer `Core.MaybeUnformed` layer),
-    whenever `T` is itself `Core.MaybeUnformed(U)` the resulting
-    `Core.MaybeUnformed(U)` expression starts _maybe unformed_ (never inheriting
-    the outer place's _definitely initialized_ state). Any other conversion to
-    `T` requires `unsafe as T`; see
-    [Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed).
+    type, deduction, or overload resolution; when `T` is itself
+    `Core.MaybeUnformed(U)`, the result starts _maybe unformed_). Any other
+    conversion to `T` requires `unsafe as T`; see
+    [Target formed type and flow-state updates](/docs/design/values.md#target-formed-type-and-flow-state-updates).
 
 The same rule applies through a pointer: converting `T*` to `U*` requires
 `unsafe as` whenever the `const`/`partial` qualifiers or `Core.MaybeUnformed`

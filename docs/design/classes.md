@@ -1781,7 +1781,9 @@ unsafe adapter of `T`), the types
 are instead _unsafe-compatible_: `as` is not permitted unless explicitly
 implemented, and
 [`unsafe as`](/docs/design/expressions/as_expressions.md#unsafe-as-expressions)
-is required.
+is required. Compatibility between `Core.MaybeUnformed` types (and between
+instantiations of parameterized types) is further restricted; see
+[Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed).
 
 #### Adapters
 

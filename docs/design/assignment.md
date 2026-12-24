@@ -145,34 +145,32 @@ keeping lookup acyclic and terminating because matching `Core.MaybeUnformed(T)`
 strictly decreases the `Core.MaybeUnformed` base-type count and
 `Core.MaybeUnformed(...)` never satisfies `Core.AssignToUnformedWith`).
 
-Simple assignment `lhs = rhs;` (with `rhs: U`) resolves its witnesses statically
-during type checking (a static `Core.MaybeUnformed(T)` target requires
-`T as Core.AssignToUnformedWith(U)`; an untracked non-`MaybeUnformed` `T` target
-such as `*p = rhs;` or a reference returned by indexing a formed container
-resolves only `T as Core.AssignWith(U)`; and a statically tracked
-non-`MaybeUnformed` `T` target resolves `T as Core.AssignWith(U)` and optionally
-resolves `T as Core.AssignToUnformedWith(U)` when `T` statically satisfies
-`Core.UnformedInit`, or `T as Core.AssignDefaultOrUnformedWith(U)` when `T`
-statically satisfies `Core.DefaultOrUnformed` without statically satisfying
-`Core.Default` or `Core.UnformedInit`, without error when absent -- both the
-guard queries (`Core.Default`, `Core.UnformedInit`, `Core.DefaultOrUnformed`)
-and the optional witness lookups poison later `impl`s in the same file on both
-present and absent results under the
-[`impl` declaration coherence rules](/docs/design/generics/details.md#declaring-implementations)),
+Simple assignment `lhs = rhs;` (with `rhs: U`) resolves any available assignment
+witnesses statically before flow checking (with present-and-absent coherence
+poisoning; see
+[Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed)),
 evaluates `lhs`'s place and evaluates `rhs` before selecting and executing the
 assignment, and uses two cases in flow-sensitive checking based on `lhs`'s
 **post-`rhs`** flow state:
 
--   When `lhs` has static type `T` and is either untracked (and so always
-    formed) or has post-`rhs` flow state _definitely initialized_: assignment
-    calls `lhs.(T.impl(Core.AssignWith(U).Op))(rhs)`.
+-   When `lhs` has static non-`MaybeUnformed` type `T` and is untracked, a
+    reverse [compatible](/docs/design/classes.md#compatible-types) cast of a
+    `Core.MaybeUnformed(V)` place (or a local `let ref` alias of one) to an
+    adapter of `Core.MaybeUnformed(V)` (which is always a formed adapter value),
+    or has post-`rhs` flow state _definitely initialized_: assignment calls
+    `lhs.(T.impl(Core.AssignWith(U).Op))(rhs)`.
 -   Otherwise -- when `lhs` has static type `T` and its post-`rhs` flow state is
     _definitely unformed_, _maybe unformed_, or _uninitialized_, or when `lhs`
     has static type `Core.MaybeUnformed(T)`:
-    -   The right-hand side `rhs` is materialized before inspecting `lhs`, and
-        assignment dispatches through the `T as Core.AssignToUnformedWith(U)`
-        witness -- or, only when `lhs` is in the _uninitialized_ state (never
-        _definitely unformed_ or _maybe unformed_, such as a moved-from place),
+    -   When `lhs` has static type `T` (not `Core.MaybeUnformed(T)`), safe
+        assignment must satisfy the
+        [exact-unformed-state check](/docs/design/values.md#exact-unformed-state-check)
+        when _definitely unformed_ or _maybe unformed_, or require `lhs` to have
+        its underlying tracked place's declared type (no cross-type cast) when
+        _uninitialized_.
+    -   `rhs` is materialized before inspecting `lhs`, and assignment dispatches
+        through `T as Core.AssignToUnformedWith(U)` -- or, only when `lhs` is
+        _uninitialized_ (never _definitely unformed_ or _maybe unformed_),
         through `T.impl(Core.AssignDefaultOrUnformedWith(U).Op)` (using
         `Core.AssignWith(U)` when concrete `T` selects `Core.Default` and
         `Core.AssignToUnformedWith(U)` otherwise):
@@ -202,21 +200,27 @@ assignment, and uses two cases in flow-sensitive checking based on `lhs`'s
             non-copyable type, must implement `Core.AssignUnformedWith(U)`
             directly instead).
         -   Otherwise, the assignment is invalid.
-    -   A successful assignment leaves a tracked target place _definitely
-        initialized_. On a place whose post-`rhs` flow state is _definitely
-        unformed_, skipping `Core.IsUnformed` or no-op destruction, or replacing
-        a transitively synthesized `Core.AssignUnformedWith` call that performs
-        only built-in, trivial, or bitwise member initialization (never a
-        user-defined `Core.AssignUnformedWith`, a composite with a custom member
-        `Core.AssignUnformedWith`, or a non-trivial C++ `operator=`), and
-        directly initializing `lhs` from `rhs` (skipping temporary
-        copy/destruction) is a permitted elision; it is unspecified whether this
-        elision occurs. Constructing a returned object directly in `lhs`'s
-        storage is permitted only when `lhs` is _definitely unformed_ and `rhs`
-        cannot read or write any place overlapping `lhs` (not even read-only,
-        such as reading a participating `StructT` field through a read-only
-        `Core.MaybeUnformed(T)` reference or pointer); otherwise `rhs` must be
-        materialized into a separate temporary first.
+    -   On a place whose post-`rhs` flow state is _definitely unformed_,
+        skipping `Core.IsUnformed` or no-op destruction, or replacing a
+        statically known (never symbolic), transitively synthesized
+        `Core.AssignUnformedWith` call over built-in, trivial,
+        `Core.UnformedNoop`, or `Core.IsUnformed` + `Core.Move` (once move
+        semantics are specified) members (never a user-defined
+        `Core.AssignUnformedWith`, a composite with a custom member
+        `Core.AssignUnformedWith`, a non-trivial C++ `operator=`, or a C++ type
+        without trivial copy construction) with direct initialization from `rhs`
+        (skipping temporary copy/destruction) is a permitted elision; it is
+        unspecified here whether this elision occurs (the future memory safety
+        model may specify it for `invalidate` and destructive moves).
+        Constructing a returned object directly in `lhs`'s storage is permitted
+        only when `lhs` is _definitely unformed_ and `rhs` cannot read or write
+        any place overlapping `lhs` (including read-only `StructT` reads);
+        otherwise `rhs` is materialized into a separate temporary first.
+
+In both cases, a successful assignment proving a formed value of type `T`
+updates the underlying tracked place `P` (and any inner `Core.MaybeUnformed`
+place) according to
+[Target formed type and flow-state updates](/docs/design/values.md#target-formed-type-and-flow-state-updates).
 
 In generic code constrained to `T: Core.UnformedInit`, assigning to an unformed
 or maybe-unformed target requires `T impls Core.AssignToUnformedWith(U)` (and,
@@ -448,17 +452,11 @@ final match_first {
 }
 ```
 
-Given `var x: T` and `y: U`, after evaluating `x`'s place and `y`:
-
--   When `x` has static type `T` and its post-`y` flow state is _definitely
-    initialized_, the statement `x = y;` is rewritten to
-    `x.(T.impl(Core.AssignWith(U).Op))(y);`.
--   When `x`'s post-`y` flow state is _definitely unformed_ or _maybe unformed_
-    (or `x` has static type `Core.MaybeUnformed(T)`), `x = y;` dispatches
-    through `T as Core.AssignToUnformedWith(U)`; only when `x`'s post-`y` flow
-    state is _uninitialized_, it dispatches through
-    `T.impl(Core.AssignDefaultOrUnformedWith(U).Op)`, as described in
-    [Simple assignment semantics](#simple-assignment-semantics).
+Given `lhs = rhs;` with `rhs: U`, after evaluating `lhs`'s place and `rhs`,
+assignment rewrites to `Core.AssignWith(U).Op`,
+`Core.AssignToUnformedWith(U).Op`, or `Core.AssignDefaultOrUnformedWith(U).Op`
+according to the flow-state dispatch rules in
+[Simple assignment semantics](#simple-assignment-semantics).
 
 ### Arithmetic
 

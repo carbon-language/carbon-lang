@@ -4232,7 +4232,12 @@ class HashSet(T: Hashable) { ... }
 Then `HashSet(T)` may be cast to `HashSet(U)` if
 `T impls CompatibleWith(U, Hashable)`. The one-parameter interpretation of
 `CompatibleWith(U)` is recovered by letting the default for the second parameter
-(`C`) be `type`.
+(`C`) be `type`. In addition, distinct instantiations of a parameterized type
+(or nested type of a parameterized scope) are compatible only when it and all
+transitively paired parameterized types in its representation are complete and
+every paired `Core.MaybeUnformed(...)` or non-identical associated/dependent
+type occurring there is statically known compatible; see
+[Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed).
 
 #### Example: Multiple implementations of the same interface
 
