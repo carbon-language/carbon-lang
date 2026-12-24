@@ -73,7 +73,7 @@ static auto FindAssociatedImportIRs(
         import_ir_inst_id.has_value()) {
       result.push_back(
           sem_ir->import_ir_insts().Get(import_ir_inst_id).ir_id());
-    } else if (import_ir_inst.ir_id().has_value()) {
+    } else if (import_ir_inst.ir_id() != SemIR::ImportIRId::Local) {
       result.push_back(import_ir_inst.ir_id());
     }
   };
@@ -214,7 +214,7 @@ static auto FindAndDiagnoseImplLookupCycle(
         for (const auto& active_entry : llvm::drop_begin(stack, i)) {
           if (active_entry.impl_loc.has_value()) {
             CARBON_DIAGNOSTIC_LABEL(
-                ImplLookupCycleNote, Info,
+                ImplLookupCycleNote,
                 "determining if this impl clause matches", );
             builder.Attach(active_entry.impl_loc, ImplLookupCycleNote);
           }
@@ -270,7 +270,7 @@ static auto TryGetSpecificWitnessIdForImpl(
   // to the facet value here, and if the query was a FacetAccessType we did the
   // same there so they still match.
   auto deduced_self_const_id =
-      GetCanonicalFacet(context, noncanonical_deduced_self_const_id);
+      GetCanonicalFacet(context.sem_ir(), noncanonical_deduced_self_const_id);
   if (query_self_const_id != deduced_self_const_id) {
     return SemIR::ConstantId::None;
   }
@@ -294,7 +294,10 @@ static auto ThawPeriodSelfInRequiredImpl(Context& context, SemIR::LocId loc_id,
                                          SemIR::SpecificInterface interface)
     -> std::pair<SemIR::ConstantId, SemIR::SpecificInterface> {
   auto self_inst_id = context.constant_values().GetInstId(self_facet);
-  self_inst_id = ThawPeriodSelf(context, self_inst_id);
+  // Use `substing_full_facet_type=false` because we're substituting into
+  // individual constraints of a facet type.
+  self_inst_id = ThawPeriodSelf(context, loc_id, self_inst_id,
+                                /*substing_full_facet_type=*/false);
   self_facet = context.constant_values().Get(self_inst_id);
 
   if (interface.specific_id.has_value()) {
@@ -302,7 +305,8 @@ static auto ThawPeriodSelfInRequiredImpl(Context& context, SemIR::LocId loc_id,
     llvm::SmallVector<SemIR::InstId> args(
         context.inst_blocks().Get(specific.args_id));
     for (auto& arg_id : args) {
-      arg_id = ThawPeriodSelf(context, arg_id);
+      arg_id = ThawPeriodSelf(context, loc_id, arg_id,
+                              /*substing_full_facet_type=*/false);
     }
     interface.specific_id =
         MakeSpecific(context, loc_id, specific.generic_id, args);
@@ -329,7 +333,7 @@ static auto CollectFacetWitnessSources(
     SemIR::ConstantId query_facet_type_const_id)
     -> llvm::SmallVector<FacetWitnessSource> {
   auto query_self_inst_id = context.constant_values().GetInstId(
-      GetCanonicalFacet(context, query_self_const_id));
+      GetCanonicalFacet(context.sem_ir(), query_self_const_id));
   auto query_facet_type_inst_id =
       context.constant_values().GetInstId(query_facet_type_const_id);
 
@@ -455,9 +459,9 @@ static auto CollectFacetWitnessSources(
     // inner `where` expression is checked before the outer, so it needs to be
     // self-consistent and provide any `impls` constraints required by other
     // constraints.
-    const auto& impls = context.where_stack().back().impls;
+    const auto& impls = context.where_stack().Peek().impls;
     for (auto [self_const_id, facet_type_const_id] : impls) {
-      self_const_id = GetCanonicalFacet(context, self_const_id);
+      self_const_id = GetCanonicalFacet(context.sem_ir(), self_const_id);
       // TypeType (and ErrorInst) is never stored in the impls stack, so we
       // always have a FacetType in `facet_type_const_id`.
       auto identified_id = TryToIdentifyFacetType(
@@ -623,7 +627,7 @@ class ImportImplFilter {
     // Compare the interfaces themselves.
     // TODO: Should we check the scope of the interface before doing this?
     auto local_version_of_import_interface_id =
-        ImportInterface(*context_, import_ir_id_, import_interface_id);
+        ImportId(*context_, import_ir_id_, import_interface_id);
     return local_version_of_import_interface_id == local_interface_id;
   }
 
@@ -679,7 +683,7 @@ static auto CollectCandidateImplsForQuery(
       if (filter.IsRelevantImpl(import_impl_id)) {
         // TODO: Track the relevant impls and only consider those ones and any
         // local impls, rather than looping over all impls below.
-        ImportImpl(context, import_ir_id, import_impl_id);
+        ImportId(context, import_ir_id, import_impl_id);
       }
     }
   }
@@ -895,6 +899,14 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
         query_facet_type_const_id));
   }
 
+  auto query_facet_type_id =
+      context.types().GetTypeIdForTypeConstantId(query_facet_type_const_id);
+  auto diagnoser = [&] {
+    CARBON_DIAGNOSTIC(ImplLookupInUnidentifiedFacetType, Error,
+                      "facet type {0} can not be identified", SemIR::TypeId);
+    return context.emitter().Build(loc_id, ImplLookupInUnidentifiedFacetType,
+                                   query_facet_type_id);
+  };
   // This IdentifiedFacetType holds all the requirements that the impl lookup is
   // trying to satisfy. On success, each `X impls Y` requirement in here will
   // result in a witness being returned that provides the `impls` relationship.
@@ -902,17 +914,8 @@ auto LookupImplWitness(Context& context, SemIR::LocId loc_id,
   // succeed. Since we're doing impl lookup and not defining an `impl` witness,
   // we treat all rewrite requirements as equivalent requirements.
   auto required_identified_id = RequireIdentifiedFacetType(
-      context, loc_id, query_self_const_id,
-      context.types().GetTypeIdForTypeConstantId(query_facet_type_const_id),
-      [&](auto& builder) {
-        CARBON_DIAGNOSTIC_CONTEXT(ImplLookupInUnidentifiedFacetType,
-                                  "facet type {0} can not be identified",
-                                  SemIR::TypeId);
-        builder.Attach(loc_id, ImplLookupInUnidentifiedFacetType,
-                       context.types().GetTypeIdForTypeConstantId(
-                           query_facet_type_const_id));
-      },
-      diagnose);
+      context, loc_id, query_self_const_id, query_facet_type_id,
+      diagnose ? Diagnoser(diagnoser) : nullptr);
   if (!required_identified_id.has_value()) {
     return SemIR::InstBlockIdOrError::MakeError();
   }
@@ -1097,7 +1100,7 @@ auto GetCanonicalQuerySelfForLookupImplWitness(Context& context,
   // LookupImplWitness instruction, avoiding multiple constant values for
   // `<facet value>` and `<facet value> as type`, which always have the same
   // lookup result.
-  return GetCanonicalFacet(context,
+  return GetCanonicalFacet(context.sem_ir(),
                            context.constant_values().Get(self_inst_id));
 }
 
@@ -1165,9 +1168,9 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
   // If the lookup comes from inside an impl decl and is for that impl, get a
   // witness for that impl even though it does not yet exist.
   if (!context.declaring_impl_decls().empty()) {
-    const auto& declaring = context.declaring_impl_decls().back();
+    const auto& declaring = context.declaring_impl_decls().Peek();
     if (query_self_const_id == declaring.self_id ||
-        IsPeriodSelf(context, eval_query.query_self_inst_id)) {
+        IsPeriodSelf(context.sem_ir(), eval_query.query_self_inst_id)) {
       if (query_specific_interface == declaring.specific_interface) {
         return EvalOrAddInst<SemIR::ImplSelfWitness>(
             context, loc_id,
@@ -1330,13 +1333,18 @@ auto MakeWitnessesForPeriodSelfTypeWithoutLookup(Context& context,
   auto period_self_type_id =
       context.constant_values().GetInst(period_self).type_id();
 
+  // The facet type of `.Self` may refer to generic interfaces that use `.Self`
+  // in their arguments, and replacing `.Self` with `facet_value` can fail with
+  // a monomorphization error, which is diagnosed where it happens. The
+  // diagnoser is for a named constraint in the facet type that isn't complete.
   auto identified_period_self_type_id = RequireIdentifiedFacetType(
-      context, loc_id, facet_value, period_self_type_id,
-      // The facet type of `.Self` may refer to generic interfaces that use
-      // `.Self` in their arguments. And when `.Self` is replaced by
-      // `facet_value`, we may fail with a monomorphization error. We pass it
-      // along without adding additional context.
-      [&](auto& /*builder*/) {});
+      context, loc_id, facet_value, period_self_type_id, [&] {
+        CARBON_DIAGNOSTIC(PeriodSelfUnidentifiedFacetType, Error,
+                          "facet type {0} of `.Self` cannot be identified",
+                          SemIR::TypeId);
+        return context.emitter().Build(loc_id, PeriodSelfUnidentifiedFacetType,
+                                       period_self_type_id);
+      });
   if (!identified_period_self_type_id.has_value()) {
     return SemIR::InstBlockIdOrError::MakeError();
   }

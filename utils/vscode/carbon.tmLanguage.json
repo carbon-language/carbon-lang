@@ -359,15 +359,15 @@
           }
         },
         {
-          "comment": "Package, namespace, and import names, excluding keywords (`library`, `inline`) and `Core` and `Cpp`.",
-          "match": "\\b(import)\\s+(?!(?:library|inline|Core|Cpp)\\b)((?:r#)?[A-Za-z_][A-Za-z0-9_]*)",
+          "comment": "Package, namespace, and import names, excluding keywords (`library`, `inline`) and `Core`, `Cpp`, and `Lean`.",
+          "match": "\\b(import)\\s+(?!(?:library|inline|Core|Cpp|Lean)\\b)((?:r#)?[A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": { "name": "keyword.control.import.carbon" },
             "2": { "name": "entity.name.namespace.carbon" }
           }
         },
         {
-          "match": "\\b(package|namespace)\\s+(?!(?:library|Core|Cpp)\\b)((?:r#)?[A-Za-z_][A-Za-z0-9_]*)",
+          "match": "\\b(package|namespace)\\s+(?!(?:library|Core|Cpp|Lean)\\b)((?:r#)?[A-Za-z_][A-Za-z0-9_]*)",
           "captures": {
             "1": { "name": "storage.type.carbon" },
             "2": { "name": "entity.name.namespace.carbon" }
@@ -419,7 +419,7 @@
             "7": { "name": "storage.type.carbon" },
             "8": { "name": "storage.type.carbon" }
           },
-          "end": "(?=[,;={}\\)\\]]|[-+/%!<>|^~?@\\\\]|//|\\b(?:in|and|or|not|as|impls)\\b|$)",
+          "end": "(?=[,;={}\\)\\]]|[-+/%!<>|^~?@\\\\]|//|(?<!r#)\\b(?:in|and|or|not|as|impls|assume|debug|decreases|invariant|post|pre|unproven|unsafe|verify)\\b|$)",
           "patterns": [{ "include": "#type-body" }]
         }
       ]
@@ -526,7 +526,7 @@
       "patterns": [
         {
           "comment": "An `impl` declaration (when `impl` does not precede another declaration keyword), scoping the type before `as` with `#type-body` and the interface after `as` with `#inheritance-body`.",
-          "begin": "\\b(impl)\\b(?!\\s*(?:adapt|alias|base|choice|class|constraint|export|fn|impl|import|interface|let|library|match_first|namespace|observe|package|require|var)\\b)",
+          "begin": "\\b(impl)\\b(?!\\s*(?:adapt|alias|base|choice|class|constraint|export|fn|impl|import|interface|invariant|let|library|match_first|namespace|observe|package|require|var)\\b)",
           "beginCaptures": {
             "1": { "name": "storage.type.carbon" }
           },
@@ -538,7 +538,7 @@
               "beginCaptures": {
                 "1": { "name": "keyword.operator.expression.as.carbon" }
               },
-              "end": "(?=[,;={}\\)\\]]|[-+/%!<>|^~?@\\\\]|//|\\b(?:in|and|or|not|as|impls)\\b|$)",
+              "end": "(?=[,;={}\\)\\]]|[-+/%!<>|^~?@\\\\]|//|(?<!r#)\\b(?:in|and|or|not|as|impls|assume|debug|decreases|invariant|post|pre|unproven|unsafe|verify)\\b|$)",
               "patterns": [{ "include": "#inheritance-body" }]
             },
             { "include": "#type-body" }
@@ -553,7 +553,7 @@
             "1": { "name": "storage.type.carbon" },
             "2": { "name": "keyword.operator.type.annotation.carbon" }
           },
-          "end": "(?=[,;={}\\)\\]]|[-+/%!<>|^~?@\\\\]|//|\\b(?:in|and|or|not|as|impls)\\b|$)",
+          "end": "(?=[,;={}\\)\\]]|[-+/%!<>|^~?@\\\\]|//|(?<!r#)\\b(?:in|and|or|not|as|impls|assume|debug|decreases|invariant|post|pre|unproven|unsafe|verify)\\b|$)",
           "patterns": [{ "include": "#inheritance-body" }]
         },
         { "include": "#impls-clause" }
@@ -567,7 +567,7 @@
           "beginCaptures": {
             "1": { "name": "keyword.operator.expression.impls.carbon" }
           },
-          "end": "(?=[,;={}\\)\\]]|[-+/%!<>|^~?@\\\\]|//|\\b(?:in|and|or|not|as|impls)\\b|$)",
+          "end": "(?=[,;={}\\)\\]]|[-+/%!<>|^~?@\\\\]|//|(?<!r#)\\b(?:in|and|or|not|as|impls|assume|debug|decreases|invariant|post|pre|unproven|unsafe|verify)\\b|$)",
           "patterns": [{ "include": "#inheritance-body" }]
         }
       ]
@@ -644,7 +644,7 @@
         },
         {
           "name": "storage.type.carbon",
-          "match": "\\b(adapt|alias|choice|class|constraint|fn|inline|interface|let|library|match_first|namespace|observe|require|var)\\b"
+          "match": "\\b(adapt|alias|choice|class|constraint|fn|inline|interface|invariant|let|library|match_first|namespace|observe|require|var)\\b"
         },
         {
           "comment": "`base` as an introducer (not `base class`).",
@@ -657,7 +657,7 @@
         },
         {
           "name": "storage.type.carbon",
-          "match": "\\b(impl)\\b(?!\\s*(adapt|alias|base|choice|class|constraint|export|fn|impl|import|interface|let|library|match_first|namespace|observe|package|require|var)\\b)"
+          "match": "\\b(impl)\\b(?!\\s*(adapt|alias|base|choice|class|constraint|export|fn|impl|import|interface|invariant|let|library|match_first|namespace|observe|package|require|var)\\b)"
         },
         {
           "comment": "`package` as an introducer (not `package.`).",
@@ -666,7 +666,12 @@
         },
         {
           "name": "storage.modifier.carbon",
-          "match": "\\b(abstract|const|eval|extend|extern|final|generic|musteval|override|partial|private|protected|ref|runtime|static|template|unsafe|unused|val|virtual)\\b"
+          "match": "\\b(abstract|cold|const|debug|eval|extend|extern|final|generic|musteval|noinline|override|partial|private|protected|ref|runtime|static|template|unproven|unsafe|unused|val|verify|virtual)\\b"
+        },
+        {
+          "comment": "`assume` as a contract clause modifier (before `pre` or `post`).",
+          "name": "storage.modifier.carbon",
+          "match": "\\b(assume)\\b(?=\\s*(?:pre|post)\\b)"
         },
         {
           "comment": "`default` as a modifier (not `default =>`).",
@@ -683,11 +688,16 @@
         },
         {
           "name": "storage.modifier.carbon",
-          "match": "\\b(impl)\\b(?=\\s*(adapt|alias|base|choice|class|constraint|export|fn|impl|import|interface|let|library|match_first|namespace|observe|package|require|var)\\b)"
+          "match": "\\b(impl)\\b(?=\\s*(adapt|alias|base|choice|class|constraint|export|fn|impl|import|interface|invariant|let|library|match_first|namespace|observe|package|require|var)\\b)"
         },
         {
           "name": "keyword.control.carbon",
-          "match": "\\b(break|case|continue|else|for|if|match|return|returned|then|while)\\b"
+          "match": "\\b(assert|break|case|continue|else|for|if|match|return|returned|then|todo|while)\\b"
+        },
+        {
+          "comment": "`assume` as a statement introducer (not before `pre` or `post`).",
+          "name": "keyword.control.carbon",
+          "match": "\\b(assume)\\b(?!\\s*(?:pre|post)\\b)"
         },
         {
           "comment": "`default` in a `match` clause.",
@@ -720,13 +730,22 @@
           "match": "\\b(like)\\b"
         },
         {
+          "name": "keyword.operator.expression.old.carbon",
+          "match": "\\b(old)\\b"
+        },
+        {
           "name": "keyword.operator.expression.typeof.carbon",
           "match": "\\b(typeof)\\b"
         },
         { "name": "keyword.other.where.carbon", "match": "\\b(where)\\b" },
         {
           "name": "keyword.other.carbon",
-          "match": "\\b(destroy|each|expand|forall|form|friend)\\b"
+          "match": "\\b(decreases|destroy|each|expand|forall|form|friend|post|pre)\\b"
+        },
+        {
+          "comment": "Contextual `exists` quantifier in verification formulas (`exists (i: u64 in s) (...)`).",
+          "name": "keyword.other.carbon",
+          "match": "(?<!\\.)(?<!->)\\b(exists)\\b(?=\\s*\\(\\s*(?:r#)?[A-Za-z_][A-Za-z0-9_]*\\s*:(?![=!?]))"
         }
       ]
     },
@@ -741,7 +760,7 @@
         {
           "comment": "Built-in package names.",
           "name": "support.class.carbon",
-          "match": "\\b(Core|Cpp)\\b"
+          "match": "\\b(Core|Cpp|Lean)\\b"
         },
         {
           "comment": "`package` as a qualifier.",

@@ -15,10 +15,12 @@ struct ThunkInfo {
   // The callee wrapped by the thunk.
   InstId callee_id;
 
-  // The signature of the thunk.
+  // The signature of the thunk, or None for a CppThunk.
   FunctionId signature_id = FunctionId::None;
 
-  // If `signature_id` is generic, the specific that this thunk is for.
+  // For a Thunk, if `signature_id` is generic, the specific of `signature_id`
+  // that this thunk is for. For a CppThunk, if the callee is generic, the
+  // specific of the callee that this thunk is for.
   SpecificId specific_id = SpecificId::None;
 
   // If this is a thunk for a virtual function override, the type of the

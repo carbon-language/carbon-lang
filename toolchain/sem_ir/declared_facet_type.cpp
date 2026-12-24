@@ -268,7 +268,7 @@ auto DeclaredFacetType::Print(llvm::raw_ostream& out) const -> void {
   }
 
   if (!type_impls_named_constraints.empty()) {
-    out << outer_sep << "type impls interface: [";
+    out << outer_sep << "type impls constraint: [";
     llvm::ListSeparator sep;
     for (const auto& type_impls : type_impls_named_constraints) {
       out << sep << type_impls.self_type;

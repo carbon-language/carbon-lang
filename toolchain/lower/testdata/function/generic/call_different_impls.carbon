@@ -57,22 +57,22 @@ fn Run() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !17 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   call void @_CG.Main.d0cc85b6c89517e3(), !dbg !18
-// CHECK:STDOUT:   call void @_CG.Main.e8d4d639bae9ba40(), !dbg !19
+// CHECK:STDOUT:   call void @_CG.Main.a968aca6b208ee84(), !dbg !18
+// CHECK:STDOUT:   call void @_CG.Main.ca6e118395d19a4a(), !dbg !19
 // CHECK:STDOUT:   ret i32 0, !dbg !20
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @printf(ptr, ...)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CG.Main.d0cc85b6c89517e3() #0 !dbg !21 {
+// CHECK:STDOUT: define linkonce_odr void @_CG.Main.a968aca6b208ee84() #0 !dbg !21 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_CF.X.Main:I.Main"(), !dbg !22
 // CHECK:STDOUT:   ret void, !dbg !23
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr void @_CG.Main.e8d4d639bae9ba40() #0 !dbg !24 {
+// CHECK:STDOUT: define linkonce_odr void @_CG.Main.ca6e118395d19a4a() #0 !dbg !24 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_CF.Y.Main:I.Main"(), !dbg !25
 // CHECK:STDOUT:   ret void, !dbg !26
@@ -105,10 +105,10 @@ fn Run() {
 // CHECK:STDOUT: !18 = !DILocation(line: 33, column: 3, scope: !17)
 // CHECK:STDOUT: !19 = !DILocation(line: 34, column: 3, scope: !17)
 // CHECK:STDOUT: !20 = !DILocation(line: 32, column: 1, scope: !17)
-// CHECK:STDOUT: !21 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.d0cc85b6c89517e3", scope: null, file: !4, line: 30, type: !8, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !21 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.a968aca6b208ee84", scope: null, file: !4, line: 30, type: !8, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !22 = !DILocation(line: 30, column: 22, scope: !21)
 // CHECK:STDOUT: !23 = !DILocation(line: 30, column: 1, scope: !21)
-// CHECK:STDOUT: !24 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.e8d4d639bae9ba40", scope: null, file: !4, line: 30, type: !8, spFlags: DISPFlagDefinition, unit: !5)
+// CHECK:STDOUT: !24 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.ca6e118395d19a4a", scope: null, file: !4, line: 30, type: !8, spFlags: DISPFlagDefinition, unit: !5)
 // CHECK:STDOUT: !25 = !DILocation(line: 30, column: 22, scope: !24)
 // CHECK:STDOUT: !26 = !DILocation(line: 30, column: 1, scope: !24)
 // CHECK:STDOUT:

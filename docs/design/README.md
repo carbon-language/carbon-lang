@@ -70,7 +70,6 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
         -   [Methods](#methods)
         -   [Inheritance](#inheritance)
         -   [Access control](#access-control)
-        -   [Destructors](#destructors)
         -   [`const`](#const)
         -   [Unformed state](#unformed-state)
         -   [Move](#move)
@@ -679,14 +678,18 @@ are available for representing strings with `\`s and `"`s.
 
 Carbon has both abstract _values_ and concrete _objects_. Carbon _values_ are
 things like `42`, `true`, and `i32` (a type value). Carbon _objects_ have
-_storage_ where values can be read and written. Storage also allows taking the
-address of an object in memory in Carbon.
+_storage_ where values can be read and written, and a _lifetime_ that determines
+how long they can be used. Storage also allows taking the address of an object
+in memory in Carbon. Objects are [destroyed](values.md#object-destruction) at
+the end of their lifetime.
 
 > References:
 >
 > -   [Values, variables, and pointers](values.md)
 > -   Proposal
 >     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+> -   Proposal
+>     [#7362: Regularise Carbon destructors](https://github.com/carbon-language/carbon-lang/pull/7362)
 
 ### Expression categories
 
@@ -2018,46 +2021,6 @@ names resolvable by the compiler, and don't act like forward declarations.
 >     [#777: Inheritance](https://github.com/carbon-language/carbon-lang/pull/777)
 > -   Question-for-leads issue
 >     [#971: Private interfaces in public API files](https://github.com/carbon-language/carbon-lang/issues/971)
-
-#### Destructors
-
-A destructor for a class is custom code executed when the lifetime of a value of
-that type ends. They are defined with `fn destroy` followed by either `self` or
-`ref self` in the parameter list (as is done with [methods](#methods)) and the
-block of code in the class definition, as in:
-
-```carbon
-class MyClass {
-  fn destroy(self) { ... }
-}
-```
-
-or:
-
-```carbon
-class MyClass {
-  // Can modify `self` in the body.
-  fn destroy(ref self) { ... }
-}
-```
-
-The destructor for a class is run before the destructors of its data members.
-The data members are destroyed in reverse order of declaration. Derived classes
-are destroyed before their base classes.
-
-A destructor in an abstract or base class may be declared `virtual` like with
-[methods](#inheritance). Destructors in classes derived from one with a virtual
-destructor must be declared with the `impl` keyword prefix. It is illegal to
-delete an instance of a derived class through a pointer to a base class unless
-the base class is declared `virtual` or `impl`. To delete a pointer to a
-non-abstract base class when it is known not to point to a value with a derived
-type, use `UnsafeDelete`.
-
-> References:
->
-> -   [Classes: Destructors](classes.md#destructors)
-> -   Proposal
->     [#1154: Destructors](https://github.com/carbon-language/carbon-lang/pull/1154)
 
 #### `const`
 
@@ -3413,6 +3376,7 @@ There are some situations where the common type for two types is needed:
 
 -   A [conditional expression like `if c then t else f`](expressions/if.md)
     returns a value with the common type of `t` and `f`.
+
 -   If there are multiple parameters to a function with a type parameter, it
     will be set to the common type of the corresponding arguments, as in:
 

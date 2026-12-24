@@ -59,7 +59,7 @@ fn NoParam() -> type = "maybe_unformed.make_type";
 // CHECK:STDERR:
 fn ColonBangParam(generic T: type) -> type = "maybe_unformed.make_type";
 
-// CHECK:STDOUT: --- use_types.carbon
+// CHECK:STDOUT: --- use_types.carbon = $use_types
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -107,12 +107,12 @@ fn ColonBangParam(generic T: type) -> type = "maybe_unformed.make_type";
 // CHECK:STDOUT:   return
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- runtime_call.carbon
+// CHECK:STDOUT: --- runtime_call.carbon = $runtime_call
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type type [concrete]
-// CHECK:STDOUT:   %t.patt.81f: %pattern_type = value_binding_pattern t [concrete]
+// CHECK:STDOUT:   %t.patt.731: %pattern_type = value_binding_pattern t [concrete]
 // CHECK:STDOUT:   %empty_struct_type: type = struct_type {} [concrete]
 // CHECK:STDOUT:   %empty_struct: %empty_struct_type = struct_value () [concrete]
 // CHECK:STDOUT:   %u.patt: %pattern_type = value_binding_pattern u [concrete]
@@ -128,7 +128,7 @@ fn ColonBangParam(generic T: type) -> type = "maybe_unformed.make_type";
 // CHECK:STDOUT:   %.loc7: type = type_literal type [concrete = type]
 // CHECK:STDOUT:   %t: type = wrapper_binding t, @__global_init.%.loc7_16.2
 // CHECK:STDOUT:   name_binding_decl {
-// CHECK:STDOUT:     %t.patt: %pattern_type = value_binding_pattern t [concrete = constants.%t.patt.81f]
+// CHECK:STDOUT:     %t.patt: %pattern_type = value_binding_pattern t [concrete = constants.%t.patt.731]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc8: type = type_literal type [concrete = type]
 // CHECK:STDOUT:   name_binding_decl {

@@ -4,11 +4,19 @@
 
 #include "toolchain/check/subst.h"
 
+#include <cstdint>
+#include <optional>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+
+#include "llvm/Support/Compiler.h"
 #include "toolchain/base/kind_switch.h"
 #include "toolchain/check/eval.h"
 #include "toolchain/check/generic.h"
 #include "toolchain/check/inst.h"
 #include "toolchain/sem_ir/copy_on_write_block.h"
+#include "toolchain/sem_ir/id_kind.h"
 #include "toolchain/sem_ir/ids.h"
 #include "toolchain/sem_ir/inst.h"
 #include "toolchain/sem_ir/specific_named_constraint.h"
@@ -42,17 +50,47 @@ auto SubstInstCallbacks::RebuildSpecific(SemIR::SpecificId orig_specific_id,
                                         identified);
 }
 
-auto SubstInstCallbacks::RebuildNewInst(SemIR::LocId loc_id,
+auto SubstInstCallbacks::RebuildNewInst(SemIR::InstId orig_inst_id,
+                                        SemIR::LocId subst_loc_id,
                                         SemIR::Inst new_inst) const
     -> SemIR::InstId {
-  auto const_id =
-      EvalOrAddInst(context(), SemIR::LocIdAndInst::RuntimeVerified(
-                                   context().sem_ir(), loc_id, new_inst));
+  // If the inst kind differs, GetLocIdForRebuildInst() may do the wrong thing.
+  CARBON_CHECK(context().insts().Get(orig_inst_id).kind() == new_inst.kind(),
+               "RebuildNewInst for a different inst kind. Use AddInst helpers "
+               "to construct a new inst kind.");
+  auto const_id = EvalOrAddInst(
+      context(),
+      SemIR::LocIdAndInst::RuntimeVerified(
+          context().sem_ir(),
+          GetLocIdForRebuildInst(orig_inst_id, subst_loc_id), new_inst));
   CARBON_CHECK(const_id.has_value(),
                "Substitution into constant produced non-constant");
   CARBON_CHECK(const_id.is_constant(),
                "Substitution into constant produced runtime value");
   return context().constant_values().GetInstId(const_id);
+}
+
+auto SubstInstCallbacks::GetLocIdForRebuildInst(SemIR::InstId orig_inst_id,
+                                                SemIR::LocId loc_id) const
+    -> SemIR::LocId {
+  // If the instruction had a location, preserve it for the new instruction.
+  auto canon_loc_id = context().insts().GetCanonicalLocId(orig_inst_id);
+  if (canon_loc_id.has_value()) {
+    return SemIR::LocId(orig_inst_id);
+  }
+
+  // If the new location is a NodeId kind, desugar it, which allows us to attach
+  // it to any inst kind.
+  loc_id = context().insts().GetCanonicalLocId(loc_id);
+  if (loc_id.kind() == SemIR::LocId::Kind::NodeId) {
+    return loc_id.AsDesugared();
+  }
+
+  // Imported locations cannot be desugared, and we CHECK that we attach
+  // imported locations only to the insts that were imported from there. So
+  // we can't provide any location when we're running subst at an import
+  // location.
+  return SemIR::LocId::None;
 }
 
 namespace {
@@ -62,17 +100,23 @@ struct WorklistItem {
   // The instruction that we are substituting into.
   SemIR::InstId inst_id;
   // Whether the operands of this instruction have been added to the worklist.
-  bool is_expanded : 1;
+  // The flag bit-fields use `uint32_t` (matching `int32_t`'s 32-bit storage
+  // unit) so MSVC ABI packs all four bit-fields into one word.
+  LLVM_PREFERRED_TYPE(bool)
+  uint32_t is_expanded : 1;
   // Whether the instruction was subst'd and re-added to the worklist.
-  bool is_repeated : 1;
+  LLVM_PREFERRED_TYPE(bool)
+  uint32_t is_repeated : 1;
   // Whether the inst should skip being subst'd.
-  bool skip : 1;
+  LLVM_PREFERRED_TYPE(bool)
+  uint32_t skip : 1;
   // The index of the worklist item to process after we finish updating this
   // one. For the final child of an instruction, this is the parent. For any
   // other child, this is the index of the next child of the parent. For the
   // root, this is -1.
-  int next_index : 29;
+  int32_t next_index : 29;
 };
+static_assert(sizeof(WorklistItem) == 8, "Unexpected WorklistItem size");
 
 // A list of instructions that we're currently in the process of substituting
 // into. For details of the algorithm used here, see `SubstConstant`.
@@ -92,11 +136,12 @@ class Worklist {
 
   auto Push(SemIR::InstId inst_id, bool skip = false) -> void {
     CARBON_CHECK(inst_id.has_value());
-    worklist_.push_back({.inst_id = inst_id,
-                         .is_expanded = false,
-                         .is_repeated = false,
-                         .skip = skip,
-                         .next_index = static_cast<int>(worklist_.size() + 1)});
+    worklist_.push_back(
+        {.inst_id = inst_id,
+         .is_expanded = false,
+         .is_repeated = false,
+         .skip = skip,
+         .next_index = static_cast<int32_t>(worklist_.size() + 1)});
     CARBON_CHECK(worklist_.back().next_index > 0, "Constant too large.");
   }
   auto Pop() -> SemIR::InstId { return worklist_.pop_back_val().inst_id; }
@@ -107,6 +152,11 @@ class Worklist {
   // but large enough that it's unlikely that we'll need a heap allocation.
   llvm::SmallVector<WorklistItem, 512> worklist_;
 };
+
+template <typename T>
+constexpr bool IsBundleId = false;
+template <typename T>
+constexpr bool IsBundleId<SemIR::BundleId<T>> = true;
 
 }  // namespace
 
@@ -125,6 +175,34 @@ static auto PushOperand(Context& context, Worklist& worklist,
       push_block(context.specifics().Get(specific_id).args_id);
     }
   };
+
+  auto push_bundle = [&]<typename T>(SemIR::BundleId<T> bundle_id) {
+    if (!bundle_id.has_value()) {
+      return;
+    }
+
+    auto push_field = [&]<typename IdT>(IdT bundle_field) {
+      SemIR::IdAndKind id_and_kind(SemIR::IdKind::For<IdT>,
+                                   SemIR::ToRaw(bundle_field));
+      // Bundles may not contain BundleIds so this recurses at most once.
+      PushOperand(context, worklist, id_and_kind);
+    };
+    std::apply([&](auto... ids) { (..., push_field(ids)); },
+               context.bundles().GetAsTuple(bundle_id));
+  };
+
+  // TODO: This creates a double dispatch, once here and once in the switch.
+  // Combine them into a single Dispatch and overload set?
+  if (arg.Dispatch<bool>([&]<typename IdT>(IdT id) {
+        if constexpr (IsBundleId<IdT>) {
+          push_bundle(id);
+          return true;
+        } else {
+          return false;
+        }
+      })) {
+    return;
+  }
 
   CARBON_KIND_SWITCH(arg) {
     case CARBON_KIND(SemIR::InstId inst_id): {
@@ -228,6 +306,52 @@ static auto PopOperand(Context& context, Worklist& worklist,
     auto args_id = pop_block_id(specific.args_id);
     return callbacks.RebuildSpecific(specific_id, args_id);
   };
+
+  auto pop_bundle =
+      [&]<typename BundleT>(
+          SemIR::BundleId<BundleT> bundle_id) -> SemIR::BundleId<BundleT> {
+    if (!bundle_id.has_value()) {
+      return bundle_id;
+    }
+
+    // Pass each element in the `tuple` to `update`, in order from the back to
+    // the front of the tuple.
+    auto update_reverse = []<typename... Ts>(std::tuple<Ts...>& tuple,
+                                             auto update) {
+      constexpr auto N = sizeof...(Ts);
+      auto impl = [&]<size_t... Is>(std::index_sequence<Is...> /*seq*/) {
+        (..., update(std::get<N - 1 - Is>(tuple)));
+      };
+      impl(std::make_index_sequence<N>());
+    };
+
+    auto pop_field = [&]<typename IdT>(IdT& bundle_field) {
+      SemIR::IdAndKind id_and_kind(SemIR::IdKind::For<IdT>,
+                                   SemIR::ToRaw(bundle_field));
+      // Bundles may not contain BundleIds so this recurses at most once.
+      return PopOperand(context, worklist, id_and_kind, callbacks);
+    };
+
+    // Pop each field in reverse, updating the `bundle_tuple` in place.
+    auto bundle_tuple = context.bundles().GetAsTuple(bundle_id);
+    update_reverse(bundle_tuple, [&]<typename IdT>(IdT& bundle_field) {
+      bundle_field = SemIR::FromRaw<IdT>(pop_field(bundle_field));
+    });
+    return context.bundles().AddCanonicalFromTuple<BundleT>(bundle_tuple);
+  };
+
+  // TODO: This creates a double dispatch, once here and once in the switch.
+  // Combine them into a single Dispatch and overload set?
+  if (auto index =
+          arg.Dispatch<std::optional<int32_t>>([&]<typename IdT>(IdT id) {
+            if constexpr (IsBundleId<IdT>) {
+              return pop_bundle(id).index;
+            } else {
+              return std::nullopt;
+            }
+          })) {
+    return *index;
+  }
 
   CARBON_KIND_SWITCH(arg) {
     case CARBON_KIND(SemIR::InstId inst_id): {
@@ -554,9 +678,9 @@ class SubstConstantCallbacks final : public SubstInstCallbacks {
   }
 
   // Rebuilds an instruction by building a new constant.
-  auto Rebuild(SemIR::InstId /*old_inst_id*/, SemIR::Inst new_inst)
+  auto Rebuild(SemIR::InstId orig_inst_id, SemIR::Inst new_inst)
       -> SemIR::InstId override {
-    return RebuildNewInst(loc_id_, new_inst);
+    return RebuildNewInst(orig_inst_id, loc_id_, new_inst);
   }
 
  private:

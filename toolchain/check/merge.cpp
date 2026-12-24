@@ -14,7 +14,7 @@
 
 namespace Carbon::Check {
 
-CARBON_DIAGNOSTIC_LABEL(RedeclPrevDecl, Info, "previously declared here");
+CARBON_DIAGNOSTIC_LABEL(RedeclPrevDecl, "previously declared here");
 
 // Diagnoses a redeclaration which is redundant.
 static auto DiagnoseRedundant(Context& context, Lex::TokenKind decl_kind,
@@ -25,7 +25,7 @@ static auto DiagnoseRedundant(Context& context, Lex::TokenKind decl_kind,
                     SemIR::NameId);
   context.emitter()
       .Build(new_loc_id, RedeclRedundant, decl_kind, name_id)
-      .Attach(prev_loc_id, RedeclPrevDecl)
+      .Attach(LocIdForDiagnostics::DeclaredName(prev_loc_id), RedeclPrevDecl)
       .Emit();
 }
 
@@ -35,10 +35,10 @@ static auto DiagnoseRedef(Context& context, Lex::TokenKind decl_kind,
                           SemIR::LocId prev_loc_id) -> void {
   CARBON_DIAGNOSTIC(RedeclRedef, Error, "redefinition of `{0} {1}`",
                     Lex::TokenKind, SemIR::NameId);
-  CARBON_DIAGNOSTIC_LABEL(RedeclPrevDef, Info, "previously defined here");
+  CARBON_DIAGNOSTIC_LABEL(RedeclPrevDef, "previously defined here");
   context.emitter()
       .Build(new_loc_id, RedeclRedef, decl_kind, name_id)
-      .Attach(prev_loc_id, RedeclPrevDef)
+      .Attach(LocIdForDiagnostics::DeclaredName(prev_loc_id), RedeclPrevDef)
       .Emit();
 }
 
@@ -52,7 +52,7 @@ static auto DiagnoseExternMismatch(Context& context, Lex::TokenKind decl_kind,
                     Lex::TokenKind, SemIR::NameId);
   context.emitter()
       .Build(new_loc_id, RedeclExternMismatch, decl_kind, name_id)
-      .Attach(prev_loc_id, RedeclPrevDecl)
+      .Attach(LocIdForDiagnostics::DeclaredName(prev_loc_id), RedeclPrevDecl)
       .Emit();
 }
 
@@ -67,7 +67,7 @@ static auto DiagnoseExternLibraryInImporter(Context& context,
                     Lex::TokenKind, SemIR::NameId);
   context.emitter()
       .Build(new_loc_id, ExternLibraryInImporter, decl_kind, name_id)
-      .Attach(prev_loc_id, RedeclPrevDecl)
+      .Attach(LocIdForDiagnostics::DeclaredName(prev_loc_id), RedeclPrevDecl)
       .Emit();
 }
 
@@ -79,7 +79,7 @@ static auto DiagnoseExternLibraryIncorrect(Context& context,
       ExternLibraryIncorrect, Error,
       "declaration in {0} doesn't match `extern library` declaration",
       SemIR::LibraryNameId);
-  CARBON_DIAGNOSTIC_LABEL(ExternLibraryExpected, Info,
+  CARBON_DIAGNOSTIC_LABEL(ExternLibraryExpected,
                           "previously declared with `extern library` here");
   context.emitter()
       .Build(new_loc_id, ExternLibraryIncorrect, context.sem_ir().library_id())
@@ -99,7 +99,7 @@ auto DiagnoseIfInvalidRedecl(Context& context, Lex::TokenKind decl_kind,
                              SemIR::NameId name_id, RedeclInfo new_decl,
                              RedeclInfo prev_decl,
                              SemIR::ImportIRId import_ir_id) -> void {
-  if (!import_ir_id.has_value()) {
+  if (import_ir_id == SemIR::ImportIRId::Local) {
     // Check for disallowed redeclarations in the same file.
     if (!new_decl.is_definition) {
       DiagnoseRedundant(context, decl_kind, name_id, new_decl.loc_id,
@@ -214,7 +214,7 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
                              SemIR::SpecificId prev_specific_id, bool diagnose,
                              bool check_syntax) -> bool {
   CARBON_DIAGNOSTIC_LABEL(
-      RedeclParamPrevious, Info,
+      RedeclParamPrevious,
       "previous declaration's corresponding {0:implicit |}parameter here",
       Diagnostics::BoolAsSelect);
   auto emit_general_diagnostic = [&]() {
@@ -242,10 +242,6 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
   pattern_stack.push_back({.prev_id = orig_prev_param_pattern_id,
                            .new_id = orig_new_param_pattern_id});
 
-  // When `self_type_override_id` is specified, we need to disable type checking
-  // as soon as we determine this is a `self` parameter, and that decision needs
-  // to persist across the handling of any subpatterns.
-  bool check_type = true;
   do {
     auto patterns = pattern_stack.pop_back_val();
     // Typically the new decl (redecl) is a local instruction and we can just
@@ -267,8 +263,20 @@ static auto CheckRedeclParam(Context& context, bool is_implicit_param,
     // Conditionally checks for and diagnoses a type mismatch between the old
     // and new parameter patterns. Returns false if a mismatch was found.
     auto check_for_type_mismatch_with = [&](SemIR::TypeId prev_param_type_id) {
-      if (check_type && !context.types().AreEqualAcrossDeclarations(
-                            new_param_pattern.type_id(), prev_param_type_id)) {
+      if (!context.types().AreEqualAcrossDeclarations(
+              new_param_pattern.type_id(), prev_param_type_id)) {
+        // Template types may not have enough information to compare
+        // successfully, so we fall back to syntax comparison between the decls
+        // for those.
+        auto prev_type_dep = context.constant_values().GetDependence(
+            context.types().GetConstantId(prev_param_type_id));
+        auto new_type_dep = context.constant_values().GetDependence(
+            context.types().GetConstantId(new_param_pattern.type_id()));
+        if (prev_type_dep == SemIR::ConstantDependence::Template &&
+            new_type_dep == SemIR::ConstantDependence::Template) {
+          return true;
+        }
+
         if (diagnose) {
           CARBON_DIAGNOSTIC(
               RedeclParamDiffersType, Error,
@@ -390,7 +398,7 @@ static auto CheckRedeclParams(Context& context, SemIR::LocId new_decl_loc_id,
                       "redeclaration differs because of "
                       "{1:|missing }{0:implicit |}parameter list",
                       Diagnostics::BoolAsSelect, Diagnostics::BoolAsSelect);
-    CARBON_DIAGNOSTIC_LABEL(RedeclParamListPrevious, Info,
+    CARBON_DIAGNOSTIC_LABEL(RedeclParamListPrevious,
                             "previously declared "
                             "{1:with|without} {0:implicit |}parameter list",
                             Diagnostics::BoolAsSelect,
@@ -419,7 +427,7 @@ static auto CheckRedeclParams(Context& context, SemIR::LocId new_decl_loc_id,
         "redeclaration differs because of {0:implicit |}parameter count of {1}",
         Diagnostics::BoolAsSelect, int32_t);
     CARBON_DIAGNOSTIC_LABEL(
-        RedeclParamCountPrevious, Info,
+        RedeclParamCountPrevious,
         "previously declared with {0:implicit |}parameter count of {1}",
         Diagnostics::BoolAsSelect, int32_t);
     context.emitter()
@@ -537,7 +545,7 @@ static auto CheckRedeclParamSyntax(Context& context,
       }
       CARBON_DIAGNOSTIC(RedeclParamSyntaxDiffers, Error,
                         "redeclaration syntax differs here");
-      CARBON_DIAGNOSTIC_LABEL(RedeclParamSyntaxPrevious, Info,
+      CARBON_DIAGNOSTIC_LABEL(RedeclParamSyntaxPrevious,
                               "comparing with previous declaration here");
       context.emitter()
           .Build(new_node_id, RedeclParamSyntaxDiffers)
@@ -590,6 +598,71 @@ auto CheckRedeclParamsMatch(Context& context, const DeclParams& new_entity,
                               prev_entity.last_param_node_id, diagnose)) {
     return false;
   }
+  return true;
+}
+
+// Returns the parse nodes of the return specifier of `entity`, in postorder.
+// `entity` must have a return specifier.
+static auto GetReturnSpecifierNodes(Context& context, const DeclParams& entity)
+    -> llvm::iterator_range<Parse::Tree::PostorderIterator> {
+  auto return_node_id = entity.return_specifier_node_id;
+  if (!entity.last_param_node_id.has_value()) {
+    // Without a parameter list, there is no stored node to locate the start of
+    // the return specifier from, so look up its subtree. Note this only happens
+    // on invalid parse trees, so this potentially expensive tree extraction
+    // will only happen on invalid input.
+    return context.parse_tree_and_subtrees().postorder(return_node_id);
+  }
+  // The return specifier is parsed immediately after the parameter lists, so
+  // its nodes are the postorder run starting right after the last parameter
+  // list and ending at its root. Walking that range directly avoids building
+  // `Parse::TreeAndSubtrees` when compiling valid code.
+  Parse::Tree::PostorderIterator first(entity.last_param_node_id);
+  ++first;
+  return Parse::Tree::PostorderIterator::MakeRange(*first, return_node_id);
+}
+
+auto CheckRedeclReturnSyntaxMatches(Context& context,
+                                    const DeclParams& new_entity,
+                                    const DeclParams& prev_entity,
+                                    bool diagnose) -> bool {
+  // Some redeclarations may not have parse nodes for the previous decl. This
+  // can happen in the case of redeclaration of imported functions decls, for
+  // example, or for some generated functions (like thunks or imports) which
+  // don't have associated Carbon source code. Unfortunately in those cases the
+  // presence or absence of the new_return_node_id can't be determined to be a
+  // match, so we treat the absence of one or both nodes as a syntax match.
+  auto new_return_node_id = new_entity.return_specifier_node_id;
+  auto prev_return_node_id = prev_entity.return_specifier_node_id;
+  if (!prev_return_node_id.has_value() || !new_return_node_id.has_value()) {
+    return true;
+  }
+  auto new_nodes = GetReturnSpecifierNodes(context, new_entity);
+  auto prev_nodes = GetReturnSpecifierNodes(context, prev_entity);
+  for (auto [maybe_new_id, maybe_prev_id] :
+       llvm::zip_longest(new_nodes, prev_nodes)) {
+    if (!maybe_new_id || !maybe_prev_id ||
+        !IsNodeSyntaxEqual(context, *maybe_new_id, *maybe_prev_id)) {
+      if (!diagnose) {
+        return false;
+      }
+      CARBON_DIAGNOSTIC(RedeclReturnSyntaxDiffers, Error,
+                        "redeclaration return specifier syntax differs here");
+      CARBON_DIAGNOSTIC_LABEL(
+          RedeclReturnSyntaxPrevious,
+          "comparing with previous declaration's return specifier here");
+      // If we are missing a syntax element from one, just use the root node for
+      // that subtree for error emission.
+      auto new_id = maybe_new_id ? *maybe_new_id : new_return_node_id;
+      auto prev_id = maybe_prev_id ? *maybe_prev_id : prev_return_node_id;
+      context.emitter()
+          .Build(new_id, RedeclReturnSyntaxDiffers)
+          .Attach(prev_id, RedeclReturnSyntaxPrevious)
+          .Emit();
+      return false;
+    }
+  }
+
   return true;
 }
 
@@ -743,7 +816,7 @@ auto TryMergeRedecl(Context& context,
 
   auto prev_entity_id = MergeRedeclEntityInfo<EntityT>::EntityIdT::None;
   auto prev_type_id = SemIR::TypeId::None;
-  auto prev_import_ir_id = SemIR::ImportIRId::None;
+  auto prev_import_ir_id = SemIR::ImportIRId::Local;
   CARBON_KIND_SWITCH(prev) {
     case CARBON_KIND(SemIR::AssociatedEntity assoc_entity): {
       if constexpr (IsFunction) {
@@ -840,7 +913,9 @@ auto TryMergeRedecl(Context& context,
       context.emitter()
           .Build(entity_info.new_entity.latest_decl_id(),
                  DeducedReturnTypeRedecl)
-          .Attach(prev_entity.latest_decl_id(), RedeclPrevDecl)
+          .Attach(
+              LocIdForDiagnostics::DeclaredName(prev_entity.latest_decl_id()),
+              RedeclPrevDecl)
           .Emit();
       return false;
     }
@@ -882,7 +957,7 @@ auto TryMergeRedecl(Context& context,
     prev_entity.MergeDefinition(entity_info.new_entity);
   }
 
-  auto replace_prev_inst = prev_import_ir_id.has_value();
+  auto replace_prev_inst = prev_import_ir_id != SemIR::ImportIRId::Local;
   if constexpr (IsClass) {
     replace_prev_inst |=
         prev_entity.is_extern && !entity_info.new_entity.is_extern;

@@ -66,7 +66,16 @@ namespace Carbon::SemIR {
 // should be used via a `SpliceBlock` inst. Otherwise, the region should be used
 // by branching to the entry block, and the last inst in the exit block will
 // likewise be a branch.
-struct ExprRegion {
+struct ExprRegion : public Printable<ExprRegion> {
+  auto Print(llvm::raw_ostream& out) const -> void {
+    out << "{ result_id: " << result_id << ", block_ids: {";
+    llvm::ListSeparator sep;
+    for (auto block_id : block_ids) {
+      out << sep << block_id;
+    }
+    out << "}}";
+  }
+
   llvm::SmallVector<InstBlockId> block_ids;
   InstId result_id;
 };
@@ -258,6 +267,8 @@ class File : public Printable<File> {
   auto import_ir_insts() const -> const ImportIRInstStore& {
     return import_ir_insts_;
   }
+  auto import_refs() -> ImportRefStore& { return import_refs_; }
+  auto import_refs() const -> const ImportRefStore& { return import_refs_; }
   auto cpp_file() -> SemIR::CppFile* { return cpp_file_.get(); }
   auto cpp_file() const -> const SemIR::CppFile* { return cpp_file_.get(); }
   // TODO: We should be able to create the initial C++ AST before creating the
@@ -347,6 +358,9 @@ class File : public Printable<File> {
   auto has_errors() const -> bool { return has_errors_; }
   auto set_has_errors(bool has_errors) -> void { has_errors_ = has_errors; }
 
+  auto is_complete() const -> bool { return is_complete_; }
+  auto set_complete() -> void { is_complete_ = true; }
+
   auto filename() const -> llvm::StringRef { return filename_; }
 
   auto parse_tree() const -> const Parse::Tree& { return *parse_tree_; }
@@ -356,6 +370,9 @@ class File : public Printable<File> {
 
   // True if parts of the IR may be invalid.
   bool has_errors_ = false;
+
+  // True if this file is complete, i.e. no further mutations are expected.
+  bool is_complete_ = false;
 
   // The file's ID.
   CheckIRId check_ir_id_;
@@ -441,6 +458,9 @@ class File : public Printable<File> {
   // Related IR instructions. These are created for LocIds for instructions
   // that are import-related.
   ImportIRInstStore import_ir_insts_;
+
+  // `ImportRef` instructions, keyed by the `ImportIRInstId` they import.
+  ImportRefStore import_refs_;
 
   // The C++ file to use when looking up `Cpp` names. Null if there are no `Cpp`
   // imports.

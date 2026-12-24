@@ -143,13 +143,11 @@ library "[[@TEST_NAME]]";
 base class C { }
 
 fn G(p: partial C*) -> C* {
-  // CHECK:STDERR:        ╭─┤ fail_convert_to_nonpartial.carbon:[[@LINE+9]]:3
+  // CHECK:STDERR:        ╭─┤ fail_convert_to_nonpartial.carbon:[[@LINE+7]]:3
   // CHECK:STDERR: ->     │   return p;
   // CHECK:STDERR:        ·   ━┳━━━━━━━
   // CHECK:STDERR:        ·    ┗━━┫ error: cannot implicitly convert expression of type `partial C*` to `C*`
-  // CHECK:STDERR:        ·    │  ┃        [ConversionFailure]
-  // CHECK:STDERR:        ·    ╰────┤ type `partial C*` does not implement interface `Core.ImplicitAs(C*)`
-  // CHECK:STDERR:        ·         │ [MissingImplInMemberAccessInContext]
+  // CHECK:STDERR:        ·       ┃        [ConversionFailure]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
   return p;
@@ -203,7 +201,7 @@ library "[[@TEST_NAME]]";
 // CHECK:STDERR:
 fn F[T: type](p: partial T*);
 
-// CHECK:STDOUT: --- base.carbon
+// CHECK:STDOUT: --- base.carbon = $base
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -232,7 +230,7 @@ fn F[T: type](p: partial T*);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @A(%p.param: %.331);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- abstract.carbon
+// CHECK:STDOUT: --- abstract.carbon = $abstract
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -261,7 +259,7 @@ fn F[T: type](p: partial T*);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @A(%p.param: %.331);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- abstract_var.carbon
+// CHECK:STDOUT: --- abstract_var.carbon = $abstract_var
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -290,7 +288,7 @@ fn F[T: type](p: partial T*);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @A(%p.param: ref %.331);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_partial_nondynamic.carbon
+// CHECK:STDOUT: --- fail_partial_nondynamic.carbon = $fail_partial_nondynamic
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -319,7 +317,7 @@ fn F[T: type](p: partial T*);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G(%p.param: %.331);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_partial_final.carbon
+// CHECK:STDOUT: --- fail_partial_final.carbon = $fail_partial_final
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -348,7 +346,7 @@ fn F[T: type](p: partial T*);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G(%p.param: %.546);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_partial_decl.carbon
+// CHECK:STDOUT: --- fail_partial_decl.carbon = $fail_partial_decl
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -377,13 +375,13 @@ fn F[T: type](p: partial T*);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G(%p.param: %.331);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_partial_tuple.carbon
+// CHECK:STDOUT: --- fail_partial_tuple.carbon = $fail_partial_tuple
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %C: type = class_type @C [concrete]
-// CHECK:STDOUT:   %tuple.type.693: type = tuple_type (type, type) [concrete]
-// CHECK:STDOUT:   %tuple: %tuple.type.693 = tuple_value (%C, %C) [concrete]
+// CHECK:STDOUT:   %tuple.type.315: type = tuple_type (type, type) [concrete]
+// CHECK:STDOUT:   %tuple: %tuple.type.315 = tuple_value (%C, %C) [concrete]
 // CHECK:STDOUT:   %tuple.type.748: type = tuple_type (%C, %C) [concrete]
 // CHECK:STDOUT:   %.8dc: type = partial_type %tuple.type.748 [concrete]
 // CHECK:STDOUT:   %pattern_type: type = pattern_type %.8dc [concrete]
@@ -402,7 +400,7 @@ fn F[T: type](p: partial T*);
 // CHECK:STDOUT:     %.loc13_9.1: type = splice_block %.loc13_9.3 [concrete = constants.%.8dc] {
 // CHECK:STDOUT:       %C.ref.loc13_18: type = name_ref C, file.%C.decl [concrete = constants.%C]
 // CHECK:STDOUT:       %C.ref.loc13_21: type = name_ref C, file.%C.decl [concrete = constants.%C]
-// CHECK:STDOUT:       %.loc13_22: %tuple.type.693 = tuple_literal (%C.ref.loc13_18, %C.ref.loc13_21) [concrete = constants.%tuple]
+// CHECK:STDOUT:       %.loc13_22: %tuple.type.315 = tuple_literal (%C.ref.loc13_18, %C.ref.loc13_21) [concrete = constants.%tuple]
 // CHECK:STDOUT:       %.loc13_9.2: type = converted %.loc13_22, constants.%tuple.type.748 [concrete = constants.%tuple.type.748]
 // CHECK:STDOUT:       %.loc13_9.3: type = partial_type %.loc13_9.2 [concrete = constants.%.8dc]
 // CHECK:STDOUT:     }
@@ -412,7 +410,7 @@ fn F[T: type](p: partial T*);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G(%p.param: %.8dc);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_partial_struct.carbon
+// CHECK:STDOUT: --- fail_partial_struct.carbon = $fail_partial_struct
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -443,7 +441,7 @@ fn F[T: type](p: partial T*);
 // CHECK:STDOUT:
 // CHECK:STDOUT: fn @G(%p.param: %.91f);
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_duplicate.carbon
+// CHECK:STDOUT: --- fail_duplicate.carbon = $fail_duplicate
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]

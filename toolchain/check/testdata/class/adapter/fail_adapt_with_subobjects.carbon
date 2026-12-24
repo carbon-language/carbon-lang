@@ -88,7 +88,7 @@ class AdaptWithBaseAndFields {
   adapt {};
 }
 
-// CHECK:STDOUT: --- fail_adapt_with_base.carbon
+// CHECK:STDOUT: --- fail_adapt_with_base.carbon = $fail_adapt_with_base
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -145,7 +145,7 @@ class AdaptWithBaseAndFields {
 // CHECK:STDOUT:   extend %Base.ref
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_adapt_with_fields.carbon
+// CHECK:STDOUT: --- fail_adapt_with_fields.carbon = $fail_adapt_with_fields
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -182,7 +182,7 @@ class AdaptWithBaseAndFields {
 // CHECK:STDOUT: class @AdaptWithField {
 // CHECK:STDOUT:   %i32.loc14: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   adapt_decl %i32.loc14 [concrete]
-// CHECK:STDOUT:   %field_decl: %AdaptWithField.elem = field_decl n, element<none>, %i32.loc15 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %AdaptWithField.elem = field_decl n, element<none>, %i32.loc15 [concrete] in {
 // CHECK:STDOUT:     %i32.loc15: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   complete_type_witness = <error>
@@ -195,13 +195,13 @@ class AdaptWithBaseAndFields {
 // CHECK:STDOUT: class @AdaptWithFields {
 // CHECK:STDOUT:   %i32.loc28: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   adapt_decl %i32.loc28 [concrete]
-// CHECK:STDOUT:   %field_decl.loc29: %AdaptWithFields.elem = field_decl a, element<none>, %i32.loc29 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc29: %AdaptWithFields.elem = field_decl a, element<none>, %i32.loc29 [concrete] in {
 // CHECK:STDOUT:     %i32.loc29: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc30: %AdaptWithFields.elem = field_decl b, element<none>, %i32.loc30 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc30: %AdaptWithFields.elem = field_decl b, element<none>, %i32.loc30 [concrete] in {
 // CHECK:STDOUT:     %i32.loc30: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
-// CHECK:STDOUT:   %field_decl.loc31: %AdaptWithFields.elem = field_decl c, element<none>, %i32.loc31 in [concrete] {
+// CHECK:STDOUT:   %field_decl.loc31: %AdaptWithFields.elem = field_decl c, element<none>, %i32.loc31 [concrete] in {
 // CHECK:STDOUT:     %i32.loc31: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   complete_type_witness = <error>
@@ -213,7 +213,7 @@ class AdaptWithBaseAndFields {
 // CHECK:STDOUT:   .c = %field_decl.loc31
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
-// CHECK:STDOUT: --- fail_adapt_with_base_and_fields.carbon
+// CHECK:STDOUT: --- fail_adapt_with_base_and_fields.carbon = $fail_adapt_with_base_and_fields
 // CHECK:STDOUT:
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
@@ -261,7 +261,7 @@ class AdaptWithBaseAndFields {
 // CHECK:STDOUT: class @AdaptWithBaseAndFields {
 // CHECK:STDOUT:   %Base.ref: type = name_ref Base, file.%Base.decl [concrete = constants.%Base]
 // CHECK:STDOUT:   %.loc7: %AdaptWithBaseAndFields.elem.8fd = base_decl %Base.ref, element<none> [concrete]
-// CHECK:STDOUT:   %field_decl: %AdaptWithBaseAndFields.elem.a86 = field_decl n, element<none>, %i32 in [concrete] {
+// CHECK:STDOUT:   %field_decl: %AdaptWithBaseAndFields.elem.a86 = field_decl n, element<none>, %i32 [concrete] in {
 // CHECK:STDOUT:     %i32: type = type_literal constants.%i32 [concrete = constants.%i32]
 // CHECK:STDOUT:   }
 // CHECK:STDOUT:   %.loc19_10: %empty_struct_type = struct_literal () [concrete = constants.%empty_struct]

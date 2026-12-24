@@ -311,15 +311,15 @@ auto TryGetAsArrayType(Context& context, SemIR::LocId loc_id,
   return context.types().TryGetAs<SemIR::ArrayType>(type_id);
 }
 
-auto GetPatternType(Context& context, SemIR::TypeId scrutinee_type_id)
+auto GetPatternType(Context& context, SemIR::TypeId expected_type_id)
     -> SemIR::TypeId {
-  CARBON_CHECK(!context.types().Is<SemIR::PatternType>(scrutinee_type_id),
+  CARBON_CHECK(!context.types().Is<SemIR::PatternType>(expected_type_id),
                "Type is already a pattern type");
-  if (scrutinee_type_id == SemIR::ErrorInst::TypeId) {
+  if (expected_type_id == SemIR::ErrorInst::TypeId) {
     return SemIR::ErrorInst::TypeId;
   }
   return GetTypeImpl<SemIR::PatternType>(
-      context, context.types().GetTypeInstId(scrutinee_type_id));
+      context, context.types().GetTypeInstId(expected_type_id));
 }
 
 auto GetUnboundElementType(Context& context, SemIR::TypeInstId class_type_id,
@@ -328,38 +328,38 @@ auto GetUnboundElementType(Context& context, SemIR::TypeInstId class_type_id,
                                                 element_type_id);
 }
 
-auto GetCanonicalFacet(Context& context, SemIR::InstId inst_id)
+auto GetCanonicalFacet(const SemIR::File& sem_ir, SemIR::InstId inst_id)
     -> SemIR::InstId {
-  auto const_inst_id = context.constant_values().GetConstantInstId(inst_id);
+  auto const_inst_id = sem_ir.constant_values().GetConstantInstId(inst_id);
   CARBON_DCHECK(const_inst_id.has_value());
 
   if (auto access =
-          context.insts().TryGetAs<SemIR::FacetAccessType>(const_inst_id)) {
+          sem_ir.insts().TryGetAs<SemIR::FacetAccessType>(const_inst_id)) {
     return access->facet_value_inst_id;
   }
 
   return const_inst_id;
 }
 
-auto GetCanonicalFacet(Context& context, SemIR::ConstantId const_id)
+auto GetCanonicalFacet(const SemIR::File& sem_ir, SemIR::ConstantId const_id)
     -> SemIR::ConstantId {
-  return context.constant_values().Get(GetCanonicalFacet(
-      context, context.constant_values().GetInstId(const_id)));
+  return sem_ir.constant_values().Get(
+      GetCanonicalFacet(sem_ir, sem_ir.constant_values().GetInstId(const_id)));
 }
 
-auto TryGetCanonicalFacet(Context& context, SemIR::InstId inst_id)
+auto TryGetCanonicalFacet(const SemIR::File& sem_ir, SemIR::InstId inst_id)
     -> SemIR::InstId {
-  if (context.insts().Get(inst_id).type_id() != SemIR::TypeType::TypeId) {
+  if (sem_ir.insts().Get(inst_id).type_id() != SemIR::TypeType::TypeId) {
     return SemIR::InstId::None;
   }
 
-  auto const_inst_id = context.constant_values().GetConstantInstId(inst_id);
+  auto const_inst_id = sem_ir.constant_values().GetConstantInstId(inst_id);
   if (!const_inst_id.has_value()) {
     return SemIR::InstId::None;
   }
 
   if (auto access =
-          context.insts().TryGetAs<SemIR::FacetAccessType>(const_inst_id)) {
+          sem_ir.insts().TryGetAs<SemIR::FacetAccessType>(const_inst_id)) {
     return access->facet_value_inst_id;
   }
 

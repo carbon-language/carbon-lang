@@ -117,6 +117,7 @@ Disadvantages:
         -   A contrary opinion is that single-line if statements without braces
             are more appealing, and not significantly more difficult to
             automate.
+
 -   More complex and harder to parse.
 
     -   Nested `if` statements can have unclear `else` bindings. For example:
@@ -134,6 +135,7 @@ Disadvantages:
     -   If Carbon were to reuse `if` and `else` keywords for a ternary operator,
         that could omit braces in order to avoid ambiguity. For example,
         `int x = if y then 3 else 7;`.
+
 -   Developers are known to make mistakes adding statements to conditionals
     missing braces, keeping consistent indentation, and missing the incorrect
     behavior due to cognitive load. For example:

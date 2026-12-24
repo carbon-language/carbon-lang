@@ -65,15 +65,15 @@ fn Run() {
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define i32 @main() #0 !dbg !17 {
 // CHECK:STDOUT: entry:
-// CHECK:STDOUT:   %G.call.loc41 = call i32 @_CG.Main.d0cc85b6c89517e3(i32 0), !dbg !18
-// CHECK:STDOUT:   %G.call.loc42 = call i32 @_CG.Main.e8d4d639bae9ba40(i32 0), !dbg !21
+// CHECK:STDOUT:   %G.call.loc41 = call i32 @_CG.Main.a968aca6b208ee84(i32 0), !dbg !18
+// CHECK:STDOUT:   %G.call.loc42 = call i32 @_CG.Main.ca6e118395d19a4a(i32 0), !dbg !21
 // CHECK:STDOUT:   ret i32 0, !dbg !22
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: declare i32 @printf(ptr, ...)
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.d0cc85b6c89517e3(i32 %count) #0 !dbg !23 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.a968aca6b208ee84(i32 %count) #0 !dbg !23 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_CF.X.Main:I.Main"(), !dbg !28
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call = icmp sgt i32 %count, 0, !dbg !29
@@ -84,12 +84,12 @@ fn Run() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %count, 1, !dbg !33
-// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.d0cc85b6c89517e3(i32 %Int.as.AddWith.impl.Op.call), !dbg !34
+// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.a968aca6b208ee84(i32 %Int.as.AddWith.impl.Op.call), !dbg !34
 // CHECK:STDOUT:   ret i32 %G.call, !dbg !35
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.e8d4d639bae9ba40(i32 %count) #0 !dbg !37 {
+// CHECK:STDOUT: define linkonce_odr i32 @_CG.Main.ca6e118395d19a4a(i32 %count) #0 !dbg !37 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @"_CF.Y.Main:I.Main"(), !dbg !42
 // CHECK:STDOUT:   %Int.as.OrderedWith.impl.Greater.call = icmp sgt i32 %count, 0, !dbg !43
@@ -100,7 +100,7 @@ fn Run() {
 // CHECK:STDOUT:
 // CHECK:STDOUT: if.else:                                          ; preds = %entry
 // CHECK:STDOUT:   %Int.as.AddWith.impl.Op.call = add i32 %count, 1, !dbg !47
-// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.e8d4d639bae9ba40(i32 %Int.as.AddWith.impl.Op.call), !dbg !48
+// CHECK:STDOUT:   %G.call = call i32 @_CG.Main.ca6e118395d19a4a(i32 %Int.as.AddWith.impl.Op.call), !dbg !48
 // CHECK:STDOUT:   ret i32 %G.call, !dbg !49
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
@@ -133,7 +133,7 @@ fn Run() {
 // CHECK:STDOUT: !20 = !DISubroutineType(types: !19)
 // CHECK:STDOUT: !21 = !DILocation(line: 42, column: 3, scope: !17)
 // CHECK:STDOUT: !22 = !DILocation(line: 40, column: 1, scope: !17)
-// CHECK:STDOUT: !23 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.d0cc85b6c89517e3", scope: null, file: !4, line: 31, type: !20, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !36)
+// CHECK:STDOUT: !23 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.a968aca6b208ee84", scope: null, file: !4, line: 31, type: !20, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !36)
 // CHECK:STDOUT: !24 = !DILocalVariable(arg: 1, scope: !23, type: !6)
 // CHECK:STDOUT: !28 = !DILocation(line: 32, column: 3, scope: !23)
 // CHECK:STDOUT: !29 = !DILocation(line: 34, column: 7, scope: !23)
@@ -143,7 +143,7 @@ fn Run() {
 // CHECK:STDOUT: !34 = !DILocation(line: 37, column: 10, scope: !23)
 // CHECK:STDOUT: !35 = !DILocation(line: 37, column: 3, scope: !23)
 // CHECK:STDOUT: !36 = !{!24}
-// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.e8d4d639bae9ba40", scope: null, file: !4, line: 31, type: !20, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !50)
+// CHECK:STDOUT: !37 = distinct !DISubprogram(name: "G", linkageName: "_CG.Main.ca6e118395d19a4a", scope: null, file: !4, line: 31, type: !20, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !50)
 // CHECK:STDOUT: !38 = !DILocalVariable(arg: 1, scope: !37, type: !6)
 // CHECK:STDOUT: !42 = !DILocation(line: 32, column: 3, scope: !37)
 // CHECK:STDOUT: !43 = !DILocation(line: 34, column: 7, scope: !37)

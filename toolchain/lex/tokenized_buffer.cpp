@@ -78,11 +78,10 @@ auto TokenizedBuffer::GetTokenText(TokenIndex token) const -> llvm::StringRef {
   // separators the author included.
   if (token_info.kind() == TokenKind::IntLiteral ||
       token_info.kind() == TokenKind::RealLiteral) {
-    std::optional<NumericLiteral> relexed_token =
-        NumericLiteral::Lex(source_->text().substr(token_info.byte_offset()),
-                            token_info.kind() == TokenKind::RealLiteral);
-    CARBON_CHECK(relexed_token, "Could not reform numeric literal token.");
-    return relexed_token->text();
+    return NumericLiteral::Lex(
+               source_->text().substr(token_info.byte_offset()),
+               [&] { return token_info.kind() == TokenKind::RealLiteral; })
+        .text();
   }
 
   // Refer back to the source text to find the original spelling, including
@@ -168,22 +167,6 @@ auto TokenizedBuffer::GetTypeLiteralSize(TokenIndex token) const -> IntId {
   CARBON_CHECK(token_info.kind().is_sized_type_literal(), "{0}",
                token_info.kind());
   return token_info.int_id();
-}
-
-auto TokenizedBuffer::GetMatchedClosingToken(TokenIndex opening_token) const
-    -> TokenIndex {
-  const auto& opening_token_info = token_infos_.Get(opening_token);
-  CARBON_CHECK(opening_token_info.kind().is_opening_symbol(), "{0}",
-               opening_token_info.kind());
-  return opening_token_info.closing_token_index();
-}
-
-auto TokenizedBuffer::GetMatchedOpeningToken(TokenIndex closing_token) const
-    -> TokenIndex {
-  const auto& closing_token_info = token_infos_.Get(closing_token);
-  CARBON_CHECK(closing_token_info.kind().is_closing_symbol(), "{0}",
-               closing_token_info.kind());
-  return closing_token_info.opening_token_index();
 }
 
 auto TokenizedBuffer::IsRawIdentifier(TokenIndex token) const -> bool {

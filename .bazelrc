@@ -57,6 +57,14 @@ common --experimental_disk_cache_gc_max_size=100G
 # Enable some safety when using the build cache. Defaults to `lite`.
 common --guard_against_concurrent_changes=full
 
+# Default to using a repo contents cache to avoid re-fetching external
+# repositories (especially `llvm-raw`, which uses `git_override` and does not
+# use `--repository_cache`) across branch switches and git worktrees. This is
+# disabled by default in Bazel 8 and enabled by default in Bazel 9. The location
+# can be overridden or disabled (`common --repo_contents_cache=`) in
+# `user.bazelrc`.
+common --repo_contents_cache=~/.cache/carbon-lang-repo-contents-cache
+
 # Used by clang_configuration.bzl.
 common --action_env=CC --host_action_env=CC
 common --action_env=CMAKE_SYSROOT --host_action_env=CMAKE_SYSROOT
@@ -172,21 +180,14 @@ common --incompatible_check_sharding_support
 common --incompatible_check_testonly_for_output_files
 common --incompatible_config_setting_private_default_visibility
 common --incompatible_default_to_explicit_init_py
-common --incompatible_depset_for_java_output_source_jars
-common --incompatible_depset_for_libraries_to_link_getter
 common --incompatible_disable_autoloads_in_main_repo
 common --incompatible_disable_native_android_rules
-common --incompatible_disable_native_repo_rules
 common --incompatible_disable_objc_library_transition
 common --incompatible_disable_starlark_host_transitions
-common --incompatible_disable_target_provider_fields
 common --incompatible_disallow_ctx_resolve_tools
 common --incompatible_disallow_empty_glob
-common --incompatible_disallow_legacy_py_provider
 common --incompatible_disallow_sdk_frameworks_attributes
-common --incompatible_disallow_struct_provider_syntax
 common --incompatible_dont_enable_host_nonhost_crosstool_features
-common --incompatible_dont_use_javasourceinfoprovider
 common --incompatible_enable_apple_toolchain_resolution
 common --incompatible_enable_deprecated_label_apis
 common --incompatible_enable_proto_toolchain_resolution
@@ -195,38 +196,24 @@ common --incompatible_enforce_starlark_utf8
 common --incompatible_exclusive_test_sandboxed
 common --incompatible_fail_on_unknown_attributes
 common --incompatible_fix_package_group_reporoot_syntax
-common --incompatible_java_common_parameters
-common --incompatible_legacy_local_fallback
 common --incompatible_locations_prefers_executable
 common --incompatible_make_thinlto_command_lines_standalone
-common --incompatible_merge_fixed_and_default_shell_env
 common --incompatible_merge_genfiles_directory
 common --incompatible_modify_execution_info_additive
-common --incompatible_new_actions_api
 common --incompatible_no_attr_license
 common --incompatible_no_implicit_file_export
 common --incompatible_no_implicit_watch_label
 common --incompatible_objc_alwayslink_by_default
 common --incompatible_package_group_has_public_syntax
-common --incompatible_py2_outputs_are_suffixed
-common --incompatible_py3_is_default
-common --incompatible_python_disable_py2
 common --incompatible_python_disallow_native_rules
-common --incompatible_remote_use_new_exit_code_for_lost_inputs
 common --incompatible_remove_legacy_whole_archive
 common --incompatible_require_ctx_in_configure_features
-common --incompatible_require_linker_input_cc_api
 common --incompatible_run_shell_command_string
-common --incompatible_sandbox_hermetic_tmp
 common --incompatible_simplify_unconditional_selects_in_rule_attrs
 common --incompatible_stop_exporting_build_file_path
 common --incompatible_strict_action_env
 common --incompatible_strip_executable_safely
-common --incompatible_top_level_aspects_require_providers
 common --incompatible_unambiguous_label_stringification
 common --incompatible_use_cc_configure_from_rules_cc
 common --incompatible_use_new_cgroup_implementation
-common --incompatible_use_plus_in_repo_names
-common --incompatible_use_python_toolchains
 common --incompatible_validate_top_level_header_inclusions
-common --incompatible_visibility_private_attributes_at_definition

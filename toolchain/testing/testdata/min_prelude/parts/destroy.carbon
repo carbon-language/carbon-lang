@@ -23,10 +23,6 @@ interface DestroyImpl {
   fn Op(ref self);
 }
 
-impl forall [T: SubobjectDestroy] T as DestroyImpl {
-  fn Op(ref self) = "no_op";
-}
-
 constraint Destroy {
   extend require impls SubobjectDestroy & DestroyImpl;
 }
@@ -39,4 +35,28 @@ constraint Destroy {
 fn SelfDestruct[T: Destroy](ref t: T) {
     t.(DestroyImpl.Op)();
     t.(SubobjectDestroy.Op)();
+}
+
+// TODO: rename to `TrivialDestroy` when `require impls` adds a witness table entry.
+interface TrivialDestroyImpl {}
+
+constraint TrivialDestroy {
+  extend require impls TrivialDestroyImpl;
+  require impls Destroy;
+}
+
+match_first {
+  impl forall [T: TrivialDestroy] const T as DestroyImpl {
+    fn Op(ref self) = "no_op";
+  }
+
+  impl forall [T: Destroy] const T as DestroyImpl {
+    fn Op(ref self) {
+      (&self unsafe as T*)->(DestroyImpl.Op)();
+    }
+  }
+
+  impl forall [T: SubobjectDestroy] T as DestroyImpl {
+    fn Op(ref self) = "no_op";
+  }
 }

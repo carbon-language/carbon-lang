@@ -13,7 +13,11 @@ namespace Carbon::SemIR {
 
 auto ImportIR::Print(llvm::raw_ostream& out) const -> void {
   out << "{decl_id: " << decl_id
-      << ", is_export: " << (is_export ? "true" : "false") << "}";
+      << ", is_export: " << (is_export ? "true" : "false");
+  if (sem_ir != nullptr) {
+    out << ", sem_ir: " << sem_ir->filename();
+  }
+  out << "}";
 }
 
 auto ImportIRInst::Print(llvm::raw_ostream& out) const -> void {
@@ -62,4 +66,5 @@ namespace Carbon {
 template class ValueStore<SemIR::ImportIRId, SemIR::ImportIR,
                           Tag<SemIR::CheckIRId>>;
 template class ValueStore<SemIR::ImportIRInstId, SemIR::ImportIRInst>;
+template class ValueStore<SemIR::ImportIRInstId, SemIR::InstId>;
 }  // namespace Carbon
