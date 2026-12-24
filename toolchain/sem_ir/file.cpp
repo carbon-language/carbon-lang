@@ -105,7 +105,7 @@ File::File(const Parse::Tree* parse_tree, CheckIRId check_ir_id,
        .object_layout = SemIR::ObjectLayout::Empty()});
   types_.SetComplete(
       AutoType::TypeId,
-      {.value_repr = {.kind = ValueRepr::Copy, .type_id = InstType::TypeId},
+      {.value_repr = {.kind = ValueRepr::Copy, .type_id = AutoType::TypeId},
        .object_layout = SemIR::ObjectLayout::Empty()});
 
   auto empty_facet_type_id = declared_facet_types_.Add({});
