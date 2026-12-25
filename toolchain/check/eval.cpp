@@ -2605,13 +2605,12 @@ static auto MakeConstantForBuiltinCall(
     }
 
     case SemIR::BuiltinFunctionKind::StringAt: {
-      Phase phase = Phase::Concrete;
+      if (phase != Phase::Concrete) {
+        break;
+      }
+
       auto local_str_id = local_arg_ids[0];
       auto local_index_id = local_arg_ids[1];
-
-      if (phase != Phase::Concrete) {
-        return MakeNonConstantResult(phase);
-      }
 
       auto local_str_struct =
           eval_context.local_insts().GetAs<SemIR::StructValue>(local_str_id);
