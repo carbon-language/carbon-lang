@@ -226,8 +226,12 @@ auto LookupUnqualifiedName(Context& context, SemIR::LocId loc_id,
                     SemIR::GetTypeOfInstInSpecific(
                         context.sem_ir(), non_lexical_result.specific_id,
                         target_inst_id))) {
+          // `Self` isn't written here, so pass its constant value, which has
+          // no location. A failure to convert it is then located at the name,
+          // not at the declaration of `Self`.
           SemIR::InstId result_inst_id = GetAssociatedValue(
-              context, loc_id, scope.self_type_id(),
+              context, loc_id,
+              context.constant_values().GetConstantInstId(scope.self_type_id()),
               SemIR::GetConstantValueInSpecific(context.sem_ir(),
                                                 non_lexical_result.specific_id,
                                                 target_inst_id),
