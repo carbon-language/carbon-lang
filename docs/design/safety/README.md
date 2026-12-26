@@ -94,6 +94,13 @@ type conversion shouldn't also allow unsafe out-of-lifetime access. This is
 separate from the _soundness_ implications of an unsafe operation, which may not
 be as easily narrowed.
 
+Following these principles, [unsafe functions] mark _calling_ a function as an
+unsafe operation (`unsafe fn` called with `.unsafe`, `->unsafe`, or prefix
+`unsafe`, or indirectly through `Core.UnsafeCall`) without making the
+function's body an `unsafe` block.
+
+[unsafe functions]: /docs/design/functions.md#unsafe-functions
+
 > **Future work**: More fully expand on the soundness principles and model for
 > safe Carbon code. This is an interesting and important area of the design that
 > isn't currently fleshed out in detail.
@@ -120,6 +127,14 @@ in the future based on demand in practice when working with mixed-strictness
 code. More fine grained than statements is not expected given that the same core
 expressivity is available at that finer granularity through explicitly marking
 `unsafe` operations.
+
+In Strict Carbon, calling an `unsafe fn` without `.unsafe`, `->unsafe`, or
+prefix `unsafe` is an error. In Permissive Carbon, calls to Carbon `unsafe fn`
+declarations still require `unsafe` unless a specific C++ migration pattern
+(such as calls to imported C++ functions) is explicitly exempted; see
+[calling unsafe functions].
+
+[calling unsafe functions]: /docs/design/functions.md#calling-unsafe-functions
 
 > **Future work**: Define the exact syntax for package declaration and function
 > definition control of strictness. The syntax for enabling the permissive mode
@@ -436,6 +451,8 @@ borrowed deeply.
 
 -   [Ante-inspired Rust-like model with non-exclusive mutable borrows](/proposals/p008118-memory-safety-intro.md#ante-inspired-rust-like-model-with-non-exclusive-mutable-borrows)
 -   [Safety-effects model with flow-sensitive checking](/proposals/p008118-memory-safety-intro.md#safety-effects-model-with-flow-sensitive-checking)
+-   [Make unsafe function bodies unsafe blocks](/proposals/p008363-unsafe-functions.md#make-unsafe-function-bodies-unsafe-blocks)
+-   [Allow unsafe blocks or unsafe on arbitrary expressions](/proposals/p008363-unsafe-functions.md#allow-unsafe-blocks-or-unsafe-on-arbitrary-expressions)
 
 ## References
 
@@ -449,3 +466,5 @@ borrowed deeply.
     [#7640: Reworking unformed state](https://github.com/carbon-language/carbon-lang/pull/7640)
 -   Proposal
     [#8118: Memory safety intro](https://github.com/carbon-language/carbon-lang/pull/8118)
+-   Proposal
+    [#8363: Unsafe functions](https://github.com/carbon-language/carbon-lang/pull/8363)

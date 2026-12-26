@@ -73,6 +73,17 @@ Similarly, Carbon APIs can be designed to be callable from C++. The
 interoperability layer is designed to be zero-cost, avoiding unnecessary
 allocations or copies when calling between the two languages.
 
+> **TODO:** Document `unsafe fn` interoperability: C++ calls exported `unsafe`
+> Carbon functions directly, converting `unsafe` Carbon callables to C++
+> function pointers or pointers-to-member-functions (where supported) requires
+> `unsafe as`, Carbon calls through a C++ subclass to a virtual function
+> introduced by a Carbon `virtual unsafe fn` or `abstract unsafe fn` still
+> require `unsafe` (and a Carbon subclass of that C++ subclass follows the
+> introducing Carbon declaration), and Carbon overrides of C++-introduced
+> virtual functions must be safe `override fn`
+> ([C++ interoperability](/docs/design/functions.md#c-interoperability)), as
+> adopted in [#8363](/proposals/p008363-unsafe-functions.md).
+
 ## C++ interoperability model: introduction and principles
 
 ### The successor language mandate

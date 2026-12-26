@@ -81,6 +81,13 @@ or an _`impl`_ member access of the form:
 -   _member-access-expression_ ::= _expression_ `.` `impl` `(` _expression_ `)`
 -   _member-access-expression_ ::= _expression_ `->` `impl` `(` _expression_ `)`
 
+> **TODO:** Add post-dot `.unsafe` and `->unsafe` member-call grammar forms
+> (`x.unsafe m(args)`, `x.unsafe 0(args)`, `x.unsafe (m)(args)`,
+> `x.unsafe impl(m)(args)` and `->unsafe` equivalents, requiring an immediate
+> `(...)` argument list and disallowing standalone `x.unsafe m`)
+> ([calling unsafe functions](/docs/design/functions.md#calling-unsafe-functions)),
+> as adopted in [#8363](/proposals/p008363-unsafe-functions.md).
+
 The _member name_ is the _word_, _integer-literal_, or the parenthesized
 _expression_ in the member access expression. Compound and `impl` member
 accesses allow specifying a qualified member name.
@@ -1295,6 +1302,16 @@ interface, using the implementations just defined. Note:
     converts the reference expression to a value.
 -   The `Call` interface is special. We don't rewrite calls to `Call(__).Op` to
     avoid infinite recursion.
+
+> **TODO:** Document `UnsafeCall` bound-method and function-type
+> implementations for `unsafe` functions, rewriting indirect `unsafe f(args)`
+> to `f.unsafe (UnsafeCall(...).Op)(args)` and indirect `lhs.unsafe m(args)` /
+> `lhs->unsafe m(args)` (when not resolving to a direct-call callee) to
+> `(lhs.m).unsafe (UnsafeCall(...).Op)(args)` /
+> `((*lhs).m).unsafe (UnsafeCall(...).Op)(args)`, and not rewriting calls to
+> `UnsafeCall(...).Op`
+> ([`UnsafeCall`](/docs/design/functions.md#indirect-calls-and-the-unsafe-call-interface)),
+> as adopted in [#8363](/proposals/p008363-unsafe-functions.md).
 
 ```carbon
 v.F() == (v as __Binding_C_F)()

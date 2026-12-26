@@ -5763,6 +5763,14 @@ Otherwise, a synthetic function called a _thunk_ is generated:
 >
 > -   ["`impl` members vs `interface` members" in proposal #3763](/proposals/p003763-matching-redeclarations.md#impl-members-vs-interface-members)
 
+> **TODO:** Document `unsafe` interface functions, `extend [final] impl as I`
+> copying `unsafe` modifiers, safe implementations of `unsafe` interface
+> functions, definite `final impl` selection versus shadowed
+> `final match_first` entries, thunk `unsafe` status, and disallowing
+> non-`fn` reuse (such as `alias` or `let`) of `unsafe` functions
+> ([interfaces and unsafe functions](/docs/design/functions.md#interfaces-virtual-functions-and-unsafe-conversions)),
+> as adopted in [#8363](/proposals/p008363-unsafe-functions.md).
+
 ### Declaration examples
 
 ```carbon
@@ -5971,6 +5979,11 @@ associated function or method or a value for an associated constant. If these
 definitions may be overridden in implementations, they are called "defaults" and
 prefixed with the `default` keyword. Otherwise they are called "final members"
 and prefixed with the `final` keyword.
+
+> **TODO:** Document `default unsafe fn` and `final unsafe fn` interface
+> members (including that `final unsafe fn` cannot be implemented or overridden)
+> ([declaring unsafe functions](/docs/design/functions.md#declaring-unsafe-functions)),
+> as adopted in [#8363](/proposals/p008363-unsafe-functions.md).
 
 ### Interface defaults
 
