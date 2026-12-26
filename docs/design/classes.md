@@ -60,6 +60,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
         -   [Assignment with inheritance](#assignment-with-inheritance)
     -   [Compatible types](#compatible-types)
         -   [Adapters](#adapters)
+            -   [Unsafe adapters](#unsafe-adapters)
     -   [Access control](#access-control)
         -   [Private access](#private-access)
         -   [Protected access](#protected-access)
@@ -673,9 +674,9 @@ effectively performs an initialization of each of the function's parameters from
 the caller's arguments, and will be valid when those initializations are all
 valid.
 
-A data class has an unformed state if all its members do. Treatment of unformed
-state follows proposal
-[#257](https://github.com/carbon-language/carbon-lang/pull/257).
+A data class has an [unformed state](/docs/design/values.md#unformed-state) if
+all its members do and, for a nominal data class, it is `final`, has no vtable,
+and declares no custom `Core.Destroy` implementation.
 
 Destruction is performed field-wise in reverse order.
 
@@ -1607,8 +1608,10 @@ The partial class type for a base class type like `MyBaseType` is written
     more." This means we don't need to look at the hidden vptr slot, and we can
     instantiate it even if it doesn't have a
     [virtual destructor](/docs/design/values.md#dynamic-destruction).
--   The keyword `partial` is only valid for a `base` or `abstract` class. For
-    final classes, there is no need for a second type.
+-   `partial C` is also valid when `C` is `final`, so that `Core.Destroy.Op` and
+    `Core.SubobjectDestroy.Op` can take `partial Self` uniformly (see leads
+    issue [#6161](https://github.com/carbon-language/carbon-lang/issues/6161)).
+    It is still a distinct type, but is implicitly convertible to and from `C`.
 
 ##### Usage
 
@@ -1768,8 +1771,19 @@ invariants, such as implementing the API of the new type by calling (public)
 methods of the original API, instead of accessing any private implementation
 details.
 
-Casting a value between compatible types is safe without any dynamic checks or
-danger of [object slicing](https://en.wikipedia.org/wiki/Object_slicing).
+Casting a value between compatible types with `as` is safe without any dynamic
+checks or danger of
+[object slicing](https://en.wikipedia.org/wiki/Object_slicing). When the chain
+of adapters between two types crosses at least one
+[`unsafe adapt`](#unsafe-adapters) declaration (or crosses the boundary between
+`Core.MaybeUnformed(T)` and `T`, since `Core.MaybeUnformed(T)` behaves like an
+unsafe adapter of `T`), the types
+are instead _unsafe-compatible_: `as` is not permitted unless explicitly
+implemented, and
+[`unsafe as`](/docs/design/expressions/as_expressions.md#unsafe-as-expressions)
+is required. Compatibility between `Core.MaybeUnformed` types (and between
+instantiations of parameterized types) is further restricted; see
+[Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed).
 
 #### Adapters
 
@@ -1840,14 +1854,66 @@ units associated with a value, such as `Seconds` versus `Milliseconds` or `Feet`
 versus `Meters`.
 
 > **Future work:** We should have some way of restricting the casts between a
-> type and an adapter to address this use case. One possibility would be to add
-> the keyword `private` before `adapt`, so you might write `extend private adapt
-> Date;`.
+> type and an adapter to the defining library to address validation and unit use
+> cases. One possibility would be to add the keyword `private` before `adapt`,
+> so you might write `extend private adapt Date;`. When converting across the
+> adapter can violate a memory- or type-safety invariant rather than an
+> access-control boundary, [unsafe adapters](#unsafe-adapters) restrict the
+> casts to `unsafe as`.
 
 Haskell has a [`newtype` feature](https://wiki.haskell.org/Newtype) as well.
 Haskell's feature doesn't directly support reusing implementations either, but
 the most popular compiler provides it as
 [an extension](https://ghc.gitlab.haskell.org/ghc/doc/users_guide/exts/newtype_deriving.html).
+
+##### Unsafe adapters
+
+An adapter is sometimes used when converting between the adapter and the adapted
+type has memory-safety preconditions that the compiler cannot verify, such as
+exposing the raw storage underneath an object (similar to the unsafe-adapter
+semantics of
+[`Core.MaybeUnformed(T)`](/docs/design/values.md#using-an-object-that-might-be-unformed)).
+Casting freely between the two types with `as` would bypass those safety
+invariants, so such an adapter is declared with `unsafe adapt`:
+
+```carbon
+class RawStorage(T: type) {
+  unsafe adapt T;
+}
+```
+
+An unsafe adapter has all the same properties as a safe adapter, except that two
+types connected by an adapter chain that crosses at least one `unsafe adapt`
+declaration (or `Core.MaybeUnformed(T)` and `T`) are _unsafe-compatible_ rather
+than _compatible_, and any built-in conversion between them is only available
+with
+[`unsafe as`](/docs/design/expressions/as_expressions.md#unsafe-as-expressions).
+Built-in category-preserving `unsafe as` conversions apply to all adapted types
+`A` (including types that do not implement `Core.Copy`), while `unsafe adapt A;`
+synthesizes non-`final` `Core.UnsafeAs` implementations only when `A: Core.Copy`
+(because `Core.UnsafeAs.Convert` takes `self` as a value binding without
+consuming it and returns a new `Dest`, so synthesizing it for non-copyable types
+could duplicate values that own resources). When `A: Core.Copy`, an unsafe
+adapter can explicitly implement `As` or `ImplicitAs` by
+[incorporating its `UnsafeAs` implementation](/docs/design/generics/details.md#incorporating-an-existing-impl)
+with `extend unsafe impl`, marking a conversion safe in one direction or under a
+specific condition. While a safe adapter (`adapt T;` or `extend adapt T;`)
+that is `final`, has no vtable, and declares no custom `Core.Destroy`
+implementation inherits `T`'s exact
+[unformed and hardened state](/docs/design/values.md#unformed-state) and cannot
+customize it differently from `T`, a safe adapter with a custom `Core.Destroy`
+implementation does not inherit `T`'s unformed state (and converting a reference
+`b as T` -- including through local `let ref` aliases or chained safe adapters
+-- to a mutable `ref Core.MaybeUnformed(T)` requires `unsafe as`), and an
+unsafe adapter (`unsafe adapt T;` or `extend unsafe adapt T;`) does not
+automatically inherit `T`'s unformed state and may define its own.
+
+> **Future work:** Once pending proposal
+> [#5389: Generic across extended types](https://github.com/carbon-language/carbon-lang/pull/5389)
+> introduces category-preserving primitive conversion interfaces
+> (`Core.AsPrimitive`, `Core.ImplicitAsPrimitive`), generalizing `Core.UnsafeAs`
+> to a category-preserving `Core.UnsafeAsPrimitive` will remove the `Core.Copy`
+> restriction on synthesized `unsafe adapt` conversion implementations.
 
 ### Access control
 
@@ -2334,6 +2400,8 @@ the type of `U.x`."
     -   [Completely non-destructive move (C++)](/proposals/p000257-initialization-of-memory-and-variables.md#completely-non-destructive-move-c)
     -   [Named return variable in place of a return type](/proposals/p000257-initialization-of-memory-and-variables.md#named-return-variable-in-place-of-a-return-type)
     -   [Allow unformed members](/proposals/p000257-initialization-of-memory-and-variables.md#allow-unformed-members)
+        (revisited in
+        [#7640](/proposals/p007640-reworking-unformed-state.md#switching-to-one-of-the-simpler-alternatives-discussed-in-257))
 
 -   [#561: Basic classes: use cases, struct literals, struct types, and future work](https://github.com/carbon-language/carbon-lang/pull/561)
 
@@ -2431,6 +2499,14 @@ the type of `U.x`."
     -   [`static` for package- and namespace-scope variables](/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md#static-for-package--and-namespace-scope-variables)
     -   [Distinct `method` introducer](/proposals/p007016-updating-self-syntax-and-adding-static-member-variables.md#distinct-method-introducer)
 
+-   [#7640: Reworking unformed state](https://github.com/carbon-language/carbon-lang/pull/7640)
+
+    Revisits [#257](https://github.com/carbon-language/carbon-lang/pull/257)'s
+    decisions against passing unformed objects and against unformed members;
+    both are now expressed with `Core.MaybeUnformed(T)`.
+
+    -   [Using `private adapt` instead of `unsafe adapt`](/proposals/p007640-reworking-unformed-state.md#using-private-adapt-instead-of-unsafe-adapt)
+
 ## References
 
 -   [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257)
@@ -2448,3 +2524,4 @@ the type of `U.x`."
 -   [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/pull/3763)
 -   [#5017: Destructor syntax](https://github.com/carbon-language/carbon-lang/pull/5017)
 -   [#7016: Updating `self` syntax and adding `static` fields](https://github.com/carbon-language/carbon-lang/pull/7016)
+-   [#7640: Reworking unformed state](https://github.com/carbon-language/carbon-lang/pull/7640)

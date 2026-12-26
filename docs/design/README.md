@@ -1196,9 +1196,15 @@ var x: i64 = 42;
 x = 7;
 ```
 
-Variables with a type that has [an unformed state](#unformed-state) do not need
-to be initialized in the variable declaration, but do need to be assigned before
-they are used.
+A variable declaration may omit its initializer. If the type has a default
+value, the variable is initialized to it; otherwise, for a local variable inside
+a function body (including `returned var`), if the type has
+[an unformed state](#unformed-state), the variable is left unformed and needs to
+be assigned or initialized before it is used. Non-local `var` declarations
+(package-scope global variables and `static var` member variables) without an
+initializer require a default value, or must be declared explicitly as
+`Core.MaybeUnformed(T)` when `T` has an unformed state. See
+[declaring a variable with no initializer](values.md#declaring-a-variable-with-no-initializer).
 
 > References:
 >
@@ -1213,6 +1219,8 @@ they are used.
 >     [#618: var ordering](https://github.com/carbon-language/carbon-lang/pull/618)
 > -   Proposal
 >     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+> -   Proposal
+>     [#7640: Reworking unformed state](https://github.com/carbon-language/carbon-lang/pull/7640)
 
 ### `auto`
 
@@ -2072,36 +2080,45 @@ p->x += 2;
 
 #### Unformed state
 
-Types indicate that they support unformed states by
-[implementing a particular interface](#interfaces-and-implementations),
-otherwise variables of that type must be explicitly initialized when they are
-declared.
+An object is _unformed_ when it has been given storage but not a value. Types
+indicate that they support this state by
+[implementing particular interfaces](#interfaces-and-implementations), or by
+being composed of members that all have an unformed state. Local variables of a
+type with neither a default value nor an unformed state must be explicitly
+initialized when they are declared, and non-local variables without a default
+value require an explicit initializer or an explicit `Core.MaybeUnformed(T)`
+type.
 
-An unformed state for an object is one that satisfies the following properties:
+A type's unformed state falls into one of three categories: an invalid value
+representation that can be tested at runtime (`Core.IsUnformed`), where
+destruction skips unformed objects and assignment initializes their storage
+directly rather than calling `Core.AssignWith` to replace an existing value; a
+representation whose destruction is a no-op (and therefore optional,
+`Core.UnformedNoop`), with uniform assignment on unformed and formed targets
+provided through `Core.AssignUnformedWith` (and a destroy-then-initialize
+fallback in `Core.AssignToUnformedWith`); or a member-wise composite without
+whole-object `Core.IsUnformed` (when at least one member has non-trivial
+`Core.IsUnformed`-checked destruction, or is itself such a composite), where
+destruction destroys each member according to its own rule.
 
--   Assignment from a fully formed value is correct using the normal assignment
-    implementation for the type.
--   Destruction must be correct using the type's normal destruction
-    implementation.
--   Destruction must be optional. The behavior of the program must be equivalent
-    whether the destructor is run or not for an unformed object, including not
-    leaking resources.
-
-A type might have more than one in-memory representation for the unformed state,
-and those representations may be the same as valid fully formed values for that
-type. For example, all values are legal representations of the unformed state
-for any type with a trivial destructor like `i32`. Types may define additional
-initialization for the [hardened build mode](#build-modes). For example, this
-causes integers to be set to `0` when in unformed state in this mode.
-
-Any operation on an unformed object _other_ than destruction or assignment from
-a fully formed value is an error, even if its in-memory representation is that
-of a valid value for that type.
+Apart from assignment and destruction, the only operations available in
+[strict Carbon](safety/README.md#safety-modes) on an object that might be
+unformed are those provided by the type `Core.MaybeUnformed(T)`, unless the use
+is explicitly marked with `unsafe as` (permissive Carbon also permits
+direct formed uses of a maybe-unformed -- not definitely unformed -- place
+without `unsafe as` for all types, inserting an implicit local fail-stop check
+when the type statically implements `Core.IsUnformed` and otherwise relying on
+initialization hardening, and allows passing unformed or maybe-unformed objects
+to explicit non-`const` C++ `T&` or `T*` parameters (never the object parameter
+`self` / `this`) without `unsafe as` or a prior check).
 
 > References:
 >
+> -   [Unformed state](values.md#unformed-state)
 > -   Proposal
 >     [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257)
+> -   Proposal
+>     [#7640: Reworking unformed state](https://github.com/carbon-language/carbon-lang/pull/7640)
 
 #### Move
 

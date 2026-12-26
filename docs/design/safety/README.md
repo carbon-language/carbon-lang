@@ -90,9 +90,18 @@ narrow and specific unsafe operations and constructs.
 
 Note that when we're talking about the narrow semantics of an unsafe capability,
 these are the semantics of the specific unsafe operation. For example, an unsafe
-type conversion shouldn't also allow unsafe out-of-lifetime access. This is
-separate from the _soundness_ implications of an unsafe operation, which may not
-be as easily narrowed.
+type conversion shouldn't also allow unrelated unsafe operations in surrounding
+code, such as out-of-lifetime access. This is separate from the _soundness_
+implications of an unsafe operation, which may not be as easily narrowed.
+
+In particular, the [`unsafe as` operator][unsafe as] scopes the unsafe operation
+to a single conversion expression rather than an unchecked block, so surrounding
+subexpressions such as dereferences or calls in the same statement remain
+checked (how `unsafe as` interacts with pointer lifetimes is left to the memory
+safety design).
+
+[unsafe as]:
+    /docs/design/expressions/as_expressions.md#unsafe-as-expressions
 
 > **Future work**: More fully expand on the soundness principles and model for
 > safe Carbon code. This is an interesting and important area of the design that
@@ -111,7 +120,13 @@ _Permissive Carbon_ is a mode optimized for interop with C++ and automated
 migration from C++. In this mode, some unsafe code does not require an `unsafe`
 keyword: specific aspects of C++ interop or pervasive patterns that occur when
 migrating from C++. However, not _all_ unsafe code omits the keyword; the
-permissive mode is designed to be minimal in the unsafe code allowed.
+permissive mode is designed to be minimal in the unsafe code allowed. For C++
+migration, permissive Carbon may also relax a compile-time error from strict
+Carbon into a memory-safe [fail-stop] runtime check rather than allowing an
+unchecked operation without `unsafe` (for example, guarding direct formed uses
+of a maybe-unformed place whose type statically implements `Core.IsUnformed`;
+see
+[Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed)).
 
 Modes can be configured on an individual file as part of the package
 declaration, or on a function body as part of the function definition. More
@@ -327,17 +342,18 @@ A binding's type indicates whether it can be in an unformed state, restricting
 potentially unformed objects to operations valid in that state:
 
 -   Local variables have implicit flow-sensitive state tracked by the compiler,
-    marking whether each variable is initialized, uninitialized, or maybe
-    unformed.
+    marking whether each variable is definitely initialized, definitely
+    unformed, or maybe unformed (plus an uninitialized state used only when
+    checking generics constrained only to `Core.DefaultOrUnformed`).
 -   Objects of types with no unformed state must always be initialized, though
     they may be default initialized for types that support that.
 -   A function's parameter types indicate which parameters may be unformed;
     other parameters must be initialized by the caller.
 -   Fields of a formed object must never be observed in an unformed state unless
-    declared with a maybe-unformed wrapper type (similar to Rust's
-    `MaybeUninit`), or transitorily in the body of a function whose
-    flow-sensitive tracking knows the field is unformed and restores it before
-    exposing the object.
+    declared with `Core.MaybeUnformed(T)` (constrained to types with an unformed
+    state, unlike Rust's `MaybeUninit`), or transitorily in the body of a
+    function whose flow-sensitive tracking knows the field is unformed and
+    restores it before exposing the object.
 
 Safety effects on function signatures mark functions that definitely initialize
 an object or that may leave an object in an unformed state (such as by moving
@@ -445,7 +461,7 @@ borrowed deeply.
     [#257: Initialization of memory and variables](https://github.com/carbon-language/carbon-lang/pull/257)
 -   Proposal
     [#5914: Updating Carbon's safety strategy](https://github.com/carbon-language/carbon-lang/pull/5914)
--   (Pending) proposal
+-   Proposal
     [#7640: Reworking unformed state](https://github.com/carbon-language/carbon-lang/pull/7640)
 -   Proposal
     [#8118: Memory safety intro](https://github.com/carbon-language/carbon-lang/pull/8118)

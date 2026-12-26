@@ -22,6 +22,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Avoiding name collisions](#avoiding-name-collisions)
     -   [Qualified member names and compound member access](#qualified-member-names-and-compound-member-access)
     -   [Access](#access)
+        -   [Private interface members](#private-interface-members)
+    -   [Unsafe interfaces and implementations](#unsafe-interfaces-and-implementations)
 -   [Checked-generic functions](#checked-generic-functions)
     -   [Checked facet bindings](#checked-facet-bindings)
     -   [Return type](#return-type)
@@ -35,6 +37,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [Combining interfaces by anding facet types](#combining-interfaces-by-anding-facet-types)
 -   [Interface requiring other interfaces](#interface-requiring-other-interfaces)
     -   [Interface extension](#interface-extension)
+        -   [Incorporating an existing `impl`](#incorporating-an-existing-impl)
         -   [`extend require` with named constraints](#extend-require-with-named-constraints)
         -   [Diamond dependency issue](#diamond-dependency-issue)
     -   [Use case: detecting unreachable matches](#use-case-detecting-unreachable-matches)
@@ -679,6 +682,77 @@ interface being implemented:
 No access control modifiers are allowed on `impl` declarations, an `impl` is
 always visible to the intersection of the visibility of all names used in the
 declaration of the `impl`.
+
+#### Private interface members
+
+Provisionally, a member of an `interface` may be declared `private` (analogous
+to
+[`private virtual` and `private abstract` class methods](/docs/design/classes.md#private-access)):
+
+-   Any `impl` of the interface (including `impl`s in other libraries) may, and
+    when there is no `default` must, define the `private` member (using
+    `where Name = ...;` inside the `impl` body for associated constants, per
+    [#5168](/proposals/p005168-forward-impl-declaration-of-an-incomplete-interface.md),
+    or a member definition inside the `impl` body).
+-   Outside of defining the member in an `impl`, a `private` interface member is
+    accessible only within the library that declares the `interface` (and to
+    operations synthesized by the compiler for `Core` interfaces). Code outside
+    that library cannot look up, read, call, or constrain on a `private`
+    interface member, and extending the interface (`extend impl` or
+    `extend require impls`) does not expose `private` members in the extending
+    scope's API.
+
+> **Future work:** A dedicated generics access-control proposal may refine the
+> exact visibility scope of `private` interface members (for example, `friend`
+> declarations on interfaces versus library-wide access) or introduce separate
+> syntax for members that `impl`s in other libraries can define without reading.
+> See
+> [#7640: Reworking unformed state](/proposals/p007640-reworking-unformed-state.md#declaring-an-unformed-state-for-a-type).
+
+### Unsafe interfaces and implementations
+
+An interface may be declared `unsafe interface` when implementing it asserts
+semantic invariants that the compiler cannot check, and language rules or safe
+code rely on those invariants for soundness (such as
+[`Core.UnformedInit` and `Core.IsUnformed`](/docs/design/values.md#unformed-state)):
+
+```carbon
+unsafe interface TrustedInvariant {
+  fn Check(self) -> bool;
+}
+
+class Widget {
+  unsafe impl as TrustedInvariant {
+    fn Check(self) -> bool { ... }
+  }
+}
+```
+
+Implementing an `unsafe interface` requires writing `unsafe impl` (matching
+across forward declarations and redeclarations). As a declaration modifier,
+`unsafe` is placed last, immediately before the introducer keyword -- after
+access, `extern`, `extend`, modifiers such as `abstract`, `base`, `default`,
+`final`, `override`, and `virtual`, `static`, and `eval`/`musteval` (for
+example, `extend unsafe impl`, `final unsafe impl`, `extend final unsafe impl`,
+`private extern unsafe interface`, and `private unsafe adapt`). Conversely,
+writing `unsafe impl` to implement a safe interface is an error, and a safe
+`interface` cannot `extend impl` an `unsafe interface` (since doing so would
+allow implementing the `unsafe interface` without writing `unsafe impl`).
+Constraining a generic parameter with an `unsafe interface` or calling its safe
+member functions does not require `unsafe`, because the `unsafe impl` must
+satisfy the interface's invariants. By contrast, a safe `interface` may declare
+an
+`unsafe` member function (such as `Core.UnsafeAs.Convert`, which cannot be named
+or called directly outside `unsafe as` and `extend unsafe impl` until `unsafe`
+functions are introduced), in which case implementing the interface is safe and
+calling that member function requires `unsafe` (including when
+[incorporating an existing `impl`](#incorporating-an-existing-impl) with `extend
+unsafe impl as ...;` inside an `impl` body, as distinct from class-scope `extend
+unsafe impl as UnsafeIface { ... }`).
+
+> **Alternatives considered:**
+>
+> -   [Placing the `unsafe` declaration modifier earlier](/proposals/p007640-reworking-unformed-state.md#placing-the-unsafe-declaration-modifier-earlier)
 
 ## Checked-generic functions
 
@@ -1606,6 +1680,69 @@ interface PreferredConversion {
 }
 ```
 
+#### Incorporating an existing `impl`
+
+When an `interface` uses `extend impl` (or `extend final impl`), directly or
+transitively across an `extend impl` chain, an `impl` of that interface can
+write `extend impl as ...;` (ending with `;` rather than `{`...`}`) inside its
+definition body to supply the inherited members from an existing visible `impl`
+of the extended interface (resolved excluding the enclosing `impl`'s own implied
+`extend impl` blanket `impl`, preventing self-recursion) rather than duplicating
+them. Under the `final impl` overlap rules
+([#5337](/proposals/p005337-interface-extension-and-final-impl-update.md)),
+[`unsafe adapt`](/docs/design/classes.md#unsafe-adapters) synthesizes
+non-`final` `Core.UnsafeAs` implementations when the adapted type implements
+`Core.Copy` (while built-in category-preserving `unsafe as` is available for all
+adapted types; see [unsafe adapters](/docs/design/classes.md#unsafe-adapters)),
+and an existing non-`final` `impl` incorporated in this way is not rejected by
+the subsumption rule against the extending interface's `final` blanket `impl`
+(since that blanket `impl` forwards identically to it; under the
+[`impl` declaration coherence rules](#declaring-implementations), an out-of-line
+extending `impl` must still be forward-declared before any earlier query of the
+extended interface in the same file).
+
+When incorporating an existing `impl` inside an `impl` body exposes an unsafe
+conversion or function from a (possibly safe) extended interface as safe on the
+extending interface, the declaration must be written
+`extend unsafe impl as ...;` so the unchecked safety requirement is marked for
+auditing (distinct from class-scope `extend unsafe impl as UnsafeIface { ... }`,
+which extends a class's API with an `unsafe impl` of an `unsafe interface`).
+This rule applies to reusing `Core.UnsafeAs` to implement `Core.As` or
+`Core.ImplicitAs` (transitively through `Core.As`); generalizing it to arbitrary
+`unsafe` member functions is future work alongside `unsafe` functions. (By
+contrast, inside an `unsafe impl` body, incorporating an existing `unsafe impl`
+of an extended `unsafe interface` whose member functions are already safe uses
+`extend impl as ...;`.)
+
+```carbon
+class A {
+  impl as Core.Copy {
+    fn Op(self) -> Self { return {}; }
+  }
+}
+class B {
+  // Provides non-`final` definitions of `B as Core.UnsafeAs(A)` and
+  // `A as Core.UnsafeAs(B)` because `A` implements `Core.Copy` (built-in
+  // category-preserving `unsafe as` works for all adapted types).
+  unsafe adapt A;
+}
+
+impl B as Core.As(A) {
+  // Reuses `B as Core.UnsafeAs(A)` from `unsafe adapt A;`.
+  extend unsafe impl as Core.UnsafeAs(A);
+}
+
+impl A as Core.ImplicitAs(B) {
+  // Transitively incorporates `A as Core.UnsafeAs(B)` from `unsafe adapt A;`.
+  extend unsafe impl as Core.UnsafeAs(B);
+}
+```
+
+> **Open question:** How does `extend impl` within an `impl` interact with
+> `final` (such as whether `extend final impl` is required when the interface
+> uses `extend final impl`)? See
+> [#7640: Reworking unformed state](/proposals/p007640-reworking-unformed-state.md#unsafe-adapters).
+
 #### `extend require` with named constraints
 
 The `extend` modifier on `require` makes sense with the same meaning inside a
@@ -1859,8 +1996,12 @@ This allows developers to provide implementations of new interfaces (as in
 (as in `FormattedSongByTitle`).
 
 For the definition of adapters, including what declarations can be added to an
-adapter, compatibility rules, member access, and casting between adapted types,
-see [adapters in the class design](/docs/design/classes.md#adapters).
+adapter, compatibility rules, member access, casting between adapted types, and
+[unsafe adapters](/docs/design/classes.md#unsafe-adapters) (`unsafe adapt`,
+which produces _unsafe-compatible_ types whose built-in conversions require
+`unsafe as` unless exposed as `As` or `ImplicitAs` with
+[`extend unsafe impl`](#incorporating-an-existing-impl)), see
+[adapters in the class design](/docs/design/classes.md#adapters).
 
 ### Adapter compatibility
 
@@ -4054,7 +4195,10 @@ Given a type `U`, define the facet type `CompatibleWith(U)` as follows:
 `CompatibleWith` determines an equivalence relationship between types.
 Specifically, given two types `T1` and `T2`, they are equivalent if
 `T1 impls CompatibleWith(T2)`, which is true if and only if
-`T2 impls CompatibleWith(T1)`.
+`T2 impls CompatibleWith(T1)`. Types whose adapter chain crosses at least one
+[`unsafe adapt`](/docs/design/classes.md#unsafe-adapters) declaration are
+_unsafe-compatible_ rather than compatible, and do not satisfy
+`CompatibleWith`.
 
 **Note:** Just like interface parameters, we require the user to supply `U`, it
 may not be deduced. Specifically, this code would be illegal:
@@ -4088,7 +4232,12 @@ class HashSet(T: Hashable) { ... }
 Then `HashSet(T)` may be cast to `HashSet(U)` if
 `T impls CompatibleWith(U, Hashable)`. The one-parameter interpretation of
 `CompatibleWith(U)` is recovered by letting the default for the second parameter
-(`C`) be `type`.
+(`C`) be `type`. In addition, distinct instantiations of a parameterized type
+(or nested type of a parameterized scope) are compatible only when it and all
+transitively paired parameterized types in its representation are complete and
+every paired `Core.MaybeUnformed(...)` or non-identical associated/dependent
+type occurring there is statically known compatible; see
+[Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed).
 
 #### Example: Multiple implementations of the same interface
 
@@ -5467,6 +5616,7 @@ used.
 The declaration for an interface or named constraint consists of:
 
 -   an optional access-control keyword like `private`,
+-   an optional `unsafe` modifier (for interfaces),
 -   the keyword introducer `interface`, `constraint`, or `template constraint`,
 -   the name of the interface or constraint, and
 -   the parameter list, if any.
@@ -5483,8 +5633,8 @@ interfaces or constraints used in the expression are incomplete.
 An interface or named constraint may be forward declared subject to these rules:
 
 -   The definition must be in the same file as the declaration.
--   Access modifiers (`private` and `protected`) must match between forward
-    declaration and definition.
+-   Access modifiers (`private` and `protected`) and `unsafe` must match between
+    forward declaration and definition.
 -   An incomplete interface or named constraint may be used as constraints in
     declarations of types, functions, interfaces, or named constraints. This
     includes a `require` declaration inside an interface or named constraint,
@@ -5539,7 +5689,8 @@ An incomplete `C` cannot be used in the following contexts:
 
 The declaration of an interface implementation consists of:
 
--   optional modifier keyword `final`,
+-   optional modifier keywords `extend` (inside a class, interface, or `impl`
+    body), `final`, and `unsafe` (in that order),
 -   the keyword introducer `impl`,
 -   an optional `forall` followed by a deduced parameter list in square brackets
     `[`...`]`,
@@ -7146,4 +7297,5 @@ and
 -   [#5366: The name of an `impl` in `class` scope](https://github.com/carbon-language/carbon-lang/pull/5366)
 -   [#7140: Orphan rule for scopes](https://github.com/carbon-language/carbon-lang/pull/7140)
 -   [Issue #7606: Should associated function names be callable?](https://github.com/carbon-language/carbon-lang/issues/7606)
+-   [#7640: Reworking unformed state](https://github.com/carbon-language/carbon-lang/pull/7640)
 -   [#7697: Updates to member access](https://github.com/carbon-language/carbon-lang/pull/7697)
