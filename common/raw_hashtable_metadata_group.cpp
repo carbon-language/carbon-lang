@@ -17,4 +17,18 @@ auto MetadataGroup::Print(llvm::raw_ostream& out) const -> void {
   out << "]";
 }
 
+auto MetadataGroup::CopyClearedSmall(const uint8_t* src, uint8_t* dst_low,
+                                     uint8_t* dst_high, ssize_t size)
+    -> uint64_t {
+  CARBON_DCHECK(size > 0 && size < GrowthChunkSize && size % Size == 0,
+                "Invalid small metadata size: {0}", size);
+  uint64_t present_mask = 0;
+  for (ssize_t offset = 0; offset < size; offset += 8) {
+    present_mask |= PortableCopyClearedWord(src + offset, dst_low + offset,
+                                            dst_high + offset)
+                    << offset;
+  }
+  return present_mask;
+}
+
 }  // namespace Carbon::RawHashtable
