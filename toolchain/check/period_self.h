@@ -14,12 +14,10 @@ namespace Carbon::Check {
 // Introduce `.Self` as a symbolic binding into the current scope, and return
 // the `SymbolicBinding` instruction.
 //
-// The type of `.Self` must be a `FacetType`, so that it gets wrapped in
-// `FacetAccessType` when used in a type position, such as in `U: I(.Self)`.
-// This allows substitution with other facet values without requiring an
-// additional `FacetAccessType` to be inserted.
+// The `self_type_id` becomes the type of `.Self` and must be a `FacetType`.
 auto MakePeriodSelfFacetValue(Context& context, SemIR::LocId loc_id,
-                              SemIR::TypeId self_type_id) -> SemIR::InstId;
+                              SemIR::TypeId self_type_id, bool inside_impl_decl)
+    -> SemIR::InstId;
 
 // Replace `.Self` references in `const_id` with `period_self_replacement_id`.
 auto SubstPeriodSelf(Context& context, SemIR::LocId loc_id,
@@ -67,7 +65,8 @@ auto ThawPeriodSelf(Context& context, SemIR::LocId loc_id,
 // but this is used to enable comparison between the instructions and other
 // frozen instructions inside the construction of a facet type.
 auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
-                      SemIR::ConstantId const_id) -> SemIR::ConstantId;
+                      SemIR::ConstantId const_id, bool inside_impl_decl)
+    -> SemIR::ConstantId;
 
 auto GetWhereStackRewriteTarget(Context& context, SemIR::RewriteTarget rewrite)
     -> Context::WhereStackEntry::Target;

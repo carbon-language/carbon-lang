@@ -159,7 +159,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %a.patt.ec5: %pattern_type.331 = wrapper_binding_pattern a, %a.param_patt.d0e [concrete]
 // CHECK:STDOUT:   %b.param_patt.110: %pattern_type.331 = value_param_pattern [concrete]
 // CHECK:STDOUT:   %b.patt.14c: %pattern_type.331 = wrapper_binding_pattern b, %b.param_patt.110 [concrete]
-// CHECK:STDOUT:   %.7b8e: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.d6c, %DivWith.facet.98c [concrete]
+// CHECK:STDOUT:   %.7b8: type = fn_type_with_self_type %DivWith.WithSelf.Op.type.d6c, %DivWith.facet.98c [concrete]
 // CHECK:STDOUT:   %ptr.4a5: type = ptr_type %D [concrete]
 // CHECK:STDOUT:   %pattern_type.ceb: type = pattern_type %ptr.4a5 [concrete]
 // CHECK:STDOUT:   %a.param_patt.609: %pattern_type.ceb = value_param_pattern [concrete]
@@ -327,7 +327,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT: !entry:
 // CHECK:STDOUT:   %a.ref: %D = name_ref a, %a
 // CHECK:STDOUT:   %b.ref: %D = name_ref b, %b
-// CHECK:STDOUT:   %impl.elem1: %.7b8e = impl_witness_access constants.%DivWith.impl_witness.db9, element1 [concrete = constants.%D.as.DivWith.impl.Op]
+// CHECK:STDOUT:   %impl.elem1: %.7b8 = impl_witness_access constants.%DivWith.impl_witness.db9, element1 [concrete = constants.%D.as.DivWith.impl.Op]
 // CHECK:STDOUT:   %bound_method: <bound method> = bound_method %a.ref, %impl.elem1
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT:   %D.as.DivWith.impl.Op.call: init %D to %.loc51_41.1 = call %bound_method(%a.ref, %b.ref)
@@ -514,7 +514,7 @@ fn CallGeneric(c: C, cp: C*, d: D, dp: D*, i: i32, ip: i32*) {
 // CHECK:STDOUT:   %DivWith.lookup_impl_witness => constants.%DivWith.impl_witness.db9
 // CHECK:STDOUT:   %DivWith.facet => constants.%DivWith.facet.98c
 // CHECK:STDOUT:   %DivWith.WithSelf.Op.type => constants.%DivWith.WithSelf.Op.type.d6c
-// CHECK:STDOUT:   %.loc65_12.2 => constants.%.7b8e
+// CHECK:STDOUT:   %.loc65_12.2 => constants.%.7b8
 // CHECK:STDOUT:   %impl.elem1.loc65_12.2 => constants.%D.as.DivWith.impl.Op
 // CHECK:STDOUT:   %specific_impl_fn.loc65_12.2 => constants.%D.as.DivWith.impl.Op
 // CHECK:STDOUT: }

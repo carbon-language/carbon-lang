@@ -289,6 +289,7 @@ struct Worklist {
       Add(entity_name.name_id);
       if (entity_name.name_id == SemIR::NameId::PeriodSelf) {
         AddInteger(entity_name.is_frozen_period_self);
+        AddInteger(entity_name.inside_impl_decl);
       }
     }
     Add(entity_name.parent_scope_id);
