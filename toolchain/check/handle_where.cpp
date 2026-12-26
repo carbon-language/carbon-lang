@@ -35,13 +35,20 @@ static auto GetExtendedOnlyFacetType(Context& context,
   return GetFacetType(context, stripped_declared_facet_type);
 }
 
-static auto GetPeriodSelfType(Context& context,
+static auto GetPeriodSelfType(Context& context, SemIR::LocId loc_id,
                               SemIR::TypeId facet_type_type_id)
     -> SemIR::TypeId {
   if (auto facet_type =
           context.types().TryGetAs<SemIR::FacetType>(facet_type_type_id)) {
     auto extended_id = GetExtendedOnlyFacetType(context, *facet_type);
-    return extended_id;
+    // This freezing step is only on the extended facet type. This happens too
+    // early to convert LookupImplWitness instructions to ImplSelfWitness in an
+    // `impl as` declaration. This is okay though because in an `impl as`
+    // declaration, there is no `.Self` available in the extended facet type. So
+    // this freezing step is to handle other uses of `where`.
+    auto frozen_id =
+        FreezePeriodSelf(context, loc_id, extended_id.AsConstantId());
+    return context.types().GetTypeIdForTypeConstantId(frozen_id);
   } else {
     CARBON_CHECK(facet_type_type_id == SemIR::ErrorInst::TypeId,
                  "unexpected .Self type {0}", facet_type_type_id);
@@ -70,15 +77,6 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
     self_id = SemIR::ErrorInst::InstId;
   }
 
-  // We're using the facet type from the LHS of `where` inside the RHS of
-  // `where`. On the RHS, the `.Self` facet value is frozen until we finish
-  // checking and construct the resulting facet type. The facet type from the
-  // LHS will have been thawed already but may contain `.Self` values too. So we
-  // need to freeze those again to use them on the RHS.
-  self_with_constraints_type_id =
-      context.types().GetTypeIdForTypeConstantId(FreezePeriodSelf(
-          context, node_id, self_with_constraints_type_id.AsConstantId()));
-
   // Strip off any constraints provided by a `WhereExpr` from the `Self` facet
   // type. For a facet type like `I & J where .X = .Y`, this will reduce it down
   // to just `I & J`.
@@ -87,18 +85,21 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
   // not see constraints in the `Self` facet type, but they will resolve to
   // values through the constraints explicitly when they are combined together.
   auto period_self_type_id =
-      GetPeriodSelfType(context, self_with_constraints_type_id);
+      GetPeriodSelfType(context, node_id, self_with_constraints_type_id);
+
+  bool inside_impl_decl =
+      context.node_stack().PeekIs(Parse::NodeKind::ImplTypeAs) ||
+      context.node_stack().PeekIs(Parse::NodeKind::ImplDefaultSelfAs);
 
   // Introduce a name scope so that we can remove the `.Self` entry we are
   // adding to name lookup at the end of the `where` expression.
   context.scope_stack().PushForSameRegion();
   // Introduce `.Self` as a symbolic binding. Its type is the value of the
   // expression to the left of `where`, so `MyInterface` in the example above.
-  auto period_self =
-      MakePeriodSelfFacetValue(context, node_id, period_self_type_id);
+  auto period_self = MakePeriodSelfFacetValue(
+      context, node_id, period_self_type_id, inside_impl_decl);
 
-  if (context.node_stack().PeekIs(Parse::NodeKind::ImplTypeAs) ||
-      context.node_stack().PeekIs(Parse::NodeKind::ImplDefaultSelfAs)) {
+  if (inside_impl_decl) {
     // We are in an impl declaration. We want to find the interface being
     // impl'd, which will have to be on the LHS of the `where`. We want to catch
     // lookups into that interface with `.Self` so we identify it with `.Self`.
@@ -111,11 +112,11 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
       auto impl_as_target =
           identified.EvaluateImplWitnessesToGetImplAsTarget(context, node_id);
       if (impl_as_target.is_valid()) {
-        auto& declaring = context.declaring_impl_decls().Peek();
-        if (declaring.specific_interface != SemIR::SpecificInterface::None) {
-          CARBON_CHECK(declaring.specific_interface == impl_as_target.target());
-        }
-        declaring.specific_interface = impl_as_target.target();
+        // Cause impl lookups into this `.Self` to resolve to an
+        // `ImplSelfWitness`.
+        context.declaring_impl_decl_from_period_self().Insert(
+            std::make_pair(context.constant_values().Get(period_self),
+                           impl_as_target.target()));
       }
     }
   }
@@ -134,9 +135,29 @@ auto HandleParseNode(Context& context, Parse::WhereOperandId node_id) -> bool {
 
   // Add a context stack for tracking constraints, that will be used to allow
   // later constraints to read from them eagerly.
-  context.where_stack().Push({.loc_id = node_id});
+  context.where_stack().Push({.period_self = period_self});
   // Track the occurrence of `where` inside a binding's type.
   ++context.binding_type_where_count();
+
+  // We're using the facet type from the LHS of `where` inside the RHS of
+  // `where`. On the RHS, the `.Self` facet value is frozen until we finish
+  // checking and construct the resulting facet type. The facet type from the
+  // LHS will have been thawed already but may contain `.Self` values too. So we
+  // need to freeze those again to use them on the RHS.
+  //
+  // To do this, we subst any (thawed) `.Self` on the LHS with the (frozen)
+  // `.Self` being introduced by the `where` keyword. This makes the `.Self`
+  // constant id consistent across the facet type, allowing comparison for
+  // witnesses to match.
+  //
+  // We do this after setting `context.declaring_impl_decl_from_period_self`
+  // because this substitution also rebuilds and converts LookupImplWitness
+  // instructions into ImplSelfWitness if they should be referring to the impl
+  // being declared.
+  self_with_constraints_type_id =
+      context.types().GetTypeIdForTypeConstantId(SubstPeriodSelf(
+          context, node_id, self_with_constraints_type_id.AsConstantId(),
+          context.constant_values().Get(period_self)));
 
   if (auto self_facet_type = context.types().TryGetAs<SemIR::FacetType>(
           self_with_constraints_type_id)) {
@@ -524,7 +545,8 @@ static auto CheckForNestedWhereInRequirementsAfterEval(
 }
 
 static auto ThawPeriodSelfInRequirements(Context& context, SemIR::LocId loc_id,
-                                         SemIR::InstBlockId requirements_id)
+                                         SemIR::InstBlockId requirements_id,
+                                         SemIR::InstId period_self)
     -> SemIR::InstBlockId {
   bool changed = false;
   llvm::SmallVector<SemIR::InstId> ids(
@@ -532,8 +554,9 @@ static auto ThawPeriodSelfInRequirements(Context& context, SemIR::LocId loc_id,
   for (SemIR::InstId& inst_id : ids) {
     // Use `substing_full_facet_type=false` because we're substituting into
     // individual constraints of the resulting facet type.
-    auto subst_id = ThawPeriodSelf(context, loc_id, inst_id,
-                                   /*substing_full_facet_type=*/false);
+    auto subst_id =
+        ThawPeriodSelf(context, loc_id, inst_id,
+                       /*substing_full_facet_type=*/false, {period_self});
     if (subst_id != inst_id) {
       changed = true;
       inst_id = subst_id;
@@ -546,7 +569,7 @@ static auto ThawPeriodSelfInRequirements(Context& context, SemIR::LocId loc_id,
 }
 
 auto HandleParseNode(Context& context, Parse::WhereExprId node_id) -> bool {
-  auto where_loc = context.where_stack().Peek().loc_id;
+  auto period_self = context.where_stack().Peek().period_self;
   context.where_stack().Pop();
   // Remove `PeriodSelf` from name lookup, undoing the `Push` done for the
   // `WhereOperand`.
@@ -557,13 +580,14 @@ auto HandleParseNode(Context& context, Parse::WhereExprId node_id) -> bool {
   if (!context.where_stack().empty()) {
     // This `where` expression is nested on the RHS of another `where`, which is
     // an error.
-    DiagnoseNestedWhere(context, node_id, context.where_stack().Peek().loc_id);
+    DiagnoseNestedWhere(context, node_id,
+                        SemIR::LocId(context.where_stack().Peek().period_self));
     type_id = SemIR::ErrorInst::TypeId;
   }
   requirements_id = CheckForNestedWhereInRequirementsAfterEval(
-      context, where_loc, requirements_id);
-  requirements_id =
-      ThawPeriodSelfInRequirements(context, node_id, requirements_id);
+      context, SemIR::LocId(period_self), requirements_id);
+  requirements_id = ThawPeriodSelfInRequirements(context, node_id,
+                                                 requirements_id, period_self);
 
   // We make and discard a generic because we may have instructions inside which
   // are only PeriodSelfDependent. These should not be part of any enclosing

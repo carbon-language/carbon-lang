@@ -118,13 +118,13 @@ fn AddSubUInt32(c: char, i: u32) {
 // CHECK:STDOUT: define void @_CConvert.Main(i8 %c, i8 %u) #0 !dbg !40 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CDiscard.Main.5767e6419de0fbc1(i8 %c), !dbg !46
-// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc23 = call i16 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.dd2318aae80573c8"(i8 %c), !dbg !49
+// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc23 = call i16 @"_CConvert.Char.Core:As.ead284129870d24b.Core.5dbea0561f533550"(i8 %c), !dbg !49
 // CHECK:STDOUT:   call void @_CDiscard.Main.b917e4f8915205cd(i16 %char.as.As.impl.Convert.call.loc23), !dbg !52
-// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc24 = call i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.22aba28a5ad96586"(i8 %c), !dbg !55
+// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc24 = call i32 @"_CConvert.Char.Core:As.ead284129870d24b.Core.b0af5922ca78de49"(i8 %c), !dbg !55
 // CHECK:STDOUT:   call void @_CDiscard.Main.f789f17025e82cd2(i32 %char.as.As.impl.Convert.call.loc24), !dbg !58
-// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc26 = call i16 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.47575b576afa6faa"(i8 %c), !dbg !61
+// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc26 = call i16 @"_CConvert.Char.Core:As.ead284129870d24b.Core.c7e6c737851e6703"(i8 %c), !dbg !61
 // CHECK:STDOUT:   call void @_CDiscard.Main.b917e4f8915205cd(i16 %char.as.As.impl.Convert.call.loc26), !dbg !64
-// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc27 = call i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0"(i8 %c), !dbg !67
+// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc27 = call i32 @"_CConvert.Char.Core:As.ead284129870d24b.Core.83dbaab39219e6d8"(i8 %c), !dbg !67
 // CHECK:STDOUT:   call void @_CDiscard.Main.f789f17025e82cd2(i32 %char.as.As.impl.Convert.call.loc27), !dbg !70
 // CHECK:STDOUT:   call void @_CDiscard.Main.5767e6419de0fbc1(i8 %u), !dbg !74
 // CHECK:STDOUT:   ret void, !dbg !75
@@ -134,13 +134,13 @@ fn AddSubUInt32(c: char, i: u32) {
 // CHECK:STDOUT: define void @_CConvertConstant.Main() #0 !dbg !77 {
 // CHECK:STDOUT: entry:
 // CHECK:STDOUT:   call void @_CDiscard.Main.5767e6419de0fbc1(i8 120), !dbg !78
-// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc33 = call i16 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.dd2318aae80573c8"(i8 120), !dbg !79
+// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc33 = call i16 @"_CConvert.Char.Core:As.ead284129870d24b.Core.5dbea0561f533550"(i8 120), !dbg !79
 // CHECK:STDOUT:   call void @_CDiscard.Main.b917e4f8915205cd(i16 %char.as.As.impl.Convert.call.loc33), !dbg !80
-// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc34 = call i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.22aba28a5ad96586"(i8 120), !dbg !81
+// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc34 = call i32 @"_CConvert.Char.Core:As.ead284129870d24b.Core.b0af5922ca78de49"(i8 120), !dbg !81
 // CHECK:STDOUT:   call void @_CDiscard.Main.f789f17025e82cd2(i32 %char.as.As.impl.Convert.call.loc34), !dbg !82
-// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc35 = call i16 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.47575b576afa6faa"(i8 120), !dbg !83
+// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc35 = call i16 @"_CConvert.Char.Core:As.ead284129870d24b.Core.c7e6c737851e6703"(i8 120), !dbg !83
 // CHECK:STDOUT:   call void @_CDiscard.Main.b917e4f8915205cd(i16 %char.as.As.impl.Convert.call.loc35), !dbg !84
-// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc36 = call i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0"(i8 120), !dbg !85
+// CHECK:STDOUT:   %char.as.As.impl.Convert.call.loc36 = call i32 @"_CConvert.Char.Core:As.ead284129870d24b.Core.83dbaab39219e6d8"(i8 120), !dbg !85
 // CHECK:STDOUT:   call void @_CDiscard.Main.f789f17025e82cd2(i32 %char.as.As.impl.Convert.call.loc36), !dbg !86
 // CHECK:STDOUT:   call void @_CDiscard.Main.5767e6419de0fbc1(i8 123), !dbg !87
 // CHECK:STDOUT:   ret void, !dbg !88
@@ -301,7 +301,7 @@ fn AddSubUInt32(c: char, i: u32) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i16 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.dd2318aae80573c8"(i8 %self) #0 !dbg !299 {
+// CHECK:STDOUT: define linkonce_odr i16 @"_CConvert.Char.Core:As.ead284129870d24b.Core.5dbea0561f533550"(i8 %self) #0 !dbg !299 {
 // CHECK:STDOUT:   %1 = call i16 @"_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.f80a701adc0358a9.Core.6c2a390705f240f8"(i8 %self), !dbg !305
 // CHECK:STDOUT:   ret i16 %1, !dbg !305
 // CHECK:STDOUT: }
@@ -313,7 +313,7 @@ fn AddSubUInt32(c: char, i: u32) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.22aba28a5ad96586"(i8 %self) #0 !dbg !312 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.Char.Core:As.ead284129870d24b.Core.b0af5922ca78de49"(i8 %self) #0 !dbg !312 {
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.f80a701adc0358a9.Core.480de6b5732d15c4"(i8 %self), !dbg !318
 // CHECK:STDOUT:   ret i32 %1, !dbg !318
 // CHECK:STDOUT: }
@@ -325,13 +325,13 @@ fn AddSubUInt32(c: char, i: u32) {
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i16 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.47575b576afa6faa"(i8 %self) #0 !dbg !325 {
+// CHECK:STDOUT: define linkonce_odr i16 @"_CConvert.Char.Core:As.ead284129870d24b.Core.c7e6c737851e6703"(i8 %self) #0 !dbg !325 {
 // CHECK:STDOUT:   %1 = call i16 @"_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.f80a701adc0358a9.Core.e017a8b193e12115"(i8 %self), !dbg !331
 // CHECK:STDOUT:   ret i16 %1, !dbg !331
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
-// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0"(i8 %self) #0 !dbg !338 {
+// CHECK:STDOUT: define linkonce_odr i32 @"_CConvert.Char.Core:As.ead284129870d24b.Core.83dbaab39219e6d8"(i8 %self) #0 !dbg !338 {
 // CHECK:STDOUT:   %1 = call i32 @"_CConvert.UInt.9452f4c51951679b.Core:ImplicitAs.f80a701adc0358a9.Core.1a5736656c32d56e"(i8 %self), !dbg !344
 // CHECK:STDOUT:   ret i32 %1, !dbg !344
 // CHECK:STDOUT: }
@@ -344,16 +344,16 @@ fn AddSubUInt32(c: char, i: u32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @"_COp.Char.Core:SubWith.5fed6ec46cbbadd9.Core.a3a0ee9d309d946e"(i8 %self, i8 %other) #0 !dbg !361 {
-// CHECK:STDOUT:   %1 = call i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0"(i8 %self), !dbg !368
-// CHECK:STDOUT:   %2 = call i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0"(i8 %other), !dbg !369
+// CHECK:STDOUT:   %1 = call i32 @"_CConvert.Char.Core:As.ead284129870d24b.Core.83dbaab39219e6d8"(i8 %self), !dbg !368
+// CHECK:STDOUT:   %2 = call i32 @"_CConvert.Char.Core:As.ead284129870d24b.Core.83dbaab39219e6d8"(i8 %other), !dbg !369
 // CHECK:STDOUT:   %3 = sub i32 %1, %2, !dbg !370
 // CHECK:STDOUT:   ret i32 %3, !dbg !371
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; Function Attrs: nounwind
 // CHECK:STDOUT: define linkonce_odr i32 @"_COp.a0269272089a4973:SubWith.295cf9b677564c5c.Core.a3a0ee9d309d946e"(i8 %self, i8 %other) #0 !dbg !373 {
-// CHECK:STDOUT:   %1 = call i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0"(i8 %self), !dbg !380
-// CHECK:STDOUT:   %2 = call i32 @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0"(i8 %other), !dbg !381
+// CHECK:STDOUT:   %1 = call i32 @"_CConvert.Char.Core:As.ead284129870d24b.Core.83dbaab39219e6d8"(i8 %self), !dbg !380
+// CHECK:STDOUT:   %2 = call i32 @"_CConvert.Char.Core:As.ead284129870d24b.Core.83dbaab39219e6d8"(i8 %other), !dbg !381
 // CHECK:STDOUT:   %3 = sub i32 %1, %2, !dbg !382
 // CHECK:STDOUT:   ret i32 %3, !dbg !383
 // CHECK:STDOUT: }
@@ -537,12 +537,12 @@ fn AddSubUInt32(c: char, i: u32) {
 // CHECK:STDOUT:
 // CHECK:STDOUT: ; uselistorder directives
 // CHECK:STDOUT: uselistorder ptr @_CDiscard.Main.5767e6419de0fbc1, { 21, 0, 20, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19 }
-// CHECK:STDOUT: uselistorder ptr @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.dd2318aae80573c8", { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @"_CConvert.Char.Core:As.ead284129870d24b.Core.5dbea0561f533550", { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CDiscard.Main.b917e4f8915205cd, { 3, 0, 2, 1 }
-// CHECK:STDOUT: uselistorder ptr @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.22aba28a5ad96586", { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @"_CConvert.Char.Core:As.ead284129870d24b.Core.b0af5922ca78de49", { 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @_CDiscard.Main.f789f17025e82cd2, { 6, 0, 5, 1, 2, 3, 4 }
-// CHECK:STDOUT: uselistorder ptr @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.47575b576afa6faa", { 1, 0 }
-// CHECK:STDOUT: uselistorder ptr @"_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0", { 0, 1, 2, 3, 5, 4 }
+// CHECK:STDOUT: uselistorder ptr @"_CConvert.Char.Core:As.ead284129870d24b.Core.c7e6c737851e6703", { 1, 0 }
+// CHECK:STDOUT: uselistorder ptr @"_CConvert.Char.Core:As.ead284129870d24b.Core.83dbaab39219e6d8", { 0, 1, 2, 3, 5, 4 }
 // CHECK:STDOUT: uselistorder ptr @_CDiscard.Main.a4c7fafe8a72cac4, { 17, 16, 15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0 }
 // CHECK:STDOUT: uselistorder ptr @"_CAsUInt.UInt.9452f4c51951679b.Core:AnyUInt.Core.ca1ac10d3fc7c1a8", { 3, 2, 1, 0 }
 // CHECK:STDOUT:
@@ -786,7 +786,7 @@ fn AddSubUInt32(c: char, i: u32) {
 // CHECK:STDOUT: !296 = !DILocation(line: 19, column: 1, scope: !293)
 // CHECK:STDOUT: !297 = !{!294}
 // CHECK:STDOUT: !298 = !DIFile(filename: "{{.*}}/prelude/types/char.carbon", directory: "")
-// CHECK:STDOUT: !299 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Char.Core:As.5c1e9de841a51bac.Core.dd2318aae80573c8", scope: null, file: !298, line: 42, type: !51, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !306)
+// CHECK:STDOUT: !299 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Char.Core:As.ead284129870d24b.Core.5dbea0561f533550", scope: null, file: !298, line: 42, type: !51, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !306)
 // CHECK:STDOUT: !300 = !DILocalVariable(arg: 1, scope: !299, type: !6)
 // CHECK:STDOUT: !305 = !DILocation(line: 43, column: 5, scope: !299)
 // CHECK:STDOUT: !306 = !{!300}
@@ -794,7 +794,7 @@ fn AddSubUInt32(c: char, i: u32) {
 // CHECK:STDOUT: !308 = !DILocalVariable(arg: 1, scope: !307, type: !7)
 // CHECK:STDOUT: !310 = !DILocation(line: 19, column: 1, scope: !307)
 // CHECK:STDOUT: !311 = !{!308}
-// CHECK:STDOUT: !312 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Char.Core:As.5c1e9de841a51bac.Core.22aba28a5ad96586", scope: null, file: !298, line: 42, type: !57, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !319)
+// CHECK:STDOUT: !312 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Char.Core:As.ead284129870d24b.Core.b0af5922ca78de49", scope: null, file: !298, line: 42, type: !57, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !319)
 // CHECK:STDOUT: !313 = !DILocalVariable(arg: 1, scope: !312, type: !6)
 // CHECK:STDOUT: !318 = !DILocation(line: 43, column: 5, scope: !312)
 // CHECK:STDOUT: !319 = !{!313}
@@ -802,11 +802,11 @@ fn AddSubUInt32(c: char, i: u32) {
 // CHECK:STDOUT: !321 = !DILocalVariable(arg: 1, scope: !320, type: !8)
 // CHECK:STDOUT: !323 = !DILocation(line: 19, column: 1, scope: !320)
 // CHECK:STDOUT: !324 = !{!321}
-// CHECK:STDOUT: !325 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Char.Core:As.5c1e9de841a51bac.Core.47575b576afa6faa", scope: null, file: !298, line: 42, type: !63, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !332)
+// CHECK:STDOUT: !325 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Char.Core:As.ead284129870d24b.Core.c7e6c737851e6703", scope: null, file: !298, line: 42, type: !63, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !332)
 // CHECK:STDOUT: !326 = !DILocalVariable(arg: 1, scope: !325, type: !6)
 // CHECK:STDOUT: !331 = !DILocation(line: 43, column: 5, scope: !325)
 // CHECK:STDOUT: !332 = !{!326}
-// CHECK:STDOUT: !338 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Char.Core:As.5c1e9de841a51bac.Core.bf4ac316b9dab9c0", scope: null, file: !298, line: 42, type: !69, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !345)
+// CHECK:STDOUT: !338 = distinct !DISubprogram(name: "Convert", linkageName: "_CConvert.Char.Core:As.ead284129870d24b.Core.83dbaab39219e6d8", scope: null, file: !298, line: 42, type: !69, spFlags: DISPFlagDefinition, unit: !5, retainedNodes: !345)
 // CHECK:STDOUT: !339 = !DILocalVariable(arg: 1, scope: !338, type: !6)
 // CHECK:STDOUT: !344 = !DILocation(line: 43, column: 5, scope: !338)
 // CHECK:STDOUT: !345 = !{!339}
