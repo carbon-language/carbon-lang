@@ -49,3 +49,8 @@ fn Foo() {
   }
 }
 ```
+
+> **TODO:** Document the `assert (c);`, `debug assert (c);`, and
+> `unsafe assume (c);` contract statements from
+> [contracts](/docs/design/contracts.md#statements), as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).

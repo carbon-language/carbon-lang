@@ -116,6 +116,12 @@ The following words are interpreted as keywords:
 -   `while`
 -   `_`
 
+> **TODO:** Add `assert`, `assume`, `debug`, `pre`, and `post` to the keyword
+> list and sync `utils/tree_sitter/grammar.js` as well as the highlight and
+> editor files listed in this document
+> ([contracts](/docs/design/contracts.md#keywords)), as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 ### Type literals
 
 A word starting with `i`, `u`, or `f`, followed by a decimal integer, is a

@@ -1147,6 +1147,14 @@ class List {
 }
 ```
 
+> **TODO:** Document that member contract clauses (including bodiless
+> declarations) are deferred and type-checked in declaration order alongside
+> inline bodies after the outermost enclosing class completes, while parameter
+> and return types still resolve top-down
+> ([contracts](/docs/design/contracts.md#lifetimes-checking-order-and-recursion)),
+> as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 An out-of-line function definition's parameters, return type, and body are
 evaluated as if in-scope. For example:
 
@@ -1378,6 +1386,12 @@ after the `extend base` declaration when present in a class definition. This
 simplifies the compiler, and follows the
 [information accumulation principle](/docs/project/principles/information_accumulation.md).
 
+> **TODO:** Document that a derived `abstract` redeclaration of an inherited
+> virtual function must not state contract clauses
+> ([contracts](/docs/design/contracts.md#virtual-functions-and-overrides)), as
+> adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 It is an error for a class with a custom value representation to declare or
 implement a virtual function that passes `self` by value.
 
@@ -1422,6 +1436,14 @@ not useful.
 
 This matches the approach used for
 [`impl` members that implement `interface` members](/docs/design/generics/details.md#impl-members-vs-interface-members).
+
+> **TODO:** Document virtual contract clause inheritance, thunk evaluation,
+> inner-first postcondition order, safe overrides of `unsafe` virtuals without
+> stated, inherited, or thunked interface `assume post`, and the ban on added
+> `assume` clauses on overrides
+> ([contracts](/docs/design/contracts.md#virtual-functions-and-overrides)), as
+> adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
 
 > **Future work:** It might be useful to allow a declaration to both implement
 > an existing virtual function and introduce a new one. This would allow

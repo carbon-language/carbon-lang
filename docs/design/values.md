@@ -203,6 +203,13 @@ _destructible_ if its type implements `Core.Destroy`. Note that this implies
 that all of its subobjects are also destructible, or for a base class `Base`,
 that `partial Base` is destructible.
 
+> **TODO:** Note that `Core.Destroy` implementations cannot carry `assume pre`
+> or `assume post`, and manual implementations with contract clauses remain
+> non-trivial under `Core.TrivialDestroy`
+> ([contracts](/docs/design/contracts.md#interfaces-and-their-implementations)),
+> as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 ```carbon
 interface Destroy {
   require impls SubobjectDestroy;
@@ -591,6 +598,14 @@ signature of the function changes the expression category required for arguments
 in the caller. These arguments are required to be _ephemeral entire reference
 expressions_, potentially being converted into such an expression if necessary,
 whose storage will be dedicated-to and owned-by the function parameter.
+
+> **TODO:** Document that bindings inside a consuming (`var`) parameter pattern
+> are `const` non-entire durable reference expressions in `pre` clauses and must
+> not be named in `post` clauses because owned `var` parameters are destroyed
+> before postconditions run
+> ([contracts](/docs/design/contracts.md#results-and-parameter-bindings-in-postconditions)),
+> as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
 
 This pattern serves the same purpose as C++'s pass-by-value when used with types
 that have non-trivial resources attached to pass ownership into the function and
@@ -1610,6 +1625,15 @@ avoid inadvertent loss of `const`-qualification.
 
 The syntax details of `const` are also covered in the
 [type operators](/docs/design/expressions/type_operators.md) documentation.
+
+> **TODO:** Document that outside durable reference bindings (and `ref` parts of
+> `return` in `post`) are treated as `const` non-entire durable reference
+> expressions inside contract conditions (with idempotent `const` qualification
+> and no warning), while value parameters, non-`ref` `let` bindings, and
+> non-`ref` returns remain value expressions
+> ([contracts](/docs/design/contracts.md#read-only-references-and-safety-modes)),
+> as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
 
 ## Lifetime overloading
 

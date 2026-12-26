@@ -74,6 +74,14 @@ functions).
 The syntax for parameters, captures, and returns is the same for functions and
 lambdas.
 
+> **TODO:** Update this section for `pre` contract clauses before the return
+> clause (`-> ...`) and `post` contract clauses nested after `->` (or before
+> `=>`, `{`, `;`, or `= "..."` when `->` is omitted) on named functions,
+> lambdas, positional-parameter functions, and built-in `= "..."` declarations
+> ([contracts](/docs/design/contracts.md#function-and-lambda-clauses)), as
+> adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 ### Implicit parameters
 
 The optional _implicit-parameters_ part of a function declaration consists of
@@ -187,6 +195,16 @@ The return type of a function or lambda can be specified using a return clause
 > **TODO:** Update this section to cover extended return types, as discussed
 > [here](values.md#function-calls-and-returns).
 
+> **TODO:** Document that `post` clauses on deduced-return functions (`-> auto`,
+> `-> val auto`, `-> ref auto`, `-> var auto`, or `=>`) type-check `return`
+> after body deduction using the deduced type `T` and the return clause's fixed
+> category (`const T` non-entire durable reference for `-> ref auto`; value
+> expression otherwise), while omitting both `->` and `=>` rejects `return` in
+> `post` (an explicit `-> ()` is allowed)
+> ([contracts](/docs/design/contracts.md#results-and-parameter-bindings-in-postconditions)),
+> as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 #### Unused parameters
 
 When a parameter introduced in a function definition is not used in the function
@@ -221,6 +239,12 @@ fn Sum(x: List(i32), unused size: i32) -> i32 { ... }
 declarations. The names of parameters must match between redeclarations, but the
 presence of the `unused` marker does not need to match, see
 [redeclaration matching](#redeclaration-matching).
+
+> **TODO:** Document that naming a parameter in a function's own contract
+> clause counts as a use of that parameter in every build mode, while inherited
+> interface or virtual clauses do not count as uses
+> ([contracts](/docs/design/contracts.md#conditions)), as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
 
 ### `return` statements
 
@@ -292,6 +316,12 @@ fn Foo(x: i32) -> i32 {
 
 Positional parameters can only be used with function definitions, not forward
 declarations.
+
+> **TODO:** Document that positional-parameter functions and lambdas accept
+> `pre` and `post` contract clauses, with positional parameters in clauses
+> counting toward minimum arity in every build mode
+> ([contracts](/docs/design/contracts.md#conditions)), as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
 
 ## Captures
 
@@ -407,6 +437,11 @@ fn Foo2() {
   thread.Join();
 }
 ```
+
+> **TODO:** Document that naming an enclosing local in a contract clause under a
+> default capture mode captures it in every build mode
+> ([contracts](/docs/design/contracts.md#conditions)), as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
 
 ### Function fields
 
@@ -628,6 +663,13 @@ Declaration modifiers (such as access control keywords or `virtual`) appear
 before the `fn` keyword, so they are not involved in checking whether the two
 signatures differ.
 
+> **TODO:** Document that owning redeclarations repeat contract clauses token
+> for token and functions with contract clauses cannot be declared `extern` or
+> redeclared with `extern library`
+> ([contracts](/docs/design/contracts.md#declarations-and-redeclarations)), as
+> adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 ## Function types and values
 
 A function declaration in Carbon introduces a new, unique, stateless type,
@@ -836,6 +878,13 @@ fn Run() {
 > **Future work:** The `Call` interface currently only supports value parameters
 > and initializing returns. It is future work to remove this restriction.
 
+> **TODO:** Document that safe contracted functions implement `Call` and run
+> their contract clauses on indirect calls, while functions with `assume`
+> clauses must be declared `unsafe fn`
+> ([callable interfaces and unsafe functions](/docs/design/contracts.md#callable-interfaces-and-unsafe-functions)),
+> as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 ### Overloaded call operator
 
 The `Call` interface can be implemented to overload the meaning of the function
@@ -880,6 +929,8 @@ Other designs build upon basic function syntax to add advanced features:
     deduced parameters and compile-time parameters.
 -   [Member functions](classes.md#member-functions) adds support for methods and
     non-instance member functions.
+-   [Contracts](contracts.md) adds preconditions and postconditions to functions
+    and lambdas.
 
 ## Alternatives considered
 
