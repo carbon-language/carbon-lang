@@ -261,7 +261,17 @@ static void BM_MapContainsHit(benchmark::State& state) {
         // We use the lookup success to step through keys, establishing a
         // dependency between each lookup. This doesn't fully allow us to
         // measure latency rather than throughput, as noted above.
-        i += static_cast<ssize_t>(result);
+        //
+        // Keep the compiler from folding constant boolean results from
+        // individual return paths of the inlined operation into `i += step`.
+        // Without this barrier, the compiler can tail-duplicate the loop latch
+        // directly into a fast exit path of the hashtable lookup -- an
+        // unrealistic code shape that makes benchmark timings overly sensitive
+        // to unrelated CFG changes inside the table. Widening to `ssize_t`
+        // before the barrier avoids an extra zero-extension after it.
+        auto step = static_cast<ssize_t>(result);
+        Testing::DoNotOptimize(step);
+        i += step;
       }
     }
   });
@@ -292,7 +302,10 @@ static void BM_MapContainsMiss(benchmark::State& state) {
 
         bool result = m.BenchContains(lookup_keys[i]);
         CARBON_DCHECK(!result);
-        i += static_cast<ssize_t>(!result);
+        // See `BM_MapContainsHit` for why we block optimizing `step`.
+        auto step = static_cast<ssize_t>(!result);
+        Testing::DoNotOptimize(step);
+        i += step;
       }
     }
   });
@@ -348,7 +361,10 @@ static void BM_MapLookupHit(benchmark::State& state) {
 
         bool result = m.BenchLookup(lookup_keys[i]);
         CARBON_DCHECK(result);
-        i += static_cast<ssize_t>(result);
+        // See `BM_MapContainsHit` for why we block optimizing `step`.
+        auto step = static_cast<ssize_t>(result);
+        Testing::DoNotOptimize(step);
+        i += step;
       }
     }
   });
