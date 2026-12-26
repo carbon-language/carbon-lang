@@ -5,6 +5,10 @@
 #ifndef CARBON_TOOLCHAIN_PARSE_NODE_IDS_H_
 #define CARBON_TOOLCHAIN_PARSE_NODE_IDS_H_
 
+#include <algorithm>
+#include <array>
+#include <type_traits>
+
 #include "toolchain/base/index_base.h"
 #include "toolchain/lex/token_index.h"
 #include "toolchain/parse/node_category.h"
@@ -128,23 +132,105 @@ template <typename T>
 concept IsTypedNode = requires {
   { T::Kind } -> IsNodeKind;
 };
+
+template <typename T>
+inline constexpr bool IsNodeIdForKind = false;
+template <const NodeKind& K>
+inline constexpr bool IsNodeIdForKind<NodeIdForKind<K>> = true;
+
+template <typename T>
+inline constexpr bool IsNodeIdInCategory = false;
+template <NodeCategory::RawEnumType Category>
+inline constexpr bool IsNodeIdInCategory<NodeIdInCategory<Category>> = true;
+
+// Specialized below, after `NodeIdOneOf` is defined.
+template <typename T>
+inline constexpr bool IsNodeIdOneOf = false;
 }  // namespace Internal
 
-// NodeId with kind that matches one of the `T::Kind`s.
+// The node kinds that `T` can refer to, as a static array of
+// `NodeKind::RawEnumType`. `T` can be a typed node, `NodeIdForKind`,
+// `NodeIdInCategory`, or `NodeIdOneOf`.
+//
+// For a `NodeIdInCategory`, this depends on the typed node definitions, so it
+// can only be used after typed_nodes.h is included.
+template <typename T>
+inline constexpr auto NodeIdKinds =
+    std::array<NodeKind::RawEnumType, 1>{T::Kind};
+
+namespace Internal {
+// Returns whether the typed node for `IdT` has a category that overlaps with
+// `Category`. `IdT` is a template parameter so that the `NodeForId` lookup is
+// deferred until this is instantiated, which must be after the typed nodes are
+// defined.
+template <NodeCategory::RawEnumType Category, typename IdT>
+constexpr auto IsInCategory() -> bool {
+  constexpr bool HasTypedNode = requires { sizeof(NodeForId<IdT>); };
+  static_assert(HasTypedNode,
+                "The node kinds in a category are only available after "
+                "including typed_nodes.h");
+  // Avoid a second, less clear error after the `static_assert`.
+  if constexpr (HasTypedNode) {
+    return NodeForId<IdT>::TypedNode::Kind.category().HasAnyOf(Category);
+  } else {
+    return false;
+  }
+}
+
+// Returns the node kinds whose category overlaps with `Category`.
+template <NodeCategory::RawEnumType Category>
+constexpr auto NodeKindsInCategory() {
+  // Compute the size of the result array.
+  constexpr int Count =
+#define CARBON_PARSE_NODE_KIND(Name) IsInCategory<Category, Name##Id>() +
+#include "toolchain/parse/node_kind.def"
+      0;
+  std::array<NodeKind::RawEnumType, Count> kinds = {};
+  auto* out = kinds.data();
+#define CARBON_PARSE_NODE_KIND(Name)        \
+  if (IsInCategory<Category, Name##Id>()) { \
+    *out++ = NodeKind::Name;                \
+  }
+#include "toolchain/parse/node_kind.def"
+  return kinds;
+}
+}  // namespace Internal
+
+template <NodeCategory::RawEnumType Category>
+inline constexpr auto NodeIdKinds<NodeIdInCategory<Category>> =
+    Internal::NodeKindsInCategory<Category>();
+
+namespace Internal {
+// Concatenates `NodeIdKinds` of each `T`.
 template <typename... T>
-  requires(sizeof...(T) >= 2 && (Internal::IsTypedNode<T> && ...))
+constexpr auto ConcatNodeIdKinds() {
+  std::array<NodeKind::RawEnumType, (NodeIdKinds<T>.size() + ...)> kinds = {};
+  auto* out = kinds.data();
+  ((out = std::copy(NodeIdKinds<T>.begin(), NodeIdKinds<T>.end(), out)), ...);
+  return kinds;
+}
+}  // namespace Internal
+
+// NodeId with kind that matches one of the `T::Kind`s. Each `T` may also be a
+// `NodeIdInCategory` or another `NodeIdOneOf`, in which case all of its kinds
+// are matched.
+template <typename... T>
+  requires(sizeof...(T) >= 2 &&
+           ((Internal::IsTypedNode<T> || Internal::IsNodeIdInCategory<T> ||
+             Internal::IsNodeIdOneOf<T>) &&
+            ...))
 struct NodeIdOneOf : public NodeId {
  private:
-  // True if `OtherT` is one of `T`.
-  template <typename OtherT>
-  static constexpr bool Contains = (std::is_same<OtherT, T>{} || ...);
+  // True if `kind` is one of `NodeIdKinds<NodeIdOneOf>`.
+  static constexpr auto Contains(NodeKind::RawEnumType kind) -> bool {
+    const auto& kinds = NodeIdKinds<NodeIdOneOf>;
+    return std::find(kinds.begin(), kinds.end(), kind) != kinds.end();
+  }
 
-  // True if `NodeIdOneOf<SubsetT...>` is a subset of this `NodeIdOneOf`.
-  template <typename Unused>
-  static constexpr bool IsSubset = false;
-  template <typename... SubsetT>
-  static constexpr bool IsSubset<NodeIdOneOf<SubsetT...>> =
-      (Contains<SubsetT> && ...);
+  // True if every kind `OtherT` can refer to is one of this type's kinds.
+  template <typename OtherT>
+  static constexpr bool IsSubset = std::all_of(
+      NodeIdKinds<OtherT>.begin(), NodeIdKinds<OtherT>.end(), Contains);
 
   // Private to prevent accidental explicit construction from an untyped
   // NodeId.
@@ -157,17 +243,25 @@ struct NodeIdOneOf : public NodeId {
     return NodeIdOneOf(node_id);
   }
 
-  template <const NodeKind& Kind>
-    requires(Contains<NodeIdForKind<Kind>>)
-  explicit(false) NodeIdOneOf(NodeIdForKind<Kind> node_id) : NodeId(node_id) {}
-
-  template <typename OtherNodeIdOneOf>
-    requires(IsSubset<OtherNodeIdOneOf>)
-  explicit(false) NodeIdOneOf(OtherNodeIdOneOf node_id) : NodeId(node_id) {}
+  // Supports conversion from a `NodeIdForKind`, `NodeIdInCategory`, or
+  // `NodeIdOneOf` that can only refer to kinds this can refer to.
+  template <typename OtherT>
+    requires((Internal::IsNodeIdForKind<OtherT> ||
+              Internal::IsNodeIdInCategory<OtherT> ||
+              Internal::IsNodeIdOneOf<OtherT>) &&
+             IsSubset<OtherT>)
+  explicit(false) NodeIdOneOf(OtherT node_id) : NodeId(node_id) {}
 
   explicit(false) constexpr NodeIdOneOf(NoneNodeId /*none*/)
       : NodeId(NoneIndex) {}
 };
+
+template <typename... T>
+inline constexpr bool Internal::IsNodeIdOneOf<NodeIdOneOf<T...>> = true;
+
+template <typename... T>
+inline constexpr auto NodeIdKinds<NodeIdOneOf<T...>> =
+    Internal::ConcatNodeIdKinds<T...>();
 
 using AnyClassDeclId =
     NodeIdOneOf<ClassDeclId, ClassDefinitionStartId,

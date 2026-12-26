@@ -11,6 +11,7 @@
 
 #include "common/check.h"
 #include "common/error.h"
+#include "common/find.h"
 #include "common/ostream.h"
 #include "llvm/ADT/SmallVector.h"
 #include "llvm/ADT/iterator.h"
@@ -367,7 +368,7 @@ struct Tree::ConvertTo<NodeIdInCategory<C>> {
 template <typename... T>
 struct Tree::ConvertTo<NodeIdOneOf<T...>> {
   static auto AllowedFor(NodeKind kind) -> bool {
-    return ((kind == T::Kind) || ...);
+    return Contains(NodeIdKinds<NodeIdOneOf<T...>>, kind);
   }
 };
 
