@@ -259,6 +259,14 @@ whose values are [facets](terminology.md#facet). Every type implementing the
 interface has a corresponding facet value. So if the type `Point` implements
 interface `Vector`, the facet value `Point as Vector` has type `Vector`.
 
+> **TODO:** Document that contract clauses on `interface` member functions
+> (including bodiless declarations) are deferred in declaration order alongside
+> inline bodies after the outermost enclosing class, interface, or `impl`
+> completes
+> ([contracts](/docs/design/contracts.md#lifetimes-checking-order-and-recursion)),
+> as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 ## Implementing interfaces
 
 Carbon interfaces are ["nominal"](terminology.md#nominal-interfaces), which
@@ -5621,6 +5629,13 @@ these rules:
     declaration. This matches the
     [information accumulation principle](/docs/project/principles/information_accumulation.md).
 
+> **TODO:** Note that contract clauses on `impl` member functions (including
+> bodiless declarations) are deferred in declaration order alongside inline
+> bodies after the outermost enclosing class, interface, or `impl` completes
+> ([contracts](/docs/design/contracts.md#lifetimes-checking-order-and-recursion)),
+> as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 For `impl` members defined out-of-line, parentheses are added around the
 corresponding portion of the scope.
 For example:
@@ -5762,6 +5777,15 @@ Otherwise, a synthetic function called a _thunk_ is generated:
 > References:
 >
 > -   ["`impl` members vs `interface` members" in proposal #3763](/proposals/p003763-matching-redeclarations.md#impl-members-vs-interface-members)
+
+> **TODO:** Document contract clause inheritance, `extend [final] impl as I`
+> clause copying, inner-first postcondition order, thunk evaluation (including
+> safe function reuse such as `alias` or `let` and safe functions implementing
+> contracted `unsafe` interface functions), and the ban on added unchecked
+> preconditions outside directly used `Core.UnsafeCall.Op` and `Core.UnsafeAs`
+> ([contracts](/docs/design/contracts.md#interfaces-and-their-implementations)),
+> as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
 
 ### Declaration examples
 
@@ -5971,6 +5995,12 @@ associated function or method or a value for an associated constant. If these
 definitions may be overridden in implementations, they are called "defaults" and
 prefixed with the `default` keyword. Otherwise they are called "final members"
 and prefixed with the `final` keyword.
+
+> **TODO:** Document contract clause inheritance and evaluation for `default`
+> and `final` interface members
+> ([contracts](/docs/design/contracts.md#interfaces-and-their-implementations)),
+> as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
 
 ### Interface defaults
 

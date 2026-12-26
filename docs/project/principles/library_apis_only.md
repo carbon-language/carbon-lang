@@ -95,6 +95,13 @@ usable as a pattern syntax. The logic for performing those operations is
 arguably part of those types' public API, but will not be part of those types'
 class definitions.
 
+Contract statements (`assert`, `debug assert`, and `unsafe assume`) are built-in
+keyword statements rather than library functions, because `debug assert` and
+`unsafe assume` cannot evaluate their arguments eagerly in all build modes and
+all three statements must obey contract condition rules
+([#8364](https://github.com/carbon-language/carbon-lang/pull/8364)).
+
 ## Alternatives considered
 
 -   [Built-in primitive types](/proposals/p001280-principle-all-apis-are-library-apis.md#built-in-primitive-types)
+-   [Provide library functions instead of keywords](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md#provide-library-functions-instead-of-keywords)
