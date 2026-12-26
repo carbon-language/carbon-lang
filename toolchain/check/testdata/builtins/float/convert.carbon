@@ -9,19 +9,6 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/builtins/float/convert.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/builtins/float/convert.carbon
-// CHECK:STDERR:        ╭─┤ min_prelude/parts/float.carbon:12:9
-// CHECK:STDERR: ->     │   adapt MakeFloat(N);
-// CHECK:STDERR:        ·         ━━━━━━┳━━━━━
-// CHECK:STDERR:        ·               ┗━━┫ error: unsupported floating-point bit width 65
-// CHECK:STDERR:        ·                  ┃        [CompileTimeFloatBitWidth]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ fail_invalid_width.carbon
-// CHECK:STDERR:        │ let unused a: f65 = ConvertTo(65).FromF64(1.0);
-// CHECK:STDERR:        ·               ─┬─
-// CHECK:STDERR:        ·                ╰──┤ in monomorphization of `f65` here [ResolvingSpecificHere]
-// CHECK:STDERR:        ·                ╰────┤ in completion of type `f65` here [InTypeCompletion]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 
 // --- literal.carbon
 
@@ -133,6 +120,19 @@ let b: f64 = Float32ToFloat64(1.0e30);
 //@dump-sem-ir-end
 
 // --- fail_invalid_width.carbon
+// CHECK:STDERR:        ╭─┤ min_prelude/parts/float.carbon:12:9
+// CHECK:STDERR: ->     │   adapt MakeFloat(N);
+// CHECK:STDERR:        ·         ━━━━━━┳━━━━━
+// CHECK:STDERR:        ·               ┗━━┫ error: unsupported floating-point bit width 65
+// CHECK:STDERR:        ·                  ┃        [CompileTimeFloatBitWidth]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_invalid_width.carbon
+// CHECK:STDERR:        │ let unused a: f65 = ConvertTo(65).FromF64(1.0);
+// CHECK:STDERR:        ·               ─┬─
+// CHECK:STDERR:        ·                ╰──┤ in monomorphization of `f65` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                ╰────┤ in completion of type `f65` here [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 
 library "[[@TEST_NAME]]";
 
@@ -742,7 +742,7 @@ let unused a: f65 = ConvertTo(65).FromF64(1.0);
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %f65: type = type_literal constants.%f65 [concrete = constants.%f65]
-// CHECK:STDOUT:   %a: %f65 = wrapper_binding a, @__global_init.%.loc11_46.2 [concrete = <error>]
+// CHECK:STDOUT:   %a: %f65 = wrapper_binding a, @__global_init.%.loc24_46.2 [concrete = <error>]
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.47c = value_binding_pattern a [concrete = constants.%a.patt.257]
 // CHECK:STDOUT:   }
@@ -753,20 +753,20 @@ let unused a: f65 = ConvertTo(65).FromF64(1.0);
 // CHECK:STDOUT:   %ConvertTo.ref: %ConvertTo.type = name_ref ConvertTo, file.%ConvertTo.decl [concrete = constants.%ConvertTo.generic]
 // CHECK:STDOUT:   %int_65: Core.IntLiteral = int_value 65 [concrete = constants.%int_65]
 // CHECK:STDOUT:   %ConvertTo: type = class_type @ConvertTo, @ConvertTo(constants.%int_65) [concrete = constants.%ConvertTo.cbc]
-// CHECK:STDOUT:   %.loc11_34: %ConvertTo.FromF64.type.b0c = specific_constant @ConvertTo.%ConvertTo.FromF64.decl, @ConvertTo(constants.%int_65) [concrete = constants.%ConvertTo.FromF64.38c]
-// CHECK:STDOUT:   %FromF64.ref: %ConvertTo.FromF64.type.b0c = name_ref FromF64, %.loc11_34 [concrete = constants.%ConvertTo.FromF64.38c]
+// CHECK:STDOUT:   %.loc24_34: %ConvertTo.FromF64.type.b0c = specific_constant @ConvertTo.%ConvertTo.FromF64.decl, @ConvertTo(constants.%int_65) [concrete = constants.%ConvertTo.FromF64.38c]
+// CHECK:STDOUT:   %FromF64.ref: %ConvertTo.FromF64.type.b0c = name_ref FromF64, %.loc24_34 [concrete = constants.%ConvertTo.FromF64.38c]
 // CHECK:STDOUT:   %float: Core.FloatLiteral = float_literal_value 10e-1 [concrete = constants.%float.6da]
 // CHECK:STDOUT:   %ConvertTo.FromF64.specific_fn: <specific function> = specific_function %FromF64.ref, @ConvertTo.FromF64(constants.%int_65) [concrete = constants.%ConvertTo.FromF64.specific_fn]
 // CHECK:STDOUT:   %impl.elem0: %.fd4 = impl_witness_access constants.%ImplicitAs.impl_witness.77d, element0 [concrete = constants.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.bbb]
-// CHECK:STDOUT:   %bound_method.loc11_43.1: <bound method> = bound_method %float, %impl.elem0 [concrete = constants.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.bound]
+// CHECK:STDOUT:   %bound_method.loc24_43.1: <bound method> = bound_method %float, %impl.elem0 [concrete = constants.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.bound]
 // CHECK:STDOUT:   %specific_fn: <specific function> = specific_function %impl.elem0, @Core.FloatLiteral.as.ImplicitAs.impl.Convert(constants.%int_64) [concrete = constants.%Core.FloatLiteral.as.ImplicitAs.impl.Convert.specific_fn]
-// CHECK:STDOUT:   %bound_method.loc11_43.2: <bound method> = bound_method %float, %specific_fn [concrete = constants.%bound_method]
-// CHECK:STDOUT:   %Core.FloatLiteral.as.ImplicitAs.impl.Convert.call: init %f64.761 = call %bound_method.loc11_43.2(%float) [concrete = constants.%float.a71]
-// CHECK:STDOUT:   %.loc11_43.1: %f64.761 = value_of_initializer %Core.FloatLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%float.a71]
-// CHECK:STDOUT:   %.loc11_43.2: %f64.761 = converted %float, %.loc11_43.1 [concrete = constants.%float.a71]
-// CHECK:STDOUT:   %ConvertTo.FromF64.call: init %f65 = call %ConvertTo.FromF64.specific_fn(%.loc11_43.2) [concrete = <error>]
-// CHECK:STDOUT:   %.loc11_46.1: %f65 = value_of_initializer %ConvertTo.FromF64.call [concrete = <error>]
-// CHECK:STDOUT:   %.loc11_46.2: %f65 = converted %ConvertTo.FromF64.call, %.loc11_46.1 [concrete = <error>]
+// CHECK:STDOUT:   %bound_method.loc24_43.2: <bound method> = bound_method %float, %specific_fn [concrete = constants.%bound_method]
+// CHECK:STDOUT:   %Core.FloatLiteral.as.ImplicitAs.impl.Convert.call: init %f64.761 = call %bound_method.loc24_43.2(%float) [concrete = constants.%float.a71]
+// CHECK:STDOUT:   %.loc24_43.1: %f64.761 = value_of_initializer %Core.FloatLiteral.as.ImplicitAs.impl.Convert.call [concrete = constants.%float.a71]
+// CHECK:STDOUT:   %.loc24_43.2: %f64.761 = converted %float, %.loc24_43.1 [concrete = constants.%float.a71]
+// CHECK:STDOUT:   %ConvertTo.FromF64.call: init %f65 = call %ConvertTo.FromF64.specific_fn(%.loc24_43.2) [concrete = <error>]
+// CHECK:STDOUT:   %.loc24_46.1: %f65 = value_of_initializer %ConvertTo.FromF64.call [concrete = <error>]
+// CHECK:STDOUT:   %.loc24_46.2: %f65 = converted %ConvertTo.FromF64.call, %.loc24_46.1 [concrete = <error>]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
