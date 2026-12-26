@@ -618,8 +618,12 @@ selected.
 
 ### String types
 
-> **Note:** This is provisional, no design for string types has been through the
+> **Note:** This is provisional; detailed string APIs have not been through the
 > proposal process yet.
+>
+> **TODO:** Update this section (and `String` examples across this document) for
+> `str` (`Core.Str`) and `strbuf` (`Core.StrBuf`) adopted in
+> [proposal #8336: `Core` library keyword aliases](/proposals/p008336-core-library-keyword-aliases.md).
 
 There are two string types:
 
@@ -638,6 +642,8 @@ There is an [implicit conversion](expressions/implicit_conversions.md) from
 >     [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/pull/820)
 > -   Proposal
 >     [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/pull/861)
+> -   Proposal
+>     [#8336: `Core` library keyword aliases](/proposals/p008336-core-library-keyword-aliases.md)
 
 #### String literals
 
@@ -909,6 +915,8 @@ Core.Print(a[0]);
 >     [#5969: Core type names and keywords for string types](https://github.com/carbon-language/carbon-lang/issues/5969)
 > -   Proposal
 >     [#4682: The Core.Array type for direct-storage immutably-sized buffers](/proposals/p004682-the-core-array-type-for-direct-storage-immutably-sized-buffers.md)
+> -   Proposal
+>     [#8336: `Core` library keyword aliases](/proposals/p008336-core-library-keyword-aliases.md)
 
 ### Slices
 
@@ -3688,10 +3696,16 @@ implementations. In the other direction, Carbon containers will satisfy C++
 container requirements, so templated C++ code can operate directly on Carbon
 containers as well.
 
+> **TODO:** Document `box` (`Core.Box`) and its correspondence to
+> `std::unique_ptr` from
+> [proposal #8336: `Core` library keyword aliases](/proposals/p008336-core-library-keyword-aliases.md).
+>
 > References:
 >
 > -   Proposal
 >     [#6177: C++ Interop: Mapping `std::string_view` to `Core.Str`](https://github.com/carbon-language/carbon-lang/pull/6177)
+> -   Proposal
+>     [#8336: `Core` library keyword aliases](/proposals/p008336-core-library-keyword-aliases.md)
 
 ### Inheritance
 

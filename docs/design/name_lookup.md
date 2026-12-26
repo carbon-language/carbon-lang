@@ -92,3 +92,5 @@ This is aligned with the
     [#2550: Simplified package declaration for the `Main` package](https://github.com/carbon-language/carbon-lang/pull/2550)
 -   Proposal
     [#3763: Matching redeclarations](https://github.com/carbon-language/carbon-lang/pull/3763)
+-   Proposal
+    [#8336: `Core` library keyword aliases](/proposals/p008336-core-library-keyword-aliases.md)
