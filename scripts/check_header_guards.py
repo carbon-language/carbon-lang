@@ -48,7 +48,9 @@ def maybe_replace(
     """Replaces a header guard in the file if needed."""
     if guard != old_guard.guard:
         line = lines[old_guard.line].rstrip("\n")
-        print(f"- Replacing line {old_guard.line}: `{line}`", file=sys.stderr)
+        print(
+            f"- Replacing line {old_guard.line + 1}: `{line}`", file=sys.stderr
+        )
         lines[old_guard.line] = f"{guard_prefix} {guard}\n"
 
 
@@ -87,8 +89,9 @@ def check_path(path: Path) -> bool:
 
     if endif.line != len(lines) - 1:
         print(
-            f"Misordered header guard in {path}: #endif on line {endif.line}, "
-            f"should be on last line ({len(lines) - 1}).",
+            f"Misordered header guard in {path}: "
+            f"#endif on line {endif.line + 1}, "
+            f"should be on last line ({len(lines)}).",
             file=sys.stderr,
         )
         return True
