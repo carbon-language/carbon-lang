@@ -175,6 +175,17 @@ The expression `x as U` is rewritten to `x.(As(U).Convert)()`.
 **Note:** This rewrite causes the expression `U` to be implicitly converted to
 type `type`. The program is invalid if this conversion is not possible.
 
+> **TODO:** Document `Core.UnsafeAs(Dest: type)` with its conversion method as
+> `unsafe fn` (`unsafe fn Convert`, or `unsafe fn Op` if renamed with pending
+> proposal
+> [#7640](https://github.com/carbon-language/carbon-lang/pull/7640)), its
+> `final` blanket `impl` from `As`, non-`final` `unsafe fn` implementations for
+> unsafe `Core` conversions (including pointer and float-to-integer
+> conversions), and rewriting non-built-in `x unsafe as T` conversions to an
+> `unsafe`-marked call when no built-in unsafe conversion applies
+> ([unsafe conversions](/docs/design/functions.md#interfaces-virtual-functions-and-unsafe-conversions)),
+> as adopted in [#8363](/proposals/p008363-unsafe-functions.md).
+
 ## Alternatives considered
 
 -   [Allow `as` to perform some unsafe conversions](/proposals/p000845-as-expressions.md#allow-as-to-perform-some-unsafe-conversions)

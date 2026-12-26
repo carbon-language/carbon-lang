@@ -44,6 +44,13 @@ anchor of syntactic similarity between the languages.
 These operators have high precedence. Only [member access](member_access.md)
 expressions can be used as an unparenthesized operand to them.
 
+> **TODO:** Update precedence to note that primary prefix `unsafe` calls and
+> `.unsafe` / `->unsafe` suffix member calls bind tighter than `*` and `&`,
+> allowing `*buf.unsafe GetPtr()`, `&buf.unsafe UncheckedRef(i)`,
+> `*unsafe GetPtr()`, and `&unsafe UncheckedRef(i)` without parentheses
+> ([calling unsafe functions](/docs/design/functions.md#calling-unsafe-functions)),
+> as adopted in [#8363](/proposals/p008363-unsafe-functions.md).
+
 The two prefix operators `&` and `*` are generally above the other unary and
 binary operators and can appear inside them as unparenthesized operands. For the
 full details, see the [precedence graph](README.md#precedence).
