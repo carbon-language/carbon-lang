@@ -812,6 +812,57 @@ TYPED_TEST(MapCollisionTest, Basic) {
       m, MakeKeyValues([](int k) { return k * 100 + 2; }, llvm::seq(1, 256)));
 }
 
+// Exercises doubling growth across both small (< 64) and chunked (>= 64) sizes
+// with non-trivially relocatable move-only entries, tombstones still present at
+// growth time, probed keys, and relocation to both low and high halves.
+template <uint64_t FixedVal>
+auto CheckMoveOnlyGrowthWithTombstonesAndProbing() -> void {
+  using MapT = Map<MoveOnlyTestData, MoveOnlyTestData, 16,
+                   FixedHashKeyContext<7, /*FixIndexBits*/ true,
+                                       /*FixTagBits*/ false, FixedVal>>;
+
+  for (ssize_t size : {16, 32, 64, 128}) {
+    SCOPED_TRACE(llvm::formatv("size={0}, fixed={1:x}", size, FixedVal).str());
+    MapT m;
+    m.GrowToAllocSize(size);
+    // Fill to the growth threshold so multiple groups fill up and later keys
+    // probe past their home group, then erase every fourth key without any
+    // intervening insert so tombstones remain in the table when we double.
+    int count = static_cast<int>(size - size / 8);
+    for (int i : llvm::seq(1, count + 1)) {
+      ASSERT_TRUE(m.Insert(i, i * 10).is_inserted());
+    }
+    for (int i = 2; i <= count; i += 4) {
+      ASSERT_TRUE(m.Erase(i));
+    }
+    if (size > RawHashtable::GroupSize) {
+      EXPECT_GT(m.ComputeMetrics().deleted_count, 0);
+    }
+
+    m.GrowToAllocSize(size * 2);
+    auto metrics = m.ComputeMetrics();
+    EXPECT_EQ(metrics.deleted_count, 0);
+
+    int expected_keys = 0;
+    for (int i : llvm::seq(1, count + 1)) {
+      if (i % 4 == 2) {
+        EXPECT_FALSE(m.Contains(i));
+      } else {
+        auto lookup = m.Lookup(i);
+        ASSERT_TRUE(lookup);
+        EXPECT_EQ(lookup.value().value, i * 10);
+        ++expected_keys;
+      }
+    }
+    EXPECT_EQ(metrics.key_count, expected_keys);
+  }
+}
+
+TEST(MapGrowthTest, MoveOnlyGrowthWithTombstonesAndProbing) {
+  CheckMoveOnlyGrowthWithTombstonesAndProbing<0>();
+  CheckMoveOnlyGrowthWithTombstonesAndProbing<~static_cast<uint64_t>(0)>();
+}
+
 TEST(MapContextTest, Basic) {
   llvm::SmallVector<TestData> keys;
   for (int i : llvm::seq(0, 513)) {

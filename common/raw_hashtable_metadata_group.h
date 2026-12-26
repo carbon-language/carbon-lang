@@ -342,11 +342,24 @@ class MetadataGroup : public Printable<MetadataGroup> {
 
   static constexpr uint8_t PresentMask = 0b1000'0000;
 
-  // Whether to use a SIMD implementation. Even when we *support* a SIMD
-  // implementation, we do not always have to use it in the event that it is
-  // less efficient than the portable version.
+  // Whether to use a SIMD implementation for single-group operations. Even when
+  // we *support* a SIMD implementation, we do not always have to use it in the
+  // event that it is less efficient than the portable version.
   static constexpr bool UseSimd =
 #if CARBON_X86_SIMD_SUPPORT
+      true;
+#else
+      false;
+#endif
+
+  // Whether to use a SIMD implementation for 64-byte bulk growth chunks. Unlike
+  // single-group lookup (where scalar SWAR beats NEON on AArch64 due to
+  // GPR-to-SIMD crossing latency), 64-byte growth chunks amortize the single
+  // vector-to-GPR mask extraction across 64 bytes and benefit from wide vector
+  // loads and stores.
+  static constexpr bool UseSimdGrowth =
+#if CARBON_X86_SIMD_SUPPORT || \
+    (CARBON_NEON_SIMD_SUPPORT && defined(__aarch64__))
       true;
 #else
       false;
@@ -364,16 +377,14 @@ class MetadataGroup : public Printable<MetadataGroup> {
   static_assert(!ByteEncoding || Size == 8,
                 "We can only support byte encoding with a group size of 8.");
 
-  // We need to indicate to users of the metadata group when they can hold a
-  // group value in a "register" (local variable) across clearing of individual
-  // bytes in the group efficiently. If the entire group can fit in an integer
-  // register, this works well and clients of the group should work to use the
-  // already-loaded value when clearing bytes. But when we have a larger group
-  // size, clearing the byte will typically require storing a byte to memory and
-  // re-loading the group. The usage patterns that need to clear bytes can in
-  // those cases avoid clearing a loaded group, and clear the byte directly in
-  // the larger metadata array.
-  static constexpr bool FastByteClear = Size == 8;
+  // Number of metadata bytes processed together during bulk table growth
+  // (one cache line, producing a 64-bit present-slot mask).
+  static constexpr ssize_t GrowthChunkSize = 64;
+  static_assert(GrowthChunkSize == 64 && llvm::isPowerOf2_64(GrowthChunkSize),
+                "GrowthChunkSize must be 64 to match the 64-bit present mask "
+                "and unrolled SIMD chunk implementations.");
+  static_assert(GrowthChunkSize % MaxGroupSize == 0);
+  static_assert(GrowthChunkSize % Size == 0);
 
   // Most and least significant bits set.
   static constexpr uint64_t Msbs = 0x8080'8080'8080'8080ULL;
@@ -429,24 +440,22 @@ class MetadataGroup : public Printable<MetadataGroup> {
   // efficient register-based processing.
   static auto Load(const uint8_t* metadata, ssize_t index) -> MetadataGroup;
 
-  // Store this metadata group into the main metadata array at the provided
-  // `index`. The index must be a multiple of `GroupSize`.
-  auto Store(uint8_t* metadata, ssize_t index) const -> void;
-
-  // Clear a byte of this group's metadata at the provided `byte_index` to the
-  // empty value.
+  // Copies `GrowthChunkSize` metadata bytes from `src` into both `dst_low` and
+  // `dst_high` with `Deleted` bytes cleared to `Empty`, and returns a 64-bit
+  // mask whose bit `i` is set iff `src[i]` is present.
   //
-  // Note that this must only be called when `FastByteClear` is true -- in all
-  // other cases users of this class should arrange to clear individual bytes in
-  // the underlying array rather than using the group API. This is checked by a
-  // static_assert, and the function is templated so that it is not instantiated
-  // in the cases where it would not be valid.
-  template <bool IsCalled = true>
-  auto ClearByte(ssize_t byte_index) -> void;
+  // `src`, `dst_low`, and `dst_high` must not overlap.
+  static auto CopyClearedGrowthChunk(const uint8_t* src, uint8_t* dst_low,
+                                     uint8_t* dst_high) -> uint64_t;
 
-  // Clear all of this group's metadata bytes that indicate a deleted slot to
-  // the empty value.
-  auto ClearDeleted() -> void;
+  // Same as `CopyClearedGrowthChunk` for tables whose metadata array is smaller
+  // than `GrowthChunkSize` (for example, small SSO tables and a 32-slot heap
+  // table grown from a 16-slot SSO table). `size` must be a non-zero multiple
+  // of `Size` and strictly less than `GrowthChunkSize`. Bits at indices
+  // `>= size` in the returned mask are zero.
+  [[clang::noinline, gnu::cold]] static auto CopyClearedSmall(
+      const uint8_t* src, uint8_t* dst_low, uint8_t* dst_high, ssize_t size)
+      -> uint64_t;
 
   // Find all of the bytes of metadata in this group that are present and whose
   // low 7 bits match the provided `tag`. The `tag` byte must have a clear high
@@ -540,9 +549,12 @@ class MetadataGroup : public Printable<MetadataGroup> {
   // baseline functionality.
   static auto PortableLoad(const uint8_t* metadata, ssize_t index)
       -> MetadataGroup;
-  auto PortableStore(uint8_t* metadata, ssize_t index) const -> void;
 
-  auto PortableClearDeleted() -> void;
+  static auto PortableCopyClearedWord(const uint8_t* src, uint8_t* dst_low,
+                                      uint8_t* dst_high) -> uint64_t;
+  static auto PortableCopyClearedGrowthChunk(const uint8_t* src,
+                                             uint8_t* dst_low,
+                                             uint8_t* dst_high) -> uint64_t;
 
   auto PortableMatch(uint8_t tag) const -> PortableMatchRange;
   auto PortableMatchPresent() const -> PortableMatchRange;
@@ -563,9 +575,9 @@ class MetadataGroup : public Printable<MetadataGroup> {
   // These routines don't directly verify their results as we can build simpler
   // debug checks by comparing them against the verified portable results.
   static auto SimdLoad(const uint8_t* metadata, ssize_t index) -> MetadataGroup;
-  auto SimdStore(uint8_t* metadata, ssize_t index) const -> void;
 
-  auto SimdClearDeleted() -> void;
+  static auto SimdCopyClearedGrowthChunk(const uint8_t* src, uint8_t* dst_low,
+                                         uint8_t* dst_high) -> uint64_t;
 
   auto SimdMatch(uint8_t tag) const -> SimdMatchRange;
   auto SimdMatchPresent() const -> SimdMatchPresentRange;
@@ -602,40 +614,27 @@ inline auto MetadataGroup::Load(const uint8_t* metadata, ssize_t index)
   return g;
 }
 
-inline auto MetadataGroup::Store(uint8_t* metadata, ssize_t index) const
-    -> void {
-  if constexpr (!UseSimd) {
-    std::memcpy(metadata + index, &metadata_bytes, Size);
+inline auto MetadataGroup::CopyClearedGrowthChunk(const uint8_t* src,
+                                                  uint8_t* dst_low,
+                                                  uint8_t* dst_high)
+    -> uint64_t {
+  if constexpr (!UseSimdGrowth) {
+    return PortableCopyClearedGrowthChunk(src, dst_low, dst_high);
   } else {
-    SimdStore(metadata, index);
+    uint64_t simd_mask = SimdCopyClearedGrowthChunk(src, dst_low, dst_high);
+    if constexpr (DebugSimd) {
+      uint8_t portable_low[GrowthChunkSize];
+      uint8_t portable_high[GrowthChunkSize];
+      uint64_t portable_mask =
+          PortableCopyClearedGrowthChunk(src, portable_low, portable_high);
+      CARBON_DCHECK(simd_mask == portable_mask,
+                    "SIMD present mask '{0:x}' doesn't match portable '{1:x}'",
+                    simd_mask, portable_mask);
+      CARBON_DCHECK(std::memcmp(dst_low, portable_low, GrowthChunkSize) == 0);
+      CARBON_DCHECK(std::memcmp(dst_high, portable_high, GrowthChunkSize) == 0);
+    }
+    return simd_mask;
   }
-  CARBON_DCHECK(0 == std::memcmp(metadata + index, &metadata_bytes, Size));
-}
-
-template <bool IsCalled>
-inline auto MetadataGroup::ClearByte(ssize_t byte_index) -> void {
-  static_assert(!IsCalled || FastByteClear,
-                "Only use byte clearing when fast!");
-  static_assert(!IsCalled || Size == 8,
-                "The clear implementation assumes an 8-byte group.");
-
-  metadata_ints[0] &= ~(static_cast<uint64_t>(0xff) << (byte_index * 8));
-}
-
-inline auto MetadataGroup::ClearDeleted() -> void {
-  MetadataGroup portable_g = *this;
-  MetadataGroup simd_g = *this;
-  if constexpr (!UseSimd || DebugSimd) {
-    portable_g.PortableClearDeleted();
-  }
-  if constexpr (UseSimd || DebugSimd) {
-    simd_g.SimdClearDeleted();
-    CARBON_DCHECK(
-        simd_g == portable_g,
-        "SIMD cleared group '{0}' doesn't match portable cleared group '{1}'",
-        simd_g, portable_g);
-  }
-  *this = UseSimd ? simd_g : portable_g;
 }
 
 inline auto MetadataGroup::Match(uint8_t tag) const -> MatchRange {
@@ -810,24 +809,50 @@ inline auto MetadataGroup::PortableLoad(const uint8_t* metadata, ssize_t index)
   return g;
 }
 
-inline auto MetadataGroup::PortableStore(uint8_t* metadata, ssize_t index) const
-    -> void {
-  std::memcpy(metadata + index, &metadata_bytes, Size);
+inline auto MetadataGroup::PortableCopyClearedWord(const uint8_t* src,
+                                                   uint8_t* dst_low,
+                                                   uint8_t* dst_high)
+    -> uint64_t {
+  uint64_t word;
+  std::memcpy(&word, src, sizeof(word));
+  // Deleted bytes have only bit 0 set (`0x01`) and empty bytes are `0x00`, so
+  // preserving bit 0 only where bit 7 (the present bit) is set clears deleted
+  // bytes to empty while leaving all present tags intact.
+  uint64_t cleared = word & (~Lsbs | (word >> 7));
+  std::memcpy(dst_low, &cleared, sizeof(cleared));
+  std::memcpy(dst_high, &cleared, sizeof(cleared));
+
+  // Pack the high bit of each byte (bits 7, 15, ..., 63) into bits 0..7.
+  // Multiplying by `sum_{b=0..7} 2^(49 - 7*b)` shifts bit `8*b + 7` to bit
+  // `56 + b`; all lower cross-terms land at distinct bit positions `< 56`, so
+  // no carry can reach bit 56.
+  constexpr uint64_t PackMsbsMultiplier = 0x0002'0408'1020'4081ULL;
+  uint64_t present_byte = ((word & Msbs) * PackMsbsMultiplier) >> 56;
+  CARBON_DCHECK([&] {
+    for (int i = 0; i < 8; ++i) {
+      uint8_t src_byte = src[i];
+      bool is_present = (src_byte & PresentMask) != 0;
+      uint8_t expected = is_present ? src_byte : Empty;
+      CARBON_CHECK(dst_low[i] == expected && dst_high[i] == expected);
+      CARBON_CHECK(((present_byte >> i) & 1) ==
+                   static_cast<uint64_t>(is_present));
+    }
+    return true;
+  }());
+  return present_byte;
 }
 
-inline auto MetadataGroup::PortableClearDeleted() -> void {
-  for (uint64_t& metadata_int : metadata_ints) {
-    // Deleted bytes have only the least significant bits set, so to clear them
-    // we only need to clear the least significant bit. And empty bytes already
-    // have a clear least significant bit, so the only least significant bits we
-    // need to preserve are those of present bytes. The most significant bit of
-    // every present byte is set, so we take the most significant bit of each
-    // byte, shift it into the least significant bit position, and bit-or it
-    // with the compliment of `Lsbs`. This will have ones for every bit but the
-    // least significant bits, and ones for the least significant bits of every
-    // present byte.
-    metadata_int &= (~Lsbs | metadata_int >> 7);
+inline auto MetadataGroup::PortableCopyClearedGrowthChunk(const uint8_t* src,
+                                                          uint8_t* dst_low,
+                                                          uint8_t* dst_high)
+    -> uint64_t {
+  uint64_t present_mask = 0;
+  for (ssize_t offset = 0; offset < GrowthChunkSize; offset += 8) {
+    present_mask |= PortableCopyClearedWord(src + offset, dst_low + offset,
+                                            dst_high + offset)
+                    << offset;
   }
+  return present_mask;
 }
 
 inline auto MetadataGroup::PortableMatch(uint8_t tag) const -> MatchRange {
@@ -1051,34 +1076,84 @@ inline auto MetadataGroup::SimdLoad(const uint8_t* metadata, ssize_t index)
 }
 
 // NOLINTNEXTLINE(readability-non-const-parameter): Mutation is in #if.
-inline auto MetadataGroup::SimdStore(uint8_t* metadata, ssize_t index) const
-    -> void {
-#if CARBON_NEON_SIMD_SUPPORT
-  vst1_u8(metadata + index, metadata_vec);
+inline auto MetadataGroup::SimdCopyClearedGrowthChunk(const uint8_t* src,
+                                                      uint8_t* dst_low,
+                                                      uint8_t* dst_high)
+    -> uint64_t {
+  static_assert(GrowthChunkSize == 64);
+#if CARBON_X86_SIMD_SUPPORT && defined(__AVX2__)
+  __m256i zero = _mm256_setzero_si256();
+  __m256i v0 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(src));
+  __m256i v1 = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(src + 32));
+  uint64_t lo = static_cast<uint32_t>(_mm256_movemask_epi8(v0));
+  uint64_t hi = static_cast<uint32_t>(_mm256_movemask_epi8(v1));
+  __m256i c0 = _mm256_blendv_epi8(zero, v0, v0);
+  __m256i c1 = _mm256_blendv_epi8(zero, v1, v1);
+  _mm256_storeu_si256(reinterpret_cast<__m256i*>(dst_low), c0);
+  _mm256_storeu_si256(reinterpret_cast<__m256i*>(dst_low + 32), c1);
+  _mm256_storeu_si256(reinterpret_cast<__m256i*>(dst_high), c0);
+  _mm256_storeu_si256(reinterpret_cast<__m256i*>(dst_high + 32), c1);
+  return lo | (hi << 32);
 #elif CARBON_X86_SIMD_SUPPORT
-  _mm_store_si128(reinterpret_cast<__m128i*>(metadata + index), metadata_vec);
+  __m128i zero = _mm_setzero_si128();
+  uint64_t present_mask = 0;
+  for (ssize_t offset = 0; offset < GrowthChunkSize; offset += 16) {
+    __m128i v = _mm_loadu_si128(reinterpret_cast<const __m128i*>(src + offset));
+    uint64_t bits = static_cast<uint32_t>(_mm_movemask_epi8(v));
+    present_mask |= bits << offset;
+#if defined(__SSE4_1__)
+    __m128i cleared = _mm_blendv_epi8(zero, v, v);
 #else
-  static_assert(!UseSimd, "Unimplemented SIMD operation");
-  static_cast<void>(metadata);
-  static_cast<void>(index);
+    // A metadata byte is present iff its high bit is set (negative as signed
+    // `int8_t`), so comparing `< 0` builds a byte mask without SSE4.1.
+    __m128i cleared = _mm_and_si128(v, _mm_cmplt_epi8(v, zero));
 #endif
-}
-
-inline auto MetadataGroup::SimdClearDeleted() -> void {
-#if CARBON_NEON_SIMD_SUPPORT
-  // There is no good Neon operation to implement this, so do it using integer
-  // code. This is reasonably fast, but unfortunate because it forces the group
-  // out of a SIMD register and into a general purpose register, which can have
-  // high latency.
-  metadata_ints[0] &= (~Lsbs | metadata_ints[0] >> 7);
-#elif CARBON_X86_SIMD_SUPPORT
-  // For each byte, use `metadata_vec` if the byte's high bit is set (indicating
-  // it is present), otherwise (it is empty or deleted) replace it with zero
-  // (representing empty).
-  metadata_vec =
-      _mm_blendv_epi8(_mm_setzero_si128(), metadata_vec, metadata_vec);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(dst_low + offset), cleared);
+    _mm_storeu_si128(reinterpret_cast<__m128i*>(dst_high + offset), cleared);
+  }
+  return present_mask;
+#elif CARBON_NEON_SIMD_SUPPORT && defined(__aarch64__)
+  static constexpr uint8_t BitMask[16] = {
+      0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80,
+      0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80,
+  };
+  uint8x16_t bit_mask = vld1q_u8(BitMask);
+  uint8x16_t v0 = vld1q_u8(src);
+  uint8x16_t v1 = vld1q_u8(src + 16);
+  uint8x16_t v2 = vld1q_u8(src + 32);
+  uint8x16_t v3 = vld1q_u8(src + 48);
+  // A metadata byte is present iff its high bit is set (negative as `int8_t`).
+  // `vcltzq_s8` yields `0xFF` for present bytes and `0x00` for empty/deleted
+  // bytes, serving as both the clear mask and the input to bit packing.
+  uint8x16_t m0 = vcltzq_s8(vreinterpretq_s8_u8(v0));
+  uint8x16_t m1 = vcltzq_s8(vreinterpretq_s8_u8(v1));
+  uint8x16_t m2 = vcltzq_s8(vreinterpretq_s8_u8(v2));
+  uint8x16_t m3 = vcltzq_s8(vreinterpretq_s8_u8(v3));
+  uint8x16_t c0 = vandq_u8(v0, m0);
+  uint8x16_t c1 = vandq_u8(v1, m1);
+  uint8x16_t c2 = vandq_u8(v2, m2);
+  uint8x16_t c3 = vandq_u8(v3, m3);
+  vst1q_u8(dst_low, c0);
+  vst1q_u8(dst_low + 16, c1);
+  vst1q_u8(dst_low + 32, c2);
+  vst1q_u8(dst_low + 48, c3);
+  vst1q_u8(dst_high, c0);
+  vst1q_u8(dst_high + 16, c1);
+  vst1q_u8(dst_high + 32, c2);
+  vst1q_u8(dst_high + 48, c3);
+  // Pairwise-add the masked bit weights across 3 levels to pack all 64
+  // present flags into the low 64 bits (8 bytes) of `packed`.
+  uint8x16_t p01 = vpaddq_u8(vandq_u8(m0, bit_mask), vandq_u8(m1, bit_mask));
+  uint8x16_t p23 = vpaddq_u8(vandq_u8(m2, bit_mask), vandq_u8(m3, bit_mask));
+  uint8x16_t p0123 = vpaddq_u8(p01, p23);
+  uint8x16_t packed = vpaddq_u8(p0123, p0123);
+  return vgetq_lane_u64(vreinterpretq_u64_u8(packed), 0);
 #else
-  static_assert(!UseSimd && !DebugSimd, "Unimplemented SIMD operation");
+  static_assert(!UseSimdGrowth, "Unimplemented SIMD operation");
+  static_cast<void>(src);
+  static_cast<void>(dst_low);
+  static_cast<void>(dst_high);
+  return 0;
 #endif
 }
 
