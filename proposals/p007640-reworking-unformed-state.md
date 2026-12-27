@@ -717,10 +717,12 @@ when `T`'s value representation does not preserve all object bits,
 as its value representation instead. Types without an unformed state cannot form
 `Core.MaybeUnformed(T)`; uninitialized storage for arbitrary types (such as in
 containers) is represented using raw storage instead (see
-[alternatives](#defining-coremaybeunformedt-for-all-types)). Compatibility
-between `Core.MaybeUnformed` types (including through parameterized types)
-requires sharing an exact unformed state; see
-[Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed).
+[alternatives](#defining-coremaybeunformedt-for-all-types)). Two
+`Core.MaybeUnformed` types are compatible if and only if their underlying types
+share an exact unformed state (leaving general parameterized-type compatibility
+for classes storing `Core.MaybeUnformed` or associated types to Carbon's
+`CompatibleWith` design; see
+[Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed)).
 
 `Core.MaybeUnformed(T)` exposes only:
 
@@ -2332,10 +2334,10 @@ cannot automatically identify an unused bit pattern for an arbitrary C++ type,
 default synthesis for C++ types never implements `IsUnformed`, and polymorphic
 C++ classes (which have a vtable) do not synthesize an unformed state (matching
 the Carbon vtable restriction). In addition, C++ atomic types (such as
-`std::atomic<T>` and `_Atomic`) and C++ classes with any transitive atomic,
-`const`-qualified, or reference (`T&` or `T&&`) subobject (base class,
-non-static data member, or array element) are excluded from all
-`Core.UnformedInit` synthesis
+`std::atomic<T>`, `std::atomic_flag`, and `_Atomic`) and C++ classes or unions
+with any transitive atomic, `const`-qualified, or reference (`T&` or `T&&`)
+subobject (base class, non-static data member, union alternative, or array
+element) are excluded from all `Core.UnformedInit` synthesis
 (matching Carbon's rule that atomic types must not implement `Core.UnformedInit`
 and Carbon's interop treatment of `const` C++ fields, and avoiding pre-C++20
 `[basic.life]/8` transparent-replacement hazards even when a non-trivial default
