@@ -210,16 +210,6 @@ interface Destroy {
 }
 
 final match_first {
-  impl forall [T: TrivialDestroy] const T as Destroy {
-    fn Op(ref self) = "no_op";
-  }
-
-  impl forall [T: Destroy] const T as Destroy {
-    fn Op(ref self) {
-      (&self unsafe as T*)->(DestroyImpl.Op)();
-    }
-  }
-
   impl forall [T: Destroy] partial T as Destroy {
     alias Op = T.Op;
   }
@@ -878,7 +868,7 @@ to the operation in question. For example:
 ```carbon
 class S {
   fn ValueMemberFunction(self);
-  fn RefMemberFunction(ref self: const Self);
+  fn RefMemberFunction(const ref self);
 }
 
 fn F(s_value: S) {
@@ -980,11 +970,14 @@ expressions and "proper" extended return types, but this is just a technical
 means of avoiding formal ambiguity in the grammar; it has no greater
 significance.
 
--   _category-tag_ ::= `val` | `ref` | `var`
+-   _category-tag_ ::= `val` | (`const`? _place-expr_? `ref`) | `var`
 
 These tags are used to specify "value", "non-entire durable reference", or
 "initializing" expression category (respectively). Note that there is no way to
-express an entire or ephemeral reference category in an extended return type.
+express an entire or ephemeral reference category in an extended return type. A
+`ref` tag can be preceded by `const`, a
+[place-set expression](/docs/design/safety/places.md#prefix-const-and--syntax),
+or both, in that order.
 
 -   _auto-extended-return-type_ ::= _category-tag_? `auto`
 
@@ -1113,11 +1106,15 @@ represents the type of an object type constant.
 
 A _primitive extended type_ currently consists of a type, an expression
 category, an expression phase, and optionally a constant value (which is present
-if and only if the expression phase is not "runtime"). When dealing with
-primitive extended types, which is the common case, we can treat each of those
-properties as independent. For convenience, in this section we will use the
-notation `<T, C, P, V>` to represent a primitive extended type with type `T`,
-category `C`, phase `P` and value `V`, but this is not Carbon syntax.
+if and only if the expression phase is not "runtime"). For `ref` expressions,
+bindings, and returns, the associated
+[place set and `const` qualifier](/docs/design/safety/places.md#prefix-const-and--syntax)
+likewise belong to the extended type rather than the object type. When dealing
+with primitive extended types, which is the common case, we can treat each of
+those properties as independent. For convenience, in this section we will use
+the notation `<T, C, P, V>` to represent a primitive extended type with type
+`T`, category `C`, phase `P` and value `V`, but this is not Carbon syntax. The
+notation omits the place set and `const` qualifier of a `ref` extended type.
 
 Other extended types are called _composite extended types_, and there are two
 kinds:
@@ -1463,7 +1460,10 @@ alternatives considered section of [P2006]:
 
 ### Pointer syntax
 
-The type of a pointer to a type `T` is written with a postfix `*` as in `T*`.
+The type of a pointer to a type `T` is written with a postfix `*` as in `T*`. It
+can be preceded by `const`, a
+[place-set expression](/docs/design/safety/places.md#place-set-argument-syntax),
+or both, as in `const T*`, `^A T*`, and `const ^A T*`.
 Dereferencing a pointer is a [_reference expression_] and is written with a
 prefix `*` as in `*p`:
 
@@ -1560,56 +1560,43 @@ as `(*x).Method()` without separate or different customization.
 
 ## `const`-qualified types
 
-Carbon provides the ability to qualify a type `T` with the keyword `const` to
-get a `const`-qualified type: `const T`. This is exclusively an API-subsetting
-feature in Carbon -- for more fundamentally "immutable" use cases, value
-expressions and bindings should be used instead. Pointers to `const`-qualified
-types in Carbon provide access to an object with an API subset that can help
-model important requirements like ensuring usage is exclusively by way of a
-_thread-safe_ interface subset of an otherwise _thread-compatible_ type.
+Carbon does not have `const`-qualified object types `const T`. Instead, `const`
+is a property of
+[place sets](/docs/design/safety/mutability.md#mutability-on-place-sets).
 
-Note that `const T` is a type qualification and is generally orthogonal to
-expression categories or what form of pattern is used, including for object
-parameters. Notionally, it can occur both with `ref` and value object
-parameters. However, on value patterns, it is redundant as there is no
-meaningful distinction between a value expression of type `T` and type
-`const T`. For example, given a type and methods:
+`const` limits which parts of an object's API can be used through a pointer or
+reference. For more fundamentally "immutable" use cases, value expressions and
+bindings should be used instead. Because `const` is not part of the type of the
+object being referenced, value bindings have no `const` variant, and `const`
+does not affect `impl` lookup for that type. For example, given a type and
+methods:
 
 ```carbon
 class X {
   fn Method(self);
-  fn ConstMethod(self: const Self);
   fn RefMethod(ref self);
-  fn RefConstMethod(ref self: const Self);
+  fn RefConstMethod(const ref self);
 }
 ```
 
 The methods can be called on different kinds of expressions according to the
 following table:
 
-| Expression category: | `let x: X` <br/> (value) | `let x: const X` <br/> (const value) | `var x: X` <br/> (reference) | `var x: const X` <br/> (const reference) |
-| -------------------: | ------------------------ | ------------------------------------ | ---------------------------- | ---------------------------------------- |
-|        `x.Method();` | ✅                       | ✅                                   | ✅                           | ✅                                       |
-|   `x.ConstMethod();` | ✅                       | ✅                                   | ✅                           | ✅                                       |
-|     `x.RefMethod();` | ❌                       | ❌                                   | ✅                           | ❌                                       |
-| `x.RefConstMethod()` | ❌                       | ❌                                   | ✅                           | ✅                                       |
+| Expression category: | `let x: X` <br/> (value) | `var x: X` <br/> (mutable reference) | `const ref x: X` <br/> (`const` reference) |
+| -------------------: | ------------------------ | ------------------------------------ | ------------------------------------------ |
+|        `x.Method();` | ✅                       | ✅                                   | ✅                                         |
+|     `x.RefMethod();` | ❌                       | ✅                                   | ❌                                         |
+| `x.RefConstMethod()` | ❌                       | ✅                                   | ✅                                         |
 
-The `const T` type has the same representation as `T` with the same field names,
-but all of its field types are also `const`-qualified. Other than fields, all
-other members `T` are also members of `const T`, and impl lookup ignores the
-`const` qualification. There is an implicit conversion from `T` to `const T`,
-but not the reverse. Conversion of reference expressions to value expressions is
-defined in terms of `const T` reference expressions to `T` value expressions.
+Accessing a field through a `const` pointer or reference gives a `const`
+reference expression without changing the field's type. A mutable pointer
+`^A T*` converts implicitly to `const ^A T*`, and a `const` reference expression
+converts to a value expression just as a mutable reference expression does.
+Converting `const` back to mutable is rejected in safe code.
 
-It is expected that `const T` will largely occur as part of a
-[pointer](#pointers), as the express purpose is to form reference expressions.
-The precedence rules are even designed for this common case, `const T*` means
-`(const T)*`, or a pointer-to-const. Carbon will support conversions between
-pointers to `const`-qualified types that follow the same rules as used in C++ to
-avoid inadvertent loss of `const`-qualification.
-
-The syntax details of `const` are also covered in the
-[type operators](/docs/design/expressions/type_operators.md) documentation.
+For the syntax and precedence of `const` and place-set prefixes, see
+[place-set argument syntax](/docs/design/safety/places.md#place-set-argument-syntax)
+and [type operators](/docs/design/expressions/type_operators.md).
 
 ## Lifetime overloading
 
@@ -1670,29 +1657,28 @@ keyword. It isn't final at all and likely will need to change to read well.
 
 The provided representation type must be one of the following:
 
--   `const Self` -- this forces the use of a _copy_ of the object.
+-   `Self` -- this forces the use of a _copy_ of the object.
 -   `const ref` -- this forces the use of a [_pointer_](#pointers) to the
     original object, but with the `const` API subset.
--   A custom type that is not `Self`, `const Self`, or a pointer to either.
+-   A custom type that is not `Self` or a pointer to `Self`.
 
-If the representation is `const Self` or `const ref`, then the type fields will
-be accessible as [_value expressions_](#value-expressions) using the normal
-member access syntax for value expressions of a type. These will be implemented
-by either accessing a copy of the object in the non-pointer case or a pointer to
-the original object in the pointer case. A representation of `const Self`
-requires copying to be valid for the type. This provides the builtin
-functionality but allows explicitly controlling which representation should be
-used.
+If the representation is `Self` or `const ref`, then the type fields will be
+accessible as [_value expressions_](#value-expressions) using the normal member
+access syntax for value expressions of a type. These will be implemented by
+either accessing a copy of the object in the non-pointer case or a pointer to
+the original object in the pointer case. A representation of `Self` requires
+copying to be valid for the type. This provides the builtin functionality but
+allows explicitly controlling which representation should be used.
 
 If no customization is provided, the implementation will select one based on a
 set of heuristics. Some examples:
 
 -   Non-copyable types and polymorphic types would use a `const ref`.
 -   Small objects that are trivially copied in a machine register would use
-    `const Self`.
+    `Self`.
 
-When a custom type is provided, it must not be `Self`, `const Self`, or a
-pointer to either. The type provided will be used on function call boundaries
+When a custom type is provided, it must not be `Self` or a pointer to `Self`.
+The type provided will be used on function call boundaries
 and as the implementation representation for value bindings and other value
 expressions referencing an object of the type. A specifier of `value_rep = T;`
 will require that the type containing that specifier satisfies the constraint
@@ -1701,7 +1687,7 @@ will require that the type containing that specifier satisfies the constraint
 ```carbon
 interface ReferenceImplicitAs {
   let T: type;
-  fn Convert(ref self: const Self) -> T;
+  fn Convert(const ref self) -> T;
 }
 ```
 
@@ -1746,7 +1732,7 @@ class String {
   private var capacity: i64;
 
   impl as ReferenceImplicitAs where .T = StringView {
-    fn Op(ref self: const Self) -> StringView {
+    fn Convert(const ref self) -> StringView {
       // Because this is called on the String object prior to it becoming
       // a value, we can access an SSO buffer or other interior pointers
       // of `self`.
@@ -1769,10 +1755,10 @@ class String {
     (self as StringView).ExampleMethod();
   }
 
-  // Note that even though the `Self` type is `const` qualified here, this
-  // cannot be called on a `String` value! That would require us to convert to a
-  // `StringView` that does not track the extra data member.
-  fn Capacity(ref self: const Self) -> i64 {
+  // Note that even though `self` is `const ref` here, this cannot be called on
+  // a `String` value! That would require us to convert to a `StringView` that
+  // does not track the extra data member.
+  fn Capacity(const ref self) -> i64 {
     return self.capacity;
   }
 }
@@ -1821,6 +1807,7 @@ itself.
 -   [Mixed expression categories](/proposals/p005545-expression-form-basics.md#mixed-expression-categories)
 -   [Don't implicitly convert to less-primitive forms](/proposals/p005545-expression-form-basics.md#dont-implicitly-convert-to-less-primitive-forms)
 -   [Use `exprtype` and `expr` keywords](/proposals/p007254-replace-and-with-keywords-and-contextual-defaults.md#use-exprtype-and-expr-keywords)
+-   [Keep `const` on object types](/proposals/p008369-safety-core-places-const-on-place-sets-and-place-set-argument-syntax.md#keep-const-on-object-types)
 
 ## References
 
@@ -1832,6 +1819,8 @@ itself.
 -   [Proposal #5545: Expression form basics][#5545]
 -   [Proposal #7254: Replace `:!` and `:?` with keywords and contextual
     defaults][#7254]
+-   [Proposal #8369: Safety: Core places, const on place sets, and place-set
+    argument syntax][#8369]
 
 [#257]: /proposals/p000257-initialization-of-memory-and-variables.md
 [#339]: /proposals/p000339-var-statement.md
@@ -1840,3 +1829,4 @@ itself.
 [#2006]: /proposals/p002006-values-variables-pointers-and-references.md
 [#5545]: /proposals/p005545-expression-form-basics.md
 [#7254]: /proposals/p007254-replace-and-with-keywords-and-contextual-defaults.md
+[#8369]: /proposals/p008369-safety-core-places-const-on-place-sets-and-place-set-argument-syntax.md

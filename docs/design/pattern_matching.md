@@ -131,8 +131,8 @@ would, in the cases where they overlap.
 
 A name binding pattern is a pattern.
 
--   _binding-pattern_ ::= `ref`? (_identifier_ `:` _expression_ | `self` (`:`
-    _expression_)?)
+-   _binding-pattern_ ::= (`const`? _place-expr_? `ref`)? (_identifier_ `:`
+    _expression_ | `self` (`:` _expression_)?)
 -   _binding-pattern_ ::= (`generic` | `template`)? _identifier_ `:`
     _expression_
 -   _pattern_ ::= _binding-pattern_
@@ -142,7 +142,9 @@ _identifier_, which can be used as an expression. If the binding pattern is
 prefixed with `ref` or enclosed by a `var` pattern, it is a _reference binding
 pattern_, and otherwise it is a _value binding pattern_. A binding pattern
 enclosed by a `var` pattern cannot have a `ref` prefix, because it would be
-redundant.
+redundant. A `ref` prefix can itself be preceded by `const`, a
+[place-set expression](/docs/design/safety/places.md#prefix-const-and--syntax),
+or both, in that order.
 
 A _variable binding pattern_ is a special kind of reference binding pattern,
 which is the immediate subpattern of its enclosing `var` pattern.
@@ -186,6 +188,8 @@ components:
     reference" if it's a non-variable reference binding pattern.
 -   The phase is "runtime", "symbolic", or "template" depending on whether the
     pattern is a runtime, checked, or template binding pattern.
+-   If the pattern has a `ref` prefix, the extended type also carries that
+    prefix's place set and `const` qualifier.
 
 During pattern matching, the scrutinee is implicitly converted as needed to have
 the same extended type, and the binding is _bound_ to (and consumes) the result
@@ -986,3 +990,5 @@ pattern matching machinery, what (if any) restrictions are imposed, etc.
     [#2188: Pattern matching syntax and semantics](https://github.com/carbon-language/carbon-lang/pull/2188)
 -   Proposal
     [#7254: Replace `:!` and `:?` with keywords and contextual defaults](https://github.com/carbon-language/carbon-lang/pull/7254)
+-   Proposal
+    [#8369: Safety: Core places, const on place sets, and place-set argument syntax](https://github.com/carbon-language/carbon-lang/pull/8369)

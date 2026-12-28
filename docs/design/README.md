@@ -845,8 +845,12 @@ both cases, they have a comma-separated list of members that start with a period
 
 ### Pointer types
 
-The type of pointers-to-values-of-type-`T` is written `T*`. Carbon pointers do
-not support
+The type of pointers to values of type `T` is written `T*`. It can be preceded
+by `const`, a
+[place-set expression](safety/places.md#place-set-argument-syntax), or both, as
+in `const T*`, `^A T*`, and `const ^A T*`.
+
+Carbon pointers do not support
 [pointer arithmetic](<https://en.wikipedia.org/wiki/Pointer_(computer_programming)>);
 the only pointer [operations](#expressions) are:
 
@@ -867,8 +871,11 @@ or restrictions on casts between pointers and integers.
 > References:
 >
 > -   [Pointers](values.md#pointers)
+> -   [Places and place sets](safety/places.md)
 > -   Proposal
 >     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+> -   Proposal
+>     [#8369: Safety: Core places, const on place sets, and place-set argument syntax](https://github.com/carbon-language/carbon-lang/pull/8369)
 
 ### Arrays and buffers
 
@@ -946,7 +953,7 @@ Some common expressions in Carbon include:
     -   [Indexing](expressions/indexing.md): `a[3]`
     -   [Function](#functions) call: `f(4)`
     -   [Pointer](expressions/pointer_operators.md): `*p`, `p->m`, `&x`
-    -   [Type](expressions/type_operators.md): `T*`, `const T`
+    -   [Type](expressions/type_operators.md): `T*`, `const ^A T*`
     -   [Move](#move): `~x`
 
 -   [Conditionals](expressions/if.md): `if c then t else f`
@@ -978,6 +985,8 @@ are applied to convert the expression to the target type.
 >     [#1083: Arithmetic expressions](https://github.com/carbon-language/carbon-lang/pull/1083)
 > -   Proposal
 >     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+> -   Proposal
+>     [#8369: Safety: Core places, const on place sets, and place-set argument syntax](https://github.com/carbon-language/carbon-lang/pull/8369)
 
 ## Declarations, Definitions, and Scopes
 
@@ -2024,22 +2033,25 @@ names resolvable by the compiler, and don't act like forward declarations.
 
 #### `const`
 
-For every type `MyClass`, there is the type `const MyClass` such that:
+Carbon attaches `const` to
+[place sets](safety/mutability.md#mutability-on-place-sets) rather than to
+object types:
 
--   The data representation is the same, so a `MyClass*` value may be implicitly
-    converted to a `(const MyClass)*`.
--   A `const MyClass` [reference expression](#expression-categories) may
-    automatically convert to a `MyClass` value expression, the same way that a
-    `MyClass` reference expression can.
--   If member `x` of `MyClass` has type `T`, then member `x` of `const MyClass`
-    has type `const T`.
--   While all of the member names in `MyClass` are also member names in
-    `const MyClass`, the effective API of a `const MyClass` reference expression
-    is a subset of `MyClass`, because only `ref` methods accepting a
-    `const Self` will be valid.
-
-Note that `const` binds more tightly than postfix-`*` for forming a pointer
-type, so `const MyClass*` is equal to `(const MyClass)*`.
+-   `const` appears as a prefix on pointer types such as `const ^origin Point*`
+    and on place-set arguments such as `C(const ^A)`. It also appears as a
+    prefix on `ref` bindings such as `const ref self` and on `ref` returns such
+    as `-> const ^A ref Point`.
+-   A mutable pointer `^A Point*` converts implicitly to `const ^A Point*` with
+    the same data representation.
+-   A `const` reference expression may convert to a `Point` value expression
+    just as a mutable reference expression can.
+-   Accessing a field through a `const` pointer or reference gives a `const`
+    reference expression. This forbids mutation through that path without
+    changing the field's type.
+-   `const` is not part of the type of the object being referenced, so it does
+    not affect `impl` lookup for that type.
+-   A method that requires a mutable `ref self` cannot be called through a
+    `const` pointer or reference.
 
 This example uses the definition of `Point` from the
 ["methods" section](#methods):
@@ -2047,28 +2059,31 @@ This example uses the definition of `Point` from the
 ```carbon
 var origin: Point = {.x = 0, .y = 0};
 
-// ✅ Allowed conversion from `Point*` to
-// `const Point*`:
-let p: const Point* = &origin;
+// ✅ Allowed conversion from `^origin Point*` to
+// `const ^origin Point*`:
+let p: const ^origin Point* = &origin;
 
-// ✅ Allowed conversion of `const Point` reference expression
+// ✅ Allowed conversion of `const` reference expression `*p`
 // to `Point` value expression.
 let five: f32 = p->Distance(3, 4);
 
-// ❌ Error: mutating method `Offset` excluded
-// from `const Point` API.
+// ❌ Error: mutating method `Offset` (`ref self`) cannot be
+// called through `const` pointer `p`.
 p->Offset(3, 4);
 
-// ❌ Error: mutating method `AssignAdd.Op`
-// excluded from `const i32` API.
+// ❌ Error: cannot mutate `p->x` through `const` pointer `p`.
 p->x += 2;
 ```
 
 > References:
 >
+> -   [Mutability on place sets](safety/mutability.md#mutability-on-place-sets)
+> -   [Place-set argument syntax](safety/places.md#place-set-argument-syntax)
 > -   [`const`-qualified types](values.md#const-qualified-types)
 > -   Proposal
 >     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+> -   Proposal
+>     [#8369: Safety: Core places, const on place sets, and place-set argument syntax](https://github.com/carbon-language/carbon-lang/pull/8369)
 
 #### Unformed state
 

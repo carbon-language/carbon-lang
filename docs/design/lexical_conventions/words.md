@@ -87,6 +87,7 @@ The following words are interpreted as keywords:
 -   `like`
 -   `match`
 -   `namespace`
+-   `none`
 -   `not`
 -   `observe`
 -   `or`
@@ -162,6 +163,10 @@ Raw identifiers:
 -   [Don't require syntax for references to raw identifiers](/proposals/p003797-raw-identifier-syntax.md#dont-require-syntax-for-references-to-raw-identifiers)
 -   [Don't provide raw identifier syntax](/proposals/p003797-raw-identifier-syntax.md#dont-provide-raw-identifier-syntax)
 
+Place-set keywords:
+
+-   [Contextual keywords or alternative spellings for special place-set roots](/proposals/p008369-safety-core-places-const-on-place-sets-and-place-set-argument-syntax.md#contextual-keywords-or-alternative-spellings-for-special-place-set-roots)
+
 ## References
 
 -   Proposal
@@ -170,3 +175,5 @@ Raw identifiers:
     [#2015: Numeric type literal syntax](https://github.com/carbon-language/carbon-lang/pull/2015)
 -   Proposal
     [#3797: Raw identifier syntax](https://github.com/carbon-language/carbon-lang/pull/3797)
+-   Proposal
+    [#8369: Safety: Core places, const on place sets, and place-set argument syntax](https://github.com/carbon-language/carbon-lang/pull/8369)
