@@ -46,12 +46,10 @@ interfaces, named extended type constraints, and interface variance, see
 ## Overview
 
 > **TODO:** Summarize how `Core.ExtType` values reify the
-> [extended type](values.md#extended-types) (type, category, phase, and
-> compile-time value) of bindings, returns, and expressions as compile-time
-> values, and explain how this relates to
-> [expression extended types](values.md#extended-types) (including why
-> `Core.ExtType` uses a single "compile time" phase rather than separate
-> "template" and "symbolic" phases). See
+> [extended type](values.md#extended-types) (type, category, and optional
+> compile-time constant value, from which expression phase is derived) of
+> bindings, returns, and expressions as compile-time values, unifying
+> `Core.ExtType` with [expression extended types](values.md#extended-types). See
 > [proposal #5389](/proposals/p005389-generic-across-extended-types.md#extended-types-and-values).
 
 ## `Core.ExtType` values

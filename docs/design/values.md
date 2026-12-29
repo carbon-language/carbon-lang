@@ -817,10 +817,12 @@ directly observe the storage provided for initialization of a function's return.
 > **TODO:** Update this section and cross-link to
 > [Extended types](extended_types.md) to reflect these changes in
 > [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md):
-> `Core.ExtType` values (`exttype(...)`, `exttypeof(...)`, composite tuple and
-> struct `as Core.ExtType`, `.type`, and the single "compile time" phase in
-> `Core.ExtType`), extended type facet types, and `Core.ConvertsInto` /
-> `Core.ConvertsFrom`.
+> unify primitive extended types (currently written `<T, C, P, V>` below) to
+> three components (type, category, and optional compile-time constant value,
+> deriving "runtime", "symbolic", or "template" phase from the optional constant
+> value), and document `Core.ExtType` values (`exttype(...)`, `exttypeof(...)`,
+> composite tuple and struct `as Core.ExtType`, `.type`), extended type facet
+> types, and `Core.ConvertsInto` / `Core.ConvertsFrom`.
 
 We typically treat the category and type of an expression as independent
 properties. However, in some cases we need to deal with them as an integrated

@@ -95,7 +95,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [`ref` on an argument controls its category](#ref-on-an-argument-controls-its-category)
     -   [Replace `require` for interface-interface requirements](#replace-require-for-interface-interface-requirements)
     -   [Modifiers and `var` patterns on `fwd` bindings](#modifiers-and-var-patterns-on-fwd-bindings)
-    -   [Separate template and symbolic phases in `Core.ExtType`](#separate-template-and-symbolic-phases-in-coreexttype)
+    -   [Separate phase component in extended types](#separate-phase-component-in-extended-types)
     -   [`alias` of a reference expression](#alias-of-a-reference-expression)
     -   [`fwd` on call arguments](#fwd-on-call-arguments)
     -   [Keep a type-oriented `Core.Call` named constraint](#keep-a-type-oriented-corecall-named-constraint)
@@ -255,9 +255,10 @@ Some of the thinking that led to this proposal:
 
 In short, this proposal introduces:
 
--   a type `Core.ExtType` of extended type values, which describe the type and
-    non-type aspects of bindings and returns. Values of this type can be created
-    as generic parameters of type `Core.ExtType`, or using:
+-   a type `Core.ExtType` of extended type values, unifying expression extended
+    types and `Core.ExtType` around a type, category, and optional compile-time
+    constant value (from which expression phase is derived). Values of this type
+    can be created as generic parameters of type `Core.ExtType`, or using:
     -   Primitive extended type literal syntax `exttype(val T)`,
         `exttype(ref T)`, and `exttype(var T)` for value, reference, and
         initializing extended types respectively.
@@ -368,8 +369,8 @@ In short, this proposal introduces:
 ### Extended types and values
 
 First, we introduce the new special type `Core.ExtType` that describes the
-extended type of bindings (such as function parameters or in a `let`
-declaration), returns, or expressions.
+[extended type](/docs/design/values.md#extended-types) of bindings (such as
+function parameters or in a `let` declaration), returns, or expressions.
 
 -   The new `fwd` binding modifier treats the binding's type expression as
     [specifying the extended type of the binding](#specifying-the-extended-type-of-a-binding).
@@ -380,39 +381,49 @@ Values of `Core.ExtType` are compile-time only, like types. Extended type values
 can be composite extended types or primitive extended types. A composite
 extended type is either a tuple extended type or struct extended type.
 
-A primitive `Core.ExtType` has (at least):
+A `Core.ExtType` representing a primitive extended type has (at least):
 
 -   a type
 -   a category, which can be `val`/value, `ref`/reference, or `var`/initializing
-    (only `val`/value is currently supported when the phase is "compile time")
--   the phase, which can be "compile time" or "run time" (meaning "when the
-    function is run")
--   for compile time phase, a specific compile-time value
+    (only `val`/value is currently supported when a compile-time constant value
+    is present)
+-   an optional compile-time constant value
+
+Rather than storing an independent phase component alongside the constant value,
+the expression phase is derived from the optional constant value:
+
+-   When no constant value is present, the extended type has "run time" phase
+    (meaning "when the function is run").
+-   When a constant value is present, the extended type has compile-time phase:
+    "template" phase when the constant is concrete or template-dependent, and
+    "symbolic" phase when the constant is checked-symbolic.
 
 > **Future work:** Once we have a "compile-time evaluation" proposal, "run time"
 > should likely be replaced by "eval time."
 
-Unlike [extended types of expressions](/docs/design/values.md#extended-types),
-which distinguish "template" and "symbolic" expression phases,
-`Core.ExtType` uses a single "compile time" phase:
+Because whether a compile-time constant is concrete, template-dependent, or
+checked-symbolic is already a property of the constant itself (and becomes
+concrete under substitution), this single model covers both expressions and
+`Core.ExtType`:
 
--   Whether a compile-time constant is concrete, template-dependent, or
-    checked-symbolic is a property of the constant itself (and becomes concrete
-    under substitution). A `fwd` binding with a compile-time extended type binds
-    to that constant, giving the bound name "template" expression phase when
-    the constant is concrete or template-dependent and "symbolic" expression
-    phase when it is a checked-symbolic constant. Note that this is different
-    from `let generic`, even when the result is symbolic, since the constant's
-    value is retained rather than replaced with a new opaque symbol.
+-   A `fwd` binding with a compile-time extended type binds directly to that
+    constant, giving the bound name "template" expression phase when the
+    constant is concrete or template-dependent and "symbolic" expression phase
+    when it is checked-symbolic. By contrast, `let generic` introduces a new
+    opaque checked-symbolic constant (erasing the initializer's value), and
+    `let template` introduces a template-dependent constant.
 -   Both checked-generic and `template` compile-time parameters accept either
     kind of compile-time constant per
     [leads issue #2153](https://github.com/carbon-language/carbon-lang/issues/2153)
     and
     [proposal #2964](p002964-expression-phase-terminology.md#proposal),
-    so parameter matching on `Core.ExtType` does not distinguish them.
+    so `Core.ExtType` constraints do not distinguish "template" and "symbolic"
+    constants (`Core.NoCompileTimeExtType` forbids any extended type with a
+    constant value, and `Core.NoRunTimeExtType` forbids any extended type
+    without one).
 
 See
-[the alternative considered](#separate-template-and-symbolic-phases-in-coreexttype).
+[the alternative considered](#separate-phase-component-in-extended-types).
 
 #### Primitive extended type literals
 
@@ -435,9 +446,9 @@ category in returns in the resolution of
 #### `exttypeof`
 
 You may also write `exttypeof(`_expression_`)` to get the extended type of the
-expression argument. If the expression has "compile time" phase, then this will
-result in an extended type with that phase and also the value (it will have
-value category, since that is the only category for compile-time expressions).
+expression argument. If the expression has a compile-time constant value, the
+resulting extended type carries that constant value (with value category, since
+that is the only category for compile-time expressions).
 If the argument to `exttypeof` is a call expression, the result will be the
 extended type of that function's return. However, only compile-time evaluation
 will be performed on the argument to `exttypeof`; the argument is never runtime
@@ -3818,40 +3829,49 @@ This was discussed on
 and in
 [Discord](https://discord.com/channels/655572317891461132/748959784815951963/1473464233697218611).
 
-### Separate template and symbolic phases in `Core.ExtType`
+### Separate phase component in extended types
 
-We considered distinguishing "template" and "symbolic" phases in
-`Core.ExtType`, matching the three phases ("runtime", "symbolic", and
-"template") of
-[extended types of expressions](/docs/design/values.md#extended-types). We chose
-a single "compile time" phase instead for three reasons:
+[Values, variables, and pointers](/docs/design/values.md#extended-types)
+previously modeled a primitive extended type as four components: type, category,
+an independent three-valued expression phase ("runtime", "symbolic", or
+"template"), and an optional constant value. We considered keeping an
+independent phase component -- either three-valued or a binary "compile time"
+versus "run time" phase in `Core.ExtType` distinct from expression extended
+types. Instead, we unify expression extended types and `Core.ExtType` around
+three components (type, category, and an optional compile-time constant value),
+with expression phase derived from the optional constant value:
 
+-   Whether a compile-time constant is concrete, template-dependent, or
+    checked-symbolic is already carried by the constant itself, while an absent
+    constant means "run time" phase. Deriving phase from the optional constant
+    value eliminates the mismatch between expression extended types and
+    `Core.ExtType`, while still preserving "template" and "symbolic" expression
+    phases across `fwd` bindings, `alias`, and forwarding (and distinguishing
+    them from `let generic` and `let template`, which introduce new
+    checked-symbolic and template-dependent constants respectively).
 -   Under
     [leads issue #2153](https://github.com/carbon-language/carbon-lang/issues/2153),
     a checked-generic function `fn Sym(generic T: C)` accepts template constants
     such as `Sym(i32)`, and a template function `fn Tmpl(template T: C)` accepts
     symbolic constants such as `Tmpl(U)` for `generic U: C`. If `exttypeof(T)`
-    had "symbolic" phase in `Sym`'s
-    [`Call`](#call-interface) implementation and "template"
-    phase in `Tmpl`'s, [`ConvertsInto`](#coreconvertsinto) would have to convert
-    "template" extended types to "symbolic" extended types for `Sym(i32)`
-    and "symbolic" extended types to "template" extended types for `Tmpl(U)`
-    (including when forwarding through `Apply`). Converting in both directions
-    would prevent `Core.ExtType` constraints from distinguishing the two phases
-    anyway, whereas allowing implicit "symbolic" to "template" expression
-    conversions in general would silently make checked-generic expressions
-    template-dependent without an explicit `template` binding.
+    carried an independent "symbolic" phase in `Sym`'s
+    [`Call`](#call-interface) implementation and "template" phase in `Tmpl`'s,
+    [`ConvertsInto`](#coreconvertsinto) would have to convert "template"
+    extended types to "symbolic" extended types for `Sym(i32)` and "symbolic"
+    extended types to "template" extended types for `Tmpl(U)` (including when
+    forwarding through `Apply`). Converting in both directions would prevent
+    `Core.ExtType` constraints from distinguishing the two phases anyway,
+    whereas allowing implicit "symbolic" to "template" expression conversions in
+    general would silently make checked-generic expressions template-dependent
+    without an explicit `template` binding.
 -   Substituting a concrete constant such as `i32` for a symbolic parameter `T`
-    turns `exttypeof(T)` into `exttypeof(i32)`. Keeping "symbolic" and
-    "template" as distinct `Core.ExtType` phases for equal constants would
-    complicate substitution and `impl` coherence.
--   Whether a compile-time constant is concrete, template-dependent, or
-    checked-symbolic is already carried by the constant itself, so a single
-    "compile time" phase still preserves "template" and "symbolic"
-    expression phases across `fwd` bindings, `alias`, and forwarding.
+    turns `exttypeof(T)` into `exttypeof(i32)`. Carrying an independent phase
+    component that differs between equal constants would complicate substitution
+    and `impl` coherence.
 
-This was discussed in
-[a suggestion thread on PR #5389](https://github.com/carbon-language/carbon-lang/pull/5389#discussion_r2337766010).
+This was discussed in two suggestion threads on PR #5389:
+[1](https://github.com/carbon-language/carbon-lang/pull/5389#discussion_r2337766010),
+[2](https://github.com/carbon-language/carbon-lang/pull/5389#discussion_r4746851438).
 
 ### `alias` of a reference expression
 
