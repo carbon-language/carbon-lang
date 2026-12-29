@@ -3333,7 +3333,7 @@ declaration may be used to
 > **TODO:** Update this section to reflect these changes in
 > [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md):
 > `Core.Call` is redefined as an extended type interface (with `call(...)`
-> syntax), other operator interfaces are generalized to `Primitive` extended
+> syntax), other operator interfaces are generalized to `*Ext` extended
 > type interfaces (returning references by way of `ref` extended return types
 > rather than pointers) with type-oriented named constraints, and `like` is
 > replaced by

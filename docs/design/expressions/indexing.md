@@ -40,7 +40,7 @@ Any type that implements `IndirectIndexWith` automatically also implements
 `IndexWith`.
 
 Other behaviors can be accomplished by implementing the underlying interface
-`IndexWithPrimitive`.
+`IndexWithExt`.
 
 `IndirectIndexWith` overlaps and conflicts with `IndexValWith`, so a type can
 implement at most one of those two constraints.
@@ -60,7 +60,7 @@ Its semantics are defined in terms of the following extended type interface:
 ```carbon
 package Core;
 
-interface IndexWithPrimitive(
+interface IndexWithExt(
     implicit_into anchor Self: ExtType,
     implicit_into Subscript: ExtType) {
   let implicit_from ResultExtType: ExtType;
@@ -70,7 +70,7 @@ interface IndexWithPrimitive(
 ```
 
 The expression "_lhs_ `[` _index_ `]`" is rewritten to "_lhs_
-`.(IndexWithPrimitive(exttypeof(` _index_ `)).Op)(` _index_ `)`".
+`.(IndexWithExt(exttypeof(` _index_ `)).Op)(` _index_ `)`".
 
 The named constraint `IndexWith` covers the case of indexing into an object that
 owns the storage for its elements, like an array or C++'s `std::vector`:
@@ -82,9 +82,9 @@ constraint IndexValWith(SubscriptType: type) {
   let ElementType: type;
 
   require exttype(val Self) impls
-     IndexWithPrimitive(exttype(val SubscriptType))
+     IndexWithExt(exttype(val SubscriptType))
      where .ResultExtType = exttype(val ElementType);
-  alias At = ValSelf(IndexWithPrimitive(
+  alias At = ValSelf(IndexWithExt(
       exttype(val SubscriptType))).Op;
 }
 
@@ -94,9 +94,9 @@ constraint IndexRefWith(SubscriptType: type) {
   let ElementType: type;
 
   require exttype(ref Self) impls
-     IndexWithPrimitive(exttype(val SubscriptType))
+     IndexWithExt(exttype(val SubscriptType))
      where .ResultExtType = exttype(ref ElementType);
-  alias Ref = RefSelf(IndexWithPrimitive(
+  alias Ref = RefSelf(IndexWithExt(
       exttype(val SubscriptType))).Op;
 }
 
@@ -127,15 +127,15 @@ constraint IndirectIndexWith(SubscriptType: type) {
   let ElementType: type;
 
   require exttype(val Self) impls
-     IndexWithPrimitive(exttype(val SubscriptType))
+     IndexWithExt(exttype(val SubscriptType))
      where .ResultExtType = exttype(ref ElementType);
-  alias Ref = ValSelf(IndexWithPrimitive(
+  alias Ref = ValSelf(IndexWithExt(
       exttype(val SubscriptType))).Op;
 }
 ```
 
 Note that both `IndexValWith` and `IndexIndirectWith` require
-`exttype(val Self) as IndexWithPrimitive(exttype(val SubscriptType))`, with
+`exttype(val Self) as IndexWithExt(exttype(val SubscriptType))`, with
 different result extended types, and so conflict. However, a type that defines
 an `impl` of `IndirectIndexWith` will also satisfy the `IndexValWith`,
 `IndexRefWith`, and `IndexWith` constraints due to implicit conversions.

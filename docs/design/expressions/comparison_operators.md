@@ -248,14 +248,14 @@ resulting in unexpected behavior if they are violated.
 #### Equality
 
 Comparison operators can be provided for user-defined types by implementing the
-`EqWithPrimitive` and `OrderedWithPrimitive` interfaces, or the higher-level
+`EqWithExt` and `OrderedWithExt` interfaces, or the higher-level
 `EqWith` and `OrderedWith` constraints.
 
-The `EqWithPrimitive` interface is used to define the semantics of the `==` and
+The `EqWithExt` interface is used to define the semantics of the `==` and
 `!=` operators for a given pair of types:
 
 ```
-interface EqWithPrimitive(
+interface EqWithExt(
     implicit_into Self: Core.ExtType,
     implicit_into U: Core.ExtType) {
   fn Equal(fwd self: Self, fwd u: U) -> bool;
@@ -265,7 +265,7 @@ interface EqWithPrimitive(
 }
 constraint EqWith(U: type) {
   extend require impls
-      ValSelf(EqWithPrimitive(exttype(val U)));
+      ValSelf(EqWithExt(exttype(val U)));
 }
 // FIXME: anchor
 constraint Eq {
@@ -275,9 +275,9 @@ constraint Eq {
 
 The `==` and `!=` operators are rewritten as follows:
 
--   The expression `x == y` calls `x.(EqWithPrimitive(exttypeof(y)).Equal)(y)`.
+-   The expression `x == y` calls `x.(EqWithExt(exttypeof(y)).Equal)(y)`.
 -   The expression `x != y` calls
-    `x.(EqWithPrimitive(exttypeof(y)).NotEqual)(y)`.
+    `x.(EqWithExt(exttypeof(y)).NotEqual)(y)`.
 
 ```
 class Path {
@@ -367,7 +367,7 @@ choice Ordering {
   Greater,
   Incomparable
 }
-interface OrderedWithPrimitive(
+interface OrderedWithExt(
     implicit_into Self: Core.ExtType,
     implicit_into U: Core.ExtType) {
   fn Compare(fwd self: Self, fwd u: U) -> Ordering;
@@ -392,7 +392,7 @@ interface OrderedWithPrimitive(
 }
 constraint OrderedWith(U: type) {
   extend require impls
-      ValSelf(OrderedWithPrimitive(exttype(val U)));
+      ValSelf(OrderedWithExt(exttype(val U)));
 }
 // FIXME: anchor
 constraint Ordered {
@@ -409,13 +409,13 @@ impl Ordering as Ordered;
 The comparison operators are rewritten as follows:
 
 -   The expression `x < y` calls
-    `x.(OrderedWithPrimitive(exttypeof(y)).Less)(y)`.
+    `x.(OrderedWithExt(exttypeof(y)).Less)(y)`.
 -   The expression `x <= y` calls
-    `x.(OrderedWithPrimitive(exttypeof(y)).LessOrEquivalent)(y)`.
+    `x.(OrderedWithExt(exttypeof(y)).LessOrEquivalent)(y)`.
 -   The expression `x > y` calls
-    `x.(OrderedWithPrimitive(exttypeof(y)).Greater)(y)`.
+    `x.(OrderedWithExt(exttypeof(y)).Greater)(y)`.
 -   The expression `x >= y` calls
-    `x.(OrderedWithPrimitive(exttypeof(y)).GreaterOrEquivalent)(y)`.
+    `x.(OrderedWithExt(exttypeof(y)).GreaterOrEquivalent)(y)`.
 
 For example:
 

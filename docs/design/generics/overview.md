@@ -687,8 +687,8 @@ priority order in a prioritization block.
 
 > **TODO:** Update this section to reflect these changes in
 > [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md):
-> operator interfaces are replaced by `Primitive` extended type interfaces with
-> named constraints (such as `AddWithPrimitive` and `AddWith`), and `like` is
+> operator interfaces are replaced by `*Ext` extended type interfaces with
+> named constraints (such as `AddWithExt` and `AddWith`), and `like` is
 > replaced by `implicit_into`/`implicit_from` [interface variance](variance.md)
 > with `anchor`/`exact` modifiers.
 

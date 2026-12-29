@@ -176,13 +176,13 @@ provided for built-in types as necessary to give the semantics described above.
 package Core;
 
 // Simple `=`.
-interface AssignWithPrimitive
+interface AssignWithExt
     (implicit_into U: ExtType) {
   fn Op(ref self, fwd other: U);
 }
 constraint AssignWith(U: type) {
   extend require impls
-      AssignWithPrimitive(exttype(val U));
+      AssignWithExt(exttype(val U));
 }
 constraint Assign {
   extend require impls AssignWith(Self);
@@ -190,19 +190,19 @@ constraint Assign {
 ```
 
 The statement `x = y;` is rewritten to
-`x.(AssignWithPrimitive(exttypeof(y)).Op)(y);`.
+`x.(AssignWithExt(exttypeof(y)).Op)(y);`.
 
 ### Arithmetic
 
 ```
 // Compound `+=`.
-interface AddAssignWithPrimitive
+interface AddAssignWithExt
     (implicit_into U: ExtType) {
   fn Op(ref self, fwd other: U);
 }
 constraint AddAssignWith(U: type) {
   extend require impls
-      AddAssignWithPrimitive(exttype(val U));
+      AddAssignWithExt(exttype(val U));
 }
 constraint AddAssign {
   extend require impls AddAssignWith(Self);
@@ -211,13 +211,13 @@ constraint AddAssign {
 
 ```
 // Compound `-=`.
-interface SubAssignWithPrimitive
+interface SubAssignWithExt
     (implicit_into U: ExtType) {
   fn Op(ref self, fwd other: U);
 }
 constraint SubAssignWith(U: type) {
   extend require impls
-      SubAssignWithPrimitive(exttype(val U));
+      SubAssignWithExt(exttype(val U));
 }
 constraint SubAssign {
   extend require impls SubAssignWith(Self);
@@ -226,13 +226,13 @@ constraint SubAssign {
 
 ```
 // Compound `*=`.
-interface MulAssignWithPrimitive
+interface MulAssignWithExt
     (implicit_into U: ExtType) {
   fn Op(ref self, fwd other: U);
 }
 constraint MulAssignWith(U: type) {
   extend require impls
-      MulAssignWithPrimitive(exttype(val U));
+      MulAssignWithExt(exttype(val U));
 }
 constraint MulAssign {
   extend require impls MulAssignWith(Self);
@@ -241,13 +241,13 @@ constraint MulAssign {
 
 ```
 // Compound `/=`.
-interface DivAssignWithPrimitive
+interface DivAssignWithExt
     (implicit_into U: ExtType) {
   fn Op(ref self, fwd other: U);
 }
 constraint DivAssignWith(U: type) {
   extend require impls
-      DivAssignWithPrimitive(exttype(val U));
+      DivAssignWithExt(exttype(val U));
 }
 constraint DivAssign {
   extend require impls DivAssignWith(Self);
@@ -256,13 +256,13 @@ constraint DivAssign {
 
 ```
 // Compound `%=`.
-interface ModAssignWithPrimitive
+interface ModAssignWithExt
     (implicit_into U: ExtType) {
   fn Op(ref self, fwd other: U);
 }
 constraint ModAssignWith(U: type) {
   extend require impls
-      ModAssignWithPrimitive(exttype(val U));
+      ModAssignWithExt(exttype(val U));
 }
 constraint ModAssign {
   extend require impls ModAssignWith(Self);
@@ -279,15 +279,15 @@ interface Dec { fn Op(ref self); }
 These assignment statements are rewritten as follows:
 
 -   The statement `x += y;` is rewritten to
-    `x.(AddAssignWithPrimitive(exttypeof(y)).Op)(y);`.
+    `x.(AddAssignWithExt(exttypeof(y)).Op)(y);`.
 -   The statement `x -= y;` is rewritten to
-    `x.(SubAssignWithPrimitive(exttypeof(y)).Op)(y);`.
+    `x.(SubAssignWithExt(exttypeof(y)).Op)(y);`.
 -   The statement `x *= y;` is rewritten to
-    `x.(MulAssignWithPrimitive(exttypeof(y)).Op)(y);`.
+    `x.(MulAssignWithExt(exttypeof(y)).Op)(y);`.
 -   The statement `x /= y;` is rewritten to
-    `x.(DivAssignWithPrimitive(exttypeof(y)).Op)(y);`.
+    `x.(DivAssignWithExt(exttypeof(y)).Op)(y);`.
 -   The statement `x %= y;` is rewritten to
-    `x.(ModAssignWithPrimitive(exttypeof(y)).Op)(y);`.
+    `x.(ModAssignWithExt(exttypeof(y)).Op)(y);`.
 -   The statement `++x;` is rewritten to `x.(Inc.Op)();`.
 -   The statement `--x;` is rewritten to `x.(Dec.Op)();`.
 
@@ -295,13 +295,13 @@ These assignment statements are rewritten as follows:
 
 ```
 // Compound `&=`.
-interface BitAndAssignWithPrimitive
+interface BitAndAssignWithExt
     (implicit_into U: ExtType) {
   fn Op(ref self, fwd other: U);
 }
 constraint BitAndAssignWith(U: type) {
   extend require impls
-      BitAndAssignWithPrimitive(exttype(val U));
+      BitAndAssignWithExt(exttype(val U));
 }
 constraint BitAndAssign {
   extend require impls BitAndAssignWith(Self);
@@ -310,13 +310,13 @@ constraint BitAndAssign {
 
 ```
 // Compound `|=`.
-interface BitOrAssignWithPrimitive
+interface BitOrAssignWithExt
     (implicit_into U: ExtType) {
   fn Op(ref self, fwd other: U);
 }
 constraint BitOrAssignWith(U: type) {
   extend require impls
-      BitOrAssignWithPrimitive(exttype(val U));
+      BitOrAssignWithExt(exttype(val U));
 }
 constraint BitOrAssign {
   extend require impls BitOrAssignWith(Self);
@@ -325,13 +325,13 @@ constraint BitOrAssign {
 
 ```
 // Compound `^=`.
-interface BitXorAssignWithPrimitive
+interface BitXorAssignWithExt
     (implicit_into U: ExtType) {
   fn Op(ref self, fwd other: U);
 }
 constraint BitXorAssignWith(U: type) {
   extend require impls
-      BitXorAssignWithPrimitive(exttype(val U));
+      BitXorAssignWithExt(exttype(val U));
 }
 constraint BitXorAssign {
   extend require impls BitXorAssignWith(Self);
@@ -340,13 +340,13 @@ constraint BitXorAssign {
 
 ```
 // Compound `<<=`.
-interface LeftShiftAssignWithPrimitive
+interface LeftShiftAssignWithExt
     (implicit_into U: ExtType) {
   fn Op(ref self, fwd other: U);
 }
 constraint LeftShiftAssignWith(U: type) {
   extend require impls
-      LeftShiftAssignWithPrimitive(exttype(val U));
+      LeftShiftAssignWithExt(exttype(val U));
 }
 constraint LeftShiftAssign {
   extend require impls LeftShiftAssignWith(Self);
@@ -355,13 +355,13 @@ constraint LeftShiftAssign {
 
 ```
 // Compound `>>=`.
-interface RightShiftAssignWithPrimitive
+interface RightShiftAssignWithExt
     (implicit_into U: ExtType) {
   fn Op(ref self, fwd other: U);
 }
 constraint RightShiftAssignWith(U: type) {
   extend require impls
-      RightShiftAssignWithPrimitive(exttype(val U));
+      RightShiftAssignWithExt(exttype(val U));
 }
 constraint RightShiftAssign {
   extend require impls
@@ -372,15 +372,15 @@ constraint RightShiftAssign {
 These assignment statements are rewritten as follows:
 
 -   The statement `x &= y;` is rewritten to
-    `x.(BitAndAssignWithPrimitive(exttypeof(y)).Op)(y);`.
+    `x.(BitAndAssignWithExt(exttypeof(y)).Op)(y);`.
 -   The statement `x |= y;` is rewritten to
-    `x.(BitOrAssignWithPrimitive(exttypeof(y)).Op)(y);`.
+    `x.(BitOrAssignWithExt(exttypeof(y)).Op)(y);`.
 -   The statement `x ^= y;` is rewritten to
-    `x.(BitXorAssignWithPrimitive(exttypeof(y)).Op)(y);`.
+    `x.(BitXorAssignWithExt(exttypeof(y)).Op)(y);`.
 -   The statement `x <<= y;` is rewritten to
-    `x.(LeftShiftAssignWithPrimitive(exttypeof(y)).Op)(y);`.
+    `x.(LeftShiftAssignWithExt(exttypeof(y)).Op)(y);`.
 -   The statement `x >>= y;` is rewritten to
-    `x.(RightShiftAssignWithPrimitive(exttypeof(y)).Op)(y)`;.
+    `x.(RightShiftAssignWithExt(exttypeof(y)).Op)(y)`;.
 
 Implementations of these interfaces are provided for built-in types as necessary
 to give the semantics described above.

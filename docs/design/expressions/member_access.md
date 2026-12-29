@@ -1117,7 +1117,7 @@ instance binding depends on what instance member `M` was found:
 > **TODO:** Update this section and
 > [Inheritance and other implicit conversions](#inheritance-and-other-implicit-conversions)
 > to reflect these changes in
-> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#primitive-member-binding-interface):
+> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#extended-type-member-binding-interface):
 >
 > -   `Bind`, `BindToValue`, and `BindToRef` are replaced with the single
 >     `MemberBind(implicit_into LHS: Core.ExtType)` interface and named

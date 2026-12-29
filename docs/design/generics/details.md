@@ -1860,7 +1860,7 @@ be detected in function overloading.
 
 > **TODO:** Update this section to reflect these changes in
 > [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md):
-> adapters automatically implement `Core.AsPrimitive` (preserving expression
+> adapters automatically implement `Core.AsExt` (preserving expression
 > category), and forming a facet of an interface with variant parameters
 > implicitly [creates an adapter](variance.md#facets-create-adapters).
 
@@ -6558,9 +6558,9 @@ Multiple `==` clauses are allowed in an `observe` declaration, so you may write
 
 > **TODO:** Update this section and [Binary operators](#binary-operators) to
 > reflect these changes in
-> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#primitive-versions-of-other-operator-interfaces):
+> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#extended-type-versions-of-other-operator-interfaces):
 > operator interfaces (`Negate`, `As`, `MulWith`, `OrderedWith`, and so on) are
-> replaced by `Primitive` extended type interfaces and named constraints, and
+> replaced by `*Ext` extended type interfaces and named constraints, and
 > operator operands selecting a `ref` or generic extended type `impl` are marked
 > with `ref` or `fwd`.
 

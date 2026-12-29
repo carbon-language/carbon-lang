@@ -198,7 +198,7 @@ implementing the following family of interfaces:
 package Core;
 
 // Unary `^`.
-interface BitComplementPrimitive(
+interface BitComplementExt(
     implicit_into anchor Self: ExtType) {
   default let implicit_from ResultExtType: ExtType
       = exttype(var Self.type);
@@ -207,14 +207,14 @@ interface BitComplementPrimitive(
 constraint BitComplement {
   let Result: type;
   extend require exttype(val Self) impls
-      BitComplementPrimitive
+      BitComplementExt
       where .ResultExtType = exttype(var Result);
 }
 ```
 
 ```
 // Binary `&`.
-interface BitAndWithPrimitive(
+interface BitAndWithExt(
     implicit_into Self: ExtType,
     implicit_into U: ExtType) {
   default let implicit_from ResultExtType: ExtType
@@ -225,7 +225,7 @@ interface BitAndWithPrimitive(
 constraint BitAndWith(U: type) {
   let Result: type;
   extend require exttype(val Self) impls
-      BitAndWithPrimitive(exttype(val U))
+      BitAndWithExt(exttype(val U))
       where .ResultExtType = exttype(var Result);
 }
 constraint BitAnd {
@@ -235,7 +235,7 @@ constraint BitAnd {
 
 ```
 // Binary `|`.
-interface BitOrWithPrimitive(
+interface BitOrWithExt(
     implicit_into Self: ExtType,
     implicit_into U: ExtType) {
   default let implicit_from ResultExtType: ExtType
@@ -246,7 +246,7 @@ interface BitOrWithPrimitive(
 constraint BitOrWith(U: type) {
   let Result: type;
   extend require exttype(val Self) impls
-      BitOrWithPrimitive(exttype(val U))
+      BitOrWithExt(exttype(val U))
       where .ResultExtType = exttype(var Result);
 }
 constraint BitOr {
@@ -256,7 +256,7 @@ constraint BitOr {
 
 ```
 // Binary `^`.
-interface BitXorWithPrimitive(
+interface BitXorWithExt(
     implicit_into Self: ExtType,
     implicit_into U: ExtType) {
   default let implicit_from ResultExtType: ExtType
@@ -267,7 +267,7 @@ interface BitXorWithPrimitive(
 constraint BitXorWith(U: type) {
   let Result: type;
   extend require exttype(val Self) impls
-      BitXorWithPrimitive(exttype(val U))
+      BitXorWithExt(exttype(val U))
       where .ResultExtType = exttype(var Result);
 }
 constraint BitXor {
@@ -279,7 +279,7 @@ Note that the shift operators anchor on the type of the left argument.
 
 ```
 // Binary `<<`.
-interface LeftShiftWithPrimitive(
+interface LeftShiftWithExt(
     implicit_into anchor Self: ExtType,
     implicit_into U: ExtType) {
   default let implicit_from ResultExtType: ExtType
@@ -290,7 +290,7 @@ interface LeftShiftWithPrimitive(
 constraint LeftShiftWith(U: type) {
   let Result: type;
   extend require exttype(val Self) impls
-      LeftShiftWithPrimitive(exttype(val U))
+      LeftShiftWithExt(exttype(val U))
       where .ResultExtType = exttype(var Result);
 }
 constraint LeftShift {
@@ -300,7 +300,7 @@ constraint LeftShift {
 
 ```
 // Binary `>>`.
-interface RightShiftWithPrimitive(
+interface RightShiftWithExt(
     implicit_into anchor Self: ExtType,
     implicit_into U: ExtType) {
   default let implicit_from ResultExtType: ExtType
@@ -311,7 +311,7 @@ interface RightShiftWithPrimitive(
 constraint RightShiftWith(U: type) {
   let Result: type;
   extend require exttype(val Self) impls
-      RightShiftWithPrimitive(exttype(val U))
+      RightShiftWithExt(exttype(val U))
       where .ResultExtType = exttype(var Result);
 }
 constraint RightShift {
@@ -321,17 +321,17 @@ constraint RightShift {
 
 These interfaces are used to rewrite uses of the bitwise and shift operators:
 
--   The expression `^x` is rewritten to `x.(BitComplementPrimitive.Op)()`.
+-   The expression `^x` is rewritten to `x.(BitComplementExt.Op)()`.
 -   The expression `x & y` is rewritten to
-    `x.(BitAndWithPrimitive(exttypeof(y)).Op)(y)`.
+    `x.(BitAndWithExt(exttypeof(y)).Op)(y)`.
 -   The expression `x | y` is rewritten to
-    `x.(BitOrWithPrimitive(exttypeof(y)).Op)(y)`.
+    `x.(BitOrWithExt(exttypeof(y)).Op)(y)`.
 -   The expression `x ^ y` is rewritten to
-    `x.(BitXorWithPrimitive(exttypeof(y)).Op)(y)`.
+    `x.(BitXorWithExt(exttypeof(y)).Op)(y)`.
 -   The expression `x << y` is rewritten to
-    `x.(LeftShiftWithPrimitive(exttypeof(y)).Op)(y)`.
+    `x.(LeftShiftWithExt(exttypeof(y)).Op)(y)`.
 -   The expression `x >> y` is rewritten to
-    `x.(RightShiftWithPrimitive(exttypeof(y)).Op)(y)`.
+    `x.(RightShiftWithExt(exttypeof(y)).Op)(y)`.
 
 Implementations of these interfaces are provided for built-in types as necessary
 to give the semantics described above.

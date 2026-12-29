@@ -46,12 +46,12 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
         -   [Associated constants in named constraints](#associated-constants-in-named-constraints)
         -   [`match_first` in named constraints](#match_first-in-named-constraints)
     -   [Interaction between `anchor`, `exact`, and named constraints](#interaction-between-anchor-exact-and-named-constraints)
-    -   [Primitive indexing interface](#primitive-indexing-interface)
-    -   [Primitive member binding interface](#primitive-member-binding-interface)
-    -   [Primitive conversion interfaces](#primitive-conversion-interfaces)
+    -   [Extended-type indexing interface](#extended-type-indexing-interface)
+    -   [Extended-type member binding interface](#extended-type-member-binding-interface)
+    -   [Extended-type conversion interfaces](#extended-type-conversion-interfaces)
         -   [with `partial`](#with-partial)
         -   [with `const`](#with-const)
-    -   [Primitive versions of other operator interfaces](#primitive-versions-of-other-operator-interfaces)
+    -   [Extended-type versions of other operator interfaces](#extended-type-versions-of-other-operator-interfaces)
     -   [`auto` extended type](#auto-extended-type)
         -   [`auto` extended type bindings](#auto-extended-type-bindings)
         -   [Positional parameters](#positional-parameters)
@@ -100,6 +100,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [`fwd` on call arguments](#fwd-on-call-arguments)
     -   [Keep a type-oriented `Core.Call` named constraint](#keep-a-type-oriented-corecall-named-constraint)
     -   [Other ways to specify the `self` category in `call` syntax](#other-ways-to-specify-the-self-category-in-call-syntax)
+    -   [Naming of extended-type operator interfaces](#naming-of-extended-type-operator-interfaces)
 
 <!-- tocstop -->
 
@@ -117,8 +118,8 @@ We propose:
     its extended type) and `fwd` return syntax taking an extended type value.
 -   Extended type versions of interfaces, facets, and facet types.
 -   Use these new extended type facet types to redefine `Core.Call` as an
-    extended type interface and create new "primitive" versions of the other
-    operator interfaces, like `Core.AddWithPrimitive`, that allow control over
+    extended type interface and create new extended-type versions of the other
+    operator interfaces, like `Core.AddWithExt`, that allow control over
     the extended type of the parameters and return.
 -   A `call(`...`)` syntax for concisely and naturally writing facet types of
     the `Core.Call` interface.
@@ -134,7 +135,7 @@ Together these changes will allow:
     semantics, particularly in the `Core.Call` extended type interface;
 -   preserving the existing type-oriented operator constraints like
     `Core.AddWith` and `Core.IndexWith`, now implemented as named constraints in
-    terms of the extended-type-oriented primitive interfaces, for common-case
+    terms of the extended-type operator interfaces, for common-case
     uses that don't need to deal with extended types;
 -   a new, more capable definition of `alias`, along with a shorthand `using`;
 -   full-fidelity forwarding of function parameters; and
@@ -328,10 +329,10 @@ In short, this proposal introduces:
         using extended type literals, avoiding the need for a separate
         type-oriented `Core.Call` named constraint.
 -   a change to the ...`[`...`]` indexing operator. It now uses the
-    `Core.IndexWithPrimitive` extended type interface instead of a combination
+    `Core.IndexWithExt` extended type interface instead of a combination
     of `Core.IndexWith` and `Core.IndirectIndexWith` type interface.
     -   `Core.IndirectIndexWith` becomes a named constraint that requires
-        `Core.IndexWithPrimitive`.
+        `Core.IndexWithExt`.
     -   `Core.IndexWith` becomes a named constraint that requires both
         `Core.IndexValWith` and `Core.IndexRefWith`. `Core.IndexWith` can't be
         implemented directly, implement `Core.IndexValWith` and
@@ -345,14 +346,14 @@ In short, this proposal introduces:
     Those type interfaces are replaced with named constraints that
     `extend require` `MemberBind`, a single interface using extended types that
     is used for all cases.
--   extended type interfaces `Core.AsPrimitive` and `Core.ImplicitAsPrimitive`
+-   extended type interfaces `Core.AsExt` and `Core.ImplicitAsExt`
     that replace type interfaces `Core.As` and `Core.ImplicitAs`. This gives
     `impl`s the ability to control the resulting category. `Core.As` and
     `Core.ImplicitAs` become named constraints requiring the corresponding
-    primitive extended type interfaces.
+    extended type interfaces.
     -   With this greater control, we define how the conversions with `partial`-
         and `const`-qualified types interact with expression category.
--   new `Primitive` extended type interfaces for other operators that allow
+-   new `*Ext` extended type interfaces for other operators that allow
     control over extended type, not just type. The previous interface names are
     replaced with named constraints that allow you to continue to use types.
 -   `auto` may now be used to deduce an extended type in a `fwd` extended type
@@ -566,7 +567,7 @@ to satisfy the constraints from both, as in
 doesn't use `ref` or compile-time extended types.
 
 **QUESTION:** An earlier iteration of this proposal used `Core.NoRefExtType` for
-[primitive operator interfaces](#primitive-versions-of-other-operator-interfaces).
+[extended-type operator interfaces](#extended-type-versions-of-other-operator-interfaces).
 Now that those uses were changed to `Core.ExtType`, it isn't clear that this
 feature is pulling its weight.
 
@@ -1106,7 +1107,8 @@ about converting between one extended type facet type to another. This is about
 what conversions would be allowed to a binding described by a particular value
 of `Core.ExtType`.
 
-This is also different from [`ImplicitAs`](#primitive-conversion-interfaces):
+This is also different from
+[`ImplicitAs`](#extended-type-conversion-interfaces):
 
 -   With `ImplicitAs`, the parameter specifies the destination type, not the
     destination extended type, and the `impl` determines the resulting extended
@@ -1754,7 +1756,7 @@ impl Invalid2 as N {
 This feature can be used to convert an extended type associated constant in the
 extended interface into a type associated constant in the named constraint, as
 in
-[the operator named constraints](#primitive-versions-of-other-operator-interfaces)
+[the operator named constraints](#extended-type-versions-of-other-operator-interfaces)
 (such as `Core.AddWith` and `Core.IndexWith`).
 
 The `final` modifier is allowed on associated constants in named constraints. In
@@ -1855,7 +1857,7 @@ constraints, we could want to use them in two other cases:
 
 -   A type parameter in a named constraint may end up being a variant extended
     type argument to the underlying interface. For example, this would happen
-    with the named constraint `AddWith`, which delegates to `AddWithPrimitive`.
+    with the named constraint `AddWith`, which delegates to `AddWithExt`.
     To support this, we might need to allow types to be marked with `anchor`.
     Further, Carbon would have to propagate whether an expression uses `anchor`
     as extra-type information that isn't used by type checking except if the
@@ -1875,7 +1877,7 @@ constraints, we could want to use them in two other cases:
 This was discussed on
 [2025-06-13](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.52ru7ner80b4).
 
-### Primitive indexing interface
+### Extended-type indexing interface
 
 Proposal
 [#2274: Subscript syntax and semantics](https://github.com/carbon-language/carbon-lang/pull/2274)
@@ -1888,7 +1890,7 @@ the information that a particular interface was not implemented. Which meant
 that the rewrite could change if another constraint was added. We compensated
 with a `final impl` to make the two rewrites have type consistency. With the
 tools of this proposal, however, we can take a simpler approach of having a
-single interface, `IndexWithPrimitive`, that uses extended types, and two
+single interface, `IndexWithExt`, that uses extended types, and two
 different use cases expressed using named constraints:
 
 -   The `IndirectIndexWith` constraint has a single requirement: given a value
@@ -1900,7 +1902,7 @@ different use cases expressed using named constraints:
     `Self`. In effect, using two implementations to provide
     [`ref?` semantics](#ref). `IndexValWith` and `IndexRefWith` use
     [`alias`es](#alias) to give different names (`At` and `Ref`) to the `Op`
-    functions of `IndexWithPrimitive` with different parameters. During `impl`
+    functions of `IndexWithExt` with different parameters. During `impl`
     lookup, the `IndexRefWith` version will be preferred for reference
     expression due to the rules for
     [`implicit_into` interface parameter variance](#implicit_into-interface-parameter-variance).
@@ -1926,7 +1928,7 @@ satisfy the `IndexWith` constraint:
     [variance](#implicit_into-interface-parameter-variance) to support
     converting the reference `Self` to the value expected by the `impl`.
 
-To support coherence, `IndexWithPrimitive` uses `implicit_into anchor` on the
+To support coherence, `IndexWithExt` uses `implicit_into anchor` on the
 `Self` parameter, since that is the parameter expected to be used to find the
 `impl`.
 
@@ -1935,7 +1937,7 @@ See [Indexing](/docs/design/expressions/indexing.md) for details.
 Switching the indexing interface to extended types was
 [discussed on 2025-06-10](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.stp5dpvithkz).
 
-### Primitive member binding interface
+### Extended-type member binding interface
 
 [Member binding](/docs/design/expressions/member_access.md#member-binding-interfaces)
 (introduced in
@@ -1985,10 +1987,10 @@ In the future, `MemberBind` could be made into an extended type interface, but
 currently there is no motivation to use anything other than the type of `Self`
 for `impl` selection.
 
-### Primitive conversion interfaces
+### Extended-type conversion interfaces
 
 We also replace the conversion interfaces, `As` and `ImplicitAs` with extended
-type interfaces `AsPrimitive` and `ImplicitAsPrimitive`. These continue to each
+type interfaces `AsExt` and `ImplicitAsExt`. These continue to each
 have a parameter that specifies destination _type_, but an associated constant
 (set by the `impl`) determines the destination _extended type_. The destination
 extended type is constrained to
@@ -2004,9 +2006,9 @@ These new capabilities allow us to support conversions that preserve category,
 without workarounds unavailable to libraries, supporting our principle that
 ["All APIs are library APIs"](/docs/project/principles/library_apis_only.md).
 
--   Adapter types automatically implement `AsPrimitive`, which allows those
+-   Adapter types automatically implement `AsExt`, which allows those
     conversions to preserve category.
--   Derived-to-base implicit conversions use `ImplicitAsPrimitive` to preserve
+-   Derived-to-base implicit conversions use `ImplicitAsExt` to preserve
     category.
 
 This was
@@ -2019,8 +2021,8 @@ are safe when casting between a `partial` class type, and the whole class type:
 
 -   Implicit conversion `C` \-\> `partial C` is allowed for any category, and
     preserves category, so `exttype(val C)`, `exttype(ref C)`, and
-    `exttype(var C)` all implement `ImplicitAs(partial C)`, with a corresponding
-    `.ResultExtType`:
+    `exttype(var C)` all implement `ImplicitAsExt(partial C)`, with a
+    corresponding `.ResultExtType`:
     -   For `exttype(val C)`, `.ResultExtType = exttype(val partial C)`.
     -   For `exttype(ref C)`, `.ResultExtType = exttype(ref partial C)`.
     -   For `exttype(var C)`, `.ResultExtType = exttype(var partial C)`.
@@ -2031,7 +2033,7 @@ are safe when casting between a `partial` class type, and the whole class type:
     derived type.
 
     -   `exttype(var partial C)` `impls`
-        `ImplicitAs(C) where .ResultExtType = exttype(var C)`
+        `ImplicitAsExt(C) where .ResultExtType = exttype(var C)`
 
     ```
     fn F() -> partial C;
@@ -2057,7 +2059,7 @@ immutable, and therefore imply `const`.
     something immutable."
 -   Conversion `const C` \-\> `C` is allowed for values.
     -   `exttype(val const C)` `impls`
-        `ImplicitAs(C) where .ResultExtType = exttype(val C)`
+        `ImplicitAsExt(C) where .ResultExtType = exttype(val C)`
     -   A value with `exttype(ref const C)` will be able to use that conversion
         due to
         [`implicit_into` variance](#implicit_into-interface-parameter-variance),
@@ -2067,23 +2069,23 @@ immutable, and therefore imply `const`.
 This was discussed on
 [2025-06-24](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.d985djkv6qti).
 
-### Primitive versions of other operator interfaces
+### Extended-type versions of other operator interfaces
 
 In general, operator interfaces from before this proposal are replaced with a
-named constraint to a new interface with a `Primitive` suffix. The new interface
+named constraint to a new interface with an `Ext` suffix. The new interface
 uses `Core.ExtType` or [extended type facet types](#extended-type-facet-types),
 where appropriate for parameters and associated constants describing returns.
-Operators are rewritten to these new "Primitive" interfaces instead.
+Operators are rewritten to these new `*Ext` interfaces instead.
 
 For example, the expression `a + b` used to be rewritten to
 `a.(AddWith(typeof(b)).Op)(b)`, calling a member of the `AddWith` interface. It
-is now rewritten to `a.(AddWithPrimitive(exttypeof(b)).Op)(b)`, where
-`AddWithPrimitive` is defined like so:
+is now rewritten to `a.(AddWithExt(exttypeof(b)).Op)(b)`, where
+`AddWithExt` is defined like so:
 
 ```carbon
 package Core;
 
-interface AddWithPrimitive(
+interface AddWithExt(
     implicit_into Self: ExtType,
     implicit_into P: ExtType) {
   let implicit_from ResultExtType: ExtType;
@@ -2091,7 +2093,7 @@ interface AddWithPrimitive(
 }
 ```
 
-This "Primitive" interface has some changes:
+This `*Ext` interface has some changes:
 
 -   Uses `Core.ExtType` instead of `type`.
 -   The parameters are marked
@@ -2113,7 +2115,7 @@ constraint AddWith(T: type) {
   let Result: type;
 
   extend require impls ValSelf(
-      AddWithPrimitive(exttype(val T))
+      AddWithExt(exttype(val T))
           where .ResultExtType = exttype(var Result));
 }
 ```
@@ -2139,13 +2141,13 @@ The following interfaces are updated, with the changes applied to
 Note that the common type interfaces are unchanged.
 
 > **Alternative considered:** We originally had restrictions that the extended
-> type parameters to primitive interfaces not be references. This avoided
-> questions about whether the caller would have to write `ref` before the
-> argument in that case, as in `(ref x) + (ref y)` for the addition operator. It
-> was also intended to avoid having the possibility of surprising mutating side
-> effects. However, this would cause an interop problem since C++ operators can
-> take reference parameters. This comes up in practice with the `<<` operator
-> when applied to streams, as in:
+> type parameters to extended-type operator interfaces not be references. This
+> avoided questions about whether the caller would have to write `ref` before
+> the argument in that case, as in `(ref x) + (ref y)` for the addition
+> operator. It was also intended to avoid having the possibility of surprising
+> mutating side effects. However, this would cause an interop problem since C++
+> operators can take reference parameters. This comes up in practice with the
+> `<<` operator when applied to streams, as in:
 >
 > ```cpp
 > std::ostream& operator<<(std::ostream& lhs, Foo rhs);
@@ -2447,8 +2449,8 @@ look for different types as part of `impl` lookup, which is important for
 coherence. Instead, that implicit conversion happens as a result of the
 [instance binding](/docs/design/expressions/member_access.md#instance-binding)
 of `poodle` to `Dog.Bark`, when calling the `Op` method of the
-[member binding interface](#primitive-member-binding-interface). In fact, there
-is another conversion after that, to an adapter of `Dog` that implements
+[member binding interface](#extended-type-member-binding-interface). In fact,
+there is another conversion after that, to an adapter of `Dog` that implements
 `Core.Call` with the body of the `Dog.Bark` method.
 
 ```carbon
@@ -3935,7 +3937,7 @@ mutation, without imposing `fwd` on callers passing concrete arguments.
 
 ### Keep a type-oriented `Core.Call` named constraint
 
-We considered naming the extended-type call interface `Core.CallPrimitive` and
+We considered naming the extended-type call interface `Core.CallExt` and
 retaining `Core.Call` as a type-oriented named constraint (paralleling
 `Core.AddWith`, `Core.IndexWith`, `Core.As`, and other operator named
 constraints). We chose to drop the separate named constraint and keep the name
@@ -3971,3 +3973,23 @@ with a specified `self` category from `call` syntax:
 Putting `self`, `ref self`, or `var self` inside `(`...`)` preserves progressive
 disclosure without reserving additional keywords and aligns with method
 declarations.
+
+### Naming of extended-type operator interfaces
+
+We chose a suffix for extended-type operator, indexing, and conversion
+interfaces (such as `Core.AddWithExt`, `Core.IndexWithExt`, `Core.AsExt`, and
+`Core.ImplicitAsExt`) so that related interfaces and type-oriented named
+constraints sort together alphabetically (for example, `Add`, `AddWith`, and
+`AddWithExt`) while avoiding collisions with other terminology.
+
+We considered these alternatives:
+
+-   `Primitive` suffix (`Core.AsPrimitive`): An
+    earlier iteration used `Primitive`, which collided with "primitive extended
+    type" (as opposed to composite tuple and struct extended types) even though
+    these interfaces accept both primitive and composite extended types.
+-   `Basic` suffix (`Core.AsBasic`): We considered using `Basic` by analogy with
+    C++'s `std::basic_string` but that didn't match that using these interfaces
+    was an advanced feature behind progressive disclosure.
+
+`Ext` had the advantage of matching `ExtType`.

@@ -220,7 +220,7 @@ following family of interfaces:
 package Core;
 
 // Unary `-`.
-interface NegatePrimitive(implicit_into anchor Self: ExtType) {
+interface NegateExt(implicit_into anchor Self: ExtType) {
   default let implicit_from ResultExtType: ExtType
       = exttype(var Self.type);
   fn Op(fwd self: Self)
@@ -229,14 +229,14 @@ interface NegatePrimitive(implicit_into anchor Self: ExtType) {
 constraint Negate {
   let Result: type;
   extend require exttype(val Self) impls
-      NegatePrimitive
+      NegateExt
       where .ResultExtType = exttype(var Result);
 }
 ```
 
 ```
 // Binary `+`.
-interface AddWithPrimitive(
+interface AddWithExt(
     implicit_into Self: ExtType,
     implicit_into U: ExtType) {
   default let implicit_from ResultExtType: ExtType
@@ -247,7 +247,7 @@ interface AddWithPrimitive(
 constraint AddWith(U: type) {
   let Result: type;
   extend require exttype(val Self) impls
-      AddWithPrimitive(exttype(val U))
+      AddWithExt(exttype(val U))
       where .ResultExtType = exttype(var Result);
 }
 constraint Add {
@@ -257,7 +257,7 @@ constraint Add {
 
 ```
 // Binary `-`.
-interface SubWithPrimitive(
+interface SubWithExt(
     implicit_into Self: ExtType,
     implicit_into U: ExtType) {
   default let implicit_from ResultExtType: ExtType
@@ -268,7 +268,7 @@ interface SubWithPrimitive(
 constraint SubWith(U: type) {
   let Result: type;
   extend require exttype(val Self) impls
-      SubWithPrimitive(exttype(val U))
+      SubWithExt(exttype(val U))
       where .ResultExtType = exttype(var Result);
 }
 constraint Sub {
@@ -278,7 +278,7 @@ constraint Sub {
 
 ```
 // Binary `*`.
-interface MulWithPrimitive(
+interface MulWithExt(
     implicit_into Self: ExtType,
     implicit_into U: ExtType) {
   default let implicit_from ResultExtType: ExtType
@@ -289,7 +289,7 @@ interface MulWithPrimitive(
 constraint MulWith(U: type) {
   let Result: type;
   extend require exttype(val Self) impls
-      MulWithPrimitive(exttype(val U))
+      MulWithExt(exttype(val U))
       where .ResultExtType = exttype(var Result);
 }
 constraint Mul {
@@ -299,7 +299,7 @@ constraint Mul {
 
 ```
 // Binary `/`.
-interface DivWithPrimitive(
+interface DivWithExt(
     implicit_into Self: ExtType,
     implicit_into U: ExtType) {
   default let implicit_from ResultExtType: ExtType
@@ -310,7 +310,7 @@ interface DivWithPrimitive(
 constraint DivWith(U: type) {
   let Result: type;
   extend require exttype(val Self) impls
-      DivWithPrimitive(exttype(val U))
+      DivWithExt(exttype(val U))
       where .ResultExtType = exttype(var Result);
 }
 constraint Div {
@@ -320,7 +320,7 @@ constraint Div {
 
 ```
 // Binary `%`.
-interface ModWithPrimitive(
+interface ModWithExt(
     implicit_into Self: ExtType,
     implicit_into U: ExtType) {
   default let implicit_from ResultExtType: ExtType
@@ -331,7 +331,7 @@ interface ModWithPrimitive(
 constraint ModWith(U: type) {
   let Result: type;
   extend require exttype(val Self) impls
-      ModWithPrimitive(exttype(val U))
+      ModWithExt(exttype(val U))
       where .ResultExtType = exttype(var Result);
 }
 constraint Mod {
@@ -341,17 +341,17 @@ constraint Mod {
 
 These interfaces are used to rewrite uses of arithmetic operators:
 
--   The expression `-x` is rewritten to `x.(NegatePrimitive.Op)()`.
+-   The expression `-x` is rewritten to `x.(NegateExt.Op)()`.
 -   The expression `x + y` is rewritten to
-    `x.(AddWithPrimitive(exttypeof(y)).Op)(y)`.
+    `x.(AddWithExt(exttypeof(y)).Op)(y)`.
 -   The expression `x - y` is rewritten to
-    `x.(SubWithPrimitive(exttypeof(y)).Op)(y)`.
+    `x.(SubWithExt(exttypeof(y)).Op)(y)`.
 -   The expression `x * y` is rewritten to
-    `x.(MulWithPrimitive(exttypeof(y)).Op)(y)`.
+    `x.(MulWithExt(exttypeof(y)).Op)(y)`.
 -   The expression `x / y` is rewritten to
-    `x.(DivWithPrimitive(exttypeof(y)).Op)(y)`.
+    `x.(DivWithExt(exttypeof(y)).Op)(y)`.
 -   The expression `x % y` is rewritten to
-    `x.(ModWithPrimitive(exttypeof(y)).Op)(y)`.
+    `x.(ModWithExt(exttypeof(y)).Op)(y)`.
 
 Implementations of these interfaces are provided for built-in types as necessary
 to give the semantics described above.

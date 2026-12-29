@@ -210,7 +210,7 @@ See [here](/docs/design/values.md#type-conversions).
 > [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md):
 >
 > -   category-preserving derived-to-base conversions by way of
->     `ImplicitAsPrimitive`,
+>     `ImplicitAsExt`,
 > -   [`partial` conversions](/proposals/p005389-generic-across-extended-types.md#with-partial)
 >     (`C -> partial C` preserving category; `partial C -> C` restricted to
 >     `var` initializing expressions),
@@ -235,9 +235,9 @@ conversion.
 ## Extensibility
 
 Implicit conversions can be defined for user-defined types such as
-[classes](../classes.md) by implementing the `ImplicitAsPrimitive` interface,
+[classes](../classes.md) by implementing the `ImplicitAsExt` interface,
 which extends
-[the `AsPrimitive` interface used to implement `as` expressions](as_expressions.md#extensibility),
+[the `AsExt` interface used to implement `as` expressions](as_expressions.md#extensibility),
 or the `ImplicitAs` named constraint:
 
 ```
@@ -246,17 +246,17 @@ package Core;
 // FIXME: `implicit_into` is concerning here, since we
 // generally only want to perform a single implicit
 // type conversion. Perhaps it should have `anchor`?
-interface ImplicitAsPrimitive(
+interface ImplicitAsExt(
     implicit_into Self: ExtType, Dest: type) {
-  final extend impl as AsPrimitive(Dest);
-  // Inherited from AsPrimitive(Dest):
+  final extend impl as AsExt(Dest);
+  // Inherited from AsExt(Dest):
   // let implicit_from ResultExtType: ExtType where .type = Dest;
   // fn Convert(fwd self: Self)
   //     -> fwd ResultExtType;
 }
 constraint ImplicitAs(Dest: type) {
   extend require exttype(val Self) as
-      ImplicitAsPrimitive(Dest)
+      ImplicitAsExt(Dest)
       where .ResultExtType = exttype(var Dest);
 }
 ```
@@ -264,10 +264,10 @@ constraint ImplicitAs(Dest: type) {
 When attempting to implicitly convert an expression `x` to type `U`, the
 expression is rewritten to `x.(ImplicitAs(U).Convert)()`.
 
-> **TODO:** Update this rewrite to `x.(ImplicitAsPrimitive(U).Convert)()` and
+> **TODO:** Update this rewrite to `x.(ImplicitAsExt(U).Convert)()` and
 > resolve the `FIXME` above regarding `implicit_into` / `anchor` on
-> `ImplicitAsPrimitive` to reflect
-> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#primitive-conversion-interfaces).
+> `ImplicitAsExt` to reflect
+> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#extended-type-conversion-interfaces).
 
 Note that implicit conversions are not transitive. Even if an
 `impl A as ImplicitAs(B)` and an `impl B as ImplicitAs(C)` are both provided, an

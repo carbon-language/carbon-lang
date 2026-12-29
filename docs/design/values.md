@@ -996,9 +996,9 @@ described here because of their unique interactions with extended types of
 expressions.
 
 > **TODO:** Update these "built in" conversions to reflect
-> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#primitive-conversion-interfaces),
-> presenting them as implementations of `Core.AsPrimitive` and
-> `Core.ImplicitAsPrimitive`, possibly with some "magic" for things like
+> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#extended-type-conversion-interfaces),
+> presenting them as implementations of `Core.AsExt` and
+> `Core.ImplicitAsExt`, possibly with some "magic" for things like
 > introspecting on struct field names.
 
 Each of the conversions described in this section is explicit if and only if it
@@ -1333,7 +1333,7 @@ The syntax details of `const` are also covered in the
 
 > **TODO:** Update this section to reflect these changes in
 > [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#with-const):
-> `const` conversions with expression categories by way of `ImplicitAsPrimitive`
+> `const` conversions with expression categories by way of `ImplicitAsExt`
 > (`C -> const C` preserving category; `exttype(val const C) -> exttype(val C)`
 > and `ref const C` by way of `implicit_into` and value acquisition).
 

@@ -875,16 +875,16 @@ var cd: (C, D) = (MakeA(), MakeB());
 Evaluation of the last line involves 6 function calls:
 
 1.  Call `MakeA`.
-2.  Call `A.(Core.ImplicitAsPrimitive(C)).Convert`, to convert the `A` object to
+2.  Call `A.(Core.ImplicitAsExt(C)).Convert`, to convert the `A` object to
     a `C` value, as part of type conversion.
 3.  Call `A.(Core.Copy).Op` to copy the `C` value into the storage for `cd.0`,
     as part of category conversion.
 4.  Call `MakeB`.
-5.  Call `B.(Core.ImplicitAsPrimitive(D)).Convert`.
+5.  Call `B.(Core.ImplicitAsExt(D)).Convert`.
 6.  Call `B.(Core.Copy).Op`.
 
-> **Note:** `Core.ImplicitAsPrimitive` is defined in
-> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#primitive-conversion-interfaces)
+> **Note:** `Core.ImplicitAsExt` is defined in
+> [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#extended-type-conversion-interfaces)
 > (**TODO:** update this example to reflect that proposal); `Core.Copy` has not
 > been specified yet, and its details may change.
 
@@ -898,9 +898,9 @@ evaluation order, but they do constrain the evaluation order.
 ```mermaid
 %%{init: {'themeVariables': {'fontFamily': 'monospace'}}}%%
 flowchart BT
-  2["A.(Core.ImplicitAsPrimitive(C))"]-->1[/"MakeA"\]
+  2["A.(Core.ImplicitAsExt(C))"]-->1[/"MakeA"\]
   3["A.(Core.Copy)"]-->2
-  5["B.(Core.ImplicitAsPrimitive(D))"]-->4[/"MakeB"\]
+  5["B.(Core.ImplicitAsExt(D))"]-->4[/"MakeB"\]
   6["B.(Core.Copy)"]-->5
   7[\"cd: (C, D)"/]-->3
   7-->6

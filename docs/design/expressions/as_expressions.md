@@ -176,13 +176,13 @@ permitted by this rule may only be allowed in certain contexts.
 ## Extensibility
 
 Explicit casts can be defined for user-defined types such as
-[classes](/docs/design/classes.md) by implementing the `AsPrimitive` extended
+[classes](/docs/design/classes.md) by implementing the `AsExt` extended
 type interface or `As` named constraint:
 
 ```carbon
 package Core;
 
-interface AsPrimitive(implicit_into Self: ExtType,
+interface AsExt(implicit_into Self: ExtType,
                       Dest: type) {
   // FIXME: Need to get the unqualified version
   // of `Dest` without `const`/`partial` here.
@@ -192,12 +192,12 @@ interface AsPrimitive(implicit_into Self: ExtType,
 }
 constraint As(Dest: type) {
   extend require exttype(val Self) as
-      AsPrimitive(Dest)
+      AsExt(Dest)
       where .ResultExtType = exttype(var Dest);
 }
 ```
 
-The expression `x as U` is rewritten to `x.(AsPrimitive(U).Convert)()`. Observe
+The expression `x as U` is rewritten to `x.(AsExt(U).Convert)()`. Observe
 that the destination type is specified as an input parameter, but the resulting
 extended type is specified as an associated constant by the `impl` (though it is
 required to have a matching type). This allows
@@ -209,7 +209,7 @@ type `type`. The program is invalid if this conversion is not possible.
 > **TODO:** Update this document to reflect these changes in
 > [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md):
 > [composite tuple and struct `as Core.ExtType` conversions](/proposals/p005389-generic-across-extended-types.md#composite-extended-type-values),
-> resolving the `FIXME` in `AsPrimitive` above for unqualified `Dest`
+> resolving the `FIXME` in `AsExt` above for unqualified `Dest`
 > (stripping `const`/`partial`), and `as` interactions with `partial` and
 > `const` extended types.
 

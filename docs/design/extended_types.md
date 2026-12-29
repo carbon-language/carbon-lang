@@ -117,7 +117,7 @@ interfaces, named extended type constraints, and interface variance, see
 > and function call callees. See
 > [proposal #5389](/proposals/p005389-generic-across-extended-types.md#specifying-the-extended-type-of-a-binding)
 > and
-> [primitive operator interfaces](/proposals/p005389-generic-across-extended-types.md#primitive-versions-of-other-operator-interfaces).
+> [extended-type operator interfaces](/proposals/p005389-generic-across-extended-types.md#extended-type-versions-of-other-operator-interfaces).
 
 ### `fwd` return tags
 
@@ -139,7 +139,7 @@ interfaces, named extended type constraints, and interface variance, see
 > **TODO:** Document `Core.ConvertsInto(PET: ExtType)` and
 > `Core.ConvertsFrom(RET: ExtType)`, their definitions in terms of forwarding
 > parameters (`F(fwd ~y)`) and returns (`return F();`), their non-implementable
-> constraint nature, and how they differ from `Core.ImplicitAsPrimitive` and
+> constraint nature, and how they differ from `Core.ImplicitAsExt` and
 > extended type facet type conversions. See
 > [proposal #5389](/proposals/p005389-generic-across-extended-types.md#coreconvertsinto)
 > and

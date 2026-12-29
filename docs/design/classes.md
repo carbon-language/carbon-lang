@@ -1621,7 +1621,7 @@ The partial class type for a base class type like `MyBaseType` is written
 > **TODO:** Update this section to reflect these changes in
 > [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md#with-partial):
 > how `partial` conversions interact with expression categories by way of
-> `ImplicitAsPrimitive` (`C -> partial C` preserves `val`, `ref`, and `var`
+> `ImplicitAsExt` (`C -> partial C` preserves `val`, `ref`, and `var`
 > categories; `partial C -> C` is only allowed for `var` initializing
 > expressions).
 
@@ -1838,7 +1838,7 @@ generics design.
 > **TODO:** Update this section to reflect these changes in
 > [proposal #5389: Generic across extended types](/proposals/p005389-generic-across-extended-types.md):
 > adapters automatically implement
-> [`Core.AsPrimitive`](/proposals/p005389-generic-across-extended-types.md#primitive-conversion-interfaces)
+> [`Core.AsExt`](/proposals/p005389-generic-across-extended-types.md#extended-type-conversion-interfaces)
 > (preserving expression category), and forming a facet of an interface with
 > variant parameters implicitly
 > [creates an adapter](/docs/design/generics/variance.md#facets-create-adapters).
