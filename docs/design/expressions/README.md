@@ -333,7 +333,7 @@ is syntactic sugar for `(` `*` _expression_ `)` `.` _..._.
 > -   marking operator operands with `ref` when selecting an `impl` taking a
 >     `ref` extended type (for example, `(ref out_stream) << x;`),
 > -   `exttype(...)` and `exttypeof(...)` extended type expressions, and
-> -   `call(...)` / `call[val/ref/var](...)` facet type expressions.
+> -   `call(...)` / `call(self/ref self/var self, ...)` facet type expressions.
 
 Most expressions are modeled as operators:
 

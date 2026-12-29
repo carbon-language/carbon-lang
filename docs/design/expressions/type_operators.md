@@ -33,7 +33,7 @@ Carbon provides the following operators to transform or produce types:
 > `exttype(val/ref/var T)` literals, `exttypeof(x)` (analogous to `typeof(x)`
 > without runtime evaluation), the `.type` property on `Core.ExtType` values,
 > and
-> [`call(...)` / `call[val/ref/var](...)`](/proposals/p005389-generic-across-extended-types.md#call)
+> [`call(...)` / `call(self/ref self/var self, ...)`](/proposals/p005389-generic-across-extended-types.md#call)
 > facet type expressions (linking to
 > [Extended types](/docs/design/extended_types.md)).
 

@@ -810,7 +810,7 @@ The result of the call expression depends on the callee:
 >
 > -   the `Core.Call` interface is redefined as an extended type interface,
 > -   the
->     [`call(...)` and `call[val/ref/var](...)`](/proposals/p005389-generic-across-extended-types.md#call)
+>     [`call(...)` and `call(self/ref self/var self, ...)`](/proposals/p005389-generic-across-extended-types.md#call)
 >     facet type syntax,
 > -   modeling
 >     [deduced parameters](/proposals/p005389-generic-across-extended-types.md#representing-deduced-parameters)

@@ -99,6 +99,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [`alias` of a reference expression](#alias-of-a-reference-expression)
     -   [`fwd` on call arguments](#fwd-on-call-arguments)
     -   [Keep a type-oriented `Core.Call` named constraint](#keep-a-type-oriented-corecall-named-constraint)
+    -   [Other ways to specify the `self` category in `call` syntax](#other-ways-to-specify-the-self-category-in-call-syntax)
 
 <!-- tocstop -->
 
@@ -1566,31 +1567,21 @@ interface.
 Note: If "`->` _\<return-type\>_" is not included at the end, the return type is
 unconstrained. Use `-> ()` to mean "returns nothing."
 
-Note: The parentheses in `call(`...`)` contain a comma-separated list of
-anonymous binding patterns (each optionally prefixed with `var`, or
-pack-expanded with `...`), and no other kind of pattern. Thus
-`call(var (_: bool, _: i32))` is not valid; that signature would be written
-`call(var _: (bool, i32))` instead.
+Observe that `Call` is a `Core.ExtType` interface, so the above expressions
+represent `Core.ExtType` facet types. In addition, you may specify the category
+of `self` by placing `self`, `ref self`, or `var self` as the first parameter
+inside `(`...`)` -- matching method syntax from
+[proposal #7016](p007016-updating-self-syntax-and-adding-static-member-variables.md)
+-- to produce an ordinary `type` facet type, as in:
 
-Observe that `Call` is a `Core.ExtType` interface, so the above
-expressions represent `Core.ExtType` facet types. In addition, you may specify
-the non-type aspects of the extended type of `self` by writing `[`...`]` between
-`call` and the `(` of the parameter list to produce an ordinary `type` facet
-type, as in:
+| `call` syntax    | facet type value  |
+| :--------------- | :---------------- |
+| `call(self)`     | `ValSelf(Call())` |
+| `call(ref self)` | `RefSelf(Call())` |
+| `call(var self)` | `VarSelf(Call())` |
 
-| `call` syntax | facet type value           |
-| :------------ | :------------------------- |
-| `call[val]()` | `ValSelf(Call())` |
-| `call[ref]()` | `RefSelf(Call())` |
-| `call[var]()` | `VarSelf(Call())` |
-
-> **FIXME: QUESTION:** Should this be changed to reflect the fact that
-> [proposal #7016: "Updating `self` syntax and adding `static` member variables"](https://github.com/carbon-language/carbon-lang/pull/7016)
-> changed the method syntax to put `self` inside the explicit parameter list in
-> round parens `(`...`)`?
-
-These can be combined, so `call[ref](var _: bool, _: i32*) -> ref i32` gives the
-facet type:
+These can be combined, so `call(ref self, var _: bool, _: i32*) -> ref i32`
+gives the facet type:
 
 ```carbon
 RefSelf(
@@ -1603,6 +1594,13 @@ See [examples in the "details" section](#examples-using-call).
 
 This was discussed on
 [2025-05-08](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.vdognq1upsf5).
+
+Note: The parentheses in `call(`...`)` contain an optional leading `self`
+parameter (`self`, `ref self`, or `var self`), followed by a comma-separated
+list of anonymous binding patterns (each optionally prefixed with `var`, or
+pack-expanded with `...`), and no other kind of pattern. Thus
+`call(var (_: bool, _: i32))` is not valid; that signature would be written
+`call(var _: (bool, i32))` instead.
 
 ### Named constraints
 
@@ -2459,7 +2457,7 @@ let generic __Dog_Bark: __TypeOf_Dog_Bark = {};
 
 class __Binding_Dog_Bark {
   adapt Dog;
-  impl as call[val]() -> () {
+  impl as call(self) -> () {
     fn Op(self) {
        DoBark();
     }
@@ -2613,7 +2611,7 @@ class OverloadedCallable {
 
 // First impl: as a type facet type.
 impl OverloadedCallable as
-    call[ref](_: i32) -> () {
+    call(ref self, _: i32) -> () {
   fn Op(ref self, d: i32) -> () {
     self.x += d;
   }
@@ -2648,14 +2646,14 @@ Assert(c() == 3);
 These facet types may also be used as a constraint for a generic parameter:
 
 ```carbon
-// `call` followed by `[ref]` creates an
+// `call` with `ref self` creates an
 // ordinary type facet type
-fn InvokeRef[T: call[ref](_: i32) -> ()]
+fn InvokeRef[T: call(ref self, _: i32) -> ()]
     (ref f: T, arg: i32) {
   f(arg);
 }
 
-// `call` without `[`...`]` creates a
+// `call` without `self` creates a
 // `Core.ExtType` facet type. Category of `f`
 // will be deduced from the argument.
 fn InvokeExtType[PET: call() -> i32]
@@ -2740,7 +2738,7 @@ fn ConcreteCall() {
   IntArg(7);
 }
 
-fn GenericCall[FNT: call[val](_: i32)](f: FNT) {
+fn GenericCall[FNT: call(self, _: i32)](f: FNT) {
   // Good to get the same conversion here, even
   // though we don't (and can't) have a blanket
   // `impl` that `f` accepts anything that
@@ -2986,18 +2984,18 @@ or equivalently:
 class __Ident_Type {}
 let generic F: __Ident_Type = {};
 impl forall [T: type] __Ident_Type
-    as call[val](_: T) -> T;
+    as call(self, _: T) -> T;
 ```
 
 This partially addresses the ["subsumption" problem](#problem), since this
 `Ident` could be passed to this function:
 
 ```carbon
-fn GenericCall[FNT: call[val](_: i32)](f: FNT);
+fn GenericCall[FNT: call(self, _: i32)](f: FNT);
 ```
 
 This will succeed since when it looks to see if `__Ident_Type` implements
-`call[val](_: i32)`, it will find that the parameterized `impl` does provide
+`call(self, _: i32)`, it will find that the parameterized `impl` does provide
 that when `T` is `i32`.
 
 ### Representing explicit compile-time parameters
@@ -3029,7 +3027,7 @@ or equivalently:
 class __F_Type {}
 let generic F: __F_Type = {};
 impl forall [T: type] __F_Type as
-    call[val](fwd _: exttypeof(T), _: T) -> T;
+    call(self, fwd _: exttypeof(T), _: T) -> T;
 ```
 
 An explicit `template` parameter, such as `fn H(template T: type, x: T) -> T;`,
@@ -3057,7 +3055,7 @@ fn CallbackNoMutation() -> i32 {
 
 class Counter {
   var count: i32;
-  impl as call[ref]() -> i32 {
+  impl as call(ref self) -> i32 {
     fn Op(ref self) -> i32 {
       self.count += 1;
       return self.count;
@@ -3097,7 +3095,7 @@ fn CallThroughPointer[T: type](p: T*)
 
 impl forall
     [... each P: Core.ExtType,
-     // Or: `T: call[ref](... fwd _: each P)`
+     // Or: `T: call(ref self, ... fwd _: each P)`
      T: Core.RefSelf(Core.Call(... each P))]
     exttype(val CalledThroughPointer(T)) as
     Core.Call(... each P) {
@@ -3107,7 +3105,7 @@ impl forall
   }
 }
 
-fn ValueCaller[FNT: call[val]() -> i32](f: FNT) -> i32 {
+fn ValueCaller[FNT: call(self) -> i32](f: FNT) -> i32 {
   return f();
 }
 
@@ -3612,7 +3610,7 @@ implicitly converted from. This had the downside that the following code is an
 error:
 
 ```carbon
-fn F[T: call[val](_: i32)->bool](f: T) -> bool {
+fn F[T: call(self, _: i32) -> bool](f: T) -> bool {
   // Error: `T` supports `i32` arguments, not
   // `Core.IntLiteral`.
   return f(7);
@@ -3941,11 +3939,35 @@ We considered naming the extended-type call interface `Core.CallPrimitive` and
 retaining `Core.Call` as a type-oriented named constraint (paralleling
 `Core.AddWith`, `Core.IndexWith`, `Core.As`, and other operator named
 constraints). We chose to drop the separate named constraint and keep the name
-`Core.Call` for the extended type interface instead:
+`Core.Call` for the extended type interface instead since the
+[`call` syntax](#call) already provides concise, type-friendly syntax for
+common call signatures (such as `call(self, _: i32) -> bool`). A separate
+`Core.Call` named constraint would be redundant and offer
+[two ways to do the same thing](/docs/project/principles/one_way.md).
 
--   [`call` syntax](#call) already provides concise, type-friendly syntax for
-    common call signatures (such as `call[val](_: i32) -> bool`), so a separate
-    `Core.Call` named constraint would be redundant and offer
-    [two ways to do the same thing](/docs/project/principles/one_way.md).
--   It would be surprising if `...(...)` call expressions did not rewrite to an
-    interface named `Core.Call`.
+### Other ways to specify the `self` category in `call` syntax
+
+We considered three alternatives for producing an ordinary `type` facet type
+with a specified `self` category from `call` syntax:
+
+-   Square brackets (`call[val]()`, `call[ref]()`, `call[var]()`): An earlier
+    iteration mirrored the
+    pre-[#7016](p007016-updating-self-syntax-and-adding-static-member-variables.md)
+    method syntax `[self: Self]`. Once proposal #7016 moved `self` inside
+    `(`...`)`, square brackets only signify deduced parameter lists, making
+    `call[val]()` misleading.
+-   No shorthand (`Core.ValSelf(call(...))`, `Core.RefSelf(call(...))`,
+    `Core.VarSelf(call(...))`): While the extended-type conversion helpers could
+    be used instead, they were verbose for a case we imagined would not be
+    uncommon. More importantly, we wanted there to be a standard way to use the
+    `Core.Call` interface without knowing about extended types for
+    [progressive disclosure](/docs/project/principles/progressive_disclosure.md).
+-   Distinct keywords (`call_val(...)`, `call_ref(...)`, `call_var(...)`):
+    Adding keywords would be concise, but would not be as natural as mirroring
+    the ordinary method declaration syntax. Developers would have to learn
+    that this syntax is different and that they should use these different
+    keywords instead.
+
+Putting `self`, `ref self`, or `var self` inside `(`...`)` preserves progressive
+disclosure without reserving additional keywords and aligns with method
+declarations.

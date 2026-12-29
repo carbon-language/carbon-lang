@@ -1124,7 +1124,7 @@ instance binding depends on what instance member `M` was found:
 >     constraints `BindToVal` and `BindToRef` (dropping `Bind`, and allowing
 >     `BindToVal` to match reference expressions by way of `implicit_into`),
 > -   bound method examples should use the updated `Core.Call` extended type
->     interface / `call[val]`, and
+>     interface / `call(self, ...)`, and
 > -   [implicit conversions of `self`](/proposals/p005389-generic-across-extended-types.md#implicit-conversions-of-self).
 
 Instance binding in `x.(y)` or `x.y` is defined in terms of rewrites to invoking
