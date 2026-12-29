@@ -1149,7 +1149,7 @@ present and absent results under the
     -   `StructT` must be non-empty and have non-zero size (with zero bytes
         initialized, even a custom `IsUnformed` could not distinguish unformed
         objects from formed values).
-    -   Every constant non-`MaybeUnformed` participating field in `StructT` (and
+    -   Every constant non-delegating participating field in `StructT` (and
         in `UnformedHarden.StructT` when present) must have a trivial destructor
         (since destroying an unformed `UnformedInvalid` object skips member
         destructors).
@@ -1308,9 +1308,11 @@ For types implementing `UnformedInvalid`, the compiler synthesizes `IsUnformed`
 all-or-nothing per root type (suppressed if any prior visible custom
 `IsUnformed` exists for that root type), checking `UnformedInvalid.Value` (and
 at most one matching `UnformedHarden.Value` using short-circuiting `or`/`and`)
-when every participating field has a unique object representation, uses built-in
-or synthesized `Core.Eq`, and involves neither `Core.MaybeUnformed(...)` nor raw
-storage; see
+when every participating field has a unique object representation and uses
+built-in or synthesized `Core.Eq`, and both its `StructT` type and its declared
+field type on `Self` are statically known to have no padding bits and no
+`Core.MaybeUnformed(...)` or raw storage directly, across adapters, or in value
+subobjects; see
 [Detecting an unformed state](/docs/design/values.md#detecting-an-unformed-state)
 for the complete synthesis, same-file definition, and eligibility rules.
 
@@ -1320,14 +1322,15 @@ reading inter-field padding, while rejecting synthesis for floating-point types
 (avoiding `NaN != NaN` and `-0.0 == +0.0` hazards) and padded types. Excluding
 user-defined `Core.Eq` ensures the synthesized comparison has no side effects,
 is reflexive and deterministic, and compares representations bit for bit.
-Disallowing `Core.MaybeUnformed(...)` and raw storage in both `StructT` and the
-declared field type prevents reading uninitialized inactive fields on a formed
-object. In any ineligible case, synthesis fails with a compile-time error and
-the type must forward-declare a custom `IsUnformed` before the root type's first
-`UnformedInvalid`, and define it with `unsafe impl`. Any custom implementation
-must have no side effects and return `true` for every representation in the
-type's unformed representation set, not only the representation written by
-`UnformedInit.Op`.
+Requiring both `StructT` and the declared field type on `Self` to be statically
+known free of padding bits and of direct, adapted, or value-subobject
+`Core.MaybeUnformed(...)` or raw storage prevents reading uninitialized bytes on
+a formed object. In any ineligible case, synthesis fails with a compile-time
+error and the type must forward-declare a custom `IsUnformed` before the root
+type's first `UnformedInvalid`, and define it with `unsafe impl`. Any custom
+implementation must have no side effects and return `true` for every
+representation in the type's unformed representation set, not only the
+representation written by `UnformedInit.Op`.
 
 `Core.MaybeUnformed(T)` intentionally does **not** implement `Core.IsUnformed`:
 an unformed representation of `T` is a _valid_ value of `Core.MaybeUnformed(T)`
@@ -1944,14 +1947,21 @@ uses:
         hardening.
     -   While _definitely unformed_ or _maybe unformed_ without `unsafe as`, the
         place may be assigned to (when `T impls Core.AssignToUnformedWith(U)`,
-        making it _definitely initialized_), destroyed, or converted from `T` to
+        making it _definitely initialized_), destroyed, converted from `T` to
         `Core.MaybeUnformed(T)` using the built-in reference conversion
         (read-only, including to bind a `Core.MaybeUnformed(T)` value parameter,
         or a non-escaping mutable `ref` call argument, subject to the
         [exact-unformed-state check](/docs/design/values.md#exact-unformed-state-check)
         -- never `Core.ImplicitAs` or forming a `T` value expression, which
         require a formed `T`) so that it is restricted to
-        `Core.MaybeUnformed(T)`'s safe API. When a place is
+        `Core.MaybeUnformed(T)`'s safe API, or cast to a
+        [compatible](/docs/design/classes.md#compatible-types) type either
+        sharing an exact unformed state as the operand of such an assignment or
+        conversion, or to `Core.MaybeUnformed(X)` from a compatible delegating
+        adapter or `Core.UnformedInit`/`Core.DefaultOrUnformed` generic (also
+        permitted when _uninitialized_ for `Core.DefaultOrUnformed`; see
+        [Using an object that might be unformed](/docs/design/values.md#using-an-object-that-might-be-unformed)).
+        When a place is
         _definitely unformed_ (not _maybe unformed_) and its type is a
         member-wise synthesized composite (tuple, struct, array with built-in
         constant-index element tracking, or `final` nominal data class with no

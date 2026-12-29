@@ -1307,7 +1307,7 @@ parameterized types):
 -   `Core.UnformedInvalid` (and direct `Core.UnformedInit` with
     `Core.IsUnformed`) specifies a representation that is not a valid value of
     the type and can be detected by `Core.IsUnformed`. `StructT` must be
-    non-empty and have non-zero size; every constant non-`MaybeUnformed`
+    non-empty and have non-zero size; every constant non-delegating
     participating field in `StructT` (and in `Core.UnformedHarden.StructT` when
     present) must have trivial destruction; and any participating field whose
     `StructT` type is compatible (rather than only unsafe-compatible) with its
@@ -1397,10 +1397,12 @@ succeeds only when:
 
 -   `Core.UnformedInvalid.StructT` is non-empty and has non-zero size,
 -   every field of `Core.UnformedInvalid.StructT` has a unique object
-    representation (no padding bits and bitwise value equivalence), uses
+    representation (no padding bits and bitwise value equivalence) and uses
     built-in or synthesized `Core.Eq` (no user-defined `Core.Eq` transitively),
-    and has neither `Core.MaybeUnformed(...)` nor raw storage as either its
-    `StructT` type or its declared field type on `Self`, and
+    and both its `StructT` type and its declared field type on `Self` are
+    statically known to have no padding bits and to contain no
+    `Core.MaybeUnformed(...)` or raw storage directly, across any adapter chain,
+    or transitively in any value subobject, and
 -   either no hardening `impl` overlaps the `Core.UnformedInvalid` `impl`, or a
     single overlapping `Core.UnformedHarden` `impl` matches its normalized
     header before `as` (including enclosing generic class parameters and
@@ -1496,7 +1498,7 @@ unsafe interface UnformedHarden {
 ```
 
 The hardened `StructT` has the same restrictions (including trivial destruction
-on constant non-`MaybeUnformed` participating fields for `Core.UnformedInvalid`
+on constant non-delegating participating fields for `Core.UnformedInvalid`
 types) and built-in `unsafe as` conversion with `Core.MaybeUnformed(Self)` as
 `UnformedInit.StructT`, and must be a superset of `UnformedInit.StructT`'s
 fields (for every overlapping same-file `Core.UnformedInit` `impl` selectable on
@@ -1827,10 +1829,10 @@ bypassed directly with `unsafe as T` per
     type either: (a) sharing an exact unformed state with the place, solely as
     the operand of such an assignment or `Core.MaybeUnformed` conversion (not
     `&` or formed reads), or (b) to `Core.MaybeUnformed(X)` from a delegating
-    safe adapter (or generic `Core.DefaultOrUnformed` type, also permitted when
-    _uninitialized_) compatible with `Core.MaybeUnformed(X)` (where read-only
-    uses preserve the place's state and mutable uses transition it to
-    _definitely initialized_ per
+    safe adapter (or generic `Core.UnformedInit` or `Core.DefaultOrUnformed`
+    type, with the latter also permitted when _uninitialized_) compatible with
+    `Core.MaybeUnformed(X)` (where read-only uses preserve the place's state and
+    mutable uses transition it to _definitely initialized_ per
     [Target formed type and flow-state updates](#target-formed-type-and-flow-state-updates)).
     Safe member-by-member initialization is permitted only on a
     _definitely unformed_ place of a member-wise synthesized composite (tuples,
@@ -1917,31 +1919,27 @@ that `P` holds a formed value of `F(P)`:
     user-defined `Core.Copy` or `Core.ImplicitAs`; it starts _definitely
     unformed_ when initialized directly from `T.impl(Core.UnformedInit.Op)()`
     (or `T.impl(Core.UnformedHardenInit.Op)()`), and _maybe unformed_ otherwise.
--   For a mutable operation (`=`, an initialization safety effect on
-    `ref Core.MaybeUnformed(X)`, a non-initializing mutable `ref` call, a
-    mutable `let ref` alias, or taking a mutable pointer `&`) whose target
-    operand has static type `X` (or `Core.MaybeUnformed(X)` for an `=` or
-    initialization effect proving a formed `X`), resolve the innermost tracked
-    place `P` through any local `let ref` aliases and same-layer compatible
-    casts (stopping at the inner `Core.MaybeUnformed` place reached by an
-    adapter cast or safe `as V` unwrap, except that direct operations on an
-    adapter cast `w as Core.MaybeUnformed(X)` resolve to `w` in the second case
-    below):
+-   For any mutable operation (`=`, an initialization safety effect on a
+    `ref Core.MaybeUnformed(...)` parameter, a non-initializing mutable `ref`
+    call, a mutable `let ref` alias, or taking a mutable pointer `&`), let `S`
+    be the target operand's static type (or, for a mutable `ref` call undergoing
+    built-in `T -> Core.MaybeUnformed(T)` conversion, the converted
+    `Core.MaybeUnformed(T)` parameter type) and let `X` strip one outer
+    `Core.MaybeUnformed` layer (and leading `const`/`partial`) from `S`. First,
+    for any enclosing forward adapter cast `w as Core.MaybeUnformed(U)` (where
+    `F(w)` is compatible with `Core.MaybeUnformed(U)`), `w` transitions to
+    _definitely initialized_ (since every `Core.MaybeUnformed(U)` value is a
+    formed `F(w)`, so a previously _definitely unformed_ adapter must not have
+    its destructor skipped). Next, resolve the innermost tracked place `P`
+    through any local `let ref` aliases, same-layer compatible casts, and at
+    most one safe `as V` unwrap when `V` is not a `Core.MaybeUnformed` type
+    (stopping at any inner tracked `Core.MaybeUnformed` place reached by a
+    forward adapter cast or an `as Core.MaybeUnformed(U)` unwrap):
     -   If `X` is [compatible](/docs/design/classes.md#compatible-types) with
         `F(P)`: an `=` or initialization safety effect transitions `P` to
         _definitely initialized_ (invalidating any deeper proofs on inner
-        `Core.MaybeUnformed` layers); other mutable operations follow the alias
-        and partial-write rules above.
-    -   If `F(P)` is compatible with `Core.MaybeUnformed(X)` (a direct operation
-        on a compatible cast such as `self as Core.MaybeUnformed(bool)` for a
-        safe adapter of `Core.MaybeUnformed(bool)`): `P` transitions to
-        _definitely initialized_ (since every `Core.MaybeUnformed(X)` value is a
-        formed `F(P)`, so a previously _definitely unformed_ adapter must not
-        have its destructor skipped), while the inner `Core.MaybeUnformed(X)`
-        place becomes _definitely initialized_ on `=` or an initialization
-        effect, _maybe unformed_ on a mutable `ref Core.MaybeUnformed(X)` call
-        without an initialization effect, or alias-tracked on a mutable
-        `let ref` alias or `&`.
+        `Core.MaybeUnformed` layers); other mutable operations follow the alias,
+        partial-write, and move-from rules above on `P`.
     -   If `X` wraps `F(P)` in one or more `Core.MaybeUnformed` layers --
         including mutable operations through a reverse compatible cast such as
         `m as WrapMaybe` on `m: Core.MaybeUnformed(U)` (where `WrapMaybe` adapts
@@ -1953,7 +1951,7 @@ that `P` holds a formed value of `F(P)`:
         pointer-invalidation, and alias-tracking rules above).
 
 Assigning a formed value `rhs: U` through `T as Core.AssignToUnformedWith(U)`
-updates the tracked place according to the three-way rule above
+updates the tracked place according to the flow-state update rules above
 (unformed-to-unformed assignment is not supported). `Core.MaybeUnformed(T)` does
 not implement `Core.As(T)`, and built-in `as T` strips only a single outer
 `Core.MaybeUnformed` layer and is permitted if and only if the operand is a
