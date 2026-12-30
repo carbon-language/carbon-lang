@@ -906,7 +906,7 @@ TEST(MapSlowPathCollisionTest, ResumeAcrossGroupsAndEarlierTombstones) {
   constexpr ssize_t GroupSize = RawHashtable::GroupSize;
   constexpr ssize_t AllocSize = std::max<ssize_t>(128, GroupSize * 8);
   // Start probing at the last group so step 1+ wraps around `AllocSize`.
-  constexpr uint64_t StartIndex = static_cast<uint64_t>(AllocSize - GroupSize);
+  constexpr auto StartIndex = static_cast<uint64_t>(AllocSize - GroupSize);
 
   struct ControlledTagKeyContext : DefaultKeyContext {
     auto HashKey(int key) const -> HashCode {
