@@ -829,7 +829,7 @@ inline auto MetadataGroup::PortableCopyClearedWord(const uint8_t* src,
   constexpr uint64_t PackMsbsMultiplier = 0x0002'0408'1020'4081ULL;
   uint64_t present_byte = ((word & Msbs) * PackMsbsMultiplier) >> 56;
   CARBON_DCHECK([&] {
-    for (int i = 0; i < 8; ++i) {
+    for (int i : llvm::seq(8)) {
       uint8_t src_byte = src[i];
       bool is_present = (src_byte & PresentMask) != 0;
       uint8_t expected = is_present ? src_byte : Empty;
@@ -1075,11 +1075,12 @@ inline auto MetadataGroup::SimdLoad(const uint8_t* metadata, ssize_t index)
   return g;
 }
 
-// NOLINTNEXTLINE(readability-non-const-parameter): Mutation is in #if.
+// NOLINTBEGIN(readability-non-const-parameter): Mutation is in #if.
 inline auto MetadataGroup::SimdCopyClearedGrowthChunk(const uint8_t* src,
                                                       uint8_t* dst_low,
                                                       uint8_t* dst_high)
     -> uint64_t {
+  // NOLINTEND(readability-non-const-parameter)
   static_assert(GrowthChunkSize == 64);
 #if CARBON_X86_SIMD_SUPPORT && defined(__AVX2__)
   __m256i zero = _mm256_setzero_si256();
