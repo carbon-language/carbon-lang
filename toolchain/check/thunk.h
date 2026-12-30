@@ -54,10 +54,13 @@ auto BuildThunkDefinitionForExport(Context& context,
                                    bool export_as_constructor) -> void;
 
 // Build the Carbon function that the C++ destructor exported for the given
-// class calls. It runs the class's own `Core.DestroyImpl.Op`, and doesn't
+// class type calls. It runs the class's own `Core.DestroyImpl.Op`, and doesn't
 // destroy the fields or base of the class: the C++ destructor does that.
+//
+// For a generic class, `class_type_id` is a specific of the class. The function
+// built is not generic: it takes an object of exactly that specific.
 auto BuildDestroyThunk(Context& context, SemIR::LocId loc_id,
-                       const SemIR::Class& class_info) -> SemIR::FunctionId;
+                       SemIR::TypeId class_type_id) -> SemIR::FunctionId;
 
 }  // namespace Carbon::Check
 
