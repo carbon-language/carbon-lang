@@ -47,15 +47,48 @@ filename.
 -   **Match existing proposal style**: Review [existing proposals](/proposals)
     (preferring more recent ones with higher numbers) to understand the expected
     style, wording, and nature of content to include.
--   **Connect to goals**: In the Rationale section, link to specific goals in
-    [`/docs/project/goals.md`](/docs/project/goals.md) and principles in
-    [`/docs/project/principles`](/docs/project/principles) (e.g.,
-    `error_handling.md`, `one_way.md`).
 -   **Living design**: If the proposal updates design documentation, include
     those changes in the PR if possible. If deferred, add "TODO" comments
     pointing to the proposal (e.g., `> **TODO:** Document ... adopted in
     [p######](/proposals/p######-title.md)`). For pervasive changes, file a
     GitHub issue instead of adding many TODOs.
+
+## Rationale
+
+The Rationale section connects the proposal's motivation back to Carbon's stated
+goals and principles, rather than restating the full motivation from earlier
+sections. Link directly to specific sections of
+[`/docs/project/goals.md`](/docs/project/goals.md), documents in
+[`/docs/project/principles`](/docs/project/principles), or area-specific goal
+documents such as
+[`/docs/design/generics/goals.md`](/docs/design/generics/goals.md) and
+[`/docs/design/interoperability/philosophy_and_goals.md`](/docs/design/interoperability/philosophy_and_goals.md)
+using repository-relative links.
+
+-   **Include only goals and principles that directly apply**: Omit any goal
+    that is largely irrelevant or only tangentially affected. Most proposals
+    cite 1 to 3 goals or principles, and focused changes often cite just one.
+    Even broad, cross-cutting proposals rarely cite more than 4 or 5.
+-   **Cite principles directly when they fit best**: Principles such as
+    `information_accumulation.md`, `low_context_sensitivity.md`, `one_way.md`,
+    or `progressive_disclosure.md` can be cited alongside top-level goals or on
+    their own when they best capture the motivation.
+-   **Acknowledge meaningful tradeoffs**: When a proposal creates tension with
+    or imposes a cost on a relevant goal, such as adding C++ migration friction
+    to improve readability or compile times, note that tradeoff directly instead
+    of framing every cited goal as an unambiguous win. Do not include an
+    unaffected goal merely to state that the proposal has no impact on it,
+    unless avoiding a regression in that goal was an actual design constraint.
+-   **Keep it brief**: State how the proposal connects to each cited goal or
+    principle in a sentence or two without repeating the Problem or Proposal
+    sections. Use either a concise bulleted list (optionally grouped by goals
+    and principles) or 1 to 3 short paragraphs with inline links; brief prose is
+    often cleaner when only one or two goals or principles apply.
+
+> [!IMPORTANT] Do _not_ try to justify every goal listed in
+> `proposals/scripts/template.md`. That list is a set of example links to choose
+> from, not a checklist to complete. Skip irrelevant or unaffected goals rather
+> than stretching to invent tenuous justifications.
 
 ## Alternatives considered and leads decisions
 
