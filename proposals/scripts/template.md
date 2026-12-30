@@ -28,13 +28,16 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 > TIP: Run `./new_proposal.py "TITLE"` to do new proposal setup.
 
 1.  Copy this template to `new.md`, and create a commit.
-2.  Create a GitHub pull request, to get a pull request number.
+2.  Create a draft GitHub pull request, to get a pull request number.
     -   Add the `proposal` label to the pull request.
-3.  Rename `new.md` to `/proposals/p####.md`, where `####` should be the pull
-    request number.
+3.  Rename `new.md` to `/proposals/p######-slug.md`, where `######` is the
+    6-digit zero-padded pull request number and `slug` is a slugified version of
+    the title.
 4.  Update the title of the proposal (the `TODO` on line 1).
-5.  Update the link to the pull request (the `####` on line 11).
-6.  Delete this section.
+5.  Update the `####` in the `[Pull request]` link above.
+6.  Delete this section, and run `prek run --files <files>` (or
+    `./scripts/jj_prek.sh` from the repository root in Jujutsu workspaces) to
+    update the table of contents and verify naming and formatting.
 
 TODOs indicate where content should be updated for a proposal. See
 [Carbon Governance and Evolution](/docs/project/evolution.md) for more details.
@@ -42,7 +45,8 @@ TODOs indicate where content should be updated for a proposal. See
 ## Abstract
 
 TODO: Describe, in a succinct paragraph, the gist of this document. This
-paragraph should be reproduced verbatim in the PR summary.
+paragraph is reproduced verbatim in the PR description, so avoid relative links
+(use full GitHub URLs or plain text instead).
 
 ## Problem
 
@@ -51,26 +55,32 @@ is impacted by it?
 
 ## Background
 
-TODO: Is there any background that readers should consider to fully understand
-this problem and your approach to solving it?
+TODO: What upfront context do readers need to understand this problem and your
+approach (such as prior proposals, discussions, or prior art)? Link to existing
+design docs inline instead of recapping unrelated features. Omit this section if
+no separate background is needed.
 
 ## Proposal
 
-TODO: Briefly and at a high level, how do you propose to solve the problem? Why
-will that in fact solve it?
+TODO: Briefly and at a high level, how do you propose to solve the problem, and
+why will that solve it? If this PR also updates living documentation, note that
+here.
 
 ## Details
 
-TODO: Fully explain the details of the proposed solution.
+TODO: Explain the proposed solution in enough detail to validate follow-up PRs,
+except where this PR's living documentation updates already do (see
+[marking deferred updates](/docs/project/evolution.md#what-goes-in-the-proposal-document)).
+Omit this section if Proposal already covers the complete change.
 
 ## Rationale
 
-TODO: How does this proposal effectively advance Carbon's goals? Rather than
-re-stating the full motivation, this should connect that motivation back to
-Carbon's stated goals and principles. This may evolve during review. Use links
-to appropriate sections of [`/docs/project/goals.md`](/docs/project/goals.md),
-and/or to documents in [`/docs/project/principles`](/docs/project/principles).
-For example:
+TODO: How does this proposal advance Carbon's goals and principles? Rather than
+restating earlier sections, connect the motivation to the sections of
+[`/docs/project/goals.md`](/docs/project/goals.md) or documents in
+[`/docs/project/principles`](/docs/project/principles) that directly apply
+(usually 1 to 3), and note any goal-level tradeoffs. Delete unused examples
+below -- this list is not a checklist:
 
 -   [Community and culture](/docs/project/goals.md#community-and-culture)
 -   [Language tools and ecosystem](/docs/project/goals.md#language-tools-and-ecosystem)
@@ -84,4 +94,7 @@ For example:
 
 ## Alternatives considered
 
-TODO: What alternative solutions have you considered?
+TODO: What real alternatives did you consider? In a `###` subsection for each
+(or group of closely related variants), describe the alternative, its tradeoffs
+(including costs of the chosen design it would avoid), and why this proposal was
+preferred. Link to any alternatives settled elsewhere.
