@@ -108,6 +108,7 @@ The following words are interpreted as keywords:
 -   `true`
 -   `type`
 -   `typeof`
+-   `unsafe`
 -   `unused`
 -   `val`
 -   `var`
@@ -170,3 +171,5 @@ Raw identifiers:
     [#2015: Numeric type literal syntax](https://github.com/carbon-language/carbon-lang/pull/2015)
 -   Proposal
     [#3797: Raw identifier syntax](https://github.com/carbon-language/carbon-lang/pull/3797)
+-   Proposal
+    [#7640: Reworking unformed state](https://github.com/carbon-language/carbon-lang/pull/7640)

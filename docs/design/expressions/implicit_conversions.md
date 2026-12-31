@@ -22,6 +22,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Pointer conversions](#pointer-conversions)
     -   [Facet types](#facet-types)
     -   [Struct, tuple, and array types](#struct-tuple-and-array-types)
+    -   [`Core.MaybeUnformed(T)`](#coremaybeunformedt)
 -   [Consistency with `as`](#consistency-with-as)
 -   [Extensibility](#extensibility)
 -   [Alternatives considered](#alternatives-considered)
@@ -206,6 +207,17 @@ of `TT2`.
 
 See [here](/docs/design/values.md#type-conversions).
 
+### `Core.MaybeUnformed(T)`
+
+When `T` implements `Core.UnformedInit`, `T` converts implicitly to
+`Core.MaybeUnformed(T)` through a built-in category-preserving conversion -- for
+initializing expressions, value expressions whose value representation preserves
+all bits of `T`'s object representation, read-only (`const`) references, and
+non-escaping mutable reference call arguments (subject to the
+[exact-unformed-state check](/docs/design/values.md#exact-unformed-state-check))
+-- and, for `T: Core.Copy`, through `Core`'s `final`
+`Core.ImplicitAs(Core.MaybeUnformed(T))` blanket `impl`.
+
 ## Consistency with `as`
 
 An implicit conversion of an expression `E` of type `T` to type `U`, when
@@ -225,7 +237,7 @@ extends
 
 ```
 interface ImplicitAs(Dest: type) {
-  extend As(Dest);
+  extend final impl as As(Dest);
   // Inherited from As(Dest):
   // fn Convert(self) -> Dest;
 }
@@ -258,3 +270,5 @@ types.
     [#866: Allow ties in floating literals](https://github.com/carbon-language/carbon-lang/pull/866).
 -   Proposal
     [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/pull/6710)
+-   Proposal
+    [#7640: Reworking unformed state](https://github.com/carbon-language/carbon-lang/pull/7640)

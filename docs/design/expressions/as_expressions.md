@@ -15,6 +15,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [Built-in types](#built-in-types)
     -   [Data types](#data-types)
     -   [Compatible types](#compatible-types)
+-   [`unsafe as` expressions](#unsafe-as-expressions)
 -   [Extensibility](#extensibility)
 -   [Alternatives considered](#alternatives-considered)
 -   [References](#references)
@@ -66,7 +67,8 @@ to follow these guidelines.
 
 ## Precedence and associativity
 
-`as` expressions are non-associative.
+`as` and `unsafe as` expressions are non-associative and have the same
+precedence.
 
 ```
 var b: bool = true;
@@ -155,22 +157,109 @@ The following conversion is supported by `as`:
 -   `T` -> `U` if `T` is
     [compatible](/docs/design/classes.md#compatible-types) with `U`.
 
-**Future work:** We may need a mechanism to restrict which conversions between
-adapters are permitted and which code can perform them. Some of the conversions
-permitted by this rule may only be allowed in certain contexts.
+An [unsafe adapter](/docs/design/classes.md#unsafe-adapters) produces
+_unsafe-compatible_ types instead: any built-in adapter conversion that crosses
+at least one `unsafe adapt` declaration is only available with
+[`unsafe as`](#unsafe-as-expressions) (unless `As` or `ImplicitAs` is explicitly
+implemented).
+
+## `unsafe as` expressions
+
+Some conversions can violate a type's invariants or lead to undefined behavior
+if their preconditions are not met. These are written with `unsafe as`:
+
+```
+var p: const i32* = Get();
+// Removing `const` is an unsafe conversion.
+var q: i32* = p unsafe as i32*;
+```
+
+An `unsafe as` expression can perform any conversion that `as` can, as well as
+conversions across an [`unsafe adapt`](/docs/design/classes.md#unsafe-adapters),
+pointer reinterpretation (`T* unsafe as U*`), and a same-type `x unsafe as T`
+that bypasses the
+[flow-sensitive initialization check](/docs/design/values.md#using-an-object-that-might-be-unformed)
+on a non-`MaybeUnformed` place `x` of static type `T` (preserving its expression
+category and storage without changing `x`'s flow state to _definitely
+initialized_). It can also gain mutable access to a read-only `StructT` field on
+`Core.MaybeUnformed(T)` (exact syntax provisional pending place-set mutability)
+and unwrap `const`,
+[`partial`](/docs/design/classes.md#partial-class-type), and
+[`Core.MaybeUnformed`](/docs/design/values.md#using-an-object-that-might-be-unformed)
+(treating `const` as a type qualifier in this section is provisional pending the
+memory safety design's place-set mutability rules). Adding `const` or `partial`
+is always a safe conversion, and converting `T` to `Core.MaybeUnformed(T)` (when
+`T` implements `Core.UnformedInit`) is safe for initializing expressions, value
+expressions when `T: Core.Copy` or `T`'s value representation preserves all bits
+of its object representation, read-only (`const`) references and pointers, and
+non-escaping mutable reference function-call arguments, subject to the
+[exact-unformed-state check](/docs/design/values.md#exact-unformed-state-check)
+and
+[flow-state update rules](/docs/design/values.md#target-formed-type-and-flow-state-updates).
+Removing `const` or `partial`, unwrapping `Core.MaybeUnformed(T)` to `T`,
+forming a mutable `Core.MaybeUnformed(T)*` pointer (including
+`&(x unsafe as Core.MaybeUnformed(T))` and `T*` -> `Core.MaybeUnformed(T)*`) or
+local mutable `ref Core.MaybeUnformed(T)` alias from `T`, or converting any
+untracked or ineligible mutable reference to `Core.MaybeUnformed(T)` requires
+`unsafe as` unless one of the following exceptions applies:
+
+-   Removing `const` requires `unsafe as` when the result is still a reference
+    expression. When the conversion produces a value or initializing expression,
+    removing `const` is safe because the result does not allow modification of
+    the original object.
+-   Removing `partial` requires `unsafe as` for a non-initializing expression
+    when the class is not `final`. It is safe when the class is `final` (per
+    leads issue
+    [#6161](https://github.com/carbon-language/carbon-lang/issues/6161)) or for
+    an initializing expression of a non-abstract class, because the virtual
+    pointer is initialized as part of that conversion.
+-   Unwrapping `Core.MaybeUnformed(T)` to `T` is only available for a value or
+    reference expression. `Core.MaybeUnformed(T)` provides built-in
+    `unsafe as T` (and implements `Core.UnsafeAs(T)` for `T: Core.Copy`) and
+    does not implement `Core.As(T)`; built-in `as T` strips only a single outer
+    `Core.MaybeUnformed` layer and is permitted if and only if the operand is a
+    tracked place that flow-sensitive checking proves is _definitely
+    initialized_ (compile-time error otherwise, without changing its static
+    type, deduction, or overload resolution; when `T` is itself
+    `Core.MaybeUnformed(U)`, the result starts _maybe unformed_). Any other
+    conversion to `T` requires `unsafe as T`; see
+    [Target formed type and flow-state updates](/docs/design/values.md#target-formed-type-and-flow-state-updates).
+
+The same rule applies through a pointer: converting `T*` to `U*` requires
+`unsafe as` whenever the `const`/`partial` qualifiers or `Core.MaybeUnformed`
+wrapping on `T` and `U` do not permit a safe reference conversion from `T` to
+`U`. Because pointers are untracked, unwrapping `Core.MaybeUnformed` through a
+pointer (`Core.MaybeUnformed(T)*` -> `T*`) always requires `unsafe as`.
 
 ## Extensibility
 
 Explicit casts can be defined for user-defined types such as
-[classes](/docs/design/classes.md) by implementing the `As` interface:
+[classes](/docs/design/classes.md) by implementing the `As` interface, and
+unsafe casts by implementing `UnsafeAs`:
 
 ```
-interface As(Dest: type) {
+interface UnsafeAs(Dest: type) {
   fn Convert(self) -> Dest;
+}
+
+interface As(Dest: type) {
+  extend final impl as UnsafeAs(Dest);
 }
 ```
 
-The expression `x as U` is rewritten to `x.(As(U).Convert)()`.
+The expression `x as U` is rewritten to `x.(As(U).Convert)()`, and
+`x unsafe as U` to `x.(UnsafeAs(U).Convert)()`. Until `unsafe` functions are
+introduced, naming or calling `Core.UnsafeAs(...).Convert` directly outside the
+`unsafe as` rewrite and `extend unsafe impl` is a compile-time error. Because
+`As` extends `UnsafeAs`, implementing `As` also makes the conversion available
+with `unsafe as`. Built-in conversions between compatible or unsafe-compatible
+types and qualifier conversions preserve the operand's expression category and
+continue to refer to the same storage; they are available for all types, whereas
+synthesized `Core.UnsafeAs` implementations for `unsafe adapt` and
+`Core.MaybeUnformed(T)` require `Core.Copy` pending category-preserving
+primitive conversion interfaces (such as a future `Core.UnsafeAsPrimitive`
+building on
+[#5389](https://github.com/carbon-language/carbon-lang/pull/5389)).
 
 **Note:** This rewrite causes the expression `U` to be implicitly converted to
 type `type`. The program is invalid if this conversion is not possible.
@@ -182,9 +271,12 @@ type `type`. The program is invalid if this conversion is not possible.
 -   [`as` only performs implicit conversions](/proposals/p000845-as-expressions.md#as-only-performs-implicit-conversions)
 -   [Integer to bool conversions](/proposals/p000845-as-expressions.md#integer-to-bool-conversions)
 -   [Bool to integer conversions](/proposals/p000845-as-expressions.md#bool-to-integer-conversions)
+-   [Spelling unsafe conversions as `unsafe_as`](/proposals/p007640-reworking-unformed-state.md#spelling-unsafe-conversions-as-unsafe_as)
 
 ## References
 
 -   [Implicit conversions in C++](https://en.cppreference.com/w/cpp/language/implicit_conversion)
 -   Proposal
     [#845: `as` expressions](https://github.com/carbon-language/carbon-lang/pull/845).
+-   Proposal
+    [#7640: Reworking unformed state](https://github.com/carbon-language/carbon-lang/pull/7640).
