@@ -1076,8 +1076,8 @@ Even if generics were to be implemented without monomorphization, for example
 dynamic dispatch of object-safe interfaces, there is a conservatively correct
 strategy that will work for any type.
 
-This freedom mirrors that of [input values](#value-expressions) where might be
-implemented as either a reference or a copy without breaking genericity. Here
+This freedom mirrors that of [input values](#value-expressions) where they might
+be implemented as either a reference or a copy without breaking genericity. Here
 too, many small types will not need to be lazy and simply eagerly initialize the
 temporary which is implemented as an actual machine register. But for large
 types or ones with associated allocated storage, this can reliably avoid
@@ -1438,7 +1438,7 @@ are different.
 First, Carbon has only a single fundamental construct for indirection because
 this gives it a single point that needs extension and configuration if and when
 we want to add more powerful controls to the indirect type system such as
-lifetime annotations or other safety or optimization mechanisms. The designs
+lifetime annotations or other safety or optimization mechanisms. The design
 attempts to identify a single, core indirection tool and then layer other
 related use cases on top. This is motivated by keeping the language scalable as
 it evolves and reducing the huge explosion of complexity that C++ sees due to
@@ -1713,7 +1713,7 @@ When using a custom representation type in this way, no fields are accessible
 through a value expression. Instead, only methods can be called using member
 access, as they simply bind the value expression to the `self` parameter.
 However, one important method can be called -- `.(ImplicitAs(T).Convert)()`.
-This implicitly converting a value expression for the type into its custom
+This implicitly converts a value expression for the type into its custom
 representation type. The customization of the representation above and
 `impls ReferenceImplicitAs where .T = T` causes the class to have a builtin
 `impl as ImplicitAs(T)` which converts to the representation type as a no-op,
