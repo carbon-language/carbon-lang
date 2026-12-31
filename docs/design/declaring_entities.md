@@ -133,6 +133,15 @@ behavior.
 
 #### Syntactic matching and scopes
 
+> **TODO:** Update this section to document verbatim and `= _` matching of
+> parameter defaults (with defaults required on the first owning declaration) on
+> owning redeclarations and qualified out-of-line scope prefixes for `class`,
+> `choice`, `interface`, and `constraint` declarations, and update
+> [`extern` and `extern library`](#extern-and-extern-library) to require
+> semantically matching defaults (never `= _`) on non-owning `extern library`
+> declarations, as proposed in
+> [proposal #8378: Class parameter defaults](/proposals/p008378-class-parameter-defaults.md#redeclarations-forward-declarations-and-qualified-out-of-line-scopes).
+
 Two owned declarations _syntactically match_ if the sequence of tokens in
 the declaration following the introducer keyword and the optional scope, up
 to the semicolon or open brace, is identical, except for `unused` modifiers
