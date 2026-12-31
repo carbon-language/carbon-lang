@@ -24,6 +24,7 @@ cc_library(
         "//toolchain/base:install_paths",
         "//toolchain/diagnostics:emitter",
         "@llvm-project//clang-tools-extra/clangd:ClangDaemon",
+        "@llvm-project//llvm:Support",
     ],
 )
 

@@ -10,6 +10,8 @@
 
 #include "clang-tools-extra/clangd/LSPBinder.h"
 #include "common/map.h"
+#include "llvm/ADT/IntrusiveRefCntPtr.h"
+#include "llvm/Support/VirtualFileSystem.h"
 #include "toolchain/base/install_paths.h"
 #include "toolchain/base/shared_value_stores.h"
 #include "toolchain/diagnostics/consumer.h"
@@ -117,7 +119,8 @@ class Context {
   };
 
   // `vlog_stream` is optional; other parameters are required.
-  explicit Context(const InstallPaths* installation,
+  explicit Context(llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
+                   const InstallPaths* installation,
                    llvm::raw_ostream* vlog_stream,
                    Diagnostics::Consumer* consumer,
                    clang::clangd::LSPBinder::RawOutgoing* outgoing,

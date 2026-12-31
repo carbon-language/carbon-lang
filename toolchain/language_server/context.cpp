@@ -202,7 +202,8 @@ class VirtualFileSystem : public llvm::vfs::FileSystem {
 
 }  // namespace
 
-Context::Context(const InstallPaths* installation,
+Context::Context(llvm::IntrusiveRefCntPtr<llvm::vfs::FileSystem> fs,
+                 const InstallPaths* installation,
                  llvm::raw_ostream* vlog_stream,
                  Diagnostics::Consumer* consumer,
                  clang::clangd::LSPBinder::RawOutgoing* outgoing,
@@ -213,11 +214,12 @@ Context::Context(const InstallPaths* installation,
       no_loc_emitter_(consumer),
       outgoing_(outgoing),
       prelude_import_(prelude_import) {
+  CARBON_CHECK(fs);
   auto ls_fs = llvm::makeIntrusiveRefCnt<VirtualFileSystem>(this);
-  auto vfs = llvm::makeIntrusiveRefCnt<llvm::vfs::OverlayFileSystem>(
-      llvm::vfs::getRealFileSystem());
-  vfs->pushOverlay(ls_fs);
-  vfs_ = vfs;
+  auto vfs =
+      llvm::makeIntrusiveRefCnt<llvm::vfs::OverlayFileSystem>(std::move(fs));
+  vfs->pushOverlay(std::move(ls_fs));
+  vfs_ = std::move(vfs);
 }
 
 auto Context::File::sem_ir_index() const -> const SemIRIndex* {
