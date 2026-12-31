@@ -152,3 +152,151 @@ constraint W {
   // CHECK:STDERR:
   require impls X where .XZ = ReturnFacet(Self);
 }
+
+// --- fail_todo_incomplete_named_constraint_before_where_expr_period_self_as_type.carbon
+library "[[@TEST_NAME]]";
+
+constraint N;
+interface Extra {}
+interface Y(T: type) {
+  let Y1: type;
+}
+
+// This puts `Y((.Self: N) as type) into the facet type on the LHS of the
+// last `where`. We must freeze that `.Self` so that the access of
+// `Y(.Self).Y1` (which uses a frozen `.Self: N & Extra`) can find it. And
+// we must be able to do this without requiring the identified type of
+// `.Self` since `N` is incomplete.
+
+// TODO: This hits conversion in `.Self` substitution and attempts to
+// identify the type of `.Self`, which fails, and then we fail the
+// conversion.
+// CHECK:STDERR:        ╭─┤ fail_todo_incomplete_named_constraint_before_where_expr_period_self_as_type.carbon:[[@LINE+23]]:11
+// CHECK:STDERR:        │ constraint N;
+// CHECK:STDERR:        ·            ┬
+// CHECK:STDERR:        ·            ╰──┤ constraint was forward declared here
+// CHECK:STDERR:        ·               │ [NamedConstraintForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ alias A = ((N where .Self impls Y(.Self)) & Extra) where .Self.(Y(.Self).Y...
+// CHECK:STDERR:        ·           ━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                       ┗━━┫ error: facet type `N` of `.Self` cannot be identified
+// CHECK:STDERR:        ·                          ┃        [PeriodSelfUnidentifiedFacetType]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+// CHECK:STDERR:        ╭─┤ fail_todo_incomplete_named_constraint_before_where_expr_period_self_as_type.carbon:[[@LINE+11]]:58
+// CHECK:STDERR: ->     │ ...where .Self impls Y(.Self)) & Extra) where .Self.(Y(.Self).Y1) impls type;
+// CHECK:STDERR:        ·                                               ┳━━━━━━━━━━━━━━━━━━
+// CHECK:STDERR:        ·                                               ┗━━┫ error: cannot convert type
+// CHECK:STDERR:        ·                                                  ┃        `.Self` that
+// CHECK:STDERR:        ·                                                  ┃        implements `Extra & N`
+// CHECK:STDERR:        ·                                                  ┃        into type implementing
+// CHECK:STDERR:        ·                                                  ┃        `Y(.Self)`
+// CHECK:STDERR:        ·                                                  ┃        [ConversionFailureFacetToFacet]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = ((N where .Self impls Y(.Self)) & Extra) where .Self.(Y(.Self).Y1) impls type;
+
+// --- fail_todo_incomplete_named_constraint_in_type_of_period_self.carbon
+library "[[@TEST_NAME]]";
+
+constraint N;
+interface Extra {}
+interface Z(T: type) {}
+constraint GiveZ(T: N) {
+  // Converts any provided `Self` to `type`.
+  require impls Z(Self);
+}
+
+// We must freeze all `.Self` on the LHS of a `where` keyword.
+// - .Self type at the last `where` is `(N where...) & Extra`.
+// - We have to freeze `.Self` in that facet type, which includes freezing
+// `GiveZ(.Self)`.
+// - Then we verify that by converting `.Self as Z`, as that `.Self` will
+//   be frozen, and it will be used to look for the constraint
+//   `impls GiveZ(.Self)` in order to find a witness for Z.
+//
+// Note that `GiveZ(T: N)` has a dependency on the incomplete named
+// constraint, which ensures that the `.Self` introduced on the RHS of the
+// last `where` will be represented as a `FacetValue` when converting it to
+// be an argument of `GiveZ`. But that conversion can't require `N` to be
+// complete.
+
+// TODO: This hits conversion in `.Self` substitution and attempts to
+// identify the type of `.Self`, which fails, and then we fail the
+// conversion.
+// CHECK:STDERR:        ╭─┤ fail_todo_incomplete_named_constraint_in_type_of_period_self.carbon:[[@LINE+12]]:11
+// CHECK:STDERR:        │ constraint N;
+// CHECK:STDERR:        ·            ┬
+// CHECK:STDERR:        ·            ╰──┤ constraint was forward declared here
+// CHECK:STDERR:        ·               │ [NamedConstraintForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ alias A = (
+// CHECK:STDERR:        ·           ┳
+// CHECK:STDERR:        ·           ┗━━┫ error: facet type `N` of `.Self` cannot be identified
+// CHECK:STDERR:        ·              ┃        [PeriodSelfUnidentifiedFacetType]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = (
+               // Introduces `.Self: N` and `impls GiveZ(.Self: N)`.
+            (N where .Self impls GiveZ(.Self)) & Extra
+          )
+          // Introduces .Self: (N where ... & Extra). Then converts it to
+          // `.Self: N` to construct `GiveZ(.Self)` and find a witness for
+          // `Z`.
+          // CHECK:STDERR:        ╭─┤ fail_todo_incomplete_named_constraint_in_type_of_period_self.carbon:[[@LINE+8]]:18
+          // CHECK:STDERR: ->     │           where (.Self as Z(.Self)) impls type;
+          // CHECK:STDERR:        ·                  ┳━━━━━━━━━━━━━━━━
+          // CHECK:STDERR:        ·                  ┗━━┫ error: cannot convert type `.Self` that implements
+          // CHECK:STDERR:        ·                     ┃        `Extra & N` into type implementing `Z(.Self)`
+          // CHECK:STDERR:        ·                     ┃        [ConversionFailureFacetToFacet]
+          // CHECK:STDERR:        ╰────
+          // CHECK:STDERR:
+          where (.Self as Z(.Self)) impls type;
+
+// --- fail_todo_incomplete_named_constraint_in_type_of_period_self_as_type.carbon
+library "[[@TEST_NAME]]";
+
+constraint N;
+interface Extra {}
+interface Z(T: type) {}
+constraint GiveZ(T: N) {
+  // Converts `.Self: N` to `type`.
+  require impls Z(T);
+}
+
+// TODO: This hits conversion in `.Self` substitution and attempts to
+// identify the type of `.Self`, which fails, and then we fail the
+// conversion.
+// CHECK:STDERR:        ╭─┤ fail_todo_incomplete_named_constraint_in_type_of_period_self_as_type.carbon:[[@LINE+12]]:11
+// CHECK:STDERR:        │ constraint N;
+// CHECK:STDERR:        ·            ┬
+// CHECK:STDERR:        ·            ╰──┤ constraint was forward declared here
+// CHECK:STDERR:        ·               │ [NamedConstraintForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ alias A = (
+// CHECK:STDERR:        ·           ┳
+// CHECK:STDERR:        ·           ┗━━┫ error: facet type `N` of `.Self` cannot be identified
+// CHECK:STDERR:        ·              ┃        [PeriodSelfUnidentifiedFacetType]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+alias A = (
+            // This `where` Introduces `.Self: N` and constructs `Z(.Self)`
+            // with a frozen `(Self: N) as type` conversion.
+            (N where .Self impls GiveZ(.Self)) & Extra
+          )
+          // Introduces .Self: (N where ... & Extra). Then converts it to
+          // `.Self: N` to construct `GiveZ(.Self)`, giving a facet value
+          // `(.Self: N & Extra) as N`. Then that is further converted to
+          // type for `Z`, giving `((.Self: N & Extra) as N) as type)`.
+          //
+          // If N was complete we could identify these types to see they
+          // are both `(.Self: <N contents>) as type`
+          // CHECK:STDERR:        ╭─┤ fail_todo_incomplete_named_constraint_in_type_of_period_self_as_type.carbon:[[@LINE+8]]:18
+          // CHECK:STDERR: ->     │           where (.Self as Z(.Self)) impls type;
+          // CHECK:STDERR:        ·                  ┳━━━━━━━━━━━━━━━━
+          // CHECK:STDERR:        ·                  ┗━━┫ error: cannot convert type `.Self` that implements
+          // CHECK:STDERR:        ·                     ┃        `Extra & N` into type implementing `Z(.Self)`
+          // CHECK:STDERR:        ·                     ┃        [ConversionFailureFacetToFacet]
+          // CHECK:STDERR:        ╰────
+          // CHECK:STDERR:
+          where (.Self as Z(.Self)) impls type;

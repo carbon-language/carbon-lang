@@ -14,12 +14,10 @@ namespace Carbon::Check {
 // Introduce `.Self` as a symbolic binding into the current scope, and return
 // the `SymbolicBinding` instruction.
 //
-// The type of `.Self` must be a `FacetType`, so that it gets wrapped in
-// `FacetAccessType` when used in a type position, such as in `U: I(.Self)`.
-// This allows substitution with other facet values without requiring an
-// additional `FacetAccessType` to be inserted.
+// The `self_type_id` becomes the type of `.Self` and must be a `FacetType`.
 auto MakePeriodSelfFacetValue(Context& context, SemIR::LocId loc_id,
-                              SemIR::TypeId self_type_id) -> SemIR::InstId;
+                              SemIR::TypeId self_type_id, bool inside_impl_decl)
+    -> SemIR::InstId;
 
 // Replace `.Self` references in `const_id` with `period_self_replacement_id`.
 auto SubstPeriodSelf(Context& context, SemIR::LocId loc_id,
@@ -54,12 +52,13 @@ auto IsPeriodSelf(const SemIR::File& sem_ir, SemIR::InstId inst_id,
 // to constant comparison with values from outside the facet type.
 //
 // Pass `false` for `substing_full_facet_type` when a facet type is broken apart
-// and substituted piecewise.
+// and substituted piecewise. If `filter` contains any values, only `.Self`
+// values mentioned in the filter will be thawed.
 //
 // This supports substitution in a canonical or non-canonical instruction.
 auto ThawPeriodSelf(Context& context, SemIR::LocId loc_id,
-                    SemIR::InstId inst_id, bool substing_full_facet_type = true)
-    -> SemIR::InstId;
+                    SemIR::InstId inst_id, bool substing_full_facet_type = true,
+                    llvm::ArrayRef<SemIR::InstId> filter = {}) -> SemIR::InstId;
 
 // Find all `.Self` with their frozen flag unset in the EntityName and replace
 // them with a new `.Self` where the frozen flag is enabled. The frozen flag

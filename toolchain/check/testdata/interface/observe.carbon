@@ -940,7 +940,7 @@ fn F[T: type, U: type]() {
 // CHECK:STDOUT:   %A.type: type = facet_type <@A> [concrete]
 // CHECK:STDOUT:   %B.type: type = facet_type <@B> [concrete]
 // CHECK:STDOUT:   %C.type: type = facet_type <@C> [concrete]
-// CHECK:STDOUT:   %.Self.frozen.e58: type = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %.Self.frozen.bde: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.2a6: type = pattern_type %A.type [concrete]
 // CHECK:STDOUT:   %T.patt: %pattern_type.2a6 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: %A.type = symbolic_binding T, 0 [symbolic]
@@ -951,14 +951,14 @@ fn F[T: type, U: type]() {
 // CHECK:STDOUT:   %TakesA.type: type = fn_type @TakesA [concrete]
 // CHECK:STDOUT:   %TakesA: %TakesA.type = struct_value () [concrete]
 // CHECK:STDOUT:   %require_complete.2ab: <witness> = require_complete_type %T.as_type [symbolic]
-// CHECK:STDOUT:   %.Self.frozen.5a1: %B.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %.Self.921: %B.type = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %.Self.frozen.fc3: %B.type = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %.Self.eba: %B.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %B_where.type: type = facet_type <@B where TODO> [concrete]
 // CHECK:STDOUT:   %pattern_type.1b1: type = pattern_type %B_where.type [concrete]
 // CHECK:STDOUT:   %U.patt: %pattern_type.1b1 = symbolic_binding_pattern U, 1 [symbolic]
 // CHECK:STDOUT:   %U: %B_where.type = symbolic_binding U, 1 [symbolic]
-// CHECK:STDOUT:   %.Self.frozen.c1f: %C.type = symbolic_binding .Self [symbolic_self]
-// CHECK:STDOUT:   %.Self.cb0: %C.type = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %.Self.frozen.d0f: %C.type = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %.Self.dd0: %C.type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %C_where.type: type = facet_type <@C where TODO> [concrete]
 // CHECK:STDOUT:   %pattern_type.e05: type = pattern_type %C_where.type [concrete]
 // CHECK:STDOUT:   %V.patt: %pattern_type.e05 = symbolic_binding_pattern V, 2 [symbolic]
@@ -984,7 +984,7 @@ fn F[T: type, U: type]() {
 // CHECK:STDOUT:     %x.patt.loc8_25.1: @TakesA.%pattern_type (%pattern_type.921) = wrapper_binding_pattern x, %x.param_patt.loc8_25.1 [symbolic = %x.patt.loc8_25.2 (constants.%x.patt.792)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc8_14: type = splice_block %A.ref [concrete = constants.%A.type] {
-// CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
+// CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.bde]
 // CHECK:STDOUT:       %A.ref: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc8_12.2: %A.type = symbolic_binding T, 0 [symbolic = %T.loc8_12.1 (constants.%T)]
@@ -1002,20 +1002,20 @@ fn F[T: type, U: type]() {
 // CHECK:STDOUT:     %V.patt.loc9_36.1: %pattern_type.e05 = symbolic_binding_pattern V, 2 [symbolic = %V.patt.loc9_36.2 (constants.%V.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc9_9: type = splice_block %A.ref [concrete = constants.%A.type] {
-// CHECK:STDOUT:       %.Self.frozen.loc9_7: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
+// CHECK:STDOUT:       %.Self.frozen.loc9_7: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.bde]
 // CHECK:STDOUT:       %A.ref: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc9_7.2: %A.type = symbolic_binding T, 0 [symbolic = %T.loc9_7.1 (constants.%T)]
 // CHECK:STDOUT:     %.loc9_17.1: type = splice_block %.loc9_17.2 [concrete = constants.%B_where.type] {
-// CHECK:STDOUT:       %.Self.frozen.loc9_13: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
+// CHECK:STDOUT:       %.Self.frozen.loc9_13: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.bde]
 // CHECK:STDOUT:       %B.ref: type = name_ref B, file.%B.decl [concrete = constants.%B.type]
-// CHECK:STDOUT:       %.Self.frozen.loc9_17: %B.type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.5a1]
+// CHECK:STDOUT:       %.Self.frozen.loc9_17: %B.type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.fc3]
 // CHECK:STDOUT:       %base_facet_type.loc9_17 = requirement_base_facet_type %B.ref [concrete]
-// CHECK:STDOUT:       %.Self.ref.loc9_23.1: %B.type = name_ref .Self, %.Self.frozen.loc9_17 [symbolic_self = constants.%.Self.frozen.5a1]
+// CHECK:STDOUT:       %.Self.ref.loc9_23.1: %B.type = name_ref .Self, %.Self.frozen.loc9_17 [symbolic_self = constants.%.Self.frozen.fc3]
 // CHECK:STDOUT:       %T.ref.loc9: %A.type = name_ref T, %T.loc9_7.2 [symbolic = constants.%T]
 // CHECK:STDOUT:       %equiv.loc9_29.1 = requirement_equivalent %.Self.ref.loc9_23.1, %T.ref.loc9 [concrete]
-// CHECK:STDOUT:       %.Self.loc9_17: %B.type = symbolic_binding .Self [symbolic_self = constants.%.Self.921]
-// CHECK:STDOUT:       %.Self.ref.loc9_23.2: %B.type = name_ref .Self, %.Self.loc9_17 [symbolic_self = constants.%.Self.921]
+// CHECK:STDOUT:       %.Self.loc9_17: %B.type = symbolic_binding .Self [symbolic_self = constants.%.Self.eba]
+// CHECK:STDOUT:       %.Self.ref.loc9_23.2: %B.type = name_ref .Self, %.Self.loc9_17 [symbolic_self = constants.%.Self.eba]
 // CHECK:STDOUT:       %equiv.loc9_29.2 = requirement_equivalent %.Self.ref.loc9_23.2, %T.ref.loc9 [concrete]
 // CHECK:STDOUT:       %.loc9_17.2: type = where_expr [concrete = constants.%B_where.type] {
 // CHECK:STDOUT:         %base_facet_type.loc9_17 = requirement_base_facet_type %B.ref [concrete]
@@ -1024,15 +1024,15 @@ fn F[T: type, U: type]() {
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %U.loc9_13.2: %B_where.type = symbolic_binding U, 1 [symbolic = %U.loc9_13.1 (constants.%U)]
 // CHECK:STDOUT:     %.loc9_40.1: type = splice_block %.loc9_40.2 [concrete = constants.%C_where.type] {
-// CHECK:STDOUT:       %.Self.frozen.loc9_36: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
+// CHECK:STDOUT:       %.Self.frozen.loc9_36: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.bde]
 // CHECK:STDOUT:       %C.ref: type = name_ref C, file.%C.decl [concrete = constants.%C.type]
-// CHECK:STDOUT:       %.Self.frozen.loc9_40: %C.type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.c1f]
+// CHECK:STDOUT:       %.Self.frozen.loc9_40: %C.type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.d0f]
 // CHECK:STDOUT:       %base_facet_type.loc9_40 = requirement_base_facet_type %C.ref [concrete]
-// CHECK:STDOUT:       %.Self.ref.loc9_46.1: %C.type = name_ref .Self, %.Self.frozen.loc9_40 [symbolic_self = constants.%.Self.frozen.c1f]
+// CHECK:STDOUT:       %.Self.ref.loc9_46.1: %C.type = name_ref .Self, %.Self.frozen.loc9_40 [symbolic_self = constants.%.Self.frozen.d0f]
 // CHECK:STDOUT:       %U.ref.loc9: %B_where.type = name_ref U, %U.loc9_13.2 [symbolic = constants.%U]
 // CHECK:STDOUT:       %equiv.loc9_52.1 = requirement_equivalent %.Self.ref.loc9_46.1, %U.ref.loc9 [concrete]
-// CHECK:STDOUT:       %.Self.loc9_40: %C.type = symbolic_binding .Self [symbolic_self = constants.%.Self.cb0]
-// CHECK:STDOUT:       %.Self.ref.loc9_46.2: %C.type = name_ref .Self, %.Self.loc9_40 [symbolic_self = constants.%.Self.cb0]
+// CHECK:STDOUT:       %.Self.loc9_40: %C.type = symbolic_binding .Self [symbolic_self = constants.%.Self.dd0]
+// CHECK:STDOUT:       %.Self.ref.loc9_46.2: %C.type = name_ref .Self, %.Self.loc9_40 [symbolic_self = constants.%.Self.dd0]
 // CHECK:STDOUT:       %equiv.loc9_52.2 = requirement_equivalent %.Self.ref.loc9_46.2, %U.ref.loc9 [concrete]
 // CHECK:STDOUT:       %.loc9_40.2: type = where_expr [concrete = constants.%C_where.type] {
 // CHECK:STDOUT:         %base_facet_type.loc9_40 = requirement_base_facet_type %C.ref [concrete]
@@ -1162,7 +1162,7 @@ fn F[T: type, U: type]() {
 // CHECK:STDOUT: constants {
 // CHECK:STDOUT:   type: type = facet_type <type> [concrete]
 // CHECK:STDOUT:   %A.type: type = facet_type <@A> [concrete]
-// CHECK:STDOUT:   %.Self.frozen.e58: type = symbolic_binding .Self [symbolic_self]
+// CHECK:STDOUT:   %.Self.frozen.bde: type = symbolic_binding .Self [symbolic_self]
 // CHECK:STDOUT:   %pattern_type.2a6: type = pattern_type %A.type [concrete]
 // CHECK:STDOUT:   %T.patt: %pattern_type.2a6 = symbolic_binding_pattern T, 0 [symbolic]
 // CHECK:STDOUT:   %T: %A.type = symbolic_binding T, 0 [symbolic]
@@ -1205,7 +1205,7 @@ fn F[T: type, U: type]() {
 // CHECK:STDOUT:     %T.patt.loc7_14.1: %pattern_type.2a6 = symbolic_binding_pattern T, 0 [symbolic = %T.patt.loc7_14.2 (constants.%T.patt)]
 // CHECK:STDOUT:   } {
 // CHECK:STDOUT:     %.loc7: type = splice_block %A.ref [concrete = constants.%A.type] {
-// CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.e58]
+// CHECK:STDOUT:       %.Self.frozen: type = symbolic_binding .Self [symbolic_self = constants.%.Self.frozen.bde]
 // CHECK:STDOUT:       %A.ref: type = name_ref A, file.%A.decl [concrete = constants.%A.type]
 // CHECK:STDOUT:     }
 // CHECK:STDOUT:     %T.loc7_14.2: %A.type = symbolic_binding T, 0 [symbolic = %T.loc7_14.1 (constants.%T)]
