@@ -5,7 +5,6 @@
 #ifndef CARBON_TOOLCHAIN_SEM_IR_INST_KIND_H_
 #define CARBON_TOOLCHAIN_SEM_IR_INST_KIND_H_
 
-#include <array>
 #include <concepts>
 #include <cstdint>
 #include <optional>
@@ -514,12 +513,6 @@ class InstKind::Definition : public InstKind {
 
 namespace Internal {
 
-// Storage for `internal_allowed_node_kinds` where there's a list of kinds.
-template <Parse::NodeKind::RawEnumType... T>
-// False positive: https://github.com/llvm/llvm-project/issues/222793
-// NOLINTNEXTLINE(google-readability-casting)
-constexpr std::array<Parse::NodeKind::RawEnumType, sizeof...(T)> Kinds = {T...};
-
 // `NoneNodeId` uses should never have a node associated; it's mainly for
 // builtins.
 constexpr auto GetAllowedNodeKinds(Parse::NoneNodeId* /*unused*/)
@@ -531,14 +524,14 @@ constexpr auto GetAllowedNodeKinds(Parse::NoneNodeId* /*unused*/)
 template <const Parse::NodeKind& Kind>
 constexpr auto GetAllowedNodeKinds(Parse::NodeIdForKind<Kind>* /*unused*/)
     -> llvm::ArrayRef<Parse::NodeKind::RawEnumType> {
-  return Kinds<static_cast<Parse::NodeKind::RawEnumType>(Kind)>;
+  return Parse::NodeIdKinds<Parse::NodeIdForKind<Kind>>;
 }
 
 // For `NodeIdOneOf`, returns an array of each kind.
 template <typename... T>
 constexpr auto GetAllowedNodeKinds(Parse::NodeIdOneOf<T...>* /*unused*/)
     -> llvm::ArrayRef<Parse::NodeKind::RawEnumType> {
-  return Kinds<T::Kind...>;
+  return Parse::NodeIdKinds<Parse::NodeIdOneOf<T...>>;
 }
 
 }  // namespace Internal

@@ -436,9 +436,7 @@ struct LetBindingPattern {
   static constexpr auto Kind = NodeKind::LetBindingPattern.Define(
       {.category = NodeCategory::Pattern, .child_count = 3});
 
-  // TODO: is there some way to reuse AnyRuntimeBindingPatternName here?
-  NodeIdOneOf<IdentifierNameNotBeforeSignature, SelfValueName, UnderscoreName,
-              RefBindingName, RuntimeBindingName>
+  NodeIdOneOf<AnyRuntimeBindingPatternName, RefBindingName, RuntimeBindingName>
       name;
   BindingPatternTypeStartId introducer;
   Lex::ColonTokenIndex token;
@@ -462,10 +460,7 @@ struct VarBindingPattern {
   static constexpr auto Kind = NodeKind::VarBindingPattern.Define(
       {.category = NodeCategory::Pattern, .child_count = 3});
 
-  // TODO: is there some way to reuse AnyRuntimeBindingPatternName here?
-  NodeIdOneOf<IdentifierNameNotBeforeSignature, SelfValueName, UnderscoreName,
-              RuntimeBindingName>
-      name;
+  NodeIdOneOf<AnyRuntimeBindingPatternName, RuntimeBindingName> name;
   BindingPatternTypeStartId introducer;
   Lex::ColonTokenIndex token;
   AnyExprId type;
@@ -506,10 +501,7 @@ struct CompileTimeBindingPattern {
   static constexpr auto Kind = NodeKind::CompileTimeBindingPattern.Define(
       {.category = NodeCategory::Pattern, .child_count = 3});
 
-  // TODO: is there some way to reuse AnyRuntimeBindingPatternName here?
-  NodeIdOneOf<IdentifierNameNotBeforeSignature, SelfValueName, UnderscoreName,
-              TemplateBindingName>
-      name;
+  NodeIdOneOf<AnyRuntimeBindingPatternName, TemplateBindingName> name;
   CompileTimeBindingPatternTypeStartId introducer;
   Lex::ColonTokenIndex token;
   AnyExprId type;
@@ -1633,9 +1625,7 @@ struct StructPatternFieldLetBindingPattern {
       NodeKind::StructPatternFieldLetBindingPattern.Define(
           {.category = NodeCategory::Pattern, .child_count = 3});
 
-  // TODO: is there some way to reuse AnyRuntimeBindingPatternName here?
-  NodeIdOneOf<IdentifierNameNotBeforeSignature, SelfValueName, UnderscoreName,
-              RefBindingName, RuntimeBindingName>
+  NodeIdOneOf<AnyRuntimeBindingPatternName, RefBindingName, RuntimeBindingName>
       name;
   BindingPatternTypeStartId introducer;
   Lex::ColonTokenIndex token;
@@ -1648,10 +1638,7 @@ struct StructPatternFieldVarBindingPattern {
       NodeKind::StructPatternFieldVarBindingPattern.Define(
           {.category = NodeCategory::Pattern, .child_count = 3});
 
-  // TODO: is there some way to reuse AnyRuntimeBindingPatternName here?
-  NodeIdOneOf<IdentifierNameNotBeforeSignature, SelfValueName, UnderscoreName,
-              RuntimeBindingName>
-      name;
+  NodeIdOneOf<AnyRuntimeBindingPatternName, RuntimeBindingName> name;
   BindingPatternTypeStartId introducer;
   Lex::ColonTokenIndex token;
   AnyExprId type;

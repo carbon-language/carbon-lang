@@ -414,7 +414,7 @@ TEST_F(TypedNodeTest, NodeIdOneOf) {
                      Parse::ChoiceDefinitionStartId>
       id3 = id1;
   Parse::NodeIdOneOf<Parse::ChoiceDefinitionId, Parse::ChoiceIntroducer,
-                     Parse::ChoiceSignature>
+                     Parse::ChoiceAlternativeListCommaId>
       id4 = id1;
   id3 = id2;
   id4 = id2;
@@ -422,6 +422,19 @@ TEST_F(TypedNodeTest, NodeIdOneOf) {
   static_assert(!std::is_assignable_v<decltype(id2), decltype(id4)>);
   static_assert(!std::is_assignable_v<decltype(id4), decltype(id3)>);
   static_assert(!std::is_assignable_v<decltype(id3), decltype(id4)>);
+
+  // Matching is by kind, so a typed node and its ID are interchangeable.
+  Parse::NodeIdOneOf<Parse::ChoiceDefinitionId, Parse::ChoiceIntroducer,
+                     Parse::ChoiceSignature>
+      id5 = id3;
+  id3 = id5;
+
+  // A `NodeIdOneOf` can be an argument of another `NodeIdOneOf`.
+  Parse::NodeIdOneOf<decltype(id2), Parse::ChoiceDefinitionStartId> id6 = id2;
+  id6 = id3;
+  id3 = id6;
+  static_assert(!std::is_assignable_v<decltype(id2), decltype(id6)>);
+  static_assert(!std::is_assignable_v<decltype(id6), decltype(id4)>);
 }
 
 }  // namespace
