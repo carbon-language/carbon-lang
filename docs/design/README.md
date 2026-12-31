@@ -691,6 +691,10 @@ the end of their lifetime.
 > -   Proposal
 >     [#7362: Regularise Carbon destructors](https://github.com/carbon-language/carbon-lang/pull/7362)
 
+> **TODO:** Add a summary of extended types (`Core.ExtType`, `fwd`) linking to
+> [Extended types](extended_types.md) to reflect
+> [proposal #8210: Generic across extended types: Overview and design direction](/proposals/p008210-generic-across-extended-types-overview-and-design-direction.md).
+
 ### Expression categories
 
 A Carbon expression produces a value, references an object, or initializes an
