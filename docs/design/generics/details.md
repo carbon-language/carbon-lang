@@ -1587,7 +1587,7 @@ Note that this is supported only in an `interface` and not in a named
 [`constraint`](#named-constraints).
 
 **Alternative considered:** The `extend` declarations are in the body of the
-`interface` definition instead of the header so we can use
+`interface` definition instead of the `interface` declaration so we can use
 [associated constants](terminology.md#associated-entity) also defined in the
 body in parameters or constraints of the interface being extended.
 
@@ -3634,8 +3634,8 @@ fn Contains_SameType
 ```
 
 the `where` constraints in both cases mean `CT.ElementType` must satisfy
-`Ordered` as well. However, the behavior inside the body of these two inside the
-body of the two functions is different.
+`Ordered` as well. However, the behavior inside the body of these two functions
+is different.
 
 In `Contains_Rewrite`, `CT.ElementType` is rewritten to `SC.ElementType` and
 uses the facet type of `SC.ElementType`.
