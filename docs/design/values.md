@@ -820,8 +820,8 @@ directly observe the storage provided for initialization of a function's return.
 > unify primitive extended types (currently written `<T, C, P, V>` below) to
 > three components (type, category, and optional compile-time constant value,
 > deriving "runtime", "symbolic", or "template" phase from the optional constant
-> value), and document `Core.ExtType` values (`exttype(...)`, `exttypeof(...)`,
-> composite tuple and struct `as Core.ExtType`, `.type`), extended type facet
+> value), and document `Core.ExtType` values (primitive and composite
+> `exttype(...)` literals, `exttypeof(...)`, `.type`), extended type facet
 > types, and `Core.ConvertsInto` / `Core.ConvertsFrom`.
 
 We typically treat the category and type of an expression as independent

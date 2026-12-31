@@ -218,8 +218,6 @@ See [here](/docs/design/values.md#type-conversions).
 >     (`C -> const C` preserving category; `exttype(val const C) ->
 >     exttype(val C)` and `ref const C` by way of value acquisition), and
 > -   [extended type facet](/proposals/p005389-generic-across-extended-types.md#extended-type-facet-types)
->     and
->     [composite extended type](/proposals/p005389-generic-across-extended-types.md#composite-extended-type-values)
 >     conversions to `Core.ExtType`.
 
 ## Consistency with `as`

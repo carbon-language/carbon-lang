@@ -20,7 +20,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Extended types and values](#extended-types-and-values)
         -   [Primitive extended type literals](#primitive-extended-type-literals)
         -   [`exttypeof`](#exttypeof)
-        -   [Composite extended type values](#composite-extended-type-values)
+        -   [Composite extended type literals](#composite-extended-type-literals)
         -   [`type` property of extended type values](#type-property-of-extended-type-values)
     -   [Extended type facet types](#extended-type-facet-types)
     -   [Specifying the extended type of a binding](#specifying-the-extended-type-of-a-binding)
@@ -264,10 +264,10 @@ In short, this proposal introduces:
         initializing extended types respectively.
     -   `exttypeof(`_expression_`)` gives the extended type of the _expression_
         without any runtime evaluation.
-    -   `(`_et1_`,` _et2_`,` _et3_`) as Core.ExtType` creates a composite tuple
-        extended type value.
-    -   `{.a = `_et1_`, .b =` _et2_`} as Core.ExtType` creates a composite
-        struct extended type value.
+    -   Composite tuple and struct extended type literals
+        `exttype((val T, var U, fwd `_et_`))` and
+        `exttype({.a: val T, .b: fwd `_et_`})` (using `fwd` to embed existing
+        `Core.ExtType` values).
 -   that extended type values have a `.type` property that gives the unqualified
     (without `partial` or `const` modifiers) version of the type associated with
     the extended type.
@@ -476,47 +476,58 @@ fn Prints() -> i32 {
 This was
 [discussed on 2025-06-04](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.stp5dpvithkz).
 
-#### Composite extended type values
+#### Composite extended type literals
 
-To get a composite tuple extended type value, take a tuple of extended type
-values and cast it to `Core.ExtType`, as in:
-
-```carbon
-(exttype(val T), exttype(var U), exttypeof(7))
-    as Core.ExtType
-```
-
-Similarly, a composite struct extended type value can be constructed from a
-struct of extended type values cast to `Core.ExtType`:
+A composite tuple or struct extended type value is written using `exttype(`...`)`
+with the same structure as
+[composite `->` return extended types](p005434-ref-parameters-arguments-returns-and-val-returns.md#compound-return-forms-and-patterns),
+using `fwd` to embed existing `Core.ExtType` values (such as `exttypeof(`...`)`
+or generic `Core.ExtType` parameters):
 
 ```carbon
-{.a = exttype(val T),
- .b = exttype(var U),
- .c = exttypeof(7)
-} as Core.ExtType
+// Composite tuple extended type
+exttype((val T, var U, fwd exttypeof(7)))
+
+// Composite struct extended type
+exttype({.a: val T, .b: var U, .c: fwd exttypeof(7)})
+
+// Nested: struct extended type containing a tuple extended type
+exttype({.a: (val T, var U), .b: ref V})
+
+// Nested: tuple extended type containing a struct extended type
+exttype(({.a: val T, .b: var U}, ref V))
+
+// Variadic tuple extended type from a pack of `Core.ExtType` parameters
+exttype((... fwd each ArgET))
 ```
 
-These may be nested, as in
+Inside `exttype(`...`)`, every element or field is one of:
 
-```carbon
-// Struct extended type containing a tuple extended type
-{.a = (exttype(val T), exttype(var U)),
- .b = exttype(ref V)
-} as Core.ExtType
+-   a primitive extended type `val` _type_, `ref` _type_, or `var` _type_;
+-   `fwd` _exttype_, where _exttype_ is implicitly converted to `Core.ExtType`;
+-   a nested composite tuple `(`...`)` or struct `{`...`}`; or
+-   inside a tuple, a pack expansion `...` (such as `... fwd each ArgET` or
+    `... val each T`).
 
-// Tuple extended type containing a struct extended type
-({.a = exttype(val T), .b = exttype(var U)},
- exttype(ref V)
-) as Core.ExtType
-```
+Rules and corner cases:
 
-Note that `fwd` bindings and `fwd` return tags cast their `Core.ExtType` operand
-to `Core.ExtType`, much like ordinary `:` bindings and `->` return types cast
-their operand to `type`, so the `as Core.ExtType` can be left off in those
-positions.
-
-This was
-[discussed on 2025-06-04](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.stp5dpvithkz).
+-   **Explicit tags required:** Unlike `->` return clauses, there is no implicit
+    `var` default inside `exttype(`...`)`; every leaf must be tagged with `val`,
+    `ref`, `var`, or `fwd` (so `exttype(i32)` and `exttype((i32, ref f64))` are
+    invalid). This also keeps primitive tuple and struct extended types (such as
+    `exttype(val (i32, f64))` and `exttype(ref {.a: i32, .b: f64})`) distinct
+    from composite ones (`exttype((val i32, val f64))` and
+    `exttype({.a: ref i32, .b: ref f64})`).
+-   **Grouping, 1-tuples, and empty composites:** Parentheses follow Carbon's
+    existing rules distinguishing grouping from 1-element tuples:
+    `exttype((val i32,))` is a 1-element composite tuple extended type, whereas
+    `exttype((val i32))` is grouping equivalent to `exttype(val i32)`.
+    `exttype(())` and `exttype({})` are the 0-element composite tuple and struct
+    extended types (distinct from primitive `exttype(val ())` and
+    `exttype(var ())`).
+-   **Top-level `fwd` and `auto`:** `exttype(fwd E)` is valid at top level
+    (equivalent to `E as Core.ExtType`), keeping the inner grammar uniform.
+    Unlike `->` return clauses, `auto` is not allowed inside `exttype(`...`)`.
 
 #### `type` property of extended type values
 
@@ -525,8 +536,8 @@ accessed by writing _\<exttype_value\>_`.type`, following these rules:
 
 -   `exttype(val T).type`, `exttype(var T).type`, and `exttype(ref T).type` are
     all `T`
--   `((X, Y) as Core.ExtType).type` is `(X.type, Y.type) as type`
--   `({.a = X, .b = Y} as Core.ExtType).type` is `{.a: X.type, .b: Y.type}`
+-   `exttype((fwd X, fwd Y)).type` is `(X.type, Y.type) as type`
+-   `exttype({.a: fwd X, .b: fwd Y}).type` is `{.a: X.type, .b: Y.type}`
 
 This definition of the type part of an extended type is consistent with
 [proposal #5545: "Expression form basics"](https://github.com/carbon-language/carbon-lang/pull/5545).
@@ -534,8 +545,7 @@ We additionally remove any `const` or `partial` qualifiers to get the
 _unqualified_ type. For example:
 
 -   `exttype(val const T).type` is `T`
--   `({.a = exttype(ref const T), .b = exttype(var partial U)} as Core.ExtType).type`
-    is `{.a: T, .b: U}`
+-   `exttype({.a: ref const T, .b: var partial U}).type` is `{.a: T, .b: U}`
 
 We want the unqualified type here, since `.type` will be
 [used for the orphan rule](#extended-types-in-impls), where we don't want to
@@ -566,9 +576,8 @@ type. For example, converting `exttype(var i32)` to `Core.NoVarExtType` or
 These restrictions apply recursively to composite (tuple and struct) extended
 types: a composite extended type satisfies a `Core.No*ExtType` facet type if and
 only if every element or field extended type satisfies it recursively. For
-example, `(exttype(val i32), exttype(ref bool)) as Core.ExtType` converts to
-`Core.NoVarExtType`, whereas
-`(exttype(val i32), exttype(var bool)) as Core.ExtType` does not. This allows
+example, `exttype((val i32, ref bool))` converts to `Core.NoVarExtType`, whereas
+`exttype((val i32, var bool))` does not. This allows
 forwarding functions constrained by `Core.NoVarExtType` (such as `Id` and
 `Apply2`) to accept composite extended types that contain no `var` elements.
 
@@ -2780,7 +2789,7 @@ For a composite (tuple or struct) extended type — such as a tuple or struct
 literal — deduction operates recursively on each element or field, producing a
 tuple or struct extended type whose element or field extended types are deduced
 from the corresponding subexpressions. For example, `(l, Make(), 7)` deduces
-`(exttype(val bool), exttype(var i32), exttypeof(7)) as Core.ExtType`. A
+`exttype((val bool, var i32, fwd exttypeof(7)))`. A
 non-literal expression of tuple or struct type has a primitive extended type
 (such as `exttype(val (bool, i32))` or `exttype(ref (bool, i32))`) and follows
 the primitive rules above.
@@ -2844,8 +2853,8 @@ a reference). Otherwise, it is as if the parameter has a `& Core.NoRefExtType`
 restriction. For composite tuple and struct literals, this applies recursively
 to each element or field (following the `ref`-tagged expression model in
 [leads issue #6342](https://github.com/carbon-language/carbon-lang/issues/6342#issuecomment-3514599574)),
-so `(ref v, l)` deduces `(exttype(ref i32), exttype(val bool)) as Core.ExtType`
-while `(v, l)` deduces `(exttype(val i32), exttype(val bool)) as Core.ExtType`.
+so `(ref v, l)` deduces `exttype((ref i32, val bool))`
+while `(v, l)` deduces `exttype((val i32, val bool))`.
 This was discussed
 [in #pointers-and-references on Discord on 2025-06-18](https://discord.com/channels/655572317891461132/753021843459538996/1385028689904926763).
 
@@ -3218,8 +3227,8 @@ This was discussed in open discussion:
 
 A tuple expression can have elements with different categories and other
 different extended types, not just different types. This proposal uses
-[composite extended type values](#composite-extended-type-values) to properly
-capture the extended type of each element, so a tuple expression can be
+[composite extended type literals](#composite-extended-type-literals) to
+properly capture the extended type of each element, so a tuple expression can be
 faithfully forwarded. Alternatives where the type of an expression was kept
 separate from the other extended type aspects struggled to capture this, see the
 [discussion on 2025-05-07](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.4zbo49wg5rmk).
@@ -3691,32 +3700,30 @@ We settled on [the `exttypeof` approach](#exttypeof). We expect that
 `exttypeof(`...`)` will be a valuable construct that we want outside of
 compile-time value extended types.
 
-For composite extended types, we first tried to represent them using parens
-`(`...`)` and curly braces `{`...`}` inside `exttype(`...`)`. There was some
-concern about ambiguity between the `()` value and the empty tuple extended
-type, similarly for `{}`, but that was addressed by switching to `exttypeof` for
-compile-time constant values. However, we also needed a way to compose
-`exttype(`...`)`, `exttypeof(`...`)`, and arbitrary `Core.ExtType` expressions
-(such as generic extended type parameters) into composite extended type values.
-Allowing mixed elements inside `exttype(`...`)` (such as
-`exttype((var i32, ref f64, exttypeof(7)))`) would require a dedicated grammar
-distinct from `->` extended return types (where a bare expression is a type with
-implicit `var` category, and a `Core.ExtType` expression must be prefixed with
-`fwd`). The
-[composite extended type approach we settled on](#composite-extended-type-values)
-had the advantage of supporting all the composition we wanted without needing
-any dedicated syntax. It is a bit verbose, but that is perhaps acceptable given
-that this isn't a commonly used construct. It mirrored our approach for tuple
-types, but not for struct types.
-
-As future work, we could potentially expand what is allowed inside
-`exttype(`...`)`, if we determine that the current approach is too verbose. This
-would build on the work done in
-[proposal #5434](https://github.com/carbon-language/carbon-lang/pull/5434) to
-define a composite `->` extended return type syntax that was done since this
-proposal was originally authored. For now, since the mixed case will continue to
-use the current approach, we are avoiding introducing a second way of expressing
-these extended types.
+For composite extended types, an earlier iteration represented them by casting a
+tuple or struct of `Core.ExtType` values to `Core.ExtType` (for example,
+`(exttype(val T), exttype(var U), exttypeof(7)) as Core.ExtType` and
+`{.a = exttype(val T), .b = exttype(var U)} as Core.ExtType`). Before `fwd` was
+introduced for composite `->` return extended types, putting composite syntax
+inside `exttype(`...`)` raised two issues: bare `Core.ExtType` elements like
+`exttype((var i32, ref f64, exttypeof(7)))` mixed category-tagged types and
+`Core.ExtType` expressions as peers (conflicting with `->` return syntax, where
+bare expressions are types), and casting tuples/structs avoided dedicated syntax
+for composition. However, the `as Core.ExtType` approach was verbose, used `=`
+instead of `:` for composite struct extended types (unlike struct types
+`{.a: T}` and `->` struct returns), and diverged from `->` return syntax. Once
+`fwd` was allowed inside composite `->` return extended types, writing
+`exttype((var i32, ref f64, fwd exttypeof(7)))` and
+`exttype({.a: val T, .b: var U, .c: fwd exttypeof(7)})` resolved that conflict
+cleanly (following
+[PR #5389 review feedback](https://github.com/carbon-language/carbon-lang/pull/5389#discussion_r2342096078)
+and
+[follow-up](https://github.com/carbon-language/carbon-lang/pull/5389#discussion_r2766176102)).
+We replaced the `as Core.ExtType` composite conversions rather than keeping both
+to avoid [two ways to do the same thing](/docs/project/principles/one_way.md).
+We also kept explicit `val`/`ref`/`var`/`fwd` tags mandatory on every leaf
+inside `exttype(`...`)` rather than adopting `->`'s implicit `var` default,
+since `exttype(`...`)` is used for both parameters and returns.
 
 In a
 [discussion on 2025-06-05](https://docs.google.com/document/d/1Yt-i5AmF76LSvD4TrWRIAE_92kii6j5yFiW-S7ahzlg/edit?tab=t.0#heading=h.itqt68gnfeob)

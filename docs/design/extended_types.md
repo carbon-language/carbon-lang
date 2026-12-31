@@ -15,7 +15,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 -   [`Core.ExtType` values](#coreexttype-values)
     -   [Primitive extended type literals](#primitive-extended-type-literals)
     -   [`exttypeof`](#exttypeof)
-    -   [Composite extended type values](#composite-extended-type-values)
+    -   [Composite extended type literals](#composite-extended-type-literals)
     -   [The `.type` property](#the-type-property)
 -   [Extended type facet types](#extended-type-facet-types)
 -   [`fwd` bindings, arguments, and returns](#fwd-bindings-arguments-and-returns)
@@ -67,12 +67,13 @@ interfaces, named extended type constraints, and interface variance, see
 > phase and value. See
 > [proposal #5389](/proposals/p005389-generic-across-extended-types.md#exttypeof).
 
-### Composite extended type values
+### Composite extended type literals
 
-> **TODO:** Document constructing composite tuple and struct `Core.ExtType`
-> values by way of `as Core.ExtType` (and implicit conversion in `fwd` binding
-> and return positions), including nesting. See
-> [proposal #5389](/proposals/p005389-generic-across-extended-types.md#composite-extended-type-values).
+> **TODO:** Document composite tuple and struct `exttype((...))` and
+> `exttype({...})` literals (requiring explicit `val`, `ref`, `var`, or `fwd`
+> tags on every leaf, nesting, grouping versus 1-tuples, empty composites, and
+> pack expansions). See
+> [proposal #5389](/proposals/p005389-generic-across-extended-types.md#composite-extended-type-literals).
 
 ### The `.type` property
 
