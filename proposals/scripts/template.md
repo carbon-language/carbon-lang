@@ -25,7 +25,8 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 ## TODO: Initial proposal setup
 
-> TIP: Run `./new_proposal.py "TITLE"` to do new proposal setup.
+> TIP: Run `./new_proposal.py 'TITLE'` to do new proposal setup (quote safely
+> for your shell if the title contains backticks or apostrophes).
 
 1.  Copy this template to `new.md`, and create a commit.
 2.  Create a draft GitHub pull request, to get a pull request number.
@@ -45,13 +46,13 @@ TODOs indicate where content should be updated for a proposal. See
 ## Abstract
 
 TODO: Describe, in a succinct paragraph, the gist of this document. This
-paragraph is reproduced verbatim in the PR description, so avoid relative links
-(use full GitHub URLs or plain text instead).
+paragraph is reproduced verbatim in the PR description, so avoid relative and
+intra-document links (use full GitHub URLs or plain text instead).
 
 ## Problem
 
-TODO: What problem are you trying to solve? How important is that problem? Who
-is impacted by it?
+TODO: What concrete problem or use case are you trying to solve (not just
+"Carbon lacks X")? How important is that problem? Who is impacted by it?
 
 ## Background
 
@@ -94,7 +95,8 @@ below -- this list is not a checklist:
 
 ## Alternatives considered
 
-TODO: What real alternatives did you consider? In a `###` subsection for each
-(or group of closely related variants), describe the alternative, its tradeoffs
-(including costs of the chosen design it would avoid), and why this proposal was
-preferred. Link to any alternatives settled elsewhere.
+TODO: What real alternatives did you consider? In a `###` subsection titled
+after each rejected alternative (or group of closely related variants), describe
+the alternative, its tradeoffs (including costs of the chosen design it would
+avoid), and why this proposal was preferred. Link to any alternatives settled in
+other accepted proposals.
