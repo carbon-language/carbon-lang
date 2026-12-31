@@ -46,8 +46,9 @@ TODOs indicate where content should be updated for a proposal. See
 ## Abstract
 
 TODO: Describe, in a succinct paragraph, the gist of this document. This
-paragraph is reproduced verbatim in the PR description, so avoid relative and
-intra-document links (use full GitHub URLs or plain text instead).
+paragraph is reproduced in the PR description, so avoid relative and
+intra-document links (use full GitHub URLs or plain text in this file; bare
+same-repository `#123` references auto-link only in the PR description).
 
 ## Problem
 

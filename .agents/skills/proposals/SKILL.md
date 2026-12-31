@@ -112,6 +112,17 @@ PR descriptions.
     discussions, and decisions are cited accurately. Read how a closed issue
     ended rather than assuming a leads decision, since contributors can close an
     issue by agreement without one.
+-   **State rules adopted from leads issues explicitly**: Leads issues are
+    advisory and do not officially add rules to Carbon until adopted by a
+    proposal. Any proposal adopting a rule from a leads issue -- whether built
+    around that issue or incorporating it alongside other changes -- must state
+    the rule clearly in the proposal rather than citing the issue and leaving
+    readers to interpret the discussion. If the leads issue already states the
+    rule plainly, copying that rule statement verbatim into the proposal is
+    acceptable (still cross-check any code snippets against current Carbon
+    syntax). Still link leads issues for context, rationale, open discussions,
+    or alternatives, and link living docs or accepted proposals normally once a
+    rule has been formally adopted.
 -   **Links and historical permanence**: Proposals are permanent historical
     records of a change; do not change the content of previously accepted
     proposals when superseding past decisions (update living documentation in a
@@ -307,8 +318,9 @@ cited.
 -   **Summarize the leads issue**: Ensure you provide a high level summary of
     the _decided_ direction of the leads issue as the proposal.
 -   **Capture and document** every key aspect of the decision made and factor
-    that led to the decision. It is important that the proposal stands alone,
-    and the leads issue is merely cited for context and history.
+    that led to the decision: state the adopted rule clearly (copying plain
+    rule text verbatim from the issue when helpful) so the proposal stands
+    alone and cites the leads issue only for context and history.
 -   **Stay grounded**: Do not invent alternatives, rationale, or design rules
     beyond the issue, linked documents, user direction, and review feedback.
     Cross-check code snippets in leads comments against current Carbon syntax so
@@ -347,13 +359,15 @@ example illustrates.
 
 ## Keep the PR description in sync with the abstract
 
-Because the Abstract is reproduced verbatim in the pull request description:
+Because the Abstract is reproduced in the pull request description:
 
 -   **Keep Abstract succinct and self-contained for GitHub**: Aim for a concise
     paragraph (or short summary) that strictly summarizes the proposal body, and
     avoid relative or intra-document links (`/docs/...`, `p######-slug.md`,
-    `#section`), which do not resolve in GitHub PR descriptions. Use full GitHub
-    URLs or plain text instead.
+    `#section`), which do not resolve in GitHub PR descriptions. In the proposal
+    file, use full GitHub URLs (for example,
+    `[#123](https://github.com/carbon-language/carbon-lang/issues/123)`, because
+    GitHub's Markdown file view does not auto-link bare `#123`) or plain text.
 -   **Keep Abstract and PR description human-authored and in sync**: Per
     [Carbon's AI and LLM principles](/proposals/p007694-ai-and-llm-principles.md#communication-and-discussion-between-contributors-must-be-human-authored),
     PR descriptions are contributor communication that must be primarily
@@ -365,9 +379,14 @@ Because the Abstract is reproduced verbatim in the pull request description:
     including any links likely to be included (using full GitHub URLs rather
     than relative links), and help edit on request once the user writes the
     Abstract in their own words. Once the Abstract is human-authored, whenever
-    it changes or differs from the PR description (excluding PR-only tags such
-    as `Assisted-by:`), flag the mismatch and provide the synced PR description
-    text for the user to review and apply.
+    it changes or differs from the PR description, flag the mismatch and provide
+    the synced PR description text for the user to review and apply. When
+    comparing, do not flag PR-only tags (such as `Assisted-by:`) or
+    formatting-only differences such as line wrapping, list-marker spacing, or
+    omitting the Markdown link around text containing a same-repository `#123`
+    (such as `#123`, `proposal #123`, or `#123: Title`) in the PR description so
+    GitHub auto-links `#123`, where the proposal file links that same text to
+    that whole issue or PR on GitHub.
 -   **Include `Assisted-by:` in the PR description**: Make sure the PR
     description contains an `Assisted-by:` tag accurately identifying the AI
     tool used, and preserves any other PR-only tags at the end of the
