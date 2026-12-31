@@ -20,6 +20,7 @@
 #include "common/concepts.h"
 #include "common/hashing.h"
 #include "common/raw_hashtable_metadata_group.h"
+#include "llvm/ADT/bit.h"
 #include "llvm/ADT/iterator.h"
 #include "llvm/Support/Compiler.h"
 #include "llvm/Support/MathExtras.h"
@@ -1794,66 +1795,60 @@ auto BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::GrowToNextAllocSize(
   uint8_t* new_metadata = metadata();
   EntryT* new_entries = entries_data();
 
-  // Walk the metadata groups, clearing deleted to empty, duplicating the
-  // metadata for the low and high halves, and updating it based on where each
-  // entry will go in the new table. The updated metadata group is written to
-  // the new table, and for non-trivially relocatable entry types, the entry is
-  // also moved to its new location.
+  // Walk the metadata in cache-line chunks (`GrowthChunkSize` = 64 bytes),
+  // copying deleted-cleared metadata into both halves of the new table and
+  // extracting a 64-bit present-slot mask per chunk. Processing 64 slots per
+  // outer iteration amortizes inner-loop exit branches and count updates across
+  // an entire cache line instead of every `GroupSize` slots, and clears the
+  // unused half directly in `new_metadata` (while moving entries in place for
+  // non-trivially relocatable types).
+  //
+  // Handle tables smaller than `GrowthChunkSize` once before entering the
+  // chunk loop so the hot loop stays free of small-table checks and calls.
   ssize_t count = 0;
-  for (ssize_t group_index = 0; group_index < old_size;
-       group_index += GroupSize) {
-    auto low_g = MetadataGroup::Load(old_metadata, group_index);
-    // Make sure to match present elements first to enable pipelining with
-    // clearing.
-    auto present_matched_range = low_g.MatchPresent();
-    low_g.ClearDeleted();
-    MetadataGroup high_g;
-    if constexpr (MetadataGroup::FastByteClear) {
-      // When we have a fast byte clear, we can update the metadata for the
-      // growth in-register and store at the end.
-      high_g = low_g;
-    } else {
-      // If we don't have a fast byte clear, we can store the metadata group
-      // eagerly here and overwrite bytes with a byte store below instead of
-      // clearing the byte in-register.
-      low_g.Store(new_metadata, group_index);
-      low_g.Store(new_metadata, group_index | old_size);
-    }
-    for (ssize_t byte_index : present_matched_range) {
-      ++count;
-      ssize_t old_index = group_index + byte_index;
-      if constexpr (!MetadataGroup::FastByteClear) {
-        CARBON_DCHECK(new_metadata[old_index] == old_metadata[old_index]);
-        CARBON_DCHECK(new_metadata[old_index | old_size] ==
-                      old_metadata[old_index]);
-      }
+  size_t old_probe_mask = ComputeProbeMaskFromSize(old_size);
+  ssize_t chunk_index = 0;
+  uint64_t present_mask;
+  if (LLVM_UNLIKELY(old_size < MetadataGroup::GrowthChunkSize)) {
+    present_mask = MetadataGroup::CopyClearedSmall(
+        old_metadata, new_metadata, new_metadata + old_size, old_size);
+  } else {
+    CARBON_DCHECK(old_size % MetadataGroup::GrowthChunkSize == 0);
+    present_mask = MetadataGroup::CopyClearedGrowthChunk(
+        old_metadata, new_metadata, new_metadata + old_size);
+  }
+  while (true) {
+    count += llvm::popcount(present_mask);
+    while (present_mask != 0) {
+      ssize_t slot = llvm::countr_zero(present_mask);
+      present_mask &= present_mask - 1;
+      ssize_t old_index = chunk_index + slot;
+      CARBON_DCHECK(new_metadata[old_index] == old_metadata[old_index]);
+      CARBON_DCHECK(new_metadata[old_index | old_size] ==
+                    old_metadata[old_index]);
+
       HashCode hash = key_context.HashKey(old_entries[old_index].key());
-      ssize_t old_hash_index = hash.ExtractIndexAndTag<7>().first &
-                               ComputeProbeMaskFromSize(old_size);
-      if (LLVM_UNLIKELY(old_hash_index != group_index)) {
+      ssize_t hash_index = hash.ExtractIndexAndTag<7>().first;
+      if (LLVM_UNLIKELY(((static_cast<size_t>(hash_index) ^
+                          static_cast<size_t>(old_index)) &
+                         old_probe_mask) != 0)) {
         probed_indices.push_back({old_index, hash});
-        if constexpr (MetadataGroup::FastByteClear) {
-          low_g.ClearByte(byte_index);
-          high_g.ClearByte(byte_index);
-        } else {
-          new_metadata[old_index] = MetadataGroup::Empty;
-          new_metadata[old_index | old_size] = MetadataGroup::Empty;
-        }
+        new_metadata[old_index] = MetadataGroup::Empty;
+        new_metadata[old_index | old_size] = MetadataGroup::Empty;
         continue;
       }
-      ssize_t new_index = hash.ExtractIndexAndTag<7>().first &
-                          ComputeProbeMaskFromSize(new_size);
-      CARBON_DCHECK(new_index == old_hash_index ||
-                    new_index == (old_hash_index | old_size));
-      // Toggle the newly added bit of the index to get to the other possible
-      // target index.
-      if constexpr (MetadataGroup::FastByteClear) {
-        (new_index == old_hash_index ? high_g : low_g).ClearByte(byte_index);
-        new_index += byte_index;
-      } else {
-        new_index += byte_index;
-        new_metadata[new_index ^ old_size] = MetadataGroup::Empty;
-      }
+
+      // Since `old_index` is in its home group in the old table, its target
+      // index in the doubled table differs from `old_index` by at most the
+      // newly added `old_size` bit from `hash_index`. Clear the metadata byte
+      // in the other half.
+      ssize_t new_index = old_index | (hash_index & old_size);
+      CARBON_DCHECK(
+          new_index ==
+          static_cast<ssize_t>((static_cast<size_t>(hash_index) &
+                                ComputeProbeMaskFromSize(new_size)) +
+                               (static_cast<size_t>(old_index) & GroupMask)));
+      new_metadata[new_index ^ old_size] = MetadataGroup::Empty;
 
       // If we need to explicitly move (and destroy) the key or value, do so
       // here where we already know its target.
@@ -1861,10 +1856,13 @@ auto BaseImpl<InputKeyT, InputValueT, InputKeyContextT>::GrowToNextAllocSize(
         new_entries[new_index].MoveFrom(std::move(old_entries[old_index]));
       }
     }
-    if constexpr (MetadataGroup::FastByteClear) {
-      low_g.Store(new_metadata, group_index);
-      high_g.Store(new_metadata, (group_index | old_size));
+    chunk_index += MetadataGroup::GrowthChunkSize;
+    if (chunk_index >= old_size) {
+      break;
     }
+    present_mask = MetadataGroup::CopyClearedGrowthChunk(
+        old_metadata + chunk_index, new_metadata + chunk_index,
+        new_metadata + (chunk_index | old_size));
   }
   CARBON_DCHECK((count - static_cast<ssize_t>(probed_indices.size())) ==
                 (new_size - llvm::count(llvm::ArrayRef(new_metadata, new_size),

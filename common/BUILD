@@ -643,6 +643,17 @@ cc_library(
     ],
 )
 
+cc_test(
+    name = "raw_hashtable_metadata_group_test",
+    size = "small",
+    srcs = ["raw_hashtable_metadata_group_test.cpp"],
+    deps = [
+        ":raw_hashtable_metadata_group",
+        "//testing/base:gtest_main",
+        "@googletest//:gtest",
+    ],
+)
+
 cc_binary(
     name = "raw_hashtable_metadata_group_benchmark",
     testonly = 1,

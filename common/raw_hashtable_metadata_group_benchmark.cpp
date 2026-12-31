@@ -26,11 +26,6 @@ class BenchmarkPortableMetadataGroup : public MetadataGroup {
       -> BenchmarkPortableMetadataGroup {
     return BenchmarkPortableMetadataGroup(PortableLoad(metadata, index));
   }
-  auto Store(uint8_t* metadata, ssize_t index) const -> void {
-    PortableStore(metadata, index);
-  }
-
-  auto ClearDeleted() -> void { PortableClearDeleted(); }
 
   auto Match(uint8_t present_byte) const -> PortableMatchRange {
     return PortableMatch(present_byte);
@@ -52,11 +47,6 @@ class BenchmarkSimdMetadataGroup : public MetadataGroup {
       -> BenchmarkSimdMetadataGroup {
     return BenchmarkSimdMetadataGroup(SimdLoad(metadata, index));
   }
-  auto Store(uint8_t* metadata, ssize_t index) const -> void {
-    SimdStore(metadata, index);
-  }
-
-  auto ClearDeleted() -> void { SimdClearDeleted(); }
 
   auto Match(uint8_t present_byte) const -> SimdMatchRange {
     return SimdMatch(present_byte);
