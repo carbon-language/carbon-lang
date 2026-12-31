@@ -1,0 +1,105 @@
+# Part of the Carbon Language project, under the Apache License v2.0 with LLVM
+# Exceptions. See /LICENSE for license information.
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
+#
+# Exports a compressed JSON snapshot of github state and attaches it to the
+# nightly release. See `scripts/export_github_snapshot.py` for a description of
+# the contents of the snapshot.
+
+name: 'Export design index GitHub snapshot'
+
+on:
+  # Chain directly after `Nightly Release` finishes so there is only a single
+  # nightly cron schedule and the snapshot attaches to that nightly release tag.
+  # zizmor: ignore[dangerous-triggers] - {Nightly Release only runs on trunk}
+  workflow_run:
+    workflows: ['Nightly Release']
+    types:
+      - completed
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  attach-nightly-release:
+    name: Export and attach GitHub snapshot to Nightly Release
+    if: |
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_repository.full_name == github.repository &&
+       github.event.workflow_run.head_branch == 'trunk' &&
+       github.event.workflow_run.event != 'pull_request')
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # For actions/checkout and `gh release upload`.
+      issues: read # For GraphQL governance issue export.
+      pull-requests: read # For GraphQL proposal PR export.
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@aebdcf6156ab6691adf63218240e476564a1ed4c # v2.23.0
+        with:
+          disable-sudo: true
+          egress-policy: block
+          # prettier-ignore
+          allowed-endpoints: >
+            *.blob.storage.azure.net:443
+            api.github.com:443
+            github.com:443
+            results-receiver.actions.githubusercontent.com:443
+            uploads.github.com:443
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Export governance snapshot JSON
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/export_github_snapshot.py \
+            --repo "$GITHUB_REPOSITORY" \
+            --transport https \
+            --out "${RUNNER_TEMP}/github_snapshot.json"
+
+      - name: Attach compressed snapshot to Nightly Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          raw_snapshot="${RUNNER_TEMP}/github_snapshot.json"
+          if [[ ! -s "$raw_snapshot" ]]; then
+            echo "::error::Exported GitHub snapshot is empty."
+            exit 1
+          fi
+
+          # Find the newest nightly release pointing at the triggering commit
+          # (or the latest nightly release on manual workflow_dispatch).
+          # GitHub lists releases newest-first, so `first(...)` picks today's
+          # tag even when consecutive weekend nightlies share a commit SHA.
+          tag="$(
+            gh api "repos/${GITHUB_REPOSITORY}/releases?per_page=10" \
+              | jq -r --arg sha "$TARGET_SHA" '
+                  first(
+                    .[]
+                    | select(.prerelease)
+                    | select(.tag_name | startswith("v0.0.0-0.nightly."))
+                    | select($sha == "" or .target_commitish == $sha)
+                    | .tag_name
+                  ) // empty
+                '
+          )"
+          if [[ -z "$tag" ]]; then
+            echo "::error::No nightly release found (TARGET_SHA=${TARGET_SHA:-latest})."
+            exit 1
+          fi
+
+          # Match the release asset naming convention
+          # (`carbon_toolchain-<version>.tar.gz`, `benchmarks-bmf-<version>.tar.gz`).
+          asset="${RUNNER_TEMP}/design-index-github-snapshot-${tag#v}.json.gz"
+          gzip -9c "$raw_snapshot" > "$asset"
+          gh release upload "$tag" "$asset" --clobber --repo "$GITHUB_REPOSITORY"
