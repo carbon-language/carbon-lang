@@ -4,7 +4,6 @@
 
 #include "toolchain/parse/extract.h"
 
-#include <initializer_list>
 #include <optional>
 
 #include "common/find.h"
@@ -44,11 +43,11 @@ auto NodeExtractor::MatchesNodeIdInCategory(NodeCategory category) const
 }
 
 auto NodeExtractor::MatchesNodeIdOneOf(
-    std::initializer_list<NodeKind> kinds) const -> bool {
+    llvm::ArrayRef<NodeKind::RawEnumType> kinds) const -> bool {
   auto trace_kinds = [&] {
     llvm::ListSeparator sep(" or ");
     for (auto kind : kinds) {
-      *trace_ << sep << kind;
+      *trace_ << sep << NodeKind::Make(kind);
     }
   };
   auto node_kind = kind();
