@@ -49,14 +49,21 @@ A change is often built as a stack of commits sent up as a single pull request.
 The stack is not necessarily based on `trunk`; it may be based on another change
 that is itself still in flight.
 
-> [!WARNING] **Never rewrite the history of a change that has been submitted as
-> a pull request.** Reviewers track a PR by its commits, and squashing,
-> reordering, or abandoning them discards review that is already in progress.
-> This cannot be undone from their side.
+> [!WARNING] **Never rewrite the history of commits in any pull request that has
+> been sent for review or has received review comments** (including a draft PR
+> that already has comments), or commits shared with another author's dependent
+> PR. Reviewers track a PR by its commits, and squashing, reordering, or
+> abandoning them discards review that is already in progress. This cannot be
+> undone from their side.
 >
-> Before rewriting history in any other case, propose the exact command and wait
-> for confirmation. This applies to `squash`, `rebase`, `abandon`, and
-> `describe` on an existing change.
+> Unreviewed draft PRs with no comments are not covered by this ban -- including
+> a stack of unreviewed draft PRs by the same author, provided all affected PRs
+> are updated together so dependent PRs keep sharing commits. Check with
+> read-only `gh pr view` (per the
+> [GitHub CLI usage skill](/.agents/skills/github_cli/SKILL.md)) or ask the user
+> when unsure. Before rewriting history in any other case, propose the exact
+> command and wait for confirmation. This applies to `squash`, `rebase`,
+> `abandon`, and `describe` on an existing change.
 
 #### Finding the base of the stack
 
@@ -94,9 +101,9 @@ jj --no-pager log -r '<base-bookmark>..@'
 -   **Fold a fix into an earlier change**:
     `jj --no-pager squash --into <change-id> [path]`. Follow-up fixes and
     formatter reflows belong in the change that introduced the code, not in a
-    trailing "fixes" commit, unless that change has already been submitted.
-    Naming a path squashes only that part of the working copy, leaving unrelated
-    work in place.
+    trailing "fixes" commit, unless that change is already under review or has
+    received review comments. Naming a path squashes only that part of the
+    working copy, leaving unrelated work in place.
 -   **Descriptions**: only one change in the stack needs a long description, the
     one used as the pull request description. Every other change gets a short
     one-line summary. Do not repeat the long text across the stack.

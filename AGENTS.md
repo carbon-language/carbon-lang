@@ -23,8 +23,12 @@ contributing to the Carbon Language project.
 
 ## Version control
 
-> [!IMPORTANT] Never rewrite the history of a change that has been submitted as
-> a pull request. Reviewers track a PR by its commits, and rewriting them
-> discards their in-progress review. Ask before rewriting history in any case.
-> Refer to the [Jujutsu (jj) usage skill](/.agents/skills/jj/SKILL.md) for
-> details.
+> [!IMPORTANT] Never rewrite the history of commits in any pull request that has
+> been sent for review or has received review comments (including a draft PR
+> that already has comments), or commits shared with another author's dependent
+> PR. Reviewers track a PR by its commits, and rewriting them discards their
+> in-progress review. Unreviewed draft PRs with no comments -- including a stack
+> of unreviewed draft PRs by the same author when all affected PRs are updated
+> together -- are not covered by this ban, though you must still ask before
+> rewriting history in any case. Refer to the
+> [Jujutsu (jj) usage skill](/.agents/skills/jj/SKILL.md) for details.
