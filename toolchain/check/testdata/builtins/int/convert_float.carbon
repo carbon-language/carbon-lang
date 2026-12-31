@@ -9,19 +9,6 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/builtins/int/convert_float.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/builtins/int/convert_float.carbon
-// CHECK:STDERR:        ╭─┤ min_prelude/parts/float.carbon:12:9
-// CHECK:STDERR: ->     │   adapt MakeFloat(N);
-// CHECK:STDERR:        ·         ━━━━━━┳━━━━━
-// CHECK:STDERR:        ·               ┗━━┫ error: unsupported floating-point bit width 65
-// CHECK:STDERR:        ·                  ┃        [CompileTimeFloatBitWidth]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ fail_invalid_width.carbon
-// CHECK:STDERR:        │ let unused a: f65 = ConvertTo(65).FromIntLiteral(1);
-// CHECK:STDERR:        ·               ─┬─
-// CHECK:STDERR:        ·                ╰──┤ in monomorphization of `f65` here [ResolvingSpecificHere]
-// CHECK:STDERR:        ·                ╰────┤ in completion of type `f65` here [InTypeCompletion]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 
 // --- int_to_float.carbon
 library "[[@TEST_NAME]]";
@@ -57,6 +44,19 @@ fn F() {
 }
 
 // --- fail_invalid_width.carbon
+// CHECK:STDERR:        ╭─┤ min_prelude/parts/float.carbon:12:9
+// CHECK:STDERR: ->     │   adapt MakeFloat(N);
+// CHECK:STDERR:        ·         ━━━━━━┳━━━━━
+// CHECK:STDERR:        ·               ┗━━┫ error: unsupported floating-point bit width 65
+// CHECK:STDERR:        ·                  ┃        [CompileTimeFloatBitWidth]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_invalid_width.carbon
+// CHECK:STDERR:        │ let unused a: f65 = ConvertTo(65).FromIntLiteral(1);
+// CHECK:STDERR:        ·               ─┬─
+// CHECK:STDERR:        ·                ╰──┤ in monomorphization of `f65` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                ╰────┤ in completion of type `f65` here [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 library "[[@TEST_NAME]]";
 
 class ConvertTo(N: Core.IntLiteral) {
@@ -107,7 +107,7 @@ let overflow: f64 = ConvertIntLiteralToF64(1000000000000000000000000000000000000
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %f65: type = type_literal constants.%f65 [concrete = constants.%f65]
-// CHECK:STDOUT:   %a: %f65 = wrapper_binding a, @__global_init.%.loc11_51.2 [concrete = <error>]
+// CHECK:STDOUT:   %a: %f65 = wrapper_binding a, @__global_init.%.loc24_51.2 [concrete = <error>]
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.47c = value_binding_pattern a [concrete = constants.%a.patt.257]
 // CHECK:STDOUT:   }
@@ -118,13 +118,13 @@ let overflow: f64 = ConvertIntLiteralToF64(1000000000000000000000000000000000000
 // CHECK:STDOUT:   %ConvertTo.ref: %ConvertTo.type = name_ref ConvertTo, file.%ConvertTo.decl [concrete = constants.%ConvertTo.generic]
 // CHECK:STDOUT:   %int_65: Core.IntLiteral = int_value 65 [concrete = constants.%int_65]
 // CHECK:STDOUT:   %ConvertTo: type = class_type @ConvertTo, @ConvertTo(constants.%int_65) [concrete = constants.%ConvertTo.cbc]
-// CHECK:STDOUT:   %.loc11_34: %ConvertTo.FromIntLiteral.type.e73 = specific_constant @ConvertTo.%ConvertTo.FromIntLiteral.decl, @ConvertTo(constants.%int_65) [concrete = constants.%ConvertTo.FromIntLiteral.19e]
-// CHECK:STDOUT:   %FromIntLiteral.ref: %ConvertTo.FromIntLiteral.type.e73 = name_ref FromIntLiteral, %.loc11_34 [concrete = constants.%ConvertTo.FromIntLiteral.19e]
+// CHECK:STDOUT:   %.loc24_34: %ConvertTo.FromIntLiteral.type.e73 = specific_constant @ConvertTo.%ConvertTo.FromIntLiteral.decl, @ConvertTo(constants.%int_65) [concrete = constants.%ConvertTo.FromIntLiteral.19e]
+// CHECK:STDOUT:   %FromIntLiteral.ref: %ConvertTo.FromIntLiteral.type.e73 = name_ref FromIntLiteral, %.loc24_34 [concrete = constants.%ConvertTo.FromIntLiteral.19e]
 // CHECK:STDOUT:   %int_1: Core.IntLiteral = int_value 1 [concrete = constants.%int_1]
 // CHECK:STDOUT:   %ConvertTo.FromIntLiteral.specific_fn: <specific function> = specific_function %FromIntLiteral.ref, @ConvertTo.FromIntLiteral(constants.%int_65) [concrete = constants.%ConvertTo.FromIntLiteral.specific_fn]
 // CHECK:STDOUT:   %ConvertTo.FromIntLiteral.call: init %f65 = call %ConvertTo.FromIntLiteral.specific_fn(%int_1) [concrete = <error>]
-// CHECK:STDOUT:   %.loc11_51.1: %f65 = value_of_initializer %ConvertTo.FromIntLiteral.call [concrete = <error>]
-// CHECK:STDOUT:   %.loc11_51.2: %f65 = converted %ConvertTo.FromIntLiteral.call, %.loc11_51.1 [concrete = <error>]
+// CHECK:STDOUT:   %.loc24_51.1: %f65 = value_of_initializer %ConvertTo.FromIntLiteral.call [concrete = <error>]
+// CHECK:STDOUT:   %.loc24_51.2: %f65 = converted %ConvertTo.FromIntLiteral.call, %.loc24_51.1 [concrete = <error>]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:

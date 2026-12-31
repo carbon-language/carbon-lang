@@ -273,7 +273,7 @@ impl () as I {
 class C {}
 
 impl C as I {
-  // CHECK:STDERR:        ╭─┤ fail_return_empty_tuple_mismatch.carbon:[[@LINE+25]]:3
+  // CHECK:STDERR:        ╭─┤ fail_return_empty_tuple_mismatch.carbon:[[@LINE+12]]:3
   // CHECK:STDERR:        │   fn NoReturn();
   // CHECK:STDERR:        ·   ───────┬──────
   // CHECK:STDERR:        ·          ╰──┤ previously declared with no return type
@@ -285,23 +285,23 @@ impl C as I {
   // CHECK:STDERR:        ·               ┃        [FunctionRedeclReturnTypeDiffers]
   // CHECK:STDERR:        ╰────
   // CHECK:STDERR:
-  // CHECK:STDERR: ->     ╭─┤ fail_param_type_incomplete.carbon
-  // CHECK:STDERR:        · ┗━━┫ error: parameter has incomplete type `B` in function definition
-  // CHECK:STDERR:        ·    ┃        [IncompleteTypeInFunctionParam]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │ class B;
-  // CHECK:STDERR:        ·       ┬
-  // CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
-  // CHECK:STDERR:        ┆
-  // CHECK:STDERR:        │     fn F(c: C);
-  // CHECK:STDERR:        ·     ─────┬─────
-  // CHECK:STDERR:        ·          ╰──┤ while building thunk calling this function [ThunkCallee]
-  // CHECK:STDERR:        ╰────
-  // CHECK:STDERR:
   fn NoReturn() -> C;
 }
 
 // --- fail_param_type_incomplete.carbon
+// CHECK:STDERR: ->     ╭─┤ fail_param_type_incomplete.carbon
+// CHECK:STDERR:        · ┗━━┫ error: parameter has incomplete type `B` in function definition
+// CHECK:STDERR:        ·    ┃        [IncompleteTypeInFunctionParam]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ class B;
+// CHECK:STDERR:        ·       ┬
+// CHECK:STDERR:        ·       ╰──┤ class was forward declared here [ClassForwardDeclaredHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │     fn F(c: C);
+// CHECK:STDERR:        ·     ─────┬─────
+// CHECK:STDERR:        ·          ╰──┤ while building thunk calling this function [ThunkCallee]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 
 library "[[@TEST_NAME]]";
 

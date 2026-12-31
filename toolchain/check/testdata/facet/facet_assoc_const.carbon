@@ -1109,6 +1109,42 @@ interface X { let X1: type; let X2: type; }
 // CHECK:STDERR:
 alias A = X where .X1 = .X2 and .X2 = .X1;
 
+// --- fail_cycle_after_period_self_substitution_in_facet_type.carbon
+// CHECK:STDERR: ->     ╭─┤ fail_cycle_after_period_self_substitution_in_facet_type.carbon
+// CHECK:STDERR:        · ┗━━┫ error: found cycle in facet type constraint for `X.(Z(X, X).Z1)`
+// CHECK:STDERR:        ·    ┃        [FacetTypeConstraintCycle]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn F(generic U: type,
+// CHECK:STDERR:        ·    ┬
+// CHECK:STDERR:        ·    ╰──┤ while deducing parameters of generic declared here
+// CHECK:STDERR:        ·       │ [DeductionGenericHere]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        │ fn G(generic X: Z(.Self, .Self) where .Z1 = .Z2) { F(X, X); }
+// CHECK:STDERR:        ·                                                    ───┬───
+// CHECK:STDERR:        · ╭─────────────────────────────────────────────────────╯
+// CHECK:STDERR:        · │ in identification of facet type
+// CHECK:STDERR:        · │ `Z(.Self, X) & Z(X, .Self) where .(Z(.Self, X).Z1) = .(Z(.Self, X).Z2) and .(Z(X, .Self).Z2) = .(Z(X, .Self).Z1)`
+// CHECK:STDERR:        · │ here
+// CHECK:STDERR:        · │ [InFacetTypeIdentification]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
+library "[[@TEST_NAME]]";
+
+interface Z(T: type, U: type) {
+  let Z1: type;
+  let Z2: type;
+}
+
+// The rewrites of .Z1 and .Z2 are different in the declared facet type, since
+// they are for different specific interfaces. But in the specific `F(X, X)`
+// they become rewrites to the same specific interface, and a cycle should be
+// detected.
+fn F(generic U: type,
+     generic _: (Z(.Self, U) where .Z1 = .Z2) &
+                (Z(U, .Self) where .Z2 = .Z1)) {}
+
+fn G(generic X: Z(.Self, .Self) where .Z1 = .Z2) { F(X, X); }
+
 // --- same_constant_type_different_order.carbon
 library "[[@TEST_NAME]]";
 

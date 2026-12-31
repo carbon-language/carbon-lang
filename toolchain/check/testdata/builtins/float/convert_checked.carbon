@@ -9,19 +9,6 @@
 // TIP:   bazel test //toolchain/testing:file_test --test_arg=--file_tests=toolchain/check/testdata/builtins/float/convert_checked.carbon
 // TIP: To dump output, run:
 // TIP:   bazel run //toolchain/testing:file_test -- --dump_output --file_tests=toolchain/check/testdata/builtins/float/convert_checked.carbon
-// CHECK:STDERR:        ╭─┤ min_prelude/parts/float.carbon:12:9
-// CHECK:STDERR: ->     │   adapt MakeFloat(N);
-// CHECK:STDERR:        ·         ━━━━━━┳━━━━━
-// CHECK:STDERR:        ·               ┗━━┫ error: unsupported floating-point bit width 65
-// CHECK:STDERR:        ·                  ┃        [CompileTimeFloatBitWidth]
-// CHECK:STDERR:        ┆
-// CHECK:STDERR:        ├─┤ fail_invalid_width.carbon
-// CHECK:STDERR:        │ let unused a: f65 = ConvertTo(65).FromFloatLiteral(0.0);
-// CHECK:STDERR:        ·               ─┬─
-// CHECK:STDERR:        ·                ╰──┤ in monomorphization of `f65` here [ResolvingSpecificHere]
-// CHECK:STDERR:        ·                ╰────┤ in completion of type `f65` here [InTypeCompletion]
-// CHECK:STDERR:        ╰────
-// CHECK:STDERR:
 
 // --- literal.carbon
 
@@ -117,6 +104,19 @@ let a: f32 = Float64ToFloat32(1.0);
 //@dump-sem-ir-end
 
 // --- fail_invalid_width.carbon
+// CHECK:STDERR:        ╭─┤ min_prelude/parts/float.carbon:12:9
+// CHECK:STDERR: ->     │   adapt MakeFloat(N);
+// CHECK:STDERR:        ·         ━━━━━━┳━━━━━
+// CHECK:STDERR:        ·               ┗━━┫ error: unsupported floating-point bit width 65
+// CHECK:STDERR:        ·                  ┃        [CompileTimeFloatBitWidth]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR:        ├─┤ fail_invalid_width.carbon
+// CHECK:STDERR:        │ let unused a: f65 = ConvertTo(65).FromFloatLiteral(0.0);
+// CHECK:STDERR:        ·               ─┬─
+// CHECK:STDERR:        ·                ╰──┤ in monomorphization of `f65` here [ResolvingSpecificHere]
+// CHECK:STDERR:        ·                ╰────┤ in completion of type `f65` here [InTypeCompletion]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 
 library "[[@TEST_NAME]]";
 
@@ -641,7 +641,7 @@ let convert_not_constant: f64 = Float64ToFloat64(not_constant_64);
 // CHECK:STDOUT:
 // CHECK:STDOUT: file {
 // CHECK:STDOUT:   %f65: type = type_literal constants.%f65 [concrete = constants.%f65]
-// CHECK:STDOUT:   %a: %f65 = wrapper_binding a, @__global_init.%.loc12_55.2 [concrete = <error>]
+// CHECK:STDOUT:   %a: %f65 = wrapper_binding a, @__global_init.%.loc25_55.2 [concrete = <error>]
 // CHECK:STDOUT:   name_binding_decl {
 // CHECK:STDOUT:     %a.patt: %pattern_type.47c = value_binding_pattern a [concrete = constants.%a.patt.257]
 // CHECK:STDOUT:   }
@@ -652,13 +652,13 @@ let convert_not_constant: f64 = Float64ToFloat64(not_constant_64);
 // CHECK:STDOUT:   %ConvertTo.ref: %ConvertTo.type = name_ref ConvertTo, file.%ConvertTo.decl [concrete = constants.%ConvertTo.generic]
 // CHECK:STDOUT:   %int_65: Core.IntLiteral = int_value 65 [concrete = constants.%int_65]
 // CHECK:STDOUT:   %ConvertTo: type = class_type @ConvertTo, @ConvertTo(constants.%int_65) [concrete = constants.%ConvertTo.cbc]
-// CHECK:STDOUT:   %.loc12_34: %ConvertTo.FromFloatLiteral.type.726 = specific_constant @ConvertTo.%ConvertTo.FromFloatLiteral.decl, @ConvertTo(constants.%int_65) [concrete = constants.%ConvertTo.FromFloatLiteral.102]
-// CHECK:STDOUT:   %FromFloatLiteral.ref: %ConvertTo.FromFloatLiteral.type.726 = name_ref FromFloatLiteral, %.loc12_34 [concrete = constants.%ConvertTo.FromFloatLiteral.102]
+// CHECK:STDOUT:   %.loc25_34: %ConvertTo.FromFloatLiteral.type.726 = specific_constant @ConvertTo.%ConvertTo.FromFloatLiteral.decl, @ConvertTo(constants.%int_65) [concrete = constants.%ConvertTo.FromFloatLiteral.102]
+// CHECK:STDOUT:   %FromFloatLiteral.ref: %ConvertTo.FromFloatLiteral.type.726 = name_ref FromFloatLiteral, %.loc25_34 [concrete = constants.%ConvertTo.FromFloatLiteral.102]
 // CHECK:STDOUT:   %float: Core.FloatLiteral = float_literal_value 0e-1 [concrete = constants.%float]
 // CHECK:STDOUT:   %ConvertTo.FromFloatLiteral.specific_fn: <specific function> = specific_function %FromFloatLiteral.ref, @ConvertTo.FromFloatLiteral(constants.%int_65) [concrete = constants.%ConvertTo.FromFloatLiteral.specific_fn]
 // CHECK:STDOUT:   %ConvertTo.FromFloatLiteral.call: init %f65 = call %ConvertTo.FromFloatLiteral.specific_fn(%float) [concrete = <error>]
-// CHECK:STDOUT:   %.loc12_55.1: %f65 = value_of_initializer %ConvertTo.FromFloatLiteral.call [concrete = <error>]
-// CHECK:STDOUT:   %.loc12_55.2: %f65 = converted %ConvertTo.FromFloatLiteral.call, %.loc12_55.1 [concrete = <error>]
+// CHECK:STDOUT:   %.loc25_55.1: %f65 = value_of_initializer %ConvertTo.FromFloatLiteral.call [concrete = <error>]
+// CHECK:STDOUT:   %.loc25_55.2: %f65 = converted %ConvertTo.FromFloatLiteral.call, %.loc25_55.1 [concrete = <error>]
 // CHECK:STDOUT:   <elided>
 // CHECK:STDOUT: }
 // CHECK:STDOUT:
