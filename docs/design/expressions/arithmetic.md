@@ -217,18 +217,38 @@ Arithmetic operators can be provided for user-defined types by implementing the
 following family of interfaces:
 
 ```
+package Core;
+
 // Unary `-`.
-interface Negate {
-  default let Result: type = Self;
-  fn Op(self) -> Result;
+interface NegateExt(implicit_into anchor Self: ExtType) {
+  default let implicit_from ResultExtType: ExtType
+      = exttype(var Self.type);
+  fn Op(fwd self: Self)
+      -> fwd ResultExtType;
+}
+constraint Negate {
+  let Result: type;
+  extend require exttype(val Self) impls
+      NegateExt
+      where .ResultExtType = exttype(var Result);
 }
 ```
 
 ```
 // Binary `+`.
-interface AddWith(U: type) {
-  default let Result: type = Self;
-  fn Op(self, other: U) -> Result;
+interface AddWithExt(
+    implicit_into Self: ExtType,
+    implicit_into U: ExtType) {
+  default let implicit_from ResultExtType: ExtType
+      = exttype(var Self.type);
+  fn Op(fwd self: Self, fwd other: U)
+      -> fwd ResultExtType;
+}
+constraint AddWith(U: type) {
+  let Result: type;
+  extend require exttype(val Self) impls
+      AddWithExt(exttype(val U))
+      where .ResultExtType = exttype(var Result);
 }
 constraint Add {
   extend AddWith(Self) where .Result = Self;
@@ -237,9 +257,19 @@ constraint Add {
 
 ```
 // Binary `-`.
-interface SubWith(U: type) {
-  default let Result: type = Self;
-  fn Op(self, other: U) -> Result;
+interface SubWithExt(
+    implicit_into Self: ExtType,
+    implicit_into U: ExtType) {
+  default let implicit_from ResultExtType: ExtType
+      = exttype(var Self.type);
+  fn Op(fwd self: Self, fwd other: U)
+      -> fwd ResultExtType;
+}
+constraint SubWith(U: type) {
+  let Result: type;
+  extend require exttype(val Self) impls
+      SubWithExt(exttype(val U))
+      where .ResultExtType = exttype(var Result);
 }
 constraint Sub {
   extend SubWith(Self) where .Result = Self;
@@ -248,9 +278,19 @@ constraint Sub {
 
 ```
 // Binary `*`.
-interface MulWith(U: type) {
-  default let Result: type = Self;
-  fn Op(self, other: U) -> Result;
+interface MulWithExt(
+    implicit_into Self: ExtType,
+    implicit_into U: ExtType) {
+  default let implicit_from ResultExtType: ExtType
+      = exttype(var Self.type);
+  fn Op(fwd self: Self, fwd other: U)
+      -> fwd ResultExtType;
+}
+constraint MulWith(U: type) {
+  let Result: type;
+  extend require exttype(val Self) impls
+      MulWithExt(exttype(val U))
+      where .ResultExtType = exttype(var Result);
 }
 constraint Mul {
   extend MulWith(Self) where .Result = Self;
@@ -259,9 +299,19 @@ constraint Mul {
 
 ```
 // Binary `/`.
-interface DivWith(U: type) {
-  default let Result: type = Self;
-  fn Op(self, other: U) -> Result;
+interface DivWithExt(
+    implicit_into Self: ExtType,
+    implicit_into U: ExtType) {
+  default let implicit_from ResultExtType: ExtType
+      = exttype(var Self.type);
+  fn Op(fwd self: Self, fwd other: U)
+      -> fwd ResultExtType;
+}
+constraint DivWith(U: type) {
+  let Result: type;
+  extend require exttype(val Self) impls
+      DivWithExt(exttype(val U))
+      where .ResultExtType = exttype(var Result);
 }
 constraint Div {
   extend DivWith(Self) where .Result = Self;
@@ -270,23 +320,38 @@ constraint Div {
 
 ```
 // Binary `%`.
-interface ModWith(U: type) {
-  default let Result: type = Self;
-  fn Op(self, other: U) -> Result;
+interface ModWithExt(
+    implicit_into Self: ExtType,
+    implicit_into U: ExtType) {
+  default let implicit_from ResultExtType: ExtType
+      = exttype(var Self.type);
+  fn Op(fwd self: Self, fwd other: U)
+      -> fwd ResultExtType;
+}
+constraint ModWith(U: type) {
+  let Result: type;
+  extend require exttype(val Self) impls
+      ModWithExt(exttype(val U))
+      where .ResultExtType = exttype(var Result);
 }
 constraint Mod {
   extend ModWith(Self) where .Result = Self;
 }
 ```
 
-Given `x: T` and `y: U`:
+These interfaces are used to rewrite uses of arithmetic operators:
 
--   The expression `-x` is rewritten to `x.(Negate.Op)()`.
--   The expression `x + y` is rewritten to `x.(AddWith(U).Op)(y)`.
--   The expression `x - y` is rewritten to `x.(SubWith(U).Op)(y)`.
--   The expression `x * y` is rewritten to `x.(MulWith(U).Op)(y)`.
--   The expression `x / y` is rewritten to `x.(DivWith(U).Op)(y)`.
--   The expression `x % y` is rewritten to `x.(ModWith(U).Op)(y)`.
+-   The expression `-x` is rewritten to `x.(NegateExt.Op)()`.
+-   The expression `x + y` is rewritten to
+    `x.(AddWithExt(exttypeof(y)).Op)(y)`.
+-   The expression `x - y` is rewritten to
+    `x.(SubWithExt(exttypeof(y)).Op)(y)`.
+-   The expression `x * y` is rewritten to
+    `x.(MulWithExt(exttypeof(y)).Op)(y)`.
+-   The expression `x / y` is rewritten to
+    `x.(DivWithExt(exttypeof(y)).Op)(y)`.
+-   The expression `x % y` is rewritten to
+    `x.(ModWithExt(exttypeof(y)).Op)(y)`.
 
 Implementations of these interfaces are provided for built-in types as necessary
 to give the semantics described above.
@@ -316,6 +381,8 @@ to give the semantics described above.
     [#1083: Arithmetic](https://github.com/carbon-language/carbon-lang/pull/1083)
 -   Proposal
     [#1178: Rework operator interfaces](https://github.com/carbon-language/carbon-lang/pull/1178)
+-   Proposal
+    [#5389: Generic across extended types](https://github.com/carbon-language/carbon-lang/pull/5389)
 -   Proposal
     [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/pull/6710)
 -   Proposal
