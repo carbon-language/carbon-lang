@@ -939,6 +939,9 @@ auto InstNamer::NamingContext::AddInstEntityNameId(EntityNameId entity_name_id,
   if (entity_name.is_frozen_period_self) {
     name << ".frozen";
   }
+  if (entity_name.inside_impl_decl) {
+    name << ".impl_decl";
+  }
   name << suffix;
   AddInstName(name.TakeStr());
 }

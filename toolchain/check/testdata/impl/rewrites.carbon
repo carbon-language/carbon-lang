@@ -234,7 +234,7 @@ fn F() {
   D(C) as (Z(D(C)) where .Z1 = () and .Z2 = ());
 }
 
-// --- todo_fail_impl_lookups_in_declaration_with_concrete_self_find_other_impl.carbon
+// --- fail_impl_lookups_in_declaration_with_concrete_self_find_other_impl.carbon
 library "[[@TEST_NAME]]";
 
 class C {}
@@ -252,6 +252,23 @@ impl forall [T: type, U: type] G(T) as Z(U) where .Z1 = {} and .Z2 = {} {}
 // The query `G(C) as Z(G(C))` is concrete so any lookups will result in a
 // final witness. Since the query is not done through `.Self` we find the
 // impl above, which poisons this impl.
+// CHECK:STDERR:        ╭─┤ fail_impl_lookups_in_declaration_with_concrete_self_find_other_impl.carbon:[[@LINE+17]]:34
+// CHECK:STDERR:        │ impl forall [T: type, U: type] G(T) as Z(U) where .Z1 = {} and .Z2 = {} {}
+// CHECK:STDERR:        · ────────────────────────────────────┬────────────────────────────────────
+// CHECK:STDERR:        ·                                     ╰──┤ the use had selected the `impl` here
+// CHECK:STDERR:        ·                                        │ [PoisonedImplLookupConcreteResultNotePreviousImpl]
+// CHECK:STDERR:        ┆
+// CHECK:STDERR: ->     │ impl G(C) as Z(G(C)) where .Z1 = G(C).(Z(G(C)).Z2) and .Z2 = () {}
+// CHECK:STDERR:        · ────────────────────────────────┬┳━━━━━━━━━━━━━━━━───────────────
+// CHECK:STDERR:        ·                                 │┗━━┫ error: found `impl` that would change the
+// CHECK:STDERR:        ·                                 │   ┃        result of an earlier use of
+// CHECK:STDERR:        ·                                 │   ┃        `G(C) as Z(G(C))`
+// CHECK:STDERR:        ·                                 │   ┃        [PoisonedImplLookupConcreteResult]
+// CHECK:STDERR:        ·                                 ╰─────┤ the use would select the `impl` here but
+// CHECK:STDERR:        ·                                       │ it was not found yet
+// CHECK:STDERR:        ·                                       │ [PoisonedImplLookupConcreteResultNoteBadImpl]
+// CHECK:STDERR:        ╰────
+// CHECK:STDERR:
 impl G(C) as Z(G(C)) where .Z1 = G(C).(Z(G(C)).Z2) and .Z2 = () {}
 
 // --- impl_lookups_in_declaration_find_own_impl_with_named_constraint.carbon

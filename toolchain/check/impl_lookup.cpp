@@ -1165,21 +1165,16 @@ auto EvalLookupSingleFinalWitness(Context& context, SemIR::LocId loc_id,
          .query_specific_interface_id =
              eval_query.query_specific_interface_id});
   }
+
   // If the lookup comes from inside an impl decl and is for that impl, get a
   // witness for that impl even though it does not yet exist.
-  if (!context.declaring_impl_decls().empty()) {
-    const auto& declaring = context.declaring_impl_decls().Peek();
-    if (query_self_const_id == declaring.self_id ||
-        IsPeriodSelf(context.sem_ir(), eval_query.query_self_inst_id)) {
-      if (query_specific_interface == declaring.specific_interface) {
-        return EvalOrAddInst<SemIR::ImplSelfWitness>(
-            context, loc_id,
-            {.type_id =
-                 GetSingletonType(context, SemIR::WitnessType::TypeInstId),
-             .period_self = eval_query.query_self_inst_id,
-             .specific_interface_id = eval_query.query_specific_interface_id});
-      }
-    }
+  if (context.declaring_impl_decl_from_period_self().Lookup(
+          std::pair{query_self_const_id, query_specific_interface})) {
+    return EvalOrAddInst<SemIR::ImplSelfWitness>(
+        context, loc_id,
+        {.type_id = GetSingletonType(context, SemIR::WitnessType::TypeInstId),
+         .period_self = eval_query.query_self_inst_id,
+         .specific_interface_id = eval_query.query_specific_interface_id});
   }
 
   // If the query self is monomorphized as a FacetValue, we can't use its

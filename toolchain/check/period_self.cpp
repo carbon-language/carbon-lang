@@ -24,12 +24,14 @@
 namespace Carbon::Check {
 
 auto MakePeriodSelfFacetValue(Context& context, SemIR::LocId loc_id,
-                              SemIR::TypeId self_type_id) -> SemIR::InstId {
+                              SemIR::TypeId self_type_id, bool inside_impl_decl)
+    -> SemIR::InstId {
   CARBON_CHECK(context.types().IsFacetTypeOrError(self_type_id));
   auto entity_name_id = context.entity_names().AddCanonical(
       {.name_id = SemIR::NameId::PeriodSelf,
        .parent_scope_id = context.scope_stack().PeekNameScopeId(),
-       .is_frozen_period_self = true});
+       .is_frozen_period_self = true,
+       .inside_impl_decl = inside_impl_decl});
   auto inst_id = AddInst<SemIR::SymbolicBinding>(
       context, loc_id,
       {
@@ -442,11 +444,14 @@ auto IsPeriodSelf(const SemIR::File& sem_ir, SemIR::InstId inst_id,
 class FreezeAndThawCallbacks : public SubstInstCallbacks {
  public:
   explicit FreezeAndThawCallbacks(Context* context, SemIR::LocId loc_id,
-                                  bool match_frozen, bool is_initial_subst_inst)
+                                  bool match_frozen, bool is_initial_subst_inst,
+                                  bool inside_impl_decl)
       : SubstInstCallbacks(context),
         loc_id_(loc_id),
         match_frozen_(match_frozen),
-        is_initial_subst_inst_(is_initial_subst_inst) {}
+        is_initial_subst_inst_(is_initial_subst_inst),
+        inside_impl_decl_(inside_impl_decl) {}
+
   auto Subst(SemIR::InstId& inst_id) -> SubstResult override {
     bool is_initial_subst_inst = std::exchange(is_initial_subst_inst_, false);
 
@@ -473,6 +478,7 @@ class FreezeAndThawCallbacks : public SubstInstCallbacks {
           context().entity_names().Get(period_self->bind.entity_name_id);
       if (!!entity_name.is_frozen_period_self == match_frozen_) {
         entity_name.is_frozen_period_self = !entity_name.is_frozen_period_self;
+        entity_name.inside_impl_decl = inside_impl_decl_;
         auto bind = period_self->bind;
         bind.entity_name_id =
             context().entity_names().AddCanonical(entity_name);
@@ -521,6 +527,8 @@ class FreezeAndThawCallbacks : public SubstInstCallbacks {
   bool match_frozen_;
   // Whether the next Subst call will be for the initial inst being substituted.
   bool is_initial_subst_inst_;
+  // The value for the `inside_impl_decl` flag in the newly created `.Self`.
+  bool inside_impl_decl_;
 
   // Track replacements that have been done, so that we avoid re-evaluating
   // the same instructions repeatedly. Without this, a facet type can create a
@@ -533,14 +541,17 @@ auto ThawPeriodSelf(Context& context, SemIR::LocId loc_id,
                     SemIR::InstId inst_id, bool substing_full_facet_type)
     -> SemIR::InstId {
   FreezeAndThawCallbacks callbacks(&context, loc_id, /*match_frozen=*/true,
-                                   substing_full_facet_type);
+                                   substing_full_facet_type,
+                                   /*inside_impl_decl=*/false);
   return SubstInst(context, inst_id, callbacks);
 }
 
 auto FreezePeriodSelf(Context& context, SemIR::LocId loc_id,
-                      SemIR::ConstantId const_id) -> SemIR::ConstantId {
+                      SemIR::ConstantId const_id, bool inside_impl_decl)
+    -> SemIR::ConstantId {
   FreezeAndThawCallbacks callbacks(&context, loc_id, /*match_frozen=*/false,
-                                   /*is_initial_subst_inst=*/true);
+                                   /*is_initial_subst_inst=*/true,
+                                   inside_impl_decl);
   auto inst_id = SubstInst(
       context, context.constant_values().GetInstId(const_id), callbacks);
   return context.constant_values().Get(inst_id);
