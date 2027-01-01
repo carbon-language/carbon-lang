@@ -116,6 +116,12 @@ The following words are interpreted as keywords:
 -   `while`
 -   `_`
 
+> **TODO:** Add `unsafe` (already reserved in the lexer) to the keyword list
+> and sync `utils/tree_sitter/grammar.js` as well as the highlight and editor
+> files listed in this document
+> ([unsafe functions](/docs/design/functions.md#unsafe-functions)), as adopted
+> in [#8363](/proposals/p008363-unsafe-functions.md).
+
 ### Type literals
 
 A word starting with `i`, `u`, or `f`, followed by a decimal integer, is a

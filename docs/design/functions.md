@@ -37,6 +37,13 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Direct calls](#direct-calls)
     -   [Indirect calls and the `Call` interface](#indirect-calls-and-the-call-interface)
     -   [Overloaded call operator](#overloaded-call-operator)
+-   [Unsafe functions](#unsafe-functions)
+    -   [Declaring unsafe functions](#declaring-unsafe-functions)
+    -   [Calling unsafe functions](#calling-unsafe-functions)
+    -   [Indirect calls and the unsafe call interface](#indirect-calls-and-the-unsafe-call-interface)
+    -   [Redeclarations and external declarations](#redeclarations-and-external-declarations)
+    -   [Interfaces, virtual functions, and unsafe conversions](#interfaces-virtual-functions-and-unsafe-conversions)
+    -   [C++ interoperability](#c-interoperability)
 -   [Functions in other features](#functions-in-other-features)
 -   [Alternatives considered](#alternatives-considered)
 -   [References](#references)
@@ -51,21 +58,24 @@ named function declarations and anonymous function expressions called _lambdas_.
 A named function definition or declaration has one of the following syntactic
 forms (where items in square brackets are optional and independent):
 
--   `fn` _name_ [_implicit-parameters_] [_tuple-pattern_] `=>` _expression_ `;`
--   `fn` _name_ [_implicit-parameters_] [_tuple-pattern_] [`->` _return-form_]
-    `{` _statements_ `}`
--   `fn` _name_ [_implicit-parameters_] _tuple-pattern_ [`->` _return-form_] `;`
+-   [`unsafe`] `fn` _name_ [_implicit-parameters_] [_tuple-pattern_] `=>`
+    _expression_ `;`
+-   [`unsafe`] `fn` _name_ [_implicit-parameters_] [_tuple-pattern_]
+    [`->` _return-form_] `{` _statements_ `}`
+-   [`unsafe`] `fn` _name_ [_implicit-parameters_] _tuple-pattern_
+    [`->` _return-form_] `;`
 
 A lambda expression has one of the following syntactic forms:
 
--   `fn` [_implicit-parameters_] [_tuple-pattern_] `=>` _expression_
--   `fn` [_implicit-parameters_] [_tuple-pattern_] [`->` _return-form_] `{`
-    _statements_ `}`
+-   [`unsafe`] `fn` [_implicit-parameters_] [_tuple-pattern_] `=>` _expression_
+-   [`unsafe`] `fn` [_implicit-parameters_] [_tuple-pattern_]
+    [`->` _return-form_] `{` _statements_ `}`
 
 Named function definitions are distinguished from lambdas by the presence of a
-name after the `fn` keyword. If a statement or declaration begins with `fn`, a
-name is required and it becomes a function declaration. Otherwise, if in an
-expression context, `fn` introduces a lambda.
+name after the `fn` keyword. If a statement or declaration begins with `fn` or
+`unsafe fn`, a name is required and it becomes a function declaration.
+Otherwise, if in an expression context, `fn` or `unsafe fn` introduces a lambda.
+See [unsafe functions](#unsafe-functions) for the full `unsafe` rules.
 
 The first form in both cases is a shorthand: `=> expression` is equivalent to
 `-> auto { return expression; }` (with a trailing semicolon for named
@@ -503,6 +513,10 @@ To understand how the syntax between lambdas and function declarations is
 reasonably "continuous", refer to this table of syntactic positions and the
 following code examples.
 
+Any of the following lambda or function forms may also place `unsafe`
+immediately before `fn`; see
+[declaring unsafe functions](#declaring-unsafe-functions).
+
 | Syntactic Position |                   Syntax Allowed in Given Position (optional, unless otherwise stated)                    |
 | :----------------: | :-------------------------------------------------------------------------------------------------------: |
 |         A1         |          Required Returned Expression ([positional parameters](#positional-parameters) allowed)           |
@@ -624,9 +638,11 @@ The only exception is the `unused` modifier on parameters, which is allowed on a
 defining declaration (such as the definition) but disallowed on a non-defining
 declaration.
 
-Declaration modifiers (such as access control keywords or `virtual`) appear
-before the `fn` keyword, so they are not involved in checking whether the two
-signatures differ.
+Declaration modifiers (such as access control keywords, `virtual`, or `unsafe`)
+appear before the `fn` keyword, so they are checked by declaration-modifier
+rules rather than syntactic signature matching. In particular, `unsafe` must
+match across all owning and `extern library` redeclarations; see
+[redeclarations and external declarations](#redeclarations-and-external-declarations).
 
 ## Function types and values
 
@@ -674,6 +690,9 @@ as the method, but with the `self` parameter removed. A bound method type
 describes the callee in a method call, and a bound method value specifies the
 `self` parameter of the call.
 
+Binding an [`unsafe` method](#unsafe-functions) to an instance preserves its
+`unsafe` status.
+
 ```carbon
 class HasMember {
   // `HasMember.F` has a stateless function type, with signature
@@ -715,6 +734,9 @@ literal, except that a tuple literal requires a trailing comma to form a
 single-element tuple `(b,)`, whereas in call syntax both `a(b)` and `a(b,)` are
 permitted.
 
+Calls to [`unsafe` functions](#calling-unsafe-functions) mark member calls with
+`.unsafe` or `->unsafe` and non-member calls with prefix `unsafe`.
+
 A _callable value_ (or _callable_ for short) is a value that can be used as the
 callee of a call expression. There are several kinds of callable:
 
@@ -724,7 +746,9 @@ callee of a call expression. There are several kinds of callable:
 -   Parameterized entities, such as a generic class `Vector` or a generic
     interface `AddWith`.
 -   Values of dependent types that are
-    [constrained to be callable](#indirect-calls-and-the-call-interface).
+    [constrained to be callable](#indirect-calls-and-the-call-interface) (with
+    `Call` or
+    [`UnsafeCall`](#indirect-calls-and-the-unsafe-call-interface)).
 -   User-defined class types that overload function call syntax.
 
 Function calls are divided into _direct calls_ and _indirect calls_.
@@ -780,6 +804,10 @@ The result of the call expression depends on the callee:
     value, except that the `self` parameter of the called function is bound to
     the `self` value in the bound method value.
 
+Calling an `unsafe` function or bound method requires `.unsafe` or `->unsafe`
+on member calls, or prefix `unsafe` on non-member calls; see
+[calling unsafe functions](#calling-unsafe-functions).
+
 ### Indirect calls and the `Call` interface
 
 A generic parameter can be constrained to be a callable type using the `Call`
@@ -792,10 +820,12 @@ interface Call(... each Arg: type) {
 }
 ```
 
-A call expression that is not a direct call is an _indirect call_. It is
-translated into an invocation of `Call(Arg1, Arg2,` ... `ArgN).Op`, where
-`Arg1`, `Arg2`, ... `ArgN` are the types of the call's arguments in order. So
-`F(arg1, arg2)` is translated into `F.(Call(Arg1, Arg2).Op)(arg1, arg2)`.
+A call expression that is not a direct call is an _indirect call_. An unmarked
+indirect call is translated into an invocation of
+`Call(Arg1, Arg2,` ... `ArgN).Op`, where `Arg1`, `Arg2`, ... `ArgN` are the
+types of the call's arguments in order. So `F(arg1, arg2)` is translated into
+`F.(Call(Arg1, Arg2).Op)(arg1, arg2)`. For `unsafe`-marked indirect calls, see
+[indirect calls and the unsafe call interface](#indirect-calls-and-the-unsafe-call-interface).
 
 For example, given:
 
@@ -814,10 +844,13 @@ The call `cmp(v[i], v[j])` is translated into:
   auto ord: auto = cmp.(Call(T, T).Op)(v[i], v[j]);
 ```
 
-A function type or bound method type implements the `Call` interface for every
-set of runtime argument types that a direct call to the function or bound method
-would accept. The behavior of `Call.Op` is to call the function or bound method
-with the provided argument list.
+A safe function type or bound method type implements the `Call` interface for
+every set of runtime argument types that a direct call to the function or bound
+method would accept. The behavior of `Call.Op` is to call the function or bound
+method with the provided argument list. An `unsafe` function type or bound
+method type implements
+[`UnsafeCall`](#indirect-calls-and-the-unsafe-call-interface)
+instead of `Call`.
 
 Implicit conversions are permitted for parameters whose types do not involve
 deduced parameters. The intent is for the `impl` to support indirect calls in
@@ -840,6 +873,10 @@ fn Run() {
 
 The `Call` interface can be implemented to overload the meaning of the function
 call operator for a type.
+
+Types whose call operator is unsafe to invoke can implement
+[`UnsafeCall`](#indirect-calls-and-the-unsafe-call-interface)
+instead of `Call`.
 
 ```carbon
 class Func(Arg: type) {
@@ -872,6 +909,424 @@ fn Run() -> i32 {
 }
 ```
 
+## Unsafe functions
+
+Carbon models unsafe call boundaries with `unsafe` function declarations and
+`unsafe` call expressions, without `unsafe` blocks or a parallel unsafe dialect
+([safe and unsafe code](safety/README.md#safe-and-unsafe-code)).
+
+### Declaring unsafe functions
+
+A function or lambda is declared unsafe by placing `unsafe` immediately before
+the `fn` keyword, after any other declaration modifiers such as `private`,
+`protected`, `extern`, `extern library "..."`, `export`, `virtual`, `abstract`,
+`override`, `default`, `final`, or compile-time evaluation modifiers such as
+`musteval`:
+
+-   Named functions, methods, and built-ins: `unsafe fn UncheckedAt(...)`,
+    `private extern unsafe fn RawCopy(...)`, `musteval unsafe fn Compute(...)`,
+    `unsafe fn UncheckedUDiv(a: u32, b: u32) -> u32 = "int.udiv";`.
+-   Lambdas and positional-parameter functions:
+    `unsafe fn (x: i32) -> i32 { ... }` or `unsafe fn => $0 - 1`.
+-   Interface and virtual functions: `unsafe fn Op(...)`, `default unsafe fn`,
+    `final unsafe fn`, `virtual unsafe fn`, `abstract unsafe fn`, and
+    `override unsafe fn`.
+
+Declaring a function `unsafe fn` marks _calling_ the function as an unsafe
+operation carrying safety obligations the compiler does not check. It does
+**not** make the function's body -- or its parameter types, return type, or
+lambda function-field initializers -- an `unsafe` block: unsafe operations
+anywhere in the declaration or body, such as `unsafe as` or calling another
+`unsafe fn`, still require their own `unsafe` markers. This contrasts with
+Rust's older `unsafe fn` body rules and matches Carbon's design against `unsafe`
+blocks (and Rust's `unsafe_op_in_unsafe_fn` default).
+
+The program entry point `Main.Run` cannot be declared `unsafe fn`, because the
+runtime invokes it directly with no Carbon call site to mark `unsafe` and its
+mangled symbol is the unmangled `main`.
+
+### Calling unsafe functions
+
+Calling an `unsafe fn` -- directly, through a bound method, through an
+interface, through virtual dispatch, or indirectly through `UnsafeCall` -- marks
+the call site with `unsafe` in one of two positions:
+
+-   **Member calls**: For any simple, compound, or `impl`
+    [member access](expressions/member_access.md) using `.` or `->` -- including
+    methods, non-instance member functions, namespace or package functions,
+    callable fields, and tuple elements -- place `unsafe` immediately after `.`
+    or `->`, followed immediately by the member and call argument list `(...)`.
+-   **Non-member calls**: For calls whose callee is a primary expression (other
+    than a `fn` lambda or unparenthesized `unsafe` call) -- such as an
+    unqualified name, `self`, a positional parameter (`$0`), a brace literal, or
+    a parenthesized expression -- place prefix `unsafe` immediately before the
+    callee and its call argument list `(...)`.
+
+```carbon
+// Member calls use `.unsafe` or `->unsafe`:
+let byte: u8 = buf.unsafe UncheckedAt(i);
+let next: u8 = ptr->unsafe UncheckedAt(i);
+let half: i32 = Math.unsafe UncheckedHalve(x);
+let obj: T = T.unsafe UncheckedMake(x);
+let res: i32 = holder.unsafe cb(x);
+let cast: T = x.unsafe (Core.UnsafeAs(T).Convert)();
+
+// Non-member calls use primary prefix `unsafe`:
+let same: i32 = unsafe UncheckedHalve(x);
+let out: i32 = unsafe callback(x);
+let via_ptr: i32 = unsafe (*fn_ptr)(x);
+```
+
+Both `unsafe` call forms preserve the exact extended type (value, non-entire
+durable reference, initializing, or composite extended return types),
+return-slot forwarding, and evaluation order of the call, so expressions such as
+`&buf.unsafe UncheckedRef(i)`, `buf.unsafe UncheckedRef(i) = 1;`,
+`&unsafe UncheckedRef(i)`, and `var x: NonCopyable = T.unsafe Make();` work like
+safe calls. Unsafe calls obey six rules:
+
+-   **Single call only**: Each `unsafe` authorizes only the single call whose
+    argument list immediately follows it -- never the receiver expression, any
+    pointer dereference (`ptr->unsafe M()` authorizes only `M()`, matching
+    `(*ptr).unsafe M()`), any expression inside a compound or `impl` member
+    access (`x.unsafe (Expr)(args)` and `T.unsafe impl(Expr)(args)` do not
+    authorize calls inside `Expr`), any expression inside a parenthesized callee
+    or brace literal of a primary `unsafe` call (such as `*fn_ptr` in
+    `unsafe (*fn_ptr)(x)`, `GetCallback()` in `unsafe (GetCallback())(x)`,
+    `callbacks[i]` in `unsafe (callbacks[i])(x)`, or field initializers in
+    `unsafe {.cb = Make()}(x)`), or any argument expression. Because primary
+    prefix `unsafe` calls parse as primary expressions and `.unsafe` /
+    `->unsafe` member calls associate left-to-right in suffix chains, chained
+    calls read in evaluation order without parentheses:
+
+    ```carbon
+    // Authorizes `.G()`; `F()` must be safe.
+    F().unsafe G();
+    // Authorizes `F()`; `.G()` must be safe.
+    unsafe F().G();
+    // Authorizes both `F()` and `.G()`.
+    unsafe F().unsafe G();
+    // Authorizes `.UncheckedAt(i)`; `.Value()` must be safe.
+    buf.unsafe UncheckedAt(i).Value();
+    // Authorizes `Outer(...)`; `Inner()` must be safe.
+    unsafe Outer(Inner());
+    // Authorizes both `Outer(...)` and `Inner()`.
+    unsafe Outer(unsafe Inner());
+    ```
+
+    Calling an `unsafe` callable returned by a call or subscript requires
+    parenthesizing the callee (`unsafe (GetCallback())(x)` or
+    `unsafe (callbacks[i])(x)`), because `unsafe GetCallback()(x)` authorizes
+    `GetCallback()` rather than the outer `(x)`.
+
+-   **Immediate call required**: Both forms require an unparenthesized call
+    argument list `(...)` immediately after the callee. Writing
+    `buf.unsafe UncheckedAt` without `(...)`, `(buf.unsafe UncheckedAt)(i)`,
+    `unsafe buf.UncheckedAt(i)`, `unsafe callbacks[i](x)`, `unsafe (F(x))`, or
+    `unsafe` before a non-call expression (outside `unsafe as` and `unsafe fn`)
+    is an error. Forming a bound method value without calling it is safe
+    (`let m: auto = buf.UncheckedAt;`), and calling it later requires
+    `unsafe m(i)`.
+
+-   **Parser disambiguation**: One token of lookahead separates `unsafe` forms
+    across every context:
+    -   In member-access expressions after `.` or `->` (never in struct-literal
+        designators such as `{.unsafe a = 1}`, leading-dot designators, or
+        qualified declaration names such as `fn C.unsafe F()`), `unsafe` is a
+        reserved keyword and never appears as an unescaped member name, so
+        `.unsafe` and `->unsafe` unambiguously start an unsafe member call: an
+        identifier (including raw identifiers, so `x.unsafe r#unsafe()` calls a
+        member named `unsafe` while `x.unsafe unsafe()` is an error), `base`
+        (such as `d.unsafe base(x)`), an _integer-literal_,
+        `(` _expression_ `)`, or `impl(` _expression_ `)`, immediately followed
+        by `(` _arguments_ `)`.
+    -   At statement start, `unsafe fn` starts a local `unsafe fn` declaration
+        requiring a name (matching `fn`), keyword-introduced `unsafe` statements
+        are recognized by the keyword immediately following `unsafe`, and
+        `unsafe` followed by any other token starts an expression statement
+        beginning with a primary `unsafe` call
+        (`unsafe` _primary-expression_ `(...)`, optionally followed by further
+        suffix operations, operators, or assignment).
+    -   In expression context, `unsafe` followed by `fn` starts an `unsafe`
+        lambda expression; `unsafe` followed by `unsafe` is always an error
+        (rejecting `unsafe unsafe F(x)`, `unsafe unsafe F()()`,
+        `unsafe unsafe fn (...) { ... }(1)`, and
+        `unsafe unsafe fn (...) => x`); and `unsafe` followed by any other token
+        starts a primary `unsafe` call (`unsafe` _primary-expression_ `(...)`).
+        Immediately invoking an `unsafe` lambda (with either `=>` or `{}`)
+        therefore requires parentheses around the lambda:
+        `unsafe (unsafe fn (x: i32) => x)(1)`.
+
+-   **Precedence**: Primary `unsafe` _primary-expression_ `(...)` calls parse as
+    primary expressions (before the suffix-operator loop), while `.unsafe` and
+    `->unsafe` member calls sit in the
+    [suffix-operator](expressions/README.md#precedence) precedence group and
+    associate left-to-right with `.`, `->`, `(...)`, and `[...]`. Both therefore
+    bind tighter than unary `*`, `&`, `-`, `^`, `++`, `--`, `not`, `const`,
+    `partial`, `T*`, binary `as` and `unsafe as`, arithmetic, bitwise, `where`,
+    comparison, logical, `ref`, and `if` operators, as well as assignment
+    statements. Expressions such as `*buf.unsafe GetPtr()`,
+    `&buf.unsafe UncheckedRef(i)`, `*unsafe GetPtr()`, `const unsafe GetType()`,
+    `buf.unsafe UncheckedAt(i) + 1`, `buf.unsafe UncheckedAt(i) as i32`, and
+    `unsafe F() unsafe as i32` parse without extra parentheses.
+
+-   **Safe callees**: Writing `.unsafe`, `->unsafe`, or prefix `unsafe` on a
+    call to a safe function, bound method, lambda, or `Call` / `UnsafeCall`
+    callable is allowed (matching how `x unsafe as T` works when `x`'s type
+    implements `As(T)`), while writing `unsafe` on a parameterized entity such
+    as a generic class, interface, or named constraint (`unsafe Vector(i32)`) is
+    rejected. Allowing safe function and callable targets ensures generic and
+    template code calling `unsafe f(x)` or `x.unsafe Op(y)` compiles when
+    instantiated with a safe callable. Linters may still warn on redundant
+    `unsafe` on a direct concrete call to a safe function.
+
+-   **Safety modes**: In [Strict Carbon](safety/README.md#safety-modes), calling
+    an `unsafe fn` without `.unsafe`, `->unsafe`, or prefix `unsafe` is an
+    error. In Permissive Carbon, calls to Carbon `unsafe fn` declarations still
+    require `unsafe` unless the safety-mode design explicitly exempts a C++
+    migration pattern such as calls to imported C++ functions.
+
+### Indirect calls and the unsafe call interface
+
+Indirect calls to `unsafe` Carbon callables use the `UnsafeCall` interface in
+`Core`, paralleling how [`Call`](#indirect-calls-and-the-call-interface) governs
+safe indirect calls:
+
+```carbon
+interface UnsafeCall(... each Arg: type) {
+  let Result: type;
+  unsafe fn Op(self, ... each arg: each Arg) -> Result;
+}
+
+// Every safe callable automatically implements `UnsafeCall` (declared in the
+// same file as `interface UnsafeCall`).
+final impl forall [... each Arg: type, F: Call(... each Arg)]
+    F as UnsafeCall(... each Arg)
+    where .Result = F.impl(Call(... each Arg).Result) {
+  fn Op(self, ... each arg: each Arg)
+      -> F.impl(Call(... each Arg).Result) {
+    return self.(Call(... each Arg).Op)(... each arg);
+  }
+}
+```
+
+-   **Safe callables**: A safe Carbon function, lambda, or bound method
+    implements `Call` for every run-time argument list a direct call accepts,
+    and therefore also implements `UnsafeCall` through the `final` blanket
+    `impl`.
+-   **Unsafe callables**: An `unsafe` Carbon function, lambda, or bound method
+    receives a non-`final` compiler-generated `UnsafeCall` implementation
+    declaring `unsafe fn Op` for every run-time argument list a direct `unsafe`
+    call accepts, and does **not** implement `Call`. Making that generated
+    implementation non-`final` satisfies Carbon's cross-file `final impl`
+    coherence rules, and keeping its `Op` method `unsafe fn` ensures direct
+    calls such as `f.(Core.UnsafeCall(i32).Op)(x)` still require `unsafe`. A
+    developer-written `impl` of `Call` for an `unsafe` function type on an
+    accepted argument list is rejected because the `final` blanket `impl`
+    subsumes the generated `UnsafeCall` implementation.
+-   **Indirect call translation**: An unmarked indirect call `f(arg1, arg2)`
+    translates to `f.(Call(Arg1, Arg2).Op)(arg1, arg2)`. An `unsafe`-marked
+    indirect primary call `unsafe f(arg1, arg2)` translates to
+    `f.unsafe (UnsafeCall(Arg1, Arg2).Op)(arg1, arg2)`. Likewise, whenever an
+    `unsafe` member call `lhs.unsafe member(arg1, arg2)` or
+    `lhs->unsafe member(arg1, arg2)` does not resolve to a direct-call callee
+    (a function type, bound method type, or parameterized entity), it translates
+    to `(lhs.member).unsafe (UnsafeCall(Arg1, Arg2).Op)(arg1, arg2)` or
+    `((*lhs).member).unsafe (UnsafeCall(Arg1, Arg2).Op)(arg1, arg2)`. Calls to
+    `UnsafeCall(...).Op` are not rewritten again (matching `Call(...).Op`).
+    Direct calls to an `unsafe fn` -- including bound methods and function-typed
+    variables or fields -- remain direct calls supporting `ref`/`var`
+    parameters, `-> ref` returns, deduced parameters, and templates rather than
+    going through `UnsafeCall`.
+-   **Overloaded unsafe call operator**: Developer-defined types may implement
+    `UnsafeCall` directly to overload `unsafe f(args)` without implementing
+    `Call`. Types implementing `Call` inherit `UnsafeCall` from the `final`
+    blanket `impl`, preventing a type from giving `f(args)` and `unsafe f(args)`
+    different meanings and preserving `.Result` equality in checked generics.
+    Under Carbon's cross-file `final impl` rules, `UnsafeCall` implementations
+    in files other than `UnsafeCall`'s defining file (including other files in
+    `Core`) must be non-`final` `impl`s. A non-`final` `UnsafeCall`
+    implementation for a type that unconditionally implements `Call` is subsumed
+    by the `final` blanket and rejected as an error; when a non-subsumed
+    non-`final` `impl` overlaps the `final` blanket, the `final` blanket wins
+    whenever `Self` implements `Call` and the non-`final` `impl` is selected
+    otherwise.
+
+> **Future work:** Like `Call`, `UnsafeCall` currently supports only value
+> parameters and initializing returns until `Call` is generalized. Whether
+> imported C++ functions implement `Call` or `UnsafeCall` in Strict Carbon
+> belongs to the C++ safety-interoperability design.
+
+Excluding `unsafe` Carbon callables from `Call` prevents generic functions and
+blanket `impl`s constrained by `Call` from invoking them without `unsafe`,
+mirroring Rust's rule that `fn` coerces to `unsafe fn` but not the reverse.
+Wrapping an `unsafe` function in a safe lambda whose body marks the call
+`unsafe` adapts it for a `Call` constraint when the caller guarantees its
+safety obligations:
+
+```carbon
+fn Transform[F: Call(i32) where .Result = i32](f: F, x: i32) -> i32 {
+  return f(x);
+}
+
+unsafe fn UnsafeTransform[F: UnsafeCall(i32) where .Result = i32](f: F, x: i32)
+    -> i32 {
+  return unsafe f(x);
+}
+
+fn SafeHalve(x: i32) -> i32;
+unsafe fn UncheckedHalve(x: i32) -> i32;
+
+fn Example(x: i32) {
+  Transform(SafeHalve, x);                   // ✅ Implements `Call`.
+  Transform(UncheckedHalve, x);              // ❌ Does not implement `Call`.
+  unsafe UnsafeTransform(SafeHalve, x);      // ✅ `Call` impls `UnsafeCall`.
+  unsafe UnsafeTransform(UncheckedHalve, x); // ✅ Marked `unsafe`.
+  // ✅ Caller wraps the `unsafe` call when its safety obligations hold.
+  Transform(fn (y: i32) -> i32 { return unsafe UncheckedHalve(y); }, x);
+}
+```
+
+### Redeclarations and external declarations
+
+The `unsafe` modifier is part of a function's declaration and must match across
+all owning [redeclarations](#redeclaration-matching), as well as between owning
+`extern` declarations and non-owning `extern library` declarations.
+
+`unsafe` is encoded in Carbon's symbol mangling for all non-entry-point Carbon
+functions. Because Carbon does not guarantee comparing an independently imported
+`extern library` declaration against its owning declaration at compile time,
+encoding `unsafe` in the mangled symbol ensures a non-owning declaration that
+drops `unsafe` fails at link time.
+
+### Interfaces, virtual functions, and unsafe conversions
+
+Safe and `unsafe` functions interact with interfaces, virtual dispatch, and
+`Core.UnsafeAs` as follows:
+
+-   **Safe interface functions**: `fn` and `default fn` in an interface must not
+    be implemented by an `unsafe fn`, whether by declaration or reuse. Because
+    destructors implement `Core.Destroy` and safe callables implement `Call`,
+    neither can be implemented by an `unsafe fn`.
+
+-   **Unsafe interface functions**: `unsafe fn` and `default unsafe fn` in an
+    interface may be implemented by an `unsafe fn` or by a safe `fn`. When a
+    safe `fn` implements an `unsafe` interface function with a matching
+    signature (as in the `final` blanket `impl`s for `UnsafeCall` and
+    `UnsafeAs`), it is used directly with no thunk.
+
+-   **Final interface functions**: `final fn` and `final unsafe fn` in an
+    interface cannot be implemented or overridden in an `impl`. Out-of-line
+    definitions of `final unsafe fn` and `default unsafe fn` are owning
+    redeclarations and must keep `unsafe`.
+
+-   **Generated thunks**: Whenever an `impl` member or virtual override requires
+    a [thunk](generics/details.md#impl-members-vs-interface-members), that thunk
+    is `unsafe` if and only if the interface function or introducing virtual
+    declaration is `unsafe fn`.
+
+-   **Interface extension**: When an interface `J` extends another interface `I`
+    using `extend impl as I;` or `extend final impl as I;`, `J`'s copied members
+    receive `I`'s `unsafe` modifiers, and the compiler-generated blanket `impl`
+    (or `final impl`) `forall [U: J] U as I` forwards each member directly to
+    `U.impl(J.F)` without triggering the developer-written reuse ban.
+
+-   **Which resolved function governs unsafety**: After name lookup and `impl`
+    lookup, the single resolved function decides whether a call requires
+    `unsafe`:
+    -   When `impl` lookup does not definitely select a single `impl` producing
+        a non-symbolic witness -- including a checked-generic `Self` with no
+        matching `final impl` or a `final match_first` entry shadowed by an
+        earlier overlapping entry -- lookup resolves to the interface function.
+    -   When `impl` lookup definitely selects a single `impl` (a concrete `Self`
+        or a checked-generic `Self` matching an unshadowed `final impl`), lookup
+        resolves to the implementing function directly when no thunk is
+        generated (so a concrete call to a safe `fn` implementing an `unsafe`
+        interface function needs no `unsafe`), or to the generated thunk
+        otherwise.
+    -   Calling a wrapped implementing function by its own name uses that
+        implementing function's own `unsafe` status.
+
+-   **Reusing unsafe functions in implementations**: Reusing an `unsafe fn`
+    without a `fn` declaration to satisfy an interface member in an `impl` --
+    including `alias F = ExistingUnsafe;`, `let F: auto = ExistingUnsafe;`,
+    chained aliases, and any future function-reuse syntax -- is disallowed for
+    both safe and `unsafe` interface functions. To forward an `unsafe` interface
+    function to an existing `unsafe fn`, declare a forwarding `unsafe fn` whose
+    body calls `unsafe ExistingUnsafe(...)`, keeping every unsafe call
+    auditable. Aliases and `let` bindings to an `unsafe fn` outside interface
+    `impl` member reuse remain allowed and preserve their `unsafe` call
+    requirement.
+
+-   **Virtual functions and overrides**: A safe `virtual` or `abstract` function
+    can only be overridden by a safe `override fn`. A `virtual unsafe fn` or
+    `abstract unsafe fn` can be overridden by an `override unsafe fn` or by a
+    safe `override fn`. Under Carbon's
+    [override lookup rule](classes.md#signature-differences-in-overrides), every
+    Carbon call resolves to the introducing `virtual` or `abstract` declaration
+    (or an interface member), never to an override. Calls through a safe
+    override therefore still require `unsafe`, and sibling or further-derived
+    classes may still override it with `override unsafe fn` because override
+    safety checks against the introducing declaration rather than an
+    intermediate override. A derived `abstract` redeclaration of an inherited
+    virtual function must match the introducing declaration's `unsafe` modifier.
+
+-   **Unsafe conversions**: To keep `unsafe as` consistent with `UnsafeCall` and
+    prevent direct calls such as `x.(Core.UnsafeAs(T).Convert)()` from bypassing
+    `unsafe`, `Core.UnsafeAs`'s conversion method is an `unsafe fn`:
+
+    ```carbon
+    interface UnsafeAs(Dest: type) {
+      unsafe fn Convert(self) -> Dest;
+    }
+
+    // Declared in the same file as `interface UnsafeAs`.
+    final impl forall [U: type, T: As(U)] T as UnsafeAs(U) {
+      fn Convert(self) -> U { return self.(As(U).Convert)(); }
+    }
+    ```
+
+    When no built-in unsafe conversion applies (such as built-in reference
+    conversions stripping `const`, `partial`, or `Core.MaybeUnformed`, pointer
+    qualifier conversions, or function-to-C++-pointer conversions), an
+    expression `x unsafe as T` translates to
+    `(x).unsafe (Core.UnsafeAs(T).Convert)()`. Every `As` type automatically
+    implements `UnsafeAs` through the `final` blanket `impl` with a safe
+    `fn Convert`. `UnsafeAs` implementations in other files -- including `Core`
+    files outside `UnsafeAs`'s defining file (such as float-to-integer
+    implementations) and developer-defined `UnsafeAs` implementations -- must be
+    non-`final` `impl`s to preserve `final impl` coherence. Unsafe `Core`
+    conversions (including pointer casts `T* as UnsafeAs(U*)` and
+    floating-point-to-integer conversions) declare `unsafe fn Convert` so direct
+    concrete calls still require `unsafe`.
+
+### C++ interoperability
+
+`unsafe` functions interoperate with C++ as follows:
+
+-   **Calling Carbon from C++**: Because C++ is outside Carbon's safety boundary
+    and has no `unsafe` call syntax, C++ calls exported `unsafe` Carbon
+    functions directly with ordinary C++ call syntax without requiring a
+    separate export marker.
+-   **C++ function-pointer conversions**: Where Carbon supports converting
+    Carbon functions, methods, and lambdas to C++ function pointers or
+    pointers-to-member-functions, an `unsafe` Carbon callable does not convert
+    implicitly or with `as`; forming one requires explicit `unsafe as`, matching
+    `UnsafeAs` and `UnsafeCall`. The same rule applies when forming a C++
+    pointer-to-member-function to a virtual function introduced by a Carbon
+    `virtual unsafe fn` or `abstract unsafe fn`, including through a C++
+    subclass type.
+-   **C++ overrides of Carbon virtual functions**: Exported Carbon
+    `virtual unsafe fn` and `abstract unsafe fn` declarations keep standard C++
+    `virtual` and `override` syntax. Carbon calls through a C++ subclass type to
+    a virtual function introduced by a Carbon `virtual unsafe fn` or
+    `abstract unsafe fn` still require `unsafe`. A Carbon class deriving from a
+    C++ class that derives from a Carbon base class follows the override rules
+    of the introducing Carbon virtual declaration.
+-   **Carbon overrides of C++-introduced virtual functions**: A Carbon class
+    overriding a C++-introduced virtual function must declare a safe
+    `override fn`, never `override unsafe fn`, because C++ base declarations are
+    not Carbon `unsafe` virtual declarations.
+
 ## Functions in other features
 
 Other designs build upon basic function syntax to add advanced features:
@@ -900,6 +1355,15 @@ Other designs build upon basic function syntax to add advanced features:
 -   [Erased model for generics](/proposals/p007254-replace-and-with-keywords-and-contextual-defaults.md#erased-model-for-generics)
 -   [Context-sensitive defaults based on parameter type](/proposals/p007254-replace-and-with-keywords-and-contextual-defaults.md#context-sensitive-defaults-based-on-parameter-type)
 -   [Allow redundant phase keywords](/proposals/p007254-replace-and-with-keywords-and-contextual-defaults.md#allow-redundant-phase-keywords)
+-   [Make unsafe function bodies unsafe blocks](/proposals/p008363-unsafe-functions.md#make-unsafe-function-bodies-unsafe-blocks)
+-   [Allow unsafe blocks or unsafe on arbitrary expressions](/proposals/p008363-unsafe-functions.md#allow-unsafe-blocks-or-unsafe-on-arbitrary-expressions)
+-   [Prefix-only syntax for all unsafe calls](/proposals/p008363-unsafe-functions.md#prefix-only-syntax-for-all-unsafe-calls)
+-   [Have Call extend UnsafeCall directly instead of a final blanket impl](/proposals/p008363-unsafe-functions.md#have-call-extend-unsafecall-directly-instead-of-a-final-blanket-impl)
+-   [Keep the Core.UnsafeAs conversion method safe](/proposals/p008363-unsafe-functions.md#keep-the-coreunsafeas-conversion-method-safe)
+-   [Allow reusing unsafe functions without a forwarding declaration](/proposals/p008363-unsafe-functions.md#allow-reusing-unsafe-functions-without-a-forwarding-declaration)
+-   [Forbid safe implementations or overrides of unsafe declarations](/proposals/p008363-unsafe-functions.md#forbid-safe-implementations-or-overrides-of-unsafe-declarations)
+-   [Require an export marker for C++ calls to unsafe Carbon functions](/proposals/p008363-unsafe-functions.md#require-an-export-marker-for-c-calls-to-unsafe-carbon-functions)
+-   [Do not encode unsafe in symbol mangling](/proposals/p008363-unsafe-functions.md#do-not-encode-unsafe-in-symbol-mangling)
 
 ## References
 
@@ -921,3 +1385,5 @@ Other designs build upon basic function syntax to add advanced features:
     [#5434: `ref` parameters, arguments, returns and `val` returns](https://github.com/carbon-language/carbon-lang/pull/5434)
 -   Proposal
     [#7254: Replace `:!` and `:?` with keywords and contextual defaults](https://github.com/carbon-language/carbon-lang/pull/7254)
+-   Proposal
+    [#8363: Unsafe functions](https://github.com/carbon-language/carbon-lang/pull/8363)

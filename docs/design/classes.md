@@ -1378,6 +1378,11 @@ after the `extend base` declaration when present in a class definition. This
 simplifies the compiler, and follows the
 [information accumulation principle](/docs/project/principles/information_accumulation.md).
 
+> **TODO:** Document that a derived `abstract` redeclaration of an inherited
+> virtual function must match the introducing declaration's `unsafe` modifier
+> ([virtual functions](/docs/design/functions.md#interfaces-virtual-functions-and-unsafe-conversions)),
+> as adopted in [#8363](/proposals/p008363-unsafe-functions.md).
+
 It is an error for a class with a custom value representation to declare or
 implement a virtual function that passes `self` by value.
 
@@ -1422,6 +1427,12 @@ not useful.
 
 This matches the approach used for
 [`impl` members that implement `interface` members](/docs/design/generics/details.md#impl-members-vs-interface-members).
+
+> **TODO:** Document `virtual unsafe fn`, `abstract unsafe fn`,
+> `override unsafe fn`, and safe `override fn` overriding an `unsafe` virtual
+> function
+> ([virtual functions](/docs/design/functions.md#interfaces-virtual-functions-and-unsafe-conversions)),
+> as adopted in [#8363](/proposals/p008363-unsafe-functions.md).
 
 > **Future work:** It might be useful to allow a declaration to both implement
 > an existing virtual function and introduce a new one. This would allow

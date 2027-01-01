@@ -126,6 +126,12 @@ behavior.
     declarations and definitions, including between an `extern library
     "<owning_library>"` declaration and the owning `extern` declaration.
 
+> **TODO:** Document that the `unsafe` function modifier must match across both
+> owning and non-owning (`extern library`) declarations and is encoded in symbol
+> mangling
+> ([redeclarations and external declarations](/docs/design/functions.md#redeclarations-and-external-declarations)),
+> as adopted in [#8363](/proposals/p008363-unsafe-functions.md).
+
 > References:
 >
 > -   ["Modifier keywords" in proposal #3762](/proposals/p003762-merging-forward-declarations.md#modifier-keywords)

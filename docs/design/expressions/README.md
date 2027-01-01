@@ -238,6 +238,14 @@ The diagram's attributes are:
 
     This is analogous to associativity for binary operators.
 
+> **TODO:** Add post-dot `.unsafe` / `->unsafe` member calls to the suffix
+> operators precedence group and primary prefix `unsafe` calls (`unsafe`
+> _primary-expression_ `(...)`, such as unqualified names, `self`, `$0`, brace
+> literals, and parenthesized expressions) as primary expressions, and update
+> the Operators table
+> ([calling unsafe functions](/docs/design/functions.md#calling-unsafe-functions)),
+> as adopted in [#8363](/proposals/p008363-unsafe-functions.md).
+
 ## Names
 
 ### Unqualified names

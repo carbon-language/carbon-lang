@@ -203,6 +203,10 @@ _destructible_ if its type implements `Core.Destroy`. Note that this implies
 that all of its subobjects are also destructible, or for a base class `Base`,
 that `partial Base` is destructible.
 
+> **TODO:** Note that `Core.Destroy` implementations cannot be `unsafe fn`
+> ([interfaces and unsafe functions](/docs/design/functions.md#interfaces-virtual-functions-and-unsafe-conversions)),
+> as adopted in [#8363](/proposals/p008363-unsafe-functions.md).
+
 ```carbon
 interface Destroy {
   require impls SubobjectDestroy;
@@ -343,6 +347,9 @@ end of its lifetime.
 
 > [!WARNING]
 Manually calling `Core.StaticDestroy` is unsafe.
+
+> **Future work:** Evaluate declaring `Core.StaticDestroy` as `unsafe fn`
+> ([future work](/proposals/p008363-unsafe-functions.md#future-work)).
 
 ### `Core.SubobjectDestroy`
 
@@ -892,6 +899,14 @@ fn F(s_value: S) {
 
 The specific tradeoff here is covered in a proposal
 [alternative](/proposals/p002006-values-variables-pointers-and-references.md#value-expression-escape-hatches).
+
+> **TODO:** Revisit this post-dot `.unsafe` sketch in light of
+> [calling unsafe functions](/docs/design/functions.md#calling-unsafe-functions)
+> (see
+> [prefix-only syntax](/proposals/p008363-unsafe-functions.md#prefix-only-syntax-for-all-unsafe-calls)):
+> [#8363](/proposals/p008363-unsafe-functions.md) adopts `x.unsafe M()` for
+> calling `unsafe` member functions, so any future value-address escape hatch
+> should avoid overloading `.unsafe` with a second unrelated safety obligation.
 
 ## Initializing expressions
 
