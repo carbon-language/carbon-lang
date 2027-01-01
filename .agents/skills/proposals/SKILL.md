@@ -1,8 +1,8 @@
 ---
 name: Proposals
 description:
-    Instructions for writing, submitting, and managing Carbon evolution
-    proposals.
+    Instructions for deciding whether a change needs a Carbon evolution
+    proposal, and for writing, submitting, and managing proposals.
 ---
 
 # Proposals
@@ -16,10 +16,15 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 ## Overview
 
 This skill provides instructions and best practices for working with proposals.
-Only create a proposal when explicitly directed as part of the task.
+Only create a proposal when explicitly directed as part of the task. Changing a
+decision accepted in a prior proposal generally requires a proposal PR rather
+than a direct living-doc edit (see
+[when to write a proposal](/docs/project/evolution.md#when-to-write-a-proposal)),
+so flag that to the user before editing living docs directly.
 
 Make sure to confirm the desired title for the proposal as that will govern the
-filename.
+filename. Use sentence case for the title and headings, and put literal code
+tokens in backticks.
 
 AI assistants must not mutate GitHub state (see
 [the GitHub CLI usage skill](/.agents/skills/github_cli/SKILL.md) and
@@ -30,18 +35,21 @@ PR descriptions.
 ## Create a new proposal
 
 1.  **Have the user create the draft PR**: Ask the user to run
-    `./proposals/scripts/new_proposal.py "Title"`, which creates a branch,
-    pushes, and opens a draft PR. If the user wants to draft locally before
-    opening the PR, follow the manual setup steps in
-    `proposals/scripts/template.md` instead of the script (which expects a clean
-    working tree in Git and starts a new change from `trunk` in Jujutsu).
+    `./proposals/scripts/new_proposal.py 'Title'`, which creates a branch,
+    pushes, and opens a draft PR. Quote the title so the shell passes it
+    literally: avoid double quotes around titles containing backticked code
+    tokens (where the shell executes them), and handle apostrophes carefully if
+    single-quoting. If the user wants to draft locally before opening the PR,
+    follow the manual setup steps in `proposals/scripts/template.md` instead of
+    the script (which expects a clean working tree in Git and starts a new
+    change from `trunk` in Jujutsu).
 2.  **Proposal file**: The file will be named `proposals/p######-slug.md`,
     where `######` is the 6-digit zero-padded GitHub pull request number and
     `slug` is a slugified version of the proposal title.
 3.  **Template**: Follow the structure in `proposals/scripts/template.md`,
     noting each section's `TODO` guidance. Remove template `TODO` placeholders
     and replace placeholder PR numbers (`####`, `p######`) -- including in
-    living-doc `TODO` comments -- once the PR number is known.
+    living-doc `TODO`s, links, and `References` -- once the PR number is known.
 4.  **Abstract and PR description**: Write a bulleted skeleton in the Abstract
     section -- including a clear statement that it is a skeleton to be used as a
     starting point for a human-authored abstract, along with any links likely to
@@ -52,10 +60,11 @@ PR descriptions.
     `./scripts/jj_prek.sh` in Jujutsu workspaces; see
     [the prek skill](/.agents/skills/prek/SKILL.md)) to verify proposal naming,
     update the table of contents, check markdown links and Google Developer
-    Documentation style, and format with `rumdl`. After renaming or removing a
-    living-doc heading or file, also run `prek run check-links -a` (or
-    `./scripts/jj_prek.sh check-links -a`) to catch broken links from unchanged
-    files.
+    Documentation style, and format with `rumdl`. Wrap code and comments inside
+    fenced code blocks to 80 columns by hand, because `rumdl` skips code blocks.
+    After renaming or removing a living-doc heading or file, also run
+    `prek run check-links -a` (or `./scripts/jj_prek.sh check-links -a`) to
+    catch broken links from unchanged files.
 
 > [!IMPORTANT] Do _not_ mark the PR ready for review. The user must have the
 > opportunity to review the proposal produced before asking for any review.
@@ -81,18 +90,39 @@ PR descriptions.
     summarizing Details (re-citing an issue or proposal where locally relevant
     is fine). Keep each section's content aligned with what its heading
     promises.
+-   **Describe observable semantics**: In language-design proposals and
+    `/docs/design/`, define rules by developer-visible behavior rather than
+    toolchain internals (such as AST nodes or SemIR). State what happens when a
+    rule is violated (compile-time error, runtime fail-stop, or
+    erroneous/undefined behavior) and note any intentional non-guarantees.
 -   **Stay factual and use established terminology**: Use existing design-doc
-    terms instead of coining near-synonyms, and verify claims about current
-    behavior against the design docs, accepted proposals, or toolchain source.
-    Distinguish adopted language design from current toolchain implementation
-    status or unmerged proposals. Compare concretely with current proposals in
-    the same area when relevant, but do not speculate about unproposed changes
-    or include tangential discussion trivia that does not clarify the design.
+    terms instead of coining near-synonyms or giving an established term a new
+    meaning; when retiring a term or construct, map the old one to the new.
+    Verify claims about current behavior against the design docs, accepted
+    proposals, or toolchain source, distinguish adopted language design from
+    current toolchain implementation status or unmerged proposals, and reserve
+    "decided" for leads decisions or accepted proposals. Compare concretely with
+    current proposals in the same area when relevant, but do not speculate about
+    unproposed changes or include tangential discussion trivia that does not
+    clarify the design.
 -   **Check existing proposals and issues**: Before describing an area as
     undesigned future work or citing related work, use read-only `gh` commands
-    to check open proposals (`proposal` label) and leads issues
-    (`"leads question"` label) so existing proposals and discussions are cited
-    accurately.
+    to check open proposals (`proposal` label) and both open and closed leads
+    issues (`"leads question"` label, `--state all`) so existing proposals,
+    discussions, and decisions are cited accurately. Read how a closed issue
+    ended rather than assuming a leads decision, since contributors can close an
+    issue by agreement without one.
+-   **State rules adopted from leads issues explicitly**: Leads issues are
+    advisory and do not officially add rules to Carbon until adopted by a
+    proposal. Any proposal adopting a rule from a leads issue -- whether built
+    around that issue or incorporating it alongside other changes -- must state
+    the rule clearly in the proposal rather than citing the issue and leaving
+    readers to interpret the discussion. If the leads issue already states the
+    rule plainly, copying that rule statement verbatim into the proposal is
+    acceptable (still cross-check any code snippets against current Carbon
+    syntax). Still link leads issues for context, rationale, open discussions,
+    or alternatives, and link living docs or accepted proposals normally once a
+    rule has been formally adopted.
 -   **Links and historical permanence**: Proposals are permanent historical
     records of a change; do not change the content of previously accepted
     proposals when superseding past decisions (update living documentation in a
@@ -100,8 +130,9 @@ PR descriptions.
     older proposals, repoint those broken links to `trunk` commit-SHA
     permalinks.
     -   Outside Abstract, link to current living docs using repository-relative
-        paths (`/docs/...`, `/toolchain/docs/...`). For issues and proposals,
-        follow
+        paths (`/docs/...`, `/toolchain/docs/...`), never
+        `docs.carbon-lang.dev`. In prose, refer to proposals as `#123`, not
+        `p123` or `p000123`. For issues and proposals, follow
         [the language design style guide's linking rules](/docs/project/design_style_guide.md#linking):
         link to an issue or whole proposal using its GitHub URL
         (`[#123: title](https://github.com/carbon-language/carbon-lang/pull/123)`),
@@ -120,7 +151,8 @@ PR descriptions.
     -   When referencing another proposal that has not merged, link to its
         GitHub PR URL (never an unlanded `/proposals/p######-slug.md` path) and
         explicitly state its actual status (pending, deferred, or declined)
-        rather than presenting it as adopted Carbon design.
+        rather than presenting it as adopted Carbon design. When superseding an
+        unmerged proposal, also describe the change relative to what has merged.
 
 ## Background
 
@@ -148,20 +180,28 @@ changing, and why alternatives were rejected) and living documentation
 (`/docs/design/`, `/docs/project/`, `/toolchain/docs/`, and similar) describing
 the end-state design. Apply the update-versus-defer choice per affected document
 or section -- a single PR can update some docs directly while deferring others.
-Follow
+Usually, land toolchain implementation code and unrelated living-doc cleanups in
+separate PRs. When C++ interoperability or migration is affected, consider each
+relevant direction (using C++ from Carbon and exposing Carbon to C++) as well as
+automated C++-to-Carbon migration, not just manual workarounds. Follow
 [the evolution process](/docs/project/evolution.md#what-goes-in-the-proposal-document)
 and, for `/docs/design/`,
 [the language design style guide](/docs/project/design_style_guide.md):
 
 -   **Updating living docs in the same PR (include when feasible)**: Put the
     complete end-state specification, including the key motivating rationale for
-    its choices, in the relevant living doc, written in present tense and
-    limited to what this proposal adopts (do not include unaccepted designs from
-    other proposals). Keep the proposal focused on _what changes_ and concise
-    pointers to the updated sections rather than duplicating that specification.
-    Check affected docs for passages that become stale or superseded, and link
-    back to the proposal from relevant Alternatives considered or References
-    sections per
+    its choices, in the relevant living doc, written in timeless present tense
+    without change-relative phrases such as "this proposal" or "the new syntax".
+    Limit living-doc edits to what this proposal adopts; do not include
+    unaccepted designs from other proposals, and mark any unavoidable reference
+    to a pending construct with a `> **Note:**` or `> **TODO:**` callout. Keep
+    the proposal focused on _what changes_ and concise pointers to the updated
+    sections rather than duplicating that specification, and keep the case
+    against rejected alternatives in the proposal. Check affected docs --
+    including cross-cutting ones such as `lexical_conventions/words.md`,
+    `pattern_matching.md`, and `generics/details.md` -- for passages that become
+    stale or superseded, and link back to the proposal from relevant
+    Alternatives considered or References sections per
     [the language design style guide](/docs/project/design_style_guide.md#document-structure).
 -   **Deferring doc updates**: For any affected document or section whose update
     is deferred to follow-up PRs, specify the proposed design in the proposal
@@ -174,9 +214,11 @@ and, for `/docs/design/`,
     the user to file a GitHub tracking issue and link it from the proposal.
 -   **Future work and open questions**: Use an optional `## Future work` section
     for deferred follow-up directions (linking existing pending proposals or
-    issues when they exist), not for permanent non-goals. Ask the user to factor
-    substantive unresolved design questions into `"leads question"`-labeled
-    GitHub issues per
+    issues when they exist), not for intentional non-goals, and distinguish this
+    proposal's scope from permanent commitments (for example, say "this proposal
+    does not add X" rather than "Carbon will never have X"). Ask the user to
+    factor substantive unresolved design questions into `"leads
+    question"`-labeled GitHub issues per
     [the evolution process](/docs/project/evolution.md#open-questions) rather
     than leaving them unresolved only inside the proposal; if an open question
     remains while drafting, call it out explicitly and link any tracking issue.
@@ -233,30 +275,37 @@ alternatives considered and why each was not selected.
     keeping the status quo if it represents a genuine tradeoff (such as avoiding
     complexity). Draw alternatives from the leads issue, design discussions,
     earlier proposals, or the user -- do _not_ invent synthetic or strawman
-    options with no plausible advocates just to pad the section. If an
-    alternative seems missing, ask the user rather than inventing one. If
-    alternatives were settled elsewhere, note that briefly and link to the
-    source when one exists; if there are none, say so in a sentence or omit the
-    section.
+    options with no plausible advocates just to pad the section. Exclude the
+    proposed design itself, complementary future extensions, and orphaned
+    alternatives from dropped scope. If an alternative seems missing, ask the
+    user rather than inventing one. If alternatives were settled in another
+    accepted proposal, note that briefly and link to it; if there are none, say
+    so in a sentence or omit the section.
 -   **Be specific**: Don't be vague about any alternative or why it was
-    rejected.
+    rejected. Accurately represent its proponents' actual arguments, and explain
+    the rejection in natural prose rather than under repetitive labels such as
+    `**Rejection rationale:**`.
 -   **Connect to goals or principles**: In addition to the Rationale section,
     one of the best rationale structures for rejecting an alternative connects
     that choice back to the relevant Carbon goals or principles.
 -   **Frame around real tradeoffs**: Explain each alternative's genuine
-    advantages and disadvantages without fabricating ones that do not exist.
-    Specify _what_ the design does (including edge cases and caveats) in
-    Proposal, Details, or the updated living documentation, and place _why_ a
-    concrete cost of the chosen design was accepted in the subsection for the
-    alternative that would avoid it.
+    advantages and disadvantages without fabricating ones that do not exist, and
+    do not count a drawback that applies equally to the proposed design as a
+    reason to reject an alternative. Back performance or usage claims with
+    evidence you can cite; if you have none, say so or ask the user rather than
+    inventing it. Specify _what_ the design does (including edge cases and
+    caveats) in Proposal, Details, or the updated living documentation, and
+    place _why_ a concrete cost of the chosen design was accepted in the
+    subsection for the alternative that would avoid it.
 -   **Where relevant, cite the leads issue** that decides against an
     alternative, in addition to summarizing the key points, tradeoffs, and
     rationale for the decision.
 
 > [!IMPORTANT] Don't just list alternatives as bare bullets: create a `###`
 > subsection for each alternative (or group of closely related variants, such as
-> naming candidates) describing the alternative, its genuine advantages and
-> disadvantages, and the core reason it was rejected.
+> naming candidates), titled after the rejected option (not "Option 1"),
+> describing the alternative, its genuine advantages and disadvantages, and the
+> core reason it was rejected.
 
 ## Building from a leads issue
 
@@ -269,11 +318,13 @@ cited.
 -   **Summarize the leads issue**: Ensure you provide a high level summary of
     the _decided_ direction of the leads issue as the proposal.
 -   **Capture and document** every key aspect of the decision made and factor
-    that led to the decision. It is important that the proposal stands alone,
-    and the leads issue is merely cited for context and history.
--   **Stay grounded**: Only include alternatives, rationale, and arguments based
-    on what you find in the issue and related documents. No new information
-    should be in the proposal.
+    that led to the decision: state the adopted rule clearly (copying plain
+    rule text verbatim from the issue when helpful) so the proposal stands
+    alone and cites the leads issue only for context and history.
+-   **Stay grounded**: Do not invent alternatives, rationale, or design rules
+    beyond the issue, linked documents, user direction, and review feedback.
+    Cross-check code snippets in leads comments against current Carbon syntax so
+    incidental typos or omissions do not become unintended design changes.
 
 Use read-only `gh` commands to query leads issues and inspect all comments
 (`--comments`). Follow any mentioned links to gather more data. Refer to
@@ -289,23 +340,34 @@ that you use as the basis of what to include.
 ## Examples are golden
 
 Heavily leverage examples to illustrate both the specifics of the design and
-what is changing. For rules that distinguish valid from invalid code, show both
-accepted and rejected cases when useful, clearly marking the expected outcome in
-comments. When updating living documentation in the same PR, put comprehensive
-end-state and corner-case examples in the living doc and keep proposal examples
-focused on illustrating the change or contrasting alternatives. Keep Carbon
-snippets valid under current syntax except where explicitly illustrating an
-error, historical syntax being replaced, proposed syntax, or a rejected
-alternative; focus comments on what each part of the example illustrates.
+what is changing. State each rule in prose rather than letting an example
+silently introduce it. For rules that distinguish valid from invalid code, show
+both accepted and rejected cases when useful, clearly marking the expected
+outcome in comments; ensure each rejected snippet fails only for the rule being
+illustrated, and show the recommended valid form when one exists. Write original
+examples and cite inspirations rather than copying or translating examples from
+external sources such as WG21 papers (per
+[Carbon's CLA policy](/CONTRIBUTING.md#contributor-license-agreements-clas)).
+When updating living documentation in the same PR, put comprehensive end-state
+and corner-case examples in the living doc (omitting examples that imply answers
+to unresolved open questions) and keep proposal examples focused on illustrating
+the change or contrasting alternatives. Use `carbon` and `cpp` code fences as
+appropriate, and keep Carbon snippets valid under current syntax except where
+explicitly illustrating an error, historical syntax being replaced, proposed
+syntax, or a rejected alternative; focus comments on what each part of the
+example illustrates.
 
 ## Keep the PR description in sync with the abstract
 
-Because the Abstract is reproduced verbatim in the pull request description:
+Because the Abstract is reproduced in the pull request description:
 
 -   **Keep Abstract succinct and self-contained for GitHub**: Aim for a concise
-    paragraph (or short summary), and avoid relative links (`/docs/...`,
-    `p######-slug.md`), which do not resolve in GitHub PR descriptions. Use full
-    GitHub URLs or plain text instead.
+    paragraph (or short summary) that strictly summarizes the proposal body, and
+    avoid relative or intra-document links (`/docs/...`, `p######-slug.md`,
+    `#section`), which do not resolve in GitHub PR descriptions. In the proposal
+    file, use full GitHub URLs (for example,
+    `[#123](https://github.com/carbon-language/carbon-lang/issues/123)`, because
+    GitHub's Markdown file view does not auto-link bare `#123`) or plain text.
 -   **Keep Abstract and PR description human-authored and in sync**: Per
     [Carbon's AI and LLM principles](/proposals/p007694-ai-and-llm-principles.md#communication-and-discussion-between-contributors-must-be-human-authored),
     PR descriptions are contributor communication that must be primarily
@@ -316,11 +378,30 @@ Because the Abstract is reproduced verbatim in the pull request description:
     `TODO: This is a skeleton to be used as a starting point for a human-authored abstract.`),
     including any links likely to be included (using full GitHub URLs rather
     than relative links), and help edit on request once the user writes the
-    Abstract in their own words. Whenever the Abstract changes or differs from
-    the PR description (excluding PR-only tags such as `Assisted-by:`), flag the
-    mismatch and provide the synced PR description text for the user to review
-    and apply.
+    Abstract in their own words. Once the Abstract is human-authored, whenever
+    it changes or differs from the PR description, flag the mismatch and provide
+    the synced PR description text for the user to review and apply. When
+    comparing, do not flag PR-only tags (such as `Assisted-by:`) or
+    formatting-only differences such as line wrapping, list-marker spacing, or
+    omitting the Markdown link around text containing a same-repository `#123`
+    (such as `#123`, `proposal #123`, or `#123: Title`) in the PR description so
+    GitHub auto-links `#123`, where the proposal file links that same text to
+    that whole issue or PR on GitHub.
 -   **Include `Assisted-by:` in the PR description**: Make sure the PR
     description contains an `Assisted-by:` tag accurately identifying the AI
     tool used, and preserves any other PR-only tags at the end of the
     description that are not part of the Abstract.
+
+## Revising a proposal during review
+
+-   **Fold review decisions into the proposal**: Move substantive "why X instead
+    of Y?" explanations, newly surfaced alternatives, and leads-issue
+    resolutions from PR comments into the proposal text (and update living-doc
+    back-links) rather than leaving rationale only in comments.
+-   **Recheck consistency and approvals after major changes**: After renaming a
+    term, changing syntax, or pivoting direction, audit the entire PR -- title,
+    filename slug, Abstract, headings, examples, Alternatives considered, and
+    modified living docs -- for stale syntax, superseded terms, or leftover
+    placeholders. If significant changes occur after a lead has approved, remind
+    the user to request a fresh approval per
+    [the evolution process](/docs/project/evolution.md#proposal-authors).
