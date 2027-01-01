@@ -3793,7 +3793,8 @@ This leads to Carbon's incremental path to safety:
 -   Shift the Carbon code onto an incremental path towards memory safety over
     the next decade.
 
-> References: [Safety design](/docs/design/safety)
+> References: [Safety design](/docs/design/safety),
+> [Contracts](/docs/design/contracts.md)
 
 ### Lifetime and move semantics
 

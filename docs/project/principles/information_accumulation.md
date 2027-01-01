@@ -93,6 +93,13 @@ defining class member functions inline, such member function bodies are deferred
 and processed as if they appeared immediately after the end of the outermost
 enclosing class, like in C++.
 
+For the same reason, contract clauses (`pre`, `post`, `debug`, and `assume`
+forms) on member functions declared inside a class, interface, or `impl` --
+including bodiless declarations -- are deferred and type-checked in declaration
+order alongside deferred inline function bodies after the outermost enclosing
+class, interface, or `impl`
+([#8364](https://github.com/carbon-language/carbon-lang/pull/8364)).
+
 ## Alternatives considered
 
 -   Allow information to be used before it is provided
@@ -102,3 +109,4 @@ enclosing class, like in C++.
     [within a top-level declaration](/proposals/p000875-principle-information-accumulation.md#top-down-with-minimally-deferred-type-checking).
 -   [Do not allow inline method bodies to use members before they are declared](/proposals/p000875-principle-information-accumulation.md#strict-top-down)
 -   [Do not allow separate declaration and definition](/proposals/p000875-principle-information-accumulation.md#disallow-separate-declaration-and-definition)
+-   [Check member conditions where they are written](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md#check-member-conditions-where-they-are-written)

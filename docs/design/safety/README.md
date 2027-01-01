@@ -131,6 +131,15 @@ expressivity is available at that finer granularity through explicitly marking
 > various contexts, balancing ergonomic burden against the potential for
 > surprising amounts of unsafety in dependencies.
 
+> **TODO:** Document that contract clauses inherit the enclosing declaration's
+> safety mode (never a body-only override; differing per-file modes reject
+> invalid repeated clauses), contract statements use their surrounding block's
+> safety mode, and `unsafe assume` statements and `assume` clauses are
+> disallowed inside conditions
+> ([safety modes](/docs/design/contracts.md#read-only-references-and-safety-modes)),
+> as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 ## Safe library ecosystem
 
 Carbon needs access to memory-safe library ecosystems, both for
@@ -213,6 +222,13 @@ that specific purpose. For example:
 Carbon provides a way to disable the default hardening in release builds, but
 not in a supported way. Its use is expected to be strictly for benchmarking
 purposes.
+
+> **TODO:** Document how always-checked (`assert`, `pre`, `post`), `debug`, and
+> `assume` contracts behave in release and debug build modes and that no build
+> option -- including the unsupported benchmarking switch -- changes whether a
+> contract is always checked, debug-only, or assumed
+> ([contracts](/docs/design/contracts.md#build-modes)), as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
 
 ## Constraints
 

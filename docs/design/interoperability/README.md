@@ -73,6 +73,17 @@ Similarly, Carbon APIs can be designed to be callable from C++. The
 interoperability layer is designed to be zero-cost, avoiding unnecessary
 allocations or copies when calling between the two languages.
 
+> **TODO:** Document contract interoperability: Carbon functions' always-checked
+> and `debug` contracts run on calls from C++ under Carbon's build mode
+> regardless of `NDEBUG`, C++ subclasses keep normal `override` syntax while
+> Carbon calls to a virtual function introduced by a Carbon `virtual` or
+> `abstract` declaration enforce introducing virtual clauses, Carbon overrides
+> of C++-introduced virtual functions run their own clauses and cannot declare
+> `assume` clauses, synthesized core implementations evaluate interface clauses
+> in a thunk, and imported C++26 contracts are not mapped
+> ([contracts](/docs/design/contracts.md#c-interoperability)), as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 ## C++ interoperability model: introduction and principles
 
 ### The successor language mandate

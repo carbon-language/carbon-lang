@@ -138,6 +138,12 @@ the declaration following the introducer keyword and the optional scope, up
 to the semicolon or open brace, is identical, except for `unused` modifiers
 on parameters.
 
+> **TODO:** Note that owning redeclarations repeat any contract clauses token
+> for token
+> ([contracts](/docs/design/contracts.md#declarations-and-redeclarations)), as
+> adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 An entity may be redeclaration in a different scope using a qualified
 declaration:
 
@@ -245,6 +251,12 @@ There are two forms of the `extern` modifier:
         a declaration in order to reduce a library's dependencies.
     -   `extern library` declarations only use semantic matching for
         redeclarations, not syntactic matching.
+
+> **TODO:** Document that functions with any contract clause cannot be
+> declared `extern` or redeclared with `extern library`
+> ([contracts](/docs/design/contracts.md#declarations-and-redeclarations)), as
+> adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
 
 For example, a use of both might look like:
 

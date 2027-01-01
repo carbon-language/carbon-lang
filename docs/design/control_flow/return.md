@@ -161,6 +161,16 @@ var my_vector: Vector = CreateVector(1, 2);
 As a consequence, `returned var` is encouraged because it makes it easier to
 avoid copies.
 
+> **TODO:** Document `return` naming the function's result inside `post`
+> contract clauses (as a `const` non-entire durable reference for `ref` returns,
+> a value expression for value or initializing returns, and recursively for
+> composite extended returns) and postcondition evaluation after local and
+> owned `var` parameter destruction other than a `returned var` returned by
+> `return var;`
+> ([contracts](/docs/design/contracts.md#results-and-parameter-bindings-in-postconditions)),
+> as adopted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 > **TODO:** Have some discussion of RVO and NRVO as they are found in C++ here,
 > and the fact that Carbon provides the essential part of these as first-class
 > features and therefore they are never "optimizations" or done implicitly or

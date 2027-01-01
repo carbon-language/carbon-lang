@@ -77,6 +77,14 @@ implement `IndirectIndexWith(I)`:
 -   Otherwise, the expression is rewritten to "`(` _lhs_ `).(IndexWith(I).At)(`
     _index_ `)`".
 
+> **TODO:** Support subscripting `const` durable references (such as outside
+> bindings inside contract conditions) without failing on `IndexWith.Ref`,
+> either by falling back to `IndexWith.At` or adding a `ref self: const Self`
+> indexing path
+> ([contracts](/docs/design/contracts.md#read-only-references-and-safety-modes)),
+> as noted in
+> [#8364](/proposals/p008364-contracts-pre-post-assert-and-unsafe-assume.md).
+
 `IndirectIndexWith` provides a blanket `final impl` for `IndexWith`:
 
 ```
