@@ -34,6 +34,10 @@ in Unicode Normalization Form C (NFC).
 
 ## Keywords
 
+> **TODO:** Add `box`, `buf`, `hashmap`, `hashset`, `str`, and `strbuf` from
+> [proposal #8336: `Core` library keyword aliases](/proposals/p008336-core-library-keyword-aliases.md)
+> to this keyword list and synchronize the syntax highlighters.
+
 <!--
 Keep in sync:
 - utils/highlightjs/highlightjs_carbon_lang.js

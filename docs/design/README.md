@@ -37,6 +37,7 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
     -   [Pointer types](#pointer-types)
     -   [Arrays and buffers](#arrays-and-buffers)
     -   [Slices](#slices)
+    -   [Hash containers](#hash-containers)
 -   [Expressions](#expressions)
 -   [Declarations, Definitions, and Scopes](#declarations-definitions-and-scopes)
 -   [Patterns](#patterns)
@@ -618,8 +619,13 @@ selected.
 
 ### String types
 
-> **Note:** This is provisional, no design for string types has been through the
+> **Note:** This is provisional; detailed string APIs have not been through the
 > proposal process yet.
+>
+> **TODO:** Update this section and examples across this document so the owning
+> `String` type becomes `strbuf` (`Core.StrBuf`) and `StringView` becomes `str`
+> (`Core.Str`), as adopted in
+> [proposal #8336: `Core` library keyword aliases](/proposals/p008336-core-library-keyword-aliases.md).
 
 There are two string types:
 
@@ -638,6 +644,8 @@ There is an [implicit conversion](expressions/implicit_conversions.md) from
 >     [#820: Implicit conversions](https://github.com/carbon-language/carbon-lang/pull/820)
 > -   Proposal
 >     [#861: Naming conventions](https://github.com/carbon-language/carbon-lang/pull/861)
+> -   Proposal
+>     [#8336: `Core` library keyword aliases](https://github.com/carbon-language/carbon-lang/pull/8336)
 
 #### String literals
 
@@ -860,6 +868,11 @@ There are no [null pointers](https://en.wikipedia.org/wiki/Null_pointer) in
 Carbon. To represent a pointer that may not refer to a valid object, use the
 type `Optional(T*)`.
 
+> **TODO:** Document single-object heap ownership with `box(T)` (`Core.Box(T)`),
+> including that a formed `box(T)` is never null and uses null for both its
+> unformed state and the empty state of `Core.Optional(box(T))`, adopted in
+> [proposal #8336: `Core` library keyword aliases](/proposals/p008336-core-library-keyword-aliases.md).
+
 **Future work:** Perhaps Carbon will have
 [stricter pointer provenance](https://www.ralfj.de/blog/2022/04/11/provenance-exposed.html)
 or restrictions on casts between pointers and integers.
@@ -869,6 +882,8 @@ or restrictions on casts between pointers and integers.
 > -   [Pointers](values.md#pointers)
 > -   Proposal
 >     [#2006: Values, variables, pointers, and references](https://github.com/carbon-language/carbon-lang/pull/2006)
+> -   Proposal
+>     [#8336: `Core` library keyword aliases](https://github.com/carbon-language/carbon-lang/pull/8336)
 
 ### Arrays and buffers
 
@@ -909,10 +924,19 @@ Core.Print(a[0]);
 >     [#5969: Core type names and keywords for string types](https://github.com/carbon-language/carbon-lang/issues/5969)
 > -   Proposal
 >     [#4682: The Core.Array type for direct-storage immutably-sized buffers](/proposals/p004682-the-core-array-type-for-direct-storage-immutably-sized-buffers.md)
+> -   Proposal
+>     [#8336: `Core` library keyword aliases](https://github.com/carbon-language/carbon-lang/pull/8336)
 
 ### Slices
 
 > **TODO:** Slices
+
+### Hash containers
+
+> **TODO:** Document `hashmap` (`Core.HashMap`) and `hashset` (`Core.HashSet`),
+> including their weak invalidation guarantees, immutable keys, and overridable
+> fast, weak default hasher, adopted in
+> [proposal #8336: `Core` library keyword aliases](/proposals/p008336-core-library-keyword-aliases.md).
 
 ## Expressions
 
@@ -2681,8 +2705,11 @@ imported automatically into every API file. Dedicated type literal syntaxes like
 `i32` and `bool` refer to types defined within this package, based on the
 ["all APIs are library APIs" principle](/docs/project/principles/library_apis_only.md).
 
-> **TODO:** Prelude provisionally imports the `Carbon` package which includes
-> common facilities, like `Print` and the interfaces for operator overloading.
+> **TODO:** Update this section to match
+> [Name lookup for common, standard types](name_lookup.md#name-lookup-for-common-standard-types)
+> and document the six `Core` prelude keyword aliases (`str`, `strbuf`, `buf`,
+> `box`, `hashmap`, and `hashset`) adopted in
+> [proposal #8336: `Core` library keyword aliases](/proposals/p008336-core-library-keyword-aliases.md).
 
 > References:
 >
@@ -2694,6 +2721,8 @@ imported automatically into every API file. Dedicated type literal syntaxes like
 >     [#1058: How should interfaces for core functionality be named?](https://github.com/carbon-language/carbon-lang/issues/1058)
 > -   Proposal
 >     [#1280: Principle: All APIs are library APIs](https://github.com/carbon-language/carbon-lang/pull/1280)
+> -   Proposal
+>     [#8336: `Core` library keyword aliases](https://github.com/carbon-language/carbon-lang/pull/8336)
 
 ## Generics
 
