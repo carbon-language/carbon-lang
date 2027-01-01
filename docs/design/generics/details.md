@@ -2511,6 +2511,13 @@ support these, but call them "associated types."
 
 ## Parameterized interfaces
 
+> **TODO:** Update this section and
+> [Parameterized named constraints](#parameterized-named-constraints) to
+> document parameter defaults on interfaces and named constraints (including
+> defaults referencing earlier parameters and `Self`, requiring `()` whenever
+> non-`Self` parameters exist, and `= _` redeclarations), as proposed in
+> [proposal #8378: Class parameter defaults](/proposals/p008378-class-parameter-defaults.md).
+
 Associated constants don't change the fact that a type can only implement an
 interface at most once.
 
@@ -4655,6 +4662,12 @@ most specific implementation is chosen, for some definition of "specific."
 
 #### Type structure of an impl declaration
 
+> **TODO:** Update this section and [Orphan rule](#orphan-rule) to reflect that
+> omitted defaulted arguments on parameterized types, interfaces, and
+> constraints expand before forming an `impl`'s type structure and checking the
+> orphan and specialization rules, as proposed in
+> [proposal #8378: Class parameter defaults](/proposals/p008378-class-parameter-defaults.md#default-expansion-in-impl-declarations-type-deduction-and-type-equality).
+
 Given an impl declaration, find the type structure by deleting deduced
 parameters and replacing type parameters by a `?`. The type structure of this
 declaration:
@@ -5669,6 +5682,13 @@ fn Class.(as Interface).G() {}
 > **TODO:** Update this section to reflect the new rules adopted in
 > [#5168: Forward `impl` declaration of an incomplete interface](/proposals/p005168-forward-impl-declaration-of-an-incomplete-interface.md).
 
+> **TODO:** Update this section and
+> [Declaring implementations](#declaring-implementations) to reflect that owning
+> redeclarations and parameterized scope prefixes may match written parameter
+> defaults verbatim or with `= _`, while `impl` argument lists still match
+> syntactically without expanding defaults, as proposed in
+> [proposal #8378: Class parameter defaults](/proposals/p008378-class-parameter-defaults.md#redeclarations-forward-declarations-and-qualified-out-of-line-scopes).
+
 Carbon needs to determine if two declarations _declare the same entity_ in order
 to say which definition a forward declaration corresponds to and to verify that
 nothing is defined twice. The program is invalid if it contains two declarations
@@ -6013,6 +6033,11 @@ to provide the desired functionality of an interface and the breadth of API that
 developers desire. As an example, in Rust the
 [iterator trait](https://doc.rust-lang.org/std/iter/trait.Iterator.html) only
 has one required method but dozens of "provided methods" with defaults.
+
+> **TODO:** Update this passage to reflect the full rules for interface and
+> constraint parameter defaults (including `Self`-dependent facet types and
+> use-site constraint checking) in
+> [proposal #8378: Class parameter defaults](/proposals/p008378-class-parameter-defaults.md).
 
 Defaults may also be provided for associated constants, such as associated
 facets, and interface parameters, using the `= <default value>` syntax.
@@ -6795,6 +6820,12 @@ impl forall [T: IntLike] like T
 ```
 
 ## Parameterized types
+
+> **TODO:** Update this section to document parameter defaults on parameterized
+> `class` and `choice` types (including dependent compile-time defaults,
+> requiring `()`, and default expansion in type equality, type deduction, and
+> `impl` declarations), as proposed in
+> [proposal #8378: Class parameter defaults](/proposals/p008378-class-parameter-defaults.md).
 
 Generic types may be defined by giving them compile-time parameters. Those
 parameters may be used to specify types in the declarations of its members, such
