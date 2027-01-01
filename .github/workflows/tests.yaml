@@ -98,10 +98,17 @@ jobs:
             ${{ github.event_name == 'pull_request' &&
             github.event.pull_request.base.sha ||
             github.event.merge_group.base_sha }}
-          # The remote cache key is only used outside of PRs, so only make it
-          # available on those events. PRs get an empty string.
+          # Only expose the read-write remote cache key to trusted runs:
+          # non-PR events (`push`, `merge_group`) and PRs whose head branch
+          # lives in this repository (excluding Dependabot). This lets
+          # maintainers push heavy PRs such as LLVM rolls directly to the main
+          # repo so LLVM is only rebuilt once across PR revisions and the merge
+          # queue. Fork PRs get an empty string (and GitHub withholds secrets
+          # from them anyway).
           remote_cache_key:
-            ${{ (github.event_name != 'pull_request' &&
+            ${{ ((github.event_name != 'pull_request' ||
+            (github.event.pull_request.head.repo.full_name == github.repository
+            && github.event.pull_request.user.login != 'dependabot[bot]')) &&
             secrets.CARBON_BUILDS_GITHUB) || '' }}
           targets_file: ${{ runner.temp }}/targets
 
