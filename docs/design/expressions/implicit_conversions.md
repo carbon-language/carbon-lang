@@ -176,9 +176,22 @@ The following conversion is available for every type `T`:
 
 ### Pointer conversions
 
-The following pointer conversion is available:
+The following built-in pointer conversions preserve the place set `^A` and never
+strip `const` (see
+[mutability on place sets](/docs/design/safety/mutability.md#mutability-on-place-sets)):
 
--   `T*` -> `U*` if `T` is a class derived from the class `U`.
+-   `^A T*` -> `const ^A T*`, adding `const` on the same place set.
+-   `^A T*` -> `^A U*`, `^A T*` -> `const ^A U*`, and `const ^A T*` ->
+    `const ^A U*` if `T` is a class derived from the class `U`.
+-   `^A T*` -> `const ^A Core.CppCompat.VoidBase*` and `const ^A T*` ->
+    `const ^A Core.CppCompat.VoidBase*` for any type `T: type`.
+-   `^A T*` -> `^A Core.CppCompat.VoidBase*` for mutable `^A` when `T` is a
+    concrete type containing no symbolic checked-generic types, as defined in
+    [type compatibility and `^A.(as T)`](/docs/design/safety/places.md#type-compatibility-and-aas-t).
+
+Built-in pointer widening to `Core.CppCompat.VoidBase*` follows the last two
+rules rather than the derived-to-base rule. It satisfies `Core.ImplicitAs`
+constraints in generic code and preserves the pointer's representation.
 
 Even though we can convert `Derived*` to `Base*`, we cannot convert `Derived**`
 to `Base**` because that would allow storing a `Derived2*` into a `Derived*`:
@@ -248,6 +261,7 @@ types.
 -   [Provide no extensibility](/proposals/p000820-implicit-conversions.md#no-extensibility)
 -   [Apply implicit conversions transitively](/proposals/p000820-implicit-conversions.md#transitivity)
 -   [Do not allow negative constants to convert to unsigned types](/proposals/p001191-bitwise-and-shift-operators.md#converting-complements-to-unsigned-types)
+-   [Express `VoidBase*` widening as `Core.ImplicitAs` `impl`s](/proposals/p008369-safety-core-places-const-on-place-sets-and-place-set-argument-syntax.md#express-voidbase-widening-as-coreimplicitas-impls)
 
 ## References
 
@@ -258,3 +272,5 @@ types.
     [#866: Allow ties in floating literals](https://github.com/carbon-language/carbon-lang/pull/866).
 -   Proposal
     [#6710: `char` redesign](https://github.com/carbon-language/carbon-lang/pull/6710)
+-   Proposal
+    [#8369: Safety: Core places, const on place sets, and place-set argument syntax](https://github.com/carbon-language/carbon-lang/pull/8369)

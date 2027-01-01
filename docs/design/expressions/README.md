@@ -72,22 +72,24 @@ graph BT
                x[y]"}
     click suffixOps "https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/expressions/README.md#suffix-operators"
 
-    qualifiedType["const T
-                   partial T"]
-    click pointer-type "https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/expressions/type_operators.md"
+    qualifiedType["partial T"]
+    click qualifiedType "https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/expressions/type_operators.md"
+
+    placeSetType["const ^A T"]
+    click placeSetType "https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/safety/places.md#prefix-const-and--syntax"
 
     pointerType{"T*"}
-    click pointer-type "https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/expressions/type_operators.md"
+    click pointerType "https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/expressions/type_operators.md"
 
     pointer{"*x
              &x"}
     click pointer "https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/expressions/pointer_operators.md"
 
+    placeSet["^x"]
+    click placeSet "https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/safety/places.md#single-namespace-and-unions"
+
     negation["-x"]
     click negation "https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/expressions/arithmetic.md"
-
-    complement["^x"]
-    click complement "https://github.com/carbon-language/carbon-lang/blob/trunk/docs/design/expressions/bitwise.md"
 
     incDec["++x;
             --x;"]
@@ -163,11 +165,12 @@ graph BT
     suffixOps --> top
 
     qualifiedType --> suffixOps
-    pointerType --> qualifiedType
+    placeSetType --> qualifiedType
+    pointerType --> placeSetType
 
     pointer --> suffixOps
-    negation & complement & incDec --> pointer
-    unary --> pointerType & negation & complement
+    negation & incDec & placeSet --> pointer
+    unary --> pointerType & negation & placeSet
 
     %% Use a longer arrow here to put `not` next to other unary operators
     not ---> suffixOps
@@ -332,8 +335,8 @@ Most expressions are modeled as operators:
 | Call       | [`[]`](indexing.md) (unary)         | `x[y]`    | Subscripting or indexing: returns the element `y` of `x`.             |
 | Pointer    | [`*`](pointer_operators.md) (unary) | `*x`      | Pointer dereference: the object pointed to by `x`.                    |
 | Pointer    | [`&`](pointer_operators.md) (unary) | `&x`      | Address-of: a pointer to the object `x`.                              |
+| Place set  | [`^`](/docs/design/safety/places.md#single-namespace-and-unions) (unary) | `^x`      | Places-of: the place or place set named by `x`.                       |
 | Arithmetic | [`-`](arithmetic.md) (unary)        | `-x`      | The negation of `x`.                                                  |
-| Bitwise    | [`^`](bitwise.md) (unary)           | `^x`      | The bitwise complement of `x`.                                        |
 | Arithmetic | [`+`](arithmetic.md)                | `x + y`   | The sum of `x` and `y`.                                               |
 | Arithmetic | [`-`](arithmetic.md) (binary)       | `x - y`   | The difference of `x` and `y`.                                        |
 | Arithmetic | [`*`](arithmetic.md)                | `x * y`   | The product of `x` and `y`.                                           |
@@ -433,3 +436,5 @@ noted elsewhere.
 
 -   Proposal
     [#555: Operator precedence](https://github.com/carbon-language/carbon-lang/pull/555).
+-   Proposal
+    [#8369: Safety: Core places, const on place sets, and place-set argument syntax](https://github.com/carbon-language/carbon-lang/pull/8369).

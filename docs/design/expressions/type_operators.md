@@ -23,24 +23,28 @@ SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 
 Carbon provides the following operators to transform or produce types:
 
--   `const` as a prefix unary operator produces a `const`-qualified type.
 -   `*` as a postfix unary operator produces a pointer _type_ to some other
-    type.
+    type, optionally preceded by an ordered `[const] [<place-expr>]` prefix (see
+    [prefix `const` and `^` syntax](/docs/design/safety/places.md#prefix-const-and--syntax)).
+-   `partial` as a prefix unary operator produces a
+    [partial class type](/docs/design/classes.md#partial-class-type).
 -   [`typeof(x)`](#typeof) produces the static type of the expression `x`.
 
-The pointer type operator is also covered as one of the
+`const` applies to place sets on pointers, `ref` bindings and returns, and
+place-set arguments rather than forming standalone `const`-qualified object
+types; see
+[mutability on place sets](/docs/design/safety/mutability.md#mutability-on-place-sets).
+
+For operations on pointer values, see
 [pointer operators](pointer_operators.md).
 
 ## Details
 
-The semantic details of both `const`-qualified types and pointer types are
-provided as part of the [values](/docs/design/values.md) design:
-
--   [`const`-qualified types](/docs/design/values.md#const-qualified-types)
--   [Pointers](/docs/design/values.md#pointers)
+The semantic details of pointer types are provided in
+[pointers](/docs/design/values.md#pointers).
 
 The syntax of these operators tries to mimic the most common appearance of
-`const` types and pointer types in C++.
+pointer types, including pointers to `const`, in C++.
 
 ### `typeof`
 
@@ -77,12 +81,16 @@ fn Call() {
 Because these are type operators, they don't have many precedence relationship
 with non-type operators.
 
--   `const` binds more tightly than `*` and can appear unparenthesized in an
-    operand, despite being both a unary operator and having whitespace
-    separating it.
-    -   This allows the syntax of a pointer to a `const i32` to be `const i32*`,
-        which is intended to be familiar to C++ developers.
-    -   Forming a `const` pointer type requires parentheses: `const (i32*)`.
+-   `partial` is non-repeating and binds more tightly than
+    `[const] [<place-expr>]`.
+-   `[const] [<place-expr>]` parses as a non-repeating ordered prefix sequence
+    binding more tightly than repeating postfix `*` (see
+    [prefix `const` and `^` syntax](/docs/design/safety/places.md#prefix-const-and--syntax)).
+    -   This allows `const i32*`, which is intended to be familiar to C++
+        developers, as well as `const ^A i32*` and `const ^A partial Base*`.
+    -   Unparenthesized repetition such as `const const T*` or
+        `^B const ^A T**` is rejected; nested pointer types use parentheses to
+        group an inner pointer type: `^B (const ^A i32*)*`.
 -   All type operators bind more tightly than `as` so they can be used in its
     type operand.
     -   This also allows a desirable transitive precedence with `if`:
@@ -93,8 +101,11 @@ with non-type operators.
 -   [Alternative pointer syntaxes](/proposals/p002006-values-variables-pointers-and-references.md#alternative-pointer-syntaxes)
 -   [Alternative syntaxes for locals](/proposals/p002006-values-variables-pointers-and-references.md#alternative-syntaxes-for-locals)
 -   [Make `const` a postfix rather than prefix operator](/proposals/p002006-values-variables-pointers-and-references.md#make-const-a-postfix-rather-than-prefix-operator)
+-   [Keep `const` on object types](/proposals/p008369-safety-core-places-const-on-place-sets-and-place-set-argument-syntax.md#keep-const-on-object-types)
+-   [Alternative place-set argument and union syntaxes](/proposals/p008369-safety-core-places-const-on-place-sets-and-place-set-argument-syntax.md#alternative-place-set-argument-and-union-syntaxes)
 
 ## References
 
 -   [Proposal #2006: Values, variables, and pointers](/proposals/p002006-values-variables-pointers-and-references.md)
 -   [Proposal #7697: Updates to member access](/proposals/p007697-updates-to-member-access.md)
+-   [Proposal #8369: Safety: Core places, const on place sets, and place-set argument syntax](/proposals/p008369-safety-core-places-const-on-place-sets-and-place-set-argument-syntax.md)

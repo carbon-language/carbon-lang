@@ -275,11 +275,11 @@ they approach both temporal and data-race safety.
 
 ### Compile-time enforcement
 
-Carbon uses a combination of language mechanisms to enforce memory safety, each
-of which will have its own document that goes into greater detail:
+Carbon uses a combination of language mechanisms to enforce memory safety:
 
--   _Places_ and _place sets_ give compile-time names to runtime object
-    locations, and track what is known about those locations at compile-time.
+-   _[Places and place sets](places.md)_ give compile-time names to runtime
+    object locations, and track what is known about those locations at
+    compile-time.
 -   _Alias tracking_ is how the signatures of functions and type definitions
     allow the compiler to determine which pointers and references could point to
     which places and place sets.
@@ -426,9 +426,10 @@ place set may overlap it.
 Because an immutable borrow stands in for copying a value, it enforces
 _copy-depth immutability_: for a copyable type, the scope of an immutable borrow
 is all the data that would be copied by a copy operation. External unowned
-pointers and shared-ownership pointers are copied shallowly and therefore
+pointers and multiple-ownership pointers are copied shallowly and therefore
 borrowed shallowly, whereas singly owned data is copied deeply and therefore
-borrowed deeply.
+borrowed deeply. See [mutability and `const`](mutability.md) for how Carbon
+distinguishes `const` on place sets from immutable borrows.
 
 [values]: /docs/design/values.md#value-expressions
 
@@ -449,3 +450,5 @@ borrowed deeply.
     [#7640: Reworking unformed state](https://github.com/carbon-language/carbon-lang/pull/7640)
 -   Proposal
     [#8118: Memory safety intro](https://github.com/carbon-language/carbon-lang/pull/8118)
+-   Proposal
+    [#8369: Safety: Core places, const on place sets, and place-set argument syntax](https://github.com/carbon-language/carbon-lang/pull/8369)
