@@ -2045,6 +2045,106 @@ class B {
   }
 }
 
+// --- cpp_friend_type_param.h
+template <class T>
+class A {
+  friend T;
+
+private:
+  static void F() {}
+};
+
+// --- cpp_friend_type_param_for_class.carbon
+library "[[@TEST_NAME]]";
+import Cpp library "cpp_friend_type_param.h";
+
+class B {
+  fn G() {
+    Cpp.A(Self).F();
+  }
+}
+
+// --- cpp_friend_type_param_for_generic_class.carbon
+library "[[@TEST_NAME]]";
+import Cpp library "cpp_friend_type_param.h";
+
+class C {}
+
+class B(T: type) {
+  fn G() {
+    Cpp.A(Self).F();
+  }
+}
+
+fn H() {
+  B(C).G();
+}
+
+// --- cpp_friend_type_param_for_generic_method.carbon
+library "[[@TEST_NAME]]";
+import Cpp library "cpp_friend_type_param.h";
+
+class C {}
+class D {}
+
+class B(T: type) {
+  fn G(generic _: type) {
+    Cpp.A(Self).F();
+  }
+}
+
+fn H() {
+  B(C).G(D);
+}
+
+// --- fail_cpp_friend_type_param_for_different_specific.carbon
+library "[[@TEST_NAME]]";
+import Cpp library "cpp_friend_type_param.h";
+
+class C {}
+class D {}
+
+class B(T: type) {
+  // `U` keeps `B(U)` symbolic so access is checked during monomorphization
+  // rather than eagerly (as a concrete `B(D)` would be).
+  fn G(generic U: type) {
+    // CHECK:STDERR:        ╭─┤ fail_cpp_friend_type_param_for_different_specific.carbon:[[@LINE+11]]:5
+    // CHECK:STDERR: ->     │     Cpp.A(B(U)).F();
+    // CHECK:STDERR:        ·     ━━━━━━┳━━━━━━
+    // CHECK:STDERR:        ·           ┗━━┫ error: cannot access private member `F` of type `Cpp.A`
+    // CHECK:STDERR:        ·              ┃        [ClassInvalidMemberAccess]
+    // CHECK:STDERR:        ┆
+    // CHECK:STDERR:        │   B(C).G(D);
+    // CHECK:STDERR:        ·   ───┬──
+    // CHECK:STDERR:        ·      ╰──┤ in monomorphization of `G(D)` here [ResolvingSpecificHere]
+    // CHECK:STDERR:        ╰────
+    // CHECK:STDERR:
+    Cpp.A(B(U)).F();
+  }
+}
+
+fn H() {
+  B(C).G(D);
+}
+
+// --- cpp_friend_type_param_for_enclosing_generic_class.carbon
+library "[[@TEST_NAME]]";
+import Cpp library "cpp_friend_type_param.h";
+
+class C {}
+
+class Outer(T: type) {
+  class Inner {
+    fn G() {
+      Cpp.A(Outer(T)).F();
+    }
+  }
+}
+
+fn H() {
+  Outer(C).Inner.G();
+}
+
 // --- fail_access_private_parent_member_in_unrelated_class.carbon
 library "[[@TEST_NAME]]";
 import Cpp;

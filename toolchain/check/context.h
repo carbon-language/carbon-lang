@@ -385,7 +385,16 @@ class Context {
 
   auto core_identifiers() -> CoreIdentifierCache& { return core_identifiers_; }
 
-  auto access_context() -> SemIR::NameScopeId& { return access_context_; }
+  // Scope and specific for querying member access. For example, when checking
+  // a class method, `scope_id` is that method's class scope, and during
+  // monomorphization `specific_id` is the specific being evaluated.
+  struct AccessContext {
+    SemIR::NameScopeId scope_id;
+    SemIR::SpecificId specific_id = SemIR::SpecificId::None;
+
+    auto operator==(const AccessContext&) const -> bool = default;
+  };
+  auto access_context() -> AccessContext& { return access_context_; }
 
   auto identified_facet_types() -> IdentifiedFacetTypeStore& {
     return identified_facet_types_;
@@ -699,12 +708,9 @@ class Context {
 
   bool mangle_string_fingerprint_;
 
-  // Scope for querying member access. For example, when checking a class
-  // method, this would be set to the scope of that method's class.
-  //
-  // This is updated by `DeclNameStack`. During monomorphization, it is updated
-  // by `TryEvalBlockForSpecific`.
-  SemIR::NameScopeId access_context_ = SemIR::NameScopeId::None;
+  // Updated by `DeclNameStack`, and by `TryEvalBlockForSpecific` during
+  // monomorphization.
+  AccessContext access_context_ = {.scope_id = SemIR::NameScopeId::None};
 
   // Storage for identified facet types.
   IdentifiedFacetTypeStore identified_facet_types_;

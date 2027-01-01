@@ -534,9 +534,10 @@ auto DeclNameStack::ResolveAsScope(const NameContext& name_context,
 
 auto DeclNameStack::UpdateAccessContext() const -> void {
   if (decl_name_stack_.empty()) {
-    context_->access_context() = SemIR::NameScopeId::None;
+    context_->access_context() = {.scope_id = SemIR::NameScopeId::None};
   } else {
-    context_->access_context() = decl_name_stack_.back().parent_scope_id;
+    context_->access_context() = {.scope_id =
+                                      decl_name_stack_.back().parent_scope_id};
   }
 }
 
