@@ -38,19 +38,42 @@ namespace Carbon::Check {
 
 // If the given name scope was produced by importing a C++ declaration or has
 // already been exported to C++, return the corresponding Clang decl context.
-static auto GetClangDeclContextForScope(Context& context,
-                                        SemIR::NameScopeId scope_id)
+static auto GetClangDeclContextForScope(Context& context, SemIR::LocId loc_id,
+                                        SemIR::NameScopeId scope_id,
+                                        SemIR::SpecificId scope_specific_id)
     -> clang::DeclContext* {
   if (!scope_id.has_value()) {
     return nullptr;
   }
   auto& scope = context.name_scopes().Get(scope_id);
   auto clang_decl_context_id = scope.clang_decl_context_id();
-  if (!clang_decl_context_id.has_value()) {
+  if (clang_decl_context_id.has_value()) {
+    auto* decl = context.clang_decls().Get(clang_decl_context_id).decl();
+    return cast<clang::DeclContext>(decl);
+  }
+
+  // Check for a class exported with a specific.
+  if (!scope_specific_id.has_value()) {
     return nullptr;
   }
-  auto* decl = context.clang_decls().Get(clang_decl_context_id).decl();
-  return cast<clang::DeclContext>(decl);
+  auto const_inst_id =
+      context.constant_values().GetConstantInstId(scope.inst_id());
+  if (auto class_type =
+          context.insts().TryGetAs<SemIR::ClassType>(const_inst_id)) {
+    const auto& class_info = context.classes().Get(class_type->class_id);
+    if (!class_info.generic_id.has_value()) {
+      return nullptr;
+    }
+    const auto* existing_decl = context.clang_decls().Lookup(
+        class_info.first_decl_id(),
+        CopySpecificToGeneric(context, loc_id, scope_specific_id,
+                              class_info.generic_id));
+    if (existing_decl) {
+      return cast<clang::DeclContext>(existing_decl->decl());
+    }
+  }
+
+  return nullptr;
 }
 
 // Exports a Carbon class into C++ as a class in the given `decl_context`.
@@ -137,7 +160,8 @@ auto ExportLookupNamespaceToCpp(Context& context, SemIR::LocId loc_id,
 
     const auto& name_scope = context.name_scopes().Get(name_scope_id);
     if (name_scope.is_cpp_scope()) {
-      decl_context = GetClangDeclContextForScope(context, name_scope_id);
+      decl_context = GetClangDeclContextForScope(context, loc_id, name_scope_id,
+                                                 SemIR::SpecificId::None);
       CARBON_CHECK(decl_context);
       break;
     }
@@ -405,8 +429,8 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
   while (true) {
     // If this name scope was produced by importing a C++ declaration or has
     // already been exported to C++, return the corresponding Clang declaration.
-    if (auto* existing_decl_context =
-            GetClangDeclContextForScope(context, name_scope_id)) {
+    if (auto* existing_decl_context = GetClangDeclContextForScope(
+            context, loc_id, name_scope_id, scope_specific_id)) {
       decl_context = existing_decl_context;
       break;
     }
@@ -467,10 +491,14 @@ auto ExportNameScopeToCpp(Context& context, SemIR::LocId loc_id,
       // not a definition, and can't be used as a decl context.
       CARBON_CHECK(scope_specific_id.has_value());
 
+      const auto& class_info =
+          context.classes().Get(param_class_type->class_id);
+      auto class_specific_id = CopySpecificToGeneric(
+          context, loc_id, scope_specific_id, class_info.generic_id);
       SemIR::ClassType class_type{
           .type_id = SemIR::TypeType::TypeId,
           .class_id = param_class_type->class_id,
-          .specific_id = scope_specific_id,
+          .specific_id = class_specific_id,
       };
       if (auto* existing_decl_context =
               GetExistingExportedClassSpecific(context, class_type)) {
@@ -532,7 +560,7 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
   const auto& class_info = context.classes().Get(class_type.class_id);
   SemIR::LocId loc_id(class_info.first_decl_id());
 
-  if (class_type.specific_id.has_value()) {
+  if (class_type.specific_id.has_value() && class_info.has_parameters()) {
     SemIR::ParameterizedClassType param_class_type{
         .type_id = SemIR::TypeType::TypeId,
         .class_id = class_type.class_id,
@@ -550,24 +578,28 @@ auto ExportClassToCpp(Context& context, SemIR::ClassType class_type)
   // If this class was produced by importing a C++ declaration or has
   // already been exported to C++, return the corresponding Clang declaration.
   // That could either be a CXXRecordDecl or an EnumDecl.
-  if (const auto* clang_decl =
-          context.clang_decls().Lookup(class_info.first_decl_id())) {
+  if (const auto* clang_decl = context.clang_decls().Lookup(
+          class_info.first_decl_id(), class_type.specific_id)) {
     return cast<clang::TagDecl>(clang_decl->decl());
   }
 
-  auto* decl_context =
-      ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id);
+  auto* decl_context = ExportNameScopeToCpp(
+      context, loc_id, class_info.parent_scope_id, class_type.specific_id);
   if (!decl_context) {
     return nullptr;
   }
   auto* record_decl = ExportClassToCppInDeclContext(
-      context, decl_context, class_info, class_type.specific_id);
+      context, decl_context, class_info, SemIR::SpecificId::None);
 
   auto key =
       SemIR::ClangDeclKey::ForNonFunctionDecl(cast<clang::Decl>(record_decl));
-  auto clang_decl_id = context.clang_decls().Add(
-      {.key = key, .inst_id = class_info.first_decl_id()});
-  if (class_info.scope_id.has_value()) {
+  auto clang_decl_id =
+      context.clang_decls().Add({.key = key,
+                                 .inst_id = class_info.first_decl_id(),
+                                 .specific_id = class_type.specific_id});
+  // Do not cache the DeclContext on the shared class scope when exporting a
+  // specific, as different specializations map to distinct Clang records.
+  if (class_info.scope_id.has_value() && !class_type.specific_id.has_value()) {
     // TODO: Record the Carbon class -> clang declaration mapping for incomplete
     // classes too.
     context.name_scopes()
@@ -630,9 +662,14 @@ static auto MakeSpecificForTemplateArgs(
 auto ExportParameterizedClassToCpp(
     Context& context, SemIR::ParameterizedClassType param_class_type)
     -> clang::ClassTemplateDecl* {
-  // Map the parent scope into the C++ AST.
   const auto& class_info = context.classes().Get(param_class_type.class_id);
   SemIR::LocId loc_id(class_info.first_decl_id());
+  if (!class_info.generic_id.has_value()) {
+    context.TODO(loc_id, "interop with non-generic parameterized class");
+    return nullptr;
+  }
+
+  // Map the parent scope into the C++ AST.
   auto* decl_context =
       ExportNameScopeToCpp(context, loc_id, class_info.parent_scope_id);
   if (!decl_context) {
